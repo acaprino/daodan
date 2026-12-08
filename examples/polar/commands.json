@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -141,7 +141,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -191,7 +191,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -217,7 +217,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "locust",
@@ -249,7 +249,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -297,48 +297,6 @@
         }
       ],
       "what": "Runs the server benchmarks.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "server/tinybird",
-      "root": "server/tinybird",
-      "argv": [
-        "tb",
-        "test",
-        "run"
-      ],
-      "runner": "tb test",
-      "scope": "integration",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/test_server.yaml:164",
-      "has": "tb test run",
-      "needs": {
-        "services": [
-          {
-            "name": "tinybirdco/tinybird-local",
-            "at": ".github/workflows/test_server.yaml:139"
-          }
-        ],
-        "tools": [
-          {
-            "name": "Tinybird CLI",
-            "at": ".github/workflows/test_server.yaml:155"
-          }
-        ]
-      },
-      "before": [
-        {
-          "root": "server/tinybird",
-          "argv": [
-            "tb",
-            "build"
-          ],
-          "declared_in": ".github/workflows/test_server.yaml:163"
-        }
-      ],
-      "what": "Runs the tests of the Tinybird endpoints.",
       "in_daodan": "not measured"
     },
     {
@@ -393,7 +351,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "turbo",
@@ -412,7 +370,7 @@
     },
     {
       "kind": "tests",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -1409,7 +1367,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uvicorn",
@@ -1472,7 +1430,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1491,7 +1449,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1517,7 +1475,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1546,7 +1504,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1575,7 +1533,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "dramatiq",
@@ -1599,7 +1557,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1617,7 +1575,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1649,7 +1607,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1680,7 +1638,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -1697,7 +1655,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1716,7 +1674,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1740,7 +1698,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1764,7 +1722,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1788,7 +1746,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1812,7 +1770,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1836,7 +1794,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -1860,7 +1818,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "/var/runtime/polar-bootstrap",
@@ -1876,7 +1834,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": "polar@server",
       "interface": "Backoffice",
       "root": "server",
       "argv": [
@@ -1905,7 +1863,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": null,
       "root": "clients",
       "argv": [
         "turbo",
@@ -1919,11 +1877,12 @@
       "port": null,
       "what": "Starts the dev command of every package of the workspace.",
       "note": "unit polar is here the root of the pnpm workspace",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": null,
       "root": "clients",
       "argv": [
         "turbo",
@@ -1941,11 +1900,12 @@
       "in_daodan": "not measured",
       "targets": [
         "web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": null,
       "root": "clients",
       "argv": [
         "pnpm",
@@ -1957,7 +1917,8 @@
       "has": "pnpm dev",
       "port": null,
       "what": "Starts the clients from the Solo process list.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2404,7 +2365,7 @@
     },
     {
       "kind": "starts",
-      "unit": "polar",
+      "unit": null,
       "root": "clients",
       "argv": [
         "pnpm",
@@ -2421,7 +2382,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@polar-sh/box-codemod"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2512,7 +2474,7 @@
     },
     {
       "kind": "builds",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": ".",
       "argv": [
         "cd",
@@ -2540,7 +2502,7 @@
     },
     {
       "kind": "builds",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "pnpm",
@@ -2564,7 +2526,7 @@
     },
     {
       "kind": "builds",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -2703,7 +2665,7 @@
     },
     {
       "kind": "builds",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "turbo",
@@ -2719,7 +2681,7 @@
     },
     {
       "kind": "builds",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3334,7 +3296,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "docker",
@@ -3350,7 +3312,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "docker",
@@ -3369,7 +3331,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3389,7 +3351,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3404,7 +3366,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3425,7 +3387,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3442,7 +3404,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3459,7 +3421,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3476,7 +3438,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "task",
@@ -3491,7 +3453,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3510,7 +3472,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3526,7 +3488,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "uv",
@@ -3544,7 +3506,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3555,15 +3517,13 @@
       "grade": "dichiarato",
       "declared_in": "server/pyproject.toml:127",
       "has": "python -m scripts.tinybird",
-      "targets": [
-        "server/tinybird"
-      ],
+      "targets": [],
       "what": "Deploys the Tinybird data sources.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3579,7 +3539,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [
         "python",
@@ -3591,21 +3551,6 @@
       "declared_in": "server/pyproject.toml:132",
       "has": "python -m scripts.loadtest_setup",
       "what": "Prepares the data of the load tests.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "server/tinybird",
-      "root": "server/tinybird",
-      "argv": [
-        "tb",
-        "build"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/test_server.yaml:163",
-      "has": "tb build",
-      "what": "Builds the Tinybird project on the local server.",
       "in_daodan": "not measured"
     },
     {
@@ -3706,7 +3651,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3727,7 +3672,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3743,7 +3688,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3773,7 +3718,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3791,7 +3736,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -3811,7 +3756,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [
         "pnpm",
@@ -4452,7 +4397,7 @@
     },
     {
       "kind": "debug",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [],
       "launcher": {
@@ -4481,7 +4426,7 @@
     },
     {
       "kind": "debug",
-      "unit": "polar",
+      "unit": "polar@clients",
       "root": "clients",
       "argv": [],
       "launcher": {
@@ -4500,7 +4445,7 @@
     },
     {
       "kind": "debug",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [],
       "launcher": {
@@ -4522,7 +4467,7 @@
     },
     {
       "kind": "debug",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [],
       "launcher": {
@@ -4544,7 +4489,7 @@
     },
     {
       "kind": "debug",
-      "unit": "polar",
+      "unit": "polar@server",
       "root": "server",
       "argv": [],
       "launcher": {
@@ -4602,7 +4547,7 @@
       "name": "POLAR_ENV",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests",
@@ -4650,7 +4595,7 @@
       "name": "POLAR_SQLALCHEMY_DEBUG",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -4681,7 +4626,7 @@
       "name": "POLAR_POSTHOG_DEBUG",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -4712,7 +4657,7 @@
       "name": "POLAR_LOG_LEVEL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -4743,7 +4688,7 @@
       "name": "POLAR_TESTING",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -4779,7 +4724,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_WRITE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4807,7 +4752,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_WRITE_USERNAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4830,7 +4775,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_WRITE_PASSWORD",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4853,7 +4798,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_WRITE_INTERVAL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4875,7 +4820,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_QUERY_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4898,7 +4843,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_QUERY_USER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4921,7 +4866,7 @@
       "name": "POLAR_GRAFANA_CLOUD_PROMETHEUS_QUERY_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4944,7 +4889,7 @@
       "name": "POLAR_SLACK_BOT_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4967,7 +4912,7 @@
       "name": "POLAR_SLACK_CHANNEL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -4990,7 +4935,7 @@
       "name": "POLAR_MERCHANT_MIGRATION_SLACK_CHANNEL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5005,7 +4950,7 @@
       "name": "POLAR_SLO_REPORT_ENABLED",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5021,7 +4966,7 @@
       "name": "POLAR_OUTPOST_PULL_INTERVAL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5036,7 +4981,7 @@
       "name": "POLAR_WORKER_PROMETHEUS_DIR",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5051,7 +4996,7 @@
       "name": "POLAR_WORKER_MAX_RETRIES",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5066,7 +5011,7 @@
       "name": "POLAR_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5083,7 +5028,7 @@
       "name": "POLAR_HASH_SECRETS",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5099,7 +5044,7 @@
       "name": "POLAR_CURRENT_HASH_SECRET_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5115,7 +5060,7 @@
       "name": "POLAR_LOCAL_JWKS",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5131,7 +5076,7 @@
       "name": "POLAR_LOCAL_JWK_KID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5146,7 +5091,7 @@
       "name": "POLAR_WWW_AUTHENTICATE_REALM",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5161,7 +5106,7 @@
       "name": "POLAR_CORS_ORIGINS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5198,7 +5143,7 @@
       "name": "POLAR_ALLOWED_HOSTS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5230,7 +5175,7 @@
       "name": "POLAR_POLAR_USER_AGENT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5245,7 +5190,7 @@
       "name": "POLAR_BASE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5272,7 +5217,7 @@
       "name": "POLAR_BACKOFFICE_ENABLED",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5295,7 +5240,7 @@
       "name": "POLAR_BACKOFFICE_HOST",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5317,7 +5262,7 @@
       "name": "POLAR_BACKOFFICE_GOOGLE_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5340,7 +5285,7 @@
       "name": "POLAR_BACKOFFICE_GOOGLE_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5363,7 +5308,7 @@
       "name": "POLAR_BACKOFFICE_GOOGLE_HOSTED_DOMAIN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5386,7 +5331,7 @@
       "name": "POLAR_BACKOFFICE_AUTHENTICATION_SESSION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5401,7 +5346,7 @@
       "name": "POLAR_BACKOFFICE_USER_SESSION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5416,7 +5361,7 @@
       "name": "POLAR_CHECKOUT_LINK_HOST",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5438,7 +5383,7 @@
       "name": "POLAR_FRONTEND_BASE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5470,7 +5415,7 @@
       "name": "POLAR_FRONTEND_DEFAULT_RETURN_PATH",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5485,7 +5430,7 @@
       "name": "POLAR_CHECKOUT_BASE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5517,7 +5462,7 @@
       "name": "POLAR_AUTHENTICATION_SESSION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5532,7 +5477,7 @@
       "name": "POLAR_AUTHENTICATION_SESSION_COOKIE_DOMAIN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5559,7 +5504,7 @@
       "name": "POLAR_APP_REVIEW_EMAIL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5587,7 +5532,7 @@
       "name": "POLAR_APP_REVIEW_OTP_CODE",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5615,7 +5560,7 @@
       "name": "POLAR_MCP_OAUTH2_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5637,7 +5582,7 @@
       "name": "POLAR_OAUTH2_SESSION_STATE_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5652,7 +5597,7 @@
       "name": "POLAR_OAUTH2_SESSION_STATE_COOKIE_DOMAIN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5674,7 +5619,7 @@
       "name": "POLAR_USER_SESSION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5696,7 +5641,7 @@
       "name": "POLAR_USER_SESSION_COOKIE_DOMAIN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5733,7 +5678,7 @@
       "name": "POLAR_CUSTOMER_SESSION_AUTHENTICATION_SESSION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5748,7 +5693,7 @@
       "name": "POLAR_IMPERSONATION_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5763,7 +5708,7 @@
       "name": "POLAR_IMPERSONATION_INDICATOR_COOKIE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5778,7 +5723,7 @@
       "name": "POLAR_IP_GEOLOCATION_DATABASE_DIRECTORY_PATH",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5800,7 +5745,7 @@
       "name": "POLAR_IP_GEOLOCATION_DATABASE_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -5822,7 +5767,7 @@
       "name": "POLAR_POSTGRES_USER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5861,7 +5806,7 @@
       "name": "POLAR_POSTGRES_PWD",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5900,7 +5845,7 @@
       "name": "POLAR_POSTGRES_HOST",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5934,7 +5879,7 @@
       "name": "POLAR_POSTGRES_PORT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5973,7 +5918,7 @@
       "name": "POLAR_POSTGRES_HOST_FALLBACK",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -5995,7 +5940,7 @@
       "name": "POLAR_POSTGRES_PORT_FALLBACK",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6017,7 +5962,7 @@
       "name": "POLAR_POSTGRES_DATABASE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6056,7 +6001,7 @@
       "name": "POLAR_POSTGRES_SSL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6078,7 +6023,7 @@
       "name": "POLAR_POSTGRES_URL_NON_POOLING",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6093,7 +6038,7 @@
       "name": "POLAR_DATABASE_POOL_SIZE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6115,7 +6060,7 @@
       "name": "POLAR_DATABASE_STATEMENT_CACHE_SIZE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6137,7 +6082,7 @@
       "name": "POLAR_DATABASE_PREPARED_STATEMENT_CACHE_SIZE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6159,7 +6104,7 @@
       "name": "POLAR_POSTGRES_READ_USER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6192,7 +6137,7 @@
       "name": "POLAR_POSTGRES_READ_PWD",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6225,7 +6170,7 @@
       "name": "POLAR_POSTGRES_READ_HOST",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6258,7 +6203,7 @@
       "name": "POLAR_POSTGRES_READ_PORT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6291,7 +6236,7 @@
       "name": "POLAR_POSTGRES_READ_HOST_FALLBACK",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6313,7 +6258,7 @@
       "name": "POLAR_POSTGRES_READ_PORT_FALLBACK",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6335,7 +6280,7 @@
       "name": "POLAR_POSTGRES_READ_DATABASE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6368,7 +6313,7 @@
       "name": "POLAR_REDIS_HOST",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6395,7 +6340,7 @@
       "name": "POLAR_REDIS_PORT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6427,7 +6372,7 @@
       "name": "POLAR_REDIS_DB",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6453,7 +6398,7 @@
       "name": "POLAR_REDIS_URL",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6475,7 +6420,7 @@
       "name": "POLAR_EMAIL_RENDERER_BINARY_PATH",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6518,7 +6463,7 @@
       "name": "POLAR_EMAIL_SENDER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6541,7 +6486,7 @@
       "name": "POLAR_RESEND_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6564,7 +6509,7 @@
       "name": "POLAR_RESEND_API_BASE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6579,7 +6524,7 @@
       "name": "POLAR_RESEND_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6602,7 +6547,7 @@
       "name": "POLAR_RESEND_ACTIVE_USERS_SEGMENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6625,7 +6570,7 @@
       "name": "POLAR_EMAIL_FROM_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6647,7 +6592,7 @@
       "name": "POLAR_EMAIL_FROM_DOMAIN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6669,7 +6614,7 @@
       "name": "POLAR_EMAIL_FROM_LOCAL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6684,7 +6629,7 @@
       "name": "POLAR_EMAIL_DEFAULT_REPLY_TO_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6699,7 +6644,7 @@
       "name": "POLAR_EMAIL_DEFAULT_REPLY_TO_EMAIL_ADDRESS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -6714,7 +6659,7 @@
       "name": "POLAR_TURNSTILE_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6747,7 +6692,7 @@
       "name": "POLAR_GITHUB_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6785,7 +6730,7 @@
       "name": "POLAR_GITHUB_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6823,7 +6768,7 @@
       "name": "POLAR_GITHUB_REPOSITORY_BENEFITS_APP_NAMESPACE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6856,7 +6801,7 @@
       "name": "POLAR_GITHUB_REPOSITORY_BENEFITS_APP_IDENTIFIER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6889,7 +6834,7 @@
       "name": "POLAR_GITHUB_REPOSITORY_BENEFITS_APP_PRIVATE_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6922,7 +6867,7 @@
       "name": "POLAR_GITHUB_REPOSITORY_BENEFITS_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6955,7 +6900,7 @@
       "name": "POLAR_GITHUB_REPOSITORY_BENEFITS_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -6988,7 +6933,7 @@
       "name": "POLAR_DISCORD_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7016,7 +6961,7 @@
       "name": "POLAR_DISCORD_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7044,7 +6989,7 @@
       "name": "POLAR_DISCORD_BOT_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7072,7 +7017,7 @@
       "name": "POLAR_DISCORD_BOT_PERMISSIONS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7087,7 +7032,7 @@
       "name": "POLAR_DISCORD_PROXY_URL",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7109,7 +7054,7 @@
       "name": "POLAR_GOOGLE_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7137,7 +7082,7 @@
       "name": "POLAR_GOOGLE_CLIENT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7165,7 +7110,7 @@
       "name": "POLAR_GOOGLE_SERVICE_ACCOUNT_JSON",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7188,7 +7133,7 @@
       "name": "POLAR_ORGANIZATION_REVIEW_AUP_DOCUMENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7203,7 +7148,7 @@
       "name": "POLAR_APPLE_CLIENT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7226,7 +7171,7 @@
       "name": "POLAR_APPLE_TEAM_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7249,7 +7194,7 @@
       "name": "POLAR_APPLE_KEY_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7272,7 +7217,7 @@
       "name": "POLAR_APPLE_KEY_VALUE",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7295,7 +7240,7 @@
       "name": "POLAR_PYDANTIC_AI_GATEWAY_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7345,7 +7290,7 @@
       "name": "POLAR_PYDANTIC_AI_GATEWAY_MODEL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7360,7 +7305,7 @@
       "name": "POLAR_PYDANTIC_AI_GATEWAY_ORGANIZATION_REVIEW_MODEL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7375,7 +7320,7 @@
       "name": "POLAR_FIRECRAWL_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7398,7 +7343,7 @@
       "name": "POLAR_STRIPE_SECRET_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7431,7 +7376,7 @@
       "name": "POLAR_STRIPE_PUBLISHABLE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7464,7 +7409,7 @@
       "name": "POLAR_STRIPE_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7497,7 +7442,7 @@
       "name": "POLAR_STRIPE_CONNECT_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7530,7 +7475,7 @@
       "name": "POLAR_STRIPE_ACCOUNT_RISK_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7563,7 +7508,7 @@
       "name": "POLAR_STRIPE_STATEMENT_DESCRIPTOR",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7578,7 +7523,7 @@
       "name": "POLAR_MERCHANT_MIGRATION_DESTINATION_STRIPE_ACCOUNT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7601,7 +7546,7 @@
       "name": "POLAR_NUMERAL_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7629,7 +7574,7 @@
       "name": "POLAR_SENTRY_DSN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7652,7 +7597,7 @@
       "name": "POLAR_FAVICON_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7667,7 +7612,7 @@
       "name": "POLAR_THUMBNAIL_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7682,7 +7627,7 @@
       "name": "POLAR_POSTHOG_PROJECT_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7705,7 +7650,7 @@
       "name": "POLAR_TINYBIRD_API_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7733,7 +7678,7 @@
       "name": "POLAR_TINYBIRD_API_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7762,7 +7707,7 @@
       "name": "POLAR_TINYBIRD_READ_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7791,7 +7736,7 @@
       "name": "POLAR_TINYBIRD_CLICKHOUSE_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7819,7 +7764,7 @@
       "name": "POLAR_TINYBIRD_CLICKHOUSE_USERNAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7841,7 +7786,7 @@
       "name": "POLAR_TINYBIRD_CLICKHOUSE_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7870,7 +7815,7 @@
       "name": "POLAR_TINYBIRD_WORKSPACE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7892,7 +7837,7 @@
       "name": "POLAR_TINYBIRD_BRANCH",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -7907,7 +7852,7 @@
       "name": "POLAR_LOGO_DEV_PUBLISHABLE_KEY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7930,7 +7875,7 @@
       "name": "POLAR_MEMORY_PROFILE_ENABLED",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7953,7 +7898,7 @@
       "name": "POLAR_MEMORY_PROFILE_INTERVAL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7975,7 +7920,7 @@
       "name": "POLAR_MEMORY_PROFILE_S3_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -7998,7 +7943,7 @@
       "name": "POLAR_LOGFIRE_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8021,7 +7966,7 @@
       "name": "POLAR_S3_LOGS_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8044,7 +7989,7 @@
       "name": "POLAR_LINEAR_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8067,7 +8012,7 @@
       "name": "POLAR_LINEAR_TEAM_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8090,7 +8035,7 @@
       "name": "POLAR_LINEAR_PAYOUT_AMOUNT_MISMATCH_TEMPLATE_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8113,7 +8058,7 @@
       "name": "POLAR_PLAIN_REQUEST_SIGNING_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8136,7 +8081,7 @@
       "name": "POLAR_PLAIN_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8159,7 +8104,7 @@
       "name": "POLAR_PLAIN_CHAT_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8182,7 +8127,7 @@
       "name": "POLAR_PLAIN_DEFAULT_TIER_EXTERNAL_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8204,7 +8149,7 @@
       "name": "POLAR_AWS_ACCESS_KEY_ID",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8242,7 +8187,7 @@
       "name": "POLAR_AWS_SECRET_ACCESS_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8280,7 +8225,7 @@
       "name": "POLAR_AWS_REGION",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8302,7 +8247,7 @@
       "name": "POLAR_AWS_SIGNATURE_VERSION",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8324,7 +8269,7 @@
       "name": "POLAR_AWS_KMS_KEY_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8347,7 +8292,7 @@
       "name": "POLAR_ENCRYPTION_LOCAL_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8363,7 +8308,7 @@
       "name": "POLAR_AWS_JWKS_KMS_KEY_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8386,7 +8331,7 @@
       "name": "POLAR_AWS_JWKS_KMS_PUBLISHED_KEY_IDS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8408,7 +8353,7 @@
       "name": "POLAR_AWS_HASH_SECRET_ARN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8431,7 +8376,7 @@
       "name": "POLAR_WORKER_SQS_ENABLED",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8454,7 +8399,7 @@
       "name": "POLAR_WORKER_SQS_ACTORS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8476,7 +8421,7 @@
       "name": "POLAR_WORKER_SQS_QUEUE_PREFIX",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8498,7 +8443,7 @@
       "name": "POLAR_SQS_ENDPOINT_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -8513,7 +8458,7 @@
       "name": "POLAR_WORKER_SQS_SCHEDULER_ROLE_ARN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8535,7 +8480,7 @@
       "name": "POLAR_S3_FILES_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8573,7 +8518,7 @@
       "name": "POLAR_S3_FILES_PUBLIC_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8611,7 +8556,7 @@
       "name": "POLAR_S3_FILES_PRESIGN_TTL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8633,7 +8578,7 @@
       "name": "POLAR_S3_FILES_DOWNLOAD_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8655,7 +8600,7 @@
       "name": "POLAR_S3_FILES_DOWNLOAD_SALT",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8677,7 +8622,7 @@
       "name": "POLAR_S3_ENDPOINT_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8709,7 +8654,7 @@
       "name": "POLAR_S3_PUBLIC_ENDPOINT_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -8730,7 +8675,7 @@
       "name": "POLAR_MINIO_USER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "prepares"
@@ -8751,7 +8696,7 @@
       "name": "POLAR_MINIO_PWD",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "prepares"
@@ -8772,7 +8717,7 @@
       "name": "POLAR_CHARGEBACK_STOP_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8800,7 +8745,7 @@
       "name": "POLAR_POLAR_ACCESS_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8828,7 +8773,7 @@
       "name": "POLAR_POLAR_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8856,7 +8801,7 @@
       "name": "POLAR_POLAR_ORGANIZATION_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8884,7 +8829,7 @@
       "name": "POLAR_POLAR_SCALE_PRODUCT_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8912,7 +8857,7 @@
       "name": "POLAR_POLAR_API_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8939,7 +8884,7 @@
       "name": "POLAR_CUSTOMER_PORTAL_URL_OVERRIDES",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8961,7 +8906,7 @@
       "name": "POLAR_S3_CUSTOMER_INVOICES_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -8999,7 +8944,7 @@
       "name": "POLAR_S3_CUSTOMER_RECEIPTS_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9026,7 +8971,7 @@
       "name": "POLAR_S3_PAYOUT_INVOICES_BUCKET_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9064,7 +9009,7 @@
       "name": "POLAR_INVOICES_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9079,7 +9024,7 @@
       "name": "POLAR_INVOICES_ADDRESS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9094,7 +9039,7 @@
       "name": "POLAR_INVOICES_ADDITIONAL_INFO",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9116,7 +9061,7 @@
       "name": "POLAR_INVOICES_VAT_NUMBERS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9138,7 +9083,7 @@
       "name": "POLAR_PAYOUT_INVOICES_PREFIX",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9153,7 +9098,7 @@
       "name": "POLAR_TAX_PROCESSORS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9175,7 +9120,7 @@
       "name": "POLAR_TAX_RECORD_PROCESSOR",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9197,7 +9142,7 @@
       "name": "POLAR_TEST_DATABASE_TEMPLATE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9218,7 +9163,7 @@
       "name": "POLAR_WORKER_SECRETS_ARN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -9239,7 +9184,7 @@
       "name": "POLAR_WORKER_SECRETS_VERSION",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -9260,7 +9205,7 @@
       "name": "AUTHLIB_INSECURE_TRANSPORT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9291,7 +9236,7 @@
       "name": "RELEASE_VERSION",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "builds",
@@ -9314,7 +9259,7 @@
       "name": "TAILSCALE_VERSION",
       "secret": false,
       "units": [
-        "polar",
+        "polar@server",
         "infra/tailscale"
       ],
       "used_for": [
@@ -9330,7 +9275,7 @@
       "name": "PROMETHEUS_MULTIPROC_DIR",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9345,7 +9290,7 @@
       "name": "RENDER_INSTANCE_ID",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9360,7 +9305,7 @@
       "name": "RENDER_GIT_COMMIT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9375,7 +9320,7 @@
       "name": "RENDER_CPU_COUNT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9390,7 +9335,7 @@
       "name": "HOSTNAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -9405,7 +9350,7 @@
       "name": "VERCEL",
       "secret": false,
       "units": [
-        "polar",
+        "polar@server",
         "web"
       ],
       "used_for": [
@@ -9423,7 +9368,7 @@
       "name": "VERCEL_URL",
       "secret": false,
       "units": [
-        "polar",
+        "polar@server",
         "web"
       ],
       "used_for": [
@@ -9441,7 +9386,7 @@
       "name": "VERCEL_PROJECT_PRODUCTION_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9457,7 +9402,7 @@
       "name": "VERCEL_BRANCH_URL",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -9473,7 +9418,7 @@
       "name": "VERCEL_ENV",
       "secret": false,
       "units": [
-        "polar",
+        "polar@server",
         "web"
       ],
       "used_for": [
@@ -9498,7 +9443,7 @@
       "name": "OPENAI_API_KEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9514,7 +9459,7 @@
       "name": "LOAD_TEST_API_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9529,7 +9474,7 @@
       "name": "LOAD_TEST_EVENT_EXTERNAL_CUSTOMER_IDS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9544,7 +9489,7 @@
       "name": "LOAD_TEST_EVENT_BATCH_SIZE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9559,7 +9504,7 @@
       "name": "LOAD_TEST_CHECKOUT_CREATE_THRESHOLD",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9574,7 +9519,7 @@
       "name": "LOAD_TEST_CHECKOUT_CONFIRM_THRESHOLD",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9589,7 +9534,7 @@
       "name": "LOAD_TEST_LIST_THRESHOLD",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -9604,7 +9549,7 @@
       "name": "LOAD_TEST_EVENT_INGEST_THRESHOLD",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests"
@@ -10734,7 +10679,7 @@
       "name": "TURBO_TEAM",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests",
@@ -10756,7 +10701,7 @@
       "name": "TURBO_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "tests",
@@ -11342,7 +11287,7 @@
       "name": "WEB_CONCURRENCY",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -11364,7 +11309,7 @@
       "name": "FORWARDED_ALLOW_IPS",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -11391,7 +11336,7 @@
       "name": "dramatiq_prom_host",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -11406,7 +11351,7 @@
       "name": "dramatiq_prom_port",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -11428,7 +11373,7 @@
       "name": "SERVICE_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts",
@@ -11450,7 +11395,7 @@
       "name": "RENDER",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -11465,7 +11410,7 @@
       "name": "RENDER_SERVICE_NAME",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "starts"
@@ -11480,7 +11425,7 @@
       "name": "TS_AUTHKEY",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -11501,7 +11446,7 @@
       "name": "CLOUDFLARE_API_TOKEN",
       "secret": true,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -11522,7 +11467,7 @@
       "name": "PGSSLMODE",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -11543,7 +11488,7 @@
       "name": "PGSSLROOTCERT",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -11564,7 +11509,7 @@
       "name": "AWS_ROLE_ARN",
       "secret": false,
       "units": [
-        "polar"
+        "polar@server"
       ],
       "used_for": [
         "release"
@@ -11809,7 +11754,7 @@
   "logins": [
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "form",
       "at": "clients/apps/web/src/app/(main)/auth/email-otp/page.tsx:12",
       "has": "Page(",
@@ -11832,7 +11777,7 @@
     },
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "form",
       "at": "clients/apps/web/src/app/(main)/auth/email-otp/page.tsx:12",
       "has": "Page(",
@@ -11850,7 +11795,7 @@
     },
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/apps/web/src/utils/auth.ts:16",
       "has": "/v1/auth/github/authorize",
@@ -11871,7 +11816,7 @@
     },
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/apps/web/src/utils/auth.ts:28",
       "has": "/v1/auth/google/authorize",
@@ -11892,7 +11837,7 @@
     },
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/apps/web/src/utils/auth.ts:40",
       "has": "/v1/auth/apple/authorize",
@@ -11913,7 +11858,7 @@
     },
     {
       "interface": "Sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/apps/web/src/app/(main)/auth/sso/[slug]/page.tsx:17",
       "has": "Page(",
@@ -11931,7 +11876,7 @@
     },
     {
       "interface": "Portal sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "form",
       "at": "clients/apps/web/src/app/(main)/[organization]/portal/request/page.tsx:47",
       "has": "Page(",
@@ -11950,7 +11895,7 @@
     },
     {
       "interface": "Mobile sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/apps/app/hooks/oauth.ts:32",
       "has": "useAuthRequest",
@@ -11969,7 +11914,7 @@
     },
     {
       "interface": "CLI sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "external provider",
       "at": "clients/packages/cli/src/services/oauth.ts:28",
       "has": "/oauth2/authorize",
@@ -11990,7 +11935,7 @@
     },
     {
       "interface": "CLI sign in",
-      "unit": "polar",
+      "unit": "polar@clients",
       "method": "token",
       "at": "clients/packages/cli/src/services/auth.ts:44",
       "has": "POLAR_ACCESS_TOKEN",
@@ -12010,7 +11955,7 @@
     },
     {
       "interface": null,
-      "unit": "polar",
+      "unit": "polar@server",
       "method": "token",
       "at": "server/polar/auth/middlewares.py:133",
       "has": "get_auth_subject",
@@ -12029,7 +11974,7 @@
     },
     {
       "interface": "Backoffice sign in",
-      "unit": "polar",
+      "unit": "polar@server",
       "method": "external provider",
       "at": "server/polar/backoffice/auth/endpoints.py:39",
       "has": "backoffice:auth",
@@ -12094,7 +12039,7 @@
   "gaps": [
     {
       "class": "not_established",
-      "unit": "polar",
+      "unit": "polar@clients",
       "what": "two modules are named polar: the server and the root of the pnpm workspace; root tells them apart",
       "why": "server/pyproject.toml:2 and clients/package.json:3 have the same name"
     },
@@ -12172,7 +12117,7 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "the Backoffice has no tests that drive a browser",
       "why": "server/tests/backoffice calls the routes in the process"
     },
@@ -12202,7 +12147,7 @@
     },
     {
       "class": "environment_file",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "server/.env.testing is a committed file of values",
       "why": "its 20 names were read, its values were not"
     },
@@ -12214,19 +12159,19 @@
     },
     {
       "class": "secret_in_source",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "server/polar/config.py:132 holds a default of the signing secret",
       "why": "development default, refused outside development by the deployment's own value"
     },
     {
       "class": "secret_in_source",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "server/polar/config.py:25 holds a development key set",
       "why": "default of POLAR_LOCAL_JWKS at line 136"
     },
     {
       "class": "secret_in_source",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "server/polar/config.py:222, 422, 435, 464 and 479 hold development defaults of the database, S3, encryption, download and MinIO secrets",
       "why": "development defaults"
     },
@@ -12244,13 +12189,13 @@
     },
     {
       "class": "not_established",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "about 60 settings of server/polar/config.py that are durations, limits, fees, retries, lists of words and pool timings (for example lines 93, 96, 112, 117 to 128, 159, 174, 179, 189, 194, 200, 215, 234, 235, 239, 276, 335, 427, 541 to 606, 660) are read as POLAR_ variables too and have no entry",
       "why": "each has a default in the code and no file of the project sets it"
     },
     {
       "class": "not_established",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "TS_ACCEPT_DNS, TS_ENABLE_HEALTH_CHECK, TS_EXTRA_ARGS, TS_HOSTNAME, TS_LOCAL_ADDR_PORT, TS_SERVE_CONFIG, TS_STATE_DIR, TS_USERSPACE and PORT of terraform/modules/render_service/backoffice.tf have no entry",
       "why": "read by the Tailscale container helper and by Render, not by the project"
     },
@@ -12274,13 +12219,13 @@
     },
     {
       "class": "no_test_account",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "the Backoffice asks for a Google account of one domain",
       "why": "server/polar/backoffice/auth/factor.py:57 refuses to work without the client and the domain"
     },
     {
       "class": "external_account_required",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "paid checkouts, payouts, refunds and identity checks need a Stripe account in test mode",
       "why": "POLAR_STRIPE_SECRET_KEY is empty by default (server/polar/config.py:342)"
     },
@@ -12304,7 +12249,7 @@
     },
     {
       "class": "other_kind",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "server tasks lint, lint_check, lint_ast, lint_subquery, lint_org_scope, lint_types, db_reparent, check_migrations, clean, verify_github_app; workspace scripts lint, lint:fix, typecheck, format, format:check, knip, preinstall, release-packages",
       "why": "lint, format, checks and release"
     },
@@ -12388,13 +12333,13 @@
     },
     {
       "class": "not_established",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "the other benchmark commands of the SDKs (.github/workflows/benchmark.yaml:168, 200, 253, 260) are variants of the bench and pytest commands listed",
       "why": "they differ only in the files they exclude"
     },
     {
       "class": "not_established",
-      "unit": "polar",
+      "unit": "polar@server",
       "what": "the Tinybird preparation of CI (.github/workflows/test_server.yaml:499) is not written as a command",
       "why": "its lines handle a token and were not read"
     },

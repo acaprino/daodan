@@ -64,8 +64,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "macOS menu bar app in Swift and AppKit that controls the brightness, volume and contrast of external displays over DDC/CI and of Apple displays."
+      "description": "macOS menu bar app in Swift and AppKit that controls the brightness, volume and contrast of external displays over DDC/CI and of Apple displays.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "MonitorControlHelper",
@@ -100,8 +104,10 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "worker",
-      "description": "Login item helper embedded in the app: macOS starts it at login, it launches MonitorControl and quits."
+      "description": "Login item helper embedded in the app: macOS starts it at login, it launches MonitorControl and quits.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     }
   ],
   "module_edges": [

@@ -99,7 +99,8 @@
         "sphinx",
         "docker",
         "docker-compose",
-        "make"
+        "make",
+        "socketio"
       ],
       "start": {
         "command": "locust",
@@ -112,8 +113,12 @@
         "runner": "pytest"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Python load-testing framework: the locust command runs user scenarios written in Python, distributed over master and workers, with a Flask web UI on port 8089."
+      "description": "Python load-testing framework: the locust command runs user scenarios written in Python, distributed over master and workers, with a Flask web UI on port 8089.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "locust-ui",
@@ -188,8 +193,12 @@
         "runner": "vitest"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React, Redux and Material UI web interface of Locust, also built as an npm library and as the standalone HTML report."
+      "description": "React, Redux and Material UI web interface of Locust, also built as an npm library and as the standalone HTML report.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -211,8 +220,10 @@
         "azure-load-testing"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example Azure Load Testing configurations that run Locust scenarios against gRPC and PostgreSQL."
+      "description": "Example Azure Load Testing configurations that run Locust scenarios against gRPC and PostgreSQL.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": null,
@@ -231,31 +242,36 @@
         "locust"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example Terraform configuration that provisions a distributed Locust master and workers on AWS."
+      "description": "Example Terraform configuration that provisions a distributed Locust master and workers on AWS.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "locust",
       "to": "locust-ui",
-      "kind": "build-artifact",
+      "kind": "build-dependency",
       "declared_in": "hatch_build.py:16",
-      "note": "Hatchling BuildFrontend hook runs yarn install and yarn build in locust/webui during sdist packaging unless SKIP_PRE_BUILD is set."
+      "note": "Hatchling BuildFrontend hook runs yarn install and yarn build in locust/webui during sdist packaging unless SKIP_PRE_BUILD is set.",
+      "via": "build-artifact"
     },
     {
       "from": "locust",
       "to": "locust-ui",
-      "kind": "static-assets",
+      "kind": "assets",
       "declared_in": "locust/html.py:13",
-      "note": "WebUI and get_html_report render compiled Jinja2 templates and serve static bundles from locust/webui/dist."
+      "note": "WebUI and get_html_report render compiled Jinja2 templates and serve static bundles from locust/webui/dist.",
+      "via": "static-assets"
     },
     {
       "from": "locust-ui",
       "to": "locust",
-      "kind": "http-api",
+      "kind": "http",
       "declared_in": "locust/webui/src/redux/api/swarm.ts:24",
-      "note": "RTK Query API client and Reports links call the Flask HTTP endpoints served by locust/web.py."
+      "note": "RTK Query API client and Reports links call the Flask HTTP endpoints served by locust/web.py.",
+      "via": "http-api"
     },
     {
       "from": "examples/azure",
@@ -347,18 +363,6 @@
       "used_by": [
         "locust/contrib/dns.py::DNSClient",
         "locust/contrib/dns.py::DNSUser"
-      ]
-    },
-    {
-      "registry": "socketio",
-      "type": "servizio o API",
-      "declared_in": [
-        "locust/contrib/socketio.py:7",
-        "pyproject.toml:49"
-      ],
-      "used_by": [
-        "locust/contrib/socketio.py::SocketIOClient",
-        "locust/contrib/socketio.py::SocketIOUser"
       ]
     },
     {
@@ -1010,11 +1014,6 @@
       "caller": "locust/contrib/dns.py:17",
       "to": "DNS target resolver",
       "what": "DNS query execution via dnspython"
-    },
-    {
-      "caller": "locust/contrib/socketio.py:20",
-      "to": "socketio",
-      "what": "Socket.IO connection and event emission via python-socketio"
     },
     {
       "caller": "locust/contrib/oai.py:47",

@@ -89,8 +89,12 @@
         "declared_in": ".github/workflows/elixir.yml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Phoenix web analytics application that collects events, stores them in ClickHouse and serves the dashboard, the API and the site settings."
+      "description": "Phoenix web analytics application that collects events, stores them in ClickHouse and serves the dashboard, the API and the site settings.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "assets",
@@ -140,8 +144,12 @@
         "declared_in": "assets/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React and TypeScript dashboard front end bundled by Mix into the server's static files."
+      "description": "React and TypeScript dashboard front end bundled by Mix into the server's static files.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "e2e",
@@ -175,8 +183,10 @@
         "declared_in": "e2e/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end suite that drives the dashboard, team and site settings pages of a running server."
+      "description": "Playwright end-to-end suite that drives the dashboard, team and site settings pages of a running server.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": null,
@@ -226,8 +236,10 @@
         "declared_in": "tracker/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Source of the Plausible tracking script, compiled with Rollup into the script variants the server serves and the npm package publishes."
+      "description": "Source of the Plausible tracking script, compiled with Rollup into the script variants the server serves and the npm package publishes.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@plausible-analytics/tracker",
@@ -245,8 +257,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Published npm package of the Plausible frontend tracking library, holding the compiled script and its type definitions."
+      "description": "Published npm package of the Plausible frontend tracking library, holding the compiled script and its type definitions.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -265,8 +279,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Terraform configuration of the Checkly checks that monitor the hosted product."
+      "description": "Terraform configuration of the Checkly checks that monitor the hosted product.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -283,7 +299,7 @@
     {
       "from": "assets",
       "to": "plausible",
-      "kind": "code generation",
+      "kind": "codegen",
       "at": "assets/package.json:13",
       "via": "json2ts on the query schema",
       "declared_in": [
@@ -293,7 +309,7 @@
     {
       "from": "plausible",
       "to": "assets",
-      "kind": "build",
+      "kind": "build-dependency",
       "at": "config/config.exs:23",
       "via": "esbuild and tailwind of Mix bundle assets into priv/static",
       "declared_in": [
@@ -303,7 +319,7 @@
     {
       "from": "plausible",
       "to": "tracker",
-      "kind": "file",
+      "kind": "dependency",
       "at": "lib/plausible_web/tracker.ex:11",
       "via": "compiled scripts in priv/tracker/js, read at compile time and served",
       "declared_in": [
@@ -314,7 +330,7 @@
     {
       "from": "plausible",
       "to": "tracker",
-      "kind": "file",
+      "kind": "dependency",
       "at": "extra/lib/plausible/installation_support/checks/detection.ex:19",
       "via": "compiled scripts in priv/tracker/installation_support",
       "declared_in": [
@@ -334,7 +350,7 @@
     {
       "from": "tracker",
       "to": "@plausible-analytics/tracker",
-      "kind": "build",
+      "kind": "build-dependency",
       "at": "tracker/package.json:16",
       "via": "compile.js writes the module of the package",
       "declared_in": [
@@ -514,7 +530,7 @@
       ]
     },
     {
-      "registry": "opentelemetry",
+      "registry": null,
       "type": "servizio o API",
       "declared_in": [
         "mix.exs",
@@ -522,7 +538,8 @@
       ],
       "used_by": [
         "lib/plausible/application.ex::setup_opentelemetry"
-      ]
+      ],
+      "name": "OpenTelemetry Collector"
     },
     {
       "registry": "prometheus",

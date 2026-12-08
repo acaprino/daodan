@@ -71,8 +71,10 @@
         "declared_in": "Makefile"
       },
       "runnable": true,
-      "type": "service",
-      "description": "The Owncast server: a self-hosted live video streaming and chat server that takes RTMP, transcodes with ffmpeg to HLS and serves the web interface, the admin and the API."
+      "description": "The Owncast server: a self-hosted live video streaming and chat server that takes RTMP, transcodes with ffmpeg to HLS and serves the web interface, the admin and the API.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "github.com/owncast/owncast/tools",
@@ -101,8 +103,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Go module that pins the development tools of the repository (oapi-codegen, sqlc, golangci-lint, lefthook) behind a build tag."
+      "description": "Go module that pins the development tools of the repository (oapi-codegen, sqlc, golangci-lint, lefthook) behind a build tag.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "owncast-web",
@@ -174,8 +178,12 @@
         "declared_in": "web/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Next.js web front end of Owncast: the viewer page with player and chat, and the admin interface, with its Storybook."
+      "description": "The Next.js web front end of Owncast: the viewer page with player and chat, and the admin interface, with its Storybook.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -195,8 +203,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test helpers that stream a test video, fake chat users and populate content on a running Owncast server."
+      "description": "Test helpers that stream a test video, fake chat users and populate content on a running Owncast server.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "owncast-load-tests",
@@ -216,8 +226,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "benchmark",
-      "description": "Artillery load scenarios against the HTTP API, the chat websocket and HLS of a running server."
+      "description": "Artillery load scenarios against the HTTP API, the chat websocket and HLS of a running server.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": null,
@@ -243,8 +255,10 @@
         "declared_in": "test/automated/api/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Jest and Supertest integration tests of the Owncast HTTP API against a server built from source."
+      "description": "Jest and Supertest integration tests of the Owncast HTTP API against a server built from source.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "owncast-auth-gate-integration-tests",
@@ -274,8 +288,10 @@
         "declared_in": "test/automated/auth/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Jest integration tests of the OAuth authentication gate, with a fake OAuth provider and a gate plugin."
+      "description": "Jest integration tests of the OAuth authentication gate, with a fake OAuth provider and a gate plugin.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "oauth-gate-test",
@@ -296,8 +312,10 @@
         "declared_in": "test/automated/auth/oauth-gate-test/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Fixture plugin of the auth gate tests, built with the Owncast plugin SDK."
+      "description": "Fixture plugin of the auth gate tests, built with the Owncast plugin SDK.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "owncast-browser-tests",
@@ -325,8 +343,10 @@
         "declared_in": "test/automated/browser/run.sh"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Cypress browser tests of the viewer page and the admin interface against a running server."
+      "description": "Cypress browser tests of the viewer page and the admin interface against a running server.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": null,
@@ -351,8 +371,10 @@
         "declared_in": "test/automated/hls/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Jest tests of the HLS output of a running server, on disk and on S3."
+      "description": "Jest tests of the HLS output of a running server, on disk and on S3.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "owncast-plugin-integration-tests",
@@ -376,8 +398,10 @@
         "declared_in": "test/automated/plugins/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Jest integration tests of the server's plugin system, with JavaScript and native WebAssembly plugins."
+      "description": "Jest integration tests of the server's plugin system, with JavaScript and native WebAssembly plugins.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "native-wasm-test",
@@ -403,8 +427,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Rust WebAssembly fixture plugin of the plugin integration tests, built with Extism."
+      "description": "Rust WebAssembly fixture plugin of the plugin integration tests, built with Extism.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "screenshots",
@@ -423,8 +449,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Script that takes screenshots of a local Owncast page in many browsers through BrowserStack."
+      "description": "Script that takes screenshots of a local Owncast page in many browsers through BrowserStack.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -441,14 +469,14 @@
     {
       "from": "owncast-web",
       "to": "github.com/owncast/owncast",
-      "kind": "websocket",
+      "kind": "ipc",
       "at": "web/services/websocket-service.ts:57",
       "via": "/ws"
     },
     {
       "from": "github.com/owncast/owncast",
       "to": "owncast-web",
-      "kind": "embeds the build output",
+      "kind": "embeds",
       "at": "static/static.go:17",
       "via": "static/web",
       "declared_in": [
@@ -458,7 +486,7 @@
     {
       "from": "github.com/owncast/owncast/tools",
       "to": "github.com/owncast/owncast",
-      "kind": "generates code",
+      "kind": "codegen",
       "at": "build/gen-api.sh:32",
       "via": "oapi-codegen into webserver/handlers/generated",
       "declared_in": [
@@ -468,7 +496,7 @@
     {
       "from": "github.com/owncast/owncast/tools",
       "to": "github.com/owncast/owncast",
-      "kind": "generates code",
+      "kind": "codegen",
       "at": "Makefile:67",
       "via": "sqlc into db",
       "declared_in": [
@@ -478,63 +506,63 @@
     {
       "from": "test/automated/api",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/tools.sh:86",
       "via": "go build -cover, then HTTP on port 8080"
     },
     {
       "from": "owncast-auth-gate-integration-tests",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/auth/run.sh:83",
       "via": "tools.sh start_owncast"
     },
     {
       "from": "owncast-auth-gate-integration-tests",
       "to": "oauth-gate-test",
-      "kind": "builds with the plugin SDK",
+      "kind": "build-dependency",
       "at": "test/automated/auth/run.sh:76",
       "via": "copied into the SDK checkout"
     },
     {
       "from": "owncast-browser-tests",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/browser/run.sh:119",
       "via": "tools.sh start_owncast"
     },
     {
       "from": "owncast-browser-tests",
       "to": "owncast-web",
-      "kind": "builds",
+      "kind": "build-dependency",
       "at": "test/automated/browser/run.sh:56",
       "via": "build/web/bundleWeb.sh"
     },
     {
       "from": "test/automated/hls",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/hls/run.sh:13",
       "via": "tools.sh start_owncast"
     },
     {
       "from": "owncast-plugin-integration-tests",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/plugins/run.sh:129",
       "via": "tools.sh start_owncast"
     },
     {
       "from": "owncast-plugin-integration-tests",
       "to": "native-wasm-test",
-      "kind": "builds and installs",
+      "kind": "build-dependency",
       "at": "test/automated/plugins/run.sh:117",
       "via": "cargo build, copied into data/plugins"
     },
     {
       "from": "screenshots",
       "to": "github.com/owncast/owncast",
-      "kind": "builds and runs",
+      "kind": "launches",
       "at": "test/automated/screenshots/run.sh:29",
       "via": "tools.sh start_owncast"
     },
@@ -548,7 +576,7 @@
     {
       "from": "test",
       "to": "github.com/owncast/owncast",
-      "kind": "http and websocket",
+      "kind": "ipc",
       "at": "test/fakeChat.js:26",
       "via": "http://localhost:8080"
     }
@@ -6807,7 +6835,7 @@
     },
     {
       "caller": "services/plugins/manager.go:1804",
-      "to": null,
+      "to": "Plugin sandboxed network host",
       "what": "a plugin with the network permission reaches the hosts its manifest allows, through the sandbox"
     },
     {

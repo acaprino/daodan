@@ -76,8 +76,12 @@
         "declared_in": "package.json"
       },
       "runnable": true,
-      "type": "android",
-      "description": "The Mattermost mobile app in React Native and Expo: the TypeScript code of its screens, stores and actions, bundled by Metro for the Android and iOS apps."
+      "description": "The Mattermost mobile app in React Native and Expo: the TypeScript code of its screens, stores and actions, bundled by Metro for the Android and iOS apps.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "mattermost-mobile-e2e",
@@ -113,8 +117,10 @@
         "declared_in": "detox/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end tests of Mattermost Mobile with Detox, with the webhook server the suites call and the scripts that provision test servers."
+      "description": "End-to-end tests of Mattermost Mobile with Detox, with the webhook server the suites call and the scripts that provision test servers.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "mattermost-mobile-maestro",
@@ -147,8 +153,10 @@
         "declared_in": "detox/maestro/package.json"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Maestro system-level end-to-end flows for Mattermost Mobile, with their fixtures and scripts."
+      "description": "Maestro system-level end-to-end flows for Mattermost Mobile, with their fixtures and scripts.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@mattermost/calls-native",
@@ -175,8 +183,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Native PushKit and CallKit bridge for Mattermost Calls, a React Native module."
+      "description": "Native PushKit and CallKit bridge for Mattermost Calls, a React Native module.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "mattermost-hardware-keyboard",
@@ -203,8 +213,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "React Native module that captures hardware keyboard events."
+      "description": "React Native module that captures hardware keyboard events.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mattermost/rnshare",
@@ -232,8 +244,10 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "React Native module of the Mattermost share extension for Android."
+      "description": "React Native module of the Mattermost share extension for Android.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mattermost/rnutils",
@@ -265,8 +279,10 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Native utility functions for the Mattermost app, a React Native module for Android and iOS."
+      "description": "Native utility functions for the Mattermost app, a React Native module for Android and iOS.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mattermost/secure-pdf-viewer",
@@ -293,8 +309,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Secure in-app PDF viewer component for React Native, with password protection support."
+      "description": "Secure in-app PDF viewer component for React Native, with password protection support.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -342,8 +360,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the Android Gradle build: plugins, repositories and settings that include :app and the autolinked libraries."
+      "description": "Root of the Android Gradle build: plugins, repositories and settings that include :app and the autolinked libraries.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -381,8 +401,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "android",
-      "description": "The Android application of Mattermost Mobile: the native shell, its manifest, push notification and share code around the React Native bundle."
+      "description": "The Android application of Mattermost Mobile: the native shell, its manifest, push notification and share code around the React Native bundle.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "mattermost-mobile-test-runner",
@@ -408,8 +432,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Kotlin JVM project that runs one JUnit test of the push notification error formatting of the Android app (a symlink to its source), apart from the Android build."
+      "description": "Kotlin JVM project that runs one JUnit test of the push notification error formatting of the Android app (a symlink to its source), apart from the Android build.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Mattermost",
@@ -458,8 +484,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "The iOS application target of Mattermost Mobile: the native shell around the React Native bundle, embedding the two extensions."
+      "description": "The iOS application target of Mattermost Mobile: the native shell around the React Native bundle, embedding the two extensions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "NotificationService",
@@ -484,8 +514,10 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "worker",
-      "description": "iOS notification service extension that processes incoming push notifications before the system shows them."
+      "description": "iOS notification service extension that processes incoming push notifications before the system shows them.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "MattermostShare",
@@ -511,8 +543,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "iOS share extension that posts content from the system share sheet to Mattermost."
+      "description": "iOS share extension that posts content from the system share sheet to Mattermost.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "Gekidou",
@@ -536,8 +572,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Gekidou core Swift library: database, network, cache and push notification code shared by the iOS app and its extensions."
+      "description": "Gekidou core Swift library: database, network, cache and push notification code shared by the iOS app and its extensions.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -559,130 +597,152 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Fastlane lanes and their environment files that build, sign and publish the Android and iOS apps."
+      "description": "Fastlane lanes and their environment files that build, sign and publish the Android and iOS apps.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "mattermost-mobile",
       "to": "@mattermost/calls-native",
-      "kind": "npm file dependency",
-      "at": "package.json:28"
+      "kind": "dependency",
+      "at": "package.json:28",
+      "via": "npm file dependency"
     },
     {
       "from": "mattermost-mobile",
       "to": "mattermost-hardware-keyboard",
-      "kind": "npm file dependency",
-      "at": "package.json:30"
+      "kind": "dependency",
+      "at": "package.json:30",
+      "via": "npm file dependency"
     },
     {
       "from": "mattermost-mobile",
       "to": "@mattermost/rnshare",
-      "kind": "npm file dependency",
-      "at": "package.json:35"
+      "kind": "dependency",
+      "at": "package.json:35",
+      "via": "npm file dependency"
     },
     {
       "from": "mattermost-mobile",
       "to": "@mattermost/rnutils",
-      "kind": "npm file dependency",
-      "at": "package.json:36"
+      "kind": "dependency",
+      "at": "package.json:36",
+      "via": "npm file dependency"
     },
     {
       "from": "mattermost-mobile",
       "to": "@mattermost/secure-pdf-viewer",
-      "kind": "npm file dependency",
-      "at": "package.json:37"
+      "kind": "dependency",
+      "at": "package.json:37",
+      "via": "npm file dependency"
     },
     {
       "from": "android",
       "to": ":app",
-      "kind": "gradle subproject",
-      "at": "android/settings.gradle:38"
+      "kind": "workspace-member",
+      "at": "android/settings.gradle:38",
+      "via": "gradle subproject"
     },
     {
       "from": ":app",
       "to": "mattermost-mobile",
-      "kind": "bundle of the JavaScript entry",
-      "at": "android/app/build.gradle:39"
+      "kind": "build-dependency",
+      "at": "android/app/build.gradle:39",
+      "via": "bundle of the JavaScript entry"
     },
     {
       "from": ":app",
       "to": "@mattermost/rnshare",
-      "kind": "autolinked Gradle library (and its classes)",
-      "at": "android/app/build.gradle:52"
+      "kind": "dependency",
+      "at": "android/app/build.gradle:52",
+      "via": "autolinked Gradle library (and its classes)"
     },
     {
       "from": ":app",
       "to": "@mattermost/rnutils",
-      "kind": "autolinked Gradle library (and its classes)",
-      "at": "android/app/src/main/java/com/mattermost/rnbeta/CustomPushNotification.kt:12"
+      "kind": "dependency",
+      "at": "android/app/src/main/java/com/mattermost/rnbeta/CustomPushNotification.kt:12",
+      "via": "autolinked Gradle library (and its classes)"
     },
     {
       "from": ":app",
       "to": "mattermost-hardware-keyboard",
-      "kind": "autolinked Gradle library (and its classes)",
-      "at": "android/app/src/main/java/com/mattermost/rnbeta/MainActivity.kt:12"
+      "kind": "dependency",
+      "at": "android/app/src/main/java/com/mattermost/rnbeta/MainActivity.kt:12",
+      "via": "autolinked Gradle library (and its classes)"
     },
     {
       "from": "Mattermost",
       "to": "mattermost-mobile",
-      "kind": "bundle of the JavaScript entry",
-      "at": "ios/bundleReactNative.sh:7"
+      "kind": "build-dependency",
+      "at": "ios/bundleReactNative.sh:7",
+      "via": "bundle of the JavaScript entry"
     },
     {
       "from": "Mattermost",
       "to": "Gekidou",
-      "kind": "pod by path",
-      "at": "ios/Podfile:84"
+      "kind": "dependency",
+      "at": "ios/Podfile:84",
+      "via": "pod by path"
     },
     {
       "from": "NotificationService",
       "to": "Gekidou",
-      "kind": "pod by path",
-      "at": "ios/Podfile:98"
+      "kind": "dependency",
+      "at": "ios/Podfile:98",
+      "via": "pod by path"
     },
     {
       "from": "MattermostShare",
       "to": "Gekidou",
-      "kind": "pod by path",
-      "at": "ios/Podfile:105"
+      "kind": "dependency",
+      "at": "ios/Podfile:105",
+      "via": "pod by path"
     },
     {
       "from": "mattermost-mobile-test-runner",
       "to": ":app",
-      "kind": "symbolic link to one source of the app",
-      "at": "test-runner/src/main/kotlin/com/mattermost/helpers/push_notification/ErrorFormatting.kt"
+      "kind": "dependency",
+      "at": "test-runner/src/main/kotlin/com/mattermost/helpers/push_notification/ErrorFormatting.kt",
+      "via": "symbolic link to one source of the app"
     },
     {
       "from": "mattermost-mobile-e2e",
       "to": ":app",
-      "kind": "package under test",
-      "at": "detox/.detoxrc.json:20"
+      "kind": "tests",
+      "at": "detox/.detoxrc.json:20",
+      "via": "package under test"
     },
     {
       "from": "mattermost-mobile-e2e",
       "to": "Mattermost",
-      "kind": "package under test",
-      "at": "detox/.detoxrc.json:11"
+      "kind": "tests",
+      "at": "detox/.detoxrc.json:11",
+      "via": "package under test"
     },
     {
       "from": ":app",
       "to": "mattermost-mobile-e2e",
-      "kind": "Gradle subproject taken from detox/node_modules, when installed",
-      "at": "android/settings.gradle:70"
+      "kind": "workspace-member",
+      "at": "android/settings.gradle:70",
+      "via": "Gradle subproject taken from detox/node_modules, when installed"
     },
     {
       "from": "fastlane",
       "to": "android",
-      "kind": "gradle build",
-      "at": "fastlane/Fastfile:993"
+      "kind": "build-dependency",
+      "at": "fastlane/Fastfile:993",
+      "via": "gradle build"
     },
     {
       "from": "fastlane",
       "to": "Mattermost",
-      "kind": "xcodebuild",
-      "at": "fastlane/Fastfile:777"
+      "kind": "build-dependency",
+      "at": "fastlane/Fastfile:777",
+      "via": "xcodebuild"
     }
   ],
   "externals": [
@@ -6152,7 +6212,13 @@
     },
     {
       "caller": "app/screens/sso/sso_authentication.tsx:75",
-      "to": "Identity provider (SAML, GitLab, Google, Entra ID, OpenID)",
+      "to": [
+        "Identity provider (SAML",
+        "GitLab",
+        "Google",
+        "Entra ID",
+        "OpenID)"
+      ],
       "what": "browser session on the server's login address, which redirects to the provider"
     },
     {

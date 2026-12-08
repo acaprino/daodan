@@ -86,7 +86,7 @@
         "docker",
         "docker-compose",
         "distroless",
-        "github-actions",
+        "github.actions",
         "clippy"
       ],
       "start": {
@@ -101,8 +101,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Self-hosted pastebin, file share and URL shortener served as Actix-web server-rendered pages."
+      "description": "Self-hosted pastebin, file share and URL shortener served as Actix-web server-rendered pages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

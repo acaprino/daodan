@@ -58,8 +58,12 @@
         "declared_in": "Makefile:26"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Self-hosted pastebin powered by Git: the Echo and GORM web server with its SSH and HTTP Git access and command line."
+      "description": "Self-hosted pastebin powered by Git: the Echo and GORM web server with its SSH and HTTP Git access and command line.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "opengist",
@@ -106,8 +110,10 @@
         "declared_in": "package.json:6"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Front-end assets of the web app (TypeScript with htmx, hyperscript, CodeMirror and Tailwind CSS) that Vite builds and the Go server embeds and serves to its pages."
+      "description": "Front-end assets of the web app (TypeScript with htmx, hyperscript, CodeMirror and Tailwind CSS) that Vite builds and the Go server embeds and serves to its pages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "opengist-docs",
@@ -144,29 +150,31 @@
         "declared_in": "docs/package.json:9"
       },
       "runnable": false,
-      "type": "docs",
-      "description": "VitePress documentation site of Opengist."
+      "description": "VitePress documentation site of Opengist.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "github.com/thomiceli/opengist",
       "to": "opengist",
-      "kind": "embeds the build output",
+      "kind": "embeds",
       "at": "public/fs_embed.go:7",
       "via": "go:embed of .vite/manifest.json and assets, with the build tag fs_embed"
     },
     {
       "from": "github.com/thomiceli/opengist",
       "to": "opengist",
-      "kind": "generated manifest",
+      "kind": "codegen",
       "at": "internal/web/server/renderer.go:279",
       "via": ".vite/manifest.json, the entries the templates name"
     },
     {
       "from": "github.com/thomiceli/opengist",
       "to": "opengist",
-      "kind": "http (development)",
+      "kind": "http",
       "at": "internal/web/server/renderer.go:105",
       "via": "pages name the Vite dev server http://localhost:16157 when OG_DEV is 1"
     },
@@ -183,14 +191,14 @@
     {
       "from": "opengist-docs",
       "to": "github.com/thomiceli/opengist",
-      "kind": "reads a file at build",
+      "kind": "build-dependency",
       "at": "docs/.vitepress/openapi.ts:6",
       "via": "internal/web/handlers/api/openapi.yaml"
     },
     {
       "from": "opengist-docs",
       "to": "github.com/thomiceli/opengist",
-      "kind": "includes a file at build",
+      "kind": "build-dependency",
       "at": "docs/changelog.md:6",
       "via": "CHANGELOG.md"
     }

@@ -20,8 +20,12 @@
         "Briefcase"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result."
+      "description": "Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [],

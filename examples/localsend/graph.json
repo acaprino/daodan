@@ -33,8 +33,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the pub workspace that groups the Flutter app and its two Dart packages."
+      "description": "Root of the pub workspace that groups the Flutter app and its two Dart packages.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": null,
@@ -63,8 +65,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the Cargo workspace that groups the core crate, the CLI, the signaling server and the Rust library of the app."
+      "description": "Root of the Cargo workspace that groups the core crate, the CLI, the signaling server and the Rust library of the app.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "localsend_app",
@@ -134,8 +138,12 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": true,
-      "type": "android",
-      "description": "LocalSend, a Flutter app that shares files and messages with nearby devices over the local network on mobile and desktop."
+      "description": "LocalSend, a Flutter app that shares files and messages with nearby devices over the local network on mobile and desktop.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "localsend_isolates",
@@ -178,8 +186,10 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Dart package that runs the networking work of the app in isolates and binds the Rust library through flutter_rust_bridge."
+      "description": "Dart package that runs the networking work of the app in isolates and binds the Rust library through flutter_rust_bridge.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "typed_isolates",
@@ -205,8 +215,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Small Dart package that gives typed messaging between isolates."
+      "description": "Small Dart package that gives typed messaging between isolates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -247,8 +259,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Flutter FFI plugin package with no code of its own that builds and bundles the Rust library through Cargokit on each platform."
+      "description": "Flutter FFI plugin package with no code of its own that builds and bundles the Rust library through Cargokit on each platform.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "build_tool",
@@ -277,8 +291,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Vendored Cargokit Dart tool that the native builds call to compile the Rust library."
+      "description": "Vendored Cargokit Dart tool that the native builds call to compile the Rust library.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "localsend",
@@ -327,8 +343,10 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Rust core of the LocalSend protocol: discovery, HTTP and WebRTC transfer, certificates and the web share pages."
+      "description": "Rust core of the LocalSend protocol: discovery, HTTP and WebRTC transfer, certificates and the web share pages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -362,8 +380,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Rust library of the app that exposes the core crate to Dart through flutter_rust_bridge."
+      "description": "Rust library of the app that exposes the core crate to Dart through flutter_rust_bridge.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "server",
@@ -406,8 +426,10 @@
         "declared_in": ".github/workflows/ci.yml"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Axum signaling server that relays WebRTC signaling between LocalSend peers."
+      "description": "Axum signaling server that relays WebRTC signaling between LocalSend peers.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "localsend-cli",
@@ -446,8 +468,12 @@
         "declared_in": "cli/Cargo.toml"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Terminal client of LocalSend with a Ratatui interface that sends and receives files."
+      "description": "Terminal client of LocalSend with a Ratatui interface that sends and receives files.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": null,
@@ -475,8 +501,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the Android Gradle build that includes the :app host project."
+      "description": "Root of the Android Gradle build that includes the :app host project.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -518,8 +546,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "android",
-      "description": "Android host application of LocalSend: the Flutter activity, the quick tile service, the file helpers and the Gradle build."
+      "description": "Android host application of LocalSend: the Flutter activity, the quick tile service, the file helpers and the Gradle build.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": null,
@@ -551,8 +583,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Gradle build of the Rust plugin for Android that applies Cargokit to compile the Rust library, with no code of its own."
+      "description": "Gradle build of the Rust plugin for Android that applies Cargokit to compile the Rust library, with no code of its own.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": null,
@@ -584,8 +618,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "iOS host Xcode project that runs LocalSend on iPhone and iPad."
+      "description": "iOS host Xcode project that runs LocalSend on iPhone and iPad.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": null,
@@ -613,8 +651,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "macOS host Xcode project that runs LocalSend in a native window."
+      "description": "macOS host Xcode project that runs LocalSend in a native window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": null,
@@ -641,8 +683,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "GTK host runner, built with CMake, that runs LocalSend on Linux."
+      "description": "GTK host runner, built with CMake, that runs LocalSend on Linux.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": null,
@@ -671,102 +717,120 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "windows",
-      "description": "Win32 host runner, built with CMake, that runs LocalSend on Windows."
+      "description": "Win32 host runner, built with CMake, that runs LocalSend on Windows.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "localsend_app",
       "to": "localsend_isolates",
-      "kind": "pub path dependency",
-      "at": "app/pubspec.yaml:38"
+      "kind": "dependency",
+      "at": "app/pubspec.yaml:38",
+      "via": "pub path dependency"
     },
     {
       "from": "localsend_isolates",
       "to": "packages/localsend_isolates/rust_builder",
-      "kind": "pub path dependency",
-      "at": "packages/localsend_isolates/pubspec.yaml:26"
+      "kind": "dependency",
+      "at": "packages/localsend_isolates/pubspec.yaml:26",
+      "via": "pub path dependency"
     },
     {
       "from": "localsend_isolates",
       "to": "typed_isolates",
-      "kind": "pub path dependency",
-      "at": "packages/localsend_isolates/pubspec.yaml:28"
+      "kind": "dependency",
+      "at": "packages/localsend_isolates/pubspec.yaml:28",
+      "via": "pub path dependency"
     },
     {
       "from": "localsend_isolates",
       "to": "packages/localsend_isolates/rust",
-      "kind": "generated binding (flutter_rust_bridge)",
+      "kind": "codegen",
       "at": "packages/localsend_isolates/lib/util/rust_init.dart:19",
       "declared_in": [
         "packages/localsend_isolates/flutter_rust_bridge.yaml:2"
-      ]
+      ],
+      "via": "generated binding (flutter_rust_bridge)"
     },
     {
       "from": "packages/localsend_isolates/rust",
       "to": "localsend",
-      "kind": "cargo path dependency",
-      "at": "packages/localsend_isolates/rust/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "packages/localsend_isolates/rust/Cargo.toml:16",
+      "via": "cargo path dependency"
     },
     {
       "from": "server",
       "to": "localsend",
-      "kind": "cargo path dependency",
-      "at": "server/Cargo.toml:11"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:11",
+      "via": "cargo path dependency"
     },
     {
       "from": "localsend-cli",
       "to": "localsend",
-      "kind": "cargo path dependency",
-      "at": "cli/Cargo.toml:11"
+      "kind": "dependency",
+      "at": "cli/Cargo.toml:11",
+      "via": "cargo path dependency"
     },
     {
       "from": "packages/localsend_isolates/rust_builder",
       "to": "packages/localsend_isolates/rust",
-      "kind": "native build (Cargokit)",
-      "at": "packages/localsend_isolates/rust_builder/linux/CMakeLists.txt:11"
+      "kind": "build-dependency",
+      "at": "packages/localsend_isolates/rust_builder/linux/CMakeLists.txt:11",
+      "via": "native build (Cargokit)"
     },
     {
       "from": "packages/localsend_isolates/rust_builder/android",
       "to": "packages/localsend_isolates/rust",
-      "kind": "native build (Cargokit)",
-      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:54"
+      "kind": "build-dependency",
+      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:54",
+      "via": "native build (Cargokit)"
     },
     {
       "from": "packages/localsend_isolates/rust_builder",
       "to": "build_tool",
-      "kind": "build script",
-      "at": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:15"
+      "kind": "build-dependency",
+      "at": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:15",
+      "via": "build script"
     },
     {
       "from": "packages/localsend_isolates/rust_builder/android",
       "to": "build_tool",
-      "kind": "build script",
-      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:52"
+      "kind": "build-dependency",
+      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:52",
+      "via": "build script"
     },
     {
       "from": "packages/localsend_isolates/rust_builder",
       "to": "packages/localsend_isolates/rust_builder/android",
-      "kind": "Flutter plugin platform",
-      "at": "packages/localsend_isolates/rust_builder/pubspec.yaml:25"
+      "kind": "build-dependency",
+      "at": "packages/localsend_isolates/rust_builder/pubspec.yaml:25",
+      "via": "Flutter plugin platform"
     },
     {
       "from": "app/android",
       "to": ":app",
-      "kind": "gradle include",
-      "at": "app/android/settings.gradle:25"
+      "kind": "dependency",
+      "at": "app/android/settings.gradle:25",
+      "via": "gradle include"
     },
     {
       "from": ":app",
       "to": "localsend_app",
-      "kind": "flutter source",
-      "at": "app/android/app/build.gradle:87"
+      "kind": "dependency",
+      "at": "app/android/app/build.gradle:87",
+      "via": "flutter source"
     },
     {
       "from": "localsend_app",
       "to": "server",
-      "kind": "websocket",
+      "kind": "ipc",
       "at": "app/lib/provider/network/webrtc/signaling_provider.dart:90",
       "via": "wss://public.localsend.org/v1/ws, a deployment of this crate; not reached in this version (webRTCEnabled is false)",
       "declared_in": [
@@ -2462,32 +2526,50 @@
   "external_calls": [
     {
       "caller": "app/lib/provider/purchase_provider.dart:28",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "stream of the purchase states"
     },
     {
       "caller": "app/lib/provider/purchase_provider.dart:66",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "prices of the products"
     },
     {
       "caller": "app/lib/provider/purchase_provider.dart:111",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "completion of a purchase"
     },
     {
       "caller": "app/lib/provider/purchase_provider.dart:153",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "restore of the purchases"
     },
     {
       "caller": "app/lib/provider/purchase_provider.dart:178",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "details of one product"
     },
     {
       "caller": "app/lib/provider/purchase_provider.dart:185",
-      "to": "App Store, Google Play Billing",
+      "to": [
+        "App Store",
+        "Google Play Billing"
+      ],
       "what": "purchase of a donation"
     },
     {

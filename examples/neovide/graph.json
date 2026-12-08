@@ -31,8 +31,12 @@
         "nvim-rs"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window."
+      "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "neovide-derive",
@@ -49,16 +53,19 @@
         "syn"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Derive macros for the settings of the Neovide GUI."
+      "description": "Derive macros for the settings of the Neovide GUI.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "neovide",
       "to": "neovide-derive",
-      "kind": "depends_on",
-      "at": "Cargo.toml:69"
+      "kind": "dependency",
+      "at": "Cargo.toml:69",
+      "via": "depends_on"
     }
   ],
   "externals": [

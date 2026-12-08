@@ -30,8 +30,10 @@
         "vite-plus"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "pnpm workspace root of Pocket ID: scripts that run the frontend, the e2e suite and the checks; no product code of its own."
+      "description": "pnpm workspace root of Pocket ID: scripts that run the frontend, the e2e suite and the checks; no product code of its own.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "pocket-id-frontend",
@@ -58,7 +60,7 @@
         "svelte",
         "adapter-static",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "bits-ui",
         "axios",
         "simplewebauthn",
@@ -67,8 +69,12 @@
         "zod"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The SvelteKit web interface of Pocket ID: sign-in with passkeys, account settings and the admin pages for users, groups, OIDC clients and configuration."
+      "description": "The SvelteKit web interface of Pocket ID: sign-in with passkeys, account settings and the admin pages for users, groups, OIDC clients and configuration.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@pocket-id/ui",
@@ -94,8 +100,10 @@
         "svelte-package"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Svelte components and design tokens of Pocket ID, used by the frontend."
+      "description": "The Svelte components and design tokens of Pocket ID, used by the frontend.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "pocket-id-tests",
@@ -123,8 +131,10 @@
         "jose"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end suite of Pocket ID with the Docker Compose and kind stacks it runs against."
+      "description": "Playwright end-to-end suite of Pocket ID with the Docker Compose and kind stacks it runs against.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "pocketid-email-templates",
@@ -149,8 +159,10 @@
         "tsx"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React Email templates of the emails Pocket ID sends, compiled into Go templates under backend/resources/email-templates."
+      "description": "React Email templates of the emails Pocket ID sends, compiled into Go templates under backend/resources/email-templates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "github.com/pocket-id/pocket-id/backend",
@@ -188,8 +200,12 @@
         "caarlos0-env"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The Pocket ID server in Go: the OIDC provider with passkey login, its REST API, LDAP sync and the embedded web interface, on port 1411."
+      "description": "The Pocket ID server in Go: the OIDC provider with passkey login, its REST API, LDAP sync and the embedded web interface, on port 1411.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "pocket-id",
@@ -206,28 +222,33 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys Pocket ID on Kubernetes."
+      "description": "Helm chart that deploys Pocket ID on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "pocket-id-frontend",
       "to": "@pocket-id/ui",
-      "kind": "workspace-dependency",
-      "declared_in": "frontend/package.json:25"
+      "kind": "dependency",
+      "declared_in": "frontend/package.json:25",
+      "via": "workspace-dependency"
     },
     {
       "from": "pocket-id-frontend",
       "to": "github.com/pocket-id/pocket-id/backend",
-      "kind": "build-output",
-      "declared_in": "frontend/vite.config.ts:29"
+      "kind": "build-dependency",
+      "declared_in": "frontend/vite.config.ts:29",
+      "via": "build-output"
     },
     {
       "from": "pocketid-email-templates",
       "to": "github.com/pocket-id/pocket-id/backend",
-      "kind": "generates",
-      "declared_in": "packages/email-templates/build.ts:5"
+      "kind": "codegen",
+      "declared_in": "packages/email-templates/build.ts:5",
+      "via": "generates"
     }
   ],
   "externals": [

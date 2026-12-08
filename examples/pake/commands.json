@@ -1,1859 +1,1859 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "pake",
- "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
- "made": "2026-12-02",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "tests/index.js",
-    "--no-build"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/quality-and-test.yml:144",
-   "has": "node tests/index.js --no-build",
-   "env": {
-    "PAKE_CREATE_APP": "1"
-   },
-   "runner": "node",
-   "scope": "integration",
-   "configured_in": "vitest.config.ts:4",
-   "before": [
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "pake",
+  "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
+  "made": "2026-12-02",
+  "commands": [
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/index.js",
+        "--no-build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:144",
+      "has": "node tests/index.js --no-build",
+      "env": {
+        "PAKE_CREATE_APP": "1"
+      },
+      "runner": "node",
+      "scope": "integration",
+      "configured_in": "vitest.config.ts:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": ".github/workflows/quality-and-test.yml:128"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/actions/setup-env/action.yml:70"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/actions/setup-env/action.yml:63"
+          }
+        ],
+        "env": [
+          {
+            "name": "PAKE_CREATE_APP",
+            "at": ".github/workflows/quality-and-test.yml:144"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": ".github/workflows/quality-and-test.yml:148"
+          }
+        ]
+      },
+      "note": "the step also sets CI=true and NODE_ENV=test (lines 147-148); tests/index.js runs npx vitest run (tests/index.js:63) and then node checks of dist/cli.js",
+      "what": "Runs the fast suite on Linux, Windows and macOS: Vitest, CLI health checks and builder checks, without a real Tauri build.",
+      "in_daodan": "not measured"
     },
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "run",
-      "cli:build"
-     ],
-     "declared_in": ".github/workflows/quality-and-test.yml:128"
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:172",
+      "has": "run: pnpm test",
+      "runner": "node",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/actions/setup-env/action.yml:70"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/actions/setup-env/action.yml:63"
+          },
+          {
+            "name": "rust stable",
+            "at": ".github/actions/setup-env/action.yml:83"
+          },
+          {
+            "name": "webkit2gtk and build packages on Linux",
+            "at": ".github/actions/setup-env/action.yml:112"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": ".github/workflows/quality-and-test.yml:176"
+          }
+        ]
+      },
+      "note": "package.json:50 makes it pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js",
+      "what": "Runs the full suite with a real Tauri build of a test app on each system, after merges to main or dev and on dispatch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "\"test\": \"pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js\"",
+      "runner": "node",
+      "scope": "integration",
+      "needs": {
+        "env": [
+          {
+            "name": "PAKE_CREATE_APP",
+            "at": "package.json:50"
+          }
+        ]
+      },
+      "what": "Builds the CLI, then runs Vitest, the CLI checks and a real build of a test app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npx",
+        "vitest",
+        "run"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:100",
+      "has": "run: npx vitest run",
+      "runner": "vitest",
+      "scope": "unit",
+      "configured_in": "vitest.config.ts:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/npm-publish.yml:91"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/npm-publish.yml:86"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/workflows/npm-publish.yml:80"
+          }
+        ]
+      },
+      "what": "Runs the Vitest suites before the npm package is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--privileged",
+        "--device",
+        "/dev/fuse",
+        "-v",
+        "$RUNNER_TEMP/pake-docker-output:/output",
+        "pake-validation:local",
+        "https://example.com",
+        "--name",
+        "dockersmoke",
+        "--icon",
+        "/pake/src-tauri/icons/icon.png",
+        "--targets",
+        "deb,appimage",
+        "--json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:202",
+      "has": "docker run --rm --privileged --device /dev/fuse",
+      "shell": true,
+      "runner": "docker",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "pake-validation:local",
+            "--version"
+          ],
+          "declared_in": ".github/workflows/quality-and-test.yml:200"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RUNNER_TEMP",
+            "at": ".github/workflows/quality-and-test.yml:201"
+          }
+        ]
+      },
+      "note": "the image is built just before by docker/build-push-action (line 189) with tag pake-validation:local; the command spans lines 202-205",
+      "what": "Packages example.com with the Docker image and checks that a .deb and an .AppImage come out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/integration/ipc-security.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/risk-tier.mjs:74",
+      "has": "node tests/integration/ipc-security.mjs",
+      "interface": "App window",
+      "surface": "webview",
+      "runner": "node",
+      "scope": "ui",
+      "note": "named as a gate of the ipc-permission tier in scripts/risk-tier.mjs; run by hand on macOS, no workflow runs it",
+      "what": "Checks on a real macOS WebView that only the packaged origins reach the IPC commands and what a download discloses.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/browser/style-injection.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/browser/style-injection.mjs:1",
+      "has": "node tests/browser/style-injection.mjs",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "web",
+      "runner": "node:test",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "playwright",
+            "at": "tests/browser/style-injection.mjs:1"
+          }
+        ],
+        "env": [
+          {
+            "name": "PAKE_PLAYWRIGHT_MODULE",
+            "at": "tests/browser/style-injection.mjs:2"
+          },
+          {
+            "name": "PAKE_BROWSER_EXECUTABLE",
+            "at": "tests/browser/style-injection.mjs:2"
+          }
+        ]
+      },
+      "note": "only the file's header comment writes the command; the other tests/browser/*.mjs files are run the same way",
+      "what": "Runs the injected style helper in a Playwright browser.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "tests/blocking/run.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/blocking/run.mjs:9",
+      "has": "node tests/blocking/run.mjs",
+      "from_docs": true,
+      "interface": "App window",
+      "surface": "webview",
+      "runner": "node",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "swiftc on macOS",
+            "at": "tests/blocking/run.mjs:78"
+          }
+        ]
+      },
+      "note": "written in the file's header comment; macOS only (tests/blocking/run.mjs:64)",
+      "what": "Loads each page of tests/blocking/sites.txt in an offscreen WKWebView with and without the built-in blocking and fails a page that loses its content.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "./tests/release.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/advanced-usage.md:278",
+      "has": "node ./tests/release.js",
+      "from_docs": true,
+      "runner": "node",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": "rust-toolchain.toml:2"
+          }
+        ]
+      },
+      "note": "tests/index.js also runs it after a successful real build (tests/index.js:1070); it packages two apps of default_app_list.json with dist/cli.js",
+      "what": "Runs the release smoke test that packages sample popular apps with the built CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test",
+        "--lib"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:68",
+      "has": "run: cargo test --lib",
+      "runner": "cargo test",
+      "scope": "unit",
+      "also_in": [
+        ".github/workflows/quality-and-test.yml:99"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust stable",
+            "at": ".github/actions/setup-env/action.yml:83"
+          },
+          {
+            "name": "webkit2gtk and build packages on Linux",
+            "at": ".github/actions/setup-env/action.yml:112"
+          }
+        ]
+      },
+      "what": "Runs the Rust unit tests of the shell on Linux (and on Windows, line 99).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test",
+        "--features",
+        "content-blocking",
+        "content_blocking"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "filters/README.md:13",
+      "has": "cargo test --features content-blocking content_blocking",
+      "from_docs": true,
+      "runner": "cargo test",
+      "scope": "unit",
+      "what": "Checks that every filter list unpacks and that the groups fit WebKit's rule limit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "cli:build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality-and-test.yml:128",
+      "has": "run: pnpm run cli:build",
+      "also_in": [
+        ".github/workflows/release.yml:125",
+        ".github/workflows/npm-publish.yml:103",
+        ".github/workflows/pake-cli.yaml:94",
+        ".github/workflows/single-app.yaml:148"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/actions/setup-env/action.yml:70"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/actions/setup-env/action.yml:63"
+          }
+        ]
+      },
+      "what": "Bundles bin/ into dist/cli.js with rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_ENV=production",
+        "rollup",
+        "-c"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:49",
+      "has": "\"cli:build\": \"cross-env NODE_ENV=production rollup -c\"",
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "package.json:49"
+          }
+        ]
+      },
+      "what": "Bundles bin/cli.ts into dist/cli.js with a shebang.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "cli:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:73",
+      "has": "RUN pnpm run cli:build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "pnpm@10.26.2"
+          ],
+          "declared_in": "Dockerfile:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:61"
+        }
+      ],
+      "what": "Builds the CLI inside the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "cli:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "action.yml:57",
+      "has": "npm run cli:build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "action.yml:53"
+        }
+      ],
+      "what": "Builds the CLI inside the GitHub Action when dist/cli.js is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "tauri",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "\"build\": \"tauri build\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": "rust-toolchain.toml:2"
+          }
+        ]
+      },
+      "note": "a wrapper of the crate in src-tauri; the CLI builds with tauri build --config src-tauri/.pake/tauri.conf.json --features cli-build instead (bin/builders/BaseBuilder.ts:522)",
+      "what": "Builds the template app (src-tauri with its own pake.json) into installers.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "tauri",
+        "build",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:43",
+      "has": "\"build:debug\": \"tauri build --debug\"",
+      "what": "Builds the template app with a debug profile.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "tauri",
+        "build",
+        "--target",
+        "universal-apple-darwin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:44",
+      "has": "\"build:mac\": \"tauri build --target universal-apple-darwin\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:103"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "aarch64-apple-darwin"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:104"
+        }
+      ],
+      "what": "Builds a universal macOS app of the template.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:39",
+      "has": "cargo build --release",
+      "before": [
+        {
+          "root": "src-tauri",
+          "argv": [
+            "cargo",
+            "fetch"
+          ],
+          "declared_in": "Dockerfile:38"
+        }
+      ],
+      "what": "Precompiles the shell in the Docker image so the CLI's later builds reuse the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "\"${ARGS[@]}\"",
+        "--targets",
+        "deb,appimage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:236",
+      "has": "node dist/cli.js \"${ARGS[@]}\" --targets deb,appimage",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        }
+      ],
+      "note": "ARGS is built from the step's INPUT_* variables (URL, name, icon, window flags); the release workflow downloads dist/cli.js as an artifact first",
+      "what": "Packages one popular app as .deb and .AppImage on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "\"${ARGS[@]}\"",
+        "--targets",
+        "universal",
+        "--multi-arch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:297",
+      "has": "--targets universal --multi-arch",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
+            "at": ".github/workflows/single-app.yaml:266"
+          }
+        ]
+      },
+      "what": "Packages one popular app as a universal macOS DMG.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "$args"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:386",
+      "has": "node dist/cli.js $args",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/pake-cli.yaml:229"
+      ],
+      "what": "Packages one popular app as an x64 MSI on Windows (PowerShell).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "\"${ARGS[@]}\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pake-cli.yaml:168",
+      "has": "node dist/cli.js \"${ARGS[@]}\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-env/action.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": ".github/workflows/pake-cli.yaml:94"
+        }
+      ],
+      "what": "Packages the dispatched URL on Linux or macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "dist/cli.js",
+        "\"${ARGS[@]}\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "action.yml:129",
+      "has": "node dist/cli.js \"${ARGS[@]}\"",
+      "shell": true,
+      "env": {
+        "PAKE_CREATE_APP": "1"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "action.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": "action.yml:57"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PAKE_CREATE_APP",
+            "at": "action.yml:105"
+          }
+        ]
+      },
+      "note": "PAKE_CREATE_APP is exported on line 105, before the command",
+      "what": "Packages a URL inside another repository's workflow through the composite action.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "NODE_ENV=development",
+        "rollup",
+        "-c",
+        "-w"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:47",
+      "has": "\"cli\": \"cross-env NODE_ENV=development rollup -c -w\"",
+      "interface": "App window",
+      "surface": "webview",
+      "port": null,
+      "interactive": true,
+      "also_in": [
+        "package.json:48"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "package.json:47"
+          }
+        ]
+      },
+      "note": "the rollup dev plugin spawns node ./dist/dev.js with the arguments after -- (rollup.config.js:98); docs/contributing.md:17 writes pnpm run cli:dev -- https://web.telegram.org/k/",
+      "what": "Watches bin/, rebuilds dist/dev.js and reruns it with the given URL, which starts the app with tauri dev.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "tauri",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:41",
+      "has": "\"dev\": \"pnpm run tauri dev\"",
+      "interface": "App window",
+      "surface": "webview",
+      "port": null,
+      "also_in": [
+        "package.json:40"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": "rust-toolchain.toml:2"
+          }
+        ]
+      },
+      "note": "tauri dev compiles and runs the crate pake in src-tauri (the shell); no dev server: frontendDist is ../dist (src-tauri/tauri.conf.json:18) and the window loads the URL of src-tauri/pake.json:4; start (package.json:40) runs pnpm run dev",
+      "what": "Starts the template app (src-tauri with its own pake.json) in development mode.",
+      "in_daodan": "not measured",
+      "targets": [
+        "pake"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "node",
+        "/pake/dist/cli.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:77",
+      "has": "ENTRYPOINT [\"node\", \"/pake/dist/cli.js\"]",
+      "whole_system": true,
+      "note": "runs in /output inside the image, where the project is copied to /pake; arguments (URL and options) follow docker run, as in .github/workflows/quality-and-test.yml:204",
+      "what": "Runs the CLI in the Docker image, which compiles the shell and writes Linux packages to /output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-env/action.yml:76",
+      "has": "run: pnpm install --frozen-lockfile",
+      "also_in": [
+        ".github/workflows/npm-publish.yml:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/actions/setup-env/action.yml:70"
+          },
+          {
+            "name": "pnpm 10.26.2",
+            "at": ".github/actions/setup-env/action.yml:63"
+          }
+        ]
+      },
+      "what": "Installs the npm dependencies from the lockfile in every CI job that sets up Node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:61",
+      "has": "pnpm install --frozen-lockfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "pnpm@10.26.2"
+          ],
+          "declared_in": "Dockerfile:55"
+        }
+      ],
+      "what": "Installs the npm dependencies in the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "action.yml:53",
+      "has": "npm install",
+      "what": "Installs the npm dependencies in the GitHub Action.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "fetch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:38",
+      "has": "cargo fetch",
+      "what": "Downloads the shell's crates in the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-env/action.yml:103",
+      "has": "rustup target add x86_64-apple-darwin",
+      "note": "line 104 adds aarch64-apple-darwin the same way",
+      "what": "Adds the Intel macOS target for universal builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "scripts/update-filter-lists.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "filters/README.md:13",
+      "has": "node scripts/update-filter-lists.mjs",
+      "from_docs": true,
+      "targets": [
+        "pake"
+      ],
+      "note": "run before a runtime release (scripts/update-filter-lists.mjs:4)",
+      "what": "Downloads the filter lists and stores them gzipped in filters/, which the content-blocking feature embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "node",
+        "--inspect-brk",
+        "dist/cli.js",
+        "https://example.com",
+        "--name",
+        "Example"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "package.json:11",
+        ".github/workflows/quality-and-test.yml:204"
+      ],
+      "why": "the CLI is a Node program started as node dist/cli.js and node --inspect is Node's documented way to attach a debugger; no debug configuration exists",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "cli:build"
+          ],
+          "declared_in": ".github/workflows/quality-and-test.yml:128"
+        }
+      ],
+      "what": "Runs the CLI under the Node inspector to step through one packaging run.",
+      "in_daodan": "not measured"
     }
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "node 22",
-      "at": ".github/actions/setup-env/action.yml:70"
-     },
-     {
-      "name": "pnpm 10.26.2",
-      "at": ".github/actions/setup-env/action.yml:63"
-     }
-    ],
-    "env": [
-     {
+  ],
+  "environment": [
+    {
       "name": "PAKE_CREATE_APP",
-      "at": ".github/workflows/quality-and-test.yml:144"
-     },
-     {
-      "name": "NODE_ENV",
-      "at": ".github/workflows/quality-and-test.yml:148"
-     }
-    ]
-   },
-   "note": "the step also sets CI=true and NODE_ENV=test (lines 147-148); tests/index.js runs npx vitest run (tests/index.js:63) and then node checks of dist/cli.js",
-   "what": "Runs the fast suite on Linux, Windows and macOS: Vitest, CLI health checks and builder checks, without a real Tauri build.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "test"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/quality-and-test.yml:172",
-   "has": "run: pnpm test",
-   "runner": "node",
-   "scope": "integration",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
-    }
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "node 22",
-      "at": ".github/actions/setup-env/action.yml:70"
-     },
-     {
-      "name": "pnpm 10.26.2",
-      "at": ".github/actions/setup-env/action.yml:63"
-     },
-     {
-      "name": "rust stable",
-      "at": ".github/actions/setup-env/action.yml:83"
-     },
-     {
-      "name": "webkit2gtk and build packages on Linux",
-      "at": ".github/actions/setup-env/action.yml:112"
-     }
-    ],
-    "env": [
-     {
-      "name": "NODE_ENV",
-      "at": ".github/workflows/quality-and-test.yml:176"
-     }
-    ]
-   },
-   "note": "package.json:50 makes it pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js",
-   "what": "Runs the full suite with a real Tauri build of a test app on each system, after merges to main or dev and on dispatch.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "test"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:50",
-   "has": "\"test\": \"pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js\"",
-   "runner": "node",
-   "scope": "integration",
-   "needs": {
-    "env": [
-     {
-      "name": "PAKE_CREATE_APP",
-      "at": "package.json:50"
-     }
-    ]
-   },
-   "what": "Builds the CLI, then runs Vitest, the CLI checks and a real build of a test app.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "npx",
-    "vitest",
-    "run"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/npm-publish.yml:100",
-   "has": "run: npx vitest run",
-   "runner": "vitest",
-   "scope": "unit",
-   "configured_in": "vitest.config.ts:4",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/workflows/npm-publish.yml:91"
-    }
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "node 24",
-      "at": ".github/workflows/npm-publish.yml:86"
-     },
-     {
-      "name": "pnpm 10.26.2",
-      "at": ".github/workflows/npm-publish.yml:80"
-     }
-    ]
-   },
-   "what": "Runs the Vitest suites before the npm package is published.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "docker",
-    "run",
-    "--rm",
-    "--privileged",
-    "--device",
-    "/dev/fuse",
-    "-v",
-    "$RUNNER_TEMP/pake-docker-output:/output",
-    "pake-validation:local",
-    "https://example.com",
-    "--name",
-    "dockersmoke",
-    "--icon",
-    "/pake/src-tauri/icons/icon.png",
-    "--targets",
-    "deb,appimage",
-    "--json"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/quality-and-test.yml:202",
-   "has": "docker run --rm --privileged --device /dev/fuse",
-   "shell": true,
-   "runner": "docker",
-   "scope": "integration",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "docker",
-      "run",
-      "--rm",
-      "pake-validation:local",
-      "--version"
-     ],
-     "declared_in": ".github/workflows/quality-and-test.yml:200"
-    }
-   ],
-   "needs": {
-    "env": [
-     {
-      "name": "RUNNER_TEMP",
-      "at": ".github/workflows/quality-and-test.yml:201"
-     }
-    ]
-   },
-   "note": "the image is built just before by docker/build-push-action (line 189) with tag pake-validation:local; the command spans lines 202-205",
-   "what": "Packages example.com with the Docker image and checks that a .deb and an .AppImage come out.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "tests/integration/ipc-security.mjs"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "scripts/risk-tier.mjs:74",
-   "has": "node tests/integration/ipc-security.mjs",
-   "interface": "App window",
-   "surface": "webview",
-   "runner": "node",
-   "scope": "ui",
-   "note": "named as a gate of the ipc-permission tier in scripts/risk-tier.mjs; run by hand on macOS, no workflow runs it",
-   "what": "Checks on a real macOS WebView that only the packaged origins reach the IPC commands and what a download discloses.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "tests/browser/style-injection.mjs"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tests/browser/style-injection.mjs:1",
-   "has": "node tests/browser/style-injection.mjs",
-   "from_docs": true,
-   "interface": "App window",
-   "surface": "web",
-   "runner": "node:test",
-   "scope": "ui",
-   "needs": {
-    "tools": [
-     {
-      "name": "playwright",
-      "at": "tests/browser/style-injection.mjs:1"
-     }
-    ],
-    "env": [
-     {
-      "name": "PAKE_PLAYWRIGHT_MODULE",
-      "at": "tests/browser/style-injection.mjs:2"
-     },
-     {
-      "name": "PAKE_BROWSER_EXECUTABLE",
-      "at": "tests/browser/style-injection.mjs:2"
-     }
-    ]
-   },
-   "note": "only the file's header comment writes the command; the other tests/browser/*.mjs files are run the same way",
-   "what": "Runs the injected style helper in a Playwright browser.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "tests/blocking/run.mjs"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tests/blocking/run.mjs:9",
-   "has": "node tests/blocking/run.mjs",
-   "from_docs": true,
-   "interface": "App window",
-   "surface": "webview",
-   "runner": "node",
-   "scope": "ui",
-   "needs": {
-    "tools": [
-     {
-      "name": "swiftc on macOS",
-      "at": "tests/blocking/run.mjs:78"
-     }
-    ]
-   },
-   "note": "written in the file's header comment; macOS only (tests/blocking/run.mjs:64)",
-   "what": "Loads each page of tests/blocking/sites.txt in an offscreen WKWebView with and without the built-in blocking and fails a page that loses its content.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "tests",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "./tests/release.js"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "docs/advanced-usage.md:278",
-   "has": "node ./tests/release.js",
-   "from_docs": true,
-   "runner": "node",
-   "scope": "integration",
-   "needs": {
-    "tools": [
-     {
-      "name": "rust",
-      "at": "rust-toolchain.toml:2"
-     }
-    ]
-   },
-   "note": "tests/index.js also runs it after a successful real build (tests/index.js:1070); it packages two apps of default_app_list.json with dist/cli.js",
-   "what": "Runs the release smoke test that packages sample popular apps with the built CLI.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake",
-   "root": "src-tauri",
-   "argv": [
-    "cargo",
-    "test",
-    "--lib"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/quality-and-test.yml:68",
-   "has": "run: cargo test --lib",
-   "runner": "cargo test",
-   "scope": "unit",
-   "also_in": [
-    ".github/workflows/quality-and-test.yml:99"
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "rust stable",
-      "at": ".github/actions/setup-env/action.yml:83"
-     },
-     {
-      "name": "webkit2gtk and build packages on Linux",
-      "at": ".github/actions/setup-env/action.yml:112"
-     }
-    ]
-   },
-   "what": "Runs the Rust unit tests of the shell on Linux (and on Windows, line 99).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "pake",
-   "root": "src-tauri",
-   "argv": [
-    "cargo",
-    "test",
-    "--features",
-    "content-blocking",
-    "content_blocking"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "filters/README.md:13",
-   "has": "cargo test --features content-blocking content_blocking",
-   "from_docs": true,
-   "runner": "cargo test",
-   "scope": "unit",
-   "what": "Checks that every filter list unpacks and that the groups fit WebKit's rule limit.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "run",
-    "cli:build"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/quality-and-test.yml:128",
-   "has": "run: pnpm run cli:build",
-   "also_in": [
-    ".github/workflows/release.yml:125",
-    ".github/workflows/npm-publish.yml:103",
-    ".github/workflows/pake-cli.yaml:94",
-    ".github/workflows/single-app.yaml:148"
-   ],
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
-    }
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "node 22",
-      "at": ".github/actions/setup-env/action.yml:70"
-     },
-     {
-      "name": "pnpm 10.26.2",
-      "at": ".github/actions/setup-env/action.yml:63"
-     }
-    ]
-   },
-   "what": "Bundles bin/ into dist/cli.js with rollup.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "cross-env",
-    "NODE_ENV=production",
-    "rollup",
-    "-c"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:49",
-   "has": "\"cli:build\": \"cross-env NODE_ENV=production rollup -c\"",
-   "needs": {
-    "env": [
-     {
-      "name": "NODE_ENV",
-      "at": "package.json:49"
-     }
-    ]
-   },
-   "what": "Bundles bin/cli.ts into dist/cli.js with a shebang.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "run",
-    "cli:build"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:73",
-   "has": "RUN pnpm run cli:build",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "npm",
-      "install",
-      "-g",
-      "pnpm@10.26.2"
-     ],
-     "declared_in": "Dockerfile:55"
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": "bin/builders/MacBuilder.ts:23",
+      "required": false,
+      "feature": "app bundle instead of DMG on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/quality-and-test.yml:144",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:50",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "action.yml:105",
+          "how": "literal"
+        }
+      ],
+      "what": "On macOS makes the CLI build a .app instead of a .dmg."
     },
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": "Dockerfile:61"
-    }
-   ],
-   "what": "Builds the CLI inside the Docker image.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "npm",
-    "run",
-    "cli:build"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "action.yml:57",
-   "has": "npm run cli:build",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "npm",
-      "install"
-     ],
-     "declared_in": "action.yml:53"
-    }
-   ],
-   "what": "Builds the CLI inside the GitHub Action when dist/cli.js is missing.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "tauri",
-    "build"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:42",
-   "has": "\"build\": \"tauri build\"",
-   "needs": {
-    "tools": [
-     {
-      "name": "rust",
-      "at": "rust-toolchain.toml:2"
-     }
-    ]
-   },
-   "note": "a wrapper of the crate in src-tauri; the CLI builds with tauri build --config src-tauri/.pake/tauri.conf.json --features cli-build instead (bin/builders/BaseBuilder.ts:522)",
-   "what": "Builds the template app (src-tauri with its own pake.json) into installers.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "tauri",
-    "build",
-    "--debug"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:43",
-   "has": "\"build:debug\": \"tauri build --debug\"",
-   "what": "Builds the template app with a debug profile.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "builds",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "tauri",
-    "build",
-    "--target",
-    "universal-apple-darwin"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:44",
-   "has": "\"build:mac\": \"tauri build --target universal-apple-darwin\"",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "rustup",
-      "target",
-      "add",
-      "x86_64-apple-darwin"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:103"
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "rollup.config.js:20",
+        "bin/helpers/merge.ts:596"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:49",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:47",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/quality-and-test.yml:148",
+          "how": "literal"
+        }
+      ],
+      "what": "Chooses the production bundle (bin/cli.ts) or the development one (bin/dev.ts)."
     },
     {
-     "root": ".",
-     "argv": [
-      "rustup",
-      "target",
-      "add",
-      "aarch64-apple-darwin"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:104"
-    }
-   ],
-   "what": "Builds a universal macOS app of the template.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "builds",
-   "unit": "pake",
-   "root": "src-tauri",
-   "argv": [
-    "cargo",
-    "build",
-    "--release"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:39",
-   "has": "cargo build --release",
-   "before": [
+      "name": "PAKE_USE_CN_MIRROR",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "bin/utils/mirror.ts:5",
+      "required": false,
+      "feature": "Chinese mirrors",
+      "default_in": null,
+      "set_in": [],
+      "what": "Uses rsproxy.cn and registry.npmmirror.com instead of rustup, crates.io and npm."
+    },
     {
-     "root": "src-tauri",
-     "argv": [
-      "cargo",
-      "fetch"
-     ],
-     "declared_in": "Dockerfile:38"
-    }
-   ],
-   "what": "Precompiles the shell in the Docker image so the CLI's later builds reuse the dependencies.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "dist/cli.js",
-    "\"${ARGS[@]}\"",
-    "--targets",
-    "deb,appimage"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/single-app.yaml:236",
-   "has": "node dist/cli.js \"${ARGS[@]}\" --targets deb,appimage",
-   "shell": true,
-   "before": [
+      "name": "NO_STRIP",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/BaseBuilder.ts:297",
+      "required": false,
+      "feature": "AppImage without strip",
+      "default_in": null,
+      "set_in": [],
+      "what": "Skips linuxdeploy's strip step of an AppImage build."
+    },
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
-    }
-   ],
-   "note": "ARGS is built from the step's INPUT_* variables (URL, name, icon, window flags); the release workflow downloads dist/cli.js as an artifact first",
-   "what": "Packages one popular app as .deb and .AppImage on Linux.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "dist/cli.js",
-    "\"${ARGS[@]}\"",
-    "--targets",
-    "universal",
-    "--multi-arch"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/single-app.yaml:297",
-   "has": "--targets universal --multi-arch",
-   "shell": true,
-   "before": [
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "bin/builders/BaseBuilder.ts:553",
+        "tests/integration/build-workspace.mjs:42"
+      ],
+      "required": false,
+      "default_in": "bin/builders/BaseBuilder.ts:553",
+      "set_in": [],
+      "what": "Cargo's output folder the CLI reads the bundles from."
+    },
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
-    }
-   ],
-   "needs": {
-    "env": [
-     {
+      "name": "PAKE_VERBOSE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/LinuxBuilder.ts:292",
+      "required": false,
+      "feature": "verbose Linux builds",
+      "default_in": null,
+      "set_in": [],
+      "what": "Prints the full Linux build output."
+    },
+    {
+      "name": "CARGO_HOME",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "bin/helpers/rust.ts:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Where the CLI looks for cargo before installing Rust."
+    },
+    {
+      "name": "CARGO_PROFILE_RELEASE_PANIC",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/env.ts:45",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Overrides the panic strategy the CLI sets for release builds."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/env.ts:64",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Rust compiler flags the CLI extends for Windows GNU builds."
+    },
+    {
+      "name": "CARGO_ENCODED_RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/env.ts:65",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Encoded Rust compiler flags the CLI extends instead of RUSTFLAGS for Windows GNU builds when set."
+    },
+    {
+      "name": "RUSTUP_TOOLCHAIN",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bin/builders/env.ts:84",
+      "required": false,
+      "default_in": "bin/builders/env.ts:84",
+      "set_in": [],
+      "what": "Toolchain of a Windows GNU build."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "rollup.config.js:15",
+      "required": false,
+      "default_in": "rollup.config.js:15",
+      "set_in": [],
+      "what": "Minimum macOS version set while bundling on macOS."
+    },
+    {
+      "name": "CFLAGS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "rollup.config.js:16",
+      "required": false,
+      "default_in": "rollup.config.js:16",
+      "set_in": [],
+      "what": "C compiler flags set while bundling on macOS."
+    },
+    {
+      "name": "CXXFLAGS",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "rollup.config.js:17",
+      "required": false,
+      "default_in": "rollup.config.js:17",
+      "set_in": [],
+      "what": "C++ compiler flags set while bundling on macOS."
+    },
+    {
       "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
-      "at": ".github/workflows/single-app.yaml:266"
-     }
-    ]
-   },
-   "what": "Packages one popular app as a universal macOS DMG.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "dist/cli.js",
-    "$args"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/single-app.yaml:386",
-   "has": "node dist/cli.js $args",
-   "shell": true,
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
-    }
-   ],
-   "also_in": [
-    ".github/workflows/pake-cli.yaml:229"
-   ],
-   "what": "Packages one popular app as an x64 MSI on Windows (PowerShell).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "dist/cli.js",
-    "\"${ARGS[@]}\""
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/pake-cli.yaml:168",
-   "has": "node dist/cli.js \"${ARGS[@]}\"",
-   "shell": true,
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install",
-      "--frozen-lockfile"
-     ],
-     "declared_in": ".github/actions/setup-env/action.yml:76"
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:266",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:266",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets Tauri's DMG bundler run its Finder layout in CI."
     },
     {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "run",
-      "cli:build"
-     ],
-     "declared_in": ".github/workflows/pake-cli.yaml:94"
-    }
-   ],
-   "what": "Packages the dispatched URL on Linux or macOS.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "dist/cli.js",
-    "\"${ARGS[@]}\""
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "action.yml:129",
-   "has": "node dist/cli.js \"${ARGS[@]}\"",
-   "shell": true,
-   "env": {
-    "PAKE_CREATE_APP": "1"
-   },
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "npm",
-      "install"
-     ],
-     "declared_in": "action.yml:53"
+      "name": "PAKE_LINUX_WEBKIT_SAFE_MODE",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:234",
+      "required": false,
+      "feature": "Linux WebKit renderer workarounds",
+      "default_in": null,
+      "set_in": [],
+      "what": "Forces or disables the WebKitGTK renderer workarounds of a Linux app."
     },
     {
-     "root": ".",
-     "argv": [
-      "npm",
-      "run",
-      "cli:build"
-     ],
-     "declared_in": "action.yml:57"
-    }
-   ],
-   "needs": {
-    "env": [
-     {
-      "name": "PAKE_CREATE_APP",
-      "at": "action.yml:105"
-     }
-    ]
-   },
-   "note": "PAKE_CREATE_APP is exported on line 105, before the command",
-   "what": "Packages a URL inside another repository's workflow through the composite action.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "cross-env",
-    "NODE_ENV=development",
-    "rollup",
-    "-c",
-    "-w"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:47",
-   "has": "\"cli\": \"cross-env NODE_ENV=development rollup -c -w\"",
-   "interface": "App window",
-   "surface": "webview",
-   "port": null,
-   "interactive": true,
-   "also_in": [
-    "package.json:48"
-   ],
-   "needs": {
-    "env": [
-     {
-      "name": "NODE_ENV",
-      "at": "package.json:47"
-     }
-    ]
-   },
-   "note": "the rollup dev plugin spawns node ./dist/dev.js with the arguments after -- (rollup.config.js:98); docs/contributing.md:17 writes pnpm run cli:dev -- https://web.telegram.org/k/",
-   "what": "Watches bin/, rebuilds dist/dev.js and reruns it with the given URL, which starts the app with tauri dev.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "run",
-    "tauri",
-    "dev"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:41",
-   "has": "\"dev\": \"pnpm run tauri dev\"",
-   "interface": "App window",
-   "surface": "webview",
-   "port": null,
-   "also_in": [
-    "package.json:40"
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "rust",
-      "at": "rust-toolchain.toml:2"
-     }
-    ]
-   },
-   "note": "tauri dev compiles and runs the crate pake in src-tauri (the shell); no dev server: frontendDist is ../dist (src-tauri/tauri.conf.json:18) and the window loads the URL of src-tauri/pake.json:4; start (package.json:40) runs pnpm run dev",
-   "what": "Starts the template app (src-tauri with its own pake.json) in development mode.",
-   "in_daodan": "not measured",
-   "targets": [
-    "pake"
-   ]
-  },
-  {
-   "kind": "starts",
-   "unit": null,
-   "root": ".",
-   "argv": [
-    "node",
-    "/pake/dist/cli.js"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:77",
-   "has": "ENTRYPOINT [\"node\", \"/pake/dist/cli.js\"]",
-   "whole_system": true,
-   "note": "runs in /output inside the image, where the project is copied to /pake; arguments (URL and options) follow docker run, as in .github/workflows/quality-and-test.yml:204",
-   "what": "Runs the CLI in the Docker image, which compiles the shell and writes Linux packages to /output.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "install",
-    "--frozen-lockfile"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/actions/setup-env/action.yml:76",
-   "has": "run: pnpm install --frozen-lockfile",
-   "also_in": [
-    ".github/workflows/npm-publish.yml:91"
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "node 22",
-      "at": ".github/actions/setup-env/action.yml:70"
-     },
-     {
-      "name": "pnpm 10.26.2",
-      "at": ".github/actions/setup-env/action.yml:63"
-     }
-    ]
-   },
-   "what": "Installs the npm dependencies from the lockfile in every CI job that sets up Node.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "pnpm",
-    "install",
-    "--frozen-lockfile"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:61",
-   "has": "pnpm install --frozen-lockfile",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "npm",
-      "install",
-      "-g",
-      "pnpm@10.26.2"
-     ],
-     "declared_in": "Dockerfile:55"
-    }
-   ],
-   "what": "Installs the npm dependencies in the Docker image.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "npm",
-    "install"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "action.yml:53",
-   "has": "npm install",
-   "what": "Installs the npm dependencies in the GitHub Action.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake",
-   "root": "src-tauri",
-   "argv": [
-    "cargo",
-    "fetch"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:38",
-   "has": "cargo fetch",
-   "what": "Downloads the shell's crates in the Docker image.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake",
-   "root": ".",
-   "argv": [
-    "rustup",
-    "target",
-    "add",
-    "x86_64-apple-darwin"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/actions/setup-env/action.yml:103",
-   "has": "rustup target add x86_64-apple-darwin",
-   "note": "line 104 adds aarch64-apple-darwin the same way",
-   "what": "Adds the Intel macOS target for universal builds.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "scripts/update-filter-lists.mjs"
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "filters/README.md:13",
-   "has": "node scripts/update-filter-lists.mjs",
-   "from_docs": true,
-   "targets": [
-    "pake"
-   ],
-   "note": "run before a runtime release (scripts/update-filter-lists.mjs:4)",
-   "what": "Downloads the filter lists and stores them gzipped in filters/, which the content-blocking feature embeds.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "pake-cli",
-   "root": ".",
-   "argv": [
-    "node",
-    "--inspect-brk",
-    "dist/cli.js",
-    "https://example.com",
-    "--name",
-    "Example"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "rests_on": [
-    "package.json:11",
-    ".github/workflows/quality-and-test.yml:204"
-   ],
-   "why": "the CLI is a Node program started as node dist/cli.js and node --inspect is Node's documented way to attach a debugger; no debug configuration exists",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "run",
-      "cli:build"
-     ],
-     "declared_in": ".github/workflows/quality-and-test.yml:128"
-    }
-   ],
-   "what": "Runs the CLI under the Node inspector to step through one packaging run.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "PAKE_CREATE_APP",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests",
-    "builds"
-   ],
-   "read_in": "bin/builders/MacBuilder.ts:23",
-   "required": false,
-   "feature": "app bundle instead of DMG on macOS",
-   "default_in": null,
-   "set_in": [
-    {
-     "where": "ci",
-     "at": ".github/workflows/quality-and-test.yml:144",
-     "how": "literal"
+      "name": "GDK_BACKEND",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:224",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "GTK display backend, which the app sets to wayland on pure Wayland sessions."
     },
     {
-     "where": "script",
-     "at": "package.json:50",
-     "how": "literal"
+      "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:271",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "WebKitGTK renderer switch the app sets unless already given."
     },
     {
-     "where": "script",
-     "at": "action.yml:105",
-     "how": "literal"
-    }
-   ],
-   "what": "On macOS makes the CLI build a .app instead of a .dmg."
-  },
-  {
-   "name": "NODE_ENV",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds",
-    "tests",
-    "starts"
-   ],
-   "read_in": [
-    "rollup.config.js:20",
-    "bin/helpers/merge.ts:596"
-   ],
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {
-     "where": "script",
-     "at": "package.json:49",
-     "how": "literal"
+      "name": "WEBKIT_DISABLE_COMPOSITING_MODE",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:272",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "WebKitGTK compositing switch the app sets unless already given."
     },
     {
-     "where": "script",
-     "at": "package.json:47",
-     "how": "literal"
+      "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/lib.rs:276",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "WebKitGTK shared-memory renderer switch the app sets unless already given."
     },
     {
-     "where": "ci",
-     "at": ".github/workflows/quality-and-test.yml:148",
-     "how": "literal"
-    }
-   ],
-   "what": "Chooses the production bundle (bin/cli.ts) or the development one (bin/dev.ts)."
-  },
-  {
-   "name": "PAKE_USE_CN_MIRROR",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "prepares",
-    "builds"
-   ],
-   "read_in": "bin/utils/mirror.ts:5",
-   "required": false,
-   "feature": "Chinese mirrors",
-   "default_in": null,
-   "set_in": [],
-   "what": "Uses rsproxy.cn and registry.npmmirror.com instead of rustup, crates.io and npm."
-  },
-  {
-   "name": "NO_STRIP",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/BaseBuilder.ts:297",
-   "required": false,
-   "feature": "AppImage without strip",
-   "default_in": null,
-   "set_in": [],
-   "what": "Skips linuxdeploy's strip step of an AppImage build."
-  },
-  {
-   "name": "CARGO_TARGET_DIR",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds",
-    "tests"
-   ],
-   "read_in": [
-    "bin/builders/BaseBuilder.ts:553",
-    "tests/integration/build-workspace.mjs:42"
-   ],
-   "required": false,
-   "default_in": "bin/builders/BaseBuilder.ts:553",
-   "set_in": [],
-   "what": "Cargo's output folder the CLI reads the bundles from."
-  },
-  {
-   "name": "PAKE_VERBOSE",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/LinuxBuilder.ts:292",
-   "required": false,
-   "feature": "verbose Linux builds",
-   "default_in": null,
-   "set_in": [],
-   "what": "Prints the full Linux build output."
-  },
-  {
-   "name": "CARGO_HOME",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "prepares",
-    "builds"
-   ],
-   "read_in": "bin/helpers/rust.ts:19",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Where the CLI looks for cargo before installing Rust."
-  },
-  {
-   "name": "CARGO_PROFILE_RELEASE_PANIC",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/env.ts:45",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Overrides the panic strategy the CLI sets for release builds."
-  },
-  {
-   "name": "RUSTFLAGS",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/env.ts:64",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Rust compiler flags the CLI extends for Windows GNU builds."
-  },
-  {
-   "name": "CARGO_ENCODED_RUSTFLAGS",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/env.ts:65",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Encoded Rust compiler flags the CLI extends instead of RUSTFLAGS for Windows GNU builds when set."
-  },
-  {
-   "name": "RUSTUP_TOOLCHAIN",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "bin/builders/env.ts:84",
-   "required": false,
-   "default_in": "bin/builders/env.ts:84",
-   "set_in": [],
-   "what": "Toolchain of a Windows GNU build."
-  },
-  {
-   "name": "MACOSX_DEPLOYMENT_TARGET",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "rollup.config.js:15",
-   "required": false,
-   "default_in": "rollup.config.js:15",
-   "set_in": [],
-   "what": "Minimum macOS version set while bundling on macOS."
-  },
-  {
-   "name": "CFLAGS",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "rollup.config.js:16",
-   "required": false,
-   "default_in": "rollup.config.js:16",
-   "set_in": [],
-   "what": "C compiler flags set while bundling on macOS."
-  },
-  {
-   "name": "CXXFLAGS",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "builds"
-   ],
-   "read_in": "rollup.config.js:17",
-   "required": false,
-   "default_in": "rollup.config.js:17",
-   "set_in": [],
-   "what": "C++ compiler flags set while bundling on macOS."
-  },
-  {
-   "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
-   "secret": false,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:266",
-   "required": false,
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_DUMP_BLOCKING",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src-tauri/src/app/content_blocking.rs:1399",
+      "required": false,
+      "feature": "dump of the blocking lists",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder an ignored Rust test writes the converted lists to for tests/blocking/run.mjs."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/single-app.yaml:266",
-     "how": "literal"
-    }
-   ],
-   "what": "Lets Tauri's DMG bundler run its Finder layout in CI."
-  },
-  {
-   "name": "PAKE_LINUX_WEBKIT_SAFE_MODE",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/lib.rs:234",
-   "required": false,
-   "feature": "Linux WebKit renderer workarounds",
-   "default_in": null,
-   "set_in": [],
-   "what": "Forces or disables the WebKitGTK renderer workarounds of a Linux app."
-  },
-  {
-   "name": "GDK_BACKEND",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/lib.rs:224",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "GTK display backend, which the app sets to wayland on pure Wayland sessions."
-  },
-  {
-   "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/lib.rs:271",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "WebKitGTK renderer switch the app sets unless already given."
-  },
-  {
-   "name": "WEBKIT_DISABLE_COMPOSITING_MODE",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/lib.rs:272",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "WebKitGTK compositing switch the app sets unless already given."
-  },
-  {
-   "name": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/lib.rs:276",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "WebKitGTK shared-memory renderer switch the app sets unless already given."
-  },
-  {
-   "name": "PAKE_DUMP_BLOCKING",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "src-tauri/src/app/content_blocking.rs:1399",
-   "required": false,
-   "feature": "dump of the blocking lists",
-   "default_in": null,
-   "set_in": [],
-   "what": "Folder an ignored Rust test writes the converted lists to for tests/blocking/run.mjs."
-  },
-  {
-   "name": "PAKE_PLAYWRIGHT_MODULE",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "tests/browser/fullscreen.mjs:7",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Selects an installed Playwright module for the browser checks."
-  },
-  {
-   "name": "PAKE_BROWSER_EXECUTABLE",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "tests/browser/fullscreen.mjs:22",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Selects a browser executable for the browser checks."
-  },
-  {
-   "name": "PAKE_INJECT_ROOT",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "tests/browser/fullscreen.mjs:14",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Folder of the injected scripts the browser checks load."
-  },
-  {
-   "name": "PAKE_STYLE_SOURCE",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "tests/browser/style-injection.mjs:11",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Selects an earlier style helper for regression runs."
-  },
-  {
-   "name": "PAKE_CLI_SOURCE",
-   "secret": false,
-   "units": [
-    "pake-cli"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": "tests/integration/build-workspace.mjs:55",
-   "required": false,
-   "default_in": "tests/integration/build-workspace.mjs:55",
-   "set_in": [],
-   "what": "CLI bundle the build workspace check runs."
-  },
-  {
-   "name": "PAKE_SIGNING_IDENTITY",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:157",
-   "required": false,
-   "feature": "Developer ID signing",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_PLAYWRIGHT_MODULE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/browser/fullscreen.mjs:7",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Selects an installed Playwright module for the browser checks."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:150",
-     "how": "secret"
-    }
-   ],
-   "what": "macOS code signing identity of the popular apps; ad-hoc signing without it."
-  },
-  {
-   "name": "PAKE_CERTIFICATE_P12",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:158",
-   "required": false,
-   "feature": "Developer ID signing",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_BROWSER_EXECUTABLE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/browser/fullscreen.mjs:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Selects a browser executable for the browser checks."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:151",
-     "how": "secret"
-    }
-   ],
-   "what": "Base64 signing certificate imported into a temporary keychain."
-  },
-  {
-   "name": "PAKE_CERTIFICATE_PASSWORD",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:159",
-   "required": false,
-   "feature": "Developer ID signing",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_INJECT_ROOT",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/browser/fullscreen.mjs:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the injected scripts the browser checks load."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:152",
-     "how": "secret"
-    }
-   ],
-   "what": "Password of the signing certificate."
-  },
-  {
-   "name": "PAKE_NOTARIZE_APPLE_ID",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:323",
-   "required": false,
-   "feature": "notarization",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_STYLE_SOURCE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/browser/style-injection.mjs:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Selects an earlier style helper for regression runs."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:153",
-     "how": "secret"
-    }
-   ],
-   "what": "Apple ID used to notarize the DMGs; notarization is skipped without it."
-  },
-  {
-   "name": "PAKE_NOTARIZE_TEAM_ID",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:324",
-   "required": false,
-   "feature": "notarization",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_CLI_SOURCE",
+      "secret": false,
+      "units": [
+        "pake-cli"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/integration/build-workspace.mjs:55",
+      "required": false,
+      "default_in": "tests/integration/build-workspace.mjs:55",
+      "set_in": [],
+      "what": "CLI bundle the build workspace check runs."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:154",
-     "how": "secret"
-    }
-   ],
-   "what": "Apple team id for notarization."
-  },
-  {
-   "name": "PAKE_NOTARIZE_PASSWORD",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/single-app.yaml:325",
-   "required": false,
-   "feature": "notarization",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_SIGNING_IDENTITY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:157",
+      "required": false,
+      "feature": "Developer ID signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:150",
+          "how": "secret"
+        }
+      ],
+      "what": "macOS code signing identity of the popular apps; ad-hoc signing without it."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/release.yml:155",
-     "how": "secret"
-    }
-   ],
-   "what": "App-specific password for notarization."
-  },
-  {
-   "name": "RUNNER_TEMP",
-   "secret": false,
-   "units": [],
-   "used_for": [
-    "tests"
-   ],
-   "read_in": ".github/workflows/quality-and-test.yml:201",
-   "required": true,
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_CERTIFICATE_P12",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:158",
+      "required": false,
+      "feature": "Developer ID signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:151",
+          "how": "secret"
+        }
+      ],
+      "what": "Base64 signing certificate imported into a temporary keychain."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/quality-and-test.yml:201",
-     "how": "variable"
-    }
-   ],
-   "what": "Temporary folder of the GitHub runner that receives the Docker packaging output."
-  },
-  {
-   "name": "GH_TOKEN",
-   "secret": true,
-   "units": [],
-   "used_for": [
-    "release"
-   ],
-   "read_in": ".github/workflows/npm-publish.yml:45",
-   "required": false,
-   "feature": "manual publish gate",
-   "default_in": null,
-   "set_in": [
+      "name": "PAKE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:159",
+      "required": false,
+      "feature": "Developer ID signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:152",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the signing certificate."
+    },
     {
-     "where": "ci",
-     "at": ".github/workflows/npm-publish.yml:45",
-     "how": "secret"
+      "name": "PAKE_NOTARIZE_APPLE_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:323",
+      "required": false,
+      "feature": "notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:153",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple ID used to notarize the DMGs; notarization is skipped without it."
+    },
+    {
+      "name": "PAKE_NOTARIZE_TEAM_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:324",
+      "required": false,
+      "feature": "notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:154",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple team id for notarization."
+    },
+    {
+      "name": "PAKE_NOTARIZE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/single-app.yaml:325",
+      "required": false,
+      "feature": "notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:155",
+          "how": "secret"
+        }
+      ],
+      "what": "App-specific password for notarization."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/quality-and-test.yml:201",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/quality-and-test.yml:201",
+          "how": "variable"
+        }
+      ],
+      "what": "Temporary folder of the GitHub runner that receives the Docker packaging output."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/npm-publish.yml:45",
+      "required": false,
+      "feature": "manual publish gate",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/npm-publish.yml:45",
+          "how": "secret"
+        }
+      ],
+      "what": "Token the manual npm publish uses to check the quality run with gh."
+    },
+    {
+      "name": "ALL_PROXY",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:707",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "all_proxy",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:708",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "HTTP_PROXY",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:709",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "http_proxy",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:710",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:711",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "units": [
+        "pake"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src-tauri/src/app/invoke.rs:712",
+      "required": false,
+      "feature": "download proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
     }
-   ],
-   "what": "Token the manual npm publish uses to check the quality run with gh."
-  },
-  {
-   "name": "ALL_PROXY",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:707",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  },
-  {
-   "name": "all_proxy",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:708",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  },
-  {
-   "name": "HTTP_PROXY",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:709",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  },
-  {
-   "name": "http_proxy",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:710",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  },
-  {
-   "name": "HTTPS_PROXY",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:711",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  },
-  {
-   "name": "https_proxy",
-   "secret": false,
-   "units": [
-    "pake"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "read_in": "src-tauri/src/app/invoke.rs:712",
-   "required": false,
-   "feature": "download proxy",
-   "default_in": null,
-   "set_in": [],
-   "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
-  }
- ],
- "logins": [],
- "gaps": [
-  {
-   "class": "no_debug",
-   "unit": "pake",
-   "what": "no debug configuration for the Rust shell",
-   "why": "no .vscode or launch configuration; profile.dev keeps line tables for lldb (src-tauri/Cargo.toml:172) but no command attaches a debugger, and the brief's attach conventions do not cover Rust"
-  },
-  {
-   "class": "other_kind",
-   "unit": "pake-cli",
-   "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm publish (.github/workflows/npm-publish.yml:109), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
-   "why": "format, lint, release and review commands, none of the five kinds"
-  },
-  {
-   "class": "other_kind",
-   "unit": "pake",
-   "what": "cargo fmt --all -- --color=always --check (.github/workflows/quality-and-test.yml:62), cargo hack --feature-powerset clippy (.github/workflows/quality-and-test.yml:65), cargo clippy --all-targets (.github/workflows/quality-and-test.yml:95 and 96), cargo fmt --all --manifest-path src-tauri/Cargo.toml (.github/workflows/update-contributors.yml:64)",
-   "why": "format and lint commands"
-  },
-  {
-   "class": "no_login",
-   "unit": null,
-   "what": "Pake has no login of its own",
-   "why": "the CLI and the packaged app ask for no account; any sign-in belongs to the wrapped website, and passkeys are answered for that site (src-tauri/src/app/passkey)"
-  },
-  {
-   "class": "external_account_required",
-   "unit": null,
-   "what": "signing and notarizing the macOS releases",
-   "why": "an Apple Developer ID certificate and Apple ID for notarization come from CI secrets (.github/workflows/release.yml:150-155)"
-  },
-  {
-   "class": "secret_in_source",
-   "unit": "pake-cli",
-   "what": "API keys of Logo.dev and Brandfetch written in bin/options/icon.ts:85",
-   "why": "the icon resolver's keys are constants in the source, not variables; the values were not read"
-  },
-  {
-   "class": "not_established",
-   "unit": null,
-   "what": "INPUT_* variables of the workflows and action.yml",
-   "why": "each step maps workflow inputs to INPUT_* variables and builds the CLI's ARGS from them; they are plumbing of the inputs, not listed one by one"
-  },
-  {
-   "class": "not_established",
-   "unit": "pake",
-   "what": "operating-system variables the shell reads (DISPLAY, WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP, DESKTOP_SESSION, NIRI_SOCKET, XDG_CONFIG_HOME, HOME, LANG, LC_ALL, LC_MESSAGES, LANGUAGE)",
-   "why": "supplied by the desktop session (src-tauri/src/lib.rs:225, src-tauri/src/util.rs:415, src-tauri/src/app/autostart.rs:155), not by a person preparing a run"
-  }
- ]
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "pake",
+      "what": "no debug configuration for the Rust shell",
+      "why": "no .vscode or launch configuration; profile.dev keeps line tables for lldb (src-tauri/Cargo.toml:172) but no command attaches a debugger, and the brief's attach conventions do not cover Rust"
+    },
+    {
+      "class": "other_kind",
+      "unit": "pake-cli",
+      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm publish (.github/workflows/npm-publish.yml:109), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
+      "why": "format, lint, release and review commands, none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "pake",
+      "what": "cargo fmt --all -- --color=always --check (.github/workflows/quality-and-test.yml:62), cargo hack --feature-powerset clippy (.github/workflows/quality-and-test.yml:65), cargo clippy --all-targets (.github/workflows/quality-and-test.yml:95 and 96), cargo fmt --all --manifest-path src-tauri/Cargo.toml (.github/workflows/update-contributors.yml:64)",
+      "why": "format and lint commands"
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Pake has no login of its own",
+      "why": "the CLI and the packaged app ask for no account; any sign-in belongs to the wrapped website, and passkeys are answered for that site (src-tauri/src/app/passkey)"
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "signing and notarizing the macOS releases",
+      "why": "an Apple Developer ID certificate and Apple ID for notarization come from CI secrets (.github/workflows/release.yml:150-155)"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "pake-cli",
+      "what": "API keys of Logo.dev and Brandfetch written in bin/options/icon.ts:85",
+      "why": "the icon resolver's keys are constants in the source, not variables; the values were not read"
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "INPUT_* variables of the workflows and action.yml",
+      "why": "each step maps workflow inputs to INPUT_* variables and builds the CLI's ARGS from them; they are plumbing of the inputs, not listed one by one"
+    },
+    {
+      "class": "not_established",
+      "unit": "pake",
+      "what": "operating-system variables the shell reads (DISPLAY, WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP, DESKTOP_SESSION, NIRI_SOCKET, XDG_CONFIG_HOME, HOME, LANG, LC_ALL, LC_MESSAGES, LANGUAGE)",
+      "why": "supplied by the desktop session (src-tauri/src/lib.rs:225, src-tauri/src/util.rs:415, src-tauri/src/app/autostart.rs:155), not by a person preparing a run"
+    }
+  ]
 }

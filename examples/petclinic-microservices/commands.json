@@ -648,7 +648,7 @@
     },
     {
       "kind": "starts",
-      "unit": "org.springframework.samples:spring-petclinic-microservices",
+      "unit": null,
       "interface": "Spring Petclinic Metrics",
       "root": ".",
       "argv": [
@@ -695,7 +695,8 @@
       },
       "what": "Starts Grafana with the dashboard, Prometheus and Zipkin in containers.",
       "note": "INFRA_SERVICES is grafana-server, prometheus-server and tracing-server (line 26). The dashboard shows data only while the services run.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",

@@ -138,7 +138,7 @@
       "kind": "prepares",
       "unit": "mattermost-mobile",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": ".",
       "argv": [
@@ -203,7 +203,7 @@
       "kind": "prepares",
       "unit": "mattermost-mobile",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": ".",
       "argv": [
@@ -338,7 +338,7 @@
       "kind": "prepares",
       "unit": "mattermost-mobile",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": ".",
       "argv": [
@@ -1553,7 +1553,7 @@
       "kind": "builds",
       "unit": "mattermost-mobile-e2e",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": "detox",
       "argv": [
@@ -1573,7 +1573,7 @@
       "kind": "builds",
       "unit": "mattermost-mobile-e2e",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": "detox",
       "argv": [
@@ -1592,7 +1592,7 @@
       "kind": "builds",
       "unit": "mattermost-mobile-e2e",
       "targets": [
-        "android/app"
+        ":app"
       ],
       "root": "detox",
       "argv": [

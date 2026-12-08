@@ -52,8 +52,12 @@
         "declared_in": "Makefile"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Lobsters, the Rails link-aggregation and discussion site, on SQLite with Solid Queue jobs."
+      "description": "Lobsters, the Rails link-aggregation and discussion site, on SQLite with Solid Queue jobs.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

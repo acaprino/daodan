@@ -38,8 +38,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven parent and aggregator of the mall e-commerce system: lists the seven modules and manages versions and the Docker image build."
+      "description": "Maven parent and aggregator of the mall e-commerce system: lists the seven modules and manages versions and the Docker image build.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-common",
@@ -71,8 +73,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Common code of the mall servers: API result types, exceptions, Redis service, request logging and base configuration."
+      "description": "Common code of the mall servers: API result types, exceptions, Redis service, request logging and base configuration.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-mbg",
@@ -104,8 +108,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Model classes and MyBatis mappers generated from the database, with the MyBatis Generator that writes them."
+      "description": "Model classes and MyBatis mappers generated from the database, with the MyBatis Generator that writes them.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-security",
@@ -134,8 +140,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Shared Spring Security and JWT configuration of the mall servers: token filter, dynamic permissions and handlers."
+      "description": "Shared Spring Security and JWT configuration of the mall servers: token filter, dynamic permissions and handlers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-demo",
@@ -168,8 +176,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Scaffolding demo application written while setting up the mall framework (README.md:61), with sample REST endpoints on port 8082."
+      "description": "Scaffolding demo application written while setting up the mall framework (README.md:61), with sample REST endpoints on port 8082.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-admin",
@@ -209,8 +219,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot REST API of the mall back office (products, orders, promotions, members, permissions), on port 8080."
+      "description": "Spring Boot REST API of the mall back office (products, orders, promotions, members, permissions), on port 8080.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-search",
@@ -244,8 +256,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot product search API of mall on Elasticsearch, on port 8081."
+      "description": "Spring Boot product search API of mall on Elasticsearch, on port 8081.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "com.macro.mall:mall-portal",
@@ -282,52 +296,61 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot REST API of the mall storefront (members, cart, orders, payment), on port 8085."
+      "description": "Spring Boot REST API of the mall storefront (members, cart, orders, payment), on port 8085.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-common",
-      "kind": "aggregates",
-      "at": "pom.xml:13"
+      "kind": "workspace-member",
+      "at": "pom.xml:13",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-mbg",
-      "kind": "aggregates",
-      "at": "pom.xml:14"
+      "kind": "workspace-member",
+      "at": "pom.xml:14",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-security",
-      "kind": "aggregates",
-      "at": "pom.xml:15"
+      "kind": "workspace-member",
+      "at": "pom.xml:15",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-demo",
-      "kind": "aggregates",
-      "at": "pom.xml:16"
+      "kind": "workspace-member",
+      "at": "pom.xml:16",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-admin",
-      "kind": "aggregates",
-      "at": "pom.xml:17"
+      "kind": "workspace-member",
+      "at": "pom.xml:17",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-search",
-      "kind": "aggregates",
-      "at": "pom.xml:18"
+      "kind": "workspace-member",
+      "at": "pom.xml:18",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall",
       "to": "com.macro.mall:mall-portal",
-      "kind": "aggregates",
-      "at": "pom.xml:19"
+      "kind": "workspace-member",
+      "at": "pom.xml:19",
+      "via": "aggregates"
     },
     {
       "from": "com.macro.mall:mall-mbg",

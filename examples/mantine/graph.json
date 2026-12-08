@@ -20,8 +20,10 @@
         "rolldown"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Private root of the Yarn workspace: the build, release and docs scripts, the single Jest configuration and the Storybook of the packages."
+      "description": "Private root of the Yarn workspace: the build, release and docs scripts, the single Jest configuration and the Storybook of the packages.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "help.mantine.dev",
@@ -41,8 +43,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Mantine help center and FAQ, a Next.js site exported as static pages."
+      "description": "Mantine help center and FAQ, a Next.js site exported as static pages.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "docs",
@@ -62,8 +66,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The mantine.dev documentation site, a Next.js app with MDX pages exported as static pages."
+      "description": "The mantine.dev documentation site, a Next.js app with MDX pages exported as static pages.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@docs/demos",
@@ -80,8 +86,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Demos of Mantine components shown on the mantine.dev website."
+      "description": "Demos of Mantine components shown on the mantine.dev website.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@docs/styles-api",
@@ -98,8 +106,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Styles API data of the Mantine components, used by the documentation."
+      "description": "Styles API data of the Mantine components, used by the documentation.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantine-tests/core",
@@ -116,8 +126,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Shared test helpers for Mantine components (axe, render and props checks)."
+      "description": "Shared test helpers for Mantine components (axe, render and props checks).",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@mantine-tests/dates",
@@ -134,8 +146,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Shared test helpers for the Mantine dates components."
+      "description": "Shared test helpers for the Mantine dates components.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@mantine/carousel",
@@ -152,8 +166,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Carousel component based on Embla."
+      "description": "Carousel component based on Embla.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/charts",
@@ -170,8 +186,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Chart components built with Recharts and Mantine."
+      "description": "Chart components built with Recharts and Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/code-highlight",
@@ -188,8 +206,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Code highlight components with the Mantine theme."
+      "description": "Code highlight components with the Mantine theme.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/colors-generator",
@@ -206,8 +226,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Generates 10 shades of a color from a given color value."
+      "description": "Generates 10 shades of a color from a given color value.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/core",
@@ -224,8 +246,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React components library focused on usability, accessibility and developer experience."
+      "description": "React components library focused on usability, accessibility and developer experience.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/dates",
@@ -242,8 +266,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Calendars, date and time pickers based on Mantine components."
+      "description": "Calendars, date and time pickers based on Mantine components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/dropzone",
@@ -260,8 +286,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Dropzone component built with the Mantine theme and components."
+      "description": "Dropzone component built with the Mantine theme and components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/emoji",
@@ -278,8 +306,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Emoji picker components for Mantine."
+      "description": "Emoji picker components for Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/emotion",
@@ -296,8 +326,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Emotion bindings for Mantine."
+      "description": "Emotion bindings for Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/form",
@@ -314,8 +346,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Form state management library for React."
+      "description": "Form state management library for React.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/hooks",
@@ -332,8 +366,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Collection of React hooks for state and UI management."
+      "description": "Collection of React hooks for state and UI management.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/lightbox",
@@ -350,8 +386,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Full-screen media lightbox with carousel navigation."
+      "description": "Full-screen media lightbox with carousel navigation.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/mcp-server",
@@ -370,8 +408,10 @@
         "model context protocol"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "MCP server for the Mantine documentation, served over stdio from the published documentation JSON."
+      "description": "MCP server for the Mantine documentation, served over stdio from the published documentation JSON.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@mantine/modals",
@@ -388,8 +428,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Modals manager based on Mantine components."
+      "description": "Modals manager based on Mantine components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/notifications",
@@ -406,8 +448,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Notifications system for Mantine."
+      "description": "Notifications system for Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/nprogress",
@@ -424,8 +468,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation progress bar component."
+      "description": "Navigation progress bar component.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/schedule",
@@ -442,8 +488,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Schedule and calendar view components for Mantine."
+      "description": "Schedule and calendar view components for Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/spotlight",
@@ -460,8 +508,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Command center components for React and Mantine."
+      "description": "Command center components for React and Mantine.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/store",
@@ -478,8 +528,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Library to sync external state updates with React."
+      "description": "Library to sync external state updates with React.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/tiptap",
@@ -496,8 +548,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Rich text editor based on Tiptap."
+      "description": "Rich text editor based on Tiptap.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantine/vanilla-extract",
@@ -514,8 +568,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Vanilla Extract integration for the Mantine theme."
+      "description": "Vanilla Extract integration for the Mantine theme.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@mantinex/colors-generator",
@@ -532,8 +588,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Colors generator component used on the Mantine websites."
+      "description": "Colors generator component used on the Mantine websites.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantinex/demo",
@@ -550,8 +608,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Demo base components used on the *.mantine.dev websites."
+      "description": "Demo base components used on the *.mantine.dev websites.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantinex/dev-icons",
@@ -568,8 +628,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Developer icons used on the *.mantine.dev websites."
+      "description": "Developer icons used on the *.mantine.dev websites.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantinex/mantine-header",
@@ -586,8 +648,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Components used in the headers of the *.mantine.dev websites."
+      "description": "Components used in the headers of the *.mantine.dev websites.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantinex/mantine-logo",
@@ -604,8 +668,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Mantine logo as a React component."
+      "description": "Mantine logo as a React component.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@mantinex/mantine-meta",
@@ -622,842 +688,982 @@
         "react"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Metadata for the *.mantine.dev websites."
+      "description": "Metadata for the *.mantine.dev websites.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "help.mantine.dev",
       "to": "@mantine/code-highlight",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:13"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:13",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:14"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:15"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantine/dropzone",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:16"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantine/form",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:17"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:17",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:18"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:18",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantinex/demo",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:19"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:19",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantinex/dev-icons",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:20"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantinex/mantine-header",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:21"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantinex/mantine-logo",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:22"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:22",
+      "via": "workspace-dependency"
     },
     {
       "from": "help.mantine.dev",
       "to": "@mantinex/mantine-meta",
-      "kind": "workspace-dependency",
-      "at": "apps/help.mantine.dev/package.json:23"
+      "kind": "dependency",
+      "at": "apps/help.mantine.dev/package.json:23",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@docs/demos",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:20"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@docs/styles-api",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:21"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/carousel",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:23"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:23",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/charts",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:24"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:24",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/code-highlight",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:25"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:25",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/colors-generator",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:26"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:26",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:27"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:27",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:28"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:28",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/dropzone",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:29"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:29",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/emoji",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:30"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:30",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/form",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:31"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:31",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:32"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:32",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/lightbox",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:33"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:33",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/modals",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:34"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:34",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/notifications",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:35"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:35",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/nprogress",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:36"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:36",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/schedule",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:37"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:37",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/spotlight",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:38"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:38",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/store",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:39"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:39",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantine/tiptap",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:40"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:40",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantinex/demo",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:41"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:41",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantinex/dev-icons",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:42"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:42",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantinex/mantine-header",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:43"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:43",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantinex/mantine-logo",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:44"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:44",
+      "via": "workspace-dependency"
     },
     {
       "from": "docs",
       "to": "@mantinex/mantine-meta",
-      "kind": "workspace-dependency",
-      "at": "apps/mantine.dev/package.json:45"
+      "kind": "dependency",
+      "at": "apps/mantine.dev/package.json:45",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@docs/styles-api",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:46"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:46",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/carousel",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/charts",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/code-highlight",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:51"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:51",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:52"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:52",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/dropzone",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:53"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:53",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/emoji",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:54"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:54",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/form",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:55"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:55",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:56"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:56",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/lightbox",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/notifications",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/nprogress",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/schedule",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:60"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:60",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/spotlight",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:61"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:61",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantine/tiptap",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:62"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:62",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantinex/demo",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:63"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:63",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantinex/dev-icons",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:64"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:64",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/demos",
       "to": "@mantinex/mantine-logo",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/demos/package.json:65"
+      "kind": "dependency",
+      "at": "packages/@docs/demos/package.json:65",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/carousel",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:35"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:35",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/charts",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:36"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:36",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/code-highlight",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:37"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:37",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:38"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:38",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:39"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:39",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/dropzone",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:40"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:40",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/emoji",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:41"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:41",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/lightbox",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:42"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:42",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/notifications",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:43"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:43",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/nprogress",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:44"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:44",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/spotlight",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:45"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:45",
+      "via": "workspace-dependency"
     },
     {
       "from": "@docs/styles-api",
       "to": "@mantine/tiptap",
-      "kind": "workspace-dependency",
-      "at": "packages/@docs/styles-api/package.json:46"
+      "kind": "dependency",
+      "at": "packages/@docs/styles-api/package.json:46",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/core",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/core/package.json:39"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/core/package.json:39",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/core",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/core/package.json:40"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/core/package.json:40",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/dates",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/dates/package.json:40"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/dates/package.json:40",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/dates",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/dates/package.json:41"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/dates/package.json:41",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/dates",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/dates/package.json:42"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/dates/package.json:42",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine-tests/dates",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine-tests/dates/package.json:43"
+      "kind": "dependency",
+      "at": "packages/@mantine-tests/dates/package.json:43",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/carousel",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/carousel/package.json:55"
+      "kind": "dependency",
+      "at": "packages/@mantine/carousel/package.json:55",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/carousel",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/carousel/package.json:56"
+      "kind": "dependency",
+      "at": "packages/@mantine/carousel/package.json:56",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/carousel",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/carousel/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@mantine/carousel/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/charts",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/charts/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantine/charts/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/charts",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/charts/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@mantine/charts/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/charts",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/charts/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@mantine/charts/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/code-highlight",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/code-highlight/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@mantine/code-highlight/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/code-highlight",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/code-highlight/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/code-highlight/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/code-highlight",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/code-highlight/package.json:60"
+      "kind": "dependency",
+      "at": "packages/@mantine/code-highlight/package.json:60",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/core",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/core/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@mantine/core/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/core",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/core/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/core/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dates",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dates/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@mantine/dates/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dates",
       "to": "@mantine-tests/dates",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dates/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/dates/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dates",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dates/package.json:60"
+      "kind": "dependency",
+      "at": "packages/@mantine/dates/package.json:60",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dates",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dates/package.json:61"
+      "kind": "dependency",
+      "at": "packages/@mantine/dates/package.json:61",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dropzone",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dropzone/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/dropzone/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dropzone",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dropzone/package.json:60"
+      "kind": "dependency",
+      "at": "packages/@mantine/dropzone/package.json:60",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/dropzone",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/dropzone/package.json:61"
+      "kind": "dependency",
+      "at": "packages/@mantine/dropzone/package.json:61",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emoji",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emoji/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@mantine/emoji/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emoji",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emoji/package.json:51"
+      "kind": "dependency",
+      "at": "packages/@mantine/emoji/package.json:51",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emoji",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emoji/package.json:52"
+      "kind": "dependency",
+      "at": "packages/@mantine/emoji/package.json:52",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emotion",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emotion/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantine/emotion/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emotion",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emotion/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@mantine/emotion/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/emotion",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/emotion/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@mantine/emotion/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/lightbox",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/lightbox/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@mantine/lightbox/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/lightbox",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/lightbox/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@mantine/lightbox/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/lightbox",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/lightbox/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/lightbox/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/modals",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/modals/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantine/modals/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/modals",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/modals/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@mantine/modals/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/notifications",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/notifications/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@mantine/notifications/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/notifications",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/notifications/package.json:58"
+      "kind": "dependency",
+      "at": "packages/@mantine/notifications/package.json:58",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/notifications",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/notifications/package.json:59"
+      "kind": "dependency",
+      "at": "packages/@mantine/notifications/package.json:59",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/nprogress",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/nprogress/package.json:55"
+      "kind": "dependency",
+      "at": "packages/@mantine/nprogress/package.json:55",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/nprogress",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/nprogress/package.json:56"
+      "kind": "dependency",
+      "at": "packages/@mantine/nprogress/package.json:56",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/nprogress",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/nprogress/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@mantine/nprogress/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/schedule",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/schedule/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantine/schedule/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/schedule",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/schedule/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@mantine/schedule/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/schedule",
       "to": "@mantine/dates",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/schedule/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@mantine/schedule/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/schedule",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/schedule/package.json:51"
+      "kind": "dependency",
+      "at": "packages/@mantine/schedule/package.json:51",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/spotlight",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/spotlight/package.json:53"
+      "kind": "dependency",
+      "at": "packages/@mantine/spotlight/package.json:53",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/spotlight",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/spotlight/package.json:54"
+      "kind": "dependency",
+      "at": "packages/@mantine/spotlight/package.json:54",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/spotlight",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/spotlight/package.json:55"
+      "kind": "dependency",
+      "at": "packages/@mantine/spotlight/package.json:55",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/tiptap",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/tiptap/package.json:55"
+      "kind": "dependency",
+      "at": "packages/@mantine/tiptap/package.json:55",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/tiptap",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/tiptap/package.json:56"
+      "kind": "dependency",
+      "at": "packages/@mantine/tiptap/package.json:56",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/tiptap",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantine/tiptap/package.json:57"
+      "kind": "dependency",
+      "at": "packages/@mantine/tiptap/package.json:57",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/colors-generator",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/colors-generator/package.json:44"
+      "kind": "dependency",
+      "at": "packages/@mantinex/colors-generator/package.json:44",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/colors-generator",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/colors-generator/package.json:45"
+      "kind": "dependency",
+      "at": "packages/@mantinex/colors-generator/package.json:45",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/colors-generator",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/colors-generator/package.json:46"
+      "kind": "dependency",
+      "at": "packages/@mantinex/colors-generator/package.json:46",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/demo",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/demo/package.json:47"
+      "kind": "dependency",
+      "at": "packages/@mantinex/demo/package.json:47",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/demo",
       "to": "@mantine/code-highlight",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/demo/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantinex/demo/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/demo",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/demo/package.json:49"
+      "kind": "dependency",
+      "at": "packages/@mantinex/demo/package.json:49",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/demo",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/demo/package.json:50"
+      "kind": "dependency",
+      "at": "packages/@mantinex/demo/package.json:50",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/dev-icons",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/dev-icons/package.json:42"
+      "kind": "dependency",
+      "at": "packages/@mantinex/dev-icons/package.json:42",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/dev-icons",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/dev-icons/package.json:43"
+      "kind": "dependency",
+      "at": "packages/@mantinex/dev-icons/package.json:43",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/dev-icons",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/dev-icons/package.json:44"
+      "kind": "dependency",
+      "at": "packages/@mantinex/dev-icons/package.json:44",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-header",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-header/package.json:46"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-header/package.json:46",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-header",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-header/package.json:47"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-header/package.json:47",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-header",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-header/package.json:48"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-header/package.json:48",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-logo",
       "to": "@mantine-tests/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-logo/package.json:44"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-logo/package.json:44",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-logo",
       "to": "@mantine/core",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-logo/package.json:45"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-logo/package.json:45",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantinex/mantine-logo",
       "to": "@mantine/hooks",
-      "kind": "workspace-dependency",
-      "at": "packages/@mantinex/mantine-logo/package.json:46"
+      "kind": "dependency",
+      "at": "packages/@mantinex/mantine-logo/package.json:46",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/lightbox",
       "to": "@mantine/store",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/@mantine/lightbox/package.json:54",
-      "what": "The exact runtime declaration resolves to a workspace in yarn.lock."
+      "what": "The exact runtime declaration resolves to a workspace in yarn.lock.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/notifications",
       "to": "@mantine/store",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/@mantine/notifications/package.json:53",
-      "what": "The exact runtime declaration resolves to a workspace in yarn.lock."
+      "what": "The exact runtime declaration resolves to a workspace in yarn.lock.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/nprogress",
       "to": "@mantine/store",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/@mantine/nprogress/package.json:52",
-      "what": "The exact runtime declaration resolves to a workspace in yarn.lock."
+      "what": "The exact runtime declaration resolves to a workspace in yarn.lock.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@mantine/spotlight",
       "to": "@mantine/store",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/@mantine/spotlight/package.json:50",
-      "what": "The exact runtime declaration resolves to a workspace in yarn.lock."
+      "what": "The exact runtime declaration resolves to a workspace in yarn.lock.",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [

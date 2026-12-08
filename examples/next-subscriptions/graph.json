@@ -76,8 +76,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Next.js subscription payments app that signs users in with Supabase, sells plans through Stripe Checkout and syncs products, prices and subscriptions from a Stripe webhook."
+      "description": "Next.js subscription payments app that signs users in with Supabase, sells plans through Stripe Checkout and syncs products, prices and subscriptions from a Stripe webhook.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

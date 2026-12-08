@@ -109,8 +109,12 @@
         "declared_in": ".github/workflows/ci.yml:89"
       },
       "runnable": true,
-      "type": "web",
-      "description": "NetBox, the Django web application, REST and GraphQL API that is the source of truth for network automation."
+      "description": "NetBox, the Django web application, REST and GraphQL API that is the source of truth for network automation.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -170,8 +174,10 @@
         "declared_in": "netbox/project-static/package.json:19"
       },
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript and Sass sources of NetBox's front end, bundled with esbuild into the static files the application serves."
+      "description": "TypeScript and Sass sources of NetBox's front end, bundled with esbuild into the static files the application serves.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "netbox-graphiql",
@@ -196,46 +202,54 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Yarn workspace that pins the GraphiQL, React and js-cookie files the bundle copies for NetBox's GraphiQL page."
+      "description": "Yarn workspace that pins the GraphiQL, React and js-cookie files the bundle copies for NetBox's GraphiQL page.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "netbox/project-static",
       "to": "netbox-graphiql",
-      "kind": "workspace member",
-      "at": "netbox/project-static/package.json:9"
+      "kind": "workspace-member",
+      "at": "netbox/project-static/package.json:9",
+      "via": "workspace member"
     },
     {
       "from": "netbox/project-static",
       "to": "netbox-graphiql",
-      "kind": "build: copies the files of its dependencies into dist/graphiql",
-      "at": "netbox/project-static/bundle.cjs:40"
+      "kind": "assets",
+      "at": "netbox/project-static/bundle.cjs:40",
+      "via": "build: copies the files of its dependencies into dist/graphiql"
     },
     {
       "from": "netbox",
       "to": "netbox/project-static",
-      "kind": "static files: dist, img and js are collected",
-      "at": "netbox/netbox/settings.py:628"
+      "kind": "assets",
+      "at": "netbox/netbox/settings.py:628",
+      "via": "static files: dist, img and js are collected"
     },
     {
       "from": "netbox",
       "to": "netbox/project-static",
-      "kind": "page loads the bundle",
-      "at": "netbox/templates/base/base.html:56"
+      "kind": "assets",
+      "at": "netbox/templates/base/base.html:56",
+      "via": "page loads the bundle"
     },
     {
       "from": "netbox",
       "to": "netbox-graphiql",
-      "kind": "page loads the copied GraphiQL files",
-      "at": "netbox/templates/graphql/graphiql.html:59"
+      "kind": "assets",
+      "at": "netbox/templates/graphql/graphiql.html:59",
+      "via": "page loads the copied GraphiQL files"
     },
     {
       "from": "netbox",
       "to": "netbox/project-static",
-      "kind": "package: dist is included in the wheel",
-      "at": "pyproject.toml:127"
+      "kind": "dependency",
+      "at": "pyproject.toml:127",
+      "via": "package: dist is included in the wheel"
     },
     {
       "from": "netbox/project-static",

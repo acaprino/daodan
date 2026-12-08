@@ -76,8 +76,12 @@
         "declared_in": ".github/workflows/ci-backend.yml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Django back end of Paperless-ngx: REST API, sign-in and admin pages, document consumer, OCR and indexing with Celery workers and scheduler."
+      "description": "The Django back end of Paperless-ngx: REST API, sign-in and admin pages, document consumer, OCR and indexing with Celery workers and scheduler.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "paperless-ngx-ui",
@@ -137,8 +141,12 @@
         "declared_in": "src-ui/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Angular web app of Paperless-ngx that browses, edits and manages documents through the back end's API."
+      "description": "The Angular web app of Paperless-ngx that browses, edits and manages documents through the back end's API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -158,8 +166,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template."
+      "description": "Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -177,7 +187,7 @@
     {
       "from": "paperless-ngx-ui",
       "to": "paperless-ngx",
-      "kind": "websocket",
+      "kind": "ipc",
       "at": "src-ui/src/app/services/websocket-status.service.ts:182",
       "via": "webSocketBaseUrl + 'status/'",
       "declared_in": [
@@ -188,7 +198,7 @@
     {
       "from": "paperless-ngx",
       "to": "paperless-ngx-ui",
-      "kind": "serves the build output",
+      "kind": "embeds",
       "at": "src-ui/angular.json:132",
       "via": "ng build --configuration production writes into src/documents/static/frontend/",
       "declared_in": [
@@ -199,7 +209,7 @@
     {
       "from": "paperless-ngx-ui",
       "to": "paperless-ngx",
-      "kind": "test server",
+      "kind": "tests",
       "at": "src-ui/package.json:10",
       "via": "the Playwright tests start e2e/backend.py with the Python project of the parent folder",
       "declared_in": [
@@ -210,7 +220,7 @@
     {
       "from": "paperless-ngx",
       "to": "src/paperless_mail/templates",
-      "kind": "file",
+      "kind": "dependency",
       "at": "src/paperless/parsers/mail.py:711",
       "via": "output.css, the compiled stylesheet of the e-mail template, is committed",
       "declared_in": [

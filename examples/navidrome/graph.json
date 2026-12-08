@@ -57,8 +57,10 @@
         "declared_in": "Makefile"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Navidrome server: one Go binary with the native REST API, the Subsonic/OpenSubsonic and Jellyfin-compatible APIs, the library scanner, the SQLite store and the WebAssembly plugin host, which also serves the embedded web UI build."
+      "description": "Navidrome server: one Go binary with the native REST API, the Subsonic/OpenSubsonic and Jellyfin-compatible APIs, the library scanner, the SQLite store and the WebAssembly plugin host, which also serves the embedded web UI build.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ui",
@@ -107,8 +109,12 @@
         "declared_in": "ui/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Web interface of Navidrome, a React-Admin single-page app built with Vite."
+      "description": "Web interface of Navidrome, a React-Admin single-page app built with Vite.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
@@ -135,8 +141,10 @@
         "declared_in": ".github/workflows/pipeline.yml"
       },
       "runnable": false,
-      "type": "tooling",
-      "description": "Code generator of the plugin development kit: reads annotated Go interfaces and writes the host and capability wrappers for Go and Rust plugins."
+      "description": "Code generator of the plugin development kit: reads annotated Go interfaces and writes the host and capability wrappers for Go and Rust plugins.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "github.com/navidrome/navidrome/plugins/pdk/go",
@@ -160,8 +168,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Generated Go plugin development kit: host function wrappers and capability interfaces for building Navidrome plugins."
+      "description": "Generated Go plugin development kit: host function wrappers and capability interfaces for building Navidrome plugins.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "github.com/navidrome/navidrome/tools/ctxvariant",
@@ -188,8 +198,10 @@
         "declared_in": ".github/workflows/pipeline.yml"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Analyzer for the custom golangci-lint that reports calls to a function whose context-taking variant exists."
+      "description": "Analyzer for the custom golangci-lint that reports calls to a function whose context-taking variant exists.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "github.com/navidrome/navidrome/tools/sqltext",
@@ -216,8 +228,10 @@
         "declared_in": ".github/workflows/pipeline.yml"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Analyzer for the custom golangci-lint that reports runtime strings turned into SQL text."
+      "description": "Analyzer for the custom golangci-lint that reports runtime strings turned into SQL text.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "crypto-ticker",
@@ -241,8 +255,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Go plugin: a real-time cryptocurrency price ticker on the Coinbase WebSocket API."
+      "description": "Example Go plugin: a real-time cryptocurrency price ticker on the Coinbase WebSocket API.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "minimal-plugin",
@@ -266,8 +282,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Minimal example Go plugin."
+      "description": "Minimal example Go plugin.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "wikimedia-plugin",
@@ -291,8 +309,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Go plugin that fetches artist metadata from Wikidata, DBpedia and Wikipedia."
+      "description": "Example Go plugin that fetches artist metadata from Wikidata, DBpedia and Wikipedia.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "discord-rich-presence-rs",
@@ -316,8 +336,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Rust plugin: Discord Rich Presence integration."
+      "description": "Example Rust plugin: Discord Rich Presence integration.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "library-inspector-rs",
@@ -341,8 +363,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Rust plugin that periodically logs library details and finds the largest files."
+      "description": "Example Rust plugin that periodically logs library details and finds the largest files.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "webhook-rs",
@@ -366,8 +390,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Rust plugin that sends HTTP webhooks on scrobble events."
+      "description": "Example Rust plugin that sends HTTP webhooks on scrobble events.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": null,
@@ -385,8 +411,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Python plugin that gets album cover art from the Cover Art Archive."
+      "description": "Example Python plugin that gets album cover art from the Cover Art Archive.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": null,
@@ -404,8 +432,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "example",
-      "description": "Example Python plugin that periodically logs the tracks being played, through the Scheduler and SubsonicAPI host services."
+      "description": "Example Python plugin that periodically logs the tracks being played, through the Scheduler and SubsonicAPI host services.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "nd-pdk",
@@ -429,8 +459,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Navidrome Plugin Development Kit for Rust, the crate plugins depend on."
+      "description": "Navidrome Plugin Development Kit for Rust, the crate plugins depend on.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "nd-pdk-host",
@@ -454,8 +486,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Navidrome host function wrappers for Rust plugins."
+      "description": "Navidrome host function wrappers for Rust plugins.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "nd-pdk-types",
@@ -479,8 +513,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Navidrome shared plugin data types for Rust."
+      "description": "Navidrome shared plugin data types for Rust.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "nd-pdk-capabilities",
@@ -504,8 +540,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Navidrome capability wrappers for Rust plugins."
+      "description": "Navidrome capability wrappers for Rust plugins.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "test-streams-rs",
@@ -529,8 +567,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the Rust PDK Stream type and the generated Rust stream host functions."
+      "description": "Test plugin for the Rust PDK Stream type and the generated Rust stream host functions.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "partial-metadata-agent",
@@ -554,8 +594,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin that implements only some metadata methods."
+      "description": "Test plugin that implements only some metadata methods.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-artwork",
@@ -579,8 +621,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test artwork plugin for the integration tests of the plugin host."
+      "description": "Test artwork plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-cache-plugin",
@@ -604,8 +648,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test cache plugin for the integration tests of the plugin host."
+      "description": "Test cache plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-config",
@@ -629,8 +675,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the integration tests of the config service."
+      "description": "Test plugin for the integration tests of the config service.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-kvstore",
@@ -654,8 +702,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test key-value store plugin for the integration tests of the plugin host."
+      "description": "Test key-value store plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-library",
@@ -679,8 +729,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test library plugin for the integration tests of the plugin host."
+      "description": "Test library plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-lyrics",
@@ -704,8 +756,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test lyrics plugin for the integration tests of the plugin host."
+      "description": "Test lyrics plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-matcher",
@@ -729,8 +783,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the integration tests of the Matcher capability."
+      "description": "Test plugin for the integration tests of the Matcher capability.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-metadata-agent",
@@ -754,8 +810,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test metadata agent plugin for the integration tests of the plugin host."
+      "description": "Test metadata agent plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-scheduler",
@@ -779,8 +837,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test scheduler plugin for the integration tests of the plugin host."
+      "description": "Test scheduler plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-scrobble-retriever",
@@ -804,8 +864,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the integration tests of the scrobble retriever."
+      "description": "Test plugin for the integration tests of the scrobble retriever.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-scrobbler",
@@ -829,8 +891,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test scrobbler plugin for the integration tests of the plugin host."
+      "description": "Test scrobbler plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-sonic-similarity",
@@ -854,8 +918,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the integration tests of sonic similarity."
+      "description": "Test plugin for the integration tests of sonic similarity.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-storage-plugin",
@@ -879,8 +945,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the storage host function."
+      "description": "Test plugin for the storage host function.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-streams",
@@ -904,8 +972,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the stream host functions and call time limits."
+      "description": "Test plugin for the stream host functions and call time limits.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-subsonicapi-plugin",
@@ -929,8 +999,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the SubsonicAPI host function."
+      "description": "Test plugin for the SubsonicAPI host function.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-taskqueue",
@@ -954,8 +1026,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test plugin for the integration tests of the task queue."
+      "description": "Test plugin for the integration tests of the task queue.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-users",
@@ -979,8 +1053,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test users plugin for the integration tests of the plugin host."
+      "description": "Test users plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "test-websocket",
@@ -1004,107 +1080,381 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Test WebSocket plugin for the integration tests of the plugin host."
+      "description": "Test WebSocket plugin for the integration tests of the plugin host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ".",
       "to": "ui",
-      "kind": "embed",
+      "kind": "embeds",
       "at": "ui/embed.go:8",
       "via": "go:embed of ui/build in the server binary"
     },
     {
       "from": "crypto-ticker",
       "to": "github.com/navidrome/navidrome/plugins/pdk/go",
-      "kind": "local replace",
-      "declared_in": "plugins/examples/crypto-ticker/go.mod:16"
+      "kind": "project-reference",
+      "declared_in": "plugins/examples/crypto-ticker/go.mod:16",
+      "via": "local replace"
     },
     {
       "from": "minimal-plugin",
       "to": "github.com/navidrome/navidrome/plugins/pdk/go",
-      "kind": "local replace",
-      "declared_in": "plugins/examples/minimal/go.mod:16"
+      "kind": "project-reference",
+      "declared_in": "plugins/examples/minimal/go.mod:16",
+      "via": "local replace"
     },
     {
       "from": "wikimedia-plugin",
       "to": "github.com/navidrome/navidrome/plugins/pdk/go",
-      "kind": "local replace",
-      "declared_in": "plugins/examples/wikimedia/go.mod:16"
+      "kind": "project-reference",
+      "declared_in": "plugins/examples/wikimedia/go.mod:16",
+      "via": "local replace"
     },
     {
-      "from": "plugins/testdata/*",
+      "from": "partial-metadata-agent",
       "to": "github.com/navidrome/navidrome/plugins/pdk/go",
-      "kind": "local replace",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-artwork",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-cache-plugin",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-config",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-kvstore",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-library",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-lyrics",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-matcher",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-metadata-agent",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-scheduler",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-scrobble-retriever",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-scrobbler",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-sonic-similarity",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-storage-plugin",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-streams",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-subsonicapi-plugin",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-taskqueue",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-users",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
+      "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
+      "via": "the same replace line 16 in each of the 19 Go test plugins"
+    },
+    {
+      "from": "test-websocket",
+      "to": "github.com/navidrome/navidrome/plugins/pdk/go",
+      "kind": "project-reference",
       "declared_in": "plugins/testdata/test-scrobbler/go.mod:16",
       "via": "the same replace line 16 in each of the 19 Go test plugins"
     },
     {
       "from": "discord-rich-presence-rs",
       "to": "nd-pdk",
-      "kind": "path dependency",
-      "declared_in": "plugins/examples/discord-rich-presence-rs/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "plugins/examples/discord-rich-presence-rs/Cargo.toml:13",
+      "via": "path dependency"
     },
     {
       "from": "library-inspector-rs",
       "to": "nd-pdk",
-      "kind": "path dependency",
-      "declared_in": "plugins/examples/library-inspector-rs/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "plugins/examples/library-inspector-rs/Cargo.toml:13",
+      "via": "path dependency"
     },
     {
       "from": "webhook-rs",
       "to": "nd-pdk",
-      "kind": "path dependency",
-      "declared_in": "plugins/examples/webhook-rs/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "plugins/examples/webhook-rs/Cargo.toml:13",
+      "via": "path dependency"
     },
     {
       "from": "test-streams-rs",
       "to": "nd-pdk",
-      "kind": "path dependency",
-      "declared_in": "plugins/testdata/test-streams-rs/Cargo.toml:10"
+      "kind": "dependency",
+      "declared_in": "plugins/testdata/test-streams-rs/Cargo.toml:10",
+      "via": "path dependency"
     },
     {
       "from": "test-streams-rs",
       "to": "nd-pdk-types",
-      "kind": "path dependency",
-      "declared_in": "plugins/testdata/test-streams-rs/Cargo.toml:11"
+      "kind": "dependency",
+      "declared_in": "plugins/testdata/test-streams-rs/Cargo.toml:11",
+      "via": "path dependency"
     },
     {
       "from": "nd-pdk",
       "to": "nd-pdk-host",
-      "kind": "path dependency",
-      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:14"
+      "kind": "dependency",
+      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:14",
+      "via": "path dependency"
     },
     {
       "from": "nd-pdk",
       "to": "nd-pdk-capabilities",
-      "kind": "path dependency",
-      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:15"
+      "kind": "dependency",
+      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:15",
+      "via": "path dependency"
     },
     {
       "from": "nd-pdk",
       "to": "nd-pdk-types",
-      "kind": "path dependency",
-      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "plugins/pdk/rust/nd-pdk/Cargo.toml:16",
+      "via": "path dependency"
     },
     {
       "from": "nd-pdk-host",
       "to": "nd-pdk-types",
-      "kind": "path dependency",
-      "declared_in": "plugins/pdk/rust/nd-pdk-host/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "plugins/pdk/rust/nd-pdk-host/Cargo.toml:16",
+      "via": "path dependency"
     },
     {
       "from": "nd-pdk-capabilities",
       "to": "nd-pdk-types",
-      "kind": "path dependency",
-      "declared_in": "plugins/pdk/rust/nd-pdk-capabilities/Cargo.toml:14"
+      "kind": "dependency",
+      "declared_in": "plugins/pdk/rust/nd-pdk-capabilities/Cargo.toml:14",
+      "via": "path dependency"
     },
     {
       "from": ".",
-      "to": "plugins/testdata/*",
-      "kind": "test build",
+      "to": "test-streams-rs",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "partial-metadata-agent",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-artwork",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-cache-plugin",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-config",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-kvstore",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-library",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-lyrics",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-matcher",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-metadata-agent",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-scheduler",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-scrobble-retriever",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-scrobbler",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-sonic-similarity",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-storage-plugin",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-streams",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-subsonicapi-plugin",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-taskqueue",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-users",
+      "kind": "tests",
+      "at": "plugins/testdata_builder_test.go:77",
+      "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
+    },
+    {
+      "from": ".",
+      "to": "test-websocket",
+      "kind": "tests",
       "at": "plugins/testdata_builder_test.go:77",
       "via": "the plugin test suite compiles every test plugin to WebAssembly with go build (and cargo for test-streams-rs)"
     }

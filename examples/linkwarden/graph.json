@@ -44,7 +44,7 @@
         "patch-package",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "crowdin"
       ],
       "start": {
@@ -61,8 +61,10 @@
         "declared_in": "package.json:25"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Yarn workspace root of Linkwarden with the scripts that start, build and test the web app, the worker and the database package."
+      "description": "Yarn workspace root of Linkwarden with the scripts that start, build and test the web app, the worker and the database package.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/web",
@@ -88,7 +90,7 @@
         "nextjs",
         "react",
         "next-auth",
-        "tailwindcss",
+        "tailwind",
         "daisyui",
         "radix-ui",
         "headlessui",
@@ -128,8 +130,12 @@
         "declared_in": "apps/web/package.json:14"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Next.js web app and REST API of Linkwarden, the self-hosted collaborative bookmark manager."
+      "description": "Next.js web app and REST API of Linkwarden, the self-hosted collaborative bookmark manager.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@linkwarden/worker",
@@ -177,8 +183,10 @@
       "build": null,
       "test": null,
       "runnable": true,
-      "type": "worker",
-      "description": "Background worker that archives links with Playwright and monolith, indexes them in Meilisearch, polls RSS feeds and auto-tags links with AI."
+      "description": "Background worker that archives links with Playwright and monolith, indexes them in Meilisearch, polls RSS feeds and auto-tags links with AI.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/extension",
@@ -203,7 +211,7 @@
       "technologies": [
         "vite",
         "react",
-        "tailwindcss",
+        "tailwind",
         "radix-ui",
         "tanstack-query",
         "react-hook-form",
@@ -233,8 +241,12 @@
         "declared_in": "apps/extension/package.json:16"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Vite and React browser extension that saves the current page to a Linkwarden server."
+      "description": "Vite and React browser extension that saves the current page to a Linkwarden server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@linkwarden/mobile",
@@ -272,7 +284,7 @@
         "react-native",
         "react",
         "nativewind",
-        "tailwindcss",
+        "tailwind",
         "tanstack-query",
         "zustand",
         "expo-sqlite",
@@ -304,8 +316,12 @@
         "declared_in": "apps/mobile/package.json:13"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Expo React Native mobile app of Linkwarden for Android and iOS."
+      "description": "Expo React Native mobile app of Linkwarden for Android and iOS.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "@linkwarden/filesystem",
@@ -326,8 +342,10 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "File storage on the local disk or S3 used by the web app, the worker and the shared library."
+      "description": "File storage on the local disk or S3 used by the web app, the worker and the shared library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/lib",
@@ -351,8 +369,10 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Shared utilities: search indexing, RSS, email, SSRF checks, image handling and text helpers."
+      "description": "Shared utilities: search indexing, RSS, email, SSRF checks, image handling and text helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/prisma",
@@ -388,8 +408,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Prisma schema, migrations, seed and the generated PostgreSQL client shared by the apps."
+      "description": "Prisma schema, migrations, seed and the generated PostgreSQL client shared by the apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/router",
@@ -414,8 +436,10 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Shared TanStack Query hooks for the Linkwarden API used by the web and mobile apps."
+      "description": "Shared TanStack Query hooks for the Linkwarden API used by the web and mobile apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@linkwarden/types",
@@ -435,8 +459,10 @@
       "build": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Shared TypeScript types of Linkwarden's data and API."
+      "description": "Shared TypeScript types of Linkwarden's data and API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Linkwarden for Safari",
@@ -463,8 +489,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "macOS container app that installs and enables the Linkwarden Safari web extension."
+      "description": "macOS container app that installs and enables the Linkwarden Safari web extension.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "Linkwarden Extension",
@@ -487,148 +517,173 @@
       },
       "test": null,
       "runnable": false,
-      "type": "plugin",
-      "description": "Safari web extension target that bundles the browser extension for Safari on macOS."
+      "description": "Safari web extension target that bundles the browser extension for Safari on macOS.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@linkwarden/web",
       "to": "@linkwarden/filesystem",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/web/package.json:27"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:27",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/web",
       "to": "@linkwarden/lib",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/web/package.json:28"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:28",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/web",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/web/package.json:29"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:29",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/web",
       "to": "@linkwarden/router",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/web/package.json:30"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:30",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/web",
       "to": "@linkwarden/types",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/web/package.json:31"
+      "kind": "dependency",
+      "declared_in": "apps/web/package.json:31",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/worker",
       "to": "@linkwarden/filesystem",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/worker/package.json:16"
+      "kind": "dependency",
+      "declared_in": "apps/worker/package.json:16",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/worker",
       "to": "@linkwarden/lib",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/worker/package.json:17"
+      "kind": "dependency",
+      "declared_in": "apps/worker/package.json:17",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/worker",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/worker/package.json:18"
+      "kind": "dependency",
+      "declared_in": "apps/worker/package.json:18",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/worker",
       "to": "@linkwarden/types",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/worker/package.json:19"
+      "kind": "dependency",
+      "declared_in": "apps/worker/package.json:19",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/mobile",
       "to": "@linkwarden/lib",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/mobile/package.json:29"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:29",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/mobile",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/mobile/package.json:30"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:30",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/mobile",
       "to": "@linkwarden/router",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/mobile/package.json:32"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:32",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/mobile",
       "to": "@linkwarden/types",
-      "kind": "workspace_dependency",
-      "declared_in": "apps/mobile/package.json:33"
+      "kind": "dependency",
+      "declared_in": "apps/mobile/package.json:33",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/lib",
       "to": "@linkwarden/filesystem",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/lib/package.json:7"
+      "kind": "dependency",
+      "declared_in": "packages/lib/package.json:7",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/lib",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/lib/package.json:8"
+      "kind": "dependency",
+      "declared_in": "packages/lib/package.json:8",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/lib",
       "to": "@linkwarden/types",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/lib/package.json:9"
+      "kind": "dependency",
+      "declared_in": "packages/lib/package.json:9",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/router",
       "to": "@linkwarden/lib",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/router/package.json:7"
+      "kind": "dependency",
+      "declared_in": "packages/router/package.json:7",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/router",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/router/package.json:8"
+      "kind": "dependency",
+      "declared_in": "packages/router/package.json:8",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/router",
       "to": "@linkwarden/types",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/router/package.json:9"
+      "kind": "dependency",
+      "declared_in": "packages/router/package.json:9",
+      "via": "workspace_dependency"
     },
     {
       "from": "@linkwarden/types",
       "to": "@linkwarden/prisma",
-      "kind": "workspace_dependency",
-      "declared_in": "packages/types/package.json:7"
+      "kind": "dependency",
+      "declared_in": "packages/types/package.json:7",
+      "via": "workspace_dependency"
     },
     {
       "from": "Linkwarden for Safari",
       "to": "Linkwarden Extension",
-      "kind": "xcode_target_dependency",
-      "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj"
+      "kind": "project-reference",
+      "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+      "via": "xcode_target_dependency"
     },
     {
       "from": "@linkwarden/mobile",
       "to": "@linkwarden/web",
-      "kind": "http_api",
-      "declared_in": "apps/mobile/store/auth.ts:396"
+      "kind": "http",
+      "declared_in": "apps/mobile/store/auth.ts:396",
+      "via": "http_api"
     },
     {
       "from": "@linkwarden/extension",
       "to": "@linkwarden/web",
-      "kind": "http_api",
-      "declared_in": "apps/extension/src/@/lib/actions/links.ts:13"
+      "kind": "http",
+      "declared_in": "apps/extension/src/@/lib/actions/links.ts:13",
+      "via": "http_api"
     }
   ],
   "externals": [

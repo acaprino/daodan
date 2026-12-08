@@ -113,8 +113,10 @@
         "declared_in": "mise.toml"
       },
       "runnable": true,
-      "type": "service",
-      "description": "The Mealie back end: a FastAPI and SQLAlchemy API for recipes, meal plans and shopping lists, which also serves the built front end when packaged."
+      "description": "The Mealie back end: a FastAPI and SQLAlchemy API for recipes, meal plans and shopping lists, which also serves the built front end when packaged.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -197,8 +199,12 @@
         "declared_in": "frontend/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Mealie web app, a Nuxt and Vuetify front end for the API."
+      "description": "The Mealie web app, a Nuxt and Vuetify front end for the API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "e2e",
@@ -238,8 +244,10 @@
         "declared_in": "mise.toml"
       },
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end Playwright tests that drive the web app of a Mealie container started with Docker Compose."
+      "description": "End-to-end Playwright tests that drive the web app of a Mealie container started with Docker Compose.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -256,7 +264,7 @@
     {
       "from": ".",
       "to": "frontend",
-      "kind": "static files",
+      "kind": "assets",
       "at": "mealie/routes/spa/__init__.py:284",
       "via": "STATIC_FILES, the generated site copied into the package",
       "declared_in": [
@@ -267,7 +275,7 @@
     {
       "from": "frontend",
       "to": ".",
-      "kind": "data import",
+      "kind": "dependency",
       "at": "frontend/app/lang/locales/en-US.ts:6",
       "via": "unit names of the seed files, for every locale",
       "declared_in": [
@@ -277,7 +285,7 @@
     {
       "from": ".",
       "to": "frontend",
-      "kind": "code generation",
+      "kind": "codegen",
       "at": "dev/code-generation/gen_ts_types.py:55",
       "via": "TypeScript types and locale lists written into the front end",
       "declared_in": [
@@ -287,7 +295,7 @@
     {
       "from": "e2e",
       "to": ".",
-      "kind": "browser test",
+      "kind": "tests",
       "at": "tests/e2e/playwright.config.ts:28",
       "via": "E2E_BASE_URL, http://localhost:9000",
       "declared_in": [

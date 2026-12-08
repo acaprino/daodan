@@ -112,7 +112,7 @@
         "foreman",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "rspamd",
         "spamassassin",
         "clamav",
@@ -130,8 +130,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Postal, a Rails mail delivery platform with a web UI and HTTP API, an SMTP server and a background worker."
+      "description": "Postal, a Rails mail delivery platform with a web UI and HTTP API, an SMTP server and a background worker.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

@@ -47,7 +47,7 @@
         "xo",
         "get-stream",
         "@types/node",
-        "github-actions"
+        "github.actions"
       ],
       "test": {
         "command": "xo && NODE_ENV=test node --test test.js",
@@ -56,8 +56,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper."
+      "description": "ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

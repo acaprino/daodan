@@ -49,8 +49,12 @@
         "docker"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The OpenBudgeteer web app: a Blazor Server budgeting application with MudBlazor pages for accounts, transactions, buckets and imports."
+      "description": "The OpenBudgeteer web app: a Blazor Server budgeting application with MudBlazor pages for accounts, transactions, buckets and imports.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "OpenBudgeteer.API",
@@ -88,8 +92,10 @@
         "docker"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "ASP.NET Core REST API of OpenBudgeteer over the same data, with an OpenAPI document and a Scalar reference page."
+      "description": "ASP.NET Core REST API of OpenBudgeteer over the same data, with an OpenAPI document and a Scalar reference page.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core",
@@ -120,8 +126,10 @@
         "tinycsvparser"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core library of OpenBudgeteer: the page view models and the budgeting logic the web app uses."
+      "description": "Core library of OpenBudgeteer: the page view models and the budgeting logic the web app uses.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data",
@@ -152,8 +160,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Database layer of OpenBudgeteer: connectors for MariaDB, MySQL and PostgreSQL and the initialisation and migration of the database."
+      "description": "Database layer of OpenBudgeteer: connectors for MariaDB, MySQL and PostgreSQL and the initialisation and migration of the database.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Contracts",
@@ -179,8 +189,10 @@
       ],
       "technologies": [],
       "runnable": false,
-      "type": "library",
-      "description": "Interfaces of OpenBudgeteer's repositories and services."
+      "description": "Interfaces of OpenBudgeteer's repositories and services.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Entities",
@@ -208,8 +220,10 @@
         "entity-framework-core"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework Core entities and database context of OpenBudgeteer."
+      "description": "Entity Framework Core entities and database context of OpenBudgeteer.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Repository",
@@ -237,8 +251,10 @@
         "entity-framework-core"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework Core repositories of OpenBudgeteer's entities."
+      "description": "Entity Framework Core repositories of OpenBudgeteer's entities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Services",
@@ -266,8 +282,10 @@
         "entity-framework-core"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Data services of OpenBudgeteer over its repositories: accounts, transactions, buckets and rules."
+      "description": "Data services of OpenBudgeteer over its repositories: accounts, transactions, buckets and rules.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.MySql.Migrations",
@@ -297,8 +315,10 @@
         "mariadb"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework Core migrations for MariaDB and MySQL, applied when the app starts on those databases."
+      "description": "Entity Framework Core migrations for MariaDB and MySQL, applied when the app starts on those databases.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Postgres.Migrations",
@@ -327,8 +347,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework Core migrations for PostgreSQL, applied when the app starts on that database."
+      "description": "Entity Framework Core migrations for PostgreSQL, applied when the app starts on that database.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
@@ -352,8 +374,10 @@
         "sqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework Core migrations for SQLite, a provider the app no longer offers."
+      "description": "Entity Framework Core migrations for SQLite, a provider the app no longer offers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Core.Test",
@@ -388,8 +412,10 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of OpenBudgeteer's view models and repositories, on mocks and an in-memory database."
+      "description": "xUnit tests of OpenBudgeteer's view models and repositories, on mocks and an in-memory database.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "OpenBudgeteer.Blazor.Test",
@@ -424,170 +450,194 @@
         "coverlet"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the web app's authentication endpoints on a test host."
+      "description": "xUnit tests of the web app's authentication endpoints on a test host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "OpenBudgeteer.Blazor",
       "to": "OpenBudgeteer.Core",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:25"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Blazor",
       "to": "OpenBudgeteer.Core.Data.MySql.Migrations",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:26"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Blazor",
       "to": "OpenBudgeteer.Core.Data.Postgres.Migrations",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:27"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Blazor.Test",
       "to": "OpenBudgeteer.Blazor",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Blazor.Test/OpenBudgeteer.Blazor.Test.csproj:29"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Blazor.Test/OpenBudgeteer.Blazor.Test.csproj:29",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.API",
       "to": "OpenBudgeteer.Core.Data.Services",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:19"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.API",
       "to": "OpenBudgeteer.Core.Data",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:20"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.API",
       "to": "OpenBudgeteer.Blazor",
-      "kind": "linked file",
+      "kind": "dependency",
       "at": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:12",
       "via": "appsettings.json of the web app, copied to the output"
     },
     {
       "from": "OpenBudgeteer.Core",
       "to": "OpenBudgeteer.Core.Data.Services",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj:19"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core",
       "to": "OpenBudgeteer.Core.Data",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj:20"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core/OpenBudgeteer.Core.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:38"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:38",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Core.Data.MySql.Migrations",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:39"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:39",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Core.Data.Postgres.Migrations",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:40"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:40",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Core.Data.MySql.Migrations",
-      "kind": "assembly by name",
+      "kind": "dependency",
       "at": "OpenBudgeteer.Core.Data/Connection/MariaDbConnector.cs:64",
       "via": "MigrationsAssembly"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Core.Data.Postgres.Migrations",
-      "kind": "assembly by name",
+      "kind": "dependency",
       "at": "OpenBudgeteer.Core.Data/Connection/PostgresConnector.cs:63",
       "via": "MigrationsAssembly"
     },
     {
       "from": "OpenBudgeteer.Core.Data",
       "to": "OpenBudgeteer.Blazor",
-      "kind": "linked file",
+      "kind": "dependency",
       "at": "OpenBudgeteer.Core.Data/OpenBudgeteer.Core.Data.csproj:31",
       "via": "appsettings.json of the web app, copied to the output"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Contracts",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Contracts/OpenBudgeteer.Core.Data.Contracts.csproj:11"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Contracts/OpenBudgeteer.Core.Data.Contracts.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Repository",
       "to": "OpenBudgeteer.Core.Data.Contracts",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Repository/OpenBudgeteer.Core.Data.Repository.csproj:11"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Repository/OpenBudgeteer.Core.Data.Repository.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Services",
       "to": "OpenBudgeteer.Core.Data.Contracts",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:11"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Services",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:12"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:12",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Services",
       "to": "OpenBudgeteer.Core.Data.Repository",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:13"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Services/OpenBudgeteer.Core.Data.Services.csproj:13",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.MySql.Migrations",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj:21"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.MySql.Migrations/OpenBudgeteer.Core.Data.MySql.Migrations.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Postgres.Migrations",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Postgres.Migrations/OpenBudgeteer.Core.Data.Postgres.Migrations.csproj:21"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Postgres.Migrations/OpenBudgeteer.Core.Data.Postgres.Migrations.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Data.Sqlite.Migrations",
       "to": "OpenBudgeteer.Core.Data.Entities",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Data.Sqlite.Migrations/OpenBudgeteer.Core.Data.Sqlite.Migrations.csproj:19"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Data.Sqlite.Migrations/OpenBudgeteer.Core.Data.Sqlite.Migrations.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Test",
       "to": "OpenBudgeteer.Core",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:56"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:56",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Test",
       "to": "OpenBudgeteer.Core.Data.MySql.Migrations",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:57"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:57",
+      "via": "project reference"
     },
     {
       "from": "OpenBudgeteer.Core.Test",
       "to": "OpenBudgeteer.Core.Data",
-      "kind": "project reference",
-      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:58"
+      "kind": "project-reference",
+      "at": "OpenBudgeteer.Core.Test/OpenBudgeteer.Core.Test.csproj:58",
+      "via": "project reference"
     }
   ],
   "externals": [

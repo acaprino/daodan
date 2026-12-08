@@ -41,7 +41,7 @@
         "nginx",
         "kubernetes",
         "nix",
-        "github-actions",
+        "github.actions",
         "gitlab-ci",
         "telegram",
         "github",
@@ -59,8 +59,10 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Repository root holding the exercise catalogue, its build scripts and the community routines submission service (scripts/routines/service/server.mjs) with Telegram moderation."
+      "description": "Repository root holding the exercise catalogue, its build scripts and the community routines submission service (scripts/routines/service/server.mjs) with Telegram moderation.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "gym-api",
@@ -114,8 +116,10 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Zero-framework Node.js HTTP API of openGym with JSON-file storage, WebAuthn passkeys, optional password and OIDC sign-in, Web Push, AI Coach, integrations, community library and trainers."
+      "description": "Zero-framework Node.js HTTP API of openGym with JSON-file storage, WebAuthn passkeys, optional password and OIDC sign-in, Web Push, AI Coach, integrations, community library and trainers.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "opengym-frontend",
@@ -178,8 +182,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React 19 and Vite progressive web app of openGym, also bundled into the Capacitor Android and iOS shells."
+      "description": "React 19 and Vite progressive web app of openGym, also bundled into the Capacitor Android and iOS shells.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "opengym-mcp",
@@ -217,8 +225,10 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Model Context Protocol server of openGym, over stdio or Streamable HTTP, exposing training history reads and workout and routine writes."
+      "description": "Model Context Protocol server of openGym, over stdio or Streamable HTTP, exposing training history reads and workout and routine writes.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "opengym-zepp",
@@ -248,8 +258,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Zepp OS (Amazfit) watch app with widget, settings page and Side Service that relays workout snapshots and set logs."
+      "description": "Zepp OS (Amazfit) watch app with widget, settings page and Side Service that relays workout snapshots and set logs.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": ":",
@@ -285,8 +299,10 @@
         "kotlin"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle project of the Android build that includes the :app and :wear subprojects."
+      "description": "Root Gradle project of the Android build that includes the :app and :wear subprojects.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -324,8 +340,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Capacitor Android shell of openGym with native plugins for Health Connect, widgets, Wear OS and Garmin bridging, in several build flavors."
+      "description": "Capacitor Android shell of openGym with native plugins for Health Connect, widgets, Wear OS and Garmin bridging, in several build flavors.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":wear",
@@ -369,8 +389,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Wear OS companion watch app in Kotlin and Compose for Wear OS, with workout logging, tiles and complications."
+      "description": "Wear OS companion watch app in Kotlin and Compose for Wear OS, with workout logging, tiles and complications.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "App",
@@ -414,8 +438,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "ios",
-      "description": "Capacitor iOS shell of openGym with Swift native plugins, the Apple Watch app and WidgetKit extensions."
+      "description": "Capacitor iOS shell of openGym with Swift native plugins, the Apple Watch app and WidgetKit extensions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "CueAudioCore",
@@ -445,8 +473,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Swift package with the audio cue logic used by the iOS app."
+      "description": "Swift package with the audio cue logic used by the iOS app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "GymReminderCore",
@@ -476,8 +506,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Swift package with the gym arrival reminder logic used by the iOS app."
+      "description": "Swift package with the gym arrival reminder logic used by the iOS app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "WatchCore",
@@ -508,8 +540,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Swift package with the shared workout session and codec logic of the Apple Watch app."
+      "description": "Swift package with the shared workout session and codec logic of the Apple Watch app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "opengym",
@@ -526,14 +560,16 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys the openGym API and web container images to Kubernetes."
+      "description": "Helm chart that deploys the openGym API and web container images to Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": null,
       "root": "frontend/garmin",
       "tool": "connect-iq",
-      "manifest": null,
+      "manifest": "frontend/garmin/monkey.jungle",
       "lockfile": null,
       "languages": [
         "monkey-c",
@@ -554,14 +590,18 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Garmin Connect IQ watch app in Monkey C that receives workout snapshots and logs sets through Garmin Connect Mobile."
+      "description": "Garmin Connect IQ watch app in Monkey C that receives workout snapshots and logs sets through Garmin Connect Mobile.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": null,
       "root": "cloudflare",
       "tool": "wrangler",
-      "manifest": null,
+      "manifest": "cloudflare/wrangler.jsonc",
       "lockfile": null,
       "languages": [
         "javascript",
@@ -585,145 +625,124 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Cloudflare Worker that serves a static fallback of opengym.ch during outages and toggles its failover route on a cron health check."
-    },
-    {
-      "name": null,
-      "root": "website",
-      "tool": null,
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "html",
-        "css",
-        "javascript",
-        "shell"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "html",
-        "css",
-        "javascript",
-        "umami"
-      ],
-      "runnable": true,
-      "type": "web",
-      "description": "Static marketing and documentation website of opengym.ch, with the community routines pages that submit to the routines service."
+      "description": "Cloudflare Worker that serves a static fallback of opengym.ch during outages and toggles its failover route on a cron health check.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "opengym-frontend",
       "to": "gym-api",
-      "kind": "http-api-and-shared-source",
+      "kind": "http",
       "at": "frontend/vite.config.js:118",
-      "note": "calls /api/* over HTTP and directly imports ../../../api/coach/core/*"
+      "note": "calls /api/* over HTTP and directly imports ../../../api/coach/core/*",
+      "via": "http-api-and-shared-source"
     },
     {
       "from": "opengym-mcp",
       "to": "gym-api",
-      "kind": "http-api-and-shared-filesystem",
+      "kind": "http",
       "at": "mcp/src/api-client.js:47",
-      "note": "calls /api/token/* and /api/data, reads DATA_DIR/state-<uid>.json, and imports api/coach/core/streak.js"
+      "note": "calls /api/token/* and /api/data, reads DATA_DIR/state-<uid>.json, and imports api/coach/core/streak.js",
+      "via": "http-api-and-shared-filesystem"
     },
     {
       "from": "opengym-mcp",
       "to": "opengym-frontend",
-      "kind": "shared-source",
+      "kind": "dependency",
       "at": "mcp/Dockerfile:35",
-      "note": "imports training helpers from frontend/src/lib/*"
+      "note": "imports training helpers from frontend/src/lib/*",
+      "via": "shared-source"
     },
     {
       "from": "opengym-zepp",
       "to": "gym-api",
-      "kind": "http-api",
+      "kind": "http",
       "at": "watch-zepp/lib/relay-client.js:13",
-      "note": "Side Service posts watch events to /api/watch/box and redeems pairing codes at /api/watch/redeem"
+      "note": "Side Service posts watch events to /api/watch/box and redeems pairing codes at /api/watch/redeem",
+      "via": "http-api"
     },
     {
       "from": ":app",
       "to": "opengym-frontend",
-      "kind": "capacitor-webview-host",
+      "kind": "ipc",
       "at": "frontend/capacitor.config.json:4",
-      "note": "bundles frontend/dist and exposes native plugins to WebView"
+      "note": "bundles frontend/dist and exposes native plugins to WebView",
+      "via": "capacitor-webview-host"
     },
     {
       "from": ":app",
       "to": "gym-api",
-      "kind": "http-api",
+      "kind": "http",
       "at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java:480",
-      "note": "native background gym reminder queries GET /api/nudge-check"
+      "note": "native background gym reminder queries GET /api/nudge-check",
+      "via": "http-api"
     },
     {
       "from": ":wear",
       "to": ":app",
-      "kind": "wearable-data-layer",
+      "kind": "dependency",
       "at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt:103",
-      "note": "Wear OS watch exchanges workout snapshots and set events with Android phone app"
+      "note": "Wear OS watch exchanges workout snapshots and set events with Android phone app",
+      "via": "wearable-data-layer"
     },
     {
       "from": "App",
       "to": "opengym-frontend",
-      "kind": "capacitor-webview-host",
+      "kind": "ipc",
       "at": "frontend/ios/App/App/MainViewController.swift:11",
-      "note": "bundles frontend/dist in WKWebView and registers Swift plugins"
+      "note": "bundles frontend/dist in WKWebView and registers Swift plugins",
+      "via": "capacitor-webview-host"
     },
     {
       "from": "App",
       "to": "gym-api",
-      "kind": "http-api",
+      "kind": "http",
       "at": "frontend/ios/App/App/GymReminderPlugin.swift:255",
-      "note": "native background gym reminder and nudge check query GET /api/nudge-check"
+      "note": "native background gym reminder and nudge check query GET /api/nudge-check",
+      "via": "http-api"
     },
     {
       "from": "App",
       "to": "CueAudioCore",
-      "kind": "swift-source-inclusion",
+      "kind": "dependency",
       "at": "frontend/ios/App/CueAudioCore/Package.swift:3",
-      "note": "CueAudioLedger.swift compiled into App target"
+      "note": "CueAudioLedger.swift compiled into App target",
+      "via": "swift-source-inclusion"
     },
     {
       "from": "App",
       "to": "GymReminderCore",
-      "kind": "swift-source-inclusion",
+      "kind": "dependency",
       "at": "frontend/ios/App/GymReminderCore/Package.swift:3",
-      "note": "GymReminderRules.swift compiled into App target"
+      "note": "GymReminderRules.swift compiled into App target",
+      "via": "swift-source-inclusion"
     },
     {
       "from": "App",
       "to": "WatchCore",
-      "kind": "swift-source-inclusion",
+      "kind": "dependency",
       "at": "frontend/ios/App/WatchCore/Package.swift:4",
-      "note": "WatchCore compiled into Apple Watch and iPhone targets via ios/ci/add-watch-app.rb"
+      "note": "WatchCore compiled into Apple Watch and iPhone targets via ios/ci/add-watch-app.rb",
+      "via": "swift-source-inclusion"
     },
     {
       "from": "frontend/garmin",
       "to": ":app",
-      "kind": "connect-iq-bridge",
+      "kind": "dependency",
       "at": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:60",
-      "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile"
+      "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile",
+      "via": "connect-iq-bridge"
     },
     {
       "from": "frontend/garmin",
       "to": "App",
-      "kind": "connect-iq-bridge",
+      "kind": "dependency",
       "at": "frontend/ios/App/App/GarminLink.swift:21",
-      "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile"
-    },
-    {
-      "from": "website",
-      "to": ".",
-      "kind": "http-api",
-      "at": "website/routines/submit.js:20",
-      "note": "routines browser and submit scripts call /routines/api/* served by scripts/routines/service/server.mjs"
-    },
-    {
-      "from": "cloudflare",
-      "to": "website",
-      "kind": "static-failover",
-      "at": "cloudflare/build.sh:9",
-      "note": "bundles website/, demo/, and routines/ as static failover assets"
+      "note": "Connect IQ snapshots and set logs bridged via Garmin Connect Mobile",
+      "via": "connect-iq-bridge"
     }
   ],
   "externals": [
@@ -2367,62 +2386,62 @@
         "at": "frontend/src/App.jsx:436"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/index.html",
         "at": "website/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/docs.html",
         "at": "website/docs.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/about.html",
         "at": "website/about.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/api.html",
         "at": "website/api.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/brand.html",
         "at": "website/brand.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/privacy.html",
         "at": "website/privacy.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/r/index.html",
         "at": "website/r/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/nfc/index.html",
         "at": "website/nfc/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/openrouter/index.html",
         "at": "website/openrouter/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/go/android/index.html",
         "at": "website/go/android/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/go/ios/index.html",
         "at": "website/go/ios/index.html:1"
       },
       {
-        "module": "website",
+        "module": null,
         "template": "website/go/survey/index.html",
         "at": "website/go/survey/index.html:1"
       }

@@ -19,8 +19,10 @@
         "playwright"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts."
+      "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "codesandbox",
@@ -37,8 +39,10 @@
         "vite"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite example app that uses @primer/react, the template of the CodeSandbox example."
+      "description": "Vite example app that uses @primer/react, the template of the CodeSandbox example.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-nextjs",
@@ -55,8 +59,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Next.js example app that uses @primer/react."
+      "description": "Next.js example app that uses @primer/react.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "example-theming",
@@ -73,8 +79,10 @@
         "react"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Next.js example app that shows theming with @primer/react and a color preference cookie."
+      "description": "Next.js example app that shows theming with @primer/react and a color preference cookie.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "@primer/react-canvas",
@@ -89,8 +97,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Prebundled build of @primer/react for canvas extensions, used through an import map without a build step."
+      "description": "Prebundled build of @primer/react for canvas extensions, used through an import map without a build step.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@primer/doc-gen",
@@ -105,8 +115,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary)."
+      "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary).",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@primer/mcp",
@@ -125,8 +137,10 @@
         "rolldown"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "MCP server that connects AI tools to the Primer Design System over stdio."
+      "description": "MCP server that connects AI tools to the Primer Design System over stdio.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "postcss-preset-primer",
@@ -141,8 +155,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "PostCSS preset with the plugins and mixins used for Primer."
+      "description": "PostCSS preset with the plugins and mixins used for Primer.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@primer/react",
@@ -162,8 +178,10 @@
         "rolldown"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React implementation of GitHub's Primer Design System, with its Storybook."
+      "description": "React implementation of GitHub's Primer Design System, with its Storybook.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@primer/react-compiler-check",
@@ -178,8 +196,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react."
+      "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "rolldown-plugin-import-css",
@@ -194,8 +214,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react."
+      "description": "Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "rolldown-plugin-preserve-directives",
@@ -210,8 +232,10 @@
         "npm"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Rolldown plugin that keeps module directives such as 'use client' in the built files."
+      "description": "Rolldown plugin that keeps module directives such as 'use client' in the built files.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@primer/styled-react",
@@ -231,8 +255,10 @@
         "rolldown"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Styled-components variants of Primer React components, with their Storybook."
+      "description": "Styled-components variants of Primer React components, with their Storybook.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@primer/vitest-config",
@@ -247,129 +273,148 @@
         "npm"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace."
+      "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "codesandbox",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "examples/codesandbox/package.json:17",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "codesandbox",
       "to": "@primer/styled-react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "examples/codesandbox/package.json:18",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "example-nextjs",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "examples/nextjs/package.json:13",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "example-nextjs",
       "to": "@primer/styled-react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "examples/nextjs/package.json:14",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "example-theming",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "examples/theming/package.json:14",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react-canvas",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/canvas/package.json:26",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/mcp",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/mcp/package.json:44",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/mcp",
       "to": "@primer/vitest-config",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/mcp/package.json:51",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react",
       "to": "@primer/doc-gen",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react/package.json:107",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react",
       "to": "@primer/react-compiler-check",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react/package.json:108",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react",
       "to": "postcss-preset-primer",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react/package.json:158",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react",
       "to": "rolldown-plugin-import-css",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react/package.json:169",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react",
       "to": "rolldown-plugin-preserve-directives",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react/package.json:170",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/react-compiler-check",
       "to": "@primer/vitest-config",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/react-compiler-check/package.json:15",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/styled-react",
       "to": "@primer/react",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/styled-react/package.json:47",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/styled-react",
       "to": "postcss-preset-primer",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/styled-react/package.json:56",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     },
     {
       "from": "@primer/styled-react",
       "to": "rolldown-plugin-preserve-directives",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "at": "packages/styled-react/package.json:64",
-      "what": "Selected from the local npm workspace in package-lock.json."
+      "what": "Selected from the local npm workspace in package-lock.json.",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [

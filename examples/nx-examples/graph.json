@@ -74,8 +74,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Nx and Yarn workspace root that groups the store's apps and libraries, with the Nx scripts, Jest and ESLint presets and the Netlify deploy script."
+      "description": "Nx and Yarn workspace root that groups the store's apps and libraries, with the Nx scripts, Jest and ESLint presets and the Netlify deploy script.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@nx-example/products",
@@ -128,8 +130,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Angular storefront that lists the products and shows their detail pages, with NgRx state."
+      "description": "Angular storefront that lists the products and shows their detail pages, with NgRx state.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@nx-example/products-e2e",
@@ -167,8 +173,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Cypress end-to-end suite of the products storefront."
+      "description": "Cypress end-to-end suite of the products storefront.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@nx-example/cart",
@@ -220,8 +228,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React shopping-cart app built with Rsbuild that shows the cart page."
+      "description": "React shopping-cart app built with Rsbuild that shows the cart page.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@nx-example/cart-e2e",
@@ -259,8 +271,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Cypress end-to-end suite of the cart app."
+      "description": "Cypress end-to-end suite of the cart app.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ProductsApi",
@@ -292,8 +306,10 @@
         "nx"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "ASP.NET Core minimal API that serves the product catalog at /products and emits the OpenAPI document used for TypeScript codegen."
+      "description": "ASP.NET Core minimal API that serves the product catalog at /products and emits the OpenAPI document used for TypeScript codegen.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@nx-example/cart-cart-page",
@@ -337,8 +353,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "React cart page component used by the cart app."
+      "description": "React cart page component used by the cart app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/products-home-page",
@@ -385,8 +403,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Angular home page module that lists the products, lazy-loaded by the storefront."
+      "description": "Angular home page module that lists the products, lazy-loaded by the storefront.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/products-product-detail-page",
@@ -433,8 +453,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Angular product detail page module, lazy-loaded by the storefront."
+      "description": "Angular product detail page module, lazy-loaded by the storefront.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-assets",
@@ -462,8 +484,10 @@
         "nx"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared static images and favicon copied into the apps' builds."
+      "description": "Shared static images and favicon copied into the apps' builds.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-cart-state",
@@ -506,8 +530,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Cart reducer, actions and selectors shared by the Angular and React apps."
+      "description": "Cart reducer, actions and selectors shared by the Angular and React apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-e2e-utils",
@@ -540,8 +566,10 @@
         "nx"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Cypress helpers shared by the end-to-end suites."
+      "description": "Cypress helpers shared by the end-to-end suites.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-header",
@@ -584,8 +612,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Header Web Component shared by both apps."
+      "description": "Header Web Component shared by both apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-jsxify",
@@ -617,8 +647,10 @@
         "nx"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript helper type that exposes custom elements to JSX."
+      "description": "TypeScript helper type that exposes custom elements to JSX.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-product-data",
@@ -650,8 +682,10 @@
         "nx"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Static product catalog data and mock products used by the state libraries."
+      "description": "Static product catalog data and mock products used by the state libraries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-product-state",
@@ -694,8 +728,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Products reducer, actions and selectors shared by the Angular and React code."
+      "description": "Products reducer, actions and selectors shared by the Angular and React code.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-product-types",
@@ -728,8 +764,10 @@
         "nx"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript product types generated from the ProductsApi OpenAPI document."
+      "description": "TypeScript product types generated from the ProductsApi OpenAPI document.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-product-ui",
@@ -770,8 +808,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Product price Web Component shared by the page libraries."
+      "description": "Product price Web Component shared by the page libraries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@nx-example/shared-styles",
@@ -801,208 +841,243 @@
         "nx"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Global SCSS stylesheets bundled into both apps."
+      "description": "Global SCSS stylesheets bundled into both apps.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@nx-example/products",
       "to": "@nx-example/products-home-page",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products/package.json:6"
+      "kind": "dependency",
+      "declared_in": "apps/products/package.json:6",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/products-product-detail-page",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products/package.json:7"
+      "kind": "dependency",
+      "declared_in": "apps/products/package.json:7",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-assets",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products/package.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/products/package.json:8",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-header",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products/package.json:9"
+      "kind": "dependency",
+      "declared_in": "apps/products/package.json:9",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-styles",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products/package.json:10"
+      "kind": "dependency",
+      "declared_in": "apps/products/package.json:10",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-assets",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/products/project.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/products/project.json:8",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-styles",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/products/project.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/products/project.json:8",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/products-e2e",
       "to": "@nx-example/shared-e2e-utils",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/products-e2e/package.json:6"
+      "kind": "dependency",
+      "declared_in": "apps/products-e2e/package.json:6",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-e2e",
       "to": "@nx-example/products",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/products-e2e/project.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/products-e2e/project.json:8",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/cart-cart-page",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/cart/package.json:6"
+      "kind": "dependency",
+      "declared_in": "apps/cart/package.json:6",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-assets",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/cart/package.json:7"
+      "kind": "dependency",
+      "declared_in": "apps/cart/package.json:7",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-header",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/cart/package.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/cart/package.json:8",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-styles",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/cart/package.json:9"
+      "kind": "dependency",
+      "declared_in": "apps/cart/package.json:9",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-assets",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/cart/project.json:34"
+      "kind": "dependency",
+      "declared_in": "apps/cart/project.json:34",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-styles",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/cart/project.json:34"
+      "kind": "dependency",
+      "declared_in": "apps/cart/project.json:34",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/cart-e2e",
       "to": "@nx-example/shared-e2e-utils",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/cart-e2e/package.json:6"
+      "kind": "dependency",
+      "declared_in": "apps/cart-e2e/package.json:6",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart-e2e",
       "to": "@nx-example/cart",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "apps/cart-e2e/project.json:8"
+      "kind": "dependency",
+      "declared_in": "apps/cart-e2e/project.json:8",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-cart-state",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/cart/cart-page/package.json:14"
+      "kind": "dependency",
+      "declared_in": "libs/cart/cart-page/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/cart/cart-page/package.json:15"
+      "kind": "dependency",
+      "declared_in": "libs/cart/cart-page/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/cart/cart-page/package.json:16"
+      "kind": "dependency",
+      "declared_in": "libs/cart/cart-page/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/products/home-page/package.json:14"
+      "kind": "dependency",
+      "declared_in": "libs/products/home-page/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-types",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/products/home-page/package.json:15"
+      "kind": "dependency",
+      "declared_in": "libs/products/home-page/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-home-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/products/home-page/package.json:16"
+      "kind": "dependency",
+      "declared_in": "libs/products/home-page/package.json:16",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-product-detail-page",
       "to": "@nx-example/shared-product-state",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/products/product-detail-page/package.json:14"
+      "kind": "dependency",
+      "declared_in": "libs/products/product-detail-page/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/products-product-detail-page",
       "to": "@nx-example/shared-product-ui",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/products/product-detail-page/package.json:15"
+      "kind": "dependency",
+      "declared_in": "libs/products/product-detail-page/package.json:15",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-cart-state",
       "to": "@nx-example/shared-product-data",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/cart/state/package.json:20"
+      "kind": "dependency",
+      "declared_in": "libs/shared/cart/state/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-cart-state",
       "to": "@nx-example/shared-product-state",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/cart/state/package.json:21"
+      "kind": "dependency",
+      "declared_in": "libs/shared/cart/state/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-header",
       "to": "@nx-example/shared-jsxify",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/header/package.json:14"
+      "kind": "dependency",
+      "declared_in": "libs/shared/header/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-data",
       "to": "@nx-example/shared-product-types",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/product/data/package.json:20"
+      "kind": "dependency",
+      "declared_in": "libs/shared/product/data/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-state",
       "to": "@nx-example/shared-product-data",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/product/state/package.json:20"
+      "kind": "dependency",
+      "declared_in": "libs/shared/product/state/package.json:20",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-state",
       "to": "@nx-example/shared-product-types",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/product/state/package.json:21"
+      "kind": "dependency",
+      "declared_in": "libs/shared/product/state/package.json:21",
+      "via": "workspace-dependency"
     },
     {
       "from": "@nx-example/shared-product-types",
       "to": "ProductsApi",
-      "kind": "nx-implicit-dependency",
-      "declared_in": "libs/shared/product/types/package.json:26"
+      "kind": "dependency",
+      "declared_in": "libs/shared/product/types/package.json:26",
+      "via": "nx-implicit-dependency"
     },
     {
       "from": "@nx-example/shared-product-ui",
       "to": "@nx-example/shared-jsxify",
-      "kind": "workspace-dependency",
-      "declared_in": "libs/shared/product/ui/package.json:14"
+      "kind": "dependency",
+      "declared_in": "libs/shared/product/ui/package.json:14",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [

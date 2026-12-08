@@ -4,7 +4,7 @@
   "modules": [
     {
       "name": "github.com/usememos/memos",
-      "kind": "go-module",
+      "kind": "service",
       "root": ".",
       "tool": "go",
       "manifest": "go.mod",
@@ -62,7 +62,7 @@
         "golangci-lint",
         "docker",
         "docker-compose",
-        "github-actions"
+        "github.actions"
       ],
       "entry": "cmd/memos/main.go",
       "embeds": [
@@ -108,12 +108,13 @@
         "declared_in": "scripts/build.sh:28"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Go back end of Memos, a self-hosted note-taking app: the Connect and gRPC-gateway API, the stores and the embedded front-end build, in one binary."
+      "description": "Go back end of Memos, a self-hosted note-taking app: the Connect and gRPC-gateway API, the stores and the embedded front-end build, in one binary.",
+      "category": "module",
+      "surfaces": []
     },
     {
       "name": "memos",
-      "kind": "npm-package",
+      "kind": "app",
       "root": "web",
       "tool": "pnpm",
       "manifest": "web/package.json",
@@ -146,7 +147,7 @@
         "react-compiler",
         "vite",
         "vitest",
-        "tailwindcss",
+        "tailwind",
         "base-ui",
         "react-router",
         "connect",
@@ -197,12 +198,15 @@
         "declared_in": "web/package.json:11"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React and TypeScript web app of Memos, built with Vite."
+      "description": "React and TypeScript web app of Memos, built with Vite.",
+      "category": "module",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
-      "kind": "buf-module",
+      "kind": "library",
       "root": "proto",
       "tool": "buf",
       "manifest": "proto/buf.yaml",
@@ -259,15 +263,16 @@
         "declared_in": ".github/workflows/proto-linter.yml:29"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Buf module of the protobuf API and store definitions, from which the Go, TypeScript and OpenAPI code is generated."
+      "description": "Buf module of the protobuf API and store definitions, from which the Go, TypeScript and OpenAPI code is generated.",
+      "category": "module",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "memos",
       "to": "github.com/usememos/memos",
-      "kind": "connect",
+      "kind": "dependency",
       "at": "web/src/connect.ts:184",
       "via": "same origin (window.location.origin); in development the Vite proxy sends /memos.api to http://localhost:8081",
       "declared_in": [
@@ -289,7 +294,7 @@
     {
       "from": "memos",
       "to": "github.com/usememos/memos",
-      "kind": "embedded build",
+      "kind": "embeds",
       "at": "web/package.json:11",
       "via": "pnpm release writes the SPA into server/frontend/dist, which go:embed bakes into the binary",
       "declared_in": [
@@ -299,7 +304,7 @@
     {
       "from": "proto",
       "to": "github.com/usememos/memos",
-      "kind": "generates",
+      "kind": "codegen",
       "at": "proto/buf.gen.yaml:12",
       "via": "Go messages, gRPC stubs, Connect handlers, gateway and OpenAPI into proto/gen (checked in)",
       "declared_in": [
@@ -309,7 +314,7 @@
     {
       "from": "proto",
       "to": "memos",
-      "kind": "generates",
+      "kind": "codegen",
       "at": "proto/buf.gen.yaml:27",
       "via": "TypeScript messages and service descriptors into web/src/types/proto (checked in)",
       "declared_in": [
