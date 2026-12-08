@@ -77,7 +77,10 @@
         "declared_in": "Makefile:118",
         "runner": "go test",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "The listmonk server in Go: newsletter and mailing list manager with its HTTP API, admin and public pages on PostgreSQL."
     },
     {
       "name": "listmonk-admin",
@@ -114,7 +117,10 @@
       "build": {
         "command": "bun run build",
         "declared_in": "static/admin/package.json:8"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "The server-rendered admin frontend of listmonk (Alpine.js), built with Bun and served by the Go server."
     },
     {
       "name": "@listmonk/email-builder",
@@ -150,7 +156,10 @@
       "build": {
         "command": "vite build",
         "declared_in": "static/admin/assets/js/email-builder/package.json:7"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "React visual email template builder, bundled as a UMD library loaded by the admin frontend."
     },
     {
       "name": "listmonk-tests",
@@ -179,7 +188,10 @@
         "declared_in": "tests/package.json:7",
         "runner": "playwright",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Playwright end-to-end tests that drive the admin UI of a live listmonk server."
     },
     {
       "name": null,
@@ -204,7 +216,10 @@
         "pg8000",
         "bash",
         "jq"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Maintenance scripts: icon sprite generation, i18n checks and translation, and dummy data seeding."
     },
     {
       "name": null,
@@ -235,7 +250,10 @@
         "mkdocs-material",
         "hugo",
         "vuejs"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The MkDocs documentation site of listmonk."
     }
   ],
   "module_edges": [

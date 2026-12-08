@@ -301,7 +301,20 @@
           "declared_in": ".github/workflows/dotnet.yml:50"
         }
       ],
-      "note": "The same suite also includes unit coverage."
+      "note": "The same suite also includes unit coverage.",
+      "targets": [
+        "Flow.Launcher",
+        "Flow.Launcher.Core",
+        "Flow.Launcher.Infrastructure",
+        "Flow.Launcher.Plugin",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch"
+      ]
     },
     {
       "kind": "tests",
@@ -336,7 +349,20 @@
           }
         ]
       },
-      "note": "The AppVeyor file leaves service initialization to the runner environment."
+      "note": "The AppVeyor file leaves service initialization to the runner environment.",
+      "targets": [
+        "Flow.Launcher",
+        "Flow.Launcher.Core",
+        "Flow.Launcher.Infrastructure",
+        "Flow.Launcher.Plugin",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch"
+      ]
     },
     {
       "kind": "builds",
@@ -391,57 +417,6 @@
         "appveyor.yml:47"
       ],
       "note": "The script reads a version from its environment or the compiled DLL. CI builds the solution before invoking this package stage."
-    },
-    {
-      "kind": "starts",
-      "unit": "Flow.Launcher",
-      "root": ".",
-      "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "Flow.Launcher/Flow.Launcher.csproj",
-        "--configuration",
-        "Debug",
-        "--no-build"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Flow.Launcher/Flow.Launcher.csproj:7",
-        "Flow.Launcher/Flow.Launcher.csproj:22",
-        "Flow.Launcher/App.xaml.cs:129",
-        "Flow.Launcher.sln"
-      ],
-      "why": "The WPF project defines the startup object. Building the solution first includes the bundled plugin projects.",
-      "what": "Starts the locally built launcher and bundled plugins on Windows.",
-      "in_daodan": "not measured",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "build",
-            "Flow.Launcher.sln",
-            "-c",
-            "Debug"
-          ],
-          "rests_on": [
-            "Flow.Launcher.sln",
-            "Flow.Launcher/Flow.Launcher.csproj:17"
-          ]
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
-          }
-        ]
-      },
-      "surface": "windows",
-      "interface": "Launcher window"
     },
     {
       "kind": "debug",
@@ -812,6 +787,22 @@
           }
         ]
       }
+    },
+    {
+      "kind": "starts",
+      "unit": "Flow.Launcher",
+      "root": "Flow.Launcher",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "surface": "windows",
+      "source": "convention",
+      "declared_in": "Flow.Launcher/Flow.Launcher.csproj:4",
+      "has": "<OutputType>WinExe</OutputType>",
+      "what": "Runs the WPF launcher from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -853,12 +844,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "Flow.Launcher.Core",
-      "what": "Only the WPF launcher starts as a separate desktop app.",
-      "why": "The core, infrastructure, plugin SDK and bundled plugin projects build as libraries; the NUnit project runs via dotnet test."
-    },
     {
       "class": "outside_repository",
       "unit": "Flow.Launcher",

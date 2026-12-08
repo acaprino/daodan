@@ -26,7 +26,10 @@
       "technologies": [
         "pnpm",
         "Vitest"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks."
     },
     {
       "name": "metrics-report-action",
@@ -40,7 +43,10 @@
       "technologies": [
         "Node.js",
         "Github Actions"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Local GitHub Action that measures the bundle size of the packages and reports it on pull requests."
     },
     {
       "name": "@tailwind-merge/configurator",
@@ -53,7 +59,10 @@
       ],
       "technologies": [
         "TypeScript"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint."
     },
     {
       "name": "@tailwind-merge/next",
@@ -68,7 +77,10 @@
         "TypeScript",
         "Next.js",
         "tsdown"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS."
     },
     {
       "name": "@tailwind-merge/plugin-core",
@@ -81,7 +93,10 @@
       ],
       "technologies": [
         "TypeScript"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session."
     },
     {
       "name": "tailwind-merge",
@@ -95,7 +110,10 @@
       "technologies": [
         "TypeScript",
         "Rollup"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Library that merges Tailwind CSS classes without style conflicts."
     },
     {
       "name": "@tailwind-merge/vite",
@@ -110,7 +128,10 @@
         "TypeScript",
         "Vite",
         "tsdown"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS."
     }
   ],
   "module_edges": [

@@ -23,7 +23,10 @@
         "SemanticVersioning",
         "squirrel.windows",
         "StreamJsonRpc"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core library of the launcher: plugin loading and JSON-RPC plugin hosts, external plugin environments, updater, themes and localisation resources."
     },
     {
       "name": "Flow.Launcher.Infrastructure",
@@ -55,7 +58,10 @@
         "SharpVectors.Wpf",
         "System.Drawing.Common",
         "ToolGood.Words.Pinyin"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Infrastructure library: settings storage, logging, hotkeys, image loading, fuzzy string matching and Win32 helpers."
     },
     {
       "name": "Flow.Launcher.Plugin",
@@ -76,7 +82,10 @@
         "JetBrains.Annotations",
         "Microsoft.Windows.CsWin32",
         "PropertyChanged.Fody"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The plugin SDK: the library a Flow Launcher plugin references to implement its interfaces."
     },
     {
       "name": "Flow.Launcher.Test",
@@ -95,7 +104,10 @@
         "nunit",
         "NUnit3TestAdapter",
         "Microsoft.NET.Test.Sdk"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "NUnit test project for the launcher, its core libraries and several bundled plugins."
     },
     {
       "name": "Flow.Launcher",
@@ -129,7 +141,10 @@
         "SemanticVersioning",
         "TaskScheduler",
         "VirtualizingWrapPanel"
-      ]
+      ],
+      "runnable": true,
+      "type": "windows",
+      "description": "The Flow Launcher WPF application: the search window, settings and query dispatch to plugins."
     },
     {
       "name": "Flow.Launcher.Plugin.BrowserBookmark",
@@ -158,7 +173,10 @@
         "action_keywords": [
           "b"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that searches browser bookmarks."
     },
     {
       "name": "Flow.Launcher.Plugin.Calculator",
@@ -184,7 +202,10 @@
         "action_keywords": [
           "*"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that evaluates mathematical expressions."
     },
     {
       "name": "Flow.Launcher.Plugin.Explorer",
@@ -218,7 +239,10 @@
           "*",
           "*"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that searches files and folders through Windows Search or Everything."
     },
     {
       "name": "Flow.Launcher.Plugin.PluginIndicator",
@@ -242,7 +266,10 @@
         "action_keywords": [
           "?"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that suggests the action keywords of the installed plugins."
     },
     {
       "name": "Flow.Launcher.Plugin.PluginsManager",
@@ -268,7 +295,10 @@
         "action_keywords": [
           "pm"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that installs, updates and uninstalls Flow Launcher plugins."
     },
     {
       "name": "Flow.Launcher.Plugin.ProcessKiller",
@@ -294,7 +324,10 @@
         "action_keywords": [
           "kill"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that kills running processes."
     },
     {
       "name": "Flow.Launcher.Plugin.Program",
@@ -322,7 +355,10 @@
         "action_keywords": [
           "*"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that indexes and launches installed programs."
     },
     {
       "name": "Flow.Launcher.Plugin.Shell",
@@ -347,7 +383,10 @@
         "action_keywords": [
           ">"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that runs shell commands."
     },
     {
       "name": "Flow.Launcher.Plugin.Sys",
@@ -372,7 +411,10 @@
         "action_keywords": [
           "*"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin with system commands such as shutdown, lock and settings."
     },
     {
       "name": "Flow.Launcher.Plugin.Url",
@@ -397,7 +439,10 @@
         "action_keywords": [
           "*"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that opens a typed URL in the browser."
     },
     {
       "name": "Flow.Launcher.Plugin.WebSearch",
@@ -442,7 +487,10 @@
           "yahoo",
           "bd"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that searches the web through configurable search engines."
     },
     {
       "name": "Flow.Launcher.Plugin.WindowsSettings",
@@ -465,7 +513,10 @@
         "action_keywords": [
           "s"
         ]
-      }
+      },
+      "runnable": false,
+      "type": "plugin",
+      "description": "Bundled plugin that searches Windows settings and Control Panel entries."
     }
   ],
   "module_edges": [

@@ -3568,9 +3568,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | dev_manifest | start | test | lint |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | . | pip | requirements.txt |  | python, markup, css, javascript, less | `[{"tool": "python", "version": "3.14.10", "declared_in": "docker/Dockerfile"}, {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/coverage.yml"}, {"tool": "python", "version": "3.12, 3.13, 3.14, 3.15", "declared_in": ".github/workflows/tests.yml"}]` | django, pydantic, bootstrap, gunicorn, docker, docker-compose, less, django-compressor, whitenoise, psycopg, mysqlclient, pycurl, pyjwt, pyotp, fido2, minismtpd, cronsim, oncalendar, statsd, minio, apprise, jquery, mypy | requirements-dev.txt | `{"command": "/opt/healthchecks/run.sh", "declared_in": "docker/Dockerfile", "port": 8000}` | `{"command": "python manage.py test", "declared_in": ".github/workflows/tests.yml"}` | `{"command": "mypy --strict --show-traceback hc", "declared_in": ".github/workflows/mypy.yml"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | dev_manifest | start | test | lint | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | web | . | pip | requirements.txt |  | python, markup, css, javascript, less | `[{"tool": "python", "version": "3.14.10", "declared_in": "docker/Dockerfile"}, {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/coverage.yml"}, {"tool": "python", "version": "3.12, 3.13, 3.14, 3.15", "declared_in": ".github/workflows/tests.yml"}]` | django, pydantic, bootstrap, gunicorn, docker, docker-compose, less, django-compressor, whitenoise, psycopg, mysqlclient, pycurl, pyjwt, pyotp, fido2, minismtpd, cronsim, oncalendar, statsd, minio, apprise, jquery, mypy | requirements-dev.txt | `{"command": "/opt/healthchecks/run.sh", "declared_in": "docker/Dockerfile", "port": 8000}` | `{"command": "python manage.py test", "declared_in": ".github/workflows/tests.yml"}` | `{"command": "mypy --strict --show-traceback hc", "declared_in": ".github/workflows/mypy.yml"}` | yes | Healthchecks, a Django service that monitors cron jobs and scheduled tasks through pings and sends alerts when they fail to check in. |
 
 ## 7. Edges between modules
 

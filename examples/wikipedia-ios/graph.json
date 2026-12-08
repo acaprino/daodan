@@ -18,7 +18,10 @@
         "uikit",
         "swiftui",
         "webkit"
-      ]
+      ],
+      "runnable": true,
+      "type": "ios",
+      "description": "The official Wikipedia iOS app, a UIKit and SwiftUI application that reads, searches, saves and edits Wikipedia articles."
     },
     {
       "name": "WMF",
@@ -33,7 +36,10 @@
       "technologies": [
         "swift",
         "xcode"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "WMF framework with the app logic shared between the main app and its extensions: networking, article cache, reading lists, configuration."
     },
     {
       "name": "WikipediaUnitTests",
@@ -48,7 +54,10 @@
         "swift",
         "xcode",
         "xctest"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "XCTest bundle with the unit tests of the app and of the WMF framework."
     },
     {
       "name": "WikipediaUITests",
@@ -63,7 +72,10 @@
         "swift",
         "xcode",
         "xctest"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "XCUITest bundle that drives the app in the simulator through the UITests test plan."
     },
     {
       "name": "WidgetsExtension",
@@ -78,7 +90,10 @@
         "swift",
         "xcode",
         "widgetkit"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "WidgetKit extension with the app's home screen widgets (featured article, top read, on this day, picture of the day)."
     },
     {
       "name": "ContinueReadingWidget",
@@ -92,7 +107,10 @@
       "technologies": [
         "swift",
         "xcode"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Today extension that shows the article the user was last reading."
     },
     {
       "name": "NotificationServiceExtension",
@@ -106,7 +124,10 @@
       "technologies": [
         "swift",
         "xcode"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Notification service extension that enriches the app's push notifications before display."
     },
     {
       "name": "Wikipedia Stickers",
@@ -120,7 +141,10 @@
       "technologies": [
         "swift",
         "xcode"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "iMessage sticker pack of Wikipedia stickers: an asset catalog and an Info.plist, no code."
     },
     {
       "name": "WMFComponents",
@@ -134,7 +158,10 @@
       "technologies": [
         "swift",
         "swiftpm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package of the app's SwiftUI and UIKit components and screens."
     },
     {
       "name": "WMFData",
@@ -148,7 +175,10 @@
       "technologies": [
         "swift",
         "swiftpm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package of the data layer: data controllers, network services and stores, with mocks and test support."
     },
     {
       "name": "WMFLocalizations",
@@ -162,7 +192,10 @@
       "technologies": [
         "swift",
         "swiftpm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package that resolves the app's localized strings, native and from translatewiki."
     },
     {
       "name": "WMFTestKitchen",
@@ -176,7 +209,10 @@
       "technologies": [
         "swift",
         "swiftpm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Swift package client of Wikimedia's Test Kitchen: instrumentation events, experiments and stream configuration."
     }
   ],
   "module_edges": [

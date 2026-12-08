@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 0 |
 | stores | 0 |
-| declared commands | 6 |
+| declared commands | 5 |
 | proposed commands | 2 |
 | environment variables | 0 |
 | of which secret | 0 |
@@ -142,9 +142,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| typer | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| typer | cli | . | uv | pyproject.toml | uv.lock | python | Pydantic, Rich, Shellingham, uv, pdm-backend, pytest, Zensical | yes | Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module. |
 
 ## 7. Edges between modules
 
@@ -196,14 +196,13 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | note | before | runner |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | typer | . | uv, add, typer | project | dichiarato | README.md:51 | uv add typer | Adds the published library to a consumer app. | not measured | yes | Run in the consumer project root. |  |  |
-| prepares | typer | . | uv, sync, --no-dev, --group, tests | ci | dichiarato | .github/workflows/test.yml:65 | uv sync --no-dev --group tests | Prepares the pinned test dependencies. | not measured |  |  |  |  |
-| prepares | typer | . | uv, sync, --locked, --no-dev, --group, docs | ci | dichiarato | .github/workflows/build-docs.yml:67 | uv sync --locked --no-dev --group docs | Prepares the locked Zensical documentation environment. | not measured |  |  |  |  |
-| builds | typer | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation site. | not measured |  |  | `[{"root": ".", "argv": ["uv", "sync", "--locked", "--no-dev", "--group", "docs"], "declared_in": ".github/workflows/build-docs.yml:67"}]` |  |
-| tests | typer | . | uv, run, bash, scripts/test.sh | ci | dichiarato | .github/workflows/test.yml:69 | uv run bash scripts/test.sh | Runs the test suite with pytest, coverage, and xdist. | not measured |  |  | `[{"root": ".", "argv": ["uv", "sync", "--no-dev", "--group", "tests"], "declared_in": ".github/workflows/test.yml:65"}]` | pytest |
-| builds | typer | . | uv, build | ci | dichiarato | .github/workflows/publish.yml:35 | uv build | Builds wheel and source distribution with the PDM backend. | not measured |  |  |  |  |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | before | runner | scope |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | typer | . | uv, sync, --no-dev, --group, tests | ci | dichiarato | .github/workflows/test.yml:65 | uv sync --no-dev --group tests | Prepares the pinned test dependencies. | not measured |  |  |  |
+| prepares | typer | . | uv, sync, --locked, --no-dev, --group, docs | ci | dichiarato | .github/workflows/build-docs.yml:67 | uv sync --locked --no-dev --group docs | Prepares the locked Zensical documentation environment. | not measured |  |  |  |
+| builds | typer | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation site. | not measured | `[{"root": ".", "argv": ["uv", "sync", "--locked", "--no-dev", "--group", "docs"], "declared_in": ".github/workflows/build-docs.yml:67"}]` |  |  |
+| tests | typer | . | uv, run, bash, scripts/test.sh | ci | dichiarato | .github/workflows/test.yml:69 | uv run bash scripts/test.sh | Runs the test suite with pytest, coverage, and xdist. | not measured | `[{"root": ".", "argv": ["uv", "sync", "--no-dev", "--group", "tests"], "declared_in": ".github/workflows/test.yml:65"}]` | pytest | integration |
+| builds | typer | . | uv, build | ci | dichiarato | .github/workflows/publish.yml:35 | uv build | Builds wheel and source distribution with the PDM backend. | not measured |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -238,5 +237,4 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-|  | Docs site as a runtime dependency of Typer commands | Typer commands run locally. The documentation preview uses a separate dependency group. | not_started |
 | typer | CI verifies tutorial snippets before running pytest. | The command in .github/workflows/test.yml:67 runs grep checks from scripts/test-files.sh. The actual pytest suite is declared separately at line 69. | other_kind |

@@ -235,10 +235,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| clsx | . | npm | package.json |  | javascript, typescript | `[{"tool": "node", "version": ">=6", "declared_in": "package.json:39"}]` | esm, javascript, node, npm, terser, typescript, uvu |
-|  | bench | npm | bench/package.json |  | javascript |  | benchmark, javascript, node, npm |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| clsx | library | . | npm | package.json |  | javascript, typescript | `[{"tool": "node", "version": ">=6", "declared_in": "package.json:39"}]` | esm, javascript, node, npm, terser, typescript, uvu | no | Tiny utility library that builds className strings conditionally, with a full and a lite entry. |
+|  | benchmark | bench | npm | bench/package.json |  | javascript |  | benchmark, javascript, node, npm | no | Benchmark.js script that compares the local clsx builds with published clsx and classnames versions. |
 
 ## 7. Edges between modules
 
@@ -350,10 +350,5 @@ None.
 | unit | what | why | class |
 | --- | --- | --- | --- |
 |  | clsx has no user login or authentication | clsx is a stateless JavaScript/TypeScript utility library with no user accounts, sessions, or interactive interfaces. | no_login |
-| clsx | clsx is a library package and is not started directly | package.json exports library entry points (clsx and clsx/lite) with no server, CLI binary, or application runtime to start. | not_started |
 | clsx | No debug configuration or inspect script is declared for clsx | The repository declares no .vscode/launch.json or node --inspect script, and clsx is a library with no local start command. | no_debug |
 | clsx | CI coverage reporting commands outside the five command kinds: c8 report --reporter=text-lcov > coverage.lcov and bash <(curl -s https://codecov.io/bash) (.github/workflows/ci.yml:45-46) | Formatting LCOV reports and uploading coverage metrics to Codecov fall outside tests, starts, builds, prepares, and debug. | other_kind |
-| bench | No unit or integration tests in bench/ | bench/ contains only a Benchmark.js performance comparison script (bench/index.js), its manifest (bench/package.json), documentation, and browser screenshots. | no_tests |
-| bench | bench is a one-off benchmark harness rather than a started application or service | bench/package.json declares no start or script entries; bench/index.js is a Benchmark.js comparison script requiring ../dist/clsx and ../dist/lite. | not_started |
-| bench | No debug configuration is declared for bench | bench/ declares no launcher or debug script and is not a started service or application. | no_debug |
-| bench | The manual Node.js performance benchmark is outside the five lifecycle command kinds. | bench/index.js compares local dist/ bundles with published packages. It needs the root build and the dependencies declared separately in bench/package.json. | other_kind |

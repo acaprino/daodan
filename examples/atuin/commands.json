@@ -819,7 +819,22 @@
         }
       ],
       "what": "Every test of the workspace as a CI agent runs it, in the devenv script ci-test.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "atuin",
+        "atuin-ai",
+        "atuin-client",
+        "atuin-common",
+        "atuin-daemon",
+        "atuin-domain",
+        "atuin-dotfiles",
+        "atuin-history",
+        "atuin-kv",
+        "atuin-octavo",
+        "atuin-pty-proxy",
+        "atuin-scripts",
+        "atuin-server"
+      ]
     },
     {
       "kind": "tests",
@@ -1830,7 +1845,8 @@
         ]
       },
       "what": "Opens the search interface of a development build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -1874,7 +1890,8 @@
         ]
       },
       "what": "Opens the search interface, whose second tab is Inspect.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -1914,7 +1931,8 @@
       },
       "what": "Opens the setup wizard of a development build.",
       "note": "It writes shell startup files and agents' configuration of the home it runs in.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -1959,7 +1977,8 @@
       },
       "what": "Opens the inline assistant of a development build.",
       "note": "Without a token it asks for a sign-in to the hub; ai.endpoint can name another server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -1998,7 +2017,8 @@
         ]
       },
       "what": "Opens the thread picker of a development build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     },
     {
       "kind": "starts",
@@ -2530,7 +2550,8 @@
         ]
       },
       "what": "Server, account and daemon first, then the search interface.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "tui"
     }
   ],
   "environment": [
@@ -5654,96 +5675,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": ".",
-      "what": "The root is a virtual workspace.",
-      "why": "It holds no code; the two binaries are in crates/atuin and crates/atuin-server."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-ai",
-      "what": "A library.",
-      "why": "Its interfaces are opened by subcommands of atuin."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-client",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-common",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-daemon",
-      "what": "A library.",
-      "why": "The daemon is started by atuin daemon start, an entry of atuin."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-domain",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-dotfiles",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-history",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-kv",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-octavo",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-pty-proxy",
-      "what": "A library.",
-      "why": "The proxy is started by atuin pty-proxy."
-    },
-    {
-      "class": "not_started",
-      "unit": "atuin-scripts",
-      "what": "A library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "not_started",
-      "unit": "axoasset",
-      "what": "A vendored library.",
-      "why": "It has no binary."
-    },
-    {
-      "class": "no_tests",
-      "unit": "atuin-cli-docs",
-      "what": "The documentation has no tests.",
-      "why": "No test file and no test command in docs."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "atuin-cli-docs",
-      "what": "The Documentation site has no interface tests.",
-      "why": "No browser test in the repository."
-    },
-    {
       "class": "no_ui_tests",
       "unit": "atuin",
       "what": "Setup and the Inline assistant have no test that drives them in a terminal.",
@@ -5760,24 +5691,6 @@
       "unit": "atuin-server",
       "what": "No debug command is declared.",
       "why": "No launch configuration in the repository; attaching a debugger has no convention of the runtime."
-    },
-    {
-      "class": "no_debug",
-      "unit": "atuin-cli-docs",
-      "what": "No debug command is declared.",
-      "why": "The site is generated by MkDocs; its only code is one macros file."
-    },
-    {
-      "class": "not_established",
-      "unit": "atuin",
-      "what": "The starts of the terminal interfaces (CLI, Search, Inspect, Setup, Inline assistant, Thread picker) have no surface.",
-      "why": "The closed list of surfaces has no terminal."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "atuin-cli-docs",
-      "what": "The port of the documentation's preview.",
-      "why": "No file names it; mkdocs serve uses its own default."
     },
     {
       "class": "other_kind",
@@ -5802,12 +5715,6 @@
       "unit": "atuin-ai",
       "what": "Whether render-tests.sh and replay-states.sh work: they run atuin-ai -- debug-render and atuin -- ai debug-render.",
       "why": "The crate atuin-ai has no binary and its Command has no debug-render at this commit, so their last step cannot run; they are no entries, only their builds are."
-    },
-    {
-      "class": "not_established",
-      "unit": ".",
-      "what": "The full list of the client's variables: every setting of crates/atuin-client/src/settings.rs is also an ATUIN_ variable, more than a hundred keys.",
-      "why": "The prefix reads them all (settings.rs:1773); environment lists those a file of the repository names. ATUIN_EXTRA_HEADERS__ followed by a header name can hold a credential."
     },
     {
       "class": "not_established",
@@ -5856,6 +5763,12 @@
       "unit": ".",
       "what": "The demos run Claude Code and Codex on real keys, and the release needs accounts of GitHub, Cloudflare, Cachix and crates.io.",
       "why": "The keys are secrets of the pipelines."
+    },
+    {
+      "class": "not_established",
+      "unit": "atuin-client",
+      "what": "The full list of the client's variables: every setting of crates/atuin-client/src/settings.rs is also an ATUIN_ variable, more than a hundred keys.",
+      "why": "The prefix reads them all (settings.rs:1773); environment lists those a file of the repository names. ATUIN_EXTRA_HEADERS__ followed by a header name can hold a credential."
     }
   ]
 }

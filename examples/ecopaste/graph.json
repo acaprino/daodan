@@ -39,7 +39,10 @@
         "UnoCSS",
         "Vite",
         "TypeScript"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview."
     },
     {
       "name": "EcoPaste",
@@ -66,7 +69,10 @@
         "SQLx",
         "SQLite",
         "clipboard-rs"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview."
     }
   ],
   "module_edges": [

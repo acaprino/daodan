@@ -299,7 +299,10 @@
     ]
    },
    "what": "Runs the framework, middleware and streaming tests on Deno with coverage, in the Deno job.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "hono"
+   ]
   },
   {
    "kind": "tests",
@@ -689,7 +692,17 @@
    },
    "what": "Runs the test script of every adapter package.",
    "note": "The Bun adapter's test script runs bun test instead of Vitest.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ]
   },
   {
    "kind": "tests",
@@ -747,7 +760,17 @@
     ]
    },
    "what": "Runs every adapter's tests after building hono and the adapters, in the Adapters job.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ]
   },
   {
    "kind": "tests",
@@ -1099,7 +1122,10 @@
    },
    "what": "Runs the tests of this folder with its deno.json, from adapters/deno.",
    "note": "The same script as the @hono/deno entry: the folder is that script's target.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "@hono/deno"
+   ]
   },
   {
    "kind": "tests",
@@ -1318,7 +1344,17 @@
     ]
    },
    "what": "Builds every adapter package.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ]
   },
   {
    "kind": "builds",
@@ -1345,7 +1381,17 @@
     }
    ],
    "what": "Builds every adapter package in the Adapters job.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ]
   },
   {
    "kind": "builds",
@@ -1845,144 +1891,6 @@
  ],
  "logins": [],
  "gaps": [
-  {
-   "class": "not_started",
-   "unit": "hono",
-   "what": "hono is not started",
-   "why": "a framework library imported by applications: no file of the repository starts it; README.md:37 points to npm create hono@latest, outside the repository"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/aws-lambda",
-   "what": "@hono/aws-lambda is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/bun",
-   "what": "@hono/bun is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/cloudflare-workers",
-   "what": "@hono/cloudflare-workers is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/deno",
-   "what": "@hono/deno is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/lambda-edge",
-   "what": "@hono/lambda-edge is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/netlify",
-   "what": "@hono/netlify is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/service-worker",
-   "what": "@hono/service-worker is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "@hono/vercel",
-   "what": "@hono/vercel is not started",
-   "why": "adapter library that an application imports to run on its platform"
-  },
-  {
-   "class": "not_started",
-   "unit": "adapters/deno/test",
-   "what": "adapters/deno/test is not started",
-   "why": "test folder of the Deno adapter"
-  },
-  {
-   "class": "not_started",
-   "unit": "runtime-tests/deno",
-   "what": "runtime-tests/deno is not started",
-   "why": "test folder of the Deno runtime tests"
-  },
-  {
-   "class": "not_started",
-   "unit": "benchmarks/routers-deno",
-   "what": "benchmarks/routers-deno is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "not_started",
-   "unit": "benchmarks/fetch",
-   "what": "benchmarks/fetch is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "not_started",
-   "unit": "jsx",
-   "what": "jsx is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "not_started",
-   "unit": "benchmarks/query-param",
-   "what": "benchmarks/query-param is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "not_started",
-   "unit": "benchmarks/routers",
-   "what": "benchmarks/routers is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "not_started",
-   "unit": "benchmarks/utils",
-   "what": "benchmarks/utils is not started",
-   "why": "benchmark scripts, run as benchmarks and not started as a service"
-  },
-  {
-   "class": "no_tests",
-   "unit": "benchmarks/routers-deno",
-   "what": "benchmarks/routers-deno has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
-  {
-   "class": "no_tests",
-   "unit": "benchmarks/fetch",
-   "what": "benchmarks/fetch has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
-  {
-   "class": "no_tests",
-   "unit": "jsx",
-   "what": "jsx has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
-  {
-   "class": "no_tests",
-   "unit": "benchmarks/query-param",
-   "what": "benchmarks/query-param has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
-  {
-   "class": "no_tests",
-   "unit": "benchmarks/routers",
-   "what": "benchmarks/routers has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
-  {
-   "class": "no_tests",
-   "unit": "benchmarks/utils",
-   "what": "benchmarks/utils has no tests",
-   "why": "the folder holds benchmark scripts only"
-  },
   {
    "class": "not_started",
    "unit": null,

@@ -26,14 +26,46 @@
         "roff"
       ],
       "toolchains": [
-        {"tool": "autoconf", "version": "2.69", "declared_in": "configure.ac:16"},
-        {"tool": "automake", "version": null, "declared_in": "configure.ac:25"},
-        {"tool": "c", "version": "c99", "declared_in": "configure.ac:102"},
-        {"tool": "gcc", "version": null, "declared_in": ".github/workflows/ci.yml:14"},
-        {"tool": "clang", "version": "22", "declared_in": ".github/workflows/ci.yml:41"},
-        {"tool": "make", "version": null, "declared_in": "Makefile.am:521"},
-        {"tool": "pkg-config", "version": null, "declared_in": "configure.ac:480"},
-        {"tool": "lua", "version": null, "declared_in": "test_spec.lua:1"}
+        {
+          "tool": "autoconf",
+          "version": "2.69",
+          "declared_in": "configure.ac:16"
+        },
+        {
+          "tool": "automake",
+          "version": null,
+          "declared_in": "configure.ac:25"
+        },
+        {
+          "tool": "c",
+          "version": "c99",
+          "declared_in": "configure.ac:102"
+        },
+        {
+          "tool": "gcc",
+          "version": null,
+          "declared_in": ".github/workflows/ci.yml:14"
+        },
+        {
+          "tool": "clang",
+          "version": "22",
+          "declared_in": ".github/workflows/ci.yml:41"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": "Makefile.am:521"
+        },
+        {
+          "tool": "pkg-config",
+          "version": null,
+          "declared_in": "configure.ac:480"
+        },
+        {
+          "tool": "lua",
+          "version": null,
+          "declared_in": "test_spec.lua:1"
+        }
       ],
       "technologies": [
         "c",
@@ -98,7 +130,10 @@
         "declared_in": "test_spec.lua:193",
         "runner": "busted",
         "source": "convention"
-      }
+      },
+      "runnable": true,
+      "type": "tui",
+      "description": "Interactive ncurses process viewer for Linux, BSD, macOS and Solaris, built with Autotools, with an optional pcp-htop variant over Performance Co-Pilot."
     }
   ],
   "module_edges": [],
@@ -106,158 +141,581 @@
     {
       "name": "Performance Co-Pilot pmcd",
       "type": "servizio o API",
-      "declared_in": ["configure.ac:152", "pcp/Platform.c:374"],
-      "used_by": ["pcp/Platform.c::Platform_init", "pcp/Metric.c::Metric_fetch", "pcp/Metric.c::Metric_enableThreads"]
+      "declared_in": [
+        "configure.ac:152",
+        "pcp/Platform.c:374"
+      ],
+      "used_by": [
+        "pcp/Platform.c::Platform_init",
+        "pcp/Metric.c::Metric_fetch",
+        "pcp/Metric.c::Metric_enableThreads"
+      ]
     },
     {
       "name": "systemd",
       "type": "servizio o API",
-      "declared_in": ["linux/SystemdMeter.c:102", "linux/SystemdMeter.c:137", "linux/SystemdMeter.c:243"],
-      "used_by": ["linux/SystemdMeter.c::updateViaLib", "linux/SystemdMeter.c::updateViaExec"]
+      "declared_in": [
+        "linux/SystemdMeter.c:102",
+        "linux/SystemdMeter.c:137",
+        "linux/SystemdMeter.c:243"
+      ],
+      "used_by": [
+        "linux/SystemdMeter.c::updateViaLib",
+        "linux/SystemdMeter.c::updateViaExec"
+      ]
     },
     {
       "name": "OpenRC",
       "type": "servizio o API",
-      "declared_in": ["linux/OpenRCMeter.c:76", "linux/OpenRCMeter.c:82"],
-      "used_by": ["linux/OpenRCMeter.c::OpenRCMeter_execRcStatus"]
+      "declared_in": [
+        "linux/OpenRCMeter.c:76",
+        "linux/OpenRCMeter.c:82"
+      ],
+      "used_by": [
+        "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus"
+      ]
     },
     {
       "name": "lsof",
       "type": "servizio o API",
-      "declared_in": ["OpenFilesScreen.c:134"],
-      "used_by": ["OpenFilesScreen.c::OpenFilesScreen_getProcessData"]
+      "declared_in": [
+        "OpenFilesScreen.c:134"
+      ],
+      "used_by": [
+        "OpenFilesScreen.c::OpenFilesScreen_getProcessData"
+      ]
     },
     {
       "name": "strace / truss",
       "type": "servizio o API",
-      "declared_in": ["TraceScreen.c:96", "TraceScreen.c:102"],
-      "used_by": ["TraceScreen.c::TraceScreen_forkTracer"]
+      "declared_in": [
+        "TraceScreen.c:96",
+        "TraceScreen.c:102"
+      ],
+      "used_by": [
+        "TraceScreen.c::TraceScreen_forkTracer"
+      ]
     },
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/ci.yml:1", ".github/workflows/build_release.yml:1", ".github/workflows/codeql-analysis.yml:1", ".github/workflows/coverity.yml:1"],
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/build_release.yml:1",
+        ".github/workflows/codeql-analysis.yml:1",
+        ".github/workflows/coverity.yml:1"
+      ],
       "used_by": []
     },
     {
       "registry": "github.codeql",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/codeql-analysis.yml:32", ".github/workflows/codeql-analysis.yml:51"],
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:32",
+        ".github/workflows/codeql-analysis.yml:51"
+      ],
       "used_by": []
     },
     {
       "name": "Coverity Scan",
       "type": "servizio o API",
       "url": "https://scan.coverity.com",
-      "declared_in": [".github/workflows/coverity.yml:19", ".github/workflows/coverity.yml:43"],
+      "declared_in": [
+        ".github/workflows/coverity.yml:19",
+        ".github/workflows/coverity.yml:43"
+      ],
       "used_by": []
     },
     {
       "registry": "github",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/build_release.yml:34"],
+      "declared_in": [
+        ".github/workflows/build_release.yml:34"
+      ],
       "used_by": []
     },
     {
       "registry": "dependabot",
       "type": "servizio o API",
-      "declared_in": [".github/dependabot.yml:5"],
+      "declared_in": [
+        ".github/dependabot.yml:5"
+      ],
       "used_by": []
     },
     {
       "registry": "travisci",
       "type": "servizio o API",
-      "declared_in": [".travis.yml:1"],
+      "declared_in": [
+        ".travis.yml:1"
+      ],
       "used_by": []
     }
   ],
   "entry_points": {
     "main": [
-      {"module": "htop", "binary": "htop", "symbol": "htop.c::main", "at": "htop.c:16", "calls": "CommandLine.c::CommandLine_run"},
-      {"module": "htop", "binary": "pcp-htop", "symbol": "pcp-htop.c::main", "at": "pcp-htop.c:19", "calls": "CommandLine.c::CommandLine_run"}
+      {
+        "module": "htop",
+        "binary": "htop",
+        "symbol": "htop.c::main",
+        "at": "htop.c:16",
+        "calls": "CommandLine.c::CommandLine_run"
+      },
+      {
+        "module": "htop",
+        "binary": "pcp-htop",
+        "symbol": "pcp-htop.c::main",
+        "at": "pcp-htop.c:19",
+        "calls": "CommandLine.c::CommandLine_run"
+      }
     ],
     "screen": [
-      {"module": "htop", "name": "Main screen", "symbol": "MainPanel.c::MainPanel_new", "at": "MainPanel.c:241"},
-      {"module": "htop", "name": "Setup screen", "symbol": "CategoriesPanel.c::CategoriesPanel_new", "at": "CategoriesPanel.c:172"},
-      {"module": "htop", "name": "Display options panel", "symbol": "DisplayOptionsPanel.c::DisplayOptionsPanel_new", "at": "DisplayOptionsPanel.c:251"},
-      {"module": "htop", "name": "Header layout panel", "symbol": "HeaderOptionsPanel.c::HeaderOptionsPanel_new", "at": "HeaderOptionsPanel.c:74"},
-      {"module": "htop", "name": "Meters panel", "symbol": "MetersPanel.c::MetersPanel_new", "at": "MetersPanel.c:209"},
-      {"module": "htop", "name": "Screen tabs panel", "symbol": "ScreenTabsPanel.c::ScreenTabsPanel_new", "at": "ScreenTabsPanel.c:138"},
-      {"module": "htop", "name": "Screens panel", "symbol": "ScreensPanel.c::ScreensPanel_new", "at": "ScreensPanel.c:372"},
-      {"module": "htop", "name": "Colors panel", "symbol": "ColorsPanel.c::ColorsPanel_new", "at": "ColorsPanel.c:92"},
-      {"module": "htop", "name": "Help screen", "symbol": "Action.c::actionHelp", "at": "Action.c:766"},
-      {"module": "htop", "name": "Sort by panel", "symbol": "Action.c::actionSetSortColumn", "at": "Action.c:177"},
-      {"module": "htop", "name": "User filter panel", "symbol": "Action.c::actionFilterByUser", "at": "Action.c:551"},
-      {"module": "htop", "name": "Kill signal panel", "symbol": "SignalsPanel.c::SignalsPanel_new", "at": "SignalsPanel.c:23"},
-      {"module": "htop", "name": "Affinity panel", "symbol": "AffinityPanel.c::AffinityPanel_new", "at": "AffinityPanel.c:379"},
-      {"module": "htop", "name": "Scheduling policy panel", "symbol": "Scheduling.c::Scheduling_newPolicyPanel", "at": "Scheduling.c:42"},
-      {"module": "htop", "name": "Linux I/O priority panel", "symbol": "linux/IOPriorityPanel.c::IOPriorityPanel_new", "at": "linux/IOPriorityPanel.c:22"},
-      {"module": "htop", "name": "Open files screen", "symbol": "OpenFilesScreen.c::OpenFilesScreen_new", "at": "OpenFilesScreen.c:80"},
-      {"module": "htop", "name": "File locks screen", "symbol": "ProcessLocksScreen.c::ProcessLocksScreen_new", "at": "ProcessLocksScreen.c:23"},
-      {"module": "htop", "name": "System call trace screen", "symbol": "TraceScreen.c::TraceScreen_new", "at": "TraceScreen.c:37"},
-      {"module": "htop", "name": "Process environment screen", "symbol": "EnvScreen.c::EnvScreen_new", "at": "EnvScreen.c:25"},
-      {"module": "htop", "name": "Process command screen", "symbol": "CommandScreen.c::CommandScreen_new", "at": "CommandScreen.c:81"},
-      {"module": "htop", "name": "Process backtrace screen", "symbol": "BacktraceScreen.c::BacktracePanel_new", "at": "BacktraceScreen.c:248"}
+      {
+        "module": "htop",
+        "name": "Main screen",
+        "symbol": "MainPanel.c::MainPanel_new",
+        "at": "MainPanel.c:241"
+      },
+      {
+        "module": "htop",
+        "name": "Setup screen",
+        "symbol": "CategoriesPanel.c::CategoriesPanel_new",
+        "at": "CategoriesPanel.c:172"
+      },
+      {
+        "module": "htop",
+        "name": "Display options panel",
+        "symbol": "DisplayOptionsPanel.c::DisplayOptionsPanel_new",
+        "at": "DisplayOptionsPanel.c:251"
+      },
+      {
+        "module": "htop",
+        "name": "Header layout panel",
+        "symbol": "HeaderOptionsPanel.c::HeaderOptionsPanel_new",
+        "at": "HeaderOptionsPanel.c:74"
+      },
+      {
+        "module": "htop",
+        "name": "Meters panel",
+        "symbol": "MetersPanel.c::MetersPanel_new",
+        "at": "MetersPanel.c:209"
+      },
+      {
+        "module": "htop",
+        "name": "Screen tabs panel",
+        "symbol": "ScreenTabsPanel.c::ScreenTabsPanel_new",
+        "at": "ScreenTabsPanel.c:138"
+      },
+      {
+        "module": "htop",
+        "name": "Screens panel",
+        "symbol": "ScreensPanel.c::ScreensPanel_new",
+        "at": "ScreensPanel.c:372"
+      },
+      {
+        "module": "htop",
+        "name": "Colors panel",
+        "symbol": "ColorsPanel.c::ColorsPanel_new",
+        "at": "ColorsPanel.c:92"
+      },
+      {
+        "module": "htop",
+        "name": "Help screen",
+        "symbol": "Action.c::actionHelp",
+        "at": "Action.c:766"
+      },
+      {
+        "module": "htop",
+        "name": "Sort by panel",
+        "symbol": "Action.c::actionSetSortColumn",
+        "at": "Action.c:177"
+      },
+      {
+        "module": "htop",
+        "name": "User filter panel",
+        "symbol": "Action.c::actionFilterByUser",
+        "at": "Action.c:551"
+      },
+      {
+        "module": "htop",
+        "name": "Kill signal panel",
+        "symbol": "SignalsPanel.c::SignalsPanel_new",
+        "at": "SignalsPanel.c:23"
+      },
+      {
+        "module": "htop",
+        "name": "Affinity panel",
+        "symbol": "AffinityPanel.c::AffinityPanel_new",
+        "at": "AffinityPanel.c:379"
+      },
+      {
+        "module": "htop",
+        "name": "Scheduling policy panel",
+        "symbol": "Scheduling.c::Scheduling_newPolicyPanel",
+        "at": "Scheduling.c:42"
+      },
+      {
+        "module": "htop",
+        "name": "Linux I/O priority panel",
+        "symbol": "linux/IOPriorityPanel.c::IOPriorityPanel_new",
+        "at": "linux/IOPriorityPanel.c:22"
+      },
+      {
+        "module": "htop",
+        "name": "Open files screen",
+        "symbol": "OpenFilesScreen.c::OpenFilesScreen_new",
+        "at": "OpenFilesScreen.c:80"
+      },
+      {
+        "module": "htop",
+        "name": "File locks screen",
+        "symbol": "ProcessLocksScreen.c::ProcessLocksScreen_new",
+        "at": "ProcessLocksScreen.c:23"
+      },
+      {
+        "module": "htop",
+        "name": "System call trace screen",
+        "symbol": "TraceScreen.c::TraceScreen_new",
+        "at": "TraceScreen.c:37"
+      },
+      {
+        "module": "htop",
+        "name": "Process environment screen",
+        "symbol": "EnvScreen.c::EnvScreen_new",
+        "at": "EnvScreen.c:25"
+      },
+      {
+        "module": "htop",
+        "name": "Process command screen",
+        "symbol": "CommandScreen.c::CommandScreen_new",
+        "at": "CommandScreen.c:81"
+      },
+      {
+        "module": "htop",
+        "name": "Process backtrace screen",
+        "symbol": "BacktraceScreen.c::BacktracePanel_new",
+        "at": "BacktraceScreen.c:248"
+      }
     ],
     "action": [
-      {"module": "htop", "key": "F1 / h / ?", "label": "Help", "handler": "Action.c::actionHelp", "at": "Action.c:1015"},
-      {"module": "htop", "key": "F2 / C / S", "label": "Setup", "handler": "Action.c::actionSetup", "at": "Action.c:1016"},
-      {"module": "htop", "key": "F3 / /", "label": "Search", "handler": "Action.c::actionIncSearch", "at": "Action.c:1017"},
-      {"module": "htop", "key": "F4 / \\", "label": "Filter", "handler": "Action.c::actionIncFilter", "at": "Action.c:1018"},
-      {"module": "htop", "key": "F5 / t", "label": "Tree view", "handler": "Action.c::actionToggleTreeView", "at": "Action.c:1019"},
-      {"module": "htop", "key": "F6 / > / . / < / ,", "label": "SortBy", "handler": "Action.c::actionSetSortColumn", "at": "Action.c:1020"},
-      {"module": "htop", "key": "F7 / ]", "label": "Nice - (higher priority)", "handler": "Action.c::actionHigherPriority", "at": "Action.c:1021"},
-      {"module": "htop", "key": "F8 / [", "label": "Nice + (lower priority)", "handler": "Action.c::actionLowerPriority", "at": "Action.c:1022"},
-      {"module": "htop", "key": "F9 / k", "label": "Kill", "handler": "Action.c::actionKill", "at": "Action.c:1023"},
-      {"module": "htop", "key": "F10 / q", "label": "Quit", "handler": "Action.c::actionQuit", "at": "Action.c:1024"},
-      {"module": "htop", "key": "a", "label": "Set CPU affinity", "handler": "Action.c::actionSetAffinity", "at": "Action.c:998"},
-      {"module": "htop", "key": "b", "label": "Show process backtrace", "handler": "Action.c::actionBacktrace", "at": "Action.c:1000"},
-      {"module": "htop", "key": "e", "label": "Show process environment", "handler": "Action.c::actionShowEnvScreen", "at": "Action.c:1003"},
-      {"module": "htop", "key": "l", "label": "List open files (lsof)", "handler": "Action.c::actionLsof", "at": "Action.c:1006"},
-      {"module": "htop", "key": "s", "label": "Trace syscalls (strace/truss)", "handler": "Action.c::actionStrace", "at": "Action.c:1010"},
-      {"module": "htop", "key": "u", "label": "Filter by user", "handler": "Action.c::actionFilterByUser", "at": "Action.c:1012"},
-      {"module": "htop", "key": "w", "label": "Show full wrapped command", "handler": "Action.c::actionShowCommandScreen", "at": "Action.c:1013"},
-      {"module": "htop", "key": "x", "label": "List file locks", "handler": "Action.c::actionShowLocks", "at": "Action.c:1014"},
-      {"module": "htop", "key": "Y", "label": "Set scheduling policy", "handler": "Action.c::actionSetSchedPolicy", "at": "Action.c:991"},
-      {"module": "htop", "key": "Z", "label": "Pause/resume updates", "handler": "Action.c::actionTogglePauseUpdate", "at": "Action.c:993"},
-      {"module": "htop", "key": "Tab / Shift-Tab", "label": "Switch screen tab", "handler": "Action.c::actionNextScreen", "at": "Action.c:1028"},
-      {"module": "htop", "key": "i", "label": "Set Linux I/O priority", "handler": "linux/Platform.c::Platform_actionSetIOPriority", "at": "linux/Platform.c:224"},
-      {"module": "htop", "key": "{ / }", "label": "Adjust Linux autogroup priority", "handler": "linux/Platform.c::Platform_actionLowerAutogroupPriority", "at": "linux/Platform.c:225"}
+      {
+        "module": "htop",
+        "key": "F1 / h / ?",
+        "label": "Help",
+        "handler": "Action.c::actionHelp",
+        "at": "Action.c:1015"
+      },
+      {
+        "module": "htop",
+        "key": "F2 / C / S",
+        "label": "Setup",
+        "handler": "Action.c::actionSetup",
+        "at": "Action.c:1016"
+      },
+      {
+        "module": "htop",
+        "key": "F3 / /",
+        "label": "Search",
+        "handler": "Action.c::actionIncSearch",
+        "at": "Action.c:1017"
+      },
+      {
+        "module": "htop",
+        "key": "F4 / \\",
+        "label": "Filter",
+        "handler": "Action.c::actionIncFilter",
+        "at": "Action.c:1018"
+      },
+      {
+        "module": "htop",
+        "key": "F5 / t",
+        "label": "Tree view",
+        "handler": "Action.c::actionToggleTreeView",
+        "at": "Action.c:1019"
+      },
+      {
+        "module": "htop",
+        "key": "F6 / > / . / < / ,",
+        "label": "SortBy",
+        "handler": "Action.c::actionSetSortColumn",
+        "at": "Action.c:1020"
+      },
+      {
+        "module": "htop",
+        "key": "F7 / ]",
+        "label": "Nice - (higher priority)",
+        "handler": "Action.c::actionHigherPriority",
+        "at": "Action.c:1021"
+      },
+      {
+        "module": "htop",
+        "key": "F8 / [",
+        "label": "Nice + (lower priority)",
+        "handler": "Action.c::actionLowerPriority",
+        "at": "Action.c:1022"
+      },
+      {
+        "module": "htop",
+        "key": "F9 / k",
+        "label": "Kill",
+        "handler": "Action.c::actionKill",
+        "at": "Action.c:1023"
+      },
+      {
+        "module": "htop",
+        "key": "F10 / q",
+        "label": "Quit",
+        "handler": "Action.c::actionQuit",
+        "at": "Action.c:1024"
+      },
+      {
+        "module": "htop",
+        "key": "a",
+        "label": "Set CPU affinity",
+        "handler": "Action.c::actionSetAffinity",
+        "at": "Action.c:998"
+      },
+      {
+        "module": "htop",
+        "key": "b",
+        "label": "Show process backtrace",
+        "handler": "Action.c::actionBacktrace",
+        "at": "Action.c:1000"
+      },
+      {
+        "module": "htop",
+        "key": "e",
+        "label": "Show process environment",
+        "handler": "Action.c::actionShowEnvScreen",
+        "at": "Action.c:1003"
+      },
+      {
+        "module": "htop",
+        "key": "l",
+        "label": "List open files (lsof)",
+        "handler": "Action.c::actionLsof",
+        "at": "Action.c:1006"
+      },
+      {
+        "module": "htop",
+        "key": "s",
+        "label": "Trace syscalls (strace/truss)",
+        "handler": "Action.c::actionStrace",
+        "at": "Action.c:1010"
+      },
+      {
+        "module": "htop",
+        "key": "u",
+        "label": "Filter by user",
+        "handler": "Action.c::actionFilterByUser",
+        "at": "Action.c:1012"
+      },
+      {
+        "module": "htop",
+        "key": "w",
+        "label": "Show full wrapped command",
+        "handler": "Action.c::actionShowCommandScreen",
+        "at": "Action.c:1013"
+      },
+      {
+        "module": "htop",
+        "key": "x",
+        "label": "List file locks",
+        "handler": "Action.c::actionShowLocks",
+        "at": "Action.c:1014"
+      },
+      {
+        "module": "htop",
+        "key": "Y",
+        "label": "Set scheduling policy",
+        "handler": "Action.c::actionSetSchedPolicy",
+        "at": "Action.c:991"
+      },
+      {
+        "module": "htop",
+        "key": "Z",
+        "label": "Pause/resume updates",
+        "handler": "Action.c::actionTogglePauseUpdate",
+        "at": "Action.c:993"
+      },
+      {
+        "module": "htop",
+        "key": "Tab / Shift-Tab",
+        "label": "Switch screen tab",
+        "handler": "Action.c::actionNextScreen",
+        "at": "Action.c:1028"
+      },
+      {
+        "module": "htop",
+        "key": "i",
+        "label": "Set Linux I/O priority",
+        "handler": "linux/Platform.c::Platform_actionSetIOPriority",
+        "at": "linux/Platform.c:224"
+      },
+      {
+        "module": "htop",
+        "key": "{ / }",
+        "label": "Adjust Linux autogroup priority",
+        "handler": "linux/Platform.c::Platform_actionLowerAutogroupPriority",
+        "at": "linux/Platform.c:225"
+      }
     ],
     "signal": [
-      {"module": "htop", "kind": "crash signal handler", "symbol": "CRT.c::CRT_handleSIGSEGV", "at": "CRT.c:1436"},
-      {"module": "htop", "kind": "termination signal handler", "symbol": "CRT.c::CRT_handleSIGTERM", "at": "CRT.c:968"}
+      {
+        "module": "htop",
+        "kind": "crash signal handler",
+        "symbol": "CRT.c::CRT_handleSIGSEGV",
+        "at": "CRT.c:1436"
+      },
+      {
+        "module": "htop",
+        "kind": "termination signal handler",
+        "symbol": "CRT.c::CRT_handleSIGTERM",
+        "at": "CRT.c:968"
+      }
     ],
     "scheduled": [
-      {"module": "htop", "schedule": "0 1 * * 0", "kind": "CodeQL weekly analysis", "at": ".github/workflows/codeql-analysis.yml:9"},
-      {"module": "htop", "schedule": "0 1 * * *", "kind": "Coverity Scan daily build", "at": ".github/workflows/coverity.yml:4"},
-      {"module": "htop", "schedule": "weekly", "kind": "Dependabot GitHub Actions updates", "at": ".github/dependabot.yml:9"}
+      {
+        "module": "htop",
+        "schedule": "0 1 * * 0",
+        "kind": "CodeQL weekly analysis",
+        "at": ".github/workflows/codeql-analysis.yml:9"
+      },
+      {
+        "module": "htop",
+        "schedule": "0 1 * * *",
+        "kind": "Coverity Scan daily build",
+        "at": ".github/workflows/coverity.yml:4"
+      },
+      {
+        "module": "htop",
+        "schedule": "weekly",
+        "kind": "Dependabot GitHub Actions updates",
+        "at": ".github/dependabot.yml:9"
+      }
     ],
     "test": [
-      {"module": "htop", "runner": "busted", "scope": "ui", "at": "test_spec.lua:193"}
+      {
+        "module": "htop",
+        "runner": "busted",
+        "scope": "ui",
+        "at": "test_spec.lua:193"
+      }
     ],
     "cli_script": [
-      {"module": "htop", "kind": "Autotools bootstrap", "at": "autogen.sh:2"},
-      {"module": "htop", "kind": "PCP config style linter", "at": "check-pcp-style.sh:1"},
-      {"module": "htop", "kind": "Valgrind leak check wrapper", "at": "scripts/run_valgrind.sh:6"},
-      {"module": "htop", "kind": "Include-What-You-Use runner", "at": "iwyu/run_iwyu.sh:15"}
+      {
+        "module": "htop",
+        "kind": "Autotools bootstrap",
+        "at": "autogen.sh:2"
+      },
+      {
+        "module": "htop",
+        "kind": "PCP config style linter",
+        "at": "check-pcp-style.sh:1"
+      },
+      {
+        "module": "htop",
+        "kind": "Valgrind leak check wrapper",
+        "at": "scripts/run_valgrind.sh:6"
+      },
+      {
+        "module": "htop",
+        "kind": "Include-What-You-Use runner",
+        "at": "iwyu/run_iwyu.sh:15"
+      }
     ]
   },
   "routes": [],
   "external_calls": [
-    {"target": "Performance Co-Pilot pmcd", "kind": "pmapi", "operation": "pmNewContext", "caller": "pcp/Platform.c::Platform_init", "at": "pcp/Platform.c:374"},
-    {"target": "Performance Co-Pilot pmcd", "kind": "pmapi", "operation": "pmFetch", "caller": "pcp/Metric.c::Metric_fetch", "at": "pcp/Metric.c:241"},
-    {"target": "Performance Co-Pilot pmcd", "kind": "pmapi", "operation": "pmStore (proc.control.perclient.threads)", "caller": "pcp/Metric.c::Metric_enableThreads", "at": "pcp/Metric.c:221"},
-    {"target": "systemd", "kind": "dbus_dlopen", "operation": "dlopen libsystemd.so.0 / sd_bus_get_property_*", "caller": "linux/SystemdMeter.c::updateViaLib", "at": "linux/SystemdMeter.c:102"},
-    {"target": "systemd", "kind": "subprocess", "operation": "execlp systemctl show", "caller": "linux/SystemdMeter.c::updateViaExec", "at": "linux/SystemdMeter.c:242"},
-    {"target": "OpenRC", "kind": "subprocess", "operation": "execlp rc-status", "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus", "at": "linux/OpenRCMeter.c:76"},
-    {"target": "lsof", "kind": "subprocess", "operation": "execlp lsof -P -o -p <pid> -F", "caller": "OpenFilesScreen.c::OpenFilesScreen_getProcessData", "at": "OpenFilesScreen.c:134"},
-    {"target": "strace / truss", "kind": "subprocess", "operation": "execlp strace / truss -p <pid>", "caller": "TraceScreen.c::TraceScreen_forkTracer", "at": "TraceScreen.c:102"},
-    {"target": "Host operating system (Netlink taskstats)", "kind": "dlopen_netlink", "operation": "dlopen libnl-3.so & libnl-genl-3.so", "caller": "linux/LibNl.c::load_libnl", "at": "linux/LibNl.c:81"},
-    {"target": "Host operating system (lm-sensors)", "kind": "dlopen_sensors", "operation": "dlopen libsensors.so", "caller": "linux/LibSensors.c::LibSensors_init", "at": "linux/LibSensors.c:65"},
-    {"target": "Host operating system (ptrace)", "kind": "syscall", "operation": "ptrace PTRACE_ATTACH / libunwind-ptrace", "caller": "generic/UnwindPtrace.c::ptraceAttach", "at": "generic/UnwindPtrace.c:34"},
-    {"target": "Host operating system (POSIX signals/scheduling)", "kind": "syscall", "operation": "kill / setpriority / sched_setaffinity / sched_setscheduler / ioprio_set", "caller": "Process.c::Process_sendSignal", "at": "Process.c:928"},
-    {"target": "Coverity Scan", "kind": "http", "operation": "download tool and upload build tarball", "at": ".github/workflows/coverity.yml:43"}
+    {
+      "target": "Performance Co-Pilot pmcd",
+      "kind": "pmapi",
+      "operation": "pmNewContext",
+      "caller": "pcp/Platform.c::Platform_init",
+      "at": "pcp/Platform.c:374"
+    },
+    {
+      "target": "Performance Co-Pilot pmcd",
+      "kind": "pmapi",
+      "operation": "pmFetch",
+      "caller": "pcp/Metric.c::Metric_fetch",
+      "at": "pcp/Metric.c:241"
+    },
+    {
+      "target": "Performance Co-Pilot pmcd",
+      "kind": "pmapi",
+      "operation": "pmStore (proc.control.perclient.threads)",
+      "caller": "pcp/Metric.c::Metric_enableThreads",
+      "at": "pcp/Metric.c:221"
+    },
+    {
+      "target": "systemd",
+      "kind": "dbus_dlopen",
+      "operation": "dlopen libsystemd.so.0 / sd_bus_get_property_*",
+      "caller": "linux/SystemdMeter.c::updateViaLib",
+      "at": "linux/SystemdMeter.c:102"
+    },
+    {
+      "target": "systemd",
+      "kind": "subprocess",
+      "operation": "execlp systemctl show",
+      "caller": "linux/SystemdMeter.c::updateViaExec",
+      "at": "linux/SystemdMeter.c:242"
+    },
+    {
+      "target": "OpenRC",
+      "kind": "subprocess",
+      "operation": "execlp rc-status",
+      "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus",
+      "at": "linux/OpenRCMeter.c:76"
+    },
+    {
+      "target": "lsof",
+      "kind": "subprocess",
+      "operation": "execlp lsof -P -o -p <pid> -F",
+      "caller": "OpenFilesScreen.c::OpenFilesScreen_getProcessData",
+      "at": "OpenFilesScreen.c:134"
+    },
+    {
+      "target": "strace / truss",
+      "kind": "subprocess",
+      "operation": "execlp strace / truss -p <pid>",
+      "caller": "TraceScreen.c::TraceScreen_forkTracer",
+      "at": "TraceScreen.c:102"
+    },
+    {
+      "target": "Host operating system (Netlink taskstats)",
+      "kind": "dlopen_netlink",
+      "operation": "dlopen libnl-3.so & libnl-genl-3.so",
+      "caller": "linux/LibNl.c::load_libnl",
+      "at": "linux/LibNl.c:81"
+    },
+    {
+      "target": "Host operating system (lm-sensors)",
+      "kind": "dlopen_sensors",
+      "operation": "dlopen libsensors.so",
+      "caller": "linux/LibSensors.c::LibSensors_init",
+      "at": "linux/LibSensors.c:65"
+    },
+    {
+      "target": "Host operating system (ptrace)",
+      "kind": "syscall",
+      "operation": "ptrace PTRACE_ATTACH / libunwind-ptrace",
+      "caller": "generic/UnwindPtrace.c::ptraceAttach",
+      "at": "generic/UnwindPtrace.c:34"
+    },
+    {
+      "target": "Host operating system (POSIX signals/scheduling)",
+      "kind": "syscall",
+      "operation": "kill / setpriority / sched_setaffinity / sched_setscheduler / ioprio_set",
+      "caller": "Process.c::Process_sendSignal",
+      "at": "Process.c:928"
+    },
+    {
+      "target": "Coverity Scan",
+      "kind": "http",
+      "operation": "download tool and upload build tarball",
+      "at": ".github/workflows/coverity.yml:43"
+    }
   ],
   "stores": {
     "htoprc": {

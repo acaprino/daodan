@@ -568,11 +568,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | test | start |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/go-chi/chi/v5 | . | go | go.mod |  | go, makefile | `[{"tool": "go", "version": "1.24", "declared_in": "go.mod:5"}, {"tool": "go", "version": "1.24.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.25.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.27.x", "declared_in": ".github/workflows/ci.yml:23"}]` | go, chi, net/http, pprof, expvar, make, github-actions, docsify-cli, tinygo | `{"command": "make test", "declared_in": ".github/workflows/ci.yml:42", "runner": "go test", "source": "ci"}` |  |
-| rest-example | _examples/rest | go | _examples/rest/go.mod | _examples/rest/go.sum | go | `[{"tool": "go", "version": "1.22", "declared_in": "_examples/rest/go.mod:3"}]` | go, chi, go-chi/docgen, go-chi/render, net/http |  | `{"command": "go run main.go", "declared_in": "_examples/rest/main.go:9", "port": 3333}` |
-| versions | _examples/versions | go | _examples/versions/go.mod | _examples/versions/go.sum | go | `[{"tool": "go", "version": "1.16", "declared_in": "_examples/versions/go.mod:3"}]` | go, chi, go-chi/render, net/http |  | `{"command": "go run *.go", "declared_in": "_examples/README.md:22", "port": 3333}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description | start |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/go-chi/chi/v5 | library | . | go | go.mod |  | go, makefile | `[{"tool": "go", "version": "1.24", "declared_in": "go.mod:5"}, {"tool": "go", "version": "1.24.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.25.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:23"}, {"tool": "go", "version": "1.27.x", "declared_in": ".github/workflows/ci.yml:23"}]` | go, chi, net/http, pprof, expvar, make, github-actions, docsify-cli, tinygo | `{"command": "make test", "declared_in": ".github/workflows/ci.yml:42", "runner": "go test", "source": "ci"}` | no | Lightweight, composable HTTP router for Go's net/http, with a middleware package. |  |
+| rest-example | example | _examples/rest | go | _examples/rest/go.mod | _examples/rest/go.sum | go | `[{"tool": "go", "version": "1.22", "declared_in": "_examples/rest/go.mod:3"}]` | go, chi, go-chi/docgen, go-chi/render, net/http |  | no | Example REST API server built with chi, render and docgen, serving articles on port 3333. | `{"command": "go run main.go", "declared_in": "_examples/rest/main.go:9", "port": 3333}` |
+| versions | example | _examples/versions | go | _examples/versions/go.mod | _examples/versions/go.sum | go | `[{"tool": "go", "version": "1.16", "declared_in": "_examples/versions/go.mod:3"}]` | go, chi, go-chi/render, net/http |  | no | Example chi server that renders versioned API responses with go-chi/render. | `{"command": "go run *.go", "declared_in": "_examples/README.md:22", "port": 3333}` |
 
 ## 7. Edges between modules
 
@@ -962,16 +962,12 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| github.com/go-chi/chi/v5 | the root module github.com/go-chi/chi/v5 is a library and is not started directly | only the standalone demo programs under _examples/ define func main(); the root chi and middleware packages are imported by host Go applications | not_started |
 |  | no whole-system start exists | chi is a router library whose runnable example servers are independent demos that all bind port 3333 and cannot run together | not_started |
 | github.com/go-chi/chi/v5 | no debug command is declared for the root module or its _examples/ demos | the root module is a library (no .vscode/launch.json or dlv command exists); individual demos or tests would need dlv debug or dlv test manually | no_debug |
-| rest-example | rest-example has no test files | _examples/rest contains no *_test.go files | no_tests |
-| versions | versions has no test files | _examples/versions contains no *_test.go files | no_tests |
 | github.com/go-chi/chi/v5 | port of make docs / npx docsify-cli serve ./docs (Makefile:22) | Makefile:22 passes no --port flag, leaving the port to docsify-cli's default | port_not_declared |
 | github.com/go-chi/chi/v5 | Makefile:2 (all banner target) and CONTRIBUTING.md:22 (goimports -w . formatter) | informational echo target and code formatting command: none of the five kinds | other_kind |
 | github.com/go-chi/chi/v5 | hardcoded Basic Auth test credentials at middleware/basic_auth_test.go:12, 34 and 39, and committed self-signed test TLS certificate and key under testdata/ read at middleware/middleware_test.go:117 | test fixtures committed in the repository; credential values and .pem files were not opened or copied | secret_in_source |
 |  | the system has no login flow or user accounts | middleware.BasicAuth is an unmounted library middleware, _examples/rest AdminOnly checks an unset acl.admin context key, and _examples/versions only checks a ?auth= query parameter stub | no_login |
 | github.com/go-chi/chi/v5 | whether make docs (Makefile:22: npx docsify-cli serve ./docs) can run | the ./docs folder does not exist at this commit and no package.json or Node version is declared | not_established |
 | github.com/go-chi/chi/v5 | no CI or Makefile target compiles or verifies any _examples/ program | Makefile:10 tests only . and ./middleware, and Go's ./... pattern skips underscore-prefixed _examples/ | not_established |
-| versions | whether _examples/versions compiles cleanly under Go module mode | _examples/versions/go.mod:1 declares module versions with github.com/go-chi/chi/v5 v5.1.0 and no replace directive, while _examples/versions/main.go:14-17 imports github.com/go-chi/chi/v5/_examples/versions/... | not_established |
 | github.com/go-chi/chi/v5 | _examples/logging/main.go starts nothing | its main() body is empty and only points readers to external github.com/go-chi/httplog | not_established |

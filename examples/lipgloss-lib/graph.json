@@ -23,7 +23,10 @@
         "Lip Gloss",
         "ANSI",
         "terminal color profiles"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages."
     },
     {
       "name": "examples",
@@ -45,7 +48,10 @@
         "Go",
         "Bubble Tea",
         "Lip Gloss"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo."
     }
   ],
   "module_edges": [

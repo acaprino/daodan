@@ -310,9 +310,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| com.squareup:javapoet | . | maven | pom.xml |  | java, xml, yaml | `[{"tool": "java", "version": "1.8", "declared_in": "pom.xml:23"}, {"tool": "java", "version": "8 (zulu)", "declared_in": ".github/workflows/build.yml:14"}]` | java, maven, javax.lang.model, javax.annotation.processing, javax.tools, junit, truth, compile-testing, jimfs, mockito, eclipse-ecj, guava, jsr305, error-prone, checkstyle, maven-compiler-plugin, maven-checkstyle-plugin, maven-jar-plugin, maven-source-plugin, maven-javadoc-plugin, oss-parent, github-actions, renovate | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16"}` | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16", "runner": "junit", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| com.squareup:javapoet | library | . | maven | pom.xml |  | java, xml, yaml | `[{"tool": "java", "version": "1.8", "declared_in": "pom.xml:23"}, {"tool": "java", "version": "8 (zulu)", "declared_in": ".github/workflows/build.yml:14"}]` | java, maven, javax.lang.model, javax.annotation.processing, javax.tools, junit, truth, compile-testing, jimfs, mockito, eclipse-ecj, guava, jsr305, error-prone, checkstyle, maven-compiler-plugin, maven-checkstyle-plugin, maven-jar-plugin, maven-source-plugin, maven-javadoc-plugin, oss-parent, github-actions, renovate | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16"}` | `{"command": "mvn --no-transfer-progress verify source:jar javadoc:jar", "declared_in": ".github/workflows/build.yml:16", "runner": "junit", "source": "ci"}` | no | JavaPoet: a Java library with an API for generating .java source files. |
 
 ## 7. Edges between modules
 
@@ -472,7 +472,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| com.squareup:javapoet | com.squareup:javapoet is a Java library with no executable entry point, server, or UI | src/main/java contains only library classes for generating .java source files; no main() method, CLI, or runtime service exists. | not_started |
 | com.squareup:javapoet | no debug command declared for com.squareup:javapoet | No IDE launch configuration or Maven Surefire debug script is declared, and the module is a library that is not started directly. | no_debug |
 | com.squareup:javapoet | the system has no user or client login | JavaPoet is an in-process Java code-generation library with no UI, HTTP server, or authentication layer. | no_login |
 | com.squareup:javapoet | CI snapshot deploy `mvn --no-transfer-progress deploy --settings=".github/workflows/settings.xml" -Dmaven.test.skip=true` (.github/workflows/build.yml:18), documented release alias `mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform` (RELEASING.md:42), and Checkstyle lint goal `checkstyle` bound to verify (pom.xml:136-139) | Artifact deployment, release automation, and style linting are outside the five command kinds (tests, starts, builds, prepares, debug). | other_kind |

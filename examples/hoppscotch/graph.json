@@ -40,7 +40,10 @@
         "caddy",
         "http-server"
       ],
-      "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs"
+      "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs",
+      "runnable": true,
+      "type": "service",
+      "description": "Root of the pnpm workspace, with aio_run.mjs, the all-in-one container process that starts Caddy, the back end and the webapp server."
     },
     {
       "name": "@hoppscotch/codemirror-lang-graphql",
@@ -58,7 +61,10 @@
         "codemirror",
         "rollup",
         "typescript"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "GraphQL language support for CodeMirror, from a Lezer grammar."
     },
     {
       "name": "hoppscotch-agent",
@@ -91,7 +97,10 @@
         "tauri",
         "axios"
       ],
-      "note": "the page of the Agent's window; the crate of the same name is the module with root packages/hoppscotch-agent/src-tauri"
+      "note": "the page of the Agent's window; the crate of the same name is the module with root packages/hoppscotch-agent/src-tauri",
+      "runnable": true,
+      "type": "webview",
+      "description": "Vue page of the Hoppscotch Agent's Tauri window."
     },
     {
       "name": "hoppscotch-backend",
@@ -139,7 +148,10 @@
         "@nestjs/throttler",
         "graphql-subscriptions",
         "caddy"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "NestJS back end of a self-hosted Hoppscotch: the GraphQL and REST API on PostgreSQL through Prisma."
     },
     {
       "name": "@hoppscotch/cli",
@@ -165,7 +177,10 @@
         "vitest",
         "isolated-vm",
         "zod"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Command line (hopp) that runs Hoppscotch collections and test scripts in CI environments."
     },
     {
       "name": "@hoppscotch/common",
@@ -202,7 +217,10 @@
         "axios",
         "vite-plugin-pages",
         "vite-plugin-pwa"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Vue code of the Hoppscotch app: components, pages, services and helpers that the web and desktop apps mount."
     },
     {
       "name": "@hoppscotch/data",
@@ -218,7 +236,10 @@
         "zod",
         "verzod",
         "vite"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Data types, validations and migrations of Hoppscotch's public data structures."
     },
     {
       "name": "hoppscotch-desktop",
@@ -252,7 +273,10 @@
         "vitest",
         "tauri"
       ],
-      "note": "the launcher page of the desktop app; the crate of the same name is the module with root packages/hoppscotch-desktop/src-tauri"
+      "note": "the launcher page of the desktop app; the crate of the same name is the module with root packages/hoppscotch-desktop/src-tauri",
+      "runnable": true,
+      "type": "webview",
+      "description": "Vue launcher page of the Hoppscotch desktop app's Tauri window."
     },
     {
       "name": "@CuriousCorrelation/plugin-appload",
@@ -276,7 +300,10 @@
         "rollup",
         "typescript"
       ],
-      "note": "the JavaScript side of the in-repository copy of the plugin; its own pnpm-lock.yaml is ignored inside the workspace"
+      "note": "the JavaScript side of the in-repository copy of the plugin; its own pnpm-lock.yaml is ignored inside the workspace",
+      "runnable": false,
+      "type": "plugin",
+      "description": "JavaScript side of the Tauri plugin that downloads and loads web app bundles into the WebView."
     },
     {
       "name": "tauri-app",
@@ -295,7 +322,10 @@
         "vite",
         "tauri"
       ],
-      "note": "the example app of the plugin copy; the crate of the same name is the module with root .../examples/tauri-app/src-tauri"
+      "note": "the example app of the plugin copy; the crate of the same name is the module with root .../examples/tauri-app/src-tauri",
+      "runnable": false,
+      "type": "example",
+      "description": "Svelte page of the example Tauri app of the appload plugin."
     },
     {
       "name": "@CuriousCorrelation/plugin-relay",
@@ -319,7 +349,10 @@
         "rollup",
         "typescript"
       ],
-      "note": "the JavaScript side of the in-repository copy of the plugin"
+      "note": "the JavaScript side of the in-repository copy of the plugin",
+      "runnable": false,
+      "type": "plugin",
+      "description": "JavaScript side of the HTTP request-response relay plugin for Tauri apps."
     },
     {
       "name": "@hoppscotch/js-sandbox",
@@ -344,7 +377,10 @@
         "acorn",
         "vite",
         "vitest"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "JavaScript sandboxes that run the external scripts of Hoppscotch clients."
     },
     {
       "name": "@hoppscotch/kernel",
@@ -361,7 +397,10 @@
         "tauri",
         "vite",
         "zod"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Cross-platform runtime kernel for Hoppscotch's platform operations."
     },
     {
       "name": "@hoppscotch/selfhost-web",
@@ -394,7 +433,10 @@
         "vite-plugin-pages",
         "vite-plugin-pwa",
         "caddy"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Self-hosted Hoppscotch web app, a Vue single-page app built with Vite."
     },
     {
       "name": "hoppscotch-sh-admin",
@@ -428,7 +470,10 @@
         "axios",
         "vite-plugin-pages",
         "caddy"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Admin dashboard of a self-hosted Hoppscotch instance, a Vue single-page app."
     },
     {
       "name": "hoppscotch-relay",
@@ -445,7 +490,10 @@
         "openssl",
         "serde"
       ],
-      "note": "a crate in the pnpm packages folder with no package.json; no other module depends on it"
+      "note": "a crate in the pnpm packages folder with no package.json; no other module depends on it",
+      "runnable": false,
+      "type": "library",
+      "description": "HTTP request-response relay on curl for advanced request handling (custom headers, certificates, proxies)."
     },
     {
       "name": "hoppscotch-desktop",
@@ -478,7 +526,10 @@
         "tauri-plugin-store",
         "tauri-plugin-deep-link"
       ],
-      "note": "the Rust shell of the desktop app; same name as the npm module with root packages/hoppscotch-desktop"
+      "note": "the Rust shell of the desktop app; same name as the npm module with root packages/hoppscotch-desktop",
+      "runnable": true,
+      "type": "webview",
+      "description": "Rust shell of the Hoppscotch desktop app on Tauri."
     },
     {
       "name": "hoppscotch-agent",
@@ -506,7 +557,10 @@
         "tauri-plugin-autostart",
         "tauri-plugin-single-instance"
       ],
-      "note": "the Rust core of the Agent; same name as the npm module with root packages/hoppscotch-agent"
+      "note": "the Rust core of the Agent; same name as the npm module with root packages/hoppscotch-agent",
+      "runnable": true,
+      "type": "webview",
+      "description": "Rust core of the Hoppscotch Agent on Tauri: a cross-platform HTTP request agent with a local server and a tray window."
     },
     {
       "name": "webapp-bundler",
@@ -524,7 +578,10 @@
         "zstd",
         "blake3",
         "serde"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Internal build helper: a command line that packs the built web app into a zip bundle with its manifest for the desktop app."
     },
     {
       "name": "relay",
@@ -547,7 +604,10 @@
         "openssl",
         "serde"
       ],
-      "note": "an in-repository copy: the Agent and the relay plugin take relay from GitHub by revision"
+      "note": "an in-repository copy: the Agent and the relay plugin take relay from GitHub by revision",
+      "runnable": false,
+      "type": "library",
+      "description": "In-repository copy of the HTTP request-response relay crate used by the desktop app and the Agent."
     },
     {
       "name": "tauri-plugin-appload",
@@ -573,7 +633,10 @@
         "blake3",
         "ed25519-dalek"
       ],
-      "note": "an in-repository copy: the desktop crate takes the plugin from GitHub by revision; shares its root with the npm module @CuriousCorrelation/plugin-appload"
+      "note": "an in-repository copy: the desktop crate takes the plugin from GitHub by revision; shares its root with the npm module @CuriousCorrelation/plugin-appload",
+      "runnable": false,
+      "type": "plugin",
+      "description": "Tauri plugin that downloads and loads a web app into the WebView."
     },
     {
       "name": "tauri-plugin-relay",
@@ -595,7 +658,10 @@
         "tauri",
         "relay"
       ],
-      "note": "an in-repository copy; shares its root with the npm module @CuriousCorrelation/plugin-relay"
+      "note": "an in-repository copy; shares its root with the npm module @CuriousCorrelation/plugin-relay",
+      "runnable": false,
+      "type": "plugin",
+      "description": "Tauri plugin that exposes the relay crate's HTTP requests to the WebView."
     },
     {
       "name": "tauri-app",
@@ -617,7 +683,10 @@
         "tauri",
         "tauri-plugin-appload"
       ],
-      "note": "the Rust side of the plugin's example app, with no Cargo.lock; same name as the npm module with root .../examples/tauri-app"
+      "note": "the Rust side of the plugin's example app, with no Cargo.lock; same name as the npm module with root .../examples/tauri-app",
+      "runnable": false,
+      "type": "example",
+      "description": "Rust side of the example Tauri app of the appload plugin."
     },
     {
       "name": "hoppscotch-selfhost-web/webapp-server",
@@ -651,7 +720,10 @@
         "zeebo/blake3",
         "ed25519"
       ],
-      "note": "a Go module nested inside the npm package @hoppscotch/selfhost-web; its name is the module path of go.mod"
+      "note": "a Go module nested inside the npm package @hoppscotch/selfhost-web; its name is the module path of go.mod",
+      "runnable": true,
+      "type": "service",
+      "description": "Go static web server for the Hoppscotch web app, with content bundling and verification."
     }
   ],
   "module_edges": [

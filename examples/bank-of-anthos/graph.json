@@ -8,11 +8,38 @@
       "tool": "maven",
       "manifest": "pom.xml",
       "lockfile": null,
-      "languages": ["java", "xml", "yaml", "shell", "hcl"],
-      "toolchains": [
-        {"tool": "maven", "version": "3.9.16", "declared_in": ".mvn/wrapper/maven-wrapper.properties:15"}
+      "languages": [
+        "java",
+        "xml",
+        "yaml",
+        "shell",
+        "hcl"
       ],
-      "technologies": ["maven", "jib", "jacoco", "skaffold", "kustomize", "kubernetes", "istio", "terraform", "cloud-build", "cloud-deploy", "github-actions", "make", "bash"]
+      "toolchains": [
+        {
+          "tool": "maven",
+          "version": "3.9.16",
+          "declared_in": ".mvn/wrapper/maven-wrapper.properties:15"
+        }
+      ],
+      "technologies": [
+        "maven",
+        "jib",
+        "jacoco",
+        "skaffold",
+        "kustomize",
+        "kubernetes",
+        "istio",
+        "terraform",
+        "cloud-build",
+        "cloud-deploy",
+        "github-actions",
+        "make",
+        "bash"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services."
     },
     {
       "name": "frontend",
@@ -20,11 +47,44 @@
       "tool": "uv",
       "manifest": "src/frontend/pyproject.toml",
       "lockfile": "src/frontend/uv.lock",
-      "languages": ["python", "markup", "javascript", "css"],
-      "toolchains": [
-        {"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/frontend/pyproject.toml:18"}
+      "languages": [
+        "python",
+        "markup",
+        "javascript",
+        "css"
       ],
-      "technologies": ["python", "uv", "flask", "jinja2", "requests", "urllib3", "pyjwt", "cryptography", "gunicorn", "google-auth", "opentelemetry", "google-cloud-trace", "bootstrap-material-design", "jquery", "popper.js", "pylint", "docker", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.14 (3.14.7-slim in Dockerfile)",
+          "declared_in": "src/frontend/pyproject.toml:18"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "flask",
+        "jinja2",
+        "requests",
+        "urllib3",
+        "pyjwt",
+        "cryptography",
+        "gunicorn",
+        "google-auth",
+        "opentelemetry",
+        "google-cloud-trace",
+        "bootstrap-material-design",
+        "jquery",
+        "popper.js",
+        "pylint",
+        "docker",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Flask web front end of the bank: login, signup, balance, transaction history, deposits and payments, calling the backend services with a signed JWT."
     },
     {
       "name": "userservice",
@@ -32,11 +92,50 @@
       "tool": "uv",
       "manifest": "src/accounts/userservice/pyproject.toml",
       "lockfile": "src/accounts/userservice/uv.lock",
-      "languages": ["python"],
-      "toolchains": [
-        {"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/userservice/pyproject.toml:18"}
+      "languages": [
+        "python"
       ],
-      "technologies": ["python", "uv", "flask", "jinja2", "sqlalchemy", "psycopg2", "bcrypt", "bleach", "pyjwt", "cryptography", "pycryptodome", "rsa", "requests", "urllib3", "gunicorn", "google-auth", "grpcio", "google-cloud-trace", "opentelemetry", "postgresql", "sqlite", "pytest", "pytest-cov", "unittest", "pylint", "docker", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.14 (3.14.7-slim in Dockerfile)",
+          "declared_in": "src/accounts/userservice/pyproject.toml:18"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "flask",
+        "jinja2",
+        "sqlalchemy",
+        "psycopg2",
+        "bcrypt",
+        "bleach",
+        "pyjwt",
+        "cryptography",
+        "pycryptodome",
+        "rsa",
+        "requests",
+        "urllib3",
+        "gunicorn",
+        "google-auth",
+        "grpcio",
+        "google-cloud-trace",
+        "opentelemetry",
+        "postgresql",
+        "sqlite",
+        "pytest",
+        "pytest-cov",
+        "unittest",
+        "pylint",
+        "docker",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db."
     },
     {
       "name": "contacts",
@@ -44,11 +143,50 @@
       "tool": "uv",
       "manifest": "src/accounts/contacts/pyproject.toml",
       "lockfile": "src/accounts/contacts/uv.lock",
-      "languages": ["python"],
-      "toolchains": [
-        {"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/accounts/contacts/pyproject.toml:18"}
+      "languages": [
+        "python"
       ],
-      "technologies": ["python", "uv", "flask", "jinja2", "sqlalchemy", "psycopg2", "bcrypt", "bleach", "pyjwt", "cryptography", "pycryptodome", "rsa", "requests", "urllib3", "gunicorn", "google-auth", "grpcio", "google-cloud-trace", "opentelemetry", "postgresql", "sqlite", "pytest", "pytest-cov", "unittest", "pylint", "docker", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.14 (3.14.7-slim in Dockerfile)",
+          "declared_in": "src/accounts/contacts/pyproject.toml:18"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "flask",
+        "jinja2",
+        "sqlalchemy",
+        "psycopg2",
+        "bcrypt",
+        "bleach",
+        "pyjwt",
+        "cryptography",
+        "pycryptodome",
+        "rsa",
+        "requests",
+        "urllib3",
+        "gunicorn",
+        "google-auth",
+        "grpcio",
+        "google-cloud-trace",
+        "opentelemetry",
+        "postgresql",
+        "sqlite",
+        "pytest",
+        "pytest-cov",
+        "unittest",
+        "pylint",
+        "docker",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Flask REST service that stores and lists each user's payment contacts in accounts-db."
     },
     {
       "name": "accounts-db",
@@ -56,11 +194,28 @@
       "tool": "docker",
       "manifest": "src/accounts/accounts-db/Dockerfile",
       "lockfile": null,
-      "languages": ["sql", "shell"],
-      "toolchains": [
-        {"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/accounts/accounts-db/Dockerfile:15"}
+      "languages": [
+        "sql",
+        "shell"
       ],
-      "technologies": ["postgresql", "docker", "bash", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "postgresql",
+          "version": "16.15-alpine",
+          "declared_in": "src/accounts/accounts-db/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "postgresql",
+        "docker",
+        "bash",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "PostgreSQL image with the schema and demo data of user accounts and contacts."
     },
     {
       "name": "balancereader",
@@ -68,11 +223,45 @@
       "tool": "maven",
       "manifest": "src/ledger/balancereader/pom.xml",
       "lockfile": null,
-      "languages": ["java"],
-      "toolchains": [
-        {"tool": "java", "version": "17", "declared_in": "src/ledger/balancereader/pom.xml:35"}
+      "languages": [
+        "java"
       ],
-      "technologies": ["java", "maven", "spring-boot", "spring-web", "spring-data-jpa", "hibernate", "spring-boot-actuator", "spring-cloud-gcp", "micrometer", "stackdriver", "log4j2", "postgresql", "guava", "jackson", "lettuce", "java-jwt", "jib", "junit5", "mockito", "checkstyle", "jacoco", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "src/ledger/balancereader/pom.xml:35"
+        }
+      ],
+      "technologies": [
+        "java",
+        "maven",
+        "spring-boot",
+        "spring-web",
+        "spring-data-jpa",
+        "hibernate",
+        "spring-boot-actuator",
+        "spring-cloud-gcp",
+        "micrometer",
+        "stackdriver",
+        "log4j2",
+        "postgresql",
+        "guava",
+        "jackson",
+        "lettuce",
+        "java-jwt",
+        "jib",
+        "junit5",
+        "mockito",
+        "checkstyle",
+        "jacoco",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Spring Boot service that serves account balances from a cache of the ledger."
     },
     {
       "name": "ledgerwriter",
@@ -80,11 +269,45 @@
       "tool": "maven",
       "manifest": "src/ledger/ledgerwriter/pom.xml",
       "lockfile": null,
-      "languages": ["java"],
-      "toolchains": [
-        {"tool": "java", "version": "17", "declared_in": "src/ledger/ledgerwriter/pom.xml:35"}
+      "languages": [
+        "java"
       ],
-      "technologies": ["java", "maven", "spring-boot", "spring-web", "spring-data-jpa", "hibernate", "spring-boot-actuator", "spring-cloud-gcp", "micrometer", "stackdriver", "log4j2", "postgresql", "guava", "jackson", "lettuce", "java-jwt", "jib", "junit5", "mockito", "checkstyle", "jacoco", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "src/ledger/ledgerwriter/pom.xml:35"
+        }
+      ],
+      "technologies": [
+        "java",
+        "maven",
+        "spring-boot",
+        "spring-web",
+        "spring-data-jpa",
+        "hibernate",
+        "spring-boot-actuator",
+        "spring-cloud-gcp",
+        "micrometer",
+        "stackdriver",
+        "log4j2",
+        "postgresql",
+        "guava",
+        "jackson",
+        "lettuce",
+        "java-jwt",
+        "jib",
+        "junit5",
+        "mockito",
+        "checkstyle",
+        "jacoco",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Spring Boot service that validates and writes deposits and payments to the ledger."
     },
     {
       "name": "transactionhistory",
@@ -92,11 +315,45 @@
       "tool": "maven",
       "manifest": "src/ledger/transactionhistory/pom.xml",
       "lockfile": null,
-      "languages": ["java"],
-      "toolchains": [
-        {"tool": "java", "version": "17", "declared_in": "src/ledger/transactionhistory/pom.xml:35"}
+      "languages": [
+        "java"
       ],
-      "technologies": ["java", "maven", "spring-boot", "spring-web", "spring-data-jpa", "hibernate", "spring-boot-actuator", "spring-cloud-gcp", "micrometer", "stackdriver", "log4j2", "postgresql", "guava", "jackson", "lettuce", "java-jwt", "jib", "junit5", "mockito", "checkstyle", "jacoco", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "src/ledger/transactionhistory/pom.xml:35"
+        }
+      ],
+      "technologies": [
+        "java",
+        "maven",
+        "spring-boot",
+        "spring-web",
+        "spring-data-jpa",
+        "hibernate",
+        "spring-boot-actuator",
+        "spring-cloud-gcp",
+        "micrometer",
+        "stackdriver",
+        "log4j2",
+        "postgresql",
+        "guava",
+        "jackson",
+        "lettuce",
+        "java-jwt",
+        "jib",
+        "junit5",
+        "mockito",
+        "checkstyle",
+        "jacoco",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Spring Boot service that serves each account's transaction history from a cache of the ledger."
     },
     {
       "name": "ledger-db",
@@ -104,11 +361,28 @@
       "tool": "docker",
       "manifest": "src/ledger/ledger-db/Dockerfile",
       "lockfile": null,
-      "languages": ["sql", "shell"],
-      "toolchains": [
-        {"tool": "postgresql", "version": "16.15-alpine", "declared_in": "src/ledger/ledger-db/Dockerfile:15"}
+      "languages": [
+        "sql",
+        "shell"
       ],
-      "technologies": ["postgresql", "docker", "bash", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "postgresql",
+          "version": "16.15-alpine",
+          "declared_in": "src/ledger/ledger-db/Dockerfile:15"
+        }
+      ],
+      "technologies": [
+        "postgresql",
+        "docker",
+        "bash",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "PostgreSQL image with the schema and demo transactions of the ledger."
     },
     {
       "name": "ledgermonolith",
@@ -116,11 +390,46 @@
       "tool": "maven",
       "manifest": "src/ledgermonolith/pom.xml",
       "lockfile": null,
-      "languages": ["java", "shell"],
-      "toolchains": [
-        {"tool": "java", "version": "17", "declared_in": "src/ledgermonolith/pom.xml:35"}
+      "languages": [
+        "java",
+        "shell"
       ],
-      "technologies": ["java", "maven", "spring-boot", "spring-web", "spring-data-jpa", "hibernate", "spring-boot-actuator", "spring-cloud-gcp", "log4j2", "postgresql", "guava", "jackson", "lettuce", "java-jwt", "jib", "junit5", "mockito", "checkstyle", "jacoco", "bash", "gcloud", "gcs", "systemd", "gce"]
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "src/ledgermonolith/pom.xml:35"
+        }
+      ],
+      "technologies": [
+        "java",
+        "maven",
+        "spring-boot",
+        "spring-web",
+        "spring-data-jpa",
+        "hibernate",
+        "spring-boot-actuator",
+        "spring-cloud-gcp",
+        "log4j2",
+        "postgresql",
+        "guava",
+        "jackson",
+        "lettuce",
+        "java-jwt",
+        "jib",
+        "junit5",
+        "mockito",
+        "checkstyle",
+        "jacoco",
+        "bash",
+        "gcloud",
+        "gcs",
+        "systemd",
+        "gce"
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment."
     },
     {
       "name": "loadgenerator",
@@ -128,11 +437,29 @@
       "tool": "uv",
       "manifest": "src/loadgenerator/pyproject.toml",
       "lockfile": "src/loadgenerator/uv.lock",
-      "languages": ["python"],
-      "toolchains": [
-        {"tool": "python", "version": ">=3.14 (3.14.7-slim in Dockerfile)", "declared_in": "src/loadgenerator/pyproject.toml:20"}
+      "languages": [
+        "python"
       ],
-      "technologies": ["python", "uv", "locust", "gevent", "docker", "kubernetes", "kustomize", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.14 (3.14.7-slim in Dockerfile)",
+          "declared_in": "src/loadgenerator/pyproject.toml:20"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "locust",
+        "gevent",
+        "docker",
+        "kubernetes",
+        "kustomize",
+        "skaffold"
+      ],
+      "runnable": true,
+      "type": "worker",
+      "description": "Locust load generator that plays bank users against the front end, run headless from its container."
     },
     {
       "name": null,
@@ -140,389 +467,1935 @@
       "tool": "cypress",
       "manifest": ".github/workflows/ui-tests/cypress.config.js",
       "lockfile": null,
-      "languages": ["javascript", "shell"],
-      "toolchains": [
-        {"tool": "cypress", "version": "13.17.0", "declared_in": ".github/workflows/ui-tests/Dockerfile:12"}
+      "languages": [
+        "javascript",
+        "shell"
       ],
-      "technologies": ["cypress", "docker", "bash", "kubectl", "gcloud", "skaffold"]
+      "toolchains": [
+        {
+          "tool": "cypress",
+          "version": "13.17.0",
+          "declared_in": ".github/workflows/ui-tests/Dockerfile:12"
+        }
+      ],
+      "technologies": [
+        "cypress",
+        "docker",
+        "bash",
+        "kubectl",
+        "gcloud",
+        "skaffold"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Cypress end-to-end tests of the front end, run in a container against a deployed environment."
     }
   ],
   "module_edges": [
-    {"from": "bank-of-anthos", "to": "ledgerwriter", "kind": "maven-module", "declared_in": "pom.xml:29"},
-    {"from": "bank-of-anthos", "to": "transactionhistory", "kind": "maven-module", "declared_in": "pom.xml:30"},
-    {"from": "bank-of-anthos", "to": "balancereader", "kind": "maven-module", "declared_in": "pom.xml:31"},
-    {"from": "bank-of-anthos", "to": "ledgermonolith", "kind": "maven-module", "declared_in": "pom.xml:32"},
-    {"from": "bank-of-anthos", "to": "frontend", "kind": "skaffold-requires", "declared_in": "skaffold.yaml:27"},
-    {"from": "bank-of-anthos", "to": "contacts", "kind": "skaffold-requires", "declared_in": "src/accounts/skaffold.yaml:25"},
-    {"from": "bank-of-anthos", "to": "userservice", "kind": "skaffold-requires", "declared_in": "src/accounts/skaffold.yaml:28"},
-    {"from": "bank-of-anthos", "to": "loadgenerator", "kind": "skaffold-requires", "declared_in": "skaffold.yaml:30"},
-    {"from": "bank-of-anthos", "to": "accounts-db", "kind": "skaffold-requires", "declared_in": "skaffold.yaml:33"},
-    {"from": "bank-of-anthos", "to": "ledger-db", "kind": "skaffold-requires", "declared_in": "skaffold.yaml:36"},
-    {"from": "bank-of-anthos", "to": ".github/workflows/ui-tests", "kind": "skaffold-verify", "declared_in": "skaffold-e2e.yaml:21"},
-    {"from": "frontend", "to": "userservice", "kind": "http", "declared_in": "src/frontend/frontend.py:664"},
-    {"from": "frontend", "to": "contacts", "kind": "http", "declared_in": "src/frontend/frontend.py:672"},
-    {"from": "frontend", "to": "balancereader", "kind": "http", "declared_in": "src/frontend/frontend.py:666"},
-    {"from": "frontend", "to": "ledgerwriter", "kind": "http", "declared_in": "src/frontend/frontend.py:662"},
-    {"from": "frontend", "to": "transactionhistory", "kind": "http", "declared_in": "src/frontend/frontend.py:668"},
-    {"from": "frontend", "to": "ledgermonolith", "kind": "http-optional", "declared_in": "src/ledgermonolith/config.yaml:31"},
-    {"from": "ledgerwriter", "to": "balancereader", "kind": "http", "declared_in": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"},
-    {"from": "loadgenerator", "to": "frontend", "kind": "http", "declared_in": "src/loadgenerator/Dockerfile:49"},
-    {"from": ".github/workflows/ui-tests", "to": "frontend", "kind": "http-e2e", "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36"},
-    {"from": "userservice", "to": "accounts-db", "kind": "sql", "declared_in": "src/accounts/userservice/userservice.py:245"},
-    {"from": "contacts", "to": "accounts-db", "kind": "sql", "declared_in": "src/accounts/contacts/contacts.py:220"},
-    {"from": "balancereader", "to": "ledger-db", "kind": "sql", "declared_in": "kubernetes-manifests/ledger-db.yaml:21"},
-    {"from": "ledgerwriter", "to": "ledger-db", "kind": "sql", "declared_in": "kubernetes-manifests/ledger-db.yaml:21"},
-    {"from": "transactionhistory", "to": "ledger-db", "kind": "sql", "declared_in": "kubernetes-manifests/ledger-db.yaml:21"},
-    {"from": "ledgermonolith", "to": "ledger-db", "kind": "sql", "declared_in": "src/ledgermonolith/scripts/build-artifacts.sh:49"}
+    {
+      "from": "bank-of-anthos",
+      "to": "ledgerwriter",
+      "kind": "maven-module",
+      "declared_in": "pom.xml:29"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "transactionhistory",
+      "kind": "maven-module",
+      "declared_in": "pom.xml:30"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "balancereader",
+      "kind": "maven-module",
+      "declared_in": "pom.xml:31"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "ledgermonolith",
+      "kind": "maven-module",
+      "declared_in": "pom.xml:32"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "frontend",
+      "kind": "skaffold-requires",
+      "declared_in": "skaffold.yaml:27"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "contacts",
+      "kind": "skaffold-requires",
+      "declared_in": "src/accounts/skaffold.yaml:25"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "userservice",
+      "kind": "skaffold-requires",
+      "declared_in": "src/accounts/skaffold.yaml:28"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "loadgenerator",
+      "kind": "skaffold-requires",
+      "declared_in": "skaffold.yaml:30"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "accounts-db",
+      "kind": "skaffold-requires",
+      "declared_in": "skaffold.yaml:33"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": "ledger-db",
+      "kind": "skaffold-requires",
+      "declared_in": "skaffold.yaml:36"
+    },
+    {
+      "from": "bank-of-anthos",
+      "to": ".github/workflows/ui-tests",
+      "kind": "skaffold-verify",
+      "declared_in": "skaffold-e2e.yaml:21"
+    },
+    {
+      "from": "frontend",
+      "to": "userservice",
+      "kind": "http",
+      "declared_in": "src/frontend/frontend.py:664"
+    },
+    {
+      "from": "frontend",
+      "to": "contacts",
+      "kind": "http",
+      "declared_in": "src/frontend/frontend.py:672"
+    },
+    {
+      "from": "frontend",
+      "to": "balancereader",
+      "kind": "http",
+      "declared_in": "src/frontend/frontend.py:666"
+    },
+    {
+      "from": "frontend",
+      "to": "ledgerwriter",
+      "kind": "http",
+      "declared_in": "src/frontend/frontend.py:662"
+    },
+    {
+      "from": "frontend",
+      "to": "transactionhistory",
+      "kind": "http",
+      "declared_in": "src/frontend/frontend.py:668"
+    },
+    {
+      "from": "frontend",
+      "to": "ledgermonolith",
+      "kind": "http-optional",
+      "declared_in": "src/ledgermonolith/config.yaml:31"
+    },
+    {
+      "from": "ledgerwriter",
+      "to": "balancereader",
+      "kind": "http",
+      "declared_in": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"
+    },
+    {
+      "from": "loadgenerator",
+      "to": "frontend",
+      "kind": "http",
+      "declared_in": "src/loadgenerator/Dockerfile:49"
+    },
+    {
+      "from": ".github/workflows/ui-tests",
+      "to": "frontend",
+      "kind": "http-e2e",
+      "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36"
+    },
+    {
+      "from": "userservice",
+      "to": "accounts-db",
+      "kind": "sql",
+      "declared_in": "src/accounts/userservice/userservice.py:245"
+    },
+    {
+      "from": "contacts",
+      "to": "accounts-db",
+      "kind": "sql",
+      "declared_in": "src/accounts/contacts/contacts.py:220"
+    },
+    {
+      "from": "balancereader",
+      "to": "ledger-db",
+      "kind": "sql",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+    },
+    {
+      "from": "ledgerwriter",
+      "to": "ledger-db",
+      "kind": "sql",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+    },
+    {
+      "from": "transactionhistory",
+      "to": "ledger-db",
+      "kind": "sql",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+    },
+    {
+      "from": "ledgermonolith",
+      "to": "ledger-db",
+      "kind": "sql",
+      "declared_in": "src/ledgermonolith/scripts/build-artifacts.sh:49"
+    }
   ],
   "externals": [
     {
       "registry": "postgresql",
       "type": "database",
-      "declared_in": ["src/accounts/accounts-db/Dockerfile:15", "src/ledger/ledger-db/Dockerfile:15", "src/accounts/userservice/pyproject.toml:49", "src/ledger/balancereader/pom.xml:134"],
-      "used_by": ["src/accounts/userservice/db.py::UserDb", "src/accounts/contacts/db.py::ContactsDb", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionRepository.java", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java"]
+      "declared_in": [
+        "src/accounts/accounts-db/Dockerfile:15",
+        "src/ledger/ledger-db/Dockerfile:15",
+        "src/accounts/userservice/pyproject.toml:49",
+        "src/ledger/balancereader/pom.xml:134"
+      ],
+      "used_by": [
+        "src/accounts/userservice/db.py::UserDb",
+        "src/accounts/contacts/db.py::ContactsDb",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionRepository.java",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java"
+      ]
     },
     {
       "registry": "google-stackdriver",
       "type": "servizio o API",
-      "declared_in": ["src/frontend/pyproject.toml:28", "src/accounts/userservice/pyproject.toml:43", "src/accounts/contacts/pyproject.toml:43", "src/ledger/balancereader/pom.xml:93", "src/ledger/balancereader/pom.xml:101", "src/ledger/ledgerwriter/pom.xml:93", "src/ledger/ledgerwriter/pom.xml:101", "src/ledger/transactionhistory/pom.xml:93", "src/ledger/transactionhistory/pom.xml:101", "src/ledgermonolith/pom.xml:82"],
-      "used_by": ["src/frontend/frontend.py::create_app", "src/accounts/userservice/userservice.py::create_app", "src/accounts/contacts/contacts.py::create_app", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::stackdriver", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::stackdriver", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::stackdriver", "src/ledgermonolith/src/main/resources/application.properties:19"]
+      "declared_in": [
+        "src/frontend/pyproject.toml:28",
+        "src/accounts/userservice/pyproject.toml:43",
+        "src/accounts/contacts/pyproject.toml:43",
+        "src/ledger/balancereader/pom.xml:93",
+        "src/ledger/balancereader/pom.xml:101",
+        "src/ledger/ledgerwriter/pom.xml:93",
+        "src/ledger/ledgerwriter/pom.xml:101",
+        "src/ledger/transactionhistory/pom.xml:93",
+        "src/ledger/transactionhistory/pom.xml:101",
+        "src/ledgermonolith/pom.xml:82"
+      ],
+      "used_by": [
+        "src/frontend/frontend.py::create_app",
+        "src/accounts/userservice/userservice.py::create_app",
+        "src/accounts/contacts/contacts.py::create_app",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::stackdriver",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::stackdriver",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::stackdriver",
+        "src/ledgermonolith/src/main/resources/application.properties:19"
+      ]
     },
     {
       "registry": "gcp.gce",
       "type": "altro",
       "url": "http://metadata.google.internal/computeMetadata/v1/",
-      "declared_in": ["src/frontend/frontend.py:684", "src/ledgermonolith/scripts/deploy-monolith.sh:60", "src/ledgermonolith/init/install-script.sh:154"],
-      "used_by": ["src/frontend/frontend.py::create_app", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::stackdriver", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::stackdriver", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::stackdriver", "src/ledgermonolith/init/install-script.sh"]
+      "declared_in": [
+        "src/frontend/frontend.py:684",
+        "src/ledgermonolith/scripts/deploy-monolith.sh:60",
+        "src/ledgermonolith/init/install-script.sh:154"
+      ],
+      "used_by": [
+        "src/frontend/frontend.py::create_app",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::stackdriver",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::stackdriver",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::stackdriver",
+        "src/ledgermonolith/init/install-script.sh"
+      ]
     },
     {
       "name": "External OAuth client",
       "type": "servizio o API",
-      "declared_in": ["src/frontend/frontend.py:385", "extras/apigee/README.md:11"],
-      "used_by": ["src/frontend/frontend.py::login_page", "src/frontend/frontend.py::_auth_callback_helper"]
+      "declared_in": [
+        "src/frontend/frontend.py:385",
+        "extras/apigee/README.md:11"
+      ],
+      "used_by": [
+        "src/frontend/frontend.py::login_page",
+        "src/frontend/frontend.py::_auth_callback_helper"
+      ]
     },
     {
       "registry": "gcp.gke",
       "type": "altro",
-      "declared_in": ["Makefile:21", "kubernetes-manifests/frontend.yaml:38", "iac/tf-anthos-gke/gke.tf"],
-      "used_by": ["Makefile", ".github/cloudbuild/ci-pr.yaml", ".github/workflows/ui-tests/run_for_env.sh"]
+      "declared_in": [
+        "Makefile:21",
+        "kubernetes-manifests/frontend.yaml:38",
+        "iac/tf-anthos-gke/gke.tf"
+      ],
+      "used_by": [
+        "Makefile",
+        ".github/cloudbuild/ci-pr.yaml",
+        ".github/workflows/ui-tests/run_for_env.sh"
+      ]
     },
     {
       "registry": "gcp.gcs",
       "type": "servizio o API",
-      "declared_in": [".github/cloudbuild/ci-pr.yaml:40", "src/ledgermonolith/scripts/build-artifacts.sh:44", ".github/workflows/ui-tests/run_for_env.sh:42"],
-      "used_by": [".github/cloudbuild/ci-pr.yaml", "src/frontend/cloudbuild.yaml", "src/accounts/cloudbuild.yaml", "src/ledger/cloudbuild.yaml", "src/ledgermonolith/scripts/build-artifacts.sh", "src/ledgermonolith/init/install-script.sh", ".github/workflows/ui-tests/run_for_env.sh"]
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:40",
+        "src/ledgermonolith/scripts/build-artifacts.sh:44",
+        ".github/workflows/ui-tests/run_for_env.sh:42"
+      ],
+      "used_by": [
+        ".github/cloudbuild/ci-pr.yaml",
+        "src/frontend/cloudbuild.yaml",
+        "src/accounts/cloudbuild.yaml",
+        "src/ledger/cloudbuild.yaml",
+        "src/ledgermonolith/scripts/build-artifacts.sh",
+        "src/ledgermonolith/init/install-script.sh",
+        ".github/workflows/ui-tests/run_for_env.sh"
+      ]
     },
     {
       "registry": "gcp.artifactregistry",
       "type": "servizio o API",
-      "declared_in": ["docs/releasing/make-release.sh:19", "kubernetes-manifests/frontend.yaml:104", "Makefile:30"],
-      "used_by": ["Makefile", "docs/releasing/make-release.sh", ".github/cloudbuild/ci-pr.yaml"]
+      "declared_in": [
+        "docs/releasing/make-release.sh:19",
+        "kubernetes-manifests/frontend.yaml:104",
+        "Makefile:30"
+      ],
+      "used_by": [
+        "Makefile",
+        "docs/releasing/make-release.sh",
+        ".github/cloudbuild/ci-pr.yaml"
+      ]
     },
     {
       "registry": "gcp.cloudbuild",
       "type": "servizio o API",
-      "declared_in": [".github/cloudbuild/ci-pr.yaml:15", "src/frontend/cloudbuild.yaml:15", "src/accounts/cloudbuild.yaml:15", "src/ledger/cloudbuild.yaml:15"],
-      "used_by": [".github/cloudbuild/ci-pr.yaml", "src/frontend/cloudbuild.yaml", "src/accounts/cloudbuild.yaml", "src/ledger/cloudbuild.yaml"]
+      "declared_in": [
+        ".github/cloudbuild/ci-pr.yaml:15",
+        "src/frontend/cloudbuild.yaml:15",
+        "src/accounts/cloudbuild.yaml:15",
+        "src/ledger/cloudbuild.yaml:15"
+      ],
+      "used_by": [
+        ".github/cloudbuild/ci-pr.yaml",
+        "src/frontend/cloudbuild.yaml",
+        "src/accounts/cloudbuild.yaml",
+        "src/ledger/cloudbuild.yaml"
+      ]
     },
     {
       "registry": "gcp.sql",
       "type": "database",
-      "declared_in": ["src/components/cloud-sql/kustomization.yaml", "extras/cloudsql/README.md"],
-      "used_by": ["src/components/cloud-sql/accounts-db.yaml", "src/components/cloud-sql/ledger-db.yaml"]
+      "declared_in": [
+        "src/components/cloud-sql/kustomization.yaml",
+        "extras/cloudsql/README.md"
+      ],
+      "used_by": [
+        "src/components/cloud-sql/accounts-db.yaml",
+        "src/components/cloud-sql/ledger-db.yaml"
+      ]
     },
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/make-release.yaml:15", ".github/workflows/terraform-validate-ci.yaml:15"],
-      "used_by": [".github/workflows/make-release.yaml", ".github/workflows/terraform-validate-ci.yaml"]
+      "declared_in": [
+        ".github/workflows/make-release.yaml:15",
+        ".github/workflows/terraform-validate-ci.yaml:15"
+      ],
+      "used_by": [
+        ".github/workflows/make-release.yaml",
+        ".github/workflows/terraform-validate-ci.yaml"
+      ]
     },
     {
       "name": "unpkg",
       "type": "servizio o API",
       "url": "https://unpkg.com",
-      "declared_in": ["src/frontend/templates/shared/html_head.html:10", "src/frontend/templates/shared/scripts.html:3", "src/frontend/templates/shared/scripts.html:4"],
-      "used_by": ["src/frontend/templates/shared/html_head.html", "src/frontend/templates/shared/scripts.html"]
+      "declared_in": [
+        "src/frontend/templates/shared/html_head.html:10",
+        "src/frontend/templates/shared/scripts.html:3",
+        "src/frontend/templates/shared/scripts.html:4"
+      ],
+      "used_by": [
+        "src/frontend/templates/shared/html_head.html",
+        "src/frontend/templates/shared/scripts.html"
+      ]
     },
     {
       "name": "Google Fonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com",
-      "declared_in": ["src/frontend/templates/shared/html_head.html:11", "src/frontend/templates/shared/html_head.html:12", "src/frontend/templates/shared/html_head.html:13"],
-      "used_by": ["src/frontend/templates/shared/html_head.html"]
+      "declared_in": [
+        "src/frontend/templates/shared/html_head.html:11",
+        "src/frontend/templates/shared/html_head.html:12",
+        "src/frontend/templates/shared/html_head.html:13"
+      ],
+      "used_by": [
+        "src/frontend/templates/shared/html_head.html"
+      ]
     },
     {
       "name": "jQuery CDN",
       "type": "servizio o API",
       "url": "https://code.jquery.com",
-      "declared_in": ["src/frontend/templates/shared/scripts.html:2"],
-      "used_by": ["src/frontend/templates/shared/scripts.html"]
+      "declared_in": [
+        "src/frontend/templates/shared/scripts.html:2"
+      ],
+      "used_by": [
+        "src/frontend/templates/shared/scripts.html"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
-      "declared_in": ["src/frontend/Dockerfile:16", "src/accounts/accounts-db/Dockerfile:15", "src/ledger/balancereader/pom.xml:184", ".github/workflows/ui-tests/Dockerfile:12"],
-      "used_by": ["src/frontend/Dockerfile", "src/accounts/userservice/Dockerfile", "src/accounts/contacts/Dockerfile", "src/loadgenerator/Dockerfile", "src/accounts/accounts-db/Dockerfile", "src/ledger/ledger-db/Dockerfile", ".github/workflows/ui-tests/Dockerfile"]
+      "declared_in": [
+        "src/frontend/Dockerfile:16",
+        "src/accounts/accounts-db/Dockerfile:15",
+        "src/ledger/balancereader/pom.xml:184",
+        ".github/workflows/ui-tests/Dockerfile:12"
+      ],
+      "used_by": [
+        "src/frontend/Dockerfile",
+        "src/accounts/userservice/Dockerfile",
+        "src/accounts/contacts/Dockerfile",
+        "src/loadgenerator/Dockerfile",
+        "src/accounts/accounts-db/Dockerfile",
+        "src/ledger/ledger-db/Dockerfile",
+        ".github/workflows/ui-tests/Dockerfile"
+      ]
     },
     {
       "name": "GitHub Container Registry",
       "type": "servizio o API",
       "url": "https://ghcr.io",
-      "declared_in": ["src/frontend/Dockerfile:17", "src/accounts/userservice/Dockerfile:17", "src/accounts/contacts/Dockerfile:17", "src/loadgenerator/Dockerfile:17"],
-      "used_by": ["src/frontend/Dockerfile", "src/accounts/userservice/Dockerfile", "src/accounts/contacts/Dockerfile", "src/loadgenerator/Dockerfile"]
+      "declared_in": [
+        "src/frontend/Dockerfile:17",
+        "src/accounts/userservice/Dockerfile:17",
+        "src/accounts/contacts/Dockerfile:17",
+        "src/loadgenerator/Dockerfile:17"
+      ],
+      "used_by": [
+        "src/frontend/Dockerfile",
+        "src/accounts/userservice/Dockerfile",
+        "src/accounts/contacts/Dockerfile",
+        "src/loadgenerator/Dockerfile"
+      ]
     },
     {
       "name": "Maven Central",
       "type": "servizio o API",
       "url": "https://repo.maven.apache.org/maven2",
-      "declared_in": [".mvn/wrapper/maven-wrapper.properties:15"],
-      "used_by": ["pom.xml", "src/ledger/balancereader/pom.xml", "src/ledger/ledgerwriter/pom.xml", "src/ledger/transactionhistory/pom.xml", "src/ledgermonolith/pom.xml"]
+      "declared_in": [
+        ".mvn/wrapper/maven-wrapper.properties:15"
+      ],
+      "used_by": [
+        "pom.xml",
+        "src/ledger/balancereader/pom.xml",
+        "src/ledger/ledgerwriter/pom.xml",
+        "src/ledger/transactionhistory/pom.xml",
+        "src/ledgermonolith/pom.xml"
+      ]
     }
   ],
   "entry_points": {
     "route": [
-      {"module": "frontend", "method": "GET", "path": "/version", "handler": "src/frontend/frontend.py::version", "at": "src/frontend/frontend.py:64"},
-      {"module": "frontend", "method": "GET", "path": "/ready", "handler": "src/frontend/frontend.py::readiness", "at": "src/frontend/frontend.py:71"},
-      {"module": "frontend", "method": "GET", "path": "/whereami", "handler": "src/frontend/frontend.py::whereami", "at": "src/frontend/frontend.py:78"},
-      {"module": "frontend", "method": "GET", "path": "/", "handler": "src/frontend/frontend.py::root", "at": "src/frontend/frontend.py:86", "auth": "optional JWT token cookie"},
-      {"module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "at": "src/frontend/frontend.py:96", "auth": "JWT token cookie"},
-      {"module": "frontend", "method": "POST", "path": "/payment", "handler": "src/frontend/frontend.py::payment", "at": "src/frontend/frontend.py:203", "auth": "JWT token cookie"},
-      {"module": "frontend", "method": "POST", "path": "/deposit", "handler": "src/frontend/frontend.py::deposit", "at": "src/frontend/frontend.py:265", "auth": "JWT token cookie"},
-      {"module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "at": "src/frontend/frontend.py:373"},
-      {"module": "frontend", "method": "POST", "path": "/login", "handler": "src/frontend/frontend.py::login", "at": "src/frontend/frontend.py:431"},
-      {"module": "frontend", "method": "GET", "path": "/consent", "handler": "src/frontend/frontend.py::consent_page", "at": "src/frontend/frontend.py:479", "auth": "JWT token cookie"},
-      {"module": "frontend", "method": "POST", "path": "/consent", "handler": "src/frontend/frontend.py::consent", "at": "src/frontend/frontend.py:517", "auth": "JWT token cookie"},
-      {"module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page", "at": "src/frontend/frontend.py:556"},
-      {"module": "frontend", "method": "POST", "path": "/signup", "handler": "src/frontend/frontend.py::signup", "at": "src/frontend/frontend.py:577"},
-      {"module": "frontend", "method": "POST", "path": "/logout", "handler": "src/frontend/frontend.py::logout", "at": "src/frontend/frontend.py:603"},
-      {"module": "frontend", "method": "GET", "path": "/static/<path:filename>", "literal": "Flask(__name__)", "kind": "static files served by Flask", "at": "src/frontend/frontend.py:59"},
-      {"module": "userservice", "method": "GET", "path": "/version", "handler": "src/accounts/userservice/userservice.py::version", "at": "src/accounts/userservice/userservice.py:52"},
-      {"module": "userservice", "method": "GET", "path": "/ready", "handler": "src/accounts/userservice/userservice.py::readiness", "at": "src/accounts/userservice/userservice.py:59"},
-      {"module": "userservice", "method": "POST", "path": "/users", "handler": "src/accounts/userservice/userservice.py::create_user", "at": "src/accounts/userservice/userservice.py:66"},
-      {"module": "userservice", "method": "GET", "path": "/login", "handler": "src/accounts/userservice/userservice.py::login", "at": "src/accounts/userservice/userservice.py:162"},
-      {"module": "contacts", "method": "GET", "path": "/version", "handler": "src/accounts/contacts/contacts.py::version", "at": "src/accounts/contacts/contacts.py:52"},
-      {"module": "contacts", "method": "GET", "path": "/ready", "handler": "src/accounts/contacts/contacts.py::ready", "at": "src/accounts/contacts/contacts.py:59"},
-      {"module": "contacts", "method": "GET", "path": "/contacts/<username>", "handler": "src/accounts/contacts/contacts.py::get_contacts", "at": "src/accounts/contacts/contacts.py:64", "auth": "bearer JWT matching username"},
-      {"module": "contacts", "method": "POST", "path": "/contacts/<username>", "handler": "src/accounts/contacts/contacts.py::add_contact", "at": "src/accounts/contacts/contacts.py:93", "auth": "bearer JWT matching username"},
-      {"module": "balancereader", "method": "GET", "path": "/version", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.version", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:106"},
-      {"module": "balancereader", "method": "GET", "path": "/ready", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.readiness", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:116"},
-      {"module": "balancereader", "method": "GET", "path": "/healthy", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:127"},
-      {"module": "balancereader", "method": "GET", "path": "/balances/{accountId}", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:147", "auth": "bearer JWT matching acct"},
-      {"module": "ledgerwriter", "method": "GET", "path": "/version", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.version", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:108"},
-      {"module": "ledgerwriter", "method": "GET", "path": "/ready", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:118"},
-      {"module": "ledgerwriter", "method": "POST", "path": "/transactions", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:132", "auth": "bearer JWT"},
-      {"module": "transactionhistory", "method": "GET", "path": "/version", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.version", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:126"},
-      {"module": "transactionhistory", "method": "GET", "path": "/ready", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.readiness", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:136"},
-      {"module": "transactionhistory", "method": "GET", "path": "/healthy", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:147"},
-      {"module": "transactionhistory", "method": "GET", "path": "/transactions/{accountId}", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:166", "auth": "bearer JWT matching acct"},
-      {"module": "ledgermonolith", "method": "GET", "path": "/version", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.version", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:187"},
-      {"module": "ledgermonolith", "method": "GET", "path": "/ready", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.readiness", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:197"},
-      {"module": "ledgermonolith", "method": "GET", "path": "/healthy", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.liveness", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:208"},
-      {"module": "ledgermonolith", "method": "POST", "path": "/transactions", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:230", "auth": "bearer JWT"},
-      {"module": "ledgermonolith", "method": "GET", "path": "/balances/{accountId}", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getBalance", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:321", "auth": "bearer JWT matching acct"},
-      {"module": "ledgermonolith", "method": "GET", "path": "/transactions/{accountId}", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getTransactions", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:365", "auth": "bearer JWT matching acct"}
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/frontend/frontend.py::version",
+        "at": "src/frontend/frontend.py:64"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/frontend/frontend.py::readiness",
+        "at": "src/frontend/frontend.py:71"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/whereami",
+        "handler": "src/frontend/frontend.py::whereami",
+        "at": "src/frontend/frontend.py:78"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/",
+        "handler": "src/frontend/frontend.py::root",
+        "at": "src/frontend/frontend.py:86",
+        "auth": "optional JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/home",
+        "handler": "src/frontend/frontend.py::home",
+        "at": "src/frontend/frontend.py:96",
+        "auth": "JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/payment",
+        "handler": "src/frontend/frontend.py::payment",
+        "at": "src/frontend/frontend.py:203",
+        "auth": "JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/deposit",
+        "handler": "src/frontend/frontend.py::deposit",
+        "at": "src/frontend/frontend.py:265",
+        "auth": "JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/login",
+        "handler": "src/frontend/frontend.py::login_page",
+        "at": "src/frontend/frontend.py:373"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/login",
+        "handler": "src/frontend/frontend.py::login",
+        "at": "src/frontend/frontend.py:431"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/consent",
+        "handler": "src/frontend/frontend.py::consent_page",
+        "at": "src/frontend/frontend.py:479",
+        "auth": "JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/consent",
+        "handler": "src/frontend/frontend.py::consent",
+        "at": "src/frontend/frontend.py:517",
+        "auth": "JWT token cookie"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/signup",
+        "handler": "src/frontend/frontend.py::signup_page",
+        "at": "src/frontend/frontend.py:556"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/signup",
+        "handler": "src/frontend/frontend.py::signup",
+        "at": "src/frontend/frontend.py:577"
+      },
+      {
+        "module": "frontend",
+        "method": "POST",
+        "path": "/logout",
+        "handler": "src/frontend/frontend.py::logout",
+        "at": "src/frontend/frontend.py:603"
+      },
+      {
+        "module": "frontend",
+        "method": "GET",
+        "path": "/static/<path:filename>",
+        "literal": "Flask(__name__)",
+        "kind": "static files served by Flask",
+        "at": "src/frontend/frontend.py:59"
+      },
+      {
+        "module": "userservice",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/accounts/userservice/userservice.py::version",
+        "at": "src/accounts/userservice/userservice.py:52"
+      },
+      {
+        "module": "userservice",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/accounts/userservice/userservice.py::readiness",
+        "at": "src/accounts/userservice/userservice.py:59"
+      },
+      {
+        "module": "userservice",
+        "method": "POST",
+        "path": "/users",
+        "handler": "src/accounts/userservice/userservice.py::create_user",
+        "at": "src/accounts/userservice/userservice.py:66"
+      },
+      {
+        "module": "userservice",
+        "method": "GET",
+        "path": "/login",
+        "handler": "src/accounts/userservice/userservice.py::login",
+        "at": "src/accounts/userservice/userservice.py:162"
+      },
+      {
+        "module": "contacts",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/accounts/contacts/contacts.py::version",
+        "at": "src/accounts/contacts/contacts.py:52"
+      },
+      {
+        "module": "contacts",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/accounts/contacts/contacts.py::ready",
+        "at": "src/accounts/contacts/contacts.py:59"
+      },
+      {
+        "module": "contacts",
+        "method": "GET",
+        "path": "/contacts/<username>",
+        "handler": "src/accounts/contacts/contacts.py::get_contacts",
+        "at": "src/accounts/contacts/contacts.py:64",
+        "auth": "bearer JWT matching username"
+      },
+      {
+        "module": "contacts",
+        "method": "POST",
+        "path": "/contacts/<username>",
+        "handler": "src/accounts/contacts/contacts.py::add_contact",
+        "at": "src/accounts/contacts/contacts.py:93",
+        "auth": "bearer JWT matching username"
+      },
+      {
+        "module": "balancereader",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.version",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:106"
+      },
+      {
+        "module": "balancereader",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.readiness",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:116"
+      },
+      {
+        "module": "balancereader",
+        "method": "GET",
+        "path": "/healthy",
+        "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:127"
+      },
+      {
+        "module": "balancereader",
+        "method": "GET",
+        "path": "/balances/{accountId}",
+        "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:147",
+        "auth": "bearer JWT matching acct"
+      },
+      {
+        "module": "ledgerwriter",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.version",
+        "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:108"
+      },
+      {
+        "module": "ledgerwriter",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness",
+        "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:118"
+      },
+      {
+        "module": "ledgerwriter",
+        "method": "POST",
+        "path": "/transactions",
+        "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+        "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:132",
+        "auth": "bearer JWT"
+      },
+      {
+        "module": "transactionhistory",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.version",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:126"
+      },
+      {
+        "module": "transactionhistory",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.readiness",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:136"
+      },
+      {
+        "module": "transactionhistory",
+        "method": "GET",
+        "path": "/healthy",
+        "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:147"
+      },
+      {
+        "module": "transactionhistory",
+        "method": "GET",
+        "path": "/transactions/{accountId}",
+        "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:166",
+        "auth": "bearer JWT matching acct"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "GET",
+        "path": "/version",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.version",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:187"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "GET",
+        "path": "/ready",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.readiness",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:197"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "GET",
+        "path": "/healthy",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.liveness",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:208"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "POST",
+        "path": "/transactions",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:230",
+        "auth": "bearer JWT"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "GET",
+        "path": "/balances/{accountId}",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getBalance",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:321",
+        "auth": "bearer JWT matching acct"
+      },
+      {
+        "module": "ledgermonolith",
+        "method": "GET",
+        "path": "/transactions/{accountId}",
+        "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getTransactions",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:365",
+        "auth": "bearer JWT matching acct"
+      }
     ],
     "page": [
-      {"module": "frontend", "template": "src/frontend/templates/index.html", "title": "Bank of Anthos / CymbalBank; heading Checking Account", "rendered_by": "src/frontend/frontend.py::home", "at": "src/frontend/frontend.py:158", "route": "/home", "also": "/", "includes": ["src/frontend/templates/shared/html_head.html", "src/frontend/templates/shared/platform_banner.html", "src/frontend/templates/shared/navigation.html", "src/frontend/templates/shared/footer.html", "src/frontend/templates/shared/scripts.html"]},
-      {"module": "frontend", "template": "src/frontend/templates/login.html", "title": "Bank of Anthos / CymbalBank; heading SIGN IN", "rendered_by": "src/frontend/frontend.py::login_page", "at": "src/frontend/frontend.py:415", "route": "/login", "also": "/", "includes": ["src/frontend/templates/shared/html_head.html", "src/frontend/templates/shared/platform_banner.html", "src/frontend/templates/shared/navigation.html", "src/frontend/templates/shared/footer.html", "src/frontend/templates/shared/scripts.html"]},
-      {"module": "frontend", "template": "src/frontend/templates/signup.html", "title": "Bank of Anthos / CymbalBank; heading Register a new account", "rendered_by": "src/frontend/frontend.py::signup_page", "at": "src/frontend/frontend.py:568", "route": "/signup", "includes": ["src/frontend/templates/shared/html_head.html", "src/frontend/templates/shared/platform_banner.html", "src/frontend/templates/shared/navigation.html", "src/frontend/templates/shared/footer.html", "src/frontend/templates/shared/scripts.html"]},
-      {"module": "frontend", "template": "src/frontend/templates/consent.html", "title": "Bank of Anthos / CymbalBank; heading Do you consent?", "rendered_by": "src/frontend/frontend.py::consent_page", "at": "src/frontend/frontend.py:497", "route": "/consent", "includes": ["src/frontend/templates/shared/html_head.html", "src/frontend/templates/shared/platform_banner.html", "src/frontend/templates/shared/navigation.html", "src/frontend/templates/shared/footer.html", "src/frontend/templates/shared/scripts.html"]}
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/index.html",
+        "title": "Bank of Anthos / CymbalBank; heading Checking Account",
+        "rendered_by": "src/frontend/frontend.py::home",
+        "at": "src/frontend/frontend.py:158",
+        "route": "/home",
+        "also": "/",
+        "includes": [
+          "src/frontend/templates/shared/html_head.html",
+          "src/frontend/templates/shared/platform_banner.html",
+          "src/frontend/templates/shared/navigation.html",
+          "src/frontend/templates/shared/footer.html",
+          "src/frontend/templates/shared/scripts.html"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/login.html",
+        "title": "Bank of Anthos / CymbalBank; heading SIGN IN",
+        "rendered_by": "src/frontend/frontend.py::login_page",
+        "at": "src/frontend/frontend.py:415",
+        "route": "/login",
+        "also": "/",
+        "includes": [
+          "src/frontend/templates/shared/html_head.html",
+          "src/frontend/templates/shared/platform_banner.html",
+          "src/frontend/templates/shared/navigation.html",
+          "src/frontend/templates/shared/footer.html",
+          "src/frontend/templates/shared/scripts.html"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/signup.html",
+        "title": "Bank of Anthos / CymbalBank; heading Register a new account",
+        "rendered_by": "src/frontend/frontend.py::signup_page",
+        "at": "src/frontend/frontend.py:568",
+        "route": "/signup",
+        "includes": [
+          "src/frontend/templates/shared/html_head.html",
+          "src/frontend/templates/shared/platform_banner.html",
+          "src/frontend/templates/shared/navigation.html",
+          "src/frontend/templates/shared/footer.html",
+          "src/frontend/templates/shared/scripts.html"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/consent.html",
+        "title": "Bank of Anthos / CymbalBank; heading Do you consent?",
+        "rendered_by": "src/frontend/frontend.py::consent_page",
+        "at": "src/frontend/frontend.py:497",
+        "route": "/consent",
+        "includes": [
+          "src/frontend/templates/shared/html_head.html",
+          "src/frontend/templates/shared/platform_banner.html",
+          "src/frontend/templates/shared/navigation.html",
+          "src/frontend/templates/shared/footer.html",
+          "src/frontend/templates/shared/scripts.html"
+        ]
+      }
     ],
     "partial": [
-      {"module": "frontend", "template": "src/frontend/templates/shared/html_head.html", "used_by": ["src/frontend/templates/index.html:19", "src/frontend/templates/login.html:19", "src/frontend/templates/signup.html:19", "src/frontend/templates/consent.html:19"]},
-      {"module": "frontend", "template": "src/frontend/templates/shared/platform_banner.html", "used_by": ["src/frontend/templates/index.html:22", "src/frontend/templates/login.html:22", "src/frontend/templates/signup.html:22", "src/frontend/templates/consent.html:22"]},
-      {"module": "frontend", "template": "src/frontend/templates/shared/navigation.html", "used_by": ["src/frontend/templates/index.html:23", "src/frontend/templates/login.html:23", "src/frontend/templates/signup.html:23", "src/frontend/templates/consent.html:23"]},
-      {"module": "frontend", "template": "src/frontend/templates/shared/footer.html", "used_by": ["src/frontend/templates/index.html:374", "src/frontend/templates/login.html:91", "src/frontend/templates/signup.html:310", "src/frontend/templates/consent.html:50"]},
-      {"module": "frontend", "template": "src/frontend/templates/shared/scripts.html", "used_by": ["src/frontend/templates/index.html:375", "src/frontend/templates/login.html:92", "src/frontend/templates/signup.html:311", "src/frontend/templates/consent.html:51"]}
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/shared/html_head.html",
+        "used_by": [
+          "src/frontend/templates/index.html:19",
+          "src/frontend/templates/login.html:19",
+          "src/frontend/templates/signup.html:19",
+          "src/frontend/templates/consent.html:19"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/shared/platform_banner.html",
+        "used_by": [
+          "src/frontend/templates/index.html:22",
+          "src/frontend/templates/login.html:22",
+          "src/frontend/templates/signup.html:22",
+          "src/frontend/templates/consent.html:22"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/shared/navigation.html",
+        "used_by": [
+          "src/frontend/templates/index.html:23",
+          "src/frontend/templates/login.html:23",
+          "src/frontend/templates/signup.html:23",
+          "src/frontend/templates/consent.html:23"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/shared/footer.html",
+        "used_by": [
+          "src/frontend/templates/index.html:374",
+          "src/frontend/templates/login.html:91",
+          "src/frontend/templates/signup.html:310",
+          "src/frontend/templates/consent.html:50"
+        ]
+      },
+      {
+        "module": "frontend",
+        "template": "src/frontend/templates/shared/scripts.html",
+        "used_by": [
+          "src/frontend/templates/index.html:375",
+          "src/frontend/templates/login.html:92",
+          "src/frontend/templates/signup.html:311",
+          "src/frontend/templates/consent.html:51"
+        ]
+      }
     ],
     "main": [
-      {"module": "frontend", "symbol": "src/frontend/frontend.py::create_app", "at": "src/frontend/frontend.py:55", "started_by": "src/frontend/Dockerfile:49"},
-      {"module": "userservice", "symbol": "src/accounts/userservice/userservice.py::create_app", "at": "src/accounts/userservice/userservice.py:42", "started_by": "src/accounts/userservice/Dockerfile:49"},
-      {"module": "contacts", "symbol": "src/accounts/contacts/contacts.py::create_app", "at": "src/accounts/contacts/contacts.py:42", "started_by": "src/accounts/contacts/Dockerfile:48"},
-      {"module": "balancereader", "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::BalanceReaderApplication.main", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:54"},
-      {"module": "ledgerwriter", "symbol": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::LedgerWriterApplication.main", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:56"},
-      {"module": "transactionhistory", "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::TransactionHistoryApplication.main", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:54"},
-      {"module": "ledgermonolith", "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java::LedgerMonolithApplication.main", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:48", "started_by": "src/ledgermonolith/init/install-script.sh:118"},
-      {"module": "loadgenerator", "symbol": "src/loadgenerator/locustfile.py::WebsiteUser", "at": "src/loadgenerator/locustfile.py:210", "started_by": "src/loadgenerator/Dockerfile:49"},
-      {"module": "accounts-db", "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:91", "kind": "container init script"},
-      {"module": "ledger-db", "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:102", "kind": "container init script"}
+      {
+        "module": "frontend",
+        "symbol": "src/frontend/frontend.py::create_app",
+        "at": "src/frontend/frontend.py:55",
+        "started_by": "src/frontend/Dockerfile:49"
+      },
+      {
+        "module": "userservice",
+        "symbol": "src/accounts/userservice/userservice.py::create_app",
+        "at": "src/accounts/userservice/userservice.py:42",
+        "started_by": "src/accounts/userservice/Dockerfile:49"
+      },
+      {
+        "module": "contacts",
+        "symbol": "src/accounts/contacts/contacts.py::create_app",
+        "at": "src/accounts/contacts/contacts.py:42",
+        "started_by": "src/accounts/contacts/Dockerfile:48"
+      },
+      {
+        "module": "balancereader",
+        "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::BalanceReaderApplication.main",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:54"
+      },
+      {
+        "module": "ledgerwriter",
+        "symbol": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::LedgerWriterApplication.main",
+        "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:56"
+      },
+      {
+        "module": "transactionhistory",
+        "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::TransactionHistoryApplication.main",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:54"
+      },
+      {
+        "module": "ledgermonolith",
+        "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java::LedgerMonolithApplication.main",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:48",
+        "started_by": "src/ledgermonolith/init/install-script.sh:118"
+      },
+      {
+        "module": "loadgenerator",
+        "symbol": "src/loadgenerator/locustfile.py::WebsiteUser",
+        "at": "src/loadgenerator/locustfile.py:210",
+        "started_by": "src/loadgenerator/Dockerfile:49"
+      },
+      {
+        "module": "accounts-db",
+        "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:91",
+        "kind": "container init script"
+      },
+      {
+        "module": "ledger-db",
+        "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:102",
+        "kind": "container init script"
+      }
     ],
     "background": [
-      {"module": "balancereader", "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java::LedgerReader.startWithCallback", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:85", "interval": "POLL_MS (default 100ms)"},
-      {"module": "transactionhistory", "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java::LedgerReader.startWithCallback", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:85", "interval": "POLL_MS (default 100ms)"},
-      {"module": "ledgermonolith", "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java::LedgerReader.startWithCallback", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:85", "interval": "POLL_MS (default 100ms)"}
+      {
+        "module": "balancereader",
+        "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java::LedgerReader.startWithCallback",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:85",
+        "interval": "POLL_MS (default 100ms)"
+      },
+      {
+        "module": "transactionhistory",
+        "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java::LedgerReader.startWithCallback",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:85",
+        "interval": "POLL_MS (default 100ms)"
+      },
+      {
+        "module": "ledgermonolith",
+        "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java::LedgerReader.startWithCallback",
+        "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:85",
+        "interval": "POLL_MS (default 100ms)"
+      }
     ],
     "lifecycle": [
-      {"module": "userservice", "symbol": "src/accounts/userservice/userservice.py::_shutdown", "at": "src/accounts/userservice/userservice.py:214", "kind": "atexit"},
-      {"module": "contacts", "symbol": "src/accounts/contacts/contacts.py::_shutdown", "at": "src/accounts/contacts/contacts.py:189", "kind": "atexit"},
-      {"module": "balancereader", "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::BalanceReaderApplication.destroy", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:71", "kind": "PreDestroy"},
-      {"module": "ledgerwriter", "symbol": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::LedgerWriterApplication.destroy", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:77", "kind": "PreDestroy"},
-      {"module": "transactionhistory", "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::TransactionHistoryApplication.destroy", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:70", "kind": "PreDestroy"}
+      {
+        "module": "userservice",
+        "symbol": "src/accounts/userservice/userservice.py::_shutdown",
+        "at": "src/accounts/userservice/userservice.py:214",
+        "kind": "atexit"
+      },
+      {
+        "module": "contacts",
+        "symbol": "src/accounts/contacts/contacts.py::_shutdown",
+        "at": "src/accounts/contacts/contacts.py:189",
+        "kind": "atexit"
+      },
+      {
+        "module": "balancereader",
+        "symbol": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::BalanceReaderApplication.destroy",
+        "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:71",
+        "kind": "PreDestroy"
+      },
+      {
+        "module": "ledgerwriter",
+        "symbol": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::LedgerWriterApplication.destroy",
+        "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:77",
+        "kind": "PreDestroy"
+      },
+      {
+        "module": "transactionhistory",
+        "symbol": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::TransactionHistoryApplication.destroy",
+        "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:70",
+        "kind": "PreDestroy"
+      }
     ],
     "test": [
-      {"module": "userservice", "at": "src/accounts/userservice/tests/test_userservice.py:1", "runner": "pytest"},
-      {"module": "userservice", "at": "src/accounts/userservice/tests/test_db.py:28", "runner": "pytest"},
-      {"module": "contacts", "at": "src/accounts/contacts/tests/test_contacts.py:1", "runner": "pytest"},
-      {"module": "contacts", "at": "src/accounts/contacts/tests/test_db.py:26", "runner": "pytest"},
-      {"module": "balancereader", "at": "src/ledger/balancereader/src/test/java/anthos/samples/bankofanthos/balancereader/BalanceReaderControllerTest.java:47", "runner": "junit5"},
-      {"module": "ledgerwriter", "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterControllerTest.java:49", "runner": "junit5"},
-      {"module": "ledgerwriter", "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidatorTest.java:1", "runner": "junit5"},
-      {"module": "transactionhistory", "at": "src/ledger/transactionhistory/src/test/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryControllerTest.java:43", "runner": "junit5"},
-      {"module": ".github/workflows/ui-tests", "at": ".github/workflows/ui-tests/cypress/integration/home_page_spec.js:17", "runner": "cypress"},
-      {"module": ".github/workflows/ui-tests", "at": ".github/workflows/ui-tests/cypress/integration/login_spec.js:42", "runner": "cypress"},
-      {"module": ".github/workflows/ui-tests", "at": ".github/workflows/ui-tests/cypress/integration/create_spec.js:19", "runner": "cypress"},
-      {"module": ".github/workflows/ui-tests", "at": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:20", "runner": "cypress"},
-      {"module": ".github/workflows/ui-tests", "at": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:20", "runner": "cypress"}
+      {
+        "module": "userservice",
+        "at": "src/accounts/userservice/tests/test_userservice.py:1",
+        "runner": "pytest"
+      },
+      {
+        "module": "userservice",
+        "at": "src/accounts/userservice/tests/test_db.py:28",
+        "runner": "pytest"
+      },
+      {
+        "module": "contacts",
+        "at": "src/accounts/contacts/tests/test_contacts.py:1",
+        "runner": "pytest"
+      },
+      {
+        "module": "contacts",
+        "at": "src/accounts/contacts/tests/test_db.py:26",
+        "runner": "pytest"
+      },
+      {
+        "module": "balancereader",
+        "at": "src/ledger/balancereader/src/test/java/anthos/samples/bankofanthos/balancereader/BalanceReaderControllerTest.java:47",
+        "runner": "junit5"
+      },
+      {
+        "module": "ledgerwriter",
+        "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterControllerTest.java:49",
+        "runner": "junit5"
+      },
+      {
+        "module": "ledgerwriter",
+        "at": "src/ledger/ledgerwriter/src/test/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidatorTest.java:1",
+        "runner": "junit5"
+      },
+      {
+        "module": "transactionhistory",
+        "at": "src/ledger/transactionhistory/src/test/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryControllerTest.java:43",
+        "runner": "junit5"
+      },
+      {
+        "module": ".github/workflows/ui-tests",
+        "at": ".github/workflows/ui-tests/cypress/integration/home_page_spec.js:17",
+        "runner": "cypress"
+      },
+      {
+        "module": ".github/workflows/ui-tests",
+        "at": ".github/workflows/ui-tests/cypress/integration/login_spec.js:42",
+        "runner": "cypress"
+      },
+      {
+        "module": ".github/workflows/ui-tests",
+        "at": ".github/workflows/ui-tests/cypress/integration/create_spec.js:19",
+        "runner": "cypress"
+      },
+      {
+        "module": ".github/workflows/ui-tests",
+        "at": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:20",
+        "runner": "cypress"
+      },
+      {
+        "module": ".github/workflows/ui-tests",
+        "at": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:20",
+        "runner": "cypress"
+      }
     ],
     "workflow": [
-      {"module": "bank-of-anthos", "at": ".github/cloudbuild/ci-pr.yaml:15", "kind": "Cloud Build PR CI"},
-      {"module": "frontend", "at": "src/frontend/cloudbuild.yaml:15", "kind": "Cloud Build delivery"},
-      {"module": "bank-of-anthos", "at": "src/accounts/cloudbuild.yaml:15", "kind": "Cloud Build delivery"},
-      {"module": "bank-of-anthos", "at": "src/ledger/cloudbuild.yaml:15", "kind": "Cloud Build delivery"},
-      {"module": "bank-of-anthos", "at": ".github/workflows/make-release.yaml:15", "kind": "GitHub Actions manual release"},
-      {"module": "bank-of-anthos", "at": ".github/workflows/terraform-validate-ci.yaml:15", "kind": "GitHub Actions Terraform validation"}
+      {
+        "module": "bank-of-anthos",
+        "at": ".github/cloudbuild/ci-pr.yaml:15",
+        "kind": "Cloud Build PR CI"
+      },
+      {
+        "module": "frontend",
+        "at": "src/frontend/cloudbuild.yaml:15",
+        "kind": "Cloud Build delivery"
+      },
+      {
+        "module": "bank-of-anthos",
+        "at": "src/accounts/cloudbuild.yaml:15",
+        "kind": "Cloud Build delivery"
+      },
+      {
+        "module": "bank-of-anthos",
+        "at": "src/ledger/cloudbuild.yaml:15",
+        "kind": "Cloud Build delivery"
+      },
+      {
+        "module": "bank-of-anthos",
+        "at": ".github/workflows/make-release.yaml:15",
+        "kind": "GitHub Actions manual release"
+      },
+      {
+        "module": "bank-of-anthos",
+        "at": ".github/workflows/terraform-validate-ci.yaml:15",
+        "kind": "GitHub Actions Terraform validation"
+      }
     ]
   },
   "routes": [
-    {"caller": "src/frontend/templates/shared/navigation.html:7", "module": "frontend", "method": "GET", "path": "/", "handler": "src/frontend/frontend.py::root"},
-    {"caller": "src/frontend/templates/shared/navigation.html:27", "module": "frontend", "method": "POST", "path": "/logout", "handler": "src/frontend/frontend.py::logout"},
-    {"caller": "src/frontend/templates/login.html:54", "module": "frontend", "method": "POST", "path": "/login", "handler": "src/frontend/frontend.py::login", "note": "OAuth query parameters attached"},
-    {"caller": "src/frontend/templates/login.html:56", "module": "frontend", "method": "POST", "path": "/login", "handler": "src/frontend/frontend.py::login"},
-    {"caller": "src/frontend/templates/login.html:82", "module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page"},
-    {"caller": "src/frontend/templates/signup.html:28", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page"},
-    {"caller": "src/frontend/templates/signup.html:39", "module": "frontend", "method": "POST", "path": "/signup", "handler": "src/frontend/frontend.py::signup"},
-    {"caller": "src/frontend/templates/index.html:213", "module": "frontend", "method": "POST", "path": "/deposit", "handler": "src/frontend/frontend.py::deposit"},
-    {"caller": "src/frontend/templates/index.html:302", "module": "frontend", "method": "POST", "path": "/payment", "handler": "src/frontend/frontend.py::payment"},
-    {"caller": "src/frontend/templates/consent.html:40", "module": "frontend", "method": "POST", "path": "/consent", "handler": "src/frontend/frontend.py::consent", "note": "formaction with consent=true"},
-    {"caller": "src/frontend/templates/consent.html:41", "module": "frontend", "method": "POST", "path": "/consent", "handler": "src/frontend/frontend.py::consent", "note": "formaction with consent=false"},
-    {"caller": "src/frontend/frontend.py:105", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:242", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:252", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:260", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:309", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:319", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:324", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:390", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect via url_for('login')"},
-    {"caller": "src/frontend/frontend.py:395", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect via url_for('login')"},
-    {"caller": "src/frontend/frontend.py:401", "module": "frontend", "method": "GET", "path": "/consent", "handler": "src/frontend/frontend.py::consent_page", "kind": "redirect via url_for('consent')"},
-    {"caller": "src/frontend/frontend.py:411", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:459", "module": "frontend", "method": "GET", "path": "/consent", "handler": "src/frontend/frontend.py::consent_page", "kind": "redirect via url_for('consent')"},
-    {"caller": "src/frontend/frontend.py:466", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:474", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect via url_for('login')"},
-    {"caller": "src/frontend/frontend.py:509", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect via url_for('login')"},
-    {"caller": "src/frontend/frontend.py:565", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:598", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect via url_for('login')"},
-    {"caller": "src/frontend/frontend.py:609", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "redirect"},
-    {"caller": "src/frontend/frontend.py:118", "module": "balancereader", "method": "GET", "path": "/balances/{accountId}", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance", "through": "src/frontend/api_call.py:45"},
-    {"caller": "src/frontend/frontend.py:118", "module": "ledgermonolith", "method": "GET", "path": "/balances/{accountId}", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getBalance", "through": "src/frontend/api_call.py:45", "note": "when BALANCES_API_ADDR points to ledgermonolith"},
-    {"caller": "src/frontend/frontend.py:124", "module": "transactionhistory", "method": "GET", "path": "/transactions/{accountId}", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions", "through": "src/frontend/api_call.py:45"},
-    {"caller": "src/frontend/frontend.py:124", "module": "ledgermonolith", "method": "GET", "path": "/transactions/{accountId}", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getTransactions", "through": "src/frontend/api_call.py:45", "note": "when HISTORY_API_ADDR points to ledgermonolith"},
-    {"caller": "src/frontend/frontend.py:130", "module": "contacts", "method": "GET", "path": "/contacts/<username>", "handler": "src/accounts/contacts/contacts.py::get_contacts", "through": "src/frontend/api_call.py:45"},
-    {"caller": "src/frontend/frontend.py:334", "module": "ledgerwriter", "method": "POST", "path": "/transactions", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction"},
-    {"caller": "src/frontend/frontend.py:334", "module": "ledgermonolith", "method": "POST", "path": "/transactions", "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction", "note": "when TRANSACTIONS_API_ADDR points to ledgermonolith"},
-    {"caller": "src/frontend/frontend.py:364", "module": "contacts", "method": "POST", "path": "/contacts/<username>", "handler": "src/accounts/contacts/contacts.py::add_contact"},
-    {"caller": "src/frontend/frontend.py:445", "module": "userservice", "method": "GET", "path": "/login", "handler": "src/accounts/userservice/userservice.py::login"},
-    {"caller": "src/frontend/frontend.py:587", "module": "userservice", "method": "POST", "path": "/users", "handler": "src/accounts/userservice/userservice.py::create_user"},
-    {"caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:215", "module": "balancereader", "method": "GET", "path": "/balances/{accountId}", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance"},
-    {"caller": "src/loadgenerator/locustfile.py:49", "module": "frontend", "method": "POST", "path": "/signup", "handler": "src/frontend/frontend.py::signup"},
-    {"caller": "src/loadgenerator/locustfile.py:81", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page"},
-    {"caller": "src/loadgenerator/locustfile.py:92", "module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page"},
-    {"caller": "src/loadgenerator/locustfile.py:129", "module": "frontend", "method": "GET", "path": "/", "handler": "src/frontend/frontend.py::root"},
-    {"caller": "src/loadgenerator/locustfile.py:140", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home"},
-    {"caller": "src/loadgenerator/locustfile.py:155", "module": "frontend", "method": "POST", "path": "/payment", "handler": "src/frontend/frontend.py::payment"},
-    {"caller": "src/loadgenerator/locustfile.py:173", "module": "frontend", "method": "POST", "path": "/deposit", "handler": "src/frontend/frontend.py::deposit"},
-    {"caller": "src/loadgenerator/locustfile.py:185", "module": "frontend", "method": "POST", "path": "/login", "handler": "src/frontend/frontend.py::login"},
-    {"caller": "src/loadgenerator/locustfile.py:201", "module": "frontend", "method": "POST", "path": "/logout", "handler": "src/frontend/frontend.py::logout"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/home_page_spec.js:19", "module": "frontend", "method": "GET", "path": "/", "handler": "src/frontend/frontend.py::root", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/create_spec.js:21", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/create_spec.js:28", "module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:24", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:76", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:79", "module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:100", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:58", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:100", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:114", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:148", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:61", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:66", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:115", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:127", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:159", "module": "frontend", "method": "GET", "path": "/home", "handler": "src/frontend/frontend.py::home", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/support/commands.js:23", "module": "frontend", "method": "GET", "path": "/login", "handler": "src/frontend/frontend.py::login_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/support/commands.js:37", "module": "frontend", "method": "POST", "path": "/login", "handler": "src/frontend/frontend.py::login", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/support/commands.js:54", "module": "frontend", "method": "GET", "path": "/signup", "handler": "src/frontend/frontend.py::signup_page", "kind": "e2e test"},
-    {"caller": ".github/workflows/ui-tests/cypress/support/commands.js:123", "module": "frontend", "method": "POST", "path": "/payment", "handler": "src/frontend/frontend.py::payment", "kind": "e2e test"},
-    {"caller": "kubernetes-manifests/frontend.yaml:107", "module": "frontend", "method": "GET", "path": "/ready", "handler": "src/frontend/frontend.py::readiness", "kind": "k8s livenessProbe"},
-    {"caller": "kubernetes-manifests/frontend.yaml:115", "module": "frontend", "method": "GET", "path": "/ready", "handler": "src/frontend/frontend.py::readiness", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/userservice.yaml:91", "module": "userservice", "method": "GET", "path": "/ready", "handler": "src/accounts/userservice/userservice.py::readiness", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/contacts.yaml:84", "module": "contacts", "method": "GET", "path": "/ready", "handler": "src/accounts/contacts/contacts.py::ready", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/balance-reader.yaml:95", "module": "balancereader", "method": "GET", "path": "/healthy", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness", "kind": "k8s livenessProbe"},
-    {"caller": "kubernetes-manifests/balance-reader.yaml:103", "module": "balancereader", "method": "GET", "path": "/ready", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.readiness", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/balance-reader.yaml:127", "module": "balancereader", "method": "GET", "path": "/healthy", "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness", "kind": "k8s startupProbe"},
-    {"caller": "kubernetes-manifests/ledger-writer.yaml:94", "module": "ledgerwriter", "method": "GET", "path": "/ready", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/ledger-writer.yaml:118", "module": "ledgerwriter", "method": "GET", "path": "/ready", "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness", "kind": "k8s startupProbe"},
-    {"caller": "kubernetes-manifests/transaction-history.yaml:99", "module": "transactionhistory", "method": "GET", "path": "/healthy", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness", "kind": "k8s livenessProbe"},
-    {"caller": "kubernetes-manifests/transaction-history.yaml:107", "module": "transactionhistory", "method": "GET", "path": "/ready", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.readiness", "kind": "k8s readinessProbe"},
-    {"caller": "kubernetes-manifests/transaction-history.yaml:131", "module": "transactionhistory", "method": "GET", "path": "/healthy", "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness", "kind": "k8s startupProbe"}
+    {
+      "caller": "src/frontend/templates/shared/navigation.html:7",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/frontend.py::root"
+    },
+    {
+      "caller": "src/frontend/templates/shared/navigation.html:27",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/logout",
+      "handler": "src/frontend/frontend.py::logout"
+    },
+    {
+      "caller": "src/frontend/templates/login.html:54",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login",
+      "note": "OAuth query parameters attached"
+    },
+    {
+      "caller": "src/frontend/templates/login.html:56",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login"
+    },
+    {
+      "caller": "src/frontend/templates/login.html:82",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup_page"
+    },
+    {
+      "caller": "src/frontend/templates/signup.html:28",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page"
+    },
+    {
+      "caller": "src/frontend/templates/signup.html:39",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup"
+    },
+    {
+      "caller": "src/frontend/templates/index.html:213",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/deposit",
+      "handler": "src/frontend/frontend.py::deposit"
+    },
+    {
+      "caller": "src/frontend/templates/index.html:302",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/payment",
+      "handler": "src/frontend/frontend.py::payment"
+    },
+    {
+      "caller": "src/frontend/templates/consent.html:40",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/consent",
+      "handler": "src/frontend/frontend.py::consent",
+      "note": "formaction with consent=true"
+    },
+    {
+      "caller": "src/frontend/templates/consent.html:41",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/consent",
+      "handler": "src/frontend/frontend.py::consent",
+      "note": "formaction with consent=false"
+    },
+    {
+      "caller": "src/frontend/frontend.py:105",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:242",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:252",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:260",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:309",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:319",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:324",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:390",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect via url_for('login')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:395",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect via url_for('login')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:401",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/consent",
+      "handler": "src/frontend/frontend.py::consent_page",
+      "kind": "redirect via url_for('consent')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:411",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:459",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/consent",
+      "handler": "src/frontend/frontend.py::consent_page",
+      "kind": "redirect via url_for('consent')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:466",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:474",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect via url_for('login')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:509",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect via url_for('login')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:565",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:598",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect via url_for('login')"
+    },
+    {
+      "caller": "src/frontend/frontend.py:609",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "src/frontend/frontend.py:118",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/balances/{accountId}",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance",
+      "through": "src/frontend/api_call.py:45"
+    },
+    {
+      "caller": "src/frontend/frontend.py:118",
+      "module": "ledgermonolith",
+      "method": "GET",
+      "path": "/balances/{accountId}",
+      "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getBalance",
+      "through": "src/frontend/api_call.py:45",
+      "note": "when BALANCES_API_ADDR points to ledgermonolith"
+    },
+    {
+      "caller": "src/frontend/frontend.py:124",
+      "module": "transactionhistory",
+      "method": "GET",
+      "path": "/transactions/{accountId}",
+      "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions",
+      "through": "src/frontend/api_call.py:45"
+    },
+    {
+      "caller": "src/frontend/frontend.py:124",
+      "module": "ledgermonolith",
+      "method": "GET",
+      "path": "/transactions/{accountId}",
+      "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getTransactions",
+      "through": "src/frontend/api_call.py:45",
+      "note": "when HISTORY_API_ADDR points to ledgermonolith"
+    },
+    {
+      "caller": "src/frontend/frontend.py:130",
+      "module": "contacts",
+      "method": "GET",
+      "path": "/contacts/<username>",
+      "handler": "src/accounts/contacts/contacts.py::get_contacts",
+      "through": "src/frontend/api_call.py:45"
+    },
+    {
+      "caller": "src/frontend/frontend.py:334",
+      "module": "ledgerwriter",
+      "method": "POST",
+      "path": "/transactions",
+      "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction"
+    },
+    {
+      "caller": "src/frontend/frontend.py:334",
+      "module": "ledgermonolith",
+      "method": "POST",
+      "path": "/transactions",
+      "handler": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+      "note": "when TRANSACTIONS_API_ADDR points to ledgermonolith"
+    },
+    {
+      "caller": "src/frontend/frontend.py:364",
+      "module": "contacts",
+      "method": "POST",
+      "path": "/contacts/<username>",
+      "handler": "src/accounts/contacts/contacts.py::add_contact"
+    },
+    {
+      "caller": "src/frontend/frontend.py:445",
+      "module": "userservice",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/accounts/userservice/userservice.py::login"
+    },
+    {
+      "caller": "src/frontend/frontend.py:587",
+      "module": "userservice",
+      "method": "POST",
+      "path": "/users",
+      "handler": "src/accounts/userservice/userservice.py::create_user"
+    },
+    {
+      "caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:215",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/balances/{accountId}",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:49",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:81",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:92",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup_page"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:129",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/frontend.py::root"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:140",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:155",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/payment",
+      "handler": "src/frontend/frontend.py::payment"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:173",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/deposit",
+      "handler": "src/frontend/frontend.py::deposit"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:185",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login"
+    },
+    {
+      "caller": "src/loadgenerator/locustfile.py:201",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/logout",
+      "handler": "src/frontend/frontend.py::logout"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/home_page_spec.js:19",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/frontend/frontend.py::root",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/create_spec.js:21",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/create_spec.js:28",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:24",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:76",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:79",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/login_spec.js:100",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:58",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:100",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:114",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/deposit_spec.js:148",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:61",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:66",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:115",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:127",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/integration/transfer_spec.js:159",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/home",
+      "handler": "src/frontend/frontend.py::home",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/support/commands.js:23",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/support/commands.js:37",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/frontend/frontend.py::login",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/support/commands.js:54",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/signup",
+      "handler": "src/frontend/frontend.py::signup_page",
+      "kind": "e2e test"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/cypress/support/commands.js:123",
+      "module": "frontend",
+      "method": "POST",
+      "path": "/payment",
+      "handler": "src/frontend/frontend.py::payment",
+      "kind": "e2e test"
+    },
+    {
+      "caller": "kubernetes-manifests/frontend.yaml:107",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/frontend/frontend.py::readiness",
+      "kind": "k8s livenessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/frontend.yaml:115",
+      "module": "frontend",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/frontend/frontend.py::readiness",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/userservice.yaml:91",
+      "module": "userservice",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/accounts/userservice/userservice.py::readiness",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/contacts.yaml:84",
+      "module": "contacts",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/accounts/contacts/contacts.py::ready",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/balance-reader.yaml:95",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/healthy",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness",
+      "kind": "k8s livenessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/balance-reader.yaml:103",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.readiness",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/balance-reader.yaml:127",
+      "module": "balancereader",
+      "method": "GET",
+      "path": "/healthy",
+      "handler": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.liveness",
+      "kind": "k8s startupProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/ledger-writer.yaml:94",
+      "module": "ledgerwriter",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/ledger-writer.yaml:118",
+      "module": "ledgerwriter",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.readiness",
+      "kind": "k8s startupProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/transaction-history.yaml:99",
+      "module": "transactionhistory",
+      "method": "GET",
+      "path": "/healthy",
+      "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness",
+      "kind": "k8s livenessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/transaction-history.yaml:107",
+      "module": "transactionhistory",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.readiness",
+      "kind": "k8s readinessProbe"
+    },
+    {
+      "caller": "kubernetes-manifests/transaction-history.yaml:131",
+      "module": "transactionhistory",
+      "method": "GET",
+      "path": "/healthy",
+      "handler": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.liveness",
+      "kind": "k8s startupProbe"
+    }
   ],
   "external_calls": [
-    {"caller": "src/frontend/frontend.py:541", "to": "External OAuth client", "method": "POST", "path": "{redirect_uri}", "what": "posts OAuth state and customer JWT id_token to registered redirect_uri"},
-    {"caller": "src/frontend/frontend.py:691", "to": "gcp.gce", "method": "GET", "path": "/computeMetadata/v1/instance/attributes/cluster-name", "what": "reads GKE cluster name from GCP metadata server at startup"},
-    {"caller": "src/frontend/frontend.py:707", "to": "gcp.gce", "method": "GET", "path": "/computeMetadata/v1/instance/zone", "what": "reads GKE node zone from GCP metadata server at startup"},
-    {"caller": "src/frontend/frontend.py:729", "to": "google-stackdriver", "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"},
-    {"caller": "src/accounts/userservice/userservice.py:229", "to": "google-stackdriver", "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"},
-    {"caller": "src/accounts/contacts/contacts.py:204", "to": "google-stackdriver", "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"},
-    {"caller": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83", "to": "google-stackdriver", "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"},
-    {"caller": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:101", "to": "gcp.gce", "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"},
-    {"caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:90", "to": "google-stackdriver", "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"},
-    {"caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:107", "to": "gcp.gce", "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"},
-    {"caller": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:83", "to": "google-stackdriver", "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"},
-    {"caller": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:101", "to": "gcp.gce", "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"},
-    {"caller": "src/ledgermonolith/src/main/resources/application.properties:19", "to": "google-stackdriver", "what": "enables Spring Cloud GCP trace export when ENABLE_TRACING is true"},
-    {"caller": "src/frontend/templates/shared/html_head.html:10", "to": "unpkg", "method": "GET", "path": "/bootstrap-material-design@4.1.1/dist/css/bootstrap-material-design.min.css", "what": "browser loads Bootstrap Material Design CSS"},
-    {"caller": "src/frontend/templates/shared/scripts.html:3", "to": "unpkg", "method": "GET", "path": "/popper.js@1.12.6/dist/umd/popper.js", "what": "browser loads Popper.js"},
-    {"caller": "src/frontend/templates/shared/scripts.html:4", "to": "unpkg", "method": "GET", "path": "/bootstrap-material-design@4.1.1/dist/js/bootstrap-material-design.js", "what": "browser loads Bootstrap Material Design JS"},
-    {"caller": "src/frontend/templates/shared/html_head.html:12", "to": "Google Fonts", "method": "GET", "path": "/css2?family=Roboto:wght@400;500;700&display=swap", "what": "browser loads Roboto font stylesheet"},
-    {"caller": "src/frontend/templates/shared/html_head.html:13", "to": "Google Fonts", "method": "GET", "path": "/icon?family=Material+Icons", "what": "browser loads Material Icons stylesheet"},
-    {"caller": "src/frontend/templates/shared/scripts.html:2", "to": "jQuery CDN", "method": "GET", "path": "/jquery-3.2.1.slim.min.js", "what": "browser loads jQuery slim"},
-    {"caller": "src/ledgermonolith/init/install-script.sh:154", "to": "gcp.gce", "method": "GET", "path": "/computeMetadata/v1/instance/attributes/gcs-bucket", "what": "VM startup script reads gcs-bucket custom metadata"},
-    {"caller": "src/ledgermonolith/init/install-script.sh:172", "to": "gcp.gce", "method": "GET", "path": "/computeMetadata/v1/instance/attributes/env-config", "what": "VM startup script reads optional env-config custom metadata"},
-    {"caller": "src/ledgermonolith/init/install-script.sh:168", "to": "gcp.gcs", "what": "VM startup script pulls ledgermonolith JAR, env config, and initdb scripts"},
-    {"caller": "src/ledgermonolith/scripts/build-artifacts.sh:44", "to": "gcp.gcs", "what": "uploads packaged ledgermonolith JAR, init scripts, and ledger-db initdb scripts"},
-    {"caller": "src/ledgermonolith/scripts/deploy-monolith.sh:60", "to": "gcp.gce", "what": "provisions GCE VM ledgermonolith-service"},
-    {"caller": ".github/workflows/ui-tests/run_for_env.sh:42", "to": "gcp.gcs", "what": "uploads Cypress failure screenshots to artifacts bucket"},
-    {"caller": ".github/cloudbuild/ci-pr.yaml:40", "to": "gcp.gcs", "what": "downloads and re-uploads Skaffold build cache"},
-    {"caller": ".github/cloudbuild/ci-pr.yaml:46", "to": "gcp.artifactregistry", "what": "pushes PR service container images"},
-    {"caller": ".github/cloudbuild/ci-pr.yaml:69", "to": "gcp.gke", "what": "deploys ephemeral PR namespace and tears it down"},
-    {"caller": "docs/releasing/make-release.sh:81", "to": "gcp.artifactregistry", "what": "builds and pushes versioned release container images"},
-    {"caller": "src/frontend/Dockerfile:16", "to": "docker-hub", "what": "pulls python:3.14.7-slim base image at build"},
-    {"caller": "src/frontend/Dockerfile:17", "to": "GitHub Container Registry", "what": "pulls ghcr.io/astral-sh/uv:latest at build"},
-    {"caller": "src/accounts/accounts-db/Dockerfile:15", "to": "docker-hub", "what": "pulls postgres:16.15-alpine base image at build"},
-    {"caller": "src/ledger/balancereader/pom.xml:184", "to": "docker-hub", "what": "Jib pulls eclipse-temurin:17.0.4.1_1-jre-alpine base image at build"},
-    {"caller": ".github/workflows/ui-tests/Dockerfile:12", "to": "docker-hub", "what": "pulls cypress/included:13.17.0 base image at build"}
+    {
+      "caller": "src/frontend/frontend.py:541",
+      "to": "External OAuth client",
+      "method": "POST",
+      "path": "{redirect_uri}",
+      "what": "posts OAuth state and customer JWT id_token to registered redirect_uri"
+    },
+    {
+      "caller": "src/frontend/frontend.py:691",
+      "to": "gcp.gce",
+      "method": "GET",
+      "path": "/computeMetadata/v1/instance/attributes/cluster-name",
+      "what": "reads GKE cluster name from GCP metadata server at startup"
+    },
+    {
+      "caller": "src/frontend/frontend.py:707",
+      "to": "gcp.gce",
+      "method": "GET",
+      "path": "/computeMetadata/v1/instance/zone",
+      "what": "reads GKE node zone from GCP metadata server at startup"
+    },
+    {
+      "caller": "src/frontend/frontend.py:729",
+      "to": "google-stackdriver",
+      "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"
+    },
+    {
+      "caller": "src/accounts/userservice/userservice.py:229",
+      "to": "google-stackdriver",
+      "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"
+    },
+    {
+      "caller": "src/accounts/contacts/contacts.py:204",
+      "to": "google-stackdriver",
+      "what": "exports OpenTelemetry trace spans to Cloud Trace when ENABLE_TRACING is true"
+    },
+    {
+      "caller": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83",
+      "to": "google-stackdriver",
+      "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"
+    },
+    {
+      "caller": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:101",
+      "to": "gcp.gce",
+      "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"
+    },
+    {
+      "caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:90",
+      "to": "google-stackdriver",
+      "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"
+    },
+    {
+      "caller": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:107",
+      "to": "gcp.gce",
+      "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"
+    },
+    {
+      "caller": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:83",
+      "to": "google-stackdriver",
+      "what": "exports Micrometer JVM and Guava cache metrics to Stackdriver"
+    },
+    {
+      "caller": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:101",
+      "to": "gcp.gce",
+      "what": "queries GCP metadata server for project ID, zone, and cluster name via MetadataConfig"
+    },
+    {
+      "caller": "src/ledgermonolith/src/main/resources/application.properties:19",
+      "to": "google-stackdriver",
+      "what": "enables Spring Cloud GCP trace export when ENABLE_TRACING is true"
+    },
+    {
+      "caller": "src/frontend/templates/shared/html_head.html:10",
+      "to": "unpkg",
+      "method": "GET",
+      "path": "/bootstrap-material-design@4.1.1/dist/css/bootstrap-material-design.min.css",
+      "what": "browser loads Bootstrap Material Design CSS"
+    },
+    {
+      "caller": "src/frontend/templates/shared/scripts.html:3",
+      "to": "unpkg",
+      "method": "GET",
+      "path": "/popper.js@1.12.6/dist/umd/popper.js",
+      "what": "browser loads Popper.js"
+    },
+    {
+      "caller": "src/frontend/templates/shared/scripts.html:4",
+      "to": "unpkg",
+      "method": "GET",
+      "path": "/bootstrap-material-design@4.1.1/dist/js/bootstrap-material-design.js",
+      "what": "browser loads Bootstrap Material Design JS"
+    },
+    {
+      "caller": "src/frontend/templates/shared/html_head.html:12",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/css2?family=Roboto:wght@400;500;700&display=swap",
+      "what": "browser loads Roboto font stylesheet"
+    },
+    {
+      "caller": "src/frontend/templates/shared/html_head.html:13",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/icon?family=Material+Icons",
+      "what": "browser loads Material Icons stylesheet"
+    },
+    {
+      "caller": "src/frontend/templates/shared/scripts.html:2",
+      "to": "jQuery CDN",
+      "method": "GET",
+      "path": "/jquery-3.2.1.slim.min.js",
+      "what": "browser loads jQuery slim"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:154",
+      "to": "gcp.gce",
+      "method": "GET",
+      "path": "/computeMetadata/v1/instance/attributes/gcs-bucket",
+      "what": "VM startup script reads gcs-bucket custom metadata"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:172",
+      "to": "gcp.gce",
+      "method": "GET",
+      "path": "/computeMetadata/v1/instance/attributes/env-config",
+      "what": "VM startup script reads optional env-config custom metadata"
+    },
+    {
+      "caller": "src/ledgermonolith/init/install-script.sh:168",
+      "to": "gcp.gcs",
+      "what": "VM startup script pulls ledgermonolith JAR, env config, and initdb scripts"
+    },
+    {
+      "caller": "src/ledgermonolith/scripts/build-artifacts.sh:44",
+      "to": "gcp.gcs",
+      "what": "uploads packaged ledgermonolith JAR, init scripts, and ledger-db initdb scripts"
+    },
+    {
+      "caller": "src/ledgermonolith/scripts/deploy-monolith.sh:60",
+      "to": "gcp.gce",
+      "what": "provisions GCE VM ledgermonolith-service"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/run_for_env.sh:42",
+      "to": "gcp.gcs",
+      "what": "uploads Cypress failure screenshots to artifacts bucket"
+    },
+    {
+      "caller": ".github/cloudbuild/ci-pr.yaml:40",
+      "to": "gcp.gcs",
+      "what": "downloads and re-uploads Skaffold build cache"
+    },
+    {
+      "caller": ".github/cloudbuild/ci-pr.yaml:46",
+      "to": "gcp.artifactregistry",
+      "what": "pushes PR service container images"
+    },
+    {
+      "caller": ".github/cloudbuild/ci-pr.yaml:69",
+      "to": "gcp.gke",
+      "what": "deploys ephemeral PR namespace and tears it down"
+    },
+    {
+      "caller": "docs/releasing/make-release.sh:81",
+      "to": "gcp.artifactregistry",
+      "what": "builds and pushes versioned release container images"
+    },
+    {
+      "caller": "src/frontend/Dockerfile:16",
+      "to": "docker-hub",
+      "what": "pulls python:3.14.7-slim base image at build"
+    },
+    {
+      "caller": "src/frontend/Dockerfile:17",
+      "to": "GitHub Container Registry",
+      "what": "pulls ghcr.io/astral-sh/uv:latest at build"
+    },
+    {
+      "caller": "src/accounts/accounts-db/Dockerfile:15",
+      "to": "docker-hub",
+      "what": "pulls postgres:16.15-alpine base image at build"
+    },
+    {
+      "caller": "src/ledger/balancereader/pom.xml:184",
+      "to": "docker-hub",
+      "what": "Jib pulls eclipse-temurin:17.0.4.1_1-jre-alpine base image at build"
+    },
+    {
+      "caller": ".github/workflows/ui-tests/Dockerfile:12",
+      "to": "docker-hub",
+      "what": "pulls cypress/included:13.17.0 base image at build"
+    }
   ],
   "stores": {
     "accounts-db/users": {
       "node_type": "entità",
       "kind": "PostgreSQL table",
-      "declared_in": ["src/accounts/accounts-db/initdb/0-accounts-schema.sql:17", "src/accounts/userservice/db.py:34"],
-      "writes": ["src/accounts/userservice/db.py::UserDb.add_user", "src/accounts/accounts-db/initdb/1-load-testdata.sh:38", "src/accounts/accounts-db/initdb/1-load-testdata.sql:18"],
-      "reads": ["src/accounts/userservice/db.py::UserDb.get_user", "src/accounts/userservice/db.py::UserDb.generate_accountid"],
+      "declared_in": [
+        "src/accounts/accounts-db/initdb/0-accounts-schema.sql:17",
+        "src/accounts/userservice/db.py:34"
+      ],
+      "writes": [
+        "src/accounts/userservice/db.py::UserDb.add_user",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:38",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sql:18"
+      ],
+      "reads": [
+        "src/accounts/userservice/db.py::UserDb.get_user",
+        "src/accounts/userservice/db.py::UserDb.generate_accountid"
+      ],
       "through": {
-        "writes": ["src/accounts/userservice/userservice.py::create_user"],
-        "reads": ["src/accounts/userservice/userservice.py::create_user", "src/accounts/userservice/userservice.py::login"]
+        "writes": [
+          "src/accounts/userservice/userservice.py::create_user"
+        ],
+        "reads": [
+          "src/accounts/userservice/userservice.py::create_user",
+          "src/accounts/userservice/userservice.py::login"
+        ]
       }
     },
     "accounts-db/contacts": {
       "node_type": "entità",
       "kind": "PostgreSQL table",
-      "declared_in": ["src/accounts/accounts-db/initdb/0-accounts-schema.sql:36", "src/accounts/contacts/db.py:34"],
-      "writes": ["src/accounts/contacts/db.py::ContactsDb.add_contact", "src/accounts/accounts-db/initdb/1-load-testdata.sh:47", "src/accounts/accounts-db/initdb/1-load-testdata.sh:56", "src/accounts/accounts-db/initdb/1-load-testdata.sql:25"],
-      "reads": ["src/accounts/contacts/db.py::ContactsDb.get_contacts"],
+      "declared_in": [
+        "src/accounts/accounts-db/initdb/0-accounts-schema.sql:36",
+        "src/accounts/contacts/db.py:34"
+      ],
+      "writes": [
+        "src/accounts/contacts/db.py::ContactsDb.add_contact",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:47",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:56",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sql:25"
+      ],
+      "reads": [
+        "src/accounts/contacts/db.py::ContactsDb.get_contacts"
+      ],
       "through": {
-        "writes": ["src/accounts/contacts/contacts.py::add_contact"],
-        "reads": ["src/accounts/contacts/contacts.py::get_contacts", "src/accounts/contacts/contacts.py::_check_contact_allowed"]
+        "writes": [
+          "src/accounts/contacts/contacts.py::add_contact"
+        ],
+        "reads": [
+          "src/accounts/contacts/contacts.py::get_contacts",
+          "src/accounts/contacts/contacts.py::_check_contact_allowed"
+        ]
       }
     },
     "ledger-db/TRANSACTIONS": {
@@ -556,43 +2429,89 @@
     "cookies/token": {
       "node_type": "entità",
       "kind": "browser cookie holding RS256 JWT",
-      "declared_in": ["src/frontend/frontend.py:678"],
-      "writes": ["src/frontend/frontend.py::_login_helper", "src/frontend/frontend.py::logout"],
-      "reads": ["src/frontend/frontend.py::root", "src/frontend/frontend.py::home", "src/frontend/frontend.py::payment", "src/frontend/frontend.py::deposit", "src/frontend/frontend.py::_submit_transaction", "src/frontend/frontend.py::_add_contact", "src/frontend/frontend.py::login_page", "src/frontend/frontend.py::consent_page", "src/frontend/frontend.py::consent", "src/frontend/frontend.py::signup_page"]
+      "declared_in": [
+        "src/frontend/frontend.py:678"
+      ],
+      "writes": [
+        "src/frontend/frontend.py::_login_helper",
+        "src/frontend/frontend.py::logout"
+      ],
+      "reads": [
+        "src/frontend/frontend.py::root",
+        "src/frontend/frontend.py::home",
+        "src/frontend/frontend.py::payment",
+        "src/frontend/frontend.py::deposit",
+        "src/frontend/frontend.py::_submit_transaction",
+        "src/frontend/frontend.py::_add_contact",
+        "src/frontend/frontend.py::login_page",
+        "src/frontend/frontend.py::consent_page",
+        "src/frontend/frontend.py::consent",
+        "src/frontend/frontend.py::signup_page"
+      ]
     },
     "cookies/consented": {
       "node_type": "entità",
       "kind": "browser cookie recording OAuth consent",
-      "declared_in": ["src/frontend/frontend.py:679"],
-      "writes": ["src/frontend/frontend.py::consent", "src/frontend/frontend.py::logout"],
-      "reads": ["src/frontend/frontend.py::consent_page"]
+      "declared_in": [
+        "src/frontend/frontend.py:679"
+      ],
+      "writes": [
+        "src/frontend/frontend.py::consent",
+        "src/frontend/frontend.py::logout"
+      ],
+      "reads": [
+        "src/frontend/frontend.py::consent_page"
+      ]
     },
     "memory/balance-cache": {
       "node_type": "entità",
       "kind": "Guava LoadingCache<String, Long>",
-      "declared_in": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:53"],
-      "writes": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:91", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:96"],
-      "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance"]
+      "declared_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:53"
+      ],
+      "writes": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:91",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:96"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java::BalanceReaderController.getBalance"
+      ]
     },
     "memory/duplicate-tx-cache": {
       "node_type": "entità",
       "kind": "Guava Cache<String, Long> (1h TTL) deduplicating request UUIDs",
-      "declared_in": ["src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:96"],
-      "writes": ["src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:172"],
-      "reads": ["src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:150"]
+      "declared_in": [
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:96"
+      ],
+      "writes": [
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:172"
+      ],
+      "reads": [
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:150"
+      ]
     },
     "memory/history-cache": {
       "node_type": "entità",
       "kind": "Guava LoadingCache<String, Deque<Transaction>>",
-      "declared_in": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:58"],
-      "writes": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.processTransaction"],
-      "reads": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions"]
+      "declared_in": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:58"
+      ],
+      "writes": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.processTransaction"
+      ],
+      "reads": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java::TransactionHistoryController.getTransactions"
+      ]
     },
     "memory/monolith-ledger-cache": {
       "node_type": "entità",
       "kind": "Guava LoadingCache<String, AccountInfo>",
-      "declared_in": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:58"],
-      "writes": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.processTransaction"],
+      "declared_in": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:58"
+      ],
+      "writes": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.processTransaction"
+      ],
       "reads": [
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getAvailableBalance",
         "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.getBalance",
@@ -602,14 +2521,22 @@
     "memory/monolith-duplicate-tx-cache": {
       "node_type": "entità",
       "kind": "Guava Cache<String, Long> (1h TTL) deduplicating request UUIDs",
-      "declared_in": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:120"],
-      "writes": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:268"],
-      "reads": ["src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:248"]
+      "declared_in": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:120"
+      ],
+      "writes": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:268"
+      ],
+      "reads": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:248"
+      ]
     },
     "files/jwt-public-key": {
       "node_type": "filesystem",
       "kind": "PEM RSA public key file at PUB_KEY_PATH",
-      "declared_in": ["kubernetes-manifests/config.yaml:21"],
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:21"
+      ],
       "writes": [],
       "reads": [
         "src/frontend/frontend.py:674",
@@ -624,80 +2551,564 @@
     "files/jwt-private-key": {
       "node_type": "filesystem",
       "kind": "PEM RSA private key file at PRIV_KEY_PATH",
-      "declared_in": ["kubernetes-manifests/userservice.yaml:75"],
+      "declared_in": [
+        "kubernetes-manifests/userservice.yaml:75"
+      ],
       "writes": [],
-      "reads": ["src/accounts/userservice/userservice.py:240"]
+      "reads": [
+        "src/accounts/userservice/userservice.py:240"
+      ]
     },
     "files/ledgermonolith-log": {
       "node_type": "filesystem",
       "kind": "monolith runtime log file (/var/log/ledgermonolith.log and /var/log/monolith.log)",
-      "declared_in": ["src/ledgermonolith/src/main/resources/application.properties:2", "src/ledgermonolith/init/install-script.sh:150"],
-      "writes": ["src/ledgermonolith/src/main/resources/application.properties:2", "src/ledgermonolith/init/install-script.sh:118"],
+      "declared_in": [
+        "src/ledgermonolith/src/main/resources/application.properties:2",
+        "src/ledgermonolith/init/install-script.sh:150"
+      ],
+      "writes": [
+        "src/ledgermonolith/src/main/resources/application.properties:2",
+        "src/ledgermonolith/init/install-script.sh:118"
+      ],
       "reads": []
     }
   },
   "config": [
-    {"key": "LOCAL_ROUTING_NUM", "declared_in": ["kubernetes-manifests/config.yaml:20"], "reads": ["src/frontend/frontend.py:675", "src/accounts/contacts/contacts.py:215", "src/accounts/accounts-db/initdb/1-load-testdata.sh:30", "src/ledger/ledger-db/initdb/1_create_transactions.sh:64", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"]},
-    {"key": "PUB_KEY_PATH", "declared_in": ["kubernetes-manifests/config.yaml:21"], "reads": ["src/frontend/frontend.py:674", "src/accounts/userservice/userservice.py:241", "src/accounts/contacts/contacts.py:216", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java:46", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java:46", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java:45", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java:46"]},
-    {"key": "PRIV_KEY_PATH", "declared_in": ["kubernetes-manifests/userservice.yaml:75"], "reads": ["src/accounts/userservice/userservice.py:240"]},
-    {"key": "TRANSACTIONS_API_ADDR", "declared_in": ["kubernetes-manifests/config.yaml:28"], "reads": ["src/frontend/frontend.py:663"]},
-    {"key": "BALANCES_API_ADDR", "declared_in": ["kubernetes-manifests/config.yaml:29"], "reads": ["src/frontend/frontend.py:667", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"]},
-    {"key": "HISTORY_API_ADDR", "declared_in": ["kubernetes-manifests/config.yaml:30"], "reads": ["src/frontend/frontend.py:669"]},
-    {"key": "CONTACTS_API_ADDR", "declared_in": ["kubernetes-manifests/config.yaml:31"], "reads": ["src/frontend/frontend.py:673"]},
-    {"key": "USERSERVICE_API_ADDR", "declared_in": ["kubernetes-manifests/config.yaml:32"], "reads": ["src/frontend/frontend.py:665", "src/frontend/frontend.py:671"]},
-    {"key": "ACCOUNTS_DB_URI", "declared_in": ["kubernetes-manifests/accounts-db.yaml:17"], "reads": ["src/accounts/userservice/userservice.py:245", "src/accounts/contacts/contacts.py:220"]},
-    {"key": "SPRING_DATASOURCE_URL", "declared_in": ["kubernetes-manifests/ledger-db.yaml:21"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:49", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:51", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:49", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:43"]},
-    {"key": "SPRING_DATASOURCE_USERNAME", "declared_in": ["kubernetes-manifests/ledger-db.yaml:22"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:50", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:52", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:50", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:44"]},
-    {"key": "SPRING_DATASOURCE_PASSWORD", "declared_in": ["kubernetes-manifests/ledger-db.yaml:20"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:51", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:53", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:51", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:45"]},
-    {"key": "PORT", "declared_in": ["kubernetes-manifests/frontend.yaml:69", "kubernetes-manifests/userservice.yaml:69", "kubernetes-manifests/contacts.yaml:69", "kubernetes-manifests/balance-reader.yaml:69", "kubernetes-manifests/ledger-writer.yaml:69", "kubernetes-manifests/transaction-history.yaml:69"], "reads": ["src/frontend/Dockerfile:49", "src/accounts/userservice/Dockerfile:49", "src/accounts/contacts/Dockerfile:48", "src/ledger/balancereader/src/main/resources/application.properties:15", "src/ledger/ledgerwriter/src/main/resources/application.properties:15", "src/ledger/transactionhistory/src/main/resources/application.properties:15", "src/ledgermonolith/src/main/resources/application.properties:1"]},
-    {"key": "VERSION", "declared_in": ["kubernetes-manifests/frontend.yaml:67", "kubernetes-manifests/userservice.yaml:67", "kubernetes-manifests/contacts.yaml:67", "kubernetes-manifests/balance-reader.yaml:67", "kubernetes-manifests/ledger-writer.yaml:67", "kubernetes-manifests/transaction-history.yaml:67"], "reads": ["src/frontend/frontend.py:69", "src/accounts/userservice/userservice.py:238", "src/accounts/contacts/contacts.py:214", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:69", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:88", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:77", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:109"]},
-    {"key": "ENABLE_TRACING", "declared_in": ["kubernetes-manifests/frontend.yaml:71"], "reads": ["src/frontend/frontend.py:726", "src/accounts/userservice/userservice.py:225", "src/accounts/contacts/contacts.py:200", "src/ledger/balancereader/src/main/resources/application.properties:19", "src/ledger/ledgerwriter/src/main/resources/application.properties:19", "src/ledger/transactionhistory/src/main/resources/application.properties:19", "src/ledgermonolith/src/main/resources/application.properties:19"]},
-    {"key": "ENABLE_METRICS", "declared_in": ["kubernetes-manifests/balance-reader.yaml:73"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:88", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:95", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:88"]},
-    {"key": "TOKEN_EXPIRY_SECONDS", "declared_in": ["kubernetes-manifests/userservice.yaml:73"], "reads": ["src/accounts/userservice/userservice.py:239"]},
-    {"key": "SCHEME", "declared_in": ["kubernetes-manifests/frontend.yaml:73"], "reads": ["src/frontend/frontend.py:681"]},
-    {"key": "DEFAULT_USERNAME", "declared_in": ["kubernetes-manifests/frontend.yaml:77"], "reads": ["src/frontend/frontend.py:421"]},
-    {"key": "DEFAULT_PASSWORD", "declared_in": ["kubernetes-manifests/frontend.yaml:82"], "reads": ["src/frontend/frontend.py:420"]},
-    {"key": "REGISTERED_OAUTH_CLIENT_ID", "declared_in": ["kubernetes-manifests/frontend.yaml:87"], "reads": ["src/frontend/frontend.py:385", "src/frontend/frontend.py:389"]},
-    {"key": "ALLOWED_OAUTH_REDIRECT_URI", "declared_in": ["kubernetes-manifests/frontend.yaml:93"], "reads": ["src/frontend/frontend.py:386", "src/frontend/frontend.py:394"]},
-    {"key": "FRONTEND_ADDR", "declared_in": ["kubernetes-manifests/loadgenerator.yaml:43"], "reads": ["src/loadgenerator/Dockerfile:49"]},
-    {"key": "USERS", "declared_in": ["kubernetes-manifests/loadgenerator.yaml:45"], "reads": ["src/loadgenerator/Dockerfile:49"]},
-    {"key": "USE_DEMO_DATA", "declared_in": ["kubernetes-manifests/config.yaml:39"], "reads": ["src/accounts/accounts-db/initdb/1-load-testdata.sh:20", "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"]},
-    {"key": "POLL_MS", "declared_in": ["kubernetes-manifests/balance-reader.yaml:75", "kubernetes-manifests/transaction-history.yaml:75"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:52", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:51", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:52"]},
-    {"key": "CACHE_SIZE", "declared_in": ["kubernetes-manifests/balance-reader.yaml:77", "kubernetes-manifests/transaction-history.yaml:77"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:54", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:59", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:59"]},
-    {"key": "CACHE_MINUTES", "declared_in": ["kubernetes-manifests/transaction-history.yaml:79"], "reads": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:60", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:60"]},
-    {"key": "HISTORY_LIMIT", "declared_in": ["kubernetes-manifests/transaction-history.yaml:81"], "reads": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:57", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:62", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:68", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:62"]},
-    {"key": "EXTRA_LATENCY_MILLIS", "declared_in": ["src/ledger/transactionhistory/k8s/base/transactionhistory.yaml:65"], "reads": ["src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:55", "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:66"]},
-    {"key": "POSTGRES_DB", "declared_in": ["kubernetes-manifests/accounts-db.yaml:18", "kubernetes-manifests/ledger-db.yaml:17"], "reads": ["src/accounts/accounts-db/initdb/1-load-testdata.sh:28", "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"]},
-    {"key": "POSTGRES_USER", "declared_in": ["kubernetes-manifests/accounts-db.yaml:20", "kubernetes-manifests/ledger-db.yaml:19"], "reads": ["src/accounts/accounts-db/initdb/1-load-testdata.sh:29", "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"]},
-    {"key": "POSTGRES_PASSWORD", "declared_in": ["kubernetes-manifests/accounts-db.yaml:19", "kubernetes-manifests/ledger-db.yaml:18"], "reads": ["src/ledger/ledger-db/initdb/1_create_transactions.sh:37"]},
-    {"key": "LOG_LEVEL", "declared_in": ["kubernetes-manifests/frontend.yaml:75", "kubernetes-manifests/userservice.yaml:77", "kubernetes-manifests/contacts.yaml:73", "kubernetes-manifests/balance-reader.yaml:81", "kubernetes-manifests/ledger-writer.yaml:77", "kubernetes-manifests/transaction-history.yaml:85", "kubernetes-manifests/loadgenerator.yaml:47"], "reads": ["src/frontend/Dockerfile:49", "src/accounts/userservice/Dockerfile:49", "src/accounts/contacts/Dockerfile:48", "src/loadgenerator/Dockerfile:49", "src/ledger/balancereader/src/main/resources/log4j2.xml:29", "src/ledger/ledgerwriter/src/main/resources/log4j2.xml:29", "src/ledger/transactionhistory/src/main/resources/log4j2.xml:29", "src/ledgermonolith/src/main/resources/log4j2.xml:29"]},
-    {"key": "BACKEND_TIMEOUT", "declared_in": ["extras/postgres-hpa/kubernetes-manifests/frontend.yaml:74"], "reads": ["src/frontend/frontend.py:677"]},
-    {"key": "BANK_NAME", "declared_in": [], "reads": ["src/frontend/frontend.py:161"]},
-    {"key": "CYMBAL_LOGO", "declared_in": [], "reads": ["src/frontend/frontend.py:164"]},
-    {"key": "ENV_PLATFORM", "declared_in": [], "reads": ["src/frontend/frontend.py:741"]},
-    {"key": "METADATA_SERVER", "declared_in": [], "reads": ["src/frontend/frontend.py:684"]},
-    {"key": "CLUSTER_NAME", "declared_in": [], "reads": ["src/frontend/frontend.py:689"]},
-    {"key": "POD_ZONE", "declared_in": [], "reads": ["src/frontend/frontend.py:705"]},
-    {"key": "NAMESPACE", "declared_in": ["kubernetes-manifests/balance-reader.yaml:83", "kubernetes-manifests/ledger-writer.yaml:79", "kubernetes-manifests/transaction-history.yaml:87"], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:127", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:133", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127"]},
-    {"key": "HOSTNAME", "declared_in": [], "reads": ["src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:120", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:126", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:120"]}
+    {
+      "key": "LOCAL_ROUTING_NUM",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:20"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:675",
+        "src/accounts/contacts/contacts.py:215",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:30",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:64",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"
+      ]
+    },
+    {
+      "key": "PUB_KEY_PATH",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:21"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:674",
+        "src/accounts/userservice/userservice.py:241",
+        "src/accounts/contacts/contacts.py:216",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java:46",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java:46",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java:45",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java:46"
+      ]
+    },
+    {
+      "key": "PRIV_KEY_PATH",
+      "declared_in": [
+        "kubernetes-manifests/userservice.yaml:75"
+      ],
+      "reads": [
+        "src/accounts/userservice/userservice.py:240"
+      ]
+    },
+    {
+      "key": "TRANSACTIONS_API_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:28"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:663"
+      ]
+    },
+    {
+      "key": "BALANCES_API_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:29"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:667",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"
+      ]
+    },
+    {
+      "key": "HISTORY_API_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:30"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:669"
+      ]
+    },
+    {
+      "key": "CONTACTS_API_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:31"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:673"
+      ]
+    },
+    {
+      "key": "USERSERVICE_API_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:32"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:665",
+        "src/frontend/frontend.py:671"
+      ]
+    },
+    {
+      "key": "ACCOUNTS_DB_URI",
+      "declared_in": [
+        "kubernetes-manifests/accounts-db.yaml:17"
+      ],
+      "reads": [
+        "src/accounts/userservice/userservice.py:245",
+        "src/accounts/contacts/contacts.py:220"
+      ]
+    },
+    {
+      "key": "SPRING_DATASOURCE_URL",
+      "declared_in": [
+        "kubernetes-manifests/ledger-db.yaml:21"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:49",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:51",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:49",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:43"
+      ]
+    },
+    {
+      "key": "SPRING_DATASOURCE_USERNAME",
+      "declared_in": [
+        "kubernetes-manifests/ledger-db.yaml:22"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:50",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:52",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:50",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:44"
+      ]
+    },
+    {
+      "key": "SPRING_DATASOURCE_PASSWORD",
+      "declared_in": [
+        "kubernetes-manifests/ledger-db.yaml:20"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:51",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:53",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:51",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:45"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:69",
+        "kubernetes-manifests/userservice.yaml:69",
+        "kubernetes-manifests/contacts.yaml:69",
+        "kubernetes-manifests/balance-reader.yaml:69",
+        "kubernetes-manifests/ledger-writer.yaml:69",
+        "kubernetes-manifests/transaction-history.yaml:69"
+      ],
+      "reads": [
+        "src/frontend/Dockerfile:49",
+        "src/accounts/userservice/Dockerfile:49",
+        "src/accounts/contacts/Dockerfile:48",
+        "src/ledger/balancereader/src/main/resources/application.properties:15",
+        "src/ledger/ledgerwriter/src/main/resources/application.properties:15",
+        "src/ledger/transactionhistory/src/main/resources/application.properties:15",
+        "src/ledgermonolith/src/main/resources/application.properties:1"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:67",
+        "kubernetes-manifests/userservice.yaml:67",
+        "kubernetes-manifests/contacts.yaml:67",
+        "kubernetes-manifests/balance-reader.yaml:67",
+        "kubernetes-manifests/ledger-writer.yaml:67",
+        "kubernetes-manifests/transaction-history.yaml:67"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:69",
+        "src/accounts/userservice/userservice.py:238",
+        "src/accounts/contacts/contacts.py:214",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:69",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:88",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:77",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:109"
+      ]
+    },
+    {
+      "key": "ENABLE_TRACING",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:71"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:726",
+        "src/accounts/userservice/userservice.py:225",
+        "src/accounts/contacts/contacts.py:200",
+        "src/ledger/balancereader/src/main/resources/application.properties:19",
+        "src/ledger/ledgerwriter/src/main/resources/application.properties:19",
+        "src/ledger/transactionhistory/src/main/resources/application.properties:19",
+        "src/ledgermonolith/src/main/resources/application.properties:19"
+      ]
+    },
+    {
+      "key": "ENABLE_METRICS",
+      "declared_in": [
+        "kubernetes-manifests/balance-reader.yaml:73"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:88",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:95",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:88"
+      ]
+    },
+    {
+      "key": "TOKEN_EXPIRY_SECONDS",
+      "declared_in": [
+        "kubernetes-manifests/userservice.yaml:73"
+      ],
+      "reads": [
+        "src/accounts/userservice/userservice.py:239"
+      ]
+    },
+    {
+      "key": "SCHEME",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:73"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:681"
+      ]
+    },
+    {
+      "key": "DEFAULT_USERNAME",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:77"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:421"
+      ]
+    },
+    {
+      "key": "DEFAULT_PASSWORD",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:82"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:420"
+      ]
+    },
+    {
+      "key": "REGISTERED_OAUTH_CLIENT_ID",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:87"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:385",
+        "src/frontend/frontend.py:389"
+      ]
+    },
+    {
+      "key": "ALLOWED_OAUTH_REDIRECT_URI",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:93"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:386",
+        "src/frontend/frontend.py:394"
+      ]
+    },
+    {
+      "key": "FRONTEND_ADDR",
+      "declared_in": [
+        "kubernetes-manifests/loadgenerator.yaml:43"
+      ],
+      "reads": [
+        "src/loadgenerator/Dockerfile:49"
+      ]
+    },
+    {
+      "key": "USERS",
+      "declared_in": [
+        "kubernetes-manifests/loadgenerator.yaml:45"
+      ],
+      "reads": [
+        "src/loadgenerator/Dockerfile:49"
+      ]
+    },
+    {
+      "key": "USE_DEMO_DATA",
+      "declared_in": [
+        "kubernetes-manifests/config.yaml:39"
+      ],
+      "reads": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:20",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"
+      ]
+    },
+    {
+      "key": "POLL_MS",
+      "declared_in": [
+        "kubernetes-manifests/balance-reader.yaml:75",
+        "kubernetes-manifests/transaction-history.yaml:75"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:52",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:51",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:52"
+      ]
+    },
+    {
+      "key": "CACHE_SIZE",
+      "declared_in": [
+        "kubernetes-manifests/balance-reader.yaml:77",
+        "kubernetes-manifests/transaction-history.yaml:77"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:54",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:59",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:59"
+      ]
+    },
+    {
+      "key": "CACHE_MINUTES",
+      "declared_in": [
+        "kubernetes-manifests/transaction-history.yaml:79"
+      ],
+      "reads": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:60",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:60"
+      ]
+    },
+    {
+      "key": "HISTORY_LIMIT",
+      "declared_in": [
+        "kubernetes-manifests/transaction-history.yaml:81"
+      ],
+      "reads": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:57",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:62",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:68",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:62"
+      ]
+    },
+    {
+      "key": "EXTRA_LATENCY_MILLIS",
+      "declared_in": [
+        "src/ledger/transactionhistory/k8s/base/transactionhistory.yaml:65"
+      ],
+      "reads": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:55",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:66"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        "kubernetes-manifests/accounts-db.yaml:18",
+        "kubernetes-manifests/ledger-db.yaml:17"
+      ],
+      "reads": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:28",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        "kubernetes-manifests/accounts-db.yaml:20",
+        "kubernetes-manifests/ledger-db.yaml:19"
+      ],
+      "reads": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:29",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "kubernetes-manifests/accounts-db.yaml:19",
+        "kubernetes-manifests/ledger-db.yaml:18"
+      ],
+      "reads": [
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "declared_in": [
+        "kubernetes-manifests/frontend.yaml:75",
+        "kubernetes-manifests/userservice.yaml:77",
+        "kubernetes-manifests/contacts.yaml:73",
+        "kubernetes-manifests/balance-reader.yaml:81",
+        "kubernetes-manifests/ledger-writer.yaml:77",
+        "kubernetes-manifests/transaction-history.yaml:85",
+        "kubernetes-manifests/loadgenerator.yaml:47"
+      ],
+      "reads": [
+        "src/frontend/Dockerfile:49",
+        "src/accounts/userservice/Dockerfile:49",
+        "src/accounts/contacts/Dockerfile:48",
+        "src/loadgenerator/Dockerfile:49",
+        "src/ledger/balancereader/src/main/resources/log4j2.xml:29",
+        "src/ledger/ledgerwriter/src/main/resources/log4j2.xml:29",
+        "src/ledger/transactionhistory/src/main/resources/log4j2.xml:29",
+        "src/ledgermonolith/src/main/resources/log4j2.xml:29"
+      ]
+    },
+    {
+      "key": "BACKEND_TIMEOUT",
+      "declared_in": [
+        "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:74"
+      ],
+      "reads": [
+        "src/frontend/frontend.py:677"
+      ]
+    },
+    {
+      "key": "BANK_NAME",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:161"
+      ]
+    },
+    {
+      "key": "CYMBAL_LOGO",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:164"
+      ]
+    },
+    {
+      "key": "ENV_PLATFORM",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:741"
+      ]
+    },
+    {
+      "key": "METADATA_SERVER",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:684"
+      ]
+    },
+    {
+      "key": "CLUSTER_NAME",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:689"
+      ]
+    },
+    {
+      "key": "POD_ZONE",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/frontend.py:705"
+      ]
+    },
+    {
+      "key": "NAMESPACE",
+      "declared_in": [
+        "kubernetes-manifests/balance-reader.yaml:83",
+        "kubernetes-manifests/ledger-writer.yaml:79",
+        "kubernetes-manifests/transaction-history.yaml:87"
+      ],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:127",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:133",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127"
+      ]
+    },
+    {
+      "key": "HOSTNAME",
+      "declared_in": [],
+      "reads": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:120",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:126",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:120"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "frontend calls backend services through environment-configured base URIs (TRANSACTIONS_API_ADDR, BALANCES_API_ADDR, HISTORY_API_ADDR, CONTACTS_API_ADDR, USERSERVICE_API_ADDR) assembled in frontend.py:662-673; in monolith mode (src/ledgermonolith/config.yaml:31-33) the three ledger URIs point to ledgermonolith instead of the three ledger microservices", "class": "address_from_environment"},
-    {"what": "frontend /home fans out balance, history, and contacts HTTP GET calls concurrently through TracedThreadPoolExecutor.submit -> ApiCall.make_call (src/frontend/frontend.py:145 -> src/frontend/traced_thread_pool_executor.py:34 -> src/frontend/api_call.py:45)", "class": "dynamic_dispatch"},
-    {"what": "LedgerReader in balancereader, transactionhistory, and ledgermonolith invokes a registered lambda callback (callback.processTransaction) from a background polling thread (LedgerReader.java:135)", "class": "callback"},
-    {"what": "frontend.py calls url_for('login', ...) and url_for('consent', ...) for redirects (lines 390, 395, 401, 459, 474, 509, 598); those endpoint names belong to the POST handlers, while the browser follows the HTTP 302 redirect with GET to login_page and consent_page", "class": "reverse_routing"},
-    {"what": "GET /version on all 7 services and GET /whereami on frontend have no caller in the repository", "class": "no_caller_in_repository"},
-    {"what": "ledgermonolith GET /version, GET /ready, and GET /healthy have no Kubernetes probe or in-repo caller because ledgermonolith runs as a systemd service on a GCE VM", "class": "no_caller_in_repository"},
-    {"what": "frontend.py:541 posts id_token and state to a runtime redirect_uri query parameter validated against ALLOWED_OAUTH_REDIRECT_URI; the external OAuth/Apigee server lives outside the repository", "class": "dynamic_url"},
-    {"what": "transactionhistory/pom.xml:193 declares mainClass with a typo (TransActionHistoryApplication instead of TransactionHistoryApplication), which does not affect Jib builds using main class discovery but breaks spring-boot:repackage if invoked", "class": "note"},
-    {"what": "userservice and contacts pyproject.toml list transitive dependencies alongside direct imports, and all four Java pom.xml files declare lettuce-core despite no Redis client usage in Java source", "class": "unused_or_transitive_dependency"},
-    {"what": "src/frontend/templates/shared/html_head.html:15 and platform_banner.html:2 check template variable platform_name while frontend.py passes platform and platform_display_name", "class": "note"},
-    {"what": "src/ledgermonolith/init/ledgermonolith.env values were not read (only variable names were listed)", "class": "environment_file"},
-    {"what": "extras/jwt/jwt-secret.yaml, extras/cloudsql/kubernetes-manifests/jwt-secret.yaml, and iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml contain RSA key material and were not opened", "class": "secret_file_unopened"},
-    {"what": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py is a standalone optional Kopf operator with no package manifest or integration in the main deployment", "class": "optional_extra"},
-    {"what": "iac/tf-anthos-gke and iac/tf-multienv-cicd-anthos-autopilot are Terraform infrastructure modules validated in GitHub Actions rather than application runtime modules", "class": "infrastructure_as_code"},
-    {"what": "Kubernetes manifests embed literal demo passwords and database credentials in ConfigMaps (kubernetes-manifests/config.yaml:42, accounts-db.yaml:17,19, ledger-db.yaml:18,20); those lines were masked and omitted", "class": "secret_in_source"},
-    {"what": "Spring Boot Actuator is on the classpath of all four Java services (pom.xml), adding framework-managed actuator endpoints not declared in controller source", "class": "framework_callback"},
-    {"what": "observing all flows requires live PostgreSQL instances, RSA key files, Kubernetes/GKE or GCE metadata, and optional Cloud Trace/Stackdriver and Apigee OAuth endpoints", "class": "needs_live_service"}
+    {
+      "what": "frontend calls backend services through environment-configured base URIs (TRANSACTIONS_API_ADDR, BALANCES_API_ADDR, HISTORY_API_ADDR, CONTACTS_API_ADDR, USERSERVICE_API_ADDR) assembled in frontend.py:662-673; in monolith mode (src/ledgermonolith/config.yaml:31-33) the three ledger URIs point to ledgermonolith instead of the three ledger microservices",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "frontend /home fans out balance, history, and contacts HTTP GET calls concurrently through TracedThreadPoolExecutor.submit -> ApiCall.make_call (src/frontend/frontend.py:145 -> src/frontend/traced_thread_pool_executor.py:34 -> src/frontend/api_call.py:45)",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "LedgerReader in balancereader, transactionhistory, and ledgermonolith invokes a registered lambda callback (callback.processTransaction) from a background polling thread (LedgerReader.java:135)",
+      "class": "callback"
+    },
+    {
+      "what": "frontend.py calls url_for('login', ...) and url_for('consent', ...) for redirects (lines 390, 395, 401, 459, 474, 509, 598); those endpoint names belong to the POST handlers, while the browser follows the HTTP 302 redirect with GET to login_page and consent_page",
+      "class": "reverse_routing"
+    },
+    {
+      "what": "GET /version on all 7 services and GET /whereami on frontend have no caller in the repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "ledgermonolith GET /version, GET /ready, and GET /healthy have no Kubernetes probe or in-repo caller because ledgermonolith runs as a systemd service on a GCE VM",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "frontend.py:541 posts id_token and state to a runtime redirect_uri query parameter validated against ALLOWED_OAUTH_REDIRECT_URI; the external OAuth/Apigee server lives outside the repository",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "transactionhistory/pom.xml:193 declares mainClass with a typo (TransActionHistoryApplication instead of TransactionHistoryApplication), which does not affect Jib builds using main class discovery but breaks spring-boot:repackage if invoked",
+      "class": "note"
+    },
+    {
+      "what": "userservice and contacts pyproject.toml list transitive dependencies alongside direct imports, and all four Java pom.xml files declare lettuce-core despite no Redis client usage in Java source",
+      "class": "unused_or_transitive_dependency"
+    },
+    {
+      "what": "src/frontend/templates/shared/html_head.html:15 and platform_banner.html:2 check template variable platform_name while frontend.py passes platform and platform_display_name",
+      "class": "note"
+    },
+    {
+      "what": "src/ledgermonolith/init/ledgermonolith.env values were not read (only variable names were listed)",
+      "class": "environment_file"
+    },
+    {
+      "what": "extras/jwt/jwt-secret.yaml, extras/cloudsql/kubernetes-manifests/jwt-secret.yaml, and iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml contain RSA key material and were not opened",
+      "class": "secret_file_unopened"
+    },
+    {
+      "what": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py is a standalone optional Kopf operator with no package manifest or integration in the main deployment",
+      "class": "optional_extra"
+    },
+    {
+      "what": "iac/tf-anthos-gke and iac/tf-multienv-cicd-anthos-autopilot are Terraform infrastructure modules validated in GitHub Actions rather than application runtime modules",
+      "class": "infrastructure_as_code"
+    },
+    {
+      "what": "Kubernetes manifests embed literal demo passwords and database credentials in ConfigMaps (kubernetes-manifests/config.yaml:42, accounts-db.yaml:17,19, ledger-db.yaml:18,20); those lines were masked and omitted",
+      "class": "secret_in_source"
+    },
+    {
+      "what": "Spring Boot Actuator is on the classpath of all four Java services (pom.xml), adding framework-managed actuator endpoints not declared in controller source",
+      "class": "framework_callback"
+    },
+    {
+      "what": "observing all flows requires live PostgreSQL instances, RSA key files, Kubernetes/GKE or GCE metadata, and optional Cloud Trace/Stackdriver and Apigee OAuth endpoints",
+      "class": "needs_live_service"
+    }
   ]
 }

@@ -38,7 +38,10 @@
         "command": "reflex export",
         "declared_in": ".github/workflows/ci.yml:58"
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "A Reflex chat web app in pure Python that streams OpenAI chat completions into conversations kept in server-side state."
     }
   ],
   "module_edges": [],

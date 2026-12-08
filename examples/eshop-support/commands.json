@@ -432,9 +432,9 @@
       "grade": "dichiarato",
       "declared_in": "src/Backend/Backend.csproj:1",
       "has": "Sdk=\"Microsoft.NET.Sdk.Web\"",
-      "configured_in": "src/Backend/Properties/launchSettings.json:25",
-      "port": 7223,
-      "port_in": "src/Backend/Properties/launchSettings.json:25",
+      "configured_in": "src/Backend/Properties/launchSettings.json:16",
+      "port": 5165,
+      "port_in": "src/Backend/Properties/launchSettings.json:16",
       "needs": {
         "services": [
           {
@@ -477,7 +477,7 @@
           }
         ]
       },
-      "what": "Starts the ASP.NET Core Backend Minimal API standalone on HTTPS 7223 / HTTP 5165 (normally launched by AppHost).",
+      "what": "Starts the ASP.NET Core Backend Minimal API standalone on HTTP 5165, its first launch profile (normally launched by AppHost).",
       "note": "Requires either chatcompletion__Type=ollama with chatcompletion__LlmModelName (AppHost default) or ConnectionStrings__chatcompletion (OpenAI/Azure OpenAI), otherwise AddChatCompletionService (src/Backend/Program.cs:31) throws InvalidOperationException on startup.",
       "in_daodan": "not measured"
     },
@@ -896,7 +896,12 @@
         ]
       },
       "what": "Runs the xUnit + Playwright Chromium E2E test suite launching AppHost via Aspire.Hosting.Testing against cached LLM responses.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "AppHost",
+        "StaffWebUI",
+        "Backend"
+      ]
     },
     {
       "kind": "tests",
@@ -947,31 +952,10 @@
         ]
       },
       "what": "Runs the xUnit AI evaluation test suite against a running eShopSupport stack and Azure OpenAI.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "PythonInference",
-      "root": "src/PythonInference",
-      "argv": [
-        "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "5678",
-        "-m",
-        "uvicorn",
-        "main:app"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
-        "src/PythonInference/main.py:4"
-      ],
-      "why": "No debug configuration is committed for PythonInference; debugpy is the standard Python remote debugger wrapping the declared uvicorn start command.",
-      "what": "Starts PythonInference under debugpy listening on port 5678 for debugger attachment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Backend"
+      ]
     }
   ],
   "environment": [
@@ -1745,36 +1729,6 @@
       "why": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17-30 requires Deployment, Endpoint, and Key."
     },
     {
-      "class": "not_started",
-      "unit": "ServiceDefaults",
-      "what": "ServiceDefaults is a shared class library and has no standalone start command",
-      "why": "Referenced as a library by Backend, CustomerWebUI, StaffWebUI, IdentityServer, Evaluator, E2ETest, and EvaluationTests."
-    },
-    {
-      "class": "not_started",
-      "unit": "E2ETest",
-      "what": "E2ETest is a test project and is executed via dotnet test rather than started as a service",
-      "why": "Marked IsTestProject=true in test/E2ETest/E2ETest.csproj:10."
-    },
-    {
-      "class": "not_started",
-      "unit": "EvaluationTests",
-      "what": "EvaluationTests is a test project and is executed via dotnet test rather than started as a service",
-      "why": "Marked IsTestProject=true in test/EvaluationTests/EvaluationTests.csproj:9."
-    },
-    {
-      "class": "no_tests",
-      "unit": "Backend",
-      "what": "No unit or integration test project exists directly for Backend, AppHost, CustomerWebUI, StaffWebUI, IdentityServer, ServiceDefaults, PythonInference, DataIngestor, Evaluator, or DataGenerator",
-      "why": "Only test/E2ETest and test/EvaluationTests exist in the repository."
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "E2ETest",
-      "what": "E2ETest contains only browser-driven Playwright UI tests",
-      "why": "Both TicketsListTest.cs and TicketAssistantTest.cs inherit PlaywrightTestBase and launch the full AppHost."
-    },
-    {
       "class": "no_ui_tests",
       "unit": "CustomerWebUI",
       "what": "Customer Web UI has no automated UI tests",
@@ -1791,6 +1745,30 @@
       "unit": "EvaluationTests",
       "what": "Report generation command `dotnet aieval report --path /path/to/your/cache --output ./report.html` (test/EvaluationTests/README.md:17)",
       "why": "Generates an HTML evaluation report from cached test results rather than running tests, starts, builds, prepares, or debug."
+    },
+    {
+      "class": "no_tests",
+      "unit": "CustomerWebUI",
+      "what": "Customer Web UI has no tests",
+      "why": "Only test/E2ETest and test/EvaluationTests exist; E2ETest drives only the staff web UI (test/E2ETest/Infrastructure/AppHostFixture.cs:16)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "IdentityServer",
+      "what": "IdentityServer has no tests of its own",
+      "why": "No test project references src/IdentityServer; the end-to-end tests only sign in through it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "PythonInference",
+      "what": "PythonInference has no tests",
+      "why": "No test file under src/PythonInference and no test project for it."
+    },
+    {
+      "class": "no_debug",
+      "unit": "PythonInference",
+      "what": "No debug command for the inference service.",
+      "why": "No launch configuration and no debugger among src/PythonInference/requirements.txt."
     }
   ]
 }

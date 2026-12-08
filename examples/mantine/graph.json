@@ -18,7 +18,10 @@
         "jest",
         "storybook",
         "rolldown"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private root of the Yarn workspace: the build, release and docs scripts, the single Jest configuration and the Storybook of the packages."
     },
     {
       "name": "help.mantine.dev",
@@ -36,7 +39,10 @@
         "next.js",
         "mdx",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Mantine help center and FAQ, a Next.js site exported as static pages."
     },
     {
       "name": "docs",
@@ -54,7 +60,10 @@
         "next.js",
         "mdx",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The mantine.dev documentation site, a Next.js app with MDX pages exported as static pages."
     },
     {
       "name": "@docs/demos",
@@ -69,7 +78,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Demos of Mantine components shown on the mantine.dev website."
     },
     {
       "name": "@docs/styles-api",
@@ -84,7 +96,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Styles API data of the Mantine components, used by the documentation."
     },
     {
       "name": "@mantine-tests/core",
@@ -99,7 +114,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Shared test helpers for Mantine components (axe, render and props checks)."
     },
     {
       "name": "@mantine-tests/dates",
@@ -114,7 +132,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Shared test helpers for the Mantine dates components."
     },
     {
       "name": "@mantine/carousel",
@@ -129,7 +150,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Carousel component based on Embla."
     },
     {
       "name": "@mantine/charts",
@@ -144,7 +168,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Chart components built with Recharts and Mantine."
     },
     {
       "name": "@mantine/code-highlight",
@@ -159,7 +186,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Code highlight components with the Mantine theme."
     },
     {
       "name": "@mantine/colors-generator",
@@ -174,7 +204,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Generates 10 shades of a color from a given color value."
     },
     {
       "name": "@mantine/core",
@@ -189,7 +222,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React components library focused on usability, accessibility and developer experience."
     },
     {
       "name": "@mantine/dates",
@@ -204,7 +240,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Calendars, date and time pickers based on Mantine components."
     },
     {
       "name": "@mantine/dropzone",
@@ -219,7 +258,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Dropzone component built with the Mantine theme and components."
     },
     {
       "name": "@mantine/emoji",
@@ -234,7 +276,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Emoji picker components for Mantine."
     },
     {
       "name": "@mantine/emotion",
@@ -249,7 +294,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Emotion bindings for Mantine."
     },
     {
       "name": "@mantine/form",
@@ -264,7 +312,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Form state management library for React."
     },
     {
       "name": "@mantine/hooks",
@@ -279,7 +330,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Collection of React hooks for state and UI management."
     },
     {
       "name": "@mantine/lightbox",
@@ -294,7 +348,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Full-screen media lightbox with carousel navigation."
     },
     {
       "name": "@mantine/mcp-server",
@@ -311,7 +368,10 @@
         "typescript",
         "node.js",
         "model context protocol"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "MCP server for the Mantine documentation, served over stdio from the published documentation JSON."
     },
     {
       "name": "@mantine/modals",
@@ -326,7 +386,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Modals manager based on Mantine components."
     },
     {
       "name": "@mantine/notifications",
@@ -341,7 +404,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Notifications system for Mantine."
     },
     {
       "name": "@mantine/nprogress",
@@ -356,7 +422,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation progress bar component."
     },
     {
       "name": "@mantine/schedule",
@@ -371,7 +440,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Schedule and calendar view components for Mantine."
     },
     {
       "name": "@mantine/spotlight",
@@ -386,7 +458,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Command center components for React and Mantine."
     },
     {
       "name": "@mantine/store",
@@ -401,7 +476,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Library to sync external state updates with React."
     },
     {
       "name": "@mantine/tiptap",
@@ -416,7 +494,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Rich text editor based on Tiptap."
     },
     {
       "name": "@mantine/vanilla-extract",
@@ -431,7 +512,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Vanilla Extract integration for the Mantine theme."
     },
     {
       "name": "@mantinex/colors-generator",
@@ -446,7 +530,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Colors generator component used on the Mantine websites."
     },
     {
       "name": "@mantinex/demo",
@@ -461,7 +548,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Demo base components used on the *.mantine.dev websites."
     },
     {
       "name": "@mantinex/dev-icons",
@@ -476,7 +566,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Developer icons used on the *.mantine.dev websites."
     },
     {
       "name": "@mantinex/mantine-header",
@@ -491,7 +584,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Components used in the headers of the *.mantine.dev websites."
     },
     {
       "name": "@mantinex/mantine-logo",
@@ -506,7 +602,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Mantine logo as a React component."
     },
     {
       "name": "@mantinex/mantine-meta",
@@ -521,7 +620,10 @@
         "yarn",
         "typescript",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Metadata for the *.mantine.dev websites."
     }
   ],
   "module_edges": [

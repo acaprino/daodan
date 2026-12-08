@@ -2,169 +2,1263 @@
   "schema": "daodan/real-graph-expected/v1",
   "case": "openfga",
   "modules": [
-    {"name": "github.com/openfga/openfga", "root": ".", "tool": "go", "manifest": "go.mod", "lockfile": "go.sum", "languages": ["go", "sql", "html", "yaml"],
-     "toolchains": [{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.27.4", "declared_in": "go.mod:5"}, {"tool": "go", "version": "1.27.4", "declared_in": "Dockerfile:3"}, {"tool": "golangci-lint", "version": "v2.15.0", "declared_in": ".github/workflows/pull_request.yaml:28"}],
-     "technologies": ["go", "grpc", "grpc-gateway", "protobuf", "cobra", "viper", "zap", "pgx", "go-sql-driver-mysql", "modernc-sqlite", "squirrel", "goose", "opentelemetry", "prometheus", "golang-jwt", "keyfunc", "cel", "theine", "rs-cors", "testify", "gomock", "goreleaser", "docker"],
-     "start": {"command": "openfga run", "declared_in": "docker-compose.yaml:38", "port": 8080},
-     "test": {"command": "make test-unit", "declared_in": ".github/workflows/pull_request.yaml:59", "runner": "go test", "source": "ci"}}
+    {
+      "name": "github.com/openfga/openfga",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "sql",
+        "html",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "go1.27.4",
+          "declared_in": "go.mod:5"
+        },
+        {
+          "tool": "go",
+          "version": "1.27.4",
+          "declared_in": "Dockerfile:3"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": ".github/workflows/pull_request.yaml:28"
+        }
+      ],
+      "technologies": [
+        "go",
+        "grpc",
+        "grpc-gateway",
+        "protobuf",
+        "cobra",
+        "viper",
+        "zap",
+        "pgx",
+        "go-sql-driver-mysql",
+        "modernc-sqlite",
+        "squirrel",
+        "goose",
+        "opentelemetry",
+        "prometheus",
+        "golang-jwt",
+        "keyfunc",
+        "cel",
+        "theine",
+        "rs-cors",
+        "testify",
+        "gomock",
+        "goreleaser",
+        "docker"
+      ],
+      "start": {
+        "command": "openfga run",
+        "declared_in": "docker-compose.yaml:38",
+        "port": 8080
+      },
+      "test": {
+        "command": "make test-unit",
+        "declared_in": ".github/workflows/pull_request.yaml:59",
+        "runner": "go test",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "The OpenFGA authorization server: a Zanzibar-style gRPC and HTTP API that stores authorization models and relationship tuples and answers check, list and expand queries, with the openfga command line."
+    }
   ],
   "module_edges": [],
   "externals": [
-    {"registry": "postgresql", "type": "database", "declared_in": ["cmd/run/run.go:536", "docker-compose.yaml:3", "pkg/testfixtures/storage/postgres.go:27"], "used_by": ["pkg/storage/postgres/postgres.go::New", "pkg/storage/migrate/migrate.go::RunMigrations"]},
-    {"registry": "mysql", "type": "database", "declared_in": ["cmd/run/run.go:531", "pkg/testfixtures/storage/mysql.go:24"], "used_by": ["pkg/storage/mysql/mysql.go::New", "pkg/storage/migrate/migrate.go::RunMigrations"]},
-    {"registry": "sqlite", "type": "database", "declared_in": ["cmd/run/run.go:541", "pkg/storage/sqlite/sqlite.go:111"], "used_by": ["pkg/storage/sqlite/sqlite.go::New", "pkg/storage/migrate/migrate.go::RunMigrations"]},
-    {"name": "OpenID Connect provider", "type": "autenticazione", "declared_in": ["internal/authn/oidc/oidc.go:213", "cmd/run/flags.go:84"], "used_by": ["internal/authn/oidc/oidc.go::fetchJWK"]},
-    {"registry": "openfga", "type": "applicazione", "declared_in": ["assets/playground/index.html:12"], "used_by": ["cmd/run/run.go::runPlaygroundServer"]},
-    {"registry": "otel-collector", "type": "servizio o API", "declared_in": ["docker-compose.override.yaml:21", "docker-compose.override.yaml:15", "pkg/server/config/config.go:921"], "used_by": ["internal/telemetry/tracing.go::MustNewTracerProvider"]},
-    {"registry": "jaeger", "type": "servizio o API", "declared_in": ["docker-compose.override.yaml:30", "telemetry/otel-collector-config.yaml:25"], "used_by": ["telemetry/otel-collector-config.yaml"]},
-    {"registry": "prometheus", "type": "servizio o API", "declared_in": ["docker-compose.override.yaml:49", "telemetry/prometheus/prometheus.yml:6"], "used_by": ["telemetry/prometheus/prometheus.yml"]},
-    {"registry": "grafana", "type": "servizio o API", "declared_in": ["docker-compose.override.yaml:63"], "used_by": ["telemetry/grafana/provisioning/datasources/datasources.yml"]},
-    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/pull_request.yaml:15", ".github/workflows/release.yaml:14"], "used_by": [".github/workflows"]},
-    {"registry": "codecov", "type": "servizio o API", "declared_in": [".github/workflows/pull_request.yaml:62"], "used_by": [".github/workflows/pull_request.yaml", ".github/workflows/main.yaml"]},
-    {"registry": "docker-hub", "type": "servizio o API", "declared_in": [".goreleaser.yaml:36", ".github/workflows/release.yaml:41", ".github/workflows/release-nightly.yaml:28"], "used_by": [".goreleaser.yaml", ".goreleaser-nightly.yaml"]},
-    {"name": "GitHub Container Registry", "type": "servizio o API", "declared_in": [".goreleaser.yaml:43", ".github/workflows/release.yaml:50"], "used_by": [".goreleaser.yaml"]},
-    {"registry": "snyk", "type": "servizio o API", "declared_in": [".github/workflows/release.yaml:116"], "used_by": [".github/workflows/release.yaml"]},
-    {"registry": "sigstore", "type": "servizio o API", "declared_in": [".github/workflows/release.yaml:54"], "used_by": [".github/workflows/release.yaml"]},
-    {"name": "SLSA GitHub generator", "type": "servizio o API", "declared_in": [".github/workflows/release.yaml:148", ".github/workflows/release.yaml:188"], "used_by": [".github/workflows/release.yaml"]}
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "cmd/run/run.go:536",
+        "docker-compose.yaml:3",
+        "pkg/testfixtures/storage/postgres.go:27"
+      ],
+      "used_by": [
+        "pkg/storage/postgres/postgres.go::New",
+        "pkg/storage/migrate/migrate.go::RunMigrations"
+      ]
+    },
+    {
+      "registry": "mysql",
+      "type": "database",
+      "declared_in": [
+        "cmd/run/run.go:531",
+        "pkg/testfixtures/storage/mysql.go:24"
+      ],
+      "used_by": [
+        "pkg/storage/mysql/mysql.go::New",
+        "pkg/storage/migrate/migrate.go::RunMigrations"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "cmd/run/run.go:541",
+        "pkg/storage/sqlite/sqlite.go:111"
+      ],
+      "used_by": [
+        "pkg/storage/sqlite/sqlite.go::New",
+        "pkg/storage/migrate/migrate.go::RunMigrations"
+      ]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "declared_in": [
+        "internal/authn/oidc/oidc.go:213",
+        "cmd/run/flags.go:84"
+      ],
+      "used_by": [
+        "internal/authn/oidc/oidc.go::fetchJWK"
+      ]
+    },
+    {
+      "registry": "openfga",
+      "type": "applicazione",
+      "declared_in": [
+        "assets/playground/index.html:12"
+      ],
+      "used_by": [
+        "cmd/run/run.go::runPlaygroundServer"
+      ]
+    },
+    {
+      "registry": "otel-collector",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker-compose.override.yaml:21",
+        "docker-compose.override.yaml:15",
+        "pkg/server/config/config.go:921"
+      ],
+      "used_by": [
+        "internal/telemetry/tracing.go::MustNewTracerProvider"
+      ]
+    },
+    {
+      "registry": "jaeger",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker-compose.override.yaml:30",
+        "telemetry/otel-collector-config.yaml:25"
+      ],
+      "used_by": [
+        "telemetry/otel-collector-config.yaml"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker-compose.override.yaml:49",
+        "telemetry/prometheus/prometheus.yml:6"
+      ],
+      "used_by": [
+        "telemetry/prometheus/prometheus.yml"
+      ]
+    },
+    {
+      "registry": "grafana",
+      "type": "servizio o API",
+      "declared_in": [
+        "docker-compose.override.yaml:63"
+      ],
+      "used_by": [
+        "telemetry/grafana/provisioning/datasources/datasources.yml"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pull_request.yaml:15",
+        ".github/workflows/release.yaml:14"
+      ],
+      "used_by": [
+        ".github/workflows"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pull_request.yaml:62"
+      ],
+      "used_by": [
+        ".github/workflows/pull_request.yaml",
+        ".github/workflows/main.yaml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".goreleaser.yaml:36",
+        ".github/workflows/release.yaml:41",
+        ".github/workflows/release-nightly.yaml:28"
+      ],
+      "used_by": [
+        ".goreleaser.yaml",
+        ".goreleaser-nightly.yaml"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".goreleaser.yaml:43",
+        ".github/workflows/release.yaml:50"
+      ],
+      "used_by": [
+        ".goreleaser.yaml"
+      ]
+    },
+    {
+      "registry": "snyk",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yaml:116"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
+    },
+    {
+      "registry": "sigstore",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yaml:54"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
+    },
+    {
+      "name": "SLSA GitHub generator",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yaml:148",
+        ".github/workflows/release.yaml:188"
+      ],
+      "used_by": [
+        ".github/workflows/release.yaml"
+      ]
+    }
   ],
   "entry_points": {
     "command": [
-      {"module": "github.com/openfga/openfga", "name": "openfga run", "at": "cmd/openfga/main.go:17", "handler": "cmd/run/run.go::NewRunCommand"},
-      {"module": "github.com/openfga/openfga", "name": "openfga migrate", "at": "cmd/openfga/main.go:20", "handler": "cmd/migrate/migrate.go::NewMigrateCommand"},
-      {"module": "github.com/openfga/openfga", "name": "openfga validate-models", "at": "cmd/openfga/main.go:23", "handler": "cmd/validatemodels/validate_models.go"},
-      {"module": "github.com/openfga/openfga", "name": "openfga version", "at": "cmd/openfga/main.go:26", "handler": "cmd/version.go"}
+      {
+        "module": "github.com/openfga/openfga",
+        "name": "openfga run",
+        "at": "cmd/openfga/main.go:17",
+        "handler": "cmd/run/run.go::NewRunCommand"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "name": "openfga migrate",
+        "at": "cmd/openfga/main.go:20",
+        "handler": "cmd/migrate/migrate.go::NewMigrateCommand"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "name": "openfga validate-models",
+        "at": "cmd/openfga/main.go:23",
+        "handler": "cmd/validatemodels/validate_models.go"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "name": "openfga version",
+        "at": "cmd/openfga/main.go:26",
+        "handler": "cmd/version.go"
+      }
     ],
     "route": [
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/CreateStore", "literal": "CreateStore", "kind": "grpc", "handler": "pkg/server/stores.go::Server.CreateStore", "at": "pkg/server/stores.go:22"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/DeleteStore", "literal": "DeleteStore", "kind": "grpc", "handler": "pkg/server/stores.go::Server.DeleteStore", "at": "pkg/server/stores.go:53"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/GetStore", "literal": "GetStore", "kind": "grpc", "handler": "pkg/server/stores.go::Server.GetStore", "at": "pkg/server/stores.go:86"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListStores", "literal": "ListStores", "kind": "grpc", "handler": "pkg/server/stores.go::Server.ListStores", "at": "pkg/server/stores.go:112"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModel", "literal": "ReadAuthorizationModel", "kind": "grpc", "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModel", "at": "pkg/server/authorization_models.go:26"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/WriteAuthorizationModel", "literal": "WriteAuthorizationModel", "kind": "grpc", "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel", "at": "pkg/server/authorization_models.go:53"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModels", "literal": "ReadAuthorizationModels", "kind": "grpc", "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModels", "at": "pkg/server/authorization_models.go:97"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Write", "literal": "Write", "kind": "grpc", "handler": "pkg/server/write.go::Server.Write", "at": "pkg/server/write.go:26"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Read", "literal": "Read", "kind": "grpc", "handler": "pkg/server/read.go::Server.Read", "at": "pkg/server/read.go:19"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadChanges", "literal": "ReadChanges", "kind": "grpc", "handler": "pkg/server/read_changes.go::Server.ReadChanges", "at": "pkg/server/read_changes.go:19"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Check", "literal": "Check", "kind": "grpc", "handler": "pkg/server/check.go::Server.Check", "at": "pkg/server/check.go:37"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/BatchCheck", "literal": "BatchCheck", "kind": "grpc", "handler": "pkg/server/batch_check.go::Server.BatchCheck", "at": "pkg/server/batch_check.go:31"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Expand", "literal": "Expand", "kind": "grpc", "handler": "pkg/server/expand.go::Server.Expand", "at": "pkg/server/expand.go:20"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListObjects", "literal": "ListObjects", "kind": "grpc", "handler": "pkg/server/list_objects.go::Server.ListObjects", "at": "pkg/server/list_objects.go:32"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/StreamedListObjects", "literal": "StreamedListObjects", "kind": "grpc", "handler": "pkg/server/list_objects.go::Server.StreamedListObjects", "at": "pkg/server/list_objects.go:213"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListUsers", "literal": "ListUsers", "kind": "grpc", "handler": "pkg/server/list_users.go::Server.ListUsers", "at": "pkg/server/list_users.go:36"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/WriteAssertions", "literal": "WriteAssertions", "kind": "grpc", "handler": "pkg/server/assertions.go::Server.WriteAssertions", "at": "pkg/server/assertions.go:22"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAssertions", "literal": "ReadAssertions", "kind": "grpc", "handler": "pkg/server/assertions.go::Server.ReadAssertions", "at": "pkg/server/assertions.go:67"},
-      {"module": "github.com/openfga/openfga", "method": "RPC", "path": "/grpc.health.v1.Health/Check", "literal": "RegisterHealthServer", "kind": "grpc", "handler": "pkg/server/health/health.go::Checker.Check", "at": "cmd/run/run.go:1145", "declared_in": "pkg/middleware/logging/logging.go:40"},
-      {"module": "github.com/openfga/openfga", "method": "GET", "path": "/stores", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/stores.go::Server.ListStores", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:427", "cmd/openfga/main_test.go:234"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/stores.go::Server.CreateStore", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:354"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/authorization-models", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:396"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/write", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/write.go::Server.Write", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:1758"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/check", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/check.go::Server.Check", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:1733"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/expand", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/expand.go::Server.Expand", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:1753"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/list-objects", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/list_objects.go::Server.ListObjects", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:1738"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/streamed-list-objects", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/list_objects.go::Server.StreamedListObjects", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:410", "cmd/run/run_test.go:1743"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/list-users", "literal": "RegisterOpenFGAServiceHandler", "kind": "http-gateway", "handler": "pkg/server/list_users.go::Server.ListUsers", "at": "cmd/run/run.go:785", "declared_in": ["cmd/run/run_test.go:1748"]},
-      {"module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/access/v1/evaluation", "literal": "RegisterAuthZenServiceHandler", "kind": "http-gateway", "handler": "pkg/server/authzen.go::Server.Evaluation", "at": "cmd/run/run.go:788", "declared_in": ["pkg/server/authzen_configuration.go:33", "tests/authzen/evaluation_test.go:1021"]},
-      {"module": "github.com/openfga/openfga", "method": "GET", "path": "/.well-known/authzen-configuration/{store_id}", "literal": "RegisterAuthZenServiceHandler", "kind": "http-gateway", "handler": "pkg/server/authzen_configuration.go::Server.GetConfiguration", "at": "cmd/run/run.go:788", "declared_in": ["cmd/run/run.go:994", "tests/authzen/metadata_test.go:90"]},
-      {"module": "github.com/openfga/openfga", "method": "GET", "path": "/healthz", "literal": "WithHealthzEndpoint", "kind": "http", "handler": "pkg/server/health/health.go::Checker.Check", "at": "cmd/run/run.go:773", "declared_in": "cmd/run/run_test.go:330"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/playground", "literal": "/playground", "kind": "http", "handler": "cmd/run/run.go::runPlaygroundServer", "at": "cmd/run/run.go:888"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/metrics", "literal": "/metrics", "kind": "http", "handler": "cmd/run/run.go::promhttp.Handler", "at": "cmd/run/run.go:1044"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/debug/pprof/", "literal": "/debug/pprof/", "kind": "http", "handler": "cmd/run/run.go::pprof.Index", "at": "cmd/run/run.go:1019"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/debug/pprof/cmdline", "literal": "/debug/pprof/cmdline", "kind": "http", "handler": "cmd/run/run.go::pprof.Cmdline", "at": "cmd/run/run.go:1020"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/debug/pprof/profile", "literal": "/debug/pprof/profile", "kind": "http", "handler": "cmd/run/run.go::pprof.Profile", "at": "cmd/run/run.go:1021"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/debug/pprof/symbol", "literal": "/debug/pprof/symbol", "kind": "http", "handler": "cmd/run/run.go::pprof.Symbol", "at": "cmd/run/run.go:1022"},
-      {"module": "github.com/openfga/openfga", "method": "*", "path": "/debug/pprof/trace", "literal": "/debug/pprof/trace", "kind": "http", "handler": "cmd/run/run.go::pprof.Trace", "at": "cmd/run/run.go:1023"}
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/CreateStore",
+        "literal": "CreateStore",
+        "kind": "grpc",
+        "handler": "pkg/server/stores.go::Server.CreateStore",
+        "at": "pkg/server/stores.go:22"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/DeleteStore",
+        "literal": "DeleteStore",
+        "kind": "grpc",
+        "handler": "pkg/server/stores.go::Server.DeleteStore",
+        "at": "pkg/server/stores.go:53"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/GetStore",
+        "literal": "GetStore",
+        "kind": "grpc",
+        "handler": "pkg/server/stores.go::Server.GetStore",
+        "at": "pkg/server/stores.go:86"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ListStores",
+        "literal": "ListStores",
+        "kind": "grpc",
+        "handler": "pkg/server/stores.go::Server.ListStores",
+        "at": "pkg/server/stores.go:112"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModel",
+        "literal": "ReadAuthorizationModel",
+        "kind": "grpc",
+        "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModel",
+        "at": "pkg/server/authorization_models.go:26"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/WriteAuthorizationModel",
+        "literal": "WriteAuthorizationModel",
+        "kind": "grpc",
+        "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel",
+        "at": "pkg/server/authorization_models.go:53"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModels",
+        "literal": "ReadAuthorizationModels",
+        "kind": "grpc",
+        "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModels",
+        "at": "pkg/server/authorization_models.go:97"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/Write",
+        "literal": "Write",
+        "kind": "grpc",
+        "handler": "pkg/server/write.go::Server.Write",
+        "at": "pkg/server/write.go:26"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/Read",
+        "literal": "Read",
+        "kind": "grpc",
+        "handler": "pkg/server/read.go::Server.Read",
+        "at": "pkg/server/read.go:19"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ReadChanges",
+        "literal": "ReadChanges",
+        "kind": "grpc",
+        "handler": "pkg/server/read_changes.go::Server.ReadChanges",
+        "at": "pkg/server/read_changes.go:19"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/Check",
+        "literal": "Check",
+        "kind": "grpc",
+        "handler": "pkg/server/check.go::Server.Check",
+        "at": "pkg/server/check.go:37"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/BatchCheck",
+        "literal": "BatchCheck",
+        "kind": "grpc",
+        "handler": "pkg/server/batch_check.go::Server.BatchCheck",
+        "at": "pkg/server/batch_check.go:31"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/Expand",
+        "literal": "Expand",
+        "kind": "grpc",
+        "handler": "pkg/server/expand.go::Server.Expand",
+        "at": "pkg/server/expand.go:20"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ListObjects",
+        "literal": "ListObjects",
+        "kind": "grpc",
+        "handler": "pkg/server/list_objects.go::Server.ListObjects",
+        "at": "pkg/server/list_objects.go:32"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/StreamedListObjects",
+        "literal": "StreamedListObjects",
+        "kind": "grpc",
+        "handler": "pkg/server/list_objects.go::Server.StreamedListObjects",
+        "at": "pkg/server/list_objects.go:213"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ListUsers",
+        "literal": "ListUsers",
+        "kind": "grpc",
+        "handler": "pkg/server/list_users.go::Server.ListUsers",
+        "at": "pkg/server/list_users.go:36"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/WriteAssertions",
+        "literal": "WriteAssertions",
+        "kind": "grpc",
+        "handler": "pkg/server/assertions.go::Server.WriteAssertions",
+        "at": "pkg/server/assertions.go:22"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/openfga.v1.OpenFGAService/ReadAssertions",
+        "literal": "ReadAssertions",
+        "kind": "grpc",
+        "handler": "pkg/server/assertions.go::Server.ReadAssertions",
+        "at": "pkg/server/assertions.go:67"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "pkg/server/health/health.go::Checker.Check",
+        "at": "cmd/run/run.go:1145",
+        "declared_in": "pkg/middleware/logging/logging.go:40"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "GET",
+        "path": "/stores",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/stores.go::Server.ListStores",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:427",
+          "cmd/openfga/main_test.go:234"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/stores.go::Server.CreateStore",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:354"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/authorization-models",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:396"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/write",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/write.go::Server.Write",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:1758"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/check",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/check.go::Server.Check",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:1733"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/expand",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/expand.go::Server.Expand",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:1753"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/list-objects",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/list_objects.go::Server.ListObjects",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:1738"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/streamed-list-objects",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/list_objects.go::Server.StreamedListObjects",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:410",
+          "cmd/run/run_test.go:1743"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/list-users",
+        "literal": "RegisterOpenFGAServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/list_users.go::Server.ListUsers",
+        "at": "cmd/run/run.go:785",
+        "declared_in": [
+          "cmd/run/run_test.go:1748"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "POST",
+        "path": "/stores/{store_id}/access/v1/evaluation",
+        "literal": "RegisterAuthZenServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/authzen.go::Server.Evaluation",
+        "at": "cmd/run/run.go:788",
+        "declared_in": [
+          "pkg/server/authzen_configuration.go:33",
+          "tests/authzen/evaluation_test.go:1021"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "GET",
+        "path": "/.well-known/authzen-configuration/{store_id}",
+        "literal": "RegisterAuthZenServiceHandler",
+        "kind": "http-gateway",
+        "handler": "pkg/server/authzen_configuration.go::Server.GetConfiguration",
+        "at": "cmd/run/run.go:788",
+        "declared_in": [
+          "cmd/run/run.go:994",
+          "tests/authzen/metadata_test.go:90"
+        ]
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "GET",
+        "path": "/healthz",
+        "literal": "WithHealthzEndpoint",
+        "kind": "http",
+        "handler": "pkg/server/health/health.go::Checker.Check",
+        "at": "cmd/run/run.go:773",
+        "declared_in": "cmd/run/run_test.go:330"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/playground",
+        "literal": "/playground",
+        "kind": "http",
+        "handler": "cmd/run/run.go::runPlaygroundServer",
+        "at": "cmd/run/run.go:888"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/metrics",
+        "literal": "/metrics",
+        "kind": "http",
+        "handler": "cmd/run/run.go::promhttp.Handler",
+        "at": "cmd/run/run.go:1044"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/debug/pprof/",
+        "literal": "/debug/pprof/",
+        "kind": "http",
+        "handler": "cmd/run/run.go::pprof.Index",
+        "at": "cmd/run/run.go:1019"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/debug/pprof/cmdline",
+        "literal": "/debug/pprof/cmdline",
+        "kind": "http",
+        "handler": "cmd/run/run.go::pprof.Cmdline",
+        "at": "cmd/run/run.go:1020"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/debug/pprof/profile",
+        "literal": "/debug/pprof/profile",
+        "kind": "http",
+        "handler": "cmd/run/run.go::pprof.Profile",
+        "at": "cmd/run/run.go:1021"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/debug/pprof/symbol",
+        "literal": "/debug/pprof/symbol",
+        "kind": "http",
+        "handler": "cmd/run/run.go::pprof.Symbol",
+        "at": "cmd/run/run.go:1022"
+      },
+      {
+        "module": "github.com/openfga/openfga",
+        "method": "*",
+        "path": "/debug/pprof/trace",
+        "literal": "/debug/pprof/trace",
+        "kind": "http",
+        "handler": "cmd/run/run.go::pprof.Trace",
+        "at": "cmd/run/run.go:1023"
+      }
     ]
   },
   "routes": [
-    {"caller": "tests/functional_test.go:50", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/CreateStore", "handler": "pkg/server/stores.go::Server.CreateStore"},
-    {"caller": "tests/functional_test.go:959", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/GetStore", "handler": "pkg/server/stores.go::Server.GetStore"},
-    {"caller": "tests/functional_test.go:986", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListStores", "handler": "pkg/server/stores.go::Server.ListStores"},
-    {"caller": "tests/functional_test.go:1023", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/DeleteStore", "handler": "pkg/server/stores.go::Server.DeleteStore"},
-    {"caller": "tests/functional_test.go:72", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/WriteAuthorizationModel", "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel"},
-    {"caller": "tests/functional_test.go:1941", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModel", "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModel"},
-    {"caller": "tests/functional_test.go:2010", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModels", "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModels"},
-    {"caller": "tests/functional_test.go:280", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Write", "handler": "pkg/server/write.go::Server.Write"},
-    {"caller": "tests/functional_test.go:580", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Read", "handler": "pkg/server/read.go::Server.Read"},
-    {"caller": "tests/functional_test.go:781", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadChanges", "handler": "pkg/server/read_changes.go::Server.ReadChanges"},
-    {"caller": "tests/functional_test.go:83", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Check", "handler": "pkg/server/check.go::Server.Check"},
-    {"caller": "tests/functional_test.go:1674", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/Expand", "handler": "pkg/server/expand.go::Server.Expand"},
-    {"caller": "tests/functional_test.go:1350", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListObjects", "handler": "pkg/server/list_objects.go::Server.ListObjects"},
-    {"caller": "tests/listobjects/listobjects.go:151", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/StreamedListObjects", "handler": "pkg/server/list_objects.go::Server.StreamedListObjects"},
-    {"caller": "tests/functional_test.go:1574", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ListUsers", "handler": "pkg/server/list_users.go::Server.ListUsers"},
-    {"caller": "tests/functional_test.go:2331", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/WriteAssertions", "handler": "pkg/server/assertions.go::Server.WriteAssertions"},
-    {"caller": "tests/functional_test.go:2478", "module": "github.com/openfga/openfga", "method": "RPC", "path": "/openfga.v1.OpenFGAService/ReadAssertions", "handler": "pkg/server/assertions.go::Server.ReadAssertions"},
-    {"caller": "cmd/run/run_test.go:354", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores", "handler": "pkg/server/stores.go::Server.CreateStore"},
-    {"caller": "cmd/run/run_test.go:427", "module": "github.com/openfga/openfga", "method": "GET", "path": "/stores", "handler": "pkg/server/stores.go::Server.ListStores"},
-    {"caller": "cmd/openfga/main_test.go:234", "module": "github.com/openfga/openfga", "method": "GET", "path": "/stores", "handler": "pkg/server/stores.go::Server.ListStores"},
-    {"caller": "cmd/run/run_test.go:396", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/authorization-models", "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel"},
-    {"caller": "cmd/run/run_test.go:410", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/streamed-list-objects", "handler": "pkg/server/list_objects.go::Server.StreamedListObjects"},
-    {"caller": "cmd/run/run_test.go:1733", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/check", "handler": "pkg/server/check.go::Server.Check"},
-    {"caller": "cmd/run/run_test.go:1738", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/list-objects", "handler": "pkg/server/list_objects.go::Server.ListObjects"},
-    {"caller": "cmd/run/run_test.go:1748", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/list-users", "handler": "pkg/server/list_users.go::Server.ListUsers"},
-    {"caller": "cmd/run/run_test.go:1753", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/expand", "handler": "pkg/server/expand.go::Server.Expand"},
-    {"caller": "cmd/run/run_test.go:1758", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/write", "handler": "pkg/server/write.go::Server.Write"},
-    {"caller": "tests/authzen/evaluation_test.go:1021", "module": "github.com/openfga/openfga", "method": "POST", "path": "/stores/{store_id}/access/v1/evaluation", "handler": "pkg/server/authzen.go::Server.Evaluation"},
-    {"caller": "tests/authzen/metadata_test.go:90", "module": "github.com/openfga/openfga", "method": "GET", "path": "/.well-known/authzen-configuration/{store_id}", "handler": "pkg/server/authzen_configuration.go::Server.GetConfiguration"},
-    {"caller": "cmd/run/run_test.go:330", "module": "github.com/openfga/openfga", "method": "GET", "path": "/healthz", "handler": "pkg/server/health/health.go::Checker.Check"}
+    {
+      "caller": "tests/functional_test.go:50",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/CreateStore",
+      "handler": "pkg/server/stores.go::Server.CreateStore"
+    },
+    {
+      "caller": "tests/functional_test.go:959",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/GetStore",
+      "handler": "pkg/server/stores.go::Server.GetStore"
+    },
+    {
+      "caller": "tests/functional_test.go:986",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ListStores",
+      "handler": "pkg/server/stores.go::Server.ListStores"
+    },
+    {
+      "caller": "tests/functional_test.go:1023",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/DeleteStore",
+      "handler": "pkg/server/stores.go::Server.DeleteStore"
+    },
+    {
+      "caller": "tests/functional_test.go:72",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/WriteAuthorizationModel",
+      "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel"
+    },
+    {
+      "caller": "tests/functional_test.go:1941",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModel",
+      "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModel"
+    },
+    {
+      "caller": "tests/functional_test.go:2010",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ReadAuthorizationModels",
+      "handler": "pkg/server/authorization_models.go::Server.ReadAuthorizationModels"
+    },
+    {
+      "caller": "tests/functional_test.go:280",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/Write",
+      "handler": "pkg/server/write.go::Server.Write"
+    },
+    {
+      "caller": "tests/functional_test.go:580",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/Read",
+      "handler": "pkg/server/read.go::Server.Read"
+    },
+    {
+      "caller": "tests/functional_test.go:781",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ReadChanges",
+      "handler": "pkg/server/read_changes.go::Server.ReadChanges"
+    },
+    {
+      "caller": "tests/functional_test.go:83",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/Check",
+      "handler": "pkg/server/check.go::Server.Check"
+    },
+    {
+      "caller": "tests/functional_test.go:1674",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/Expand",
+      "handler": "pkg/server/expand.go::Server.Expand"
+    },
+    {
+      "caller": "tests/functional_test.go:1350",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ListObjects",
+      "handler": "pkg/server/list_objects.go::Server.ListObjects"
+    },
+    {
+      "caller": "tests/listobjects/listobjects.go:151",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/StreamedListObjects",
+      "handler": "pkg/server/list_objects.go::Server.StreamedListObjects"
+    },
+    {
+      "caller": "tests/functional_test.go:1574",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ListUsers",
+      "handler": "pkg/server/list_users.go::Server.ListUsers"
+    },
+    {
+      "caller": "tests/functional_test.go:2331",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/WriteAssertions",
+      "handler": "pkg/server/assertions.go::Server.WriteAssertions"
+    },
+    {
+      "caller": "tests/functional_test.go:2478",
+      "module": "github.com/openfga/openfga",
+      "method": "RPC",
+      "path": "/openfga.v1.OpenFGAService/ReadAssertions",
+      "handler": "pkg/server/assertions.go::Server.ReadAssertions"
+    },
+    {
+      "caller": "cmd/run/run_test.go:354",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores",
+      "handler": "pkg/server/stores.go::Server.CreateStore"
+    },
+    {
+      "caller": "cmd/run/run_test.go:427",
+      "module": "github.com/openfga/openfga",
+      "method": "GET",
+      "path": "/stores",
+      "handler": "pkg/server/stores.go::Server.ListStores"
+    },
+    {
+      "caller": "cmd/openfga/main_test.go:234",
+      "module": "github.com/openfga/openfga",
+      "method": "GET",
+      "path": "/stores",
+      "handler": "pkg/server/stores.go::Server.ListStores"
+    },
+    {
+      "caller": "cmd/run/run_test.go:396",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/authorization-models",
+      "handler": "pkg/server/authorization_models.go::Server.WriteAuthorizationModel"
+    },
+    {
+      "caller": "cmd/run/run_test.go:410",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/streamed-list-objects",
+      "handler": "pkg/server/list_objects.go::Server.StreamedListObjects"
+    },
+    {
+      "caller": "cmd/run/run_test.go:1733",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/check",
+      "handler": "pkg/server/check.go::Server.Check"
+    },
+    {
+      "caller": "cmd/run/run_test.go:1738",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/list-objects",
+      "handler": "pkg/server/list_objects.go::Server.ListObjects"
+    },
+    {
+      "caller": "cmd/run/run_test.go:1748",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/list-users",
+      "handler": "pkg/server/list_users.go::Server.ListUsers"
+    },
+    {
+      "caller": "cmd/run/run_test.go:1753",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/expand",
+      "handler": "pkg/server/expand.go::Server.Expand"
+    },
+    {
+      "caller": "cmd/run/run_test.go:1758",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/write",
+      "handler": "pkg/server/write.go::Server.Write"
+    },
+    {
+      "caller": "tests/authzen/evaluation_test.go:1021",
+      "module": "github.com/openfga/openfga",
+      "method": "POST",
+      "path": "/stores/{store_id}/access/v1/evaluation",
+      "handler": "pkg/server/authzen.go::Server.Evaluation"
+    },
+    {
+      "caller": "tests/authzen/metadata_test.go:90",
+      "module": "github.com/openfga/openfga",
+      "method": "GET",
+      "path": "/.well-known/authzen-configuration/{store_id}",
+      "handler": "pkg/server/authzen_configuration.go::Server.GetConfiguration"
+    },
+    {
+      "caller": "cmd/run/run_test.go:330",
+      "module": "github.com/openfga/openfga",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "pkg/server/health/health.go::Checker.Check"
+    }
   ],
   "external_calls": [
-    {"caller": "pkg/storage/postgres/postgres.go:230", "to": "postgresql", "what": "pgx connection pool to the datastore URI"},
-    {"caller": "pkg/storage/mysql/mysql.go:72", "to": "mysql", "what": "database/sql connection with the MySQL driver"},
-    {"caller": "pkg/storage/sqlite/sqlite.go:111", "to": "sqlite", "what": "database/sql connection to the SQLite file"},
-    {"caller": "pkg/storage/migrate/migrate.go:113", "to": "postgresql", "what": "goose opens the database of the chosen engine to apply migrations"},
-    {"caller": "internal/authn/oidc/oidc.go:214", "to": "OpenID Connect provider", "what": "GET of the issuer's OpenID configuration"},
-    {"caller": "internal/authn/oidc/oidc.go:200", "to": "OpenID Connect provider", "what": "JWKS fetch and refresh through keyfunc"},
-    {"caller": "internal/telemetry/tracing.go:171", "to": "otel-collector", "what": "OTLP gRPC trace exporter"},
-    {"caller": "assets/playground/index.html:12", "to": "openfga", "what": "iframe to the hosted playground at play.fga.dev"},
-    {"caller": ".github/workflows/pull_request.yaml:62", "to": "codecov", "what": "coverage upload"},
-    {"caller": ".github/workflows/release.yaml:42", "to": "docker-hub", "what": "docker login before GoReleaser pushes images"},
-    {"caller": ".github/workflows/release.yaml:48", "to": "GitHub Container Registry", "what": "docker login to ghcr.io"},
-    {"caller": ".github/workflows/release.yaml:116", "to": "snyk", "what": "container image vulnerability scan"},
-    {"caller": ".github/workflows/release.yaml:54", "to": "sigstore", "what": "cosign installation for signing"},
-    {"caller": ".github/workflows/release.yaml:148", "to": "SLSA GitHub generator", "what": "binary provenance generation"},
-    {"caller": "telemetry/otel-collector-config.yaml:25", "to": "jaeger", "what": "collector exports traces to Jaeger"}
+    {
+      "caller": "pkg/storage/postgres/postgres.go:230",
+      "to": "postgresql",
+      "what": "pgx connection pool to the datastore URI"
+    },
+    {
+      "caller": "pkg/storage/mysql/mysql.go:72",
+      "to": "mysql",
+      "what": "database/sql connection with the MySQL driver"
+    },
+    {
+      "caller": "pkg/storage/sqlite/sqlite.go:111",
+      "to": "sqlite",
+      "what": "database/sql connection to the SQLite file"
+    },
+    {
+      "caller": "pkg/storage/migrate/migrate.go:113",
+      "to": "postgresql",
+      "what": "goose opens the database of the chosen engine to apply migrations"
+    },
+    {
+      "caller": "internal/authn/oidc/oidc.go:214",
+      "to": "OpenID Connect provider",
+      "what": "GET of the issuer's OpenID configuration"
+    },
+    {
+      "caller": "internal/authn/oidc/oidc.go:200",
+      "to": "OpenID Connect provider",
+      "what": "JWKS fetch and refresh through keyfunc"
+    },
+    {
+      "caller": "internal/telemetry/tracing.go:171",
+      "to": "otel-collector",
+      "what": "OTLP gRPC trace exporter"
+    },
+    {
+      "caller": "assets/playground/index.html:12",
+      "to": "openfga",
+      "what": "iframe to the hosted playground at play.fga.dev"
+    },
+    {
+      "caller": ".github/workflows/pull_request.yaml:62",
+      "to": "codecov",
+      "what": "coverage upload"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:42",
+      "to": "docker-hub",
+      "what": "docker login before GoReleaser pushes images"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:48",
+      "to": "GitHub Container Registry",
+      "what": "docker login to ghcr.io"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:116",
+      "to": "snyk",
+      "what": "container image vulnerability scan"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:54",
+      "to": "sigstore",
+      "what": "cosign installation for signing"
+    },
+    {
+      "caller": ".github/workflows/release.yaml:148",
+      "to": "SLSA GitHub generator",
+      "what": "binary provenance generation"
+    },
+    {
+      "caller": "telemetry/otel-collector-config.yaml:25",
+      "to": "jaeger",
+      "what": "collector exports traces to Jaeger"
+    }
   ],
   "stores": {
-    "datastore/store": {"node_type": "entità", "kind": "SQL table", "declared_in": ["assets/migrations/postgres/001_initialize_schema.sql:26", "assets/migrations/mysql/001_initialize_schema.sql:24", "assets/migrations/sqlite/005_initialize_schema.sql:31"],
-      "writes": ["pkg/storage/postgres/postgres.go::Datastore.CreateStore", "pkg/storage/postgres/postgres.go::Datastore.DeleteStore", "pkg/storage/mysql/mysql.go::Datastore.CreateStore", "pkg/storage/sqlite/sqlite.go::Datastore.CreateStore", "pkg/storage/memory/memory.go::MemoryBackend.CreateStore"],
-      "reads": ["pkg/storage/postgres/postgres.go::Datastore.ListStores", "pkg/storage/mysql/mysql.go::Datastore.ListStores", "pkg/storage/sqlite/sqlite.go::Datastore.ListStores", "pkg/storage/memory/memory.go::MemoryBackend.ListStores"]},
-    "datastore/authorization_model": {"node_type": "entità", "kind": "SQL table", "declared_in": ["assets/migrations/postgres/001_initialize_schema.sql:18", "assets/migrations/mysql/001_initialize_schema.sql:16", "assets/migrations/sqlite/005_initialize_schema.sql:23"],
-      "writes": ["pkg/storage/postgres/postgres.go::Datastore.WriteAuthorizationModel", "pkg/storage/mysql/mysql.go::Datastore.WriteAuthorizationModel", "pkg/storage/sqlite/sqlite.go::Datastore.WriteAuthorizationModel", "pkg/storage/memory/memory.go::MemoryBackend.WriteAuthorizationModel"],
-      "reads": ["pkg/storage/postgres/postgres.go::Datastore.ReadAuthorizationModel", "pkg/storage/mysql/mysql.go::Datastore.ReadAuthorizationModel", "pkg/storage/sqlite/sqlite.go::Datastore.ReadAuthorizationModel", "pkg/storage/memory/memory.go::MemoryBackend.ReadAuthorizationModel", "pkg/typesystem/resolver.go::MemoizedTypesystemResolverFunc"]},
-    "datastore/tuple": {"node_type": "entità", "kind": "SQL table", "declared_in": ["assets/migrations/postgres/001_initialize_schema.sql:2", "assets/migrations/mysql/001_initialize_schema.sql:2", "assets/migrations/sqlite/005_initialize_schema.sql:2"],
-      "writes": ["pkg/storage/postgres/postgres.go::Datastore.Write", "pkg/storage/mysql/mysql.go::Datastore.Write", "pkg/storage/sqlite/sqlite.go::Datastore.Write", "pkg/storage/memory/memory.go::MemoryBackend.Write"],
-      "reads": ["pkg/storage/postgres/postgres.go::Datastore.ReadUserTuple", "pkg/storage/mysql/mysql.go::Datastore.ReadUserTuple", "pkg/storage/sqlite/sqlite.go::Datastore.ReadUserTuple", "pkg/storage/memory/memory.go::MemoryBackend.ReadUserTuple", "internal/graph/check.go::ReadUsersetTuples"]},
-    "datastore/changelog": {"node_type": "entità", "kind": "SQL table", "declared_in": ["assets/migrations/postgres/001_initialize_schema.sql:41", "assets/migrations/mysql/001_initialize_schema.sql:39", "assets/migrations/sqlite/005_initialize_schema.sql:46"],
-      "writes": ["pkg/storage/postgres/postgres.go::Datastore.Write", "pkg/storage/mysql/mysql.go::Datastore.Write", "pkg/storage/sqlite/sqlite.go::Datastore.Write", "pkg/storage/memory/memory.go::MemoryBackend.Write"],
-      "reads": ["pkg/storage/postgres/postgres.go::Datastore.ReadChanges", "pkg/storage/mysql/mysql.go::Datastore.ReadChanges", "pkg/storage/sqlite/sqlite.go::Datastore.ReadChanges", "pkg/storage/memory/memory.go::MemoryBackend.ReadChanges", "internal/cachecontroller/cache_controller.go::InMemoryCacheController.DetermineInvalidationTime"]},
-    "datastore/assertion": {"node_type": "entità", "kind": "SQL table", "declared_in": ["assets/migrations/postgres/001_initialize_schema.sql:34", "assets/migrations/mysql/001_initialize_schema.sql:32", "assets/migrations/sqlite/005_initialize_schema.sql:39"],
-      "writes": ["pkg/storage/postgres/postgres.go::Datastore.WriteAssertions", "pkg/storage/mysql/mysql.go::Datastore.WriteAssertions", "pkg/storage/sqlite/sqlite.go::Datastore.WriteAssertions", "pkg/storage/memory/memory.go::MemoryBackend.WriteAssertions"],
-      "reads": ["pkg/storage/postgres/postgres.go::Datastore.ReadAssertions", "pkg/storage/mysql/mysql.go::Datastore.ReadAssertions", "pkg/storage/sqlite/sqlite.go::Datastore.ReadAssertions", "pkg/storage/memory/memory.go::MemoryBackend.ReadAssertions"]}
+    "datastore/store": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "assets/migrations/postgres/001_initialize_schema.sql:26",
+        "assets/migrations/mysql/001_initialize_schema.sql:24",
+        "assets/migrations/sqlite/005_initialize_schema.sql:31"
+      ],
+      "writes": [
+        "pkg/storage/postgres/postgres.go::Datastore.CreateStore",
+        "pkg/storage/postgres/postgres.go::Datastore.DeleteStore",
+        "pkg/storage/mysql/mysql.go::Datastore.CreateStore",
+        "pkg/storage/sqlite/sqlite.go::Datastore.CreateStore",
+        "pkg/storage/memory/memory.go::MemoryBackend.CreateStore"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go::Datastore.ListStores",
+        "pkg/storage/mysql/mysql.go::Datastore.ListStores",
+        "pkg/storage/sqlite/sqlite.go::Datastore.ListStores",
+        "pkg/storage/memory/memory.go::MemoryBackend.ListStores"
+      ]
+    },
+    "datastore/authorization_model": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "assets/migrations/postgres/001_initialize_schema.sql:18",
+        "assets/migrations/mysql/001_initialize_schema.sql:16",
+        "assets/migrations/sqlite/005_initialize_schema.sql:23"
+      ],
+      "writes": [
+        "pkg/storage/postgres/postgres.go::Datastore.WriteAuthorizationModel",
+        "pkg/storage/mysql/mysql.go::Datastore.WriteAuthorizationModel",
+        "pkg/storage/sqlite/sqlite.go::Datastore.WriteAuthorizationModel",
+        "pkg/storage/memory/memory.go::MemoryBackend.WriteAuthorizationModel"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go::Datastore.ReadAuthorizationModel",
+        "pkg/storage/mysql/mysql.go::Datastore.ReadAuthorizationModel",
+        "pkg/storage/sqlite/sqlite.go::Datastore.ReadAuthorizationModel",
+        "pkg/storage/memory/memory.go::MemoryBackend.ReadAuthorizationModel",
+        "pkg/typesystem/resolver.go::MemoizedTypesystemResolverFunc"
+      ]
+    },
+    "datastore/tuple": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "assets/migrations/postgres/001_initialize_schema.sql:2",
+        "assets/migrations/mysql/001_initialize_schema.sql:2",
+        "assets/migrations/sqlite/005_initialize_schema.sql:2"
+      ],
+      "writes": [
+        "pkg/storage/postgres/postgres.go::Datastore.Write",
+        "pkg/storage/mysql/mysql.go::Datastore.Write",
+        "pkg/storage/sqlite/sqlite.go::Datastore.Write",
+        "pkg/storage/memory/memory.go::MemoryBackend.Write"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go::Datastore.ReadUserTuple",
+        "pkg/storage/mysql/mysql.go::Datastore.ReadUserTuple",
+        "pkg/storage/sqlite/sqlite.go::Datastore.ReadUserTuple",
+        "pkg/storage/memory/memory.go::MemoryBackend.ReadUserTuple",
+        "internal/graph/check.go::ReadUsersetTuples"
+      ]
+    },
+    "datastore/changelog": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "assets/migrations/postgres/001_initialize_schema.sql:41",
+        "assets/migrations/mysql/001_initialize_schema.sql:39",
+        "assets/migrations/sqlite/005_initialize_schema.sql:46"
+      ],
+      "writes": [
+        "pkg/storage/postgres/postgres.go::Datastore.Write",
+        "pkg/storage/mysql/mysql.go::Datastore.Write",
+        "pkg/storage/sqlite/sqlite.go::Datastore.Write",
+        "pkg/storage/memory/memory.go::MemoryBackend.Write"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go::Datastore.ReadChanges",
+        "pkg/storage/mysql/mysql.go::Datastore.ReadChanges",
+        "pkg/storage/sqlite/sqlite.go::Datastore.ReadChanges",
+        "pkg/storage/memory/memory.go::MemoryBackend.ReadChanges",
+        "internal/cachecontroller/cache_controller.go::InMemoryCacheController.DetermineInvalidationTime"
+      ]
+    },
+    "datastore/assertion": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": [
+        "assets/migrations/postgres/001_initialize_schema.sql:34",
+        "assets/migrations/mysql/001_initialize_schema.sql:32",
+        "assets/migrations/sqlite/005_initialize_schema.sql:39"
+      ],
+      "writes": [
+        "pkg/storage/postgres/postgres.go::Datastore.WriteAssertions",
+        "pkg/storage/mysql/mysql.go::Datastore.WriteAssertions",
+        "pkg/storage/sqlite/sqlite.go::Datastore.WriteAssertions",
+        "pkg/storage/memory/memory.go::MemoryBackend.WriteAssertions"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go::Datastore.ReadAssertions",
+        "pkg/storage/mysql/mysql.go::Datastore.ReadAssertions",
+        "pkg/storage/sqlite/sqlite.go::Datastore.ReadAssertions",
+        "pkg/storage/memory/memory.go::MemoryBackend.ReadAssertions"
+      ]
+    }
   },
   "config": [
-    {"key": "OPENFGA_DATASTORE_ENGINE", "declared_in": ["cmd/run/flags.go:96", "pkg/server/config/config.go:882", "docker-compose.yaml:40"], "reads": ["cmd/run/run.go:521"]},
-    {"key": "OPENFGA_DATASTORE_URI", "declared_in": ["cmd/run/flags.go:99", "cmd/migrate/flags.go:18"], "reads": ["cmd/run/run.go:536", "cmd/migrate/migrate.go:59"]},
-    {"key": "OPENFGA_DATASTORE_PASSWORD", "declared_in": ["cmd/run/flags.go:114", "cmd/migrate/flags.go:24"], "reads": ["cmd/migrate/migrate.go:64"]},
-    {"key": "PGPASSFILE", "declared_in": ["pkg/storage/postgres/postgres.go:143"], "reads": ["pkg/storage/postgres/postgres.go:143"]},
-    {"key": "OPENFGA_AUTHN_METHOD", "declared_in": ["cmd/run/flags.go:75", "pkg/server/config/config.go:909"], "reads": ["cmd/run/run.go:558"]},
-    {"key": "OPENFGA_AUTHN_PRESHARED_KEYS", "declared_in": ["cmd/run/flags.go:78"], "reads": ["cmd/run/run.go:564"]},
-    {"key": "OPENFGA_AUTHN_OIDC_ISSUER", "declared_in": ["cmd/run/flags.go:84"], "reads": ["cmd/run/run.go:567"]},
-    {"key": "OPENFGA_GRPC_ADDR", "declared_in": ["cmd/run/flags.go:29", "pkg/server/config/config.go:893"], "reads": ["cmd/run/run.go:1149"]},
-    {"key": "OPENFGA_HTTP_ENABLED", "declared_in": ["cmd/run/flags.go:46", "pkg/server/config/config.go:898"], "reads": ["cmd/run/run.go:1165"]},
-    {"key": "OPENFGA_HTTP_ADDR", "declared_in": ["cmd/run/flags.go:49", "pkg/server/config/config.go:899"], "reads": ["cmd/run/run.go:810"]},
-    {"key": "OPENFGA_PLAYGROUND_ENABLED", "declared_in": ["cmd/run/flags.go:144", "docker-compose.yaml:43"], "reads": ["cmd/run/run.go:1210"]},
-    {"key": "OPENFGA_PROFILER_ENABLED", "declared_in": ["cmd/run/flags.go:153"], "reads": ["cmd/run/run.go:1017"]},
-    {"key": "OPENFGA_METRICS_ENABLED", "declared_in": ["cmd/run/flags.go:189", "pkg/server/config/config.go:940"], "reads": ["cmd/run/run.go:1042"]},
-    {"key": "OPENFGA_TRACE_OTLP_ENDPOINT", "declared_in": ["cmd/run/flags.go:171", "pkg/server/config/config.go:921", "docker-compose.override.yaml:15"], "reads": ["internal/telemetry/tracing.go:159"]},
-    {"key": "OPENFGA_AUTHZEN_BASE_URL", "declared_in": ["cmd/run/flags.go:72"], "reads": ["pkg/server/authzen_configuration.go:25"]},
-    {"key": "OPENFGA_EXPERIMENTALS", "declared_in": ["cmd/run/flags.go:15"], "reads": ["pkg/server/server.go:993"]},
-    {"key": "config.yaml", "declared_in": ["cmd/root.go:20", "cmd/root.go:27"], "reads": ["cmd/root.go:20"]}
+    {
+      "key": "OPENFGA_DATASTORE_ENGINE",
+      "declared_in": [
+        "cmd/run/flags.go:96",
+        "pkg/server/config/config.go:882",
+        "docker-compose.yaml:40"
+      ],
+      "reads": [
+        "cmd/run/run.go:521"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_URI",
+      "declared_in": [
+        "cmd/run/flags.go:99",
+        "cmd/migrate/flags.go:18"
+      ],
+      "reads": [
+        "cmd/run/run.go:536",
+        "cmd/migrate/migrate.go:59"
+      ]
+    },
+    {
+      "key": "OPENFGA_DATASTORE_PASSWORD",
+      "declared_in": [
+        "cmd/run/flags.go:114",
+        "cmd/migrate/flags.go:24"
+      ],
+      "reads": [
+        "cmd/migrate/migrate.go:64"
+      ]
+    },
+    {
+      "key": "PGPASSFILE",
+      "declared_in": [
+        "pkg/storage/postgres/postgres.go:143"
+      ],
+      "reads": [
+        "pkg/storage/postgres/postgres.go:143"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_METHOD",
+      "declared_in": [
+        "cmd/run/flags.go:75",
+        "pkg/server/config/config.go:909"
+      ],
+      "reads": [
+        "cmd/run/run.go:558"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_PRESHARED_KEYS",
+      "declared_in": [
+        "cmd/run/flags.go:78"
+      ],
+      "reads": [
+        "cmd/run/run.go:564"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHN_OIDC_ISSUER",
+      "declared_in": [
+        "cmd/run/flags.go:84"
+      ],
+      "reads": [
+        "cmd/run/run.go:567"
+      ]
+    },
+    {
+      "key": "OPENFGA_GRPC_ADDR",
+      "declared_in": [
+        "cmd/run/flags.go:29",
+        "pkg/server/config/config.go:893"
+      ],
+      "reads": [
+        "cmd/run/run.go:1149"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_ENABLED",
+      "declared_in": [
+        "cmd/run/flags.go:46",
+        "pkg/server/config/config.go:898"
+      ],
+      "reads": [
+        "cmd/run/run.go:1165"
+      ]
+    },
+    {
+      "key": "OPENFGA_HTTP_ADDR",
+      "declared_in": [
+        "cmd/run/flags.go:49",
+        "pkg/server/config/config.go:899"
+      ],
+      "reads": [
+        "cmd/run/run.go:810"
+      ]
+    },
+    {
+      "key": "OPENFGA_PLAYGROUND_ENABLED",
+      "declared_in": [
+        "cmd/run/flags.go:144",
+        "docker-compose.yaml:43"
+      ],
+      "reads": [
+        "cmd/run/run.go:1210"
+      ]
+    },
+    {
+      "key": "OPENFGA_PROFILER_ENABLED",
+      "declared_in": [
+        "cmd/run/flags.go:153"
+      ],
+      "reads": [
+        "cmd/run/run.go:1017"
+      ]
+    },
+    {
+      "key": "OPENFGA_METRICS_ENABLED",
+      "declared_in": [
+        "cmd/run/flags.go:189",
+        "pkg/server/config/config.go:940"
+      ],
+      "reads": [
+        "cmd/run/run.go:1042"
+      ]
+    },
+    {
+      "key": "OPENFGA_TRACE_OTLP_ENDPOINT",
+      "declared_in": [
+        "cmd/run/flags.go:171",
+        "pkg/server/config/config.go:921",
+        "docker-compose.override.yaml:15"
+      ],
+      "reads": [
+        "internal/telemetry/tracing.go:159"
+      ]
+    },
+    {
+      "key": "OPENFGA_AUTHZEN_BASE_URL",
+      "declared_in": [
+        "cmd/run/flags.go:72"
+      ],
+      "reads": [
+        "pkg/server/authzen_configuration.go:25"
+      ]
+    },
+    {
+      "key": "OPENFGA_EXPERIMENTALS",
+      "declared_in": [
+        "cmd/run/flags.go:15"
+      ],
+      "reads": [
+        "pkg/server/server.go:993"
+      ]
+    },
+    {
+      "key": "config.yaml",
+      "declared_in": [
+        "cmd/root.go:20",
+        "cmd/root.go:27"
+      ],
+      "reads": [
+        "cmd/root.go:20"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "the gRPC services and their HTTP bindings (google.api.http annotations) are declared in the external module github.com/openfga/api/proto (go.mod:33), not in this repository; the HTTP gateway routes listed here are only those whose method and path a test of the repository calls", "class": "external_contract"},
-    {"what": "the HTTP method and path of GetStore, DeleteStore, ReadAuthorizationModel, ReadAuthorizationModels, Read, ReadChanges, BatchCheck, WriteAssertions and ReadAssertions are served by the gateway (cmd/run/run.go:785) but no Go file of the repository calls them over HTTP; the editor request file docs/http/openfga.http, which no test or workflow runs, writes the method and path of GetStore, DeleteStore, ReadChanges, Read, BatchCheck and the two model reads (lines 53, 59, 182, 201, 340, 69, 74) and none for the assertions; as documentation it is a hint, not a declaration of the binding, so these routes are not listed", "class": "external_contract"},
-    {"what": "the fully qualified gRPC name of the AuthZEN service is not written in the repository, so its six methods are listed only by their HTTP gateway paths", "class": "external_contract"},
-    {"what": "the HTTP verb of the AuthZEN endpoints /stores/{store_id}/access/v1/evaluations, /search/subject, /search/resource and /search/action (handlers Evaluations, SubjectSearch, ResourceSearch, ActionSearch in pkg/server/authzen.go, registered by RegisterAuthZenServiceHandler at cmd/run/run.go:788) is not written in the repository, so they are not listed as entry points; only evaluation (POST) and the discovery (GET) have a verb in the tests", "class": "external_contract"},
-    {"what": "the hosted playground at play.fga.dev decides which HTTP routes it calls; its code is outside the repository", "class": "outside_repository"}
+    {
+      "what": "the gRPC services and their HTTP bindings (google.api.http annotations) are declared in the external module github.com/openfga/api/proto (go.mod:33), not in this repository; the HTTP gateway routes listed here are only those whose method and path a test of the repository calls",
+      "class": "external_contract"
+    },
+    {
+      "what": "the HTTP method and path of GetStore, DeleteStore, ReadAuthorizationModel, ReadAuthorizationModels, Read, ReadChanges, BatchCheck, WriteAssertions and ReadAssertions are served by the gateway (cmd/run/run.go:785) but no Go file of the repository calls them over HTTP; the editor request file docs/http/openfga.http, which no test or workflow runs, writes the method and path of GetStore, DeleteStore, ReadChanges, Read, BatchCheck and the two model reads (lines 53, 59, 182, 201, 340, 69, 74) and none for the assertions; as documentation it is a hint, not a declaration of the binding, so these routes are not listed",
+      "class": "external_contract"
+    },
+    {
+      "what": "the fully qualified gRPC name of the AuthZEN service is not written in the repository, so its six methods are listed only by their HTTP gateway paths",
+      "class": "external_contract"
+    },
+    {
+      "what": "the HTTP verb of the AuthZEN endpoints /stores/{store_id}/access/v1/evaluations, /search/subject, /search/resource and /search/action (handlers Evaluations, SubjectSearch, ResourceSearch, ActionSearch in pkg/server/authzen.go, registered by RegisterAuthZenServiceHandler at cmd/run/run.go:788) is not written in the repository, so they are not listed as entry points; only evaluation (POST) and the discovery (GET) have a verb in the tests",
+      "class": "external_contract"
+    },
+    {
+      "what": "the hosted playground at play.fga.dev decides which HTTP routes it calls; its code is outside the repository",
+      "class": "outside_repository"
+    }
   ]
 }

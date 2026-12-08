@@ -25,7 +25,10 @@
         "pytest",
         "Zensical",
         "FastAPI tutorials"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models."
     }
   ],
   "module_edges": [],

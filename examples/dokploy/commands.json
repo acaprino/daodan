@@ -611,19 +611,10 @@
       "unit": "dokploy",
       "root": "apps/dokploy",
       "argv": [
-        "tsx",
-        "-r",
-        "dotenv/config",
-        "setup.ts",
-        "&&",
-        "sleep",
-        "5",
-        "&&",
         "pnpm",
         "run",
-        "migration:run"
+        "setup"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/dokploy/package.json:12",
@@ -1194,8 +1185,10 @@
       "declared_in": "package.json:16",
       "has": "\"server:dev\": \"pnpm --filter=server run dev\"",
       "what": "Root wrapper running @dokploy/server esbuild + declaration build script (named dev in packages/server/package.json).",
-      "note": "Uses --filter=server whereas packages/server/package.json declares name \"@dokploy/server\".",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@dokploy/server"
+      ]
     },
     {
       "kind": "builds",
@@ -1212,8 +1205,10 @@
       "declared_in": "package.json:17",
       "has": "\"server:build\": \"pnpm --filter=server run build\"",
       "what": "Root wrapper building packages/server.",
-      "note": "Uses --filter=server whereas packages/server/package.json declares name \"@dokploy/server\".",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@dokploy/server"
+      ]
     },
     {
       "kind": "builds",
@@ -1234,7 +1229,10 @@
         "Dockerfile.server:20"
       ],
       "what": "Builds @dokploy/server inside the multi-stage Dockerfiles.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@dokploy/server"
+      ]
     },
     {
       "kind": "builds",
@@ -1293,7 +1291,10 @@
         }
       ],
       "what": "Builds apps/api inside Dockerfile.server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@dokploy/api"
+      ]
     },
     {
       "kind": "builds",
@@ -1321,7 +1322,10 @@
         }
       ],
       "what": "Builds apps/schedules inside Dockerfile.schedule.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@dokploy/schedules"
+      ]
     },
     {
       "kind": "builds",
@@ -1351,15 +1355,10 @@
       "unit": "dokploy",
       "root": "apps/dokploy",
       "argv": [
-        "npm",
+        "pnpm",
         "run",
-        "build-server",
-        "&&",
-        "npm",
-        "run",
-        "build-next"
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/dokploy/package.json:8",
@@ -1368,20 +1367,9 @@
         {
           "root": "packages/server",
           "argv": [
-            "npm",
+            "pnpm",
             "run",
-            "switch:prod",
-            "&&",
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.server.json",
-            "&&",
-            "tsc-alias",
-            "-p",
-            "tsconfig.server.json"
+            "build"
           ],
           "declared_in": "packages/server/package.json:22"
         }
@@ -1472,14 +1460,10 @@
       "unit": "@dokploy/api",
       "root": "apps/api",
       "argv": [
-        "rimraf",
-        "dist",
-        "&&",
-        "tsc",
-        "--project",
-        "tsconfig.json"
+        "pnpm",
+        "run",
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/api/package.json:8",
@@ -1489,20 +1473,9 @@
         {
           "root": "packages/server",
           "argv": [
-            "npm",
+            "pnpm",
             "run",
-            "switch:prod",
-            "&&",
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.server.json",
-            "&&",
-            "tsc-alias",
-            "-p",
-            "tsconfig.server.json"
+            "build"
           ],
           "declared_in": "packages/server/package.json:22"
         }
@@ -1515,14 +1488,10 @@
       "unit": "@dokploy/schedules",
       "root": "apps/schedules",
       "argv": [
-        "rimraf",
-        "dist",
-        "&&",
-        "tsc",
-        "--project",
-        "tsconfig.build.json"
+        "pnpm",
+        "run",
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/schedules/package.json:6",
@@ -1532,20 +1501,9 @@
         {
           "root": "packages/server",
           "argv": [
-            "npm",
+            "pnpm",
             "run",
-            "switch:prod",
-            "&&",
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.server.json",
-            "&&",
-            "tsc-alias",
-            "-p",
-            "tsconfig.server.json"
+            "build"
           ],
           "declared_in": "packages/server/package.json:22"
         }
@@ -1558,22 +1516,10 @@
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
-        "npm",
+        "pnpm",
         "run",
-        "switch:prod",
-        "&&",
-        "rimraf",
-        "dist",
-        "&&",
-        "tsc",
-        "--project",
-        "tsconfig.server.json",
-        "&&",
-        "tsc-alias",
-        "-p",
-        "tsconfig.server.json"
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/server/package.json:22",
@@ -1587,20 +1533,10 @@
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
-        "rimraf",
-        "dist",
-        "&&",
         "pnpm",
-        "esbuild",
-        "&&",
-        "tsc",
-        "--emitDeclarationOnly",
-        "--outDir",
-        "dist",
-        "-p",
-        "tsconfig.server.json"
+        "run",
+        "dev"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/server/package.json:26",
@@ -1613,15 +1549,10 @@
       "unit": "@dokploy/server",
       "root": "packages/server",
       "argv": [
-        "tsx",
-        "./esbuild.config.ts",
-        "&&",
-        "tsc",
-        "--project",
-        "tsconfig.server.json",
-        "--emitDeclarationOnly"
+        "pnpm",
+        "run",
+        "esbuild"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/server/package.json:27",
@@ -1878,17 +1809,10 @@
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
-        "node",
-        "-r",
-        "dotenv/config",
-        "dist/migration.mjs",
-        "&&",
-        "node",
-        "-r",
-        "dotenv/config",
-        "dist/server.mjs"
+        "pnpm",
+        "run",
+        "start"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/dokploy/package.json:9",
@@ -1900,13 +1824,9 @@
         {
           "root": "apps/dokploy",
           "argv": [
-            "npm",
+            "pnpm",
             "run",
-            "build-server",
-            "&&",
-            "npm",
-            "run",
-            "build-next"
+            "build"
           ],
           "declared_in": "apps/dokploy/package.json:8"
         }
@@ -2114,12 +2034,9 @@
         {
           "root": "apps/api",
           "argv": [
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.json"
+            "pnpm",
+            "run",
+            "build"
           ],
           "declared_in": "apps/api/package.json:8"
         }
@@ -2253,12 +2170,9 @@
         {
           "root": "apps/schedules",
           "argv": [
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.build.json"
+            "pnpm",
+            "run",
+            "build"
           ],
           "declared_in": "apps/schedules/package.json:6"
         }
@@ -2421,84 +2335,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Web application",
-      "root": ".",
-      "argv": [
-        "pnpm",
-        "run",
-        "dokploy:dev"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": 3000,
-      "port_in": "apps/dokploy/server/server.ts:32",
-      "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pnpm",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": "Dockerfile:15"
-        },
-        {
-          "root": "packages/server",
-          "argv": [
-            "node",
-            "scripts/switchToSrc.js"
-          ],
-          "declared_in": "packages/server/package.json:24"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "pnpm",
-            "run",
-            "dokploy:setup"
-          ],
-          "declared_in": "package.json:9"
-        }
-      ],
-      "needs": {
-        "services": [
-          {
-            "name": "Docker",
-            "at": "apps/dokploy/setup.ts:19"
-          },
-          {
-            "name": "PostgreSQL",
-            "at": "packages/server/src/setup/postgres-setup.ts:5"
-          },
-          {
-            "name": "Traefik",
-            "at": "apps/dokploy/setup.ts:23"
-          }
-        ],
-        "env": [
-          {
-            "name": "DATABASE_URL",
-            "at": "apps/dokploy/.env.example:1"
-          }
-        ]
-      },
-      "rests_on": [
-        "CONTRIBUTING.md:74",
-        "CONTRIBUTING.md:86",
-        "package.json:9",
-        "package.json:10",
-        "packages/server/package.json:24",
-        "apps/dokploy/server/server.ts:32"
-      ],
-      "why": "No single compose file boots the monorepo; self-hosted Dokploy runs end-to-end once pnpm install, @dokploy/server switch:dev, and dokploy:setup (Docker Swarm, Traefik, Postgres 16, Drizzle migrations) complete before dokploy:dev. In cloud mode (IS_CLOUD=true), apps/api (+ dev:inngest), apps/schedules (with Redis), and apps/monitoring run alongside it in separate terminals.",
-      "what": "Starts the complete self-hosted Dokploy local development stack on port 3000.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "debug",
       "unit": "dokploy",
       "interface": "Web application",
@@ -2519,13 +2355,9 @@
         {
           "root": "apps/dokploy",
           "argv": [
-            "npm",
+            "pnpm",
             "run",
-            "build-server",
-            "&&",
-            "npm",
-            "run",
-            "build-next"
+            "build"
           ],
           "declared_in": "apps/dokploy/package.json:8"
         },
@@ -2565,12 +2397,9 @@
         {
           "root": "apps/api",
           "argv": [
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.json"
+            "pnpm",
+            "run",
+            "build"
           ],
           "declared_in": "apps/api/package.json:8"
         }
@@ -2600,12 +2429,9 @@
         {
           "root": "apps/schedules",
           "argv": [
-            "rimraf",
-            "dist",
-            "&&",
-            "tsc",
-            "--project",
-            "tsconfig.build.json"
+            "pnpm",
+            "run",
+            "build"
           ],
           "declared_in": "apps/schedules/package.json:6"
         }
@@ -4326,12 +4152,6 @@
       "why": "No Playwright or Cypress tests exist; .github/workflows/upgrade-integration-test.yml exercises endpoints with curl only."
     },
     {
-      "class": "not_started",
-      "unit": "@dokploy/server",
-      "what": "@dokploy/server is a shared library package and is never started as a standalone process",
-      "why": "Imported by apps/dokploy, apps/api, and apps/schedules."
-    },
-    {
       "class": "no_debug",
       "unit": "emails",
       "what": "No debug command for packages/server/src/emails",
@@ -4406,8 +4226,8 @@
     {
       "class": "not_established",
       "unit": "dokploy",
-      "what": "Declared scripts db:seed (apps/dokploy/package.json:33 -> ./server/db/seed.ts) and manual-migration:run (apps/dokploy/package.json:23 -> migrate.ts) point to missing files; root package.json scripts server:script, server:dev, and server:build pass --filter=server while the package is named @dokploy/server",
-      "why": "Referenced files do not exist in this commit and the --filter=server selector does not match the scoped name @dokploy/server without pnpm resolving it."
+      "what": "Declared scripts db:seed (apps/dokploy/package.json:33 -> ./server/db/seed.ts) and manual-migration:run (apps/dokploy/package.json:23 -> migrate.ts) point to missing files",
+      "why": "apps/dokploy/server/db/seed.ts and apps/dokploy/migrate.ts do not exist at this commit."
     }
   ]
 }

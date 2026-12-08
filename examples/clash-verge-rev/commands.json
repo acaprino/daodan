@@ -415,7 +415,7 @@
       "has": "tauri dev",
       "what": "Starts the native desktop application in development mode. Tauri starts the Vite server automatically.",
       "in_daodan": "not measured",
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Tauri desktop application",
       "port": 3000,
       "port_in": "src-tauri/tauri.conf.json:27",
@@ -479,7 +479,7 @@
       "has": "tauri dev -f tauri-dev",
       "what": "Starts the desktop app in development mode with the optional Tauri DevTools plugin enabled.",
       "in_daodan": "not measured",
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Tauri desktop application",
       "port": 3000,
       "port_in": "src-tauri/tauri.conf.json:27",
@@ -933,70 +933,8 @@
             "at": ".github/workflows/lint-clippy.yml:44"
           }
         ]
-      }
-    },
-    {
-      "kind": "tests",
-      "unit": null,
-      "root": ".",
-      "argv": [
-        "pnpm",
-        "gen:contract",
-        "--check"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/contract-parity.yml:80",
-      "has": "pnpm gen:contract --check",
-      "what": "Checks that the generated frontend bindings match the Rust contract. CI provisions the sidecar placeholders first.",
-      "in_daodan": "not measured",
-      "runner": "contract parity check",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pnpm",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/workflows/contract-parity.yml:69"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "bash",
-            "-e",
-            "-c",
-            "mkdir -p src-tauri/sidecar src-tauri/resources dist\ntouch dist/index.html\nfor bin in clash-verge-service clash-verge-service-install clash-verge-service-uninstall verge-mihomo verge-mihomo-alpha; do\n  touch \"src-tauri/sidecar/${bin}-x86_64-unknown-linux-gnu\"\ndone"
-          ],
-          "declared_in": ".github/workflows/contract-parity.yml:72"
-        }
-      ],
-      "also_in": [
-        ".github/workflows/contract-parity.yml:71",
-        "CONTRIBUTING.md:162"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js 26.14.0",
-            "at": ".tool-versions:1"
-          },
-          {
-            "name": "pnpm 12.25.1",
-            "at": ".tool-versions:2"
-          },
-          {
-            "name": "Rust 1.100.1",
-            "at": "rust-toolchain.toml:2"
-          },
-          {
-            "name": "Platform Tauri prerequisites",
-            "at": "CONTRIBUTING.md:31"
-          }
-        ]
       },
-      "whole_system": true
+      "scope": "unit"
     },
     {
       "kind": "builds",
@@ -1030,6 +968,138 @@
       "declared_in": ".github/workflows/release.yml:480",
       "has": "uses: tauri-apps/tauri-action@v1.0.0",
       "what": "Packages the Windows release variant that bundles a fixed WebView2 runtime.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-draft",
+      "root": "crates/clash-verge-draft",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml:2",
+      "has": "name = \"clash-verge-draft\"",
+      "evidence": "crates/clash-verge-draft/tests/test_me.rs:12",
+      "what": "Unit and integration tests of the draft crate.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-task",
+      "root": "crates/clash-verge-task",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-task/Cargo.toml:2",
+      "has": "name = \"clash-verge-task\"",
+      "evidence": "crates/clash-verge-task/tests/drivers.rs:60",
+      "what": "Integration tests of the task drivers.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-limiter",
+      "root": "crates/clash-verge-limiter",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-limiter/Cargo.toml:2",
+      "has": "name = \"clash-verge-limiter\"",
+      "evidence": "crates/clash-verge-limiter/src/lib.rs:77",
+      "what": "Unit tests of the limiter.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-signal",
+      "root": "crates/clash-verge-signal",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "crates/clash-verge-signal/Cargo.toml:2",
+      "has": "name = \"clash-verge-signal\"",
+      "evidence": "crates/clash-verge-signal/src/lib.rs:77",
+      "what": "Unit tests of the signal bridge.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-media-unlock",
+      "root": "crates/clash-verge-media-unlock",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml:2",
+      "has": "name = \"clash-verge-media-unlock\"",
+      "what": "Builds the media-unlock crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-logging",
+      "root": "crates/clash-verge-logging",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml:2",
+      "has": "name = \"clash-verge-logging\"",
+      "what": "Builds the logging crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "root": "crates/tauri-plugin-clash-verge-sysinfo",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml:2",
+      "has": "name = \"tauri-plugin-clash-verge-sysinfo\"",
+      "what": "Builds the sysinfo Tauri plugin, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clash-verge-i18n",
+      "root": "crates/clash-verge-i18n",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/clash-verge-i18n/Cargo.toml:2",
+      "has": "name = \"clash-verge-i18n\"",
+      "what": "Builds the i18n crate, which has no tests.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -1094,12 +1164,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": null,
-      "what": "Cargo support crates have no independent application startup.",
-      "why": "The virtual workspace links these libraries into the application rather than shipping separate command-line entry points."
-    },
-    {
       "class": "outside_repository",
       "unit": null,
       "what": "The specialized macOS performance runner is maintained separately.",
@@ -1126,7 +1190,7 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Linters, formatting, publication, and signing are distinct from the lifecycle commands.",
+      "what": "Linters, formatting, publication, and signing are distinct from the lifecycle commands; so is pnpm gen:contract --check (.github/workflows/contract-parity.yml:80), which checks that the generated IPC bindings are up to date.",
       "why": "package.json and release workflows declare these tasks; they are outside starts, prepares, builds, tests, and debug."
     }
   ]

@@ -686,7 +686,11 @@
         }
       ],
       "what": "Runs one of two shards of the end-to-end tests; Playwright starts the server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "plausible",
+        "assets"
+      ]
     },
     {
       "kind": "tests",
@@ -717,7 +721,11 @@
       },
       "what": "Runs the end-to-end tests; Playwright starts mix phx.server with MIX_ENV=e2e_test.",
       "note": "The port is the one the workflow gives.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "plausible",
+        "assets"
+      ]
     },
     {
       "kind": "tests",
@@ -6087,40 +6095,10 @@
       "why": "The esbuild and tailwind of Mix bundle it into priv/static and the server serves it."
     },
     {
-      "class": "not_started",
-      "unit": "e2e",
-      "what": "The end-to-end tests are not started.",
-      "why": "The module holds only tests."
-    },
-    {
-      "class": "not_started",
-      "unit": "@plausible-analytics/tracker",
-      "what": "The package is not started.",
-      "why": "It is the published library."
-    },
-    {
-      "class": "not_started",
-      "unit": "test/e2e",
-      "what": "The Terraform module is not started.",
-      "why": "It declares the checks of the hosted product."
-    },
-    {
       "class": "no_tests",
       "unit": "@plausible-analytics/tracker",
       "what": "The package has no tests of its own.",
       "why": "Its test script prints that the testing is done in the tracker folder and fails."
-    },
-    {
-      "class": "no_tests",
-      "unit": "test/e2e",
-      "what": "The Terraform module has no tests.",
-      "why": "It only declares resources."
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "e2e",
-      "what": "Only interface tests.",
-      "why": "The module holds the Playwright suite."
     },
     {
       "class": "no_unit_tests",
@@ -6148,21 +6126,9 @@
     },
     {
       "class": "no_debug",
-      "unit": "e2e",
-      "what": "No debug command of its own.",
-      "why": "The Mix alias of the root forwards the Playwright flags."
-    },
-    {
-      "class": "no_debug",
       "unit": "@plausible-analytics/tracker",
       "what": "No debug command.",
       "why": "The package is not started."
-    },
-    {
-      "class": "no_debug",
-      "unit": "test/e2e",
-      "what": "No debug command.",
-      "why": "The module is not started."
     },
     {
       "class": "other_kind",

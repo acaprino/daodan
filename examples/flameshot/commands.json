@@ -1556,34 +1556,16 @@
       "why": "No test files or CTest targets exercise src/windows-cli.cpp."
     },
     {
-      "class": "no_tests",
-      "unit": "docs/dev",
-      "what": "docs/dev has no tests",
-      "why": "docs/dev/Makefile declares only serve, build, and clean targets."
-    },
-    {
       "class": "no_ui_tests",
       "unit": "flameshot",
       "what": "most GUI interfaces lack automated UI tests, and tests/action_options.sh requires manual interaction",
       "why": "tests/action_options.sh pauses for human Enter presses and visual inspection, and Tray icon menu, Capture Launcher, Configuration, Pinned screenshot, Open With, Upload image, Upload History, and About have no automated UI tests."
     },
     {
-      "class": "no_ui_tests",
-      "unit": "docs/dev",
-      "what": "Developer documentation web interface has no UI tests",
-      "why": "No browser or link-check test runner is configured for docs/dev."
-    },
-    {
       "class": "no_debug",
       "unit": "flameshot-cli",
       "what": "no debug command for flameshot-cli",
       "why": "No debug configuration is declared, and flameshot-cli.exe immediately spawns flameshot.exe as a child process."
-    },
-    {
-      "class": "no_debug",
-      "unit": "docs/dev",
-      "what": "no debug command for docs/dev",
-      "why": "docs/dev is a static MkDocs/Doxygen documentation build without an attachable runtime debugger."
     },
     {
       "class": "secret_in_source",

@@ -121,9 +121,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/jesseduffield/lazygit | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:4"}]` | Go, tcell, Git, just |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/jesseduffield/lazygit | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.26.x", "declared_in": ".github/workflows/ci.yml:4"}]` | Go, tcell, Git, just | yes | Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing. |
 
 ## 7. Edges between modules
 

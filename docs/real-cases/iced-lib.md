@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 0 |
 | stores | 2 |
-| declared commands | 19 |
+| declared commands | 26 |
 | proposed commands | 0 |
 | environment variables | 3 |
 | of which secret | 0 |
@@ -251,81 +251,81 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| iced | . | cargo | Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_beacon | beacon | cargo | beacon/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_core | core | cargo | core/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_debug | debug | cargo | debug/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_devtools | devtools | cargo | devtools/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| arc | examples/arc | cargo | examples/arc/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| bezier_tool | examples/bezier_tool | cargo | examples/bezier_tool/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| changelog | examples/changelog | cargo | examples/changelog/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| checkbox | examples/checkbox | cargo | examples/checkbox/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| clock | examples/clock | cargo | examples/clock/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| color_palette | examples/color_palette | cargo | examples/color_palette/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| combo_box | examples/combo_box | cargo | examples/combo_box/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| component | examples/component | cargo | examples/component/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| counter | examples/counter | cargo | examples/counter/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| custom_quad | examples/custom_quad | cargo | examples/custom_quad/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| custom_shader | examples/custom_shader | cargo | examples/custom_shader/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| custom_widget | examples/custom_widget | cargo | examples/custom_widget/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| delineate | examples/delineate | cargo | examples/delineate/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| download_progress | examples/download_progress | cargo | examples/download_progress/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| editor | examples/editor | cargo | examples/editor/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| events | examples/events | cargo | examples/events/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| exit | examples/exit | cargo | examples/exit/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| ferris | examples/ferris | cargo | examples/ferris/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| gallery | examples/gallery | cargo | examples/gallery/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| game_of_life | examples/game_of_life | cargo | examples/game_of_life/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| geometry | examples/geometry | cargo | examples/geometry/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| gradient | examples/gradient | cargo | examples/gradient/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| integration | examples/integration | cargo | examples/integration/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| layout | examples/layout | cargo | examples/layout/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| lazy | examples/lazy | cargo | examples/lazy/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| loading_spinners | examples/loading_spinners | cargo | examples/loading_spinners/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| loupe | examples/loupe | cargo | examples/loupe/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| markdown | examples/markdown | cargo | examples/markdown/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| modal | examples/modal | cargo | examples/modal/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| multi_window | examples/multi_window | cargo | examples/multi_window/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| multitouch | examples/multitouch | cargo | examples/multitouch/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| pane_grid | examples/pane_grid | cargo | examples/pane_grid/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| pick_list | examples/pick_list | cargo | examples/pick_list/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| pokedex | examples/pokedex | cargo | examples/pokedex/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| progress_bar | examples/progress_bar | cargo | examples/progress_bar/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| qr_code | examples/qr_code | cargo | examples/qr_code/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| sandpiles | examples/sandpiles | cargo | examples/sandpiles/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| screenshot | examples/screenshot | cargo | examples/screenshot/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| scrollable | examples/scrollable | cargo | examples/scrollable/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| sierpinski_triangle | examples/sierpinski_triangle | cargo | examples/sierpinski_triangle/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| slider | examples/slider | cargo | examples/slider/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| solar_system | examples/solar_system | cargo | examples/solar_system/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| stopwatch | examples/stopwatch | cargo | examples/stopwatch/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| styling | examples/styling | cargo | examples/styling/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| svg | examples/svg | cargo | examples/svg/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| system_information | examples/system_information | cargo | examples/system_information/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| table | examples/table | cargo | examples/table/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| text | examples/text | cargo | examples/text/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| the_matrix | examples/the_matrix | cargo | examples/the_matrix/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| toast | examples/toast | cargo | examples/toast/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| todos | examples/todos | cargo | examples/todos/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| tour | examples/tour | cargo | examples/tour/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| url_handler | examples/url_handler | cargo | examples/url_handler/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| vectorial_text | examples/vectorial_text | cargo | examples/vectorial_text/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| websocket | examples/websocket | cargo | examples/websocket/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_futures | futures | cargo | futures/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_graphics | graphics | cargo | graphics/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_highlighter | highlighter | cargo | highlighter/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_program | program | cargo | program/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_renderer | renderer | cargo | renderer/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_runtime | runtime | cargo | runtime/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_selector | selector | cargo | selector/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_test | test | cargo | test/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_tester | tester | cargo | tester/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_vello_cpu | vello_cpu | cargo | vello_cpu/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_wgpu | wgpu | cargo | wgpu/Cargo.toml | Cargo.lock | rust | cargo, rust, wgpu |
-| iced_widget | widget | cargo | widget/Cargo.toml | Cargo.lock | rust | cargo, rust |
-| iced_winit | winit | cargo | winit/Cargo.toml | Cargo.lock | rust | cargo, rust, winit |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iced | library | . | cargo | Cargo.toml | Cargo.lock | rust | cargo, rust | no | Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API. |
+| iced_beacon | library | beacon | cargo | beacon/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Client/server protocol used to monitor and supervise iced applications. |
+| iced_core | library | core | cargo | core/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Core types and ideas of iced shared by every other crate (layout, widgets, events, colors). |
+| iced_debug | library | debug | cargo | debug/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Pluggable debugging API that iced applications call to report metrics and hot reloading. |
+| iced_devtools | library | devtools | cargo | devtools/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Developer tools overlay that can be attached to any iced program. |
+| arc | example | examples/arc | cargo | examples/arc/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that uses the `Canvas` widget to draw a rotating arc. |
+| bezier_tool | example | examples/bezier_tool | cargo | examples/bezier_tool/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget. |
+| changelog | example | examples/changelog | cargo | examples/changelog/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating changelog. |
+| checkbox | example | examples/checkbox | cargo | examples/checkbox/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A box that can be checked. |
+| clock | example | examples/clock | cargo | examples/clock/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time. |
+| color_palette | example | examples/color_palette | cargo | examples/color_palette/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A color palette generator, based on a user-defined root color. |
+| combo_box | example | examples/combo_box | cargo | examples/combo_box/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A dropdown list of searchable and selectable options. |
+| component | example | examples/component | cargo | examples/component/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating component. |
+| counter | example | examples/counter | cargo | examples/counter/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: The classic counter example explained in the `README`. |
+| custom_quad | example | examples/custom_quad | cargo | examples/custom_quad/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating custom quad. |
+| custom_shader | example | examples/custom_shader | cargo | examples/custom_shader/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating custom shader. |
+| custom_widget | example | examples/custom_widget | cargo | examples/custom_widget/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A demonstration of how to build a custom widget that draws a circle. |
+| delineate | example | examples/delineate | cargo | examples/delineate/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating delineate. |
+| download_progress | example | examples/download_progress | cargo | examples/download_progress/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress. |
+| editor | example | examples/editor | cargo | examples/editor/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating editor. |
+| events | example | examples/events | cargo | examples/events/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A log of native events displayed using a conditional `Subscription`. |
+| exit | example | examples/exit | cargo | examples/exit/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: how to exit an application based on user input. |
+| ferris | example | examples/ferris | cargo | examples/ferris/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating ferris. |
+| gallery | example | examples/gallery | cargo | examples/gallery/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating gallery. |
+| game_of_life | example | examples/game_of_life | cargo | examples/game_of_life/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An interactive version of the Game of Life, invented by John Horton Conway. |
+| geometry | example | examples/geometry | cargo | examples/geometry/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`. |
+| gradient | example | examples/gradient | cargo | examples/gradient/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating gradient. |
+| integration | example | examples/integration | cargo | examples/integration/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application. |
+| layout | example | examples/layout | cargo | examples/layout/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating layout. |
+| lazy | example | examples/lazy | cargo | examples/lazy/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating lazy. |
+| loading_spinners | example | examples/loading_spinners | cargo | examples/loading_spinners/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: Example implementation of animated indeterminate loading spinners. |
+| loupe | example | examples/loupe | cargo | examples/loupe/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating loupe. |
+| markdown | example | examples/markdown | cargo | examples/markdown/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating markdown. |
+| modal | example | examples/modal | cargo | examples/modal/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating modal. |
+| multi_window | example | examples/multi_window | cargo | examples/multi_window/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating multi window. |
+| multitouch | example | examples/multitouch | cargo | examples/multitouch/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating multitouch. |
+| pane_grid | example | examples/pane_grid | cargo | examples/pane_grid/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A grid of panes that can be split, resized, and reorganized. |
+| pick_list | example | examples/pick_list | cargo | examples/pick_list/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A dropdown list of selectable options. |
+| pokedex | example | examples/pokedex | cargo | examples/pokedex/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that loads a random Pokédex entry using the PokéAPI. |
+| progress_bar | example | examples/progress_bar | cargo | examples/progress_bar/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple progress bar that can be filled by using a slider. |
+| qr_code | example | examples/qr_code | cargo | examples/qr_code/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A basic QR code generator that showcases the `QRCode` widget. |
+| sandpiles | example | examples/sandpiles | cargo | examples/sandpiles/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating sandpiles. |
+| screenshot | example | examples/screenshot | cargo | examples/screenshot/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating screenshot. |
+| scrollable | example | examples/scrollable | cargo | examples/scrollable/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An example showcasing the various size and style options for the Scrollable. |
+| sierpinski_triangle | example | examples/sierpinski_triangle | cargo | examples/sierpinski_triangle/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple Sierpiński triangle Emulator, use canvas and slider. |
+| slider | example | examples/slider | cargo | examples/slider/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values. |
+| solar_system | example | examples/solar_system | cargo | examples/solar_system/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms. |
+| stopwatch | example | examples/stopwatch | cargo | examples/stopwatch/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A watch with start/stop and reset buttons showcasing how to listen to time. |
+| styling | example | examples/styling | cargo | examples/styling/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An example showcasing custom styling with a light and dark theme. |
+| svg | example | examples/svg | cargo | examples/svg/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget. |
+| system_information | example | examples/system_information | cargo | examples/system_information/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating system information. |
+| table | example | examples/table | cargo | examples/table/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating table. |
+| text | example | examples/text | cargo | examples/text/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating text. |
+| the_matrix | example | examples/the_matrix | cargo | examples/the_matrix/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating the matrix. |
+| toast | example | examples/toast | cargo | examples/toast/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating toast. |
+| todos | example | examples/todos | cargo | examples/todos/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A todos tracker inspired by TodoMVC. |
+| tour | example | examples/tour | cargo | examples/tour/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced. |
+| url_handler | example | examples/url_handler | cargo | examples/url_handler/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating url handler. |
+| vectorial_text | example | examples/vectorial_text | cargo | examples/vectorial_text/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example application demonstrating vectorial text. |
+| websocket | example | examples/websocket | cargo | examples/websocket/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Iced example: A simple example that keeps a WebSocket connection open to an echo server. |
+| iced_futures | library | futures | cargo | futures/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Commands, subscriptions and future executors used by the iced runtime. |
+| iced_graphics | library | graphics | cargo | graphics/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Backend-agnostic graphics types used to build an iced renderer. |
+| iced_highlighter | library | highlighter | cargo | highlighter/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Syntax highlighter for iced text editors. |
+| iced_program | library | program | cargo | program/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Definition of an iced program shared by the runtimes and tools. |
+| iced_renderer | library | renderer | cargo | renderer/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Official iced renderer that selects between the wgpu and vello_cpu backends. |
+| iced_runtime | library | runtime | cargo | runtime/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Renderer-agnostic runtime of iced that drives the user interface and tasks. |
+| iced_selector | library | selector | cargo | selector/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Abstractions for selecting data from the iced widget tree. |
+| iced_test | test | test | cargo | test/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Library for testing iced applications in headless mode. |
+| iced_tester | library | tester | cargo | tester/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Test recorder, editor and runner attached to an iced application at run time through the tester feature. |
+| iced_vello_cpu | library | vello_cpu | cargo | vello_cpu/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Software renderer for iced built on vello_cpu. |
+| iced_wgpu | library | wgpu | cargo | wgpu/Cargo.toml | Cargo.lock | rust | cargo, rust, wgpu | no | GPU renderer for iced built on wgpu. |
+| iced_widget | library | widget | cargo | widget/Cargo.toml | Cargo.lock | rust | cargo, rust | no | Built-in widgets of iced. |
+| iced_winit | library | winit | cargo | winit/Cargo.toml | Cargo.lock | rust | cargo, rust, winit | no | Native windowing runtime for iced built on winit. |
 
 ## 7. Edges between modules
 
@@ -496,27 +496,34 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | needs | note | also_in | env | before | whole_system | runner |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | tour |  | . | cargo, run, --package, tour | project | dichiarato | examples/README.md:25 | cargo run --package tour | Open the widget tour native window. | not measured | yes | desktop |  |  |  |  |  |  |  |
-| starts | todos | Todos example | . | cargo, run, --package, todos | project | dichiarato | examples/README.md:41 | cargo run --package todos | Open the Todos example in a native window. | not measured | yes | desktop |  |  |  |  |  |  |  |
-| starts | game_of_life |  | . | cargo, run, --package, game_of_life | project | dichiarato | examples/README.md:59 | cargo run --package game_of_life | Run the interactive Game of Life example. | not measured | yes | desktop |  |  |  |  |  |  |  |
-| starts | styling |  | . | cargo, run, --package, styling | project | dichiarato | examples/README.md:76 | cargo run --package styling | Open the custom styling demonstration. | not measured | yes | desktop |  |  |  |  |  |  |  |
-| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:20 | cargo build --verbose --profile release-opt --package todos | Build the optimized Linux example binary. | not measured |  |  | `{"tools": [{"name": "Linux libxkbcommon-dev", "at": ".github/workflows/build.yml:18"}]}` |  |  |  |  |  |  |
-| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:49 | cargo build --verbose --profile release-opt --package todos | Build the optimized Windows example binary. | not measured |  |  |  | CI adjusts CRT linkage and the example subsystem before the build. | .github/workflows/build.yml:43, .github/workflows/build.yml:47 |  |  |  |  |
-| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:64 | cargo build --verbose --profile release-opt --package todos | Build the optimized macOS example binary. | not measured |  |  |  |  |  | `{"MACOSX_DEPLOYMENT_TARGET": "10.14"}` |  |  |  |
-| prepares | todos |  | . | cargo, install, cargo-deb | ci | dichiarato | .github/workflows/build.yml:12 | cargo install cargo-deb | Install the Debian packaging helper for the Linux example release. | not measured |  |  |  |  |  |  |  |  |  |
-| builds | todos |  | . | cargo, deb, --no-build, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:27 | cargo deb --no-build | Package the previously built Linux example as a Debian archive. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cargo-deb"], "declared_in": ".github/workflows/build.yml:12"}, {"root": ".", "argv": ["cargo", "build", "--verbose", "--profile", "release-opt", "--package", "todos"], "declared_in": ".github/workflows/build.yml:20"}]` |  |  |
-| prepares | todos |  | . | cargo, install, cross | ci | dichiarato | .github/workflows/build.yml:79 | cargo install cross | Install the cross-compilation adapter used in the Raspberry Pi example builds. | not measured |  |  |  |  |  |  |  |  |  |
-| builds | todos |  | . | cross, build, --verbose, --profile, release-opt, --package, todos, --target, aarch64-unknown-linux-gnu | ci | dichiarato | .github/workflows/build.yml:81 | cross build --verbose | Cross-compile the optimized Todos binary for aarch64-unknown-linux-gnu. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cross"], "declared_in": ".github/workflows/build.yml:79"}]` |  |  |
-| builds | todos |  | . | cross, build, --verbose, --profile, release-opt, --package, todos, --target, armv7-unknown-linux-gnueabihf | ci | dichiarato | .github/workflows/build.yml:88 | cross build --verbose | Cross-compile the optimized Todos binary for armv7-unknown-linux-gnueabihf. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cross"], "declared_in": ".github/workflows/build.yml:79"}]` |  |  |
-| builds | iced |  | . | cargo, check, --package, iced, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:13 | cargo check --package iced | Compile-check the library for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |
-| builds | tour |  | . | cargo, build, --package, tour, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:15 | cargo build --package tour | Build the tour example for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |
-| builds | todos |  | . | cargo, build, --package, todos, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:17 | cargo build --package todos | Build the todos example for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |
-| builds | iced_widget |  | . | cargo, check, --package, iced_widget, --features, image,svg,canvas | ci | dichiarato | .github/workflows/check.yml:25 | cargo check --package iced_widget | Compile-check the standalone widget crate with image, SVG and canvas features. | not measured |  |  |  |  |  |  |  |  |  |
-| tests |  |  | . | cargo, test, --verbose, --workspace | ci | dichiarato | .github/workflows/test.yml:26 | cargo test --verbose --workspace | Run the standard workspace tests. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test |
-| tests |  |  | . | cargo, test, --verbose, --workspace, --, --ignored | ci | dichiarato | .github/workflows/test.yml:27 | cargo test --verbose --workspace | Run the ignored workspace tests. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test |
-| tests |  |  | . | cargo, test, --verbose, --workspace, --all-features | ci | dichiarato | .github/workflows/test.yml:28 | cargo test --verbose --workspace | Run workspace tests with all features. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | needs | note | also_in | env | before | whole_system | runner | targets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| starts | tour |  | . | cargo, run, --package, tour | project | dichiarato | examples/README.md:25 | cargo run --package tour | Open the widget tour native window. | not measured | yes | desktop |  |  |  |  |  |  |  |  |
+| starts | todos | Todos example | . | cargo, run, --package, todos | project | dichiarato | examples/README.md:41 | cargo run --package todos | Open the Todos example in a native window. | not measured | yes | desktop |  |  |  |  |  |  |  |  |
+| starts | game_of_life |  | . | cargo, run, --package, game_of_life | project | dichiarato | examples/README.md:59 | cargo run --package game_of_life | Run the interactive Game of Life example. | not measured | yes | desktop |  |  |  |  |  |  |  |  |
+| starts | styling |  | . | cargo, run, --package, styling | project | dichiarato | examples/README.md:76 | cargo run --package styling | Open the custom styling demonstration. | not measured | yes | desktop |  |  |  |  |  |  |  |  |
+| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:20 | cargo build --verbose --profile release-opt --package todos | Build the optimized Linux example binary. | not measured |  |  | `{"tools": [{"name": "Linux libxkbcommon-dev", "at": ".github/workflows/build.yml:18"}]}` |  |  |  |  |  |  |  |
+| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:49 | cargo build --verbose --profile release-opt --package todos | Build the optimized Windows example binary. | not measured |  |  |  | CI adjusts CRT linkage and the example subsystem before the build. | .github/workflows/build.yml:43, .github/workflows/build.yml:47 |  |  |  |  |  |
+| builds | todos |  | . | cargo, build, --verbose, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:64 | cargo build --verbose --profile release-opt --package todos | Build the optimized macOS example binary. | not measured |  |  |  |  |  | `{"MACOSX_DEPLOYMENT_TARGET": "10.14"}` |  |  |  |  |
+| prepares | todos |  | . | cargo, install, cargo-deb | ci | dichiarato | .github/workflows/build.yml:12 | cargo install cargo-deb | Install the Debian packaging helper for the Linux example release. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | todos |  | . | cargo, deb, --no-build, --profile, release-opt, --package, todos | ci | dichiarato | .github/workflows/build.yml:27 | cargo deb --no-build | Package the previously built Linux example as a Debian archive. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cargo-deb"], "declared_in": ".github/workflows/build.yml:12"}, {"root": ".", "argv": ["cargo", "build", "--verbose", "--profile", "release-opt", "--package", "todos"], "declared_in": ".github/workflows/build.yml:20"}]` |  |  |  |
+| prepares | todos |  | . | cargo, install, cross | ci | dichiarato | .github/workflows/build.yml:79 | cargo install cross | Install the cross-compilation adapter used in the Raspberry Pi example builds. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | todos |  | . | cross, build, --verbose, --profile, release-opt, --package, todos, --target, aarch64-unknown-linux-gnu | ci | dichiarato | .github/workflows/build.yml:81 | cross build --verbose | Cross-compile the optimized Todos binary for aarch64-unknown-linux-gnu. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cross"], "declared_in": ".github/workflows/build.yml:79"}]` |  |  |  |
+| builds | todos |  | . | cross, build, --verbose, --profile, release-opt, --package, todos, --target, armv7-unknown-linux-gnueabihf | ci | dichiarato | .github/workflows/build.yml:88 | cross build --verbose | Cross-compile the optimized Todos binary for armv7-unknown-linux-gnueabihf. | not measured |  |  |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "cross"], "declared_in": ".github/workflows/build.yml:79"}]` |  |  |  |
+| builds | iced |  | . | cargo, check, --package, iced, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:13 | cargo check --package iced | Compile-check the library for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |  |
+| builds | tour |  | . | cargo, build, --package, tour, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:15 | cargo build --package tour | Build the tour example for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |  |
+| builds | todos |  | . | cargo, build, --package, todos, --target, wasm32-unknown-unknown | ci | dichiarato | .github/workflows/check.yml:17 | cargo build --package todos | Build the todos example for browser WebAssembly. | not measured |  |  | `{"tools": [{"name": "Rust wasm32-unknown-unknown target", "at": ".github/workflows/check.yml:10"}]}` |  |  |  |  |  |  |  |
+| builds | iced_widget |  | . | cargo, check, --package, iced_widget, --features, image,svg,canvas | ci | dichiarato | .github/workflows/check.yml:25 | cargo check --package iced_widget | Compile-check the standalone widget crate with image, SVG and canvas features. | not measured |  |  |  |  |  |  |  |  |  |  |
+| tests |  |  | . | cargo, test, --verbose, --workspace | ci | dichiarato | .github/workflows/test.yml:26 | cargo test --verbose --workspace | Run the standard workspace tests. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test | iced, iced_core, iced_futures, iced_graphics, iced_highlighter, iced_runtime, iced_vello_cpu, iced_wgpu, iced_widget, iced_winit |
+| tests |  |  | . | cargo, test, --verbose, --workspace, --, --ignored | ci | dichiarato | .github/workflows/test.yml:27 | cargo test --verbose --workspace | Run the ignored workspace tests. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test |  |
+| tests |  |  | . | cargo, test, --verbose, --workspace, --all-features | ci | dichiarato | .github/workflows/test.yml:28 | cargo test --verbose --workspace | Run workspace tests with all features. | not measured |  |  | `{"tools": [{"name": "Rust stable, beta, or 1.93 on the CI matrix", "at": ".github/workflows/test.yml:12"}, {"name": "Linux libxkbcommon-dev and libgtk-3-dev", "at": ".github/workflows/test.yml:23"}]}` |  |  | `{"RUSTFLAGS": "--deny warnings", "ICED_TEST_BACKEND": "vello_cpu"}` |  | yes | cargo test |  |
+| builds | iced_beacon |  | beacon | cargo, build | convention | dichiarato | beacon/Cargo.toml:2 | name = "iced_beacon" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_debug |  | debug | cargo, build | convention | dichiarato | debug/Cargo.toml:2 | name = "iced_debug" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_devtools |  | devtools | cargo, build | convention | dichiarato | devtools/Cargo.toml:2 | name = "iced_devtools" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_program |  | program | cargo, build | convention | dichiarato | program/Cargo.toml:2 | name = "iced_program" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_renderer |  | renderer | cargo, build | convention | dichiarato | renderer/Cargo.toml:2 | name = "iced_renderer" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_selector |  | selector | cargo, build | convention | dichiarato | selector/Cargo.toml:2 | name = "iced_selector" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
+| builds | iced_tester |  | tester | cargo, build | convention | dichiarato | tester/Cargo.toml:2 | name = "iced_tester" | Compiles the crate, which has no test of its own. | not measured |  |  |  |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -553,6 +560,5 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| iced | The root library has no executable startup. | Run a workspace example package or a downstream application to exercise the library. | not_started |
 | iced | No standalone debugger launcher is declared for the library. | Use a concrete example or downstream app to reach GUI code. The workspace documents run and test commands. | no_debug |
 |  | Further example packages and automation tasks remain grouped. | examples/README.md:103 gives a generic package selector; representative launches are listed. Formatting, linting and documentation are separate workflows. | other_kind |

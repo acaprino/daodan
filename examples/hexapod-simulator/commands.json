@@ -301,48 +301,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Web simulator",
-      "root": ".",
-      "argv": [
-        "python",
-        "index.py"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "from_docs": true,
-      "declared_in": "README.md:58",
-      "has": "python index.py",
-      "configured_in": "index.py:92",
-      "port": 8050,
-      "port_in": "README.md:59",
-      "surface": "web",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "pip",
-            "install",
-            "-r",
-            "requirements.txt"
-          ],
-          "declared_in": ".travis.yml:9"
-        }
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "pip install -r requirements.txt",
-            "at": ".travis.yml:9"
-          }
-        ]
-      },
-      "what": "Starts the complete single-process hexapod simulator locally on port 8050 (no external database or worker required).",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "debug",
       "unit": ".",
       "interface": "Web simulator",

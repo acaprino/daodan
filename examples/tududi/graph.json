@@ -151,7 +151,10 @@
         "declared_in": "package.json:13",
         "runner": "jest",
         "source": "project"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Self-hosted task, project, note and habit manager: a React web app on an Express and Sequelize API, with a marketing site, a CalDAV server and an MCP server."
     }
   ],
   "module_edges": [],

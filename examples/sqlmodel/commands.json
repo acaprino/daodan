@@ -121,7 +121,7 @@
       "has": "uv run bash scripts/test.sh",
       "what": "Runs pytest under coverage, combines results and writes reports.",
       "in_daodan": "not measured",
-      "runner": "coverage run -m pytest",
+      "runner": "pytest",
       "scope": "integration",
       "note": "Default test configuration uses SQLite. Set DATABASE_URL for the selected optional Compose fixture. CI runs both highest and lowest-direct dependency resolutions."
     },
@@ -220,52 +220,6 @@
       "argv": [
         "uv",
         "run",
-        "fastapi",
-        "dev",
-        "main.py"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "docs/tutorial/fastapi/simple-hero-api.md:148",
-      "has": "uv run fastapi dev main.py",
-      "what": "Runs the tutorial FastAPI app with reload.",
-      "in_daodan": "not measured",
-      "from_docs": true,
-      "surface": "web",
-      "port": 8000,
-      "port_in": "docs/tutorial/fastapi/simple-hero-api.md:150",
-      "interface": "FastAPI tutorial application",
-      "note": "Consumer example: create main.py from the tutorial and install the documented dependencies first."
-    },
-    {
-      "kind": "starts",
-      "unit": "sqlmodel",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
-        "python",
-        "docs_src/tutorial/insert/tutorial002.py"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "docs/tutorial/insert.md:250",
-        "docs_src/tutorial/insert/tutorial002.py:34",
-        "docs_src/tutorial/insert/tutorial002.py:39"
-      ],
-      "why": "Uses the tracked version of the insert tutorial code instead of a consumer-created app.py.",
-      "what": "Runs the checked-in SQLite insert tutorial.",
-      "in_daodan": "not measured",
-      "note": "Run from a writable working directory. It creates or updates database.db."
-    },
-    {
-      "kind": "starts",
-      "unit": "sqlmodel",
-      "root": ".",
-      "argv": [
-        "uv",
-        "run",
         "./scripts/docs.py",
         "live"
       ],
@@ -305,12 +259,5 @@
     }
   ],
   "logins": [],
-  "gaps": [
-    {
-      "class": "not_started",
-      "unit": "sqlmodel",
-      "what": "No standalone SQLModel service.",
-      "why": "The package provides imported models and sessions. The runnable HTTP and SQLite examples are tutorials."
-    }
-  ]
+  "gaps": []
 }

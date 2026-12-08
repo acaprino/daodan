@@ -966,7 +966,13 @@
       "declared_in": "Makefile:188",
       "has": "build-agentic:",
       "what": "Builds every image, agent, mcp and chatbot included.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot",
+        "src/shared"
+      ]
     },
     {
       "kind": "builds",
@@ -1967,7 +1973,10 @@
       ],
       "what": "Runs the xUnit tests of the cart service in the test stage of its Dockerfile; the release stage depends on them.",
       "note": "The tests start the service in a test host with a store in memory, so no Valkey is needed.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "cart"
+      ]
     },
     {
       "kind": "prepares",
@@ -3746,7 +3755,8 @@
       },
       "what": "The script ios: builds the native iOS project and runs the app on a simulator or a device.",
       "note": "No surface: iOS is not among Daodan's surfaces.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -4119,7 +4129,7 @@
         "./gradlew",
         "test"
       ],
-      "runner": "gradle test",
+      "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
@@ -4405,7 +4415,21 @@
         ]
       },
       "what": "The entrypoint and CMD of the tests' image: the telemetry tests against the running demo's Jaeger, Prometheus, OpenSearch and collector.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/ad",
+        "cart",
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "currency",
+        "src/email",
+        "frontend",
+        "payment",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+        "openteletry-demo/quote",
+        "src/recommendation",
+        "shipping",
+        "src/load-generator"
+      ]
     },
     {
       "kind": "builds",
@@ -4480,7 +4504,23 @@
         ]
       },
       "what": "The line of make run-telemetry-tests that runs the tests' container on the demo's network with TEST_SCOPE=full.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/ad",
+        "cart",
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "currency",
+        "src/email",
+        "frontend",
+        "payment",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+        "openteletry-demo/quote",
+        "src/recommendation",
+        "shipping",
+        "src/load-generator",
+        "Accounting",
+        "src/fraud-detection"
+      ]
     },
     {
       "kind": "tests",
@@ -4519,7 +4559,21 @@
       "has": "TEST_SCOPE=minimal",
       "inside": "Makefile",
       "what": "The same line in make run-telemetry-tests-minimal, with TEST_SCOPE=minimal.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/ad",
+        "cart",
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "currency",
+        "src/email",
+        "frontend",
+        "payment",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+        "openteletry-demo/quote",
+        "src/recommendation",
+        "shipping",
+        "src/load-generator"
+      ]
     },
     {
       "kind": "tests",
@@ -4558,7 +4612,12 @@
       "has": "TEST_SCOPE=agentic",
       "inside": "Makefile",
       "what": "The same line in make run-telemetry-tests-agentic, with TEST_SCOPE=agentic and no checkout probe.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot"
+      ]
     }
   ],
   "environment": [
@@ -8777,81 +8836,9 @@
     },
     {
       "class": "no_tests",
-      "unit": "Accounting",
-      "what": "No tests.",
-      "why": "No test file or test project under src/accounting."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/ad",
-      "what": "No tests.",
-      "why": "src/ad has no src/test folder."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/agent",
-      "what": "No tests of its own; the agentic telemetry tests of test/telemetry exercise it from outside.",
-      "why": "No test file under src/agent."
-    },
-    {
-      "class": "no_tests",
-      "unit": "cart",
-      "what": "No tests in the module itself: they are in the module cart.tests.",
-      "why": "src/cart/src holds no test file."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/chatbot",
-      "what": "No tests.",
-      "why": "No test file under src/chatbot."
-    },
-    {
-      "class": "no_tests",
-      "unit": "currency",
-      "what": "No tests.",
-      "why": "No test file under src/currency."
-    },
-    {
-      "class": "no_tests",
       "unit": "demo-proto",
       "what": "No tests.",
       "why": "A target of generated code."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/email",
-      "what": "No tests.",
-      "why": "No test file under src/email."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/fraud-detection",
-      "what": "No tests, although build.gradle.kts configures the test task and a test dependency.",
-      "why": "src/fraud-detection has no src/test folder."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/load-generator",
-      "what": "No tests.",
-      "why": "No test file under src/load-generator."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/mcp",
-      "what": "No tests.",
-      "why": "No test file under src/mcp."
-    },
-    {
-      "class": "no_tests",
-      "unit": "payment",
-      "what": "No tests.",
-      "why": "No test file and no test script in src/payment/package.json."
-    },
-    {
-      "class": "no_tests",
-      "unit": "openteletry-demo/quote",
-      "what": "No tests.",
-      "why": "No test file under src/quote."
     },
     {
       "class": "no_tests",
@@ -8861,33 +8848,9 @@
     },
     {
       "class": "no_tests",
-      "unit": "src/react-native-app",
-      "what": "No tests.",
-      "why": "The Gemfile only brings CocoaPods."
-    },
-    {
-      "class": "no_tests",
       "unit": "src/shared",
       "what": "No tests.",
       "why": "One file of tools."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/telemetry-docs",
-      "what": "No tests; CI checks the schema it documents with weaver registry check.",
-      "why": "No test file under src/telemetry-docs."
-    },
-    {
-      "class": "no_tests",
-      "unit": "opentelemetry-demo",
-      "what": "No tests of the root package.",
-      "why": "Its package.json has only markdownlint-cli."
-    },
-    {
-      "class": "no_tests",
-      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
-      "what": "No tests.",
-      "why": "A tools module."
     },
     {
       "class": "no_unit_tests",
@@ -8915,57 +8878,9 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "src/telemetry-docs",
-      "what": "The telemetry documentation site has no interface tests.",
-      "why": "A generated static site."
-    },
-    {
-      "class": "no_ui_tests",
       "unit": null,
       "what": "Grafana has no interface tests in the project.",
       "why": "An image of others with provisioned dashboards."
-    },
-    {
-      "class": "not_started",
-      "unit": "opentelemetry-demo",
-      "what": "The root package is not started: it only brings markdownlint; the whole system is started by the Makefile's compose targets.",
-      "why": "A virtual root."
-    },
-    {
-      "class": "not_started",
-      "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
-      "what": "A tools module: its binaries misspell and addlicense are run by the lint targets.",
-      "why": "Not a part of the running system."
-    },
-    {
-      "class": "not_started",
-      "unit": "cart.tests",
-      "what": "A test project.",
-      "why": "It has no entry point."
-    },
-    {
-      "class": "not_started",
-      "unit": "demo-proto",
-      "what": "A static library of generated code linked into currency.",
-      "why": "A library."
-    },
-    {
-      "class": "not_started",
-      "unit": "src/react-native-app",
-      "what": "The Gemfile only brings CocoaPods for the iOS build.",
-      "why": "No program of its own."
-    },
-    {
-      "class": "not_started",
-      "unit": "src/shared",
-      "what": "One file copied into agent and mcp at image build.",
-      "why": "A library without a manifest."
-    },
-    {
-      "class": "not_started",
-      "unit": "test/telemetry",
-      "what": "A test suite: it is run, not started.",
-      "why": "Its image's entrypoint is pytest."
     },
     {
       "class": "no_debug",
@@ -9022,12 +8937,6 @@
       "why": "None declared; Rust has no attach-by-flag convention to propose."
     },
     {
-      "class": "no_debug",
-      "unit": "src/telemetry-docs",
-      "what": "No debug command.",
-      "why": "A static site served by nginx."
-    },
-    {
       "class": "other_kind",
       "unit": "opentelemetry-demo",
       "what": "Makefile targets that are none of the five kinds: all, misspell, misspell-correction, markdownlint, install-yamllint, yamllint, checklicense, addlicense, checklinks, check, fix, chlog-new, chlog-validate, chlog-preview, chlog-update, install-tools, build-and-push, build-multiplatform-and-push, create-multiplatform-builder, remove-multiplatform-builder, clean-images, clean, check-clean-work-tree, stop, restart, redeploy.",
@@ -9056,12 +8965,6 @@
       "unit": "src/telemetry-docs",
       "what": "CI runs weaver registry check on telemetry-schema in the Weaver image (.github/workflows/checks.yml:165).",
       "why": "A schema check."
-    },
-    {
-      "class": "not_established",
-      "unit": "react-native-app",
-      "what": "The iOS start (expo run:ios) has no surface: Daodan's surfaces are web, webview, desktop, android and windows.",
-      "why": "iOS is not in the closed list."
     },
     {
       "class": "not_established",

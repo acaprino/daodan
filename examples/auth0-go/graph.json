@@ -1,164 +1,1201 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "auth0-go",
- "modules": [
-  {"name": "01-Login", "root": "01-Login", "tool": "go", "manifest": "01-Login/go.mod", "lockfile": "01-Login/go.sum", "languages": ["go", "markup", "css", "javascript", "shell"], "toolchains": [{"tool": "go", "version": "1.19", "declared_in": "01-Login/go.mod"}, {"tool": "go", "version": "1.19.3-alpine3.17", "declared_in": "01-Login/Dockerfile"}], "technologies": ["golang", "gin", "gin-contrib/sessions", "html/template", "go-oidc", "golang.org/x/oauth2", "godotenv", "auth0", "jquery", "js-cookie", "bootstrap", "fontawesome", "docker"], "start": {"command": "/01-Login/out/auth0-go-web-app", "declared_in": "01-Login/Dockerfile", "port": 3000}, "build": {"command": "go build -o out/auth0-go-web-app .", "declared_in": "01-Login/Dockerfile"}, "test": null},
-  {"name": "myapp", "root": "01-Login-Quickstart", "tool": "go", "manifest": "01-Login-Quickstart/go.mod", "lockfile": "01-Login-Quickstart/go.sum", "languages": ["go", "markup", "shell"], "toolchains": [{"tool": "go", "version": "1.25.0", "declared_in": "01-Login-Quickstart/go.mod"}, {"tool": "go", "version": "1.25-alpine", "declared_in": "01-Login-Quickstart/Dockerfile"}], "technologies": ["golang", "net/http", "html/template", "go-auth0", "auth0", "gorilla/sessions", "godotenv", "docker"], "start": {"command": "/app/out/auth0-go-web-app", "declared_in": "01-Login-Quickstart/Dockerfile", "port": 3000}, "build": {"command": "go build -o out/auth0-go-web-app .", "declared_in": "01-Login-Quickstart/Dockerfile"}, "test": null},
-  {"name": "auth0-golang-web-app-tests", "root": "tests", "tool": "npm", "manifest": "tests/package.json", "lockfile": null, "languages": ["javascript"], "toolchains": [{"tool": "node", "version": "20", "declared_in": ".github/workflows/ci.yml"}], "technologies": ["playwright", "nodejs", "npm"], "start": null, "test": {"command": "npx playwright test --config=playwright.config.js", "declared_in": "tests/package.json", "needs": "one of the two samples listening on port 3000 and an Auth0 tenant that has the test account"}}
- ],
- "module_edges": [
-  {"from": "auth0-golang-web-app-tests", "to": "01-Login", "kind": "http", "at": "tests/login.spec.js:4", "via": "baseURL http://localhost:3000, in the CI job of 01-Login", "declared_in": ["tests/playwright.config.js:8", ".github/workflows/ci.yml:22", ".github/workflows/ci.yml:43"]},
-  {"from": "auth0-golang-web-app-tests", "to": "myapp", "kind": "http", "at": "tests/login.spec.js:4", "via": "baseURL http://localhost:3000, in the CI job of 01-Login-Quickstart", "declared_in": ["tests/playwright.config.js:8", ".github/workflows/ci.yml:24", ".github/workflows/ci.yml:43"]}
- ],
- "externals": [
-  {"registry": "auth0", "type": "autenticazione", "declared_in": ["01-Login/go.mod:6", "01-Login/go.mod:10", "01-Login-Quickstart/go.mod:6", "01-Login/.env.example", "01-Login-Quickstart/.env.example"], "used_by": ["01-Login/platform/authenticator/auth.go::New", "01-Login/platform/authenticator/auth.go::Authenticator.VerifyIDToken", "01-Login/web/app/login/login.go::Handler", "01-Login/web/app/callback/callback.go::Handler", "01-Login/web/app/logout/logout.go::Handler", "01-Login-Quickstart/auth.go::NewAuthenticator", "01-Login-Quickstart/auth.go::Authenticator.AuthorizationURL", "01-Login-Quickstart/handlers.go::LoginHandler", "01-Login-Quickstart/handlers.go::CallbackHandler", "01-Login-Quickstart/handlers.go::LogoutHandler", "tests/login.spec.js"]},
-  {"name": "jQuery CDN", "type": "servizio o API", "url": "http://code.jquery.com", "declared_in": ["01-Login/web/template/home.html:3", "01-Login/web/template/user.html:4"], "used_by": ["01-Login/web/template/home.html", "01-Login/web/template/user.html"]},
-  {"name": "BootstrapCDN", "type": "servizio o API", "url": "//maxcdn.bootstrapcdn.com", "declared_in": ["01-Login/web/template/home.html:8", "01-Login/web/template/home.html:9", "01-Login/web/template/user.html:7", "01-Login/web/template/user.html:8"], "used_by": ["01-Login/web/template/home.html", "01-Login/web/template/user.html"]},
-  {"name": "Cloudup", "type": "servizio o API", "url": "https://i.cloudup.com", "declared_in": ["01-Login/web/template/home.html:17"], "used_by": ["01-Login/web/template/home.html"]},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml", ".github/workflows/semgrep.yml"], "used_by": []},
-  {"registry": "docker-hub", "type": "altro", "declared_in": ["01-Login/Dockerfile:1", "01-Login-Quickstart/Dockerfile:1", ".github/workflows/semgrep.yml:17"], "used_by": []},
-  {"name": "Semgrep", "type": "servizio o API", "declared_in": [".github/workflows/semgrep.yml"], "used_by": []},
-  {"registry": "dependabot", "type": "servizio o API", "declared_in": [".github/dependabot.yml"], "used_by": []},
-  {"name": "Probot Stale", "type": "servizio o API", "declared_in": [".github/stale.yml"], "used_by": []}
- ],
- "entry_points": {
-  "route": [
-   {"module": "01-Login", "method": "GET", "path": "/", "handler": "01-Login/web/app/home/home.go::Handler", "at": "01-Login/platform/router/router.go:33"},
-   {"module": "01-Login", "method": "GET", "path": "/login", "handler": "01-Login/web/app/login/login.go::Handler", "at": "01-Login/platform/router/router.go:34"},
-   {"module": "01-Login", "method": "GET", "path": "/callback", "handler": "01-Login/web/app/callback/callback.go::Handler", "at": "01-Login/platform/router/router.go:35"},
-   {"module": "01-Login", "method": "GET", "path": "/user", "handler": "01-Login/web/app/user/user.go::Handler", "middleware": ["01-Login/platform/middleware/isAuthenticated.go::IsAuthenticated"], "at": "01-Login/platform/router/router.go:36"},
-   {"module": "01-Login", "method": "GET", "path": "/logout", "handler": "01-Login/web/app/logout/logout.go::Handler", "at": "01-Login/platform/router/router.go:37"},
-   {"module": "01-Login", "method": "GET", "path": "/public/*filepath", "kind": "static files", "static": "01-Login/web/static", "at": "01-Login/platform/router/router.go:30"},
-   {"module": "01-Login", "method": "HEAD", "path": "/public/*filepath", "kind": "static files", "static": "01-Login/web/static", "at": "01-Login/platform/router/router.go:30"},
-   {"module": "myapp", "method": "*", "path": "/", "handler": "01-Login-Quickstart/handlers.go::HomeHandler", "at": "01-Login-Quickstart/main.go:27", "kind": "also every path no other route takes"},
-   {"module": "myapp", "method": "*", "path": "/login", "handler": "01-Login-Quickstart/handlers.go::LoginHandler", "at": "01-Login-Quickstart/main.go:28"},
-   {"module": "myapp", "method": "*", "path": "/callback", "handler": "01-Login-Quickstart/handlers.go::CallbackHandler", "at": "01-Login-Quickstart/main.go:29"},
-   {"module": "myapp", "method": "*", "path": "/user", "handler": "01-Login-Quickstart/handlers.go::UserHandler", "at": "01-Login-Quickstart/main.go:30"},
-   {"module": "myapp", "method": "*", "path": "/logout", "handler": "01-Login-Quickstart/handlers.go::LogoutHandler", "at": "01-Login-Quickstart/main.go:31"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "auth0-go",
+  "modules": [
+    {
+      "name": "01-Login",
+      "root": "01-Login",
+      "tool": "go",
+      "manifest": "01-Login/go.mod",
+      "lockfile": "01-Login/go.sum",
+      "languages": [
+        "go",
+        "markup",
+        "css",
+        "javascript",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.19",
+          "declared_in": "01-Login/go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.19.3-alpine3.17",
+          "declared_in": "01-Login/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "gin",
+        "gin-contrib/sessions",
+        "html/template",
+        "go-oidc",
+        "golang.org/x/oauth2",
+        "godotenv",
+        "auth0",
+        "jquery",
+        "js-cookie",
+        "bootstrap",
+        "fontawesome",
+        "docker"
+      ],
+      "start": {
+        "command": "/01-Login/out/auth0-go-web-app",
+        "declared_in": "01-Login/Dockerfile",
+        "port": 3000
+      },
+      "build": {
+        "command": "go build -o out/auth0-go-web-app .",
+        "declared_in": "01-Login/Dockerfile"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "Gin web app sample that signs users in with Auth0 through OpenID Connect and shows their profile."
+    },
+    {
+      "name": "myapp",
+      "root": "01-Login-Quickstart",
+      "tool": "go",
+      "manifest": "01-Login-Quickstart/go.mod",
+      "lockfile": "01-Login-Quickstart/go.sum",
+      "languages": [
+        "go",
+        "markup",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.25.0",
+          "declared_in": "01-Login-Quickstart/go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.25-alpine",
+          "declared_in": "01-Login-Quickstart/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "golang",
+        "net/http",
+        "html/template",
+        "go-auth0",
+        "auth0",
+        "gorilla/sessions",
+        "godotenv",
+        "docker"
+      ],
+      "start": {
+        "command": "/app/out/auth0-go-web-app",
+        "declared_in": "01-Login-Quickstart/Dockerfile",
+        "port": 3000
+      },
+      "build": {
+        "command": "go build -o out/auth0-go-web-app .",
+        "declared_in": "01-Login-Quickstart/Dockerfile"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "net/http web app quickstart that signs users in with Auth0 through go-auth0 and shows their profile."
+    },
+    {
+      "name": "auth0-golang-web-app-tests",
+      "root": "tests",
+      "tool": "npm",
+      "manifest": "tests/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": ".github/workflows/ci.yml"
+        }
+      ],
+      "technologies": [
+        "playwright",
+        "nodejs",
+        "npm"
+      ],
+      "start": null,
+      "test": {
+        "command": "npx playwright test --config=playwright.config.js",
+        "declared_in": "tests/package.json",
+        "needs": "one of the two samples listening on port 3000 and an Auth0 tenant that has the test account"
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Playwright browser test of the sign-in flow of the sample listening on port 3000."
+    }
   ],
-  "page": [
-   {"module": "01-Login", "template": "01-Login/web/template/home.html", "title": "Auth0 Example", "rendered_by": "01-Login/web/app/home/home.go::Handler", "at": "01-Login/web/app/home/home.go:11", "route": "/", "styles": ["01-Login/web/static/css/app.css"]},
-   {"module": "01-Login", "template": "01-Login/web/template/user.html", "title": "Welcome {nickname}", "rendered_by": "01-Login/web/app/user/user.go::Handler", "at": "01-Login/web/app/user/user.go:15", "route": "/user", "styles": ["01-Login/web/static/css/app.css"], "scripts": ["01-Login/web/static/js/js.cookie.js", "01-Login/web/static/js/user.js"]},
-   {"module": "myapp", "template": "01-Login-Quickstart/templates/home.html", "title": "Go + Auth0", "document_title": "Auth0 Go Web App", "rendered_by": "01-Login-Quickstart/handlers.go::HomeHandler", "at": "01-Login-Quickstart/handlers.go:39", "route": "/"},
-   {"module": "myapp", "template": "01-Login-Quickstart/templates/user.html", "title": "{nickname}", "document_title": "Profile", "rendered_by": "01-Login-Quickstart/handlers.go::UserHandler", "at": "01-Login-Quickstart/handlers.go:117", "route": "/user"}
+  "module_edges": [
+    {
+      "from": "auth0-golang-web-app-tests",
+      "to": "01-Login",
+      "kind": "http",
+      "at": "tests/login.spec.js:4",
+      "via": "baseURL http://localhost:3000, in the CI job of 01-Login",
+      "declared_in": [
+        "tests/playwright.config.js:8",
+        ".github/workflows/ci.yml:22",
+        ".github/workflows/ci.yml:43"
+      ]
+    },
+    {
+      "from": "auth0-golang-web-app-tests",
+      "to": "myapp",
+      "kind": "http",
+      "at": "tests/login.spec.js:4",
+      "via": "baseURL http://localhost:3000, in the CI job of 01-Login-Quickstart",
+      "declared_in": [
+        "tests/playwright.config.js:8",
+        ".github/workflows/ci.yml:24",
+        ".github/workflows/ci.yml:43"
+      ]
+    }
   ],
-  "action": [
-   {"module": "01-Login", "label": "SignIn", "in": "01-Login/web/template/home.html", "at": "01-Login/web/template/home.html:20", "does": "GET /login"},
-   {"module": "01-Login", "label": "Logout", "in": "01-Login/web/template/user.html", "at": "01-Login/web/template/user.html:21", "does": "removes the cookie auth-session in the browser, then GET /logout", "handler": "01-Login/web/static/js/user.js:2"},
-   {"module": "myapp", "label": "Sign In", "in": "01-Login-Quickstart/templates/home.html", "at": "01-Login-Quickstart/templates/home.html:75", "does": "GET /login"},
-   {"module": "myapp", "label": "Auth0", "in": "01-Login-Quickstart/templates/home.html", "at": "01-Login-Quickstart/templates/home.html:77", "does": "opens https://auth0.com"},
-   {"module": "myapp", "label": "Sign Out", "in": "01-Login-Quickstart/templates/user.html", "at": "01-Login-Quickstart/templates/user.html:130", "does": "GET /logout"}
+  "externals": [
+    {
+      "registry": "auth0",
+      "type": "autenticazione",
+      "declared_in": [
+        "01-Login/go.mod:6",
+        "01-Login/go.mod:10",
+        "01-Login-Quickstart/go.mod:6",
+        "01-Login/.env.example",
+        "01-Login-Quickstart/.env.example"
+      ],
+      "used_by": [
+        "01-Login/platform/authenticator/auth.go::New",
+        "01-Login/platform/authenticator/auth.go::Authenticator.VerifyIDToken",
+        "01-Login/web/app/login/login.go::Handler",
+        "01-Login/web/app/callback/callback.go::Handler",
+        "01-Login/web/app/logout/logout.go::Handler",
+        "01-Login-Quickstart/auth.go::NewAuthenticator",
+        "01-Login-Quickstart/auth.go::Authenticator.AuthorizationURL",
+        "01-Login-Quickstart/handlers.go::LoginHandler",
+        "01-Login-Quickstart/handlers.go::CallbackHandler",
+        "01-Login-Quickstart/handlers.go::LogoutHandler",
+        "tests/login.spec.js"
+      ]
+    },
+    {
+      "name": "jQuery CDN",
+      "type": "servizio o API",
+      "url": "http://code.jquery.com",
+      "declared_in": [
+        "01-Login/web/template/home.html:3",
+        "01-Login/web/template/user.html:4"
+      ],
+      "used_by": [
+        "01-Login/web/template/home.html",
+        "01-Login/web/template/user.html"
+      ]
+    },
+    {
+      "name": "BootstrapCDN",
+      "type": "servizio o API",
+      "url": "//maxcdn.bootstrapcdn.com",
+      "declared_in": [
+        "01-Login/web/template/home.html:8",
+        "01-Login/web/template/home.html:9",
+        "01-Login/web/template/user.html:7",
+        "01-Login/web/template/user.html:8"
+      ],
+      "used_by": [
+        "01-Login/web/template/home.html",
+        "01-Login/web/template/user.html"
+      ]
+    },
+    {
+      "name": "Cloudup",
+      "type": "servizio o API",
+      "url": "https://i.cloudup.com",
+      "declared_in": [
+        "01-Login/web/template/home.html:17"
+      ],
+      "used_by": [
+        "01-Login/web/template/home.html"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/semgrep.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "01-Login/Dockerfile:1",
+        "01-Login-Quickstart/Dockerfile:1",
+        ".github/workflows/semgrep.yml:17"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "Semgrep",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/semgrep.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "Probot Stale",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/stale.yml"
+      ],
+      "used_by": []
+    }
   ],
-  "main": [
-   {"module": "01-Login", "symbol": "01-Login/main.go::main", "how": "go run main.go, or the binary of the image"},
-   {"module": "myapp", "symbol": "01-Login-Quickstart/main.go::main", "how": "go run ., or the binary of the image"}
+  "entry_points": {
+    "route": [
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/",
+        "handler": "01-Login/web/app/home/home.go::Handler",
+        "at": "01-Login/platform/router/router.go:33"
+      },
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/login",
+        "handler": "01-Login/web/app/login/login.go::Handler",
+        "at": "01-Login/platform/router/router.go:34"
+      },
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/callback",
+        "handler": "01-Login/web/app/callback/callback.go::Handler",
+        "at": "01-Login/platform/router/router.go:35"
+      },
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/user",
+        "handler": "01-Login/web/app/user/user.go::Handler",
+        "middleware": [
+          "01-Login/platform/middleware/isAuthenticated.go::IsAuthenticated"
+        ],
+        "at": "01-Login/platform/router/router.go:36"
+      },
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/logout",
+        "handler": "01-Login/web/app/logout/logout.go::Handler",
+        "at": "01-Login/platform/router/router.go:37"
+      },
+      {
+        "module": "01-Login",
+        "method": "GET",
+        "path": "/public/*filepath",
+        "kind": "static files",
+        "static": "01-Login/web/static",
+        "at": "01-Login/platform/router/router.go:30"
+      },
+      {
+        "module": "01-Login",
+        "method": "HEAD",
+        "path": "/public/*filepath",
+        "kind": "static files",
+        "static": "01-Login/web/static",
+        "at": "01-Login/platform/router/router.go:30"
+      },
+      {
+        "module": "myapp",
+        "method": "*",
+        "path": "/",
+        "handler": "01-Login-Quickstart/handlers.go::HomeHandler",
+        "at": "01-Login-Quickstart/main.go:27",
+        "kind": "also every path no other route takes"
+      },
+      {
+        "module": "myapp",
+        "method": "*",
+        "path": "/login",
+        "handler": "01-Login-Quickstart/handlers.go::LoginHandler",
+        "at": "01-Login-Quickstart/main.go:28"
+      },
+      {
+        "module": "myapp",
+        "method": "*",
+        "path": "/callback",
+        "handler": "01-Login-Quickstart/handlers.go::CallbackHandler",
+        "at": "01-Login-Quickstart/main.go:29"
+      },
+      {
+        "module": "myapp",
+        "method": "*",
+        "path": "/user",
+        "handler": "01-Login-Quickstart/handlers.go::UserHandler",
+        "at": "01-Login-Quickstart/main.go:30"
+      },
+      {
+        "module": "myapp",
+        "method": "*",
+        "path": "/logout",
+        "handler": "01-Login-Quickstart/handlers.go::LogoutHandler",
+        "at": "01-Login-Quickstart/main.go:31"
+      }
+    ],
+    "page": [
+      {
+        "module": "01-Login",
+        "template": "01-Login/web/template/home.html",
+        "title": "Auth0 Example",
+        "rendered_by": "01-Login/web/app/home/home.go::Handler",
+        "at": "01-Login/web/app/home/home.go:11",
+        "route": "/",
+        "styles": [
+          "01-Login/web/static/css/app.css"
+        ]
+      },
+      {
+        "module": "01-Login",
+        "template": "01-Login/web/template/user.html",
+        "title": "Welcome {nickname}",
+        "rendered_by": "01-Login/web/app/user/user.go::Handler",
+        "at": "01-Login/web/app/user/user.go:15",
+        "route": "/user",
+        "styles": [
+          "01-Login/web/static/css/app.css"
+        ],
+        "scripts": [
+          "01-Login/web/static/js/js.cookie.js",
+          "01-Login/web/static/js/user.js"
+        ]
+      },
+      {
+        "module": "myapp",
+        "template": "01-Login-Quickstart/templates/home.html",
+        "title": "Go + Auth0",
+        "document_title": "Auth0 Go Web App",
+        "rendered_by": "01-Login-Quickstart/handlers.go::HomeHandler",
+        "at": "01-Login-Quickstart/handlers.go:39",
+        "route": "/"
+      },
+      {
+        "module": "myapp",
+        "template": "01-Login-Quickstart/templates/user.html",
+        "title": "{nickname}",
+        "document_title": "Profile",
+        "rendered_by": "01-Login-Quickstart/handlers.go::UserHandler",
+        "at": "01-Login-Quickstart/handlers.go:117",
+        "route": "/user"
+      }
+    ],
+    "action": [
+      {
+        "module": "01-Login",
+        "label": "SignIn",
+        "in": "01-Login/web/template/home.html",
+        "at": "01-Login/web/template/home.html:20",
+        "does": "GET /login"
+      },
+      {
+        "module": "01-Login",
+        "label": "Logout",
+        "in": "01-Login/web/template/user.html",
+        "at": "01-Login/web/template/user.html:21",
+        "does": "removes the cookie auth-session in the browser, then GET /logout",
+        "handler": "01-Login/web/static/js/user.js:2"
+      },
+      {
+        "module": "myapp",
+        "label": "Sign In",
+        "in": "01-Login-Quickstart/templates/home.html",
+        "at": "01-Login-Quickstart/templates/home.html:75",
+        "does": "GET /login"
+      },
+      {
+        "module": "myapp",
+        "label": "Auth0",
+        "in": "01-Login-Quickstart/templates/home.html",
+        "at": "01-Login-Quickstart/templates/home.html:77",
+        "does": "opens https://auth0.com"
+      },
+      {
+        "module": "myapp",
+        "label": "Sign Out",
+        "in": "01-Login-Quickstart/templates/user.html",
+        "at": "01-Login-Quickstart/templates/user.html:130",
+        "does": "GET /logout"
+      }
+    ],
+    "main": [
+      {
+        "module": "01-Login",
+        "symbol": "01-Login/main.go::main",
+        "how": "go run main.go, or the binary of the image"
+      },
+      {
+        "module": "myapp",
+        "symbol": "01-Login-Quickstart/main.go::main",
+        "how": "go run ., or the binary of the image"
+      }
+    ],
+    "scheduled": [
+      {
+        "what": "Semgrep scan",
+        "at": ".github/workflows/semgrep.yml:10",
+        "every": "30 0 1,15 * *",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "check of the Go modules of 01-Login",
+        "at": ".github/dependabot.yml:6",
+        "every": "daily",
+        "runs_in": "Dependabot"
+      },
+      {
+        "what": "check of the Go modules of 01-Login-Quickstart",
+        "at": ".github/dependabot.yml:13",
+        "every": "daily",
+        "runs_in": "Dependabot"
+      }
+    ],
+    "event": [
+      {
+        "what": "CI, on a pull request",
+        "at": ".github/workflows/ci.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "CI, on a push to master",
+        "at": ".github/workflows/ci.yml:5",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Semgrep scan, on a pull request",
+        "at": ".github/workflows/semgrep.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Semgrep scan, on a push to master or main",
+        "at": ".github/workflows/semgrep.yml:6",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "01-Login",
+        "what": "document ready, in the browser: binds the click of the Logout button",
+        "at": "01-Login/web/static/js/user.js:1",
+        "runs_in": "the browser"
+      },
+      {
+        "module": "01-Login",
+        "what": "click on the Logout button, in the browser",
+        "at": "01-Login/web/static/js/user.js:2",
+        "runs_in": "the browser"
+      },
+      {
+        "module": "myapp",
+        "what": "failed load of the picture, in the browser: shows the initial of the nickname",
+        "at": "01-Login-Quickstart/templates/user.html:111",
+        "runs_in": "the browser"
+      },
+      {
+        "module": "myapp",
+        "what": "package initialisation: registers the profile type with gob",
+        "at": "01-Login-Quickstart/handlers.go:17",
+        "runs_in": "the server, before main"
+      }
+    ],
+    "test": [
+      {
+        "module": "auth0-golang-web-app-tests",
+        "name": "Log in using Universal Login",
+        "at": "tests/login.spec.js:3",
+        "runner": "playwright"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "01-Login/web/template/home.html:20",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/login",
+      "handler": "01-Login/web/app/login/login.go::Handler",
+      "how": "link"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:21",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "01-Login/web/app/logout/logout.go::Handler",
+      "how": "link"
+    },
+    {
+      "caller": "01-Login/web/app/callback/callback.go:48",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/user",
+      "handler": "01-Login/web/app/user/user.go::Handler",
+      "how": "redirect, 307"
+    },
+    {
+      "caller": "01-Login/platform/middleware/isAuthenticated.go:14",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login/web/app/home/home.go::Handler",
+      "how": "redirect, 303"
+    },
+    {
+      "caller": "01-Login/web/template/home.html:11",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/public/*filepath",
+      "static": "01-Login/web/static/css/app.css",
+      "how": "style sheet of the page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:10",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/public/*filepath",
+      "static": "01-Login/web/static/js/js.cookie.js",
+      "how": "script of the page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:11",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/public/*filepath",
+      "static": "01-Login/web/static/js/user.js",
+      "how": "script of the page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:12",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/public/*filepath",
+      "static": "01-Login/web/static/css/app.css",
+      "how": "style sheet of the page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:18",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/public/*filepath",
+      "static": "01-Login/web/static/image/auth0_logo_final_blue_RGB.png",
+      "how": "image of the page"
+    },
+    {
+      "caller": "01-Login/platform/authenticator/auth.go:31",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/callback",
+      "handler": "01-Login/web/app/callback/callback.go::Handler",
+      "how": "Auth0 sends the browser back to the redirect address of the client",
+      "address": "AUTH0_CALLBACK_URL=http://localhost:3000/callback"
+    },
+    {
+      "caller": "01-Login/web/app/logout/logout.go:31",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login/web/app/home/home.go::Handler",
+      "how": "Auth0 sends the browser back to the host of the sample after the logout",
+      "address": "{scheme}://{host of the request}"
+    },
+    {
+      "caller": "01-Login-Quickstart/templates/home.html:75",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/login",
+      "handler": "01-Login-Quickstart/handlers.go::LoginHandler",
+      "how": "link"
+    },
+    {
+      "caller": "01-Login-Quickstart/templates/user.html:130",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "01-Login-Quickstart/handlers.go::LogoutHandler",
+      "how": "link"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:36",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/user",
+      "handler": "01-Login-Quickstart/handlers.go::UserHandler",
+      "how": "redirect, 303"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:104",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/user",
+      "handler": "01-Login-Quickstart/handlers.go::UserHandler",
+      "how": "redirect, 307"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:113",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login-Quickstart/handlers.go::HomeHandler",
+      "how": "redirect, 303"
+    },
+    {
+      "caller": "01-Login-Quickstart/auth.go:52",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/callback",
+      "handler": "01-Login-Quickstart/handlers.go::CallbackHandler",
+      "how": "Auth0 sends the browser back to the redirect address of the request",
+      "address": "AUTH0_CALLBACK_URL=http://localhost:3000/callback"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:137",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login-Quickstart/handlers.go::HomeHandler",
+      "how": "Auth0 sends the browser back to the host of the sample after the logout",
+      "address": "{scheme}://{host of the request}"
+    },
+    {
+      "caller": "tests/login.spec.js:4",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login/web/app/home/home.go::Handler",
+      "from": "auth0-golang-web-app-tests",
+      "how": "page opened by the test, in the CI job of 01-Login"
+    },
+    {
+      "caller": "tests/login.spec.js:4",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login-Quickstart/handlers.go::HomeHandler",
+      "from": "auth0-golang-web-app-tests",
+      "how": "page opened by the test, in the CI job of 01-Login-Quickstart"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:47",
+      "module": "01-Login",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login/web/app/home/home.go::Handler",
+      "how": "curl of the CI step that waits for the sample"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:47",
+      "module": "myapp",
+      "method": "GET",
+      "path": "/",
+      "handler": "01-Login-Quickstart/handlers.go::HomeHandler",
+      "how": "curl of the CI step that waits for the sample"
+    }
   ],
-  "scheduled": [
-   {"what": "Semgrep scan", "at": ".github/workflows/semgrep.yml:10", "every": "30 0 1,15 * *", "runs_in": "Github Actions"},
-   {"what": "check of the Go modules of 01-Login", "at": ".github/dependabot.yml:6", "every": "daily", "runs_in": "Dependabot"},
-   {"what": "check of the Go modules of 01-Login-Quickstart", "at": ".github/dependabot.yml:13", "every": "daily", "runs_in": "Dependabot"}
+  "external_calls": [
+    {
+      "caller": "01-Login/platform/authenticator/auth.go:20",
+      "to": "auth0",
+      "method": "GET",
+      "path": "https://{AUTH0_DOMAIN}/.well-known/openid-configuration",
+      "what": "discovery of the OpenID Connect configuration, at start; go-oidc adds the path to the issuer"
+    },
+    {
+      "caller": "01-Login/web/app/login/login.go:31",
+      "to": "auth0",
+      "method": "GET",
+      "path": "authorization endpoint of the discovery document",
+      "what": "redirect of the browser to Universal Login, with client id, redirect address, scopes openid and profile, and state",
+      "through": "01-Login/platform/authenticator/auth.go:32"
+    },
+    {
+      "caller": "01-Login/web/app/callback/callback.go:22",
+      "to": "auth0",
+      "method": "POST",
+      "path": "token endpoint of the discovery document",
+      "what": "exchange of the authorization code for the tokens",
+      "through": "01-Login/platform/authenticator/auth.go:32"
+    },
+    {
+      "caller": "01-Login/web/app/callback/callback.go:28",
+      "to": "auth0",
+      "method": "GET",
+      "path": "jwks_uri of the discovery document",
+      "what": "signing keys for the check of the ID token, by go-oidc",
+      "through": "01-Login/platform/authenticator/auth.go:53"
+    },
+    {
+      "caller": "01-Login/web/app/logout/logout.go:35",
+      "to": "auth0",
+      "method": "GET",
+      "path": "https://{AUTH0_DOMAIN}/v2/logout",
+      "what": "redirect of the browser to the logout address, with returnTo and client_id"
+    },
+    {
+      "caller": "01-Login-Quickstart/auth.go:27",
+      "to": "auth0",
+      "what": "construction of the authentication client; whether it makes a request is inside the library"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:60",
+      "to": "auth0",
+      "method": "GET",
+      "path": "https://{AUTH0_DOMAIN}/authorize",
+      "what": "redirect of the browser to Universal Login, with response type code, client id, redirect address, scopes openid, profile and email, and state",
+      "through": "01-Login-Quickstart/auth.go:48"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:76",
+      "to": "auth0",
+      "method": "POST",
+      "path": "https://{AUTH0_DOMAIN}/oauth/token",
+      "what": "exchange of the authorization code for the tokens, by go-auth0, which writes the path"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:86",
+      "to": "auth0",
+      "method": "GET",
+      "path": "https://{AUTH0_DOMAIN}/userinfo",
+      "what": "profile of the user, by go-auth0, which writes the path"
+    },
+    {
+      "caller": "01-Login-Quickstart/handlers.go:141",
+      "to": "auth0",
+      "method": "GET",
+      "path": "https://{AUTH0_DOMAIN}/v2/logout",
+      "what": "redirect of the browser to the logout address, with returnTo and client_id"
+    },
+    {
+      "caller": "01-Login/web/template/home.html:3",
+      "to": "jQuery CDN",
+      "method": "GET",
+      "path": "/jquery-3.1.0.min.js",
+      "what": "script of the home page"
+    },
+    {
+      "caller": "01-Login/web/template/home.html:8",
+      "to": "BootstrapCDN",
+      "method": "GET",
+      "path": "/bootstrap/3.3.7/css/bootstrap.min.css",
+      "what": "style sheet of the home page"
+    },
+    {
+      "caller": "01-Login/web/template/home.html:9",
+      "to": "BootstrapCDN",
+      "method": "GET",
+      "path": "/font-awesome/4.7.0/css/font-awesome.min.css",
+      "what": "style sheet of the home page"
+    },
+    {
+      "caller": "01-Login/web/template/home.html:17",
+      "to": "Cloudup",
+      "method": "GET",
+      "path": "/StzWWrY34s.png",
+      "what": "logo of the home page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:4",
+      "to": "jQuery CDN",
+      "method": "GET",
+      "path": "/jquery-3.1.0.min.js",
+      "what": "script of the user page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:7",
+      "to": "BootstrapCDN",
+      "method": "GET",
+      "path": "/bootstrap/3.3.7/css/bootstrap.min.css",
+      "what": "style sheet of the user page"
+    },
+    {
+      "caller": "01-Login/web/template/user.html:8",
+      "to": "BootstrapCDN",
+      "method": "GET",
+      "path": "/font-awesome/4.7.0/css/font-awesome.min.css",
+      "what": "style sheet of the user page"
+    },
+    {
+      "caller": "tests/login.spec.js:8",
+      "to": "auth0",
+      "what": "form of Universal Login filled and sent by the browser test"
+    },
+    {
+      "caller": ".github/workflows/semgrep.yml:23",
+      "to": "Semgrep",
+      "what": "scan of the checked-out code"
+    }
   ],
-  "event": [
-   {"what": "CI, on a pull request", "at": ".github/workflows/ci.yml:4", "runs_in": "Github Actions"},
-   {"what": "CI, on a push to master", "at": ".github/workflows/ci.yml:5", "runs_in": "Github Actions"},
-   {"what": "Semgrep scan, on a pull request", "at": ".github/workflows/semgrep.yml:4", "runs_in": "Github Actions"},
-   {"what": "Semgrep scan, on a push to master or main", "at": ".github/workflows/semgrep.yml:6", "runs_in": "Github Actions"},
-   {"module": "01-Login", "what": "document ready, in the browser: binds the click of the Logout button", "at": "01-Login/web/static/js/user.js:1", "runs_in": "the browser"},
-   {"module": "01-Login", "what": "click on the Logout button, in the browser", "at": "01-Login/web/static/js/user.js:2", "runs_in": "the browser"},
-   {"module": "myapp", "what": "failed load of the picture, in the browser: shows the initial of the nickname", "at": "01-Login-Quickstart/templates/user.html:111", "runs_in": "the browser"},
-   {"module": "myapp", "what": "package initialisation: registers the profile type with gob", "at": "01-Login-Quickstart/handlers.go:17", "runs_in": "the server, before main"}
+  "stores": {
+    "01-Login auth-session/state": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)",
+      "declared_in": [
+        "01-Login/platform/router/router.go:28"
+      ],
+      "writes": [
+        "01-Login/web/app/login/login.go::Handler"
+      ],
+      "reads": [
+        "01-Login/web/app/callback/callback.go::Handler"
+      ]
+    },
+    "01-Login auth-session/access_token": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)",
+      "declared_in": [
+        "01-Login/platform/router/router.go:28"
+      ],
+      "writes": [
+        "01-Login/web/app/callback/callback.go::Handler"
+      ],
+      "reads": []
+    },
+    "01-Login auth-session/profile": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)",
+      "holds": "all the claims of the ID token",
+      "declared_in": [
+        "01-Login/platform/router/router.go:28"
+      ],
+      "writes": [
+        "01-Login/web/app/callback/callback.go::Handler"
+      ],
+      "reads": [
+        "01-Login/platform/middleware/isAuthenticated.go::IsAuthenticated",
+        "01-Login/web/app/user/user.go::Handler"
+      ]
+    },
+    "01-Login auth-session": {
+      "node_type": "entità",
+      "kind": "the whole cookie, removed in the browser by js-cookie",
+      "declared_in": [
+        "01-Login/platform/router/router.go:28"
+      ],
+      "writes": [
+        "01-Login/web/static/js/user.js:3"
+      ],
+      "reads": []
+    },
+    "01-Login .env": {
+      "node_type": "filesystem",
+      "kind": "file read at start, required",
+      "declared_in": [
+        "01-Login/.env.example",
+        "01-Login/.gitignore:1"
+      ],
+      "writes": [
+        ".github/workflows/ci.yml:32"
+      ],
+      "reads": [
+        "01-Login/main.go:14"
+      ]
+    },
+    "01-Login web/template": {
+      "node_type": "filesystem",
+      "kind": "folder of page templates, parsed at start",
+      "declared_in": [
+        "01-Login/platform/router/router.go:31"
+      ],
+      "writes": [],
+      "reads": [
+        "01-Login/platform/router/router.go:31"
+      ]
+    },
+    "01-Login web/static": {
+      "node_type": "filesystem",
+      "kind": "folder of static files, served under /public",
+      "declared_in": [
+        "01-Login/platform/router/router.go:30"
+      ],
+      "writes": [],
+      "reads": [
+        "01-Login/platform/router/router.go:30"
+      ]
+    },
+    "01-Login-Quickstart auth-session/state": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure",
+      "declared_in": [
+        "01-Login-Quickstart/handlers.go:22"
+      ],
+      "writes": [
+        "01-Login-Quickstart/handlers.go::LoginHandler"
+      ],
+      "reads": [
+        "01-Login-Quickstart/handlers.go::CallbackHandler"
+      ]
+    },
+    "01-Login-Quickstart auth-session/access_token": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure",
+      "declared_in": [
+        "01-Login-Quickstart/handlers.go:22"
+      ],
+      "writes": [
+        "01-Login-Quickstart/handlers.go::CallbackHandler"
+      ],
+      "reads": []
+    },
+    "01-Login-Quickstart auth-session/profile": {
+      "node_type": "entità",
+      "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure",
+      "holds": "nickname, name, picture and email",
+      "declared_in": [
+        "01-Login-Quickstart/handlers.go:22"
+      ],
+      "writes": [
+        "01-Login-Quickstart/handlers.go::CallbackHandler"
+      ],
+      "reads": [
+        "01-Login-Quickstart/handlers.go::HomeHandler",
+        "01-Login-Quickstart/handlers.go::UserHandler"
+      ]
+    },
+    "01-Login-Quickstart auth-session": {
+      "node_type": "entità",
+      "kind": "the whole cookie, expired by the sign-out route",
+      "declared_in": [
+        "01-Login-Quickstart/handlers.go:22"
+      ],
+      "writes": [
+        "01-Login-Quickstart/handlers.go::LogoutHandler"
+      ],
+      "reads": []
+    },
+    "01-Login-Quickstart .env": {
+      "node_type": "filesystem",
+      "kind": "file read at start, optional",
+      "declared_in": [
+        "01-Login-Quickstart/.env.example",
+        "01-Login-Quickstart/.gitignore:1"
+      ],
+      "writes": [
+        ".github/workflows/ci.yml:32"
+      ],
+      "reads": [
+        "01-Login-Quickstart/main.go:15"
+      ]
+    },
+    "01-Login-Quickstart templates": {
+      "node_type": "filesystem",
+      "kind": "folder of page templates, parsed at start",
+      "declared_in": [
+        "01-Login-Quickstart/main.go:24"
+      ],
+      "writes": [],
+      "reads": [
+        "01-Login-Quickstart/main.go:24"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "AUTH0_DOMAIN",
+      "declared_in": [
+        "01-Login/.env.example:2",
+        "01-Login-Quickstart/.env.example:1"
+      ],
+      "reads": [
+        "01-Login/platform/authenticator/auth.go:22",
+        "01-Login/web/app/logout/logout.go:13",
+        "01-Login-Quickstart/auth.go:22"
+      ]
+    },
+    {
+      "key": "AUTH0_CLIENT_ID",
+      "declared_in": [
+        "01-Login/.env.example:1",
+        "01-Login-Quickstart/.env.example:2"
+      ],
+      "reads": [
+        "01-Login/platform/authenticator/auth.go:29",
+        "01-Login/web/app/logout/logout.go:32",
+        "01-Login-Quickstart/auth.go:23"
+      ]
+    },
+    {
+      "key": "AUTH0_CLIENT_SECRET",
+      "declared_in": [
+        "01-Login/.env.example:3",
+        "01-Login-Quickstart/.env.example:3"
+      ],
+      "reads": [
+        "01-Login/platform/authenticator/auth.go:30",
+        "01-Login-Quickstart/auth.go:24"
+      ]
+    },
+    {
+      "key": "AUTH0_CALLBACK_URL",
+      "value": "http://localhost:3000/callback, in the templates",
+      "declared_in": [
+        "01-Login/.env.example:4",
+        "01-Login-Quickstart/.env.example:4"
+      ],
+      "reads": [
+        "01-Login/platform/authenticator/auth.go:31",
+        "01-Login-Quickstart/auth.go:25"
+      ]
+    },
+    {
+      "key": "SESSION_SECRET",
+      "declared_in": [
+        "01-Login-Quickstart/.env.example:5"
+      ],
+      "reads": [
+        "01-Login-Quickstart/handlers.go:22"
+      ]
+    },
+    {
+      "key": "session key of 01-Login",
+      "kind": "literal, not an environment key",
+      "declared_in": [
+        "01-Login/platform/router/router.go:27"
+      ],
+      "reads": [
+        "01-Login/platform/router/router.go:28"
+      ]
+    },
+    {
+      "key": "address 0.0.0.0:3000",
+      "kind": "literal, not an environment key",
+      "declared_in": [
+        "01-Login/main.go:26",
+        "01-Login-Quickstart/main.go:34"
+      ],
+      "reads": [
+        "01-Login/main.go:26",
+        "01-Login-Quickstart/main.go:34"
+      ]
+    },
+    {
+      "key": "baseURL",
+      "kind": "literal of the Playwright configuration",
+      "value": "http://localhost:3000",
+      "declared_in": [
+        "tests/playwright.config.js:8"
+      ],
+      "reads": [
+        "tests/login.spec.js:4"
+      ]
+    },
+    {
+      "key": "AUTH0_TEST_DOMAIN",
+      "kind": "secret of the CI",
+      "declared_in": [
+        ".github/workflows/ci.yml:9"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:34"
+      ]
+    },
+    {
+      "key": "AUTH0_TEST_CLIENT_ID",
+      "kind": "secret of the CI",
+      "declared_in": [
+        ".github/workflows/ci.yml:10"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:33"
+      ]
+    },
+    {
+      "key": "AUTH0_TEST_CLIENT_SECRET",
+      "kind": "secret of the CI",
+      "declared_in": [
+        ".github/workflows/ci.yml:11"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:35"
+      ]
+    },
+    {
+      "key": "SEMGREP_APP_TOKEN",
+      "kind": "secret of the CI",
+      "declared_in": [
+        ".github/workflows/semgrep.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/semgrep.yml:23"
+      ]
+    }
   ],
-  "test": [
-   {"module": "auth0-golang-web-app-tests", "name": "Log in using Universal Login", "at": "tests/login.spec.js:3", "runner": "playwright"}
+  "gaps": [
+    {
+      "what": "the two samples share no code and no call: the same five paths exist twice, and a caller joins a route only inside its own module; the test and the CI step reach either one, whichever the CI job started on port 3000",
+      "class": "same_routes_in_two_modules"
+    },
+    {
+      "what": "the routes of 01-Login-Quickstart are registered with HandleFunc and a pattern without a method: they answer every method, and the pattern / answers every path no other one takes",
+      "class": "any_method"
+    },
+    {
+      "what": "login.Handler, callback.Handler, LoginHandler, CallbackHandler and LogoutHandler are factories: the registered handler is the anonymous function they return",
+      "class": "handler_factory"
+    },
+    {
+      "what": "the links between a sample and Auth0 are redirects of the browser: no HTTP client of the project makes them, and the return to /callback joins its route only through the value of AUTH0_CALLBACK_URL",
+      "class": "browser_redirect"
+    },
+    {
+      "what": "the authorization, token and key addresses of 01-Login come from the discovery document at run time; only the domain is in the configuration",
+      "class": "address_from_discovery"
+    },
+    {
+      "what": "the paths /.well-known/openid-configuration, /oauth/token and /userinfo, and the rest of what go-oidc, oauth2 and go-auth0 request, are written in the libraries, which are not in the checkout",
+      "class": "path_in_library"
+    },
+    {
+      "what": "IsAuthenticated redirects without a call to ctx.Abort(): whether the handler of /user still runs after the redirect depends on Gin, and is not established here",
+      "class": "not_established"
+    },
+    {
+      "what": "access_token is written into both sessions and nothing reads it",
+      "class": "write_without_read"
+    },
+    {
+      "what": "the picture of the user pages (01-Login/web/template/user.html:19, 01-Login-Quickstart/templates/user.html:111) is loaded from an address of the profile, known only at run time",
+      "class": "address_at_run_time"
+    },
+    {
+      "what": "CircleCI is named only by the badge of README.md:3: no configuration of it is in the repository",
+      "class": "documentation_only"
+    },
+    {
+      "what": "jQuery, Bootstrap and Font Awesome of 01-Login come from addresses of the templates, and js-cookie is a file copied into web/static/js: no manifest declares them",
+      "class": "undeclared_dependency"
+    },
+    {
+      "what": "a run cannot get past the first page without a real Auth0 tenant and an account of it, which only the secrets of the CI and the test name",
+      "class": "needs_credentials"
+    },
+    {
+      "what": "tests has no lockfile: the version of Playwright is the range of its package.json",
+      "class": "no_lockfile"
+    }
   ]
- },
- "routes": [
-  {"caller": "01-Login/web/template/home.html:20", "module": "01-Login", "method": "GET", "path": "/login", "handler": "01-Login/web/app/login/login.go::Handler", "how": "link"},
-  {"caller": "01-Login/web/template/user.html:21", "module": "01-Login", "method": "GET", "path": "/logout", "handler": "01-Login/web/app/logout/logout.go::Handler", "how": "link"},
-  {"caller": "01-Login/web/app/callback/callback.go:48", "module": "01-Login", "method": "GET", "path": "/user", "handler": "01-Login/web/app/user/user.go::Handler", "how": "redirect, 307"},
-  {"caller": "01-Login/platform/middleware/isAuthenticated.go:14", "module": "01-Login", "method": "GET", "path": "/", "handler": "01-Login/web/app/home/home.go::Handler", "how": "redirect, 303"},
-  {"caller": "01-Login/web/template/home.html:11", "module": "01-Login", "method": "GET", "path": "/public/*filepath", "static": "01-Login/web/static/css/app.css", "how": "style sheet of the page"},
-  {"caller": "01-Login/web/template/user.html:10", "module": "01-Login", "method": "GET", "path": "/public/*filepath", "static": "01-Login/web/static/js/js.cookie.js", "how": "script of the page"},
-  {"caller": "01-Login/web/template/user.html:11", "module": "01-Login", "method": "GET", "path": "/public/*filepath", "static": "01-Login/web/static/js/user.js", "how": "script of the page"},
-  {"caller": "01-Login/web/template/user.html:12", "module": "01-Login", "method": "GET", "path": "/public/*filepath", "static": "01-Login/web/static/css/app.css", "how": "style sheet of the page"},
-  {"caller": "01-Login/web/template/user.html:18", "module": "01-Login", "method": "GET", "path": "/public/*filepath", "static": "01-Login/web/static/image/auth0_logo_final_blue_RGB.png", "how": "image of the page"},
-  {"caller": "01-Login/platform/authenticator/auth.go:31", "module": "01-Login", "method": "GET", "path": "/callback", "handler": "01-Login/web/app/callback/callback.go::Handler", "how": "Auth0 sends the browser back to the redirect address of the client", "address": "AUTH0_CALLBACK_URL=http://localhost:3000/callback"},
-  {"caller": "01-Login/web/app/logout/logout.go:31", "module": "01-Login", "method": "GET", "path": "/", "handler": "01-Login/web/app/home/home.go::Handler", "how": "Auth0 sends the browser back to the host of the sample after the logout", "address": "{scheme}://{host of the request}"},
-  {"caller": "01-Login-Quickstart/templates/home.html:75", "module": "myapp", "method": "GET", "path": "/login", "handler": "01-Login-Quickstart/handlers.go::LoginHandler", "how": "link"},
-  {"caller": "01-Login-Quickstart/templates/user.html:130", "module": "myapp", "method": "GET", "path": "/logout", "handler": "01-Login-Quickstart/handlers.go::LogoutHandler", "how": "link"},
-  {"caller": "01-Login-Quickstart/handlers.go:36", "module": "myapp", "method": "GET", "path": "/user", "handler": "01-Login-Quickstart/handlers.go::UserHandler", "how": "redirect, 303"},
-  {"caller": "01-Login-Quickstart/handlers.go:104", "module": "myapp", "method": "GET", "path": "/user", "handler": "01-Login-Quickstart/handlers.go::UserHandler", "how": "redirect, 307"},
-  {"caller": "01-Login-Quickstart/handlers.go:113", "module": "myapp", "method": "GET", "path": "/", "handler": "01-Login-Quickstart/handlers.go::HomeHandler", "how": "redirect, 303"},
-  {"caller": "01-Login-Quickstart/auth.go:52", "module": "myapp", "method": "GET", "path": "/callback", "handler": "01-Login-Quickstart/handlers.go::CallbackHandler", "how": "Auth0 sends the browser back to the redirect address of the request", "address": "AUTH0_CALLBACK_URL=http://localhost:3000/callback"},
-  {"caller": "01-Login-Quickstart/handlers.go:137", "module": "myapp", "method": "GET", "path": "/", "handler": "01-Login-Quickstart/handlers.go::HomeHandler", "how": "Auth0 sends the browser back to the host of the sample after the logout", "address": "{scheme}://{host of the request}"},
-  {"caller": "tests/login.spec.js:4", "module": "01-Login", "method": "GET", "path": "/", "handler": "01-Login/web/app/home/home.go::Handler", "from": "auth0-golang-web-app-tests", "how": "page opened by the test, in the CI job of 01-Login"},
-  {"caller": "tests/login.spec.js:4", "module": "myapp", "method": "GET", "path": "/", "handler": "01-Login-Quickstart/handlers.go::HomeHandler", "from": "auth0-golang-web-app-tests", "how": "page opened by the test, in the CI job of 01-Login-Quickstart"},
-  {"caller": ".github/workflows/ci.yml:47", "module": "01-Login", "method": "GET", "path": "/", "handler": "01-Login/web/app/home/home.go::Handler", "how": "curl of the CI step that waits for the sample"},
-  {"caller": ".github/workflows/ci.yml:47", "module": "myapp", "method": "GET", "path": "/", "handler": "01-Login-Quickstart/handlers.go::HomeHandler", "how": "curl of the CI step that waits for the sample"}
- ],
- "external_calls": [
-  {"caller": "01-Login/platform/authenticator/auth.go:20", "to": "auth0", "method": "GET", "path": "https://{AUTH0_DOMAIN}/.well-known/openid-configuration", "what": "discovery of the OpenID Connect configuration, at start; go-oidc adds the path to the issuer"},
-  {"caller": "01-Login/web/app/login/login.go:31", "to": "auth0", "method": "GET", "path": "authorization endpoint of the discovery document", "what": "redirect of the browser to Universal Login, with client id, redirect address, scopes openid and profile, and state", "through": "01-Login/platform/authenticator/auth.go:32"},
-  {"caller": "01-Login/web/app/callback/callback.go:22", "to": "auth0", "method": "POST", "path": "token endpoint of the discovery document", "what": "exchange of the authorization code for the tokens", "through": "01-Login/platform/authenticator/auth.go:32"},
-  {"caller": "01-Login/web/app/callback/callback.go:28", "to": "auth0", "method": "GET", "path": "jwks_uri of the discovery document", "what": "signing keys for the check of the ID token, by go-oidc", "through": "01-Login/platform/authenticator/auth.go:53"},
-  {"caller": "01-Login/web/app/logout/logout.go:35", "to": "auth0", "method": "GET", "path": "https://{AUTH0_DOMAIN}/v2/logout", "what": "redirect of the browser to the logout address, with returnTo and client_id"},
-  {"caller": "01-Login-Quickstart/auth.go:27", "to": "auth0", "what": "construction of the authentication client; whether it makes a request is inside the library"},
-  {"caller": "01-Login-Quickstart/handlers.go:60", "to": "auth0", "method": "GET", "path": "https://{AUTH0_DOMAIN}/authorize", "what": "redirect of the browser to Universal Login, with response type code, client id, redirect address, scopes openid, profile and email, and state", "through": "01-Login-Quickstart/auth.go:48"},
-  {"caller": "01-Login-Quickstart/handlers.go:76", "to": "auth0", "method": "POST", "path": "https://{AUTH0_DOMAIN}/oauth/token", "what": "exchange of the authorization code for the tokens, by go-auth0, which writes the path"},
-  {"caller": "01-Login-Quickstart/handlers.go:86", "to": "auth0", "method": "GET", "path": "https://{AUTH0_DOMAIN}/userinfo", "what": "profile of the user, by go-auth0, which writes the path"},
-  {"caller": "01-Login-Quickstart/handlers.go:141", "to": "auth0", "method": "GET", "path": "https://{AUTH0_DOMAIN}/v2/logout", "what": "redirect of the browser to the logout address, with returnTo and client_id"},
-  {"caller": "01-Login/web/template/home.html:3", "to": "jQuery CDN", "method": "GET", "path": "/jquery-3.1.0.min.js", "what": "script of the home page"},
-  {"caller": "01-Login/web/template/home.html:8", "to": "BootstrapCDN", "method": "GET", "path": "/bootstrap/3.3.7/css/bootstrap.min.css", "what": "style sheet of the home page"},
-  {"caller": "01-Login/web/template/home.html:9", "to": "BootstrapCDN", "method": "GET", "path": "/font-awesome/4.7.0/css/font-awesome.min.css", "what": "style sheet of the home page"},
-  {"caller": "01-Login/web/template/home.html:17", "to": "Cloudup", "method": "GET", "path": "/StzWWrY34s.png", "what": "logo of the home page"},
-  {"caller": "01-Login/web/template/user.html:4", "to": "jQuery CDN", "method": "GET", "path": "/jquery-3.1.0.min.js", "what": "script of the user page"},
-  {"caller": "01-Login/web/template/user.html:7", "to": "BootstrapCDN", "method": "GET", "path": "/bootstrap/3.3.7/css/bootstrap.min.css", "what": "style sheet of the user page"},
-  {"caller": "01-Login/web/template/user.html:8", "to": "BootstrapCDN", "method": "GET", "path": "/font-awesome/4.7.0/css/font-awesome.min.css", "what": "style sheet of the user page"},
-  {"caller": "tests/login.spec.js:8", "to": "auth0", "what": "form of Universal Login filled and sent by the browser test"},
-  {"caller": ".github/workflows/semgrep.yml:23", "to": "Semgrep", "what": "scan of the checked-out code"}
- ],
- "stores": {
-  "01-Login auth-session/state": {"node_type": "entità", "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)", "declared_in": ["01-Login/platform/router/router.go:28"], "writes": ["01-Login/web/app/login/login.go::Handler"], "reads": ["01-Login/web/app/callback/callback.go::Handler"]},
-  "01-Login auth-session/access_token": {"node_type": "entità", "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)", "declared_in": ["01-Login/platform/router/router.go:28"], "writes": ["01-Login/web/app/callback/callback.go::Handler"], "reads": []},
-  "01-Login auth-session/profile": {"node_type": "entità", "kind": "key of a signed browser cookie (gin-contrib/sessions cookie store)", "holds": "all the claims of the ID token", "declared_in": ["01-Login/platform/router/router.go:28"], "writes": ["01-Login/web/app/callback/callback.go::Handler"], "reads": ["01-Login/platform/middleware/isAuthenticated.go::IsAuthenticated", "01-Login/web/app/user/user.go::Handler"]},
-  "01-Login auth-session": {"node_type": "entità", "kind": "the whole cookie, removed in the browser by js-cookie", "declared_in": ["01-Login/platform/router/router.go:28"], "writes": ["01-Login/web/static/js/user.js:3"], "reads": []},
-  "01-Login .env": {"node_type": "filesystem", "kind": "file read at start, required", "declared_in": ["01-Login/.env.example", "01-Login/.gitignore:1"], "writes": [".github/workflows/ci.yml:32"], "reads": ["01-Login/main.go:14"]},
-  "01-Login web/template": {"node_type": "filesystem", "kind": "folder of page templates, parsed at start", "declared_in": ["01-Login/platform/router/router.go:31"], "writes": [], "reads": ["01-Login/platform/router/router.go:31"]},
-  "01-Login web/static": {"node_type": "filesystem", "kind": "folder of static files, served under /public", "declared_in": ["01-Login/platform/router/router.go:30"], "writes": [], "reads": ["01-Login/platform/router/router.go:30"]},
-  "01-Login-Quickstart auth-session/state": {"node_type": "entità", "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure", "declared_in": ["01-Login-Quickstart/handlers.go:22"], "writes": ["01-Login-Quickstart/handlers.go::LoginHandler"], "reads": ["01-Login-Quickstart/handlers.go::CallbackHandler"]},
-  "01-Login-Quickstart auth-session/access_token": {"node_type": "entità", "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure", "declared_in": ["01-Login-Quickstart/handlers.go:22"], "writes": ["01-Login-Quickstart/handlers.go::CallbackHandler"], "reads": []},
-  "01-Login-Quickstart auth-session/profile": {"node_type": "entità", "kind": "key of a signed browser cookie (gorilla/sessions cookie store), max age one day, HttpOnly, SameSite Lax, not Secure", "holds": "nickname, name, picture and email", "declared_in": ["01-Login-Quickstart/handlers.go:22"], "writes": ["01-Login-Quickstart/handlers.go::CallbackHandler"], "reads": ["01-Login-Quickstart/handlers.go::HomeHandler", "01-Login-Quickstart/handlers.go::UserHandler"]},
-  "01-Login-Quickstart auth-session": {"node_type": "entità", "kind": "the whole cookie, expired by the sign-out route", "declared_in": ["01-Login-Quickstart/handlers.go:22"], "writes": ["01-Login-Quickstart/handlers.go::LogoutHandler"], "reads": []},
-  "01-Login-Quickstart .env": {"node_type": "filesystem", "kind": "file read at start, optional", "declared_in": ["01-Login-Quickstart/.env.example", "01-Login-Quickstart/.gitignore:1"], "writes": [".github/workflows/ci.yml:32"], "reads": ["01-Login-Quickstart/main.go:15"]},
-  "01-Login-Quickstart templates": {"node_type": "filesystem", "kind": "folder of page templates, parsed at start", "declared_in": ["01-Login-Quickstart/main.go:24"], "writes": [], "reads": ["01-Login-Quickstart/main.go:24"]}
- },
- "config": [
-  {"key": "AUTH0_DOMAIN", "declared_in": ["01-Login/.env.example:2", "01-Login-Quickstart/.env.example:1"], "reads": ["01-Login/platform/authenticator/auth.go:22", "01-Login/web/app/logout/logout.go:13", "01-Login-Quickstart/auth.go:22"]},
-  {"key": "AUTH0_CLIENT_ID", "declared_in": ["01-Login/.env.example:1", "01-Login-Quickstart/.env.example:2"], "reads": ["01-Login/platform/authenticator/auth.go:29", "01-Login/web/app/logout/logout.go:32", "01-Login-Quickstart/auth.go:23"]},
-  {"key": "AUTH0_CLIENT_SECRET", "declared_in": ["01-Login/.env.example:3", "01-Login-Quickstart/.env.example:3"], "reads": ["01-Login/platform/authenticator/auth.go:30", "01-Login-Quickstart/auth.go:24"]},
-  {"key": "AUTH0_CALLBACK_URL", "value": "http://localhost:3000/callback, in the templates", "declared_in": ["01-Login/.env.example:4", "01-Login-Quickstart/.env.example:4"], "reads": ["01-Login/platform/authenticator/auth.go:31", "01-Login-Quickstart/auth.go:25"]},
-  {"key": "SESSION_SECRET", "declared_in": ["01-Login-Quickstart/.env.example:5"], "reads": ["01-Login-Quickstart/handlers.go:22"]},
-  {"key": "session key of 01-Login", "kind": "literal, not an environment key", "declared_in": ["01-Login/platform/router/router.go:27"], "reads": ["01-Login/platform/router/router.go:28"]},
-  {"key": "address 0.0.0.0:3000", "kind": "literal, not an environment key", "declared_in": ["01-Login/main.go:26", "01-Login-Quickstart/main.go:34"], "reads": ["01-Login/main.go:26", "01-Login-Quickstart/main.go:34"]},
-  {"key": "baseURL", "kind": "literal of the Playwright configuration", "value": "http://localhost:3000", "declared_in": ["tests/playwright.config.js:8"], "reads": ["tests/login.spec.js:4"]},
-  {"key": "AUTH0_TEST_DOMAIN", "kind": "secret of the CI", "declared_in": [".github/workflows/ci.yml:9"], "reads": [".github/workflows/ci.yml:34"]},
-  {"key": "AUTH0_TEST_CLIENT_ID", "kind": "secret of the CI", "declared_in": [".github/workflows/ci.yml:10"], "reads": [".github/workflows/ci.yml:33"]},
-  {"key": "AUTH0_TEST_CLIENT_SECRET", "kind": "secret of the CI", "declared_in": [".github/workflows/ci.yml:11"], "reads": [".github/workflows/ci.yml:35"]},
-  {"key": "SEMGREP_APP_TOKEN", "kind": "secret of the CI", "declared_in": [".github/workflows/semgrep.yml:25"], "reads": [".github/workflows/semgrep.yml:23"]}
- ],
- "gaps": [
-  {"what": "the two samples share no code and no call: the same five paths exist twice, and a caller joins a route only inside its own module; the test and the CI step reach either one, whichever the CI job started on port 3000", "class": "same_routes_in_two_modules"},
-  {"what": "the routes of 01-Login-Quickstart are registered with HandleFunc and a pattern without a method: they answer every method, and the pattern / answers every path no other one takes", "class": "any_method"},
-  {"what": "login.Handler, callback.Handler, LoginHandler, CallbackHandler and LogoutHandler are factories: the registered handler is the anonymous function they return", "class": "handler_factory"},
-  {"what": "the links between a sample and Auth0 are redirects of the browser: no HTTP client of the project makes them, and the return to /callback joins its route only through the value of AUTH0_CALLBACK_URL", "class": "browser_redirect"},
-  {"what": "the authorization, token and key addresses of 01-Login come from the discovery document at run time; only the domain is in the configuration", "class": "address_from_discovery"},
-  {"what": "the paths /.well-known/openid-configuration, /oauth/token and /userinfo, and the rest of what go-oidc, oauth2 and go-auth0 request, are written in the libraries, which are not in the checkout", "class": "path_in_library"},
-  {"what": "IsAuthenticated redirects without a call to ctx.Abort(): whether the handler of /user still runs after the redirect depends on Gin, and is not established here", "class": "not_established"},
-  {"what": "access_token is written into both sessions and nothing reads it", "class": "write_without_read"},
-  {"what": "the picture of the user pages (01-Login/web/template/user.html:19, 01-Login-Quickstart/templates/user.html:111) is loaded from an address of the profile, known only at run time", "class": "address_at_run_time"},
-  {"what": "CircleCI is named only by the badge of README.md:3: no configuration of it is in the repository", "class": "documentation_only"},
-  {"what": "jQuery, Bootstrap and Font Awesome of 01-Login come from addresses of the templates, and js-cookie is a file copied into web/static/js: no manifest declares them", "class": "undeclared_dependency"},
-  {"what": "a run cannot get past the first page without a real Auth0 tenant and an account of it, which only the secrets of the CI and the test name", "class": "needs_credentials"},
-  {"what": "tests has no lockfile: the version of Playwright is the range of its package.json", "class": "no_lockfile"}
- ]
 }

@@ -96,11 +96,14 @@
         {
           "root": ".",
           "argv": [
+            "python",
+            "-m",
             "pip",
             "install",
-            "tqdm"
+            "-e",
+            "."
           ],
-          "declared_in": "README.rst:90"
+          "declared_in": "Makefile:148"
         }
       ],
       "note": "The CLI takes input from stdin and exits at EOF."
@@ -118,7 +121,7 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "runner": "tox/pytest",
+      "runner": "pytest",
       "before": [
         {
           "root": ".",
@@ -130,7 +133,8 @@
           ],
           "declared_in": ".github/workflows/test.yml:30"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": "tqdm",
@@ -159,7 +163,8 @@
           ],
           "declared_in": "Makefile:152"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": "tqdm",
@@ -190,7 +195,8 @@
           ],
           "declared_in": "Makefile:152"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": "tqdm",
@@ -323,14 +329,15 @@
   "logins": [],
   "gaps": [
     {
-      "class": "no_debug",
-      "what": "Repository debug launcher",
-      "why": "The Makefile declares a command help target and test harnesses."
-    },
-    {
       "class": "no_login",
       "what": "Account for core CLI or Python API",
       "why": "The stream filter and progress meter run locally. Optional notification integrations are independent."
+    },
+    {
+      "class": "no_debug",
+      "unit": "tqdm",
+      "what": "Repository debug launcher",
+      "why": "The Makefile declares a command help target and test harnesses."
     }
   ]
 }

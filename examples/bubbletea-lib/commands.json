@@ -351,65 +351,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": "examples",
-      "interface": "Example TUI applications",
-      "surface": "tui",
-      "interactive": true,
-      "root": "examples",
-      "argv": [
-        "go",
-        "run",
-        "./simple"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/simple/main.go:14"
-      ],
-      "why": "examples/simple/main.go defines a minimal standalone main package under the examples Go module that runs a 5-second countdown TUI without external network access.",
-      "what": "Run the minimal countdown Bubble Tea example TUI application.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "examples",
-      "interface": "Example TUI applications",
-      "surface": "tui",
-      "root": "examples/simple",
-      "argv": [
-        "dlv",
-        "debug",
-        "--headless",
-        "--api-version=2",
-        "--listen=127.0.0.1:43000",
-        "."
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/go.mod:1",
-        "examples/simple/main.go:14",
-        "README.md:283",
-        "README.md:287"
-      ],
-      "why": "The README documents a headless Delve server so the debugger client and TUI can use separate terminals. This proposal sets the directory of the existing main package.",
-      "what": "Starts the simple TUI under Delve with a loopback listener.",
-      "in_daodan": "not measured",
-      "port": 43000,
-      "port_in": "README.md:283",
-      "needs": {
-        "tools": [
-          {
-            "name": "Delve",
-            "at": "README.md:276"
-          }
-        ]
-      },
-      "note": "Connect from a second terminal with dlv connect 127.0.0.1:43000."
-    },
-    {
       "kind": "prepares",
       "unit": "tutorial",
       "root": "tutorials",
@@ -424,87 +365,6 @@
       "has": "go mod tidy",
       "what": "Synchronize tutorials/go.mod and tutorials/go.sum dependencies against the local Bubble Tea module.",
       "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "tutorial",
-      "interface": "Tutorial TUI applications",
-      "surface": "tui",
-      "interactive": true,
-      "root": "tutorials",
-      "argv": [
-        "go",
-        "run",
-        "./basics"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "tutorials/go.mod:1",
-        "tutorials/basics/main.go:84"
-      ],
-      "why": "tutorials/basics/main.go defines the standalone shopping-list tutorial main package inside the tutorial Go module.",
-      "what": "Run the Bubble Tea basics shopping-list tutorial TUI application.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "tutorial",
-      "interface": "Tutorial TUI applications",
-      "surface": "tui",
-      "interactive": true,
-      "root": "tutorials",
-      "argv": [
-        "go",
-        "run",
-        "./commands"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "tutorials/go.mod:1",
-        "tutorials/commands/main.go:73"
-      ],
-      "why": "tutorials/commands/main.go defines the standalone HTTP command tutorial main package inside the tutorial Go module.",
-      "what": "Run the Bubble Tea commands HTTP-check tutorial TUI application.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "tutorial",
-      "interface": "Tutorial TUI applications",
-      "surface": "tui",
-      "root": "tutorials/basics",
-      "argv": [
-        "dlv",
-        "debug",
-        "--headless",
-        "--api-version=2",
-        "--listen=127.0.0.1:43000",
-        "."
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "tutorials/go.mod:1",
-        "tutorials/basics/main.go:84",
-        "README.md:283",
-        "README.md:287"
-      ],
-      "why": "The README documents a headless Delve server so the debugger client and TUI can use separate terminals. This proposal sets the directory of the existing main package.",
-      "what": "Starts the basics TUI under Delve with a loopback listener.",
-      "in_daodan": "not measured",
-      "port": 43000,
-      "port_in": "README.md:283",
-      "needs": {
-        "tools": [
-          {
-            "name": "Delve",
-            "at": "README.md:276"
-          }
-        ]
-      },
-      "note": "Connect from a second terminal with dlv connect 127.0.0.1:43000."
     }
   ],
   "environment": [
@@ -835,40 +695,10 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "charm.land/bubbletea/v2",
-      "what": "Root module is a Go library with no main package",
-      "why": "charm.land/bubbletea/v2 is imported by host applications and exposes no executable entrypoint of its own."
-    },
-    {
       "class": "no_debug",
       "unit": "charm.land/bubbletea/v2",
       "what": "No standalone debug launch command for the root library",
       "why": "The root module is a library without a runnable main package; debugging happens through go test or a host application."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples",
-      "what": "No active automated tests in the examples module",
-      "why": "The only test file, examples/simple/main_test.go, has its entire body commented out inside a /* ... */ block comment."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "examples",
-      "what": "No active TUI UI tests for Example TUI applications",
-      "why": "The teatest-based tests in examples/simple/main_test.go are disabled and commented out."
-    },
-    {
-      "class": "no_tests",
-      "unit": "tutorial",
-      "what": "No test files in the tutorial module",
-      "why": "tutorials/ contains only main.go files and README.md files with no *_test.go files."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "tutorial",
-      "what": "No TUI UI tests for Tutorial TUI applications",
-      "why": "tutorials/ has no automated UI test suite."
     },
     {
       "class": "no_login",

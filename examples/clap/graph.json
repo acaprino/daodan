@@ -1,326 +1,2036 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "clap",
- "modules": [
-  {
-   "name": "clap",
-   "root": ".",
-   "tool": "cargo",
-   "manifest": "Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust", "markdown", "toml", "makefile", "yaml", "python"],
-   "toolchains": [
-    {"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"},
-    {"tool": "rust", "version": "1.100", "declared_in": ".github/workflows/ci.yml:17"},
-    {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:43"},
-    {"tool": "rust", "version": "1.85", "declared_in": ".github/workflows/ci.yml:130"},
-    {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:194"},
-    {"tool": "rust", "version": "1.100", "declared_in": "Makefile:13"},
-    {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/rust-next.yml:33"},
-    {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/rust-next.yml:45"},
-    {"tool": "prek", "version": "v0.5.12", "declared_in": ".github/workflows/pre-commit.yml:32"}
-   ],
-   "technologies": ["rust", "cargo", "make", "trycmd", "trybuild", "snapbox", "rustversion", "jiff", "shlex", "automod", "clap-cargo", "semver", "github-actions", "rust-cache", "cargo-release", "cargo-deny", "cargo-tarpaulin", "zizmor", "prek", "pre-commit", "typos", "committed", "cffconvert", "renovate", "docs.rs", "python"],
-   "build": {"command": "make build-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:80"},
-   "test": {"command": "make test-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:82", "runner": "cargo test", "source": "ci"}
-  },
-  {
-   "name": "clap_builder",
-   "root": "clap_builder",
-   "tool": "cargo",
-   "manifest": "clap_builder/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "anstyle", "anstream", "strsim", "unicase", "terminal_size", "backtrace", "unicode-width", "snapbox", "static_assertions", "unic-emoji-char", "color-print"]
-  },
-  {
-   "name": "clap_derive",
-   "root": "clap_derive",
-   "tool": "cargo",
-   "manifest": "clap_derive/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "proc-macro", "syn", "quote", "proc-macro2", "heck", "pulldown-cmark", "anstyle"]
-  },
-  {
-   "name": "clap_lex",
-   "root": "clap_lex",
-   "tool": "cargo",
-   "manifest": "clap_lex/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "automod"]
-  },
-  {
-   "name": "clap_complete",
-   "root": "clap_complete",
-   "tool": "cargo",
-   "manifest": "clap_complete/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust", "shell", "fish", "powershell", "elvish"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "bash", "zsh", "fish", "elvish", "powershell", "is_executable", "shlex", "completest", "completest-pty", "snapbox", "trycmd", "automod"],
-   "test": {"command": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:106", "runner": "cargo test", "source": "ci"}
-  },
-  {
-   "name": "clap_complete_nushell",
-   "root": "clap_complete_nushell",
-   "tool": "cargo",
-   "manifest": "clap_complete_nushell/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust", "nushell"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "nushell", "completest", "completest-nu", "snapbox"],
-   "test": {"command": "cargo test -p clap_complete_nushell -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:120", "runner": "cargo test", "source": "ci"}
-  },
-  {
-   "name": "clap_mangen",
-   "root": "clap_mangen",
-   "tool": "cargo",
-   "manifest": "clap_mangen/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust", "roff"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "roff", "snapbox", "automod"]
-  },
-  {
-   "name": "clap_bench",
-   "root": "clap_bench",
-   "tool": "cargo",
-   "manifest": "clap_bench/Cargo.toml",
-   "lockfile": "Cargo.lock",
-   "languages": ["rust"],
-   "toolchains": [{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}],
-   "technologies": ["rust", "divan", "lazy_static"]
-  }
- ],
- "module_edges": [
-  {"from": "clap", "to": "clap_builder", "kind": "path_dependency", "declared_in": "Cargo.toml:208"},
-  {"from": "clap", "to": "clap_derive", "kind": "path_dependency", "optional": true, "declared_in": "Cargo.toml:209"},
-  {"from": "clap_builder", "to": "clap_lex", "kind": "path_dependency", "declared_in": "clap_builder/Cargo.toml:61"},
-  {"from": "clap_complete", "to": "clap", "kind": "path_dependency", "declared_in": "clap_complete/Cargo.toml:36"},
-  {"from": "clap_complete", "to": "clap_lex", "kind": "path_dependency", "optional": true, "declared_in": "clap_complete/Cargo.toml:37"},
-  {"from": "clap_complete", "to": "clap", "kind": "dev_path_dependency", "declared_in": "clap_complete/Cargo.toml:47"},
-  {"from": "clap_complete_nushell", "to": "clap", "kind": "path_dependency", "declared_in": "clap_complete_nushell/Cargo.toml:35"},
-  {"from": "clap_complete_nushell", "to": "clap_complete", "kind": "path_dependency", "declared_in": "clap_complete_nushell/Cargo.toml:36"},
-  {"from": "clap_complete_nushell", "to": "clap", "kind": "dev_path_dependency", "declared_in": "clap_complete_nushell/Cargo.toml:42"},
-  {"from": "clap_mangen", "to": "clap", "kind": "path_dependency", "declared_in": "clap_mangen/Cargo.toml:42"},
-  {"from": "clap_mangen", "to": "clap", "kind": "dev_path_dependency", "declared_in": "clap_mangen/Cargo.toml:46"},
-  {"from": "clap_bench", "to": "clap", "kind": "dev_path_dependency", "declared_in": "clap_bench/Cargo.toml:16"}
- ],
- "externals": [
-  {"registry": "github", "type": "servizio o API", "declared_in": ["Cargo.toml:14", ".github/settings.yml:3"], "used_by": [".github/workflows/post-release.yml:38", ".github/workflows/template.yml:53"]},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml:29"], "used_by": [".github/workflows/ci.yml", ".github/workflows/rust-next.yml", ".github/workflows/audit.yml", ".github/workflows/post-release.yml", ".github/workflows/template.yml", ".github/workflows/pre-commit.yml", ".github/workflows/committed.yml", ".github/workflows/spelling.yml"]},
-  {"registry": "crates-io", "name": "crates.io", "type": "servizio o API", "declared_in": ["Cargo.lock:444", "release.toml:1"], "used_by": [".github/workflows/rust-next.yml:117", ".github/workflows/ci.yml:211"]},
-  {"name": "docs.rs", "type": "servizio o API", "declared_in": ["Cargo.toml:147", "clap_builder/Cargo.toml:19"], "used_by": ["src/lib.rs:84"]},
-  {"registry": "renovate", "type": "servizio o API", "declared_in": [".github/renovate.json5:2"], "used_by": [".github/renovate.json5"]},
-  {"name": "Rust project template", "type": "altro", "url": "https://github.com/epage/_rust.git", "declared_in": [".github/workflows/template.yml:15"], "used_by": [".github/workflows/template.yml:40"]},
-  {"name": "User shell", "type": "applicazione", "declared_in": ["clap_complete/src/aot/shells/shell.rs:15", "clap_complete/src/env/mod.rs:38"], "used_by": ["clap_complete/src/env/mod.rs:215", "clap_complete/tests/testsuite/common.rs:401", "clap_complete_nushell/tests/common.rs:394"], "note": "bash, zsh, fish, elvish and PowerShell (clap_complete) and Nushell (clap_complete_nushell); CI installs elvish, fish and zsh (.github/workflows/ci.yml:104)"}
- ],
- "entry_points": {
-  "public_api": [
-   {"module": "clap_builder", "symbol": "clap_builder/src/builder/command.rs::Command", "at": "clap_builder/src/builder/command.rs:74", "what": "Command definition with get_matches, try_get_matches_from and help rendering"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/builder/arg.rs::Arg", "at": "clap_builder/src/builder/arg.rs:60", "what": "Argument definition (flags, options, positionals, env fallback)"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/builder/arg_group.rs::ArgGroup", "at": "clap_builder/src/builder/arg_group.rs:68", "what": "Group of arguments with exclusion and requirement rules"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/parser/matches/arg_matches.rs::ArgMatches", "at": "clap_builder/src/parser/matches/arg_matches.rs:67", "what": "Parsed values read with get_one, get_many, get_flag and remove_one"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/error/mod.rs::Error", "at": "clap_builder/src/error/mod.rs:60", "what": "Parse error with kind, context, print and exit"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/macros.rs::command", "at": "clap_builder/src/macros.rs:131", "what": "command! macro filling name, version, authors and about from Cargo variables (cargo feature)"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/macros.rs::arg", "at": "clap_builder/src/macros.rs:530", "what": "arg! macro building an Arg from a usage string"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/builder/value_parser.rs::value_parser", "at": "clap_builder/src/builder/value_parser.rs:2623", "what": "value_parser! macro selecting a typed value parser"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::Parser", "at": "clap_builder/src/derive.rs:29", "what": "Parser trait (parse, try_parse, parse_from, update_from)"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::CommandFactory", "at": "clap_builder/src/derive.rs:116", "what": "CommandFactory trait building the Command of a derived type"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::FromArgMatches", "at": "clap_builder/src/derive.rs:130", "what": "FromArgMatches trait filling a type from ArgMatches"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::Args", "at": "clap_builder/src/derive.rs:227", "what": "Args trait for flattened argument groups"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::Subcommand", "at": "clap_builder/src/derive.rs:262", "what": "Subcommand trait for subcommand enums"},
-   {"module": "clap_builder", "symbol": "clap_builder/src/derive.rs::ValueEnum", "at": "clap_builder/src/derive.rs:293", "what": "ValueEnum trait for enumerated values"},
-   {"module": "clap", "symbol": "src/lib.rs::clap_builder", "at": "src/lib.rs:90", "what": "Facade re-export of the whole clap_builder API"},
-   {"module": "clap", "symbol": "src/lib.rs::clap_derive", "at": "src/lib.rs:93", "what": "Facade re-export of the derive macros under the derive feature"},
-   {"module": "clap_derive", "symbol": "clap_derive/src/lib.rs::value_enum", "at": "clap_derive/src/lib.rs:38", "what": "#[derive(ValueEnum)]"},
-   {"module": "clap_derive", "symbol": "clap_derive/src/lib.rs::parser", "at": "clap_derive/src/lib.rs:55", "what": "#[derive(Parser)]"},
-   {"module": "clap_derive", "symbol": "clap_derive/src/lib.rs::subcommand", "at": "clap_derive/src/lib.rs:87", "what": "#[derive(Subcommand)]"},
-   {"module": "clap_derive", "symbol": "clap_derive/src/lib.rs::args", "at": "clap_derive/src/lib.rs:99", "what": "#[derive(Args)]"},
-   {"module": "clap_lex", "symbol": "clap_lex/src/lib.rs::RawArgs", "at": "clap_lex/src/lib.rs:129", "what": "Lexer over OS-string arguments with a cursor"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/aot/generator/mod.rs::Generator", "at": "clap_complete/src/aot/generator/mod.rs:14", "what": "Generator trait implemented by each shell"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/aot/generator/mod.rs::generate_to", "at": "clap_complete/src/aot/generator/mod.rs:229", "what": "Writes a completion script file into a directory"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/aot/generator/mod.rs::generate", "at": "clap_complete/src/aot/generator/mod.rs:284", "what": "Writes a completion script to any writer"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/aot/shells/shell.rs::Shell", "at": "clap_complete/src/aot/shells/shell.rs:15", "what": "Bash, Elvish, Fish, PowerShell and Zsh, with from_env reading SHELL"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/env/mod.rs::CompleteEnv", "at": "clap_complete/src/env/mod.rs:98", "what": "Dynamic completion through the COMPLETE environment variable (unstable-dynamic)"},
-   {"module": "clap_complete", "symbol": "clap_complete/src/engine/complete.rs::complete", "at": "clap_complete/src/engine/complete.rs:15", "what": "Completion candidates for a word of a command line"},
-   {"module": "clap_complete_nushell", "symbol": "clap_complete_nushell/src/lib.rs::Nushell", "at": "clap_complete_nushell/src/lib.rs:31", "what": "Nushell completion generator"},
-   {"module": "clap_mangen", "symbol": "clap_mangen/src/lib.rs::Man", "at": "clap_mangen/src/lib.rs:18", "what": "Man page model with render and per-section renderers"},
-   {"module": "clap_mangen", "symbol": "clap_mangen/src/lib.rs::generate_to", "at": "clap_mangen/src/lib.rs:128", "what": "Writes a man page per visible subcommand into a directory"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "clap",
+  "modules": [
+    {
+      "name": "clap",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "markdown",
+        "toml",
+        "makefile",
+        "yaml",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        },
+        {
+          "tool": "rust",
+          "version": "1.100",
+          "declared_in": ".github/workflows/ci.yml:17"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": ".github/workflows/ci.yml:130"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": ".github/workflows/ci.yml:194"
+        },
+        {
+          "tool": "rust",
+          "version": "1.100",
+          "declared_in": "Makefile:13"
+        },
+        {
+          "tool": "rust",
+          "version": "beta",
+          "declared_in": ".github/workflows/rust-next.yml:33"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": ".github/workflows/rust-next.yml:45"
+        },
+        {
+          "tool": "prek",
+          "version": "v0.5.12",
+          "declared_in": ".github/workflows/pre-commit.yml:32"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "make",
+        "trycmd",
+        "trybuild",
+        "snapbox",
+        "rustversion",
+        "jiff",
+        "shlex",
+        "automod",
+        "clap-cargo",
+        "semver",
+        "github-actions",
+        "rust-cache",
+        "cargo-release",
+        "cargo-deny",
+        "cargo-tarpaulin",
+        "zizmor",
+        "prek",
+        "pre-commit",
+        "typos",
+        "committed",
+        "cffconvert",
+        "renovate",
+        "docs.rs",
+        "python"
+      ],
+      "build": {
+        "command": "make build-${{matrix.features}}",
+        "declared_in": ".github/workflows/ci.yml:80"
+      },
+      "test": {
+        "command": "make test-${{matrix.features}}",
+        "declared_in": ".github/workflows/ci.yml:82",
+        "runner": "cargo test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "A simple to use, efficient and full-featured command line argument parser: the facade crate, with its example programs and tutorials."
+    },
+    {
+      "name": "clap_builder",
+      "root": "clap_builder",
+      "tool": "cargo",
+      "manifest": "clap_builder/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "anstyle",
+        "anstream",
+        "strsim",
+        "unicase",
+        "terminal_size",
+        "backtrace",
+        "unicode-width",
+        "snapbox",
+        "static_assertions",
+        "unic-emoji-char",
+        "color-print"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The builder API and parser behind clap."
+    },
+    {
+      "name": "clap_derive",
+      "root": "clap_derive",
+      "tool": "cargo",
+      "manifest": "clap_derive/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "proc-macro",
+        "syn",
+        "quote",
+        "proc-macro2",
+        "heck",
+        "pulldown-cmark",
+        "anstyle"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Proc-macro crate that derives Parser, Args, Subcommand and ValueEnum from a struct or enum."
+    },
+    {
+      "name": "clap_lex",
+      "root": "clap_lex",
+      "tool": "cargo",
+      "manifest": "clap_lex/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "automod"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Minimal, flexible command line lexer used by the parser."
+    },
+    {
+      "name": "clap_complete",
+      "root": "clap_complete",
+      "tool": "cargo",
+      "manifest": "clap_complete/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "shell",
+        "fish",
+        "powershell",
+        "elvish"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "bash",
+        "zsh",
+        "fish",
+        "elvish",
+        "powershell",
+        "is_executable",
+        "shlex",
+        "completest",
+        "completest-pty",
+        "snapbox",
+        "trycmd",
+        "automod"
+      ],
+      "test": {
+        "command": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests",
+        "declared_in": ".github/workflows/ci.yml:106",
+        "runner": "cargo test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Generates shell completion scripts for a clap Command."
+    },
+    {
+      "name": "clap_complete_nushell",
+      "root": "clap_complete_nushell",
+      "tool": "cargo",
+      "manifest": "clap_complete_nushell/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "nushell"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "nushell",
+        "completest",
+        "completest-nu",
+        "snapbox"
+      ],
+      "test": {
+        "command": "cargo test -p clap_complete_nushell -F unstable-shell-tests",
+        "declared_in": ".github/workflows/ci.yml:120",
+        "runner": "cargo test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Generator of Nushell completion scripts, used with clap_complete."
+    },
+    {
+      "name": "clap_mangen",
+      "root": "clap_mangen",
+      "tool": "cargo",
+      "manifest": "clap_mangen/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "roff"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "roff",
+        "snapbox",
+        "automod"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Generates man pages (roff) for a clap Command."
+    },
+    {
+      "name": "clap_bench",
+      "root": "clap_bench",
+      "tool": "cargo",
+      "manifest": "clap_bench/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:17"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "divan",
+        "lazy_static"
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "Divan benchmarks for clap, over an empty library."
+    }
   ],
-  "main": [
-   {"module": "clap", "name": "stdio-fixture", "kind": "bin", "symbol": "src/bin/stdio-fixture.rs::main", "at": "src/bin/stdio-fixture.rs:3", "what": "auto-discovered binary used as a fixture by tests/ui.rs"},
-   {"module": "clap", "name": "demo", "kind": "example", "symbol": "examples/demo.rs::main", "at": "examples/demo.rs:16", "declared_in": "Cargo.toml:224", "required_features": ["derive"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "cargo-example", "kind": "example", "symbol": "examples/cargo-example.rs::main", "at": "examples/cargo-example.rs:1", "declared_in": "Cargo.toml:229", "required_features": ["cargo", "color"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "cargo-example-derive", "kind": "example", "symbol": "examples/cargo-example-derive.rs::main", "at": "examples/cargo-example-derive.rs:28", "declared_in": "Cargo.toml:234", "required_features": ["derive", "color"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "escaped-positional", "kind": "example", "symbol": "examples/escaped-positional.rs::main", "at": "examples/escaped-positional.rs:3", "declared_in": "Cargo.toml:239", "required_features": ["cargo"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "escaped-positional-derive", "kind": "example", "symbol": "examples/escaped-positional-derive.rs::main", "at": "examples/escaped-positional-derive.rs:16", "declared_in": "Cargo.toml:244", "required_features": ["derive"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "find", "kind": "example", "symbol": "examples/find.rs::main", "at": "examples/find.rs:5", "declared_in": "Cargo.toml:249", "required_features": ["cargo"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "git", "kind": "example", "symbol": "examples/git.rs::main", "at": "examples/git.rs:109", "declared_in": "Cargo.toml:254", "required_features": [], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "git-derive", "kind": "example", "symbol": "examples/git-derive.rs::main", "at": "examples/git-derive.rs:142", "declared_in": "Cargo.toml:258", "required_features": ["derive"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "typed-derive", "kind": "example", "symbol": "examples/typed-derive/main.rs::main", "at": "examples/typed-derive/main.rs:19", "declared_in": "Cargo.toml:263", "required_features": ["derive"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "busybox", "kind": "example", "symbol": "examples/multicall-busybox.rs::main", "at": "examples/multicall-busybox.rs:13", "declared_in": "Cargo.toml:268", "required_features": [], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "hostname", "kind": "example", "symbol": "examples/multicall-hostname.rs::main", "at": "examples/multicall-hostname.rs:3", "declared_in": "Cargo.toml:273", "required_features": [], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "pacman", "kind": "example", "symbol": "examples/pacman.rs::main", "at": "examples/pacman.rs:71", "declared_in": "Cargo.toml:278", "required_features": [], "interface": "Cookbook examples", "note": "test = true: also built and run as a test target"},
-   {"module": "clap", "name": "repl", "kind": "example", "symbol": "examples/repl.rs::main", "at": "examples/repl.rs:5", "declared_in": "Cargo.toml:283", "required_features": ["help"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "repl-derive", "kind": "example", "symbol": "examples/repl-derive.rs::main", "at": "examples/repl-derive.rs:5", "declared_in": "Cargo.toml:289", "required_features": ["derive"], "interface": "Cookbook examples"},
-   {"module": "clap", "name": "01_quick", "kind": "example", "symbol": "examples/tutorial_builder/01_quick.rs::main", "at": "examples/tutorial_builder/01_quick.rs:5", "declared_in": "Cargo.toml:295", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "02_apps", "kind": "example", "symbol": "examples/tutorial_builder/02_apps.rs::main", "at": "examples/tutorial_builder/02_apps.rs:3", "declared_in": "Cargo.toml:301", "required_features": [], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "02_crate", "kind": "example", "symbol": "examples/tutorial_builder/02_crate.rs::main", "at": "examples/tutorial_builder/02_crate.rs:3", "declared_in": "Cargo.toml:306", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "02_app_settings", "kind": "example", "symbol": "examples/tutorial_builder/02_app_settings.rs::main", "at": "examples/tutorial_builder/02_app_settings.rs:3", "declared_in": "Cargo.toml:312", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_01_flag_bool", "kind": "example", "symbol": "examples/tutorial_builder/03_01_flag_bool.rs::main", "at": "examples/tutorial_builder/03_01_flag_bool.rs:3", "declared_in": "Cargo.toml:318", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_01_flag_count", "kind": "example", "symbol": "examples/tutorial_builder/03_01_flag_count.rs::main", "at": "examples/tutorial_builder/03_01_flag_count.rs:3", "declared_in": "Cargo.toml:324", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_02_option", "kind": "example", "symbol": "examples/tutorial_builder/03_02_option.rs::main", "at": "examples/tutorial_builder/03_02_option.rs:3", "declared_in": "Cargo.toml:330", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_02_option_mult", "kind": "example", "symbol": "examples/tutorial_builder/03_02_option_mult.rs::main", "at": "examples/tutorial_builder/03_02_option_mult.rs:3", "declared_in": "Cargo.toml:336", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_03_positional", "kind": "example", "symbol": "examples/tutorial_builder/03_03_positional.rs::main", "at": "examples/tutorial_builder/03_03_positional.rs:3", "declared_in": "Cargo.toml:342", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_03_positional_mult", "kind": "example", "symbol": "examples/tutorial_builder/03_03_positional_mult.rs::main", "at": "examples/tutorial_builder/03_03_positional_mult.rs:3", "declared_in": "Cargo.toml:348", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_04_subcommands", "kind": "example", "symbol": "examples/tutorial_builder/03_04_subcommands.rs::main", "at": "examples/tutorial_builder/03_04_subcommands.rs:3", "declared_in": "Cargo.toml:354", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_05_default_values", "kind": "example", "symbol": "examples/tutorial_builder/03_05_default_values.rs::main", "at": "examples/tutorial_builder/03_05_default_values.rs:3", "declared_in": "Cargo.toml:360", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "03_06_required", "kind": "example", "symbol": "examples/tutorial_builder/03_06_required.rs::main", "at": "examples/tutorial_builder/03_06_required.rs:3", "declared_in": "Cargo.toml:366", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_01_possible", "kind": "example", "symbol": "examples/tutorial_builder/04_01_possible.rs::main", "at": "examples/tutorial_builder/04_01_possible.rs:3", "declared_in": "Cargo.toml:372", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_01_enum", "kind": "example", "symbol": "examples/tutorial_builder/04_01_enum.rs::main", "at": "examples/tutorial_builder/04_01_enum.rs:45", "declared_in": "Cargo.toml:378", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_02_parse", "kind": "example", "symbol": "examples/tutorial_builder/04_02_parse.rs::main", "at": "examples/tutorial_builder/04_02_parse.rs:3", "declared_in": "Cargo.toml:384", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_02_validate", "kind": "example", "symbol": "examples/tutorial_builder/04_02_validate.rs::main", "at": "examples/tutorial_builder/04_02_validate.rs:5", "declared_in": "Cargo.toml:390", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_03_relations", "kind": "example", "symbol": "examples/tutorial_builder/04_03_relations.rs::main", "at": "examples/tutorial_builder/04_03_relations.rs:5", "declared_in": "Cargo.toml:396", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "04_04_custom", "kind": "example", "symbol": "examples/tutorial_builder/04_04_custom.rs::main", "at": "examples/tutorial_builder/04_04_custom.rs:6", "declared_in": "Cargo.toml:402", "required_features": ["cargo"], "interface": "Builder tutorial"},
-   {"module": "clap", "name": "05_01_assert", "kind": "example", "symbol": "examples/tutorial_builder/05_01_assert.rs::main", "at": "examples/tutorial_builder/05_01_assert.rs:3", "declared_in": "Cargo.toml:408", "required_features": ["cargo"], "interface": "Builder tutorial", "note": "test = true"},
-   {"module": "clap", "name": "01_quick_derive", "kind": "example", "symbol": "examples/tutorial_derive/01_quick.rs::main", "at": "examples/tutorial_derive/01_quick.rs:33", "declared_in": "Cargo.toml:415", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "02_apps_derive", "kind": "example", "symbol": "examples/tutorial_derive/02_apps.rs::main", "at": "examples/tutorial_derive/02_apps.rs:14", "declared_in": "Cargo.toml:421", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "02_crate_derive", "kind": "example", "symbol": "examples/tutorial_derive/02_crate.rs::main", "at": "examples/tutorial_derive/02_crate.rs:12", "declared_in": "Cargo.toml:427", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "02_app_settings_derive", "kind": "example", "symbol": "examples/tutorial_derive/02_app_settings.rs::main", "at": "examples/tutorial_derive/02_app_settings.rs:13", "declared_in": "Cargo.toml:433", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_01_flag_bool_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_01_flag_bool.rs::main", "at": "examples/tutorial_derive/03_01_flag_bool.rs:10", "declared_in": "Cargo.toml:439", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_01_flag_count_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_01_flag_count.rs::main", "at": "examples/tutorial_derive/03_01_flag_count.rs:10", "declared_in": "Cargo.toml:445", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_02_option_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_02_option.rs::main", "at": "examples/tutorial_derive/03_02_option.rs:10", "declared_in": "Cargo.toml:451", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_02_option_mult_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_02_option_mult.rs::main", "at": "examples/tutorial_derive/03_02_option_mult.rs:10", "declared_in": "Cargo.toml:457", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_03_positional_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_03_positional.rs::main", "at": "examples/tutorial_derive/03_03_positional.rs:9", "declared_in": "Cargo.toml:463", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_03_positional_mult_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_03_positional_mult.rs::main", "at": "examples/tutorial_derive/03_03_positional_mult.rs:9", "declared_in": "Cargo.toml:469", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_04_subcommands_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_04_subcommands.rs::main", "at": "examples/tutorial_derive/03_04_subcommands.rs:17", "declared_in": "Cargo.toml:475", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_04_subcommands_alt_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_04_subcommands_alt.rs::main", "at": "examples/tutorial_derive/03_04_subcommands_alt.rs:22", "declared_in": "Cargo.toml:481", "required_features": ["derive"], "interface": "Derive tutorial", "note": "no .md transcript"},
-   {"module": "clap", "name": "03_05_default_values_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_05_default_values.rs::main", "at": "examples/tutorial_derive/03_05_default_values.rs:10", "declared_in": "Cargo.toml:487", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "03_06_optional_derive", "kind": "example", "symbol": "examples/tutorial_derive/03_06_optional.rs::main", "at": "examples/tutorial_derive/03_06_optional.rs:9", "declared_in": "Cargo.toml:493", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "04_01_enum_derive", "kind": "example", "symbol": "examples/tutorial_derive/04_01_enum.rs::main", "at": "examples/tutorial_derive/04_01_enum.rs:21", "declared_in": "Cargo.toml:499", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "04_02_parse_derive", "kind": "example", "symbol": "examples/tutorial_derive/04_02_parse.rs::main", "at": "examples/tutorial_derive/04_02_parse.rs:11", "declared_in": "Cargo.toml:505", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "04_02_validate_derive", "kind": "example", "symbol": "examples/tutorial_derive/04_02_validate.rs::main", "at": "examples/tutorial_derive/04_02_validate.rs:13", "declared_in": "Cargo.toml:511", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "04_03_relations_derive", "kind": "example", "symbol": "examples/tutorial_derive/04_03_relations.rs::main", "at": "examples/tutorial_derive/04_03_relations.rs:41", "declared_in": "Cargo.toml:517", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "04_04_custom_derive", "kind": "example", "symbol": "examples/tutorial_derive/04_04_custom.rs::main", "at": "examples/tutorial_derive/04_04_custom.rs:34", "declared_in": "Cargo.toml:523", "required_features": ["derive"], "interface": "Derive tutorial"},
-   {"module": "clap", "name": "05_01_assert_derive", "kind": "example", "symbol": "examples/tutorial_derive/05_01_assert.rs::main", "at": "examples/tutorial_derive/05_01_assert.rs:10", "declared_in": "Cargo.toml:529", "required_features": ["derive"], "interface": "Derive tutorial", "note": "test = true"},
-   {"module": "clap", "name": "interop_augment_args", "kind": "example", "symbol": "examples/derive_ref/augment_args.rs::main", "at": "examples/derive_ref/augment_args.rs:9", "declared_in": "Cargo.toml:536", "required_features": ["derive"], "interface": "Derive reference examples"},
-   {"module": "clap", "name": "interop_augment_subcommands", "kind": "example", "symbol": "examples/derive_ref/augment_subcommands.rs::main", "at": "examples/derive_ref/augment_subcommands.rs:11", "declared_in": "Cargo.toml:542", "required_features": ["derive"], "interface": "Derive reference examples"},
-   {"module": "clap", "name": "interop_hand_subcommand", "kind": "example", "symbol": "examples/derive_ref/hand_subcommand.rs::main", "at": "examples/derive_ref/hand_subcommand.rs:77", "declared_in": "Cargo.toml:548", "required_features": ["derive"], "interface": "Derive reference examples"},
-   {"module": "clap", "name": "interop_flatten_hand_args", "kind": "example", "symbol": "examples/derive_ref/flatten_hand_args.rs::main", "at": "examples/derive_ref/flatten_hand_args.rs:88", "declared_in": "Cargo.toml:554", "required_features": ["derive"], "interface": "Derive reference examples"},
-   {"module": "clap_complete", "name": "completion", "kind": "example", "symbol": "clap_complete/examples/completion.rs::main", "at": "clap_complete/examples/completion.rs:101", "required_features": [], "interface": "Completion examples"},
-   {"module": "clap_complete", "name": "completion-derive", "kind": "example", "symbol": "clap_complete/examples/completion-derive.rs::main", "at": "clap_complete/examples/completion-derive.rs:73", "required_features": [], "interface": "Completion examples"},
-   {"module": "clap_complete", "name": "dynamic", "kind": "example", "symbol": "clap_complete/examples/dynamic.rs::main", "at": "clap_complete/examples/dynamic.rs:18", "declared_in": "clap_complete/Cargo.toml:51", "required_features": ["unstable-dynamic"], "interface": "Completion examples"},
-   {"module": "clap_complete", "name": "exhaustive", "kind": "example", "symbol": "clap_complete/examples/exhaustive.rs::main", "at": "clap_complete/examples/exhaustive.rs:4", "required_features": [], "interface": "Completion examples", "note": "compiled by the completion tests as the binary the shells complete"},
-   {"module": "clap_complete_nushell", "name": "nushell_completion", "kind": "example", "symbol": "clap_complete_nushell/examples/nushell_completion.rs::main", "at": "clap_complete_nushell/examples/nushell_completion.rs:6", "required_features": [], "interface": "Nushell completion examples"},
-   {"module": "clap_complete_nushell", "name": "sub_subcommands", "kind": "example", "symbol": "clap_complete_nushell/examples/sub_subcommands.rs::main", "at": "clap_complete_nushell/examples/sub_subcommands.rs:6", "required_features": [], "interface": "Nushell completion examples"},
-   {"module": "clap_complete_nushell", "name": "test", "kind": "example", "symbol": "clap_complete_nushell/examples/test.rs::main", "at": "clap_complete_nushell/examples/test.rs:4", "required_features": [], "interface": "Nushell completion examples"},
-   {"module": "clap_mangen", "name": "man", "kind": "example", "symbol": "clap_mangen/examples/man.rs::main", "at": "clap_mangen/examples/man.rs:7", "declared_in": "clap_mangen/Cargo.toml:36", "required_features": ["env"], "interface": "Man page example"}
+  "module_edges": [
+    {
+      "from": "clap",
+      "to": "clap_builder",
+      "kind": "path_dependency",
+      "declared_in": "Cargo.toml:208"
+    },
+    {
+      "from": "clap",
+      "to": "clap_derive",
+      "kind": "path_dependency",
+      "optional": true,
+      "declared_in": "Cargo.toml:209"
+    },
+    {
+      "from": "clap_builder",
+      "to": "clap_lex",
+      "kind": "path_dependency",
+      "declared_in": "clap_builder/Cargo.toml:61"
+    },
+    {
+      "from": "clap_complete",
+      "to": "clap",
+      "kind": "path_dependency",
+      "declared_in": "clap_complete/Cargo.toml:36"
+    },
+    {
+      "from": "clap_complete",
+      "to": "clap_lex",
+      "kind": "path_dependency",
+      "optional": true,
+      "declared_in": "clap_complete/Cargo.toml:37"
+    },
+    {
+      "from": "clap_complete",
+      "to": "clap",
+      "kind": "dev_path_dependency",
+      "declared_in": "clap_complete/Cargo.toml:47"
+    },
+    {
+      "from": "clap_complete_nushell",
+      "to": "clap",
+      "kind": "path_dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:35"
+    },
+    {
+      "from": "clap_complete_nushell",
+      "to": "clap_complete",
+      "kind": "path_dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:36"
+    },
+    {
+      "from": "clap_complete_nushell",
+      "to": "clap",
+      "kind": "dev_path_dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:42"
+    },
+    {
+      "from": "clap_mangen",
+      "to": "clap",
+      "kind": "path_dependency",
+      "declared_in": "clap_mangen/Cargo.toml:42"
+    },
+    {
+      "from": "clap_mangen",
+      "to": "clap",
+      "kind": "dev_path_dependency",
+      "declared_in": "clap_mangen/Cargo.toml:46"
+    },
+    {
+      "from": "clap_bench",
+      "to": "clap",
+      "kind": "dev_path_dependency",
+      "declared_in": "clap_bench/Cargo.toml:16"
+    }
   ],
-  "test": [
-   {"module": "clap", "name": "builder", "at": "tests/builder/main.rs:5", "runner": "cargo test", "tests": 979, "what": "builder API integration tests (automod over tests/builder)"},
-   {"module": "clap", "name": "derive", "at": "tests/derive/main.rs:5", "runner": "cargo test", "tests": 254, "what": "derive API integration tests (automod over tests/derive)"},
-   {"module": "clap", "name": "macros", "at": "tests/macros.rs:2", "runner": "cargo test", "tests": 21, "what": "arg! and related macro tests"},
-   {"module": "clap", "name": "examples", "at": "tests/examples.rs:5", "symbol": "tests/examples.rs::example_tests", "runner": "trycmd", "tests": 1, "what": "compiles every example and checks examples/**/*.md transcripts"},
-   {"module": "clap", "name": "ui", "at": "tests/ui.rs:6", "symbol": "tests/ui.rs::ui_tests", "runner": "trycmd", "tests": 1, "what": "runs stdio-fixture against tests/ui/*.toml"},
-   {"module": "clap", "name": "derive_ui", "at": "tests/derive_ui.rs:13", "symbol": "tests/derive_ui.rs::ui", "runner": "trybuild", "tests": 1, "what": "36 compile-fail cases in tests/derive_ui; needs the unstable-derive-ui-tests feature and stable 1.100"},
-   {"module": "clap", "name": "example tests", "at": "Cargo.toml:279", "runner": "cargo test", "tests": 3, "what": "pacman, 05_01_assert and 05_01_assert_derive are built with test = true and hold #[test] functions"},
-   {"module": "clap_builder", "name": "unit tests", "at": "clap_builder/src/builder/tests.rs:1", "runner": "cargo test", "tests": 111, "what": "#[test] functions inside clap_builder/src (a doc comment at builder/command.rs:611 also writes #[test])"},
-   {"module": "clap_lex", "name": "testsuite", "at": "clap_lex/tests/testsuite/main.rs:1", "runner": "cargo test", "tests": 31},
-   {"module": "clap_complete", "name": "testsuite", "at": "clap_complete/tests/testsuite/main.rs:1", "runner": "cargo test", "tests": 151, "what": "snapshot tests per shell and engine tests; shell runs need unstable-shell-tests"},
-   {"module": "clap_complete", "name": "examples", "at": "clap_complete/tests/examples.rs:2", "symbol": "clap_complete/tests/examples.rs::example_tests", "runner": "trycmd", "tests": 1, "what": "trycmd over clap_complete/examples/**/*.md, a pattern that matches no tracked file"},
-   {"module": "clap_complete", "name": "unit tests", "at": "clap_complete/src/lib.rs:1", "runner": "cargo test", "tests": 14, "what": "#[test] functions inside clap_complete/src"},
-   {"module": "clap_complete_nushell", "name": "completion", "at": "clap_complete_nushell/tests/completion.rs:10", "runner": "cargo test", "tests": 4},
-   {"module": "clap_complete_nushell", "name": "nushell", "at": "clap_complete_nushell/tests/nushell.rs:4", "runner": "cargo test", "tests": 9},
-   {"module": "clap_complete_nushell", "name": "common", "at": "clap_complete_nushell/tests/common.rs:499", "runner": "cargo test", "tests": 0, "what": "helper module included by completion.rs and nushell.rs, also auto-discovered as a test target of its own"},
-   {"module": "clap_mangen", "name": "testsuite", "at": "clap_mangen/tests/testsuite/main.rs:1", "runner": "cargo test", "tests": 31}
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.toml:14",
+        ".github/settings.yml:3"
+      ],
+      "used_by": [
+        ".github/workflows/post-release.yml:38",
+        ".github/workflows/template.yml:53"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:29"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/rust-next.yml",
+        ".github/workflows/audit.yml",
+        ".github/workflows/post-release.yml",
+        ".github/workflows/template.yml",
+        ".github/workflows/pre-commit.yml",
+        ".github/workflows/committed.yml",
+        ".github/workflows/spelling.yml"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "name": "crates.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.lock:444",
+        "release.toml:1"
+      ],
+      "used_by": [
+        ".github/workflows/rust-next.yml:117",
+        ".github/workflows/ci.yml:211"
+      ]
+    },
+    {
+      "name": "docs.rs",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.toml:147",
+        "clap_builder/Cargo.toml:19"
+      ],
+      "used_by": [
+        "src/lib.rs:84"
+      ]
+    },
+    {
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/renovate.json5:2"
+      ],
+      "used_by": [
+        ".github/renovate.json5"
+      ]
+    },
+    {
+      "name": "Rust project template",
+      "type": "altro",
+      "url": "https://github.com/epage/_rust.git",
+      "declared_in": [
+        ".github/workflows/template.yml:15"
+      ],
+      "used_by": [
+        ".github/workflows/template.yml:40"
+      ]
+    },
+    {
+      "name": "User shell",
+      "type": "applicazione",
+      "declared_in": [
+        "clap_complete/src/aot/shells/shell.rs:15",
+        "clap_complete/src/env/mod.rs:38"
+      ],
+      "used_by": [
+        "clap_complete/src/env/mod.rs:215",
+        "clap_complete/tests/testsuite/common.rs:401",
+        "clap_complete_nushell/tests/common.rs:394"
+      ],
+      "note": "bash, zsh, fish, elvish and PowerShell (clap_complete) and Nushell (clap_complete_nushell); CI installs elvish, fish and zsh (.github/workflows/ci.yml:104)"
+    }
   ],
-  "benchmark": [
-   {"module": "clap_bench", "name": "empty", "at": "clap_bench/benches/empty.rs:31", "declared_in": "clap_bench/Cargo.toml:22", "runner": "divan"},
-   {"module": "clap_bench", "name": "simple", "at": "clap_bench/benches/simple.rs:52", "declared_in": "clap_bench/Cargo.toml:26", "runner": "divan"},
-   {"module": "clap_bench", "name": "complex", "at": "clap_bench/benches/complex.rs:136", "declared_in": "clap_bench/Cargo.toml:30", "runner": "divan"},
-   {"module": "clap_bench", "name": "rustup", "at": "clap_bench/benches/rustup.rs:442", "declared_in": "clap_bench/Cargo.toml:34", "runner": "divan"},
-   {"module": "clap_bench", "name": "ripgrep", "at": "clap_bench/benches/ripgrep.rs:926", "declared_in": "clap_bench/Cargo.toml:38", "runner": "divan"}
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/builder/command.rs::Command",
+        "at": "clap_builder/src/builder/command.rs:74",
+        "what": "Command definition with get_matches, try_get_matches_from and help rendering"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/builder/arg.rs::Arg",
+        "at": "clap_builder/src/builder/arg.rs:60",
+        "what": "Argument definition (flags, options, positionals, env fallback)"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/builder/arg_group.rs::ArgGroup",
+        "at": "clap_builder/src/builder/arg_group.rs:68",
+        "what": "Group of arguments with exclusion and requirement rules"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/parser/matches/arg_matches.rs::ArgMatches",
+        "at": "clap_builder/src/parser/matches/arg_matches.rs:67",
+        "what": "Parsed values read with get_one, get_many, get_flag and remove_one"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/error/mod.rs::Error",
+        "at": "clap_builder/src/error/mod.rs:60",
+        "what": "Parse error with kind, context, print and exit"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/macros.rs::command",
+        "at": "clap_builder/src/macros.rs:131",
+        "what": "command! macro filling name, version, authors and about from Cargo variables (cargo feature)"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/macros.rs::arg",
+        "at": "clap_builder/src/macros.rs:530",
+        "what": "arg! macro building an Arg from a usage string"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/builder/value_parser.rs::value_parser",
+        "at": "clap_builder/src/builder/value_parser.rs:2623",
+        "what": "value_parser! macro selecting a typed value parser"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::Parser",
+        "at": "clap_builder/src/derive.rs:29",
+        "what": "Parser trait (parse, try_parse, parse_from, update_from)"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::CommandFactory",
+        "at": "clap_builder/src/derive.rs:116",
+        "what": "CommandFactory trait building the Command of a derived type"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::FromArgMatches",
+        "at": "clap_builder/src/derive.rs:130",
+        "what": "FromArgMatches trait filling a type from ArgMatches"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::Args",
+        "at": "clap_builder/src/derive.rs:227",
+        "what": "Args trait for flattened argument groups"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::Subcommand",
+        "at": "clap_builder/src/derive.rs:262",
+        "what": "Subcommand trait for subcommand enums"
+      },
+      {
+        "module": "clap_builder",
+        "symbol": "clap_builder/src/derive.rs::ValueEnum",
+        "at": "clap_builder/src/derive.rs:293",
+        "what": "ValueEnum trait for enumerated values"
+      },
+      {
+        "module": "clap",
+        "symbol": "src/lib.rs::clap_builder",
+        "at": "src/lib.rs:90",
+        "what": "Facade re-export of the whole clap_builder API"
+      },
+      {
+        "module": "clap",
+        "symbol": "src/lib.rs::clap_derive",
+        "at": "src/lib.rs:93",
+        "what": "Facade re-export of the derive macros under the derive feature"
+      },
+      {
+        "module": "clap_derive",
+        "symbol": "clap_derive/src/lib.rs::value_enum",
+        "at": "clap_derive/src/lib.rs:38",
+        "what": "#[derive(ValueEnum)]"
+      },
+      {
+        "module": "clap_derive",
+        "symbol": "clap_derive/src/lib.rs::parser",
+        "at": "clap_derive/src/lib.rs:55",
+        "what": "#[derive(Parser)]"
+      },
+      {
+        "module": "clap_derive",
+        "symbol": "clap_derive/src/lib.rs::subcommand",
+        "at": "clap_derive/src/lib.rs:87",
+        "what": "#[derive(Subcommand)]"
+      },
+      {
+        "module": "clap_derive",
+        "symbol": "clap_derive/src/lib.rs::args",
+        "at": "clap_derive/src/lib.rs:99",
+        "what": "#[derive(Args)]"
+      },
+      {
+        "module": "clap_lex",
+        "symbol": "clap_lex/src/lib.rs::RawArgs",
+        "at": "clap_lex/src/lib.rs:129",
+        "what": "Lexer over OS-string arguments with a cursor"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/aot/generator/mod.rs::Generator",
+        "at": "clap_complete/src/aot/generator/mod.rs:14",
+        "what": "Generator trait implemented by each shell"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/aot/generator/mod.rs::generate_to",
+        "at": "clap_complete/src/aot/generator/mod.rs:229",
+        "what": "Writes a completion script file into a directory"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/aot/generator/mod.rs::generate",
+        "at": "clap_complete/src/aot/generator/mod.rs:284",
+        "what": "Writes a completion script to any writer"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/aot/shells/shell.rs::Shell",
+        "at": "clap_complete/src/aot/shells/shell.rs:15",
+        "what": "Bash, Elvish, Fish, PowerShell and Zsh, with from_env reading SHELL"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/env/mod.rs::CompleteEnv",
+        "at": "clap_complete/src/env/mod.rs:98",
+        "what": "Dynamic completion through the COMPLETE environment variable (unstable-dynamic)"
+      },
+      {
+        "module": "clap_complete",
+        "symbol": "clap_complete/src/engine/complete.rs::complete",
+        "at": "clap_complete/src/engine/complete.rs:15",
+        "what": "Completion candidates for a word of a command line"
+      },
+      {
+        "module": "clap_complete_nushell",
+        "symbol": "clap_complete_nushell/src/lib.rs::Nushell",
+        "at": "clap_complete_nushell/src/lib.rs:31",
+        "what": "Nushell completion generator"
+      },
+      {
+        "module": "clap_mangen",
+        "symbol": "clap_mangen/src/lib.rs::Man",
+        "at": "clap_mangen/src/lib.rs:18",
+        "what": "Man page model with render and per-section renderers"
+      },
+      {
+        "module": "clap_mangen",
+        "symbol": "clap_mangen/src/lib.rs::generate_to",
+        "at": "clap_mangen/src/lib.rs:128",
+        "what": "Writes a man page per visible subcommand into a directory"
+      }
+    ],
+    "main": [
+      {
+        "module": "clap",
+        "name": "stdio-fixture",
+        "kind": "bin",
+        "symbol": "src/bin/stdio-fixture.rs::main",
+        "at": "src/bin/stdio-fixture.rs:3",
+        "what": "auto-discovered binary used as a fixture by tests/ui.rs"
+      },
+      {
+        "module": "clap",
+        "name": "demo",
+        "kind": "example",
+        "symbol": "examples/demo.rs::main",
+        "at": "examples/demo.rs:16",
+        "declared_in": "Cargo.toml:224",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "cargo-example",
+        "kind": "example",
+        "symbol": "examples/cargo-example.rs::main",
+        "at": "examples/cargo-example.rs:1",
+        "declared_in": "Cargo.toml:229",
+        "required_features": [
+          "cargo",
+          "color"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "cargo-example-derive",
+        "kind": "example",
+        "symbol": "examples/cargo-example-derive.rs::main",
+        "at": "examples/cargo-example-derive.rs:28",
+        "declared_in": "Cargo.toml:234",
+        "required_features": [
+          "derive",
+          "color"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "escaped-positional",
+        "kind": "example",
+        "symbol": "examples/escaped-positional.rs::main",
+        "at": "examples/escaped-positional.rs:3",
+        "declared_in": "Cargo.toml:239",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "escaped-positional-derive",
+        "kind": "example",
+        "symbol": "examples/escaped-positional-derive.rs::main",
+        "at": "examples/escaped-positional-derive.rs:16",
+        "declared_in": "Cargo.toml:244",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "find",
+        "kind": "example",
+        "symbol": "examples/find.rs::main",
+        "at": "examples/find.rs:5",
+        "declared_in": "Cargo.toml:249",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "git",
+        "kind": "example",
+        "symbol": "examples/git.rs::main",
+        "at": "examples/git.rs:109",
+        "declared_in": "Cargo.toml:254",
+        "required_features": [],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "git-derive",
+        "kind": "example",
+        "symbol": "examples/git-derive.rs::main",
+        "at": "examples/git-derive.rs:142",
+        "declared_in": "Cargo.toml:258",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "typed-derive",
+        "kind": "example",
+        "symbol": "examples/typed-derive/main.rs::main",
+        "at": "examples/typed-derive/main.rs:19",
+        "declared_in": "Cargo.toml:263",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "busybox",
+        "kind": "example",
+        "symbol": "examples/multicall-busybox.rs::main",
+        "at": "examples/multicall-busybox.rs:13",
+        "declared_in": "Cargo.toml:268",
+        "required_features": [],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "hostname",
+        "kind": "example",
+        "symbol": "examples/multicall-hostname.rs::main",
+        "at": "examples/multicall-hostname.rs:3",
+        "declared_in": "Cargo.toml:273",
+        "required_features": [],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "pacman",
+        "kind": "example",
+        "symbol": "examples/pacman.rs::main",
+        "at": "examples/pacman.rs:71",
+        "declared_in": "Cargo.toml:278",
+        "required_features": [],
+        "interface": "Cookbook examples",
+        "note": "test = true: also built and run as a test target"
+      },
+      {
+        "module": "clap",
+        "name": "repl",
+        "kind": "example",
+        "symbol": "examples/repl.rs::main",
+        "at": "examples/repl.rs:5",
+        "declared_in": "Cargo.toml:283",
+        "required_features": [
+          "help"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "repl-derive",
+        "kind": "example",
+        "symbol": "examples/repl-derive.rs::main",
+        "at": "examples/repl-derive.rs:5",
+        "declared_in": "Cargo.toml:289",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Cookbook examples"
+      },
+      {
+        "module": "clap",
+        "name": "01_quick",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/01_quick.rs::main",
+        "at": "examples/tutorial_builder/01_quick.rs:5",
+        "declared_in": "Cargo.toml:295",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_apps",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/02_apps.rs::main",
+        "at": "examples/tutorial_builder/02_apps.rs:3",
+        "declared_in": "Cargo.toml:301",
+        "required_features": [],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_crate",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/02_crate.rs::main",
+        "at": "examples/tutorial_builder/02_crate.rs:3",
+        "declared_in": "Cargo.toml:306",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_app_settings",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/02_app_settings.rs::main",
+        "at": "examples/tutorial_builder/02_app_settings.rs:3",
+        "declared_in": "Cargo.toml:312",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_01_flag_bool",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_01_flag_bool.rs::main",
+        "at": "examples/tutorial_builder/03_01_flag_bool.rs:3",
+        "declared_in": "Cargo.toml:318",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_01_flag_count",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_01_flag_count.rs::main",
+        "at": "examples/tutorial_builder/03_01_flag_count.rs:3",
+        "declared_in": "Cargo.toml:324",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_02_option",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_02_option.rs::main",
+        "at": "examples/tutorial_builder/03_02_option.rs:3",
+        "declared_in": "Cargo.toml:330",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_02_option_mult",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_02_option_mult.rs::main",
+        "at": "examples/tutorial_builder/03_02_option_mult.rs:3",
+        "declared_in": "Cargo.toml:336",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_03_positional",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_03_positional.rs::main",
+        "at": "examples/tutorial_builder/03_03_positional.rs:3",
+        "declared_in": "Cargo.toml:342",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_03_positional_mult",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_03_positional_mult.rs::main",
+        "at": "examples/tutorial_builder/03_03_positional_mult.rs:3",
+        "declared_in": "Cargo.toml:348",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_04_subcommands",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_04_subcommands.rs::main",
+        "at": "examples/tutorial_builder/03_04_subcommands.rs:3",
+        "declared_in": "Cargo.toml:354",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_05_default_values",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_05_default_values.rs::main",
+        "at": "examples/tutorial_builder/03_05_default_values.rs:3",
+        "declared_in": "Cargo.toml:360",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_06_required",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/03_06_required.rs::main",
+        "at": "examples/tutorial_builder/03_06_required.rs:3",
+        "declared_in": "Cargo.toml:366",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_01_possible",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_01_possible.rs::main",
+        "at": "examples/tutorial_builder/04_01_possible.rs:3",
+        "declared_in": "Cargo.toml:372",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_01_enum",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_01_enum.rs::main",
+        "at": "examples/tutorial_builder/04_01_enum.rs:45",
+        "declared_in": "Cargo.toml:378",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_02_parse",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_02_parse.rs::main",
+        "at": "examples/tutorial_builder/04_02_parse.rs:3",
+        "declared_in": "Cargo.toml:384",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_02_validate",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_02_validate.rs::main",
+        "at": "examples/tutorial_builder/04_02_validate.rs:5",
+        "declared_in": "Cargo.toml:390",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_03_relations",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_03_relations.rs::main",
+        "at": "examples/tutorial_builder/04_03_relations.rs:5",
+        "declared_in": "Cargo.toml:396",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_04_custom",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/04_04_custom.rs::main",
+        "at": "examples/tutorial_builder/04_04_custom.rs:6",
+        "declared_in": "Cargo.toml:402",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "05_01_assert",
+        "kind": "example",
+        "symbol": "examples/tutorial_builder/05_01_assert.rs::main",
+        "at": "examples/tutorial_builder/05_01_assert.rs:3",
+        "declared_in": "Cargo.toml:408",
+        "required_features": [
+          "cargo"
+        ],
+        "interface": "Builder tutorial",
+        "note": "test = true"
+      },
+      {
+        "module": "clap",
+        "name": "01_quick_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/01_quick.rs::main",
+        "at": "examples/tutorial_derive/01_quick.rs:33",
+        "declared_in": "Cargo.toml:415",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_apps_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/02_apps.rs::main",
+        "at": "examples/tutorial_derive/02_apps.rs:14",
+        "declared_in": "Cargo.toml:421",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_crate_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/02_crate.rs::main",
+        "at": "examples/tutorial_derive/02_crate.rs:12",
+        "declared_in": "Cargo.toml:427",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "02_app_settings_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/02_app_settings.rs::main",
+        "at": "examples/tutorial_derive/02_app_settings.rs:13",
+        "declared_in": "Cargo.toml:433",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_01_flag_bool_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_01_flag_bool.rs::main",
+        "at": "examples/tutorial_derive/03_01_flag_bool.rs:10",
+        "declared_in": "Cargo.toml:439",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_01_flag_count_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_01_flag_count.rs::main",
+        "at": "examples/tutorial_derive/03_01_flag_count.rs:10",
+        "declared_in": "Cargo.toml:445",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_02_option_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_02_option.rs::main",
+        "at": "examples/tutorial_derive/03_02_option.rs:10",
+        "declared_in": "Cargo.toml:451",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_02_option_mult_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_02_option_mult.rs::main",
+        "at": "examples/tutorial_derive/03_02_option_mult.rs:10",
+        "declared_in": "Cargo.toml:457",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_03_positional_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_03_positional.rs::main",
+        "at": "examples/tutorial_derive/03_03_positional.rs:9",
+        "declared_in": "Cargo.toml:463",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_03_positional_mult_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_03_positional_mult.rs::main",
+        "at": "examples/tutorial_derive/03_03_positional_mult.rs:9",
+        "declared_in": "Cargo.toml:469",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_04_subcommands_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_04_subcommands.rs::main",
+        "at": "examples/tutorial_derive/03_04_subcommands.rs:17",
+        "declared_in": "Cargo.toml:475",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_04_subcommands_alt_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_04_subcommands_alt.rs::main",
+        "at": "examples/tutorial_derive/03_04_subcommands_alt.rs:22",
+        "declared_in": "Cargo.toml:481",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial",
+        "note": "no .md transcript"
+      },
+      {
+        "module": "clap",
+        "name": "03_05_default_values_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_05_default_values.rs::main",
+        "at": "examples/tutorial_derive/03_05_default_values.rs:10",
+        "declared_in": "Cargo.toml:487",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "03_06_optional_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/03_06_optional.rs::main",
+        "at": "examples/tutorial_derive/03_06_optional.rs:9",
+        "declared_in": "Cargo.toml:493",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_01_enum_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/04_01_enum.rs::main",
+        "at": "examples/tutorial_derive/04_01_enum.rs:21",
+        "declared_in": "Cargo.toml:499",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_02_parse_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/04_02_parse.rs::main",
+        "at": "examples/tutorial_derive/04_02_parse.rs:11",
+        "declared_in": "Cargo.toml:505",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_02_validate_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/04_02_validate.rs::main",
+        "at": "examples/tutorial_derive/04_02_validate.rs:13",
+        "declared_in": "Cargo.toml:511",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_03_relations_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/04_03_relations.rs::main",
+        "at": "examples/tutorial_derive/04_03_relations.rs:41",
+        "declared_in": "Cargo.toml:517",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "04_04_custom_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/04_04_custom.rs::main",
+        "at": "examples/tutorial_derive/04_04_custom.rs:34",
+        "declared_in": "Cargo.toml:523",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial"
+      },
+      {
+        "module": "clap",
+        "name": "05_01_assert_derive",
+        "kind": "example",
+        "symbol": "examples/tutorial_derive/05_01_assert.rs::main",
+        "at": "examples/tutorial_derive/05_01_assert.rs:10",
+        "declared_in": "Cargo.toml:529",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive tutorial",
+        "note": "test = true"
+      },
+      {
+        "module": "clap",
+        "name": "interop_augment_args",
+        "kind": "example",
+        "symbol": "examples/derive_ref/augment_args.rs::main",
+        "at": "examples/derive_ref/augment_args.rs:9",
+        "declared_in": "Cargo.toml:536",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive reference examples"
+      },
+      {
+        "module": "clap",
+        "name": "interop_augment_subcommands",
+        "kind": "example",
+        "symbol": "examples/derive_ref/augment_subcommands.rs::main",
+        "at": "examples/derive_ref/augment_subcommands.rs:11",
+        "declared_in": "Cargo.toml:542",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive reference examples"
+      },
+      {
+        "module": "clap",
+        "name": "interop_hand_subcommand",
+        "kind": "example",
+        "symbol": "examples/derive_ref/hand_subcommand.rs::main",
+        "at": "examples/derive_ref/hand_subcommand.rs:77",
+        "declared_in": "Cargo.toml:548",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive reference examples"
+      },
+      {
+        "module": "clap",
+        "name": "interop_flatten_hand_args",
+        "kind": "example",
+        "symbol": "examples/derive_ref/flatten_hand_args.rs::main",
+        "at": "examples/derive_ref/flatten_hand_args.rs:88",
+        "declared_in": "Cargo.toml:554",
+        "required_features": [
+          "derive"
+        ],
+        "interface": "Derive reference examples"
+      },
+      {
+        "module": "clap_complete",
+        "name": "completion",
+        "kind": "example",
+        "symbol": "clap_complete/examples/completion.rs::main",
+        "at": "clap_complete/examples/completion.rs:101",
+        "required_features": [],
+        "interface": "Completion examples"
+      },
+      {
+        "module": "clap_complete",
+        "name": "completion-derive",
+        "kind": "example",
+        "symbol": "clap_complete/examples/completion-derive.rs::main",
+        "at": "clap_complete/examples/completion-derive.rs:73",
+        "required_features": [],
+        "interface": "Completion examples"
+      },
+      {
+        "module": "clap_complete",
+        "name": "dynamic",
+        "kind": "example",
+        "symbol": "clap_complete/examples/dynamic.rs::main",
+        "at": "clap_complete/examples/dynamic.rs:18",
+        "declared_in": "clap_complete/Cargo.toml:51",
+        "required_features": [
+          "unstable-dynamic"
+        ],
+        "interface": "Completion examples"
+      },
+      {
+        "module": "clap_complete",
+        "name": "exhaustive",
+        "kind": "example",
+        "symbol": "clap_complete/examples/exhaustive.rs::main",
+        "at": "clap_complete/examples/exhaustive.rs:4",
+        "required_features": [],
+        "interface": "Completion examples",
+        "note": "compiled by the completion tests as the binary the shells complete"
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "nushell_completion",
+        "kind": "example",
+        "symbol": "clap_complete_nushell/examples/nushell_completion.rs::main",
+        "at": "clap_complete_nushell/examples/nushell_completion.rs:6",
+        "required_features": [],
+        "interface": "Nushell completion examples"
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "sub_subcommands",
+        "kind": "example",
+        "symbol": "clap_complete_nushell/examples/sub_subcommands.rs::main",
+        "at": "clap_complete_nushell/examples/sub_subcommands.rs:6",
+        "required_features": [],
+        "interface": "Nushell completion examples"
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "test",
+        "kind": "example",
+        "symbol": "clap_complete_nushell/examples/test.rs::main",
+        "at": "clap_complete_nushell/examples/test.rs:4",
+        "required_features": [],
+        "interface": "Nushell completion examples"
+      },
+      {
+        "module": "clap_mangen",
+        "name": "man",
+        "kind": "example",
+        "symbol": "clap_mangen/examples/man.rs::main",
+        "at": "clap_mangen/examples/man.rs:7",
+        "declared_in": "clap_mangen/Cargo.toml:36",
+        "required_features": [
+          "env"
+        ],
+        "interface": "Man page example"
+      }
+    ],
+    "test": [
+      {
+        "module": "clap",
+        "name": "builder",
+        "at": "tests/builder/main.rs:5",
+        "runner": "cargo test",
+        "tests": 979,
+        "what": "builder API integration tests (automod over tests/builder)"
+      },
+      {
+        "module": "clap",
+        "name": "derive",
+        "at": "tests/derive/main.rs:5",
+        "runner": "cargo test",
+        "tests": 254,
+        "what": "derive API integration tests (automod over tests/derive)"
+      },
+      {
+        "module": "clap",
+        "name": "macros",
+        "at": "tests/macros.rs:2",
+        "runner": "cargo test",
+        "tests": 21,
+        "what": "arg! and related macro tests"
+      },
+      {
+        "module": "clap",
+        "name": "examples",
+        "at": "tests/examples.rs:5",
+        "symbol": "tests/examples.rs::example_tests",
+        "runner": "trycmd",
+        "tests": 1,
+        "what": "compiles every example and checks examples/**/*.md transcripts"
+      },
+      {
+        "module": "clap",
+        "name": "ui",
+        "at": "tests/ui.rs:6",
+        "symbol": "tests/ui.rs::ui_tests",
+        "runner": "trycmd",
+        "tests": 1,
+        "what": "runs stdio-fixture against tests/ui/*.toml"
+      },
+      {
+        "module": "clap",
+        "name": "derive_ui",
+        "at": "tests/derive_ui.rs:13",
+        "symbol": "tests/derive_ui.rs::ui",
+        "runner": "trybuild",
+        "tests": 1,
+        "what": "36 compile-fail cases in tests/derive_ui; needs the unstable-derive-ui-tests feature and stable 1.100"
+      },
+      {
+        "module": "clap",
+        "name": "example tests",
+        "at": "Cargo.toml:279",
+        "runner": "cargo test",
+        "tests": 3,
+        "what": "pacman, 05_01_assert and 05_01_assert_derive are built with test = true and hold #[test] functions"
+      },
+      {
+        "module": "clap_builder",
+        "name": "unit tests",
+        "at": "clap_builder/src/builder/tests.rs:1",
+        "runner": "cargo test",
+        "tests": 111,
+        "what": "#[test] functions inside clap_builder/src (a doc comment at builder/command.rs:611 also writes #[test])"
+      },
+      {
+        "module": "clap_lex",
+        "name": "testsuite",
+        "at": "clap_lex/tests/testsuite/main.rs:1",
+        "runner": "cargo test",
+        "tests": 31
+      },
+      {
+        "module": "clap_complete",
+        "name": "testsuite",
+        "at": "clap_complete/tests/testsuite/main.rs:1",
+        "runner": "cargo test",
+        "tests": 151,
+        "what": "snapshot tests per shell and engine tests; shell runs need unstable-shell-tests"
+      },
+      {
+        "module": "clap_complete",
+        "name": "examples",
+        "at": "clap_complete/tests/examples.rs:2",
+        "symbol": "clap_complete/tests/examples.rs::example_tests",
+        "runner": "trycmd",
+        "tests": 1,
+        "what": "trycmd over clap_complete/examples/**/*.md, a pattern that matches no tracked file"
+      },
+      {
+        "module": "clap_complete",
+        "name": "unit tests",
+        "at": "clap_complete/src/lib.rs:1",
+        "runner": "cargo test",
+        "tests": 14,
+        "what": "#[test] functions inside clap_complete/src"
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "completion",
+        "at": "clap_complete_nushell/tests/completion.rs:10",
+        "runner": "cargo test",
+        "tests": 4
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "nushell",
+        "at": "clap_complete_nushell/tests/nushell.rs:4",
+        "runner": "cargo test",
+        "tests": 9
+      },
+      {
+        "module": "clap_complete_nushell",
+        "name": "common",
+        "at": "clap_complete_nushell/tests/common.rs:499",
+        "runner": "cargo test",
+        "tests": 0,
+        "what": "helper module included by completion.rs and nushell.rs, also auto-discovered as a test target of its own"
+      },
+      {
+        "module": "clap_mangen",
+        "name": "testsuite",
+        "at": "clap_mangen/tests/testsuite/main.rs:1",
+        "runner": "cargo test",
+        "tests": 31
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "clap_bench",
+        "name": "empty",
+        "at": "clap_bench/benches/empty.rs:31",
+        "declared_in": "clap_bench/Cargo.toml:22",
+        "runner": "divan"
+      },
+      {
+        "module": "clap_bench",
+        "name": "simple",
+        "at": "clap_bench/benches/simple.rs:52",
+        "declared_in": "clap_bench/Cargo.toml:26",
+        "runner": "divan"
+      },
+      {
+        "module": "clap_bench",
+        "name": "complex",
+        "at": "clap_bench/benches/complex.rs:136",
+        "declared_in": "clap_bench/Cargo.toml:30",
+        "runner": "divan"
+      },
+      {
+        "module": "clap_bench",
+        "name": "rustup",
+        "at": "clap_bench/benches/rustup.rs:442",
+        "declared_in": "clap_bench/Cargo.toml:34",
+        "runner": "divan"
+      },
+      {
+        "module": "clap_bench",
+        "name": "ripgrep",
+        "at": "clap_bench/benches/ripgrep.rs:926",
+        "declared_in": "clap_bench/Cargo.toml:38",
+        "runner": "divan"
+      }
+    ],
+    "event": [
+      {
+        "module": "clap",
+        "name": "CI",
+        "at": ".github/workflows/ci.yml:6",
+        "triggers": [
+          "pull_request",
+          "push to *main"
+        ],
+        "what": "test matrix, shell integration, checks, UI tests, minimal versions, lockfile, docs, rustfmt, clippy, coverage, cffconvert"
+      },
+      {
+        "module": "clap",
+        "name": "Audit",
+        "at": ".github/workflows/audit.yml:6",
+        "triggers": [
+          "pull_request",
+          "push to main"
+        ],
+        "what": "cargo-deny and zizmor"
+      },
+      {
+        "module": "clap",
+        "name": "pre-commit",
+        "at": ".github/workflows/pre-commit.yml:5",
+        "triggers": [
+          "pull_request",
+          "push to main"
+        ],
+        "what": "prek hooks"
+      },
+      {
+        "module": "clap",
+        "name": "Lint Commits",
+        "at": ".github/workflows/committed.yml:4",
+        "triggers": [
+          "pull_request"
+        ],
+        "what": "committed conventional-commit check"
+      },
+      {
+        "module": "clap",
+        "name": "Spelling",
+        "at": ".github/workflows/spelling.yml:6",
+        "triggers": [
+          "pull_request"
+        ],
+        "what": "typos"
+      },
+      {
+        "module": "clap",
+        "name": "post-release",
+        "at": ".github/workflows/post-release.yml:9",
+        "triggers": [
+          "push of a v* tag"
+        ],
+        "what": "GitHub release from CHANGELOG notes"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "clap",
+        "name": "rust-next",
+        "at": ".github/workflows/rust-next.yml:8",
+        "schedule": "3 3 3 * *",
+        "what": "test matrix on stable, beta and nightly, and with the latest dependencies"
+      },
+      {
+        "module": "clap",
+        "name": "Template Update",
+        "at": ".github/workflows/template.yml:8",
+        "schedule": "1 1 1 * *",
+        "what": "merge of the epage/_rust template, also on workflow_dispatch"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/ci.yml:72",
+      "to": "github",
+      "what": "actions/checkout of the repository in every CI job"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:76",
+      "to": "Rust toolchain distribution",
+      "what": "rustup update of the matrix toolchain"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:104",
+      "to": "Ubuntu package archive",
+      "what": "apt-get install of elvish, fish and zsh for the shell integration tests"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:196",
+      "to": "crates.io",
+      "what": "cargo +nightly generate-lockfile -Z minimal-versions resolves the minimal versions"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:211",
+      "to": "crates.io",
+      "what": "cargo update --workspace --locked checks the lockfile is current"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:288",
+      "to": "github",
+      "what": "uploads the Cobertura coverage report"
+    },
+    {
+      "caller": ".github/workflows/rust-next.yml:117",
+      "to": "crates.io",
+      "what": "cargo update to the latest dependencies"
+    },
+    {
+      "caller": ".github/workflows/audit.yml:50",
+      "to": "RustSec advisory database",
+      "what": "cargo-deny check advisories"
+    },
+    {
+      "caller": ".github/workflows/post-release.yml:38",
+      "to": "github",
+      "what": "gh release create of a draft release with the notes"
+    },
+    {
+      "caller": ".github/workflows/post-release.yml:55",
+      "to": "github",
+      "what": "gh release edit --draft=false publishes the release"
+    },
+    {
+      "caller": ".github/workflows/template.yml:40",
+      "to": "Rust project template",
+      "what": "git fetch of the template branch"
+    },
+    {
+      "caller": ".github/workflows/template.yml:49",
+      "to": "github",
+      "what": "git push of the template-update branch"
+    },
+    {
+      "caller": ".github/workflows/template.yml:53",
+      "to": "github",
+      "what": "gh pr create, then gh pr merge --auto"
+    },
+    {
+      "caller": "clap_complete/tests/testsuite/common.rs:401",
+      "to": "User shell",
+      "what": "completest runtimes drive bash, zsh, fish and elvish in a pseudo-terminal"
+    },
+    {
+      "caller": "clap_complete_nushell/tests/common.rs:394",
+      "to": "User shell",
+      "what": "completest-nu runtime drives Nushell"
+    }
   ],
-  "event": [
-   {"module": "clap", "name": "CI", "at": ".github/workflows/ci.yml:6", "triggers": ["pull_request", "push to *main"], "what": "test matrix, shell integration, checks, UI tests, minimal versions, lockfile, docs, rustfmt, clippy, coverage, cffconvert"},
-   {"module": "clap", "name": "Audit", "at": ".github/workflows/audit.yml:6", "triggers": ["pull_request", "push to main"], "what": "cargo-deny and zizmor"},
-   {"module": "clap", "name": "pre-commit", "at": ".github/workflows/pre-commit.yml:5", "triggers": ["pull_request", "push to main"], "what": "prek hooks"},
-   {"module": "clap", "name": "Lint Commits", "at": ".github/workflows/committed.yml:4", "triggers": ["pull_request"], "what": "committed conventional-commit check"},
-   {"module": "clap", "name": "Spelling", "at": ".github/workflows/spelling.yml:6", "triggers": ["pull_request"], "what": "typos"},
-   {"module": "clap", "name": "post-release", "at": ".github/workflows/post-release.yml:9", "triggers": ["push of a v* tag"], "what": "GitHub release from CHANGELOG notes"}
+  "stores": {
+    "filesystem/completion-scripts": {
+      "node_type": "filesystem",
+      "kind": "completion script files written into a caller-supplied directory",
+      "declared_in": [
+        "clap_complete/src/aot/generator/mod.rs:246"
+      ],
+      "writes": [
+        "clap_complete/src/aot/generator/mod.rs::generate_to"
+      ],
+      "reads": []
+    },
+    "filesystem/man-pages": {
+      "node_type": "filesystem",
+      "kind": "ROFF man page files written into a caller-supplied directory, one per visible subcommand",
+      "declared_in": [
+        "clap_mangen/src/lib.rs:120",
+        "clap_mangen/src/lib.rs:128"
+      ],
+      "writes": [
+        "clap_mangen/src/lib.rs::generate_to"
+      ],
+      "reads": []
+    }
+  },
+  "config": [
+    {
+      "key": "COMPLETE",
+      "kind": "environment variable naming the shell for dynamic completion (name configurable with CompleteEnv::var)",
+      "declared_in": [
+        "clap_complete/src/env/mod.rs:144"
+      ],
+      "reads": [
+        "clap_complete/src/env/mod.rs:215"
+      ]
+    },
+    {
+      "key": "_CLAP_COMPLETE_INDEX",
+      "kind": "environment variable set by the registration scripts: index of the word to complete",
+      "declared_in": [
+        "clap_complete/src/env/shells.rs:79"
+      ],
+      "reads": [
+        "clap_complete/src/env/shells.rs:79",
+        "clap_complete/src/env/shells.rs:180",
+        "clap_complete/src/env/shells.rs:474"
+      ]
+    },
+    {
+      "key": "_CLAP_IFS",
+      "kind": "environment variable set by the registration scripts: separator of the candidates",
+      "declared_in": [
+        "clap_complete/src/env/shells.rs:90"
+      ],
+      "reads": [
+        "clap_complete/src/env/shells.rs:90",
+        "clap_complete/src/env/shells.rs:184",
+        "clap_complete/src/env/shells.rs:478"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable read by Shell::from_env",
+      "declared_in": [
+        "clap_complete/src/aot/shells/shell.rs:140"
+      ],
+      "reads": [
+        "clap_complete/src/aot/shells/shell.rs:140"
+      ]
+    },
+    {
+      "key": "COLUMNS",
+      "kind": "environment variable: terminal width fallback for wrap_help",
+      "declared_in": [
+        "clap_builder/src/output/help_template.rs:1126"
+      ],
+      "reads": [
+        "clap_builder/src/output/help_template.rs:1131"
+      ]
+    },
+    {
+      "key": "Arg::env",
+      "kind": "per-argument environment variable fallback chosen by the calling program (env feature)",
+      "declared_in": [
+        "clap_builder/src/builder/arg.rs:2205"
+      ],
+      "reads": [
+        "clap_builder/src/builder/arg.rs:2207"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "kind": "Cargo compile-time variables read by crate_version!, crate_authors!, crate_description!, crate_name! and command! (cargo feature)",
+      "declared_in": [
+        "clap_builder/src/macros.rs:18"
+      ],
+      "reads": [
+        "clap_builder/src/macros.rs:18",
+        "clap_builder/src/macros.rs:56",
+        "clap_builder/src/macros.rs:76",
+        "clap_builder/src/macros.rs:105"
+      ]
+    },
+    {
+      "key": "features",
+      "kind": "Cargo features of the facade, forwarded to clap_builder and clap_derive",
+      "declared_in": [
+        "Cargo.toml:168"
+      ],
+      "reads": [
+        "Makefile:15"
+      ]
+    },
+    {
+      "key": "_FEATURES_<set>",
+      "kind": "Makefile variables naming the feature sets minimal, default, wasm, full, next, debug, release",
+      "declared_in": [
+        "Makefile:15"
+      ],
+      "reads": [
+        "Makefile:25",
+        "Makefile:28",
+        "Makefile:31",
+        "Makefile:34",
+        "Makefile:37",
+        "Makefile:40"
+      ]
+    },
+    {
+      "key": "ARGS",
+      "kind": "Makefile variable, --workspace by default, overridden by CI",
+      "declared_in": [
+        "Makefile:7"
+      ],
+      "reads": [
+        "Makefile:34",
+        ".github/workflows/ci.yml:84"
+      ]
+    },
+    {
+      "key": "TOOLCHAIN_TARGET",
+      "kind": "Makefile variable adding --target, set by the CI check job",
+      "declared_in": [
+        "Makefile:8"
+      ],
+      "reads": [
+        "Makefile:10",
+        ".github/workflows/ci.yml:161"
+      ]
+    },
+    {
+      "key": "STABLE",
+      "kind": "Makefile variable: toolchain of the derive UI tests",
+      "value": "1.100",
+      "declared_in": [
+        "Makefile:13"
+      ],
+      "reads": [
+        "Makefile:40"
+      ]
+    },
+    {
+      "key": "RUST_TOOLCHAIN_STABLE",
+      "kind": "CI environment variable",
+      "value": "1.100",
+      "declared_in": [
+        ".github/workflows/ci.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:99",
+        ".github/workflows/ci.yml:155"
+      ]
+    },
+    {
+      "key": "CARGO_BUILD_WARNINGS",
+      "kind": "CI environment variable of the docs job",
+      "value": "deny",
+      "declared_in": [
+        ".github/workflows/ci.yml:226"
+      ],
+      "reads": []
+    },
+    {
+      "key": "CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS",
+      "kind": "CI environment variable of the latest-dependencies job",
+      "value": "allow",
+      "declared_in": [
+        ".github/workflows/rust-next.yml:99"
+      ],
+      "reads": []
+    },
+    {
+      "key": "resolver.incompatible-rust-versions",
+      "kind": "Cargo configuration",
+      "value": "fallback",
+      "declared_in": [
+        ".cargo/config.toml:2"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package.metadata.docs.rs",
+      "kind": "docs.rs build configuration",
+      "value": "features = [\"unstable-doc\"]",
+      "declared_in": [
+        "Cargo.toml:147"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package.metadata.release",
+      "kind": "cargo-release configuration",
+      "declared_in": [
+        "Cargo.toml:154",
+        "release.toml:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "secret CI environment variable for gh in the release and template workflows",
+      "declared_in": [
+        ".github/workflows/post-release.yml:37",
+        ".github/workflows/template.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/post-release.yml:38",
+        ".github/workflows/template.yml:53"
+      ]
+    }
   ],
-  "scheduled": [
-   {"module": "clap", "name": "rust-next", "at": ".github/workflows/rust-next.yml:8", "schedule": "3 3 3 * *", "what": "test matrix on stable, beta and nightly, and with the latest dependencies"},
-   {"module": "clap", "name": "Template Update", "at": ".github/workflows/template.yml:8", "schedule": "1 1 1 * *", "what": "merge of the epage/_rust template, also on workflow_dispatch"}
+  "gaps": [
+    {
+      "class": "library_without_runtime_entry",
+      "what": "the eight crates are libraries (clap_derive a proc macro); what runs is the 58 examples of the root package, 8 examples of clap_complete, clap_complete_nushell and clap_mangen, the stdio-fixture binary and the divan benchmarks"
+    },
+    {
+      "class": "no_routes",
+      "what": "no HTTP, RPC or IPC routes: the interfaces are command lines on a terminal and the shell completion protocol (COMPLETE and _CLAP_* variables)"
+    },
+    {
+      "class": "grouped_test_entries",
+      "what": "entry_points.test lists test targets with counts of #[test] functions (979 in tests/builder, 254 in tests/derive, 151 in clap_complete/tests/testsuite, 111 in clap_builder/src) rather than every function"
+    },
+    {
+      "class": "external_tools_not_in_registry",
+      "what": "Rust toolchain distribution (rustup), Ubuntu package archive and RustSec advisory database are named in external_calls but not in externals: they are reached only through CI steps and actions"
+    },
+    {
+      "class": "release_command_outside_repository",
+      "what": "cargo-release is configured (release.toml, [package.metadata.release]) but no file runs it, and no workflow publishes to crates.io"
+    },
+    {
+      "class": "example_test_glob_without_files",
+      "what": "clap_complete/tests/examples.rs:10 runs trycmd over examples/**/*.md, and clap_complete/examples holds no .md file at this commit"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": ".github/workflows/ci.yml:72", "to": "github", "what": "actions/checkout of the repository in every CI job"},
-  {"caller": ".github/workflows/ci.yml:76", "to": "Rust toolchain distribution", "what": "rustup update of the matrix toolchain"},
-  {"caller": ".github/workflows/ci.yml:104", "to": "Ubuntu package archive", "what": "apt-get install of elvish, fish and zsh for the shell integration tests"},
-  {"caller": ".github/workflows/ci.yml:196", "to": "crates.io", "what": "cargo +nightly generate-lockfile -Z minimal-versions resolves the minimal versions"},
-  {"caller": ".github/workflows/ci.yml:211", "to": "crates.io", "what": "cargo update --workspace --locked checks the lockfile is current"},
-  {"caller": ".github/workflows/ci.yml:288", "to": "github", "what": "uploads the Cobertura coverage report"},
-  {"caller": ".github/workflows/rust-next.yml:117", "to": "crates.io", "what": "cargo update to the latest dependencies"},
-  {"caller": ".github/workflows/audit.yml:50", "to": "RustSec advisory database", "what": "cargo-deny check advisories"},
-  {"caller": ".github/workflows/post-release.yml:38", "to": "github", "what": "gh release create of a draft release with the notes"},
-  {"caller": ".github/workflows/post-release.yml:55", "to": "github", "what": "gh release edit --draft=false publishes the release"},
-  {"caller": ".github/workflows/template.yml:40", "to": "Rust project template", "what": "git fetch of the template branch"},
-  {"caller": ".github/workflows/template.yml:49", "to": "github", "what": "git push of the template-update branch"},
-  {"caller": ".github/workflows/template.yml:53", "to": "github", "what": "gh pr create, then gh pr merge --auto"},
-  {"caller": "clap_complete/tests/testsuite/common.rs:401", "to": "User shell", "what": "completest runtimes drive bash, zsh, fish and elvish in a pseudo-terminal"},
-  {"caller": "clap_complete_nushell/tests/common.rs:394", "to": "User shell", "what": "completest-nu runtime drives Nushell"}
- ],
- "stores": {
-  "filesystem/completion-scripts": {
-   "node_type": "filesystem",
-   "kind": "completion script files written into a caller-supplied directory",
-   "declared_in": ["clap_complete/src/aot/generator/mod.rs:246"],
-   "writes": ["clap_complete/src/aot/generator/mod.rs::generate_to"],
-   "reads": []
-  },
-  "filesystem/man-pages": {
-   "node_type": "filesystem",
-   "kind": "ROFF man page files written into a caller-supplied directory, one per visible subcommand",
-   "declared_in": ["clap_mangen/src/lib.rs:120", "clap_mangen/src/lib.rs:128"],
-   "writes": ["clap_mangen/src/lib.rs::generate_to"],
-   "reads": []
-  }
- },
- "config": [
-  {"key": "COMPLETE", "kind": "environment variable naming the shell for dynamic completion (name configurable with CompleteEnv::var)", "declared_in": ["clap_complete/src/env/mod.rs:144"], "reads": ["clap_complete/src/env/mod.rs:215"]},
-  {"key": "_CLAP_COMPLETE_INDEX", "kind": "environment variable set by the registration scripts: index of the word to complete", "declared_in": ["clap_complete/src/env/shells.rs:79"], "reads": ["clap_complete/src/env/shells.rs:79", "clap_complete/src/env/shells.rs:180", "clap_complete/src/env/shells.rs:474"]},
-  {"key": "_CLAP_IFS", "kind": "environment variable set by the registration scripts: separator of the candidates", "declared_in": ["clap_complete/src/env/shells.rs:90"], "reads": ["clap_complete/src/env/shells.rs:90", "clap_complete/src/env/shells.rs:184", "clap_complete/src/env/shells.rs:478"]},
-  {"key": "SHELL", "kind": "environment variable read by Shell::from_env", "declared_in": ["clap_complete/src/aot/shells/shell.rs:140"], "reads": ["clap_complete/src/aot/shells/shell.rs:140"]},
-  {"key": "COLUMNS", "kind": "environment variable: terminal width fallback for wrap_help", "declared_in": ["clap_builder/src/output/help_template.rs:1126"], "reads": ["clap_builder/src/output/help_template.rs:1131"]},
-  {"key": "Arg::env", "kind": "per-argument environment variable fallback chosen by the calling program (env feature)", "declared_in": ["clap_builder/src/builder/arg.rs:2205"], "reads": ["clap_builder/src/builder/arg.rs:2207"]},
-  {"key": "CARGO_PKG_VERSION", "kind": "Cargo compile-time variables read by crate_version!, crate_authors!, crate_description!, crate_name! and command! (cargo feature)", "declared_in": ["clap_builder/src/macros.rs:18"], "reads": ["clap_builder/src/macros.rs:18", "clap_builder/src/macros.rs:56", "clap_builder/src/macros.rs:76", "clap_builder/src/macros.rs:105"]},
-  {"key": "features", "kind": "Cargo features of the facade, forwarded to clap_builder and clap_derive", "declared_in": ["Cargo.toml:168"], "reads": ["Makefile:15"]},
-  {"key": "_FEATURES_<set>", "kind": "Makefile variables naming the feature sets minimal, default, wasm, full, next, debug, release", "declared_in": ["Makefile:15"], "reads": ["Makefile:25", "Makefile:28", "Makefile:31", "Makefile:34", "Makefile:37", "Makefile:40"]},
-  {"key": "ARGS", "kind": "Makefile variable, --workspace by default, overridden by CI", "declared_in": ["Makefile:7"], "reads": ["Makefile:34", ".github/workflows/ci.yml:84"]},
-  {"key": "TOOLCHAIN_TARGET", "kind": "Makefile variable adding --target, set by the CI check job", "declared_in": ["Makefile:8"], "reads": ["Makefile:10", ".github/workflows/ci.yml:161"]},
-  {"key": "STABLE", "kind": "Makefile variable: toolchain of the derive UI tests", "value": "1.100", "declared_in": ["Makefile:13"], "reads": ["Makefile:40"]},
-  {"key": "RUST_TOOLCHAIN_STABLE", "kind": "CI environment variable", "value": "1.100", "declared_in": [".github/workflows/ci.yml:17"], "reads": [".github/workflows/ci.yml:99", ".github/workflows/ci.yml:155"]},
-  {"key": "CARGO_BUILD_WARNINGS", "kind": "CI environment variable of the docs job", "value": "deny", "declared_in": [".github/workflows/ci.yml:226"], "reads": []},
-  {"key": "CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS", "kind": "CI environment variable of the latest-dependencies job", "value": "allow", "declared_in": [".github/workflows/rust-next.yml:99"], "reads": []},
-  {"key": "resolver.incompatible-rust-versions", "kind": "Cargo configuration", "value": "fallback", "declared_in": [".cargo/config.toml:2"], "reads": []},
-  {"key": "package.metadata.docs.rs", "kind": "docs.rs build configuration", "value": "features = [\"unstable-doc\"]", "declared_in": ["Cargo.toml:147"], "reads": []},
-  {"key": "package.metadata.release", "kind": "cargo-release configuration", "declared_in": ["Cargo.toml:154", "release.toml:1"], "reads": []},
-  {"key": "GH_TOKEN", "kind": "secret CI environment variable for gh in the release and template workflows", "declared_in": [".github/workflows/post-release.yml:37", ".github/workflows/template.yml:47"], "reads": [".github/workflows/post-release.yml:38", ".github/workflows/template.yml:53"]}
- ],
- "gaps": [
-  {"class": "library_without_runtime_entry", "what": "the eight crates are libraries (clap_derive a proc macro); what runs is the 58 examples of the root package, 8 examples of clap_complete, clap_complete_nushell and clap_mangen, the stdio-fixture binary and the divan benchmarks"},
-  {"class": "no_routes", "what": "no HTTP, RPC or IPC routes: the interfaces are command lines on a terminal and the shell completion protocol (COMPLETE and _CLAP_* variables)"},
-  {"class": "grouped_test_entries", "what": "entry_points.test lists test targets with counts of #[test] functions (979 in tests/builder, 254 in tests/derive, 151 in clap_complete/tests/testsuite, 111 in clap_builder/src) rather than every function"},
-  {"class": "external_tools_not_in_registry", "what": "Rust toolchain distribution (rustup), Ubuntu package archive and RustSec advisory database are named in external_calls but not in externals: they are reached only through CI steps and actions"},
-  {"class": "release_command_outside_repository", "what": "cargo-release is configured (release.toml, [package.metadata.release]) but no file runs it, and no workflow publishes to crates.io"},
-  {"class": "example_test_glob_without_files", "what": "clap_complete/tests/examples.rs:10 runs trycmd over examples/**/*.md, and clap_complete/examples holds no .md file at this commit"}
- ]
 }

@@ -280,7 +280,14 @@
             "at": "script/setup:1"
           }
         ]
-      }
+      },
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/doc-gen",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ]
     },
     {
       "kind": "builds",
@@ -1604,7 +1611,17 @@
             "at": "script/setup:10"
           }
         ]
-      }
+      },
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/doc-gen",
+        "@primer/mcp",
+        "postcss-preset-primer",
+        "@primer/react-compiler-check",
+        "@primer/vitest-config"
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1654,7 +1671,8 @@
           }
         ]
       },
-      "note": "The React 19 matrix branch runs its setup helper before build."
+      "note": "The React 19 matrix branch runs its setup helper before build.",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1700,7 +1718,8 @@
             "at": "script/setup:10"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1787,7 +1806,8 @@
           }
         ]
       },
-      "runner": "Vitest"
+      "runner": "Vitest",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1835,7 +1855,8 @@
           }
         ]
       },
-      "runner": "Vitest"
+      "runner": "Vitest",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -2345,12 +2366,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "@primer/react",
-      "what": "Standalone library application",
-      "why": "Start Storybook or a checked-in consuming example to view the UI."
-    },
     {
       "class": "outside_repository",
       "unit": "@primer/react",

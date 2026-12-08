@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 2 |
 | stores | 0 |
-| declared commands | 9 |
-| proposed commands | 1 |
+| declared commands | 11 |
+| proposed commands | 0 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -151,10 +151,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| neovide | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "nightly-2026-10-18", "declared_in": "rust-toolchain.toml:2"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/build.yml:161"}]` | Rust, winit, Skia, Tokio, nvim-rs |
-| neovide-derive | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| neovide | desktop | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "nightly-2026-10-18", "declared_in": "rust-toolchain.toml:2"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/build.yml:161"}]` | Rust, winit, Skia, Tokio, nvim-rs | yes | Neovide, a graphical user interface for Neovim rendered with Skia in a winit window. |
+| neovide-derive | plugin | neovide-derive | cargo | neovide-derive/Cargo.toml | Cargo.lock | rust |  | Rust, procedural macros, syn | no | Derive macros for the settings of the Neovide GUI. |
 
 ## 7. Edges between modules
 
@@ -227,12 +227,12 @@ None.
 | builds | neovide | . | cargo, build, --locked, --release, --target=aarch64-apple-darwin | ci | dichiarato | .github/workflows/build.yml:237 | cargo build --locked --release --target=aarch64-apple-darwin | Builds a macOS architecture for the universal bundle. | not measured | Requires the matching Apple target on a macOS host. The CI job combines both architectures. |  |  |  |  |  |
 | builds | neovide | . | cargo, build, --profile, profiling, --features, profiling | project | dichiarato | website/docs/troubleshooting.md:67 | cargo build --profile profiling --features profiling | Builds the application with profiling support. | not measured |  | yes |  |  |  |  |
 | starts | neovide | . | cargo, run, --profile, profiling, --features, profiling | project | dichiarato | website/docs/troubleshooting.md:91 | cargo run --profile profiling --features profiling -- | Launches the editor with profiling enabled. | not measured | The docs use an optional Neovide-argument placeholder. Requires a graphical session and Neovim. | yes |  |  | desktop | yes |
+| starts | neovide | . | cargo, run | convention | dichiarato | Cargo.toml:2 | name = "neovide" | Builds and opens the editor from source. | not measured | Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin. |  |  |  | desktop | yes |
+| builds | neovide-derive | neovide-derive | cargo, build | convention | dichiarato | neovide-derive/Cargo.toml:2 | name = "neovide-derive" | Compiles the procedural macro crate, a compiler plugin used by neovide; it has no tests of its own. | not measured |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan | surface | interactive | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | neovide | . | cargo, run, --locked, --bin, neovide | proposal | proposto | Builds and opens the pinned desktop editor. | Cargo discovers the desktop binary from src/main.rs. | Cargo.toml:2, src/main.rs:99, src/main.rs:169 | not measured | desktop | yes | Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin. |
+None.
 
 ## 16. Environment variables and credentials
 

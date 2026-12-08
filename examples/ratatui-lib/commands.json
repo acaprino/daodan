@@ -22,7 +22,17 @@
       "whole_system": true,
       "runner": "cargo test",
       "scope": "unit",
-      "note": "CI installs cargo-hack and uses stable Rust."
+      "note": "CI installs cargo-hack and uses stable Rust.",
+      "targets": [
+        "ratatui",
+        "ratatui-calendar",
+        "ratatui-core",
+        "ratatui-crossterm",
+        "ratatui-macros",
+        "ratatui-termina",
+        "ratatui-termwiz",
+        "ratatui-widgets"
+      ]
     },
     {
       "kind": "tests",
@@ -249,40 +259,11 @@
       "surface": "tui",
       "interactive": true,
       "note": "Run from the workspace with an interactive terminal. Press q to exit."
-    },
-    {
-      "kind": "starts",
-      "unit": "hello-world",
-      "root": "examples/apps/hello-world",
-      "argv": [
-        "cargo",
-        "run",
-        "--bin",
-        "hello-world"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/apps/hello-world/README.md:8",
-        "examples/apps/hello-world/Cargo.toml:1",
-        "examples/apps/hello-world/src/main.rs:22"
-      ],
-      "why": "Runs the example binary from the member directory while Cargo discovers the enclosing workspace.",
-      "what": "Starts the Hello World example from its package directory.",
-      "in_daodan": "not measured",
-      "surface": "tui",
-      "interactive": true
     }
   ],
   "environment": [],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "ratatui",
-      "what": "The Ratatui library has no standalone start.",
-      "why": "A terminal application links the library. Runnable examples are distinct workspace packages."
-    },
     {
       "class": "other_kind",
       "unit": "ratatui",

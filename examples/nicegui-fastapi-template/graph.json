@@ -20,7 +20,10 @@
         "SQLModel",
         "PostgreSQL",
         "Docker Compose"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "A NiceGUI web app with FastAPI endpoints in one process: login, users and items pages and a REST API over SQLModel repositories on PostgreSQL."
     }
   ],
   "module_edges": [],

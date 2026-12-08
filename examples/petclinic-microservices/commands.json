@@ -725,18 +725,11 @@
       "interface": "Spring Cloud Config Server",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -783,15 +776,17 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
-      "root": "spring-petclinic-config-server",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-config-server",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-config-server/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-config-server</artifactId>",
+      "declared_in": "pom.xml:24",
+      "has": "<module>spring-petclinic-config-server</module>",
       "evidence": "spring-petclinic-config-server/src/test/java/org/springframework/samples/petclinic/config/PetclinicConfigServerApplicationTests.java",
       "runner": "junit",
       "scope": "integration",
@@ -848,25 +843,19 @@
       },
       "what": "Starts the Discovery Server from source.",
       "note": "The port 8761 comes from the external configuration; in the project only the README says it.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "starts",
       "unit": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -890,7 +879,8 @@
       },
       "what": "Starts the jar of the Discovery Server on port 8761.",
       "note": "start_app spring-petclinic-discovery-server 8761 discovery-server (line 93).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "starts",
@@ -919,20 +909,23 @@
       },
       "what": "Starts the Discovery Server in the container of its image.",
       "note": "ENTRYPOINT of the Dockerfile shared by every module. The env is the ENV line 14 of the Dockerfile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "web"
     },
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "root": "spring-petclinic-discovery-server",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-discovery-server",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-discovery-server/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-discovery-server</artifactId>",
+      "declared_in": "pom.xml:25",
+      "has": "<module>spring-petclinic-discovery-server</module>",
       "evidence": "spring-petclinic-discovery-server/src/test/java/org/springframework/samples/petclinic/discovery/DiscoveryServerApplicationTests.java",
       "runner": "junit",
       "scope": "integration",
@@ -999,18 +992,11 @@
       "unit": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -1076,15 +1062,17 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
-      "root": "spring-petclinic-customers-service",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-customers-service",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-customers-service/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-customers-service</artifactId>",
+      "declared_in": "pom.xml:20",
+      "has": "<module>spring-petclinic-customers-service</module>",
       "evidence": "spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/PetResourceTest.java",
       "runner": "junit",
       "scope": "unit",
@@ -1150,18 +1138,11 @@
       "unit": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -1227,15 +1208,17 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
-      "root": "spring-petclinic-visits-service",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-visits-service",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-visits-service/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-visits-service</artifactId>",
+      "declared_in": "pom.xml:22",
+      "has": "<module>spring-petclinic-visits-service</module>",
       "evidence": "spring-petclinic-visits-service/src/test/java/org/springframework/samples/petclinic/visits/web/VisitResourceTest.java",
       "runner": "junit",
       "scope": "unit",
@@ -1301,18 +1284,11 @@
       "unit": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -1378,15 +1354,17 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
-      "root": "spring-petclinic-vets-service",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-vets-service",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-vets-service/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-vets-service</artifactId>",
+      "declared_in": "pom.xml:21",
+      "has": "<module>spring-petclinic-vets-service</module>",
       "evidence": "spring-petclinic-vets-service/src/test/java/org/springframework/samples/petclinic/vets/web/VetResourceTest.java",
       "runner": "junit",
       "scope": "unit",
@@ -1458,18 +1436,11 @@
       "unit": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -1615,18 +1586,11 @@
       "interface": "Front end",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -1695,15 +1659,17 @@
     {
       "kind": "tests",
       "unit": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
-      "root": "spring-petclinic-api-gateway",
+      "root": ".",
       "argv": [
-        "mvn",
+        "./mvnw",
+        "-pl",
+        "spring-petclinic-api-gateway",
         "test"
       ],
       "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "spring-petclinic-api-gateway/pom.xml:7",
-      "has": "<artifactId>spring-petclinic-api-gateway</artifactId>",
+      "declared_in": "pom.xml:26",
+      "has": "<module>spring-petclinic-api-gateway</module>",
       "evidence": "spring-petclinic-api-gateway/src/test/java/org/springframework/samples/petclinic/api/boundary/web/ApiGatewayControllerTest.java",
       "runner": "junit",
       "scope": "unit",
@@ -1795,18 +1761,11 @@
       "interface": "Admin Server",
       "root": ".",
       "argv": [
-        "nohup",
         "java",
         "-jar",
-        "\"${jar}\"",
-        "--server.port=\"${port}\"",
-        "${PROFILE_ARG}",
-        ">",
-        "\"target/${name}.log\"",
-        "2>&1",
-        "&"
+        "${jar}",
+        "--server.port=${port}"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/run_all.sh:39",
@@ -2128,12 +2087,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "org.springframework.samples:spring-petclinic-microservices",
-      "what": "The root module is not started.",
-      "why": "It is the aggregator and parent pom, with packaging pom and no source; only the containers of Grafana, Prometheus and Zipkin start from here."
-    },
-    {
       "class": "no_tests",
       "unit": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
       "what": "The Admin Server has no tests.",
@@ -2162,12 +2115,6 @@
       "unit": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
       "what": "The help page of the Config Server has no interface tests.",
       "why": "The module's only test loads the context."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "org.springframework.samples:spring-petclinic-microservices",
-      "what": "The dashboard Spring Petclinic Metrics has no tests.",
-      "why": "It is a JSON file loaded into Grafana."
     },
     {
       "class": "no_debug",

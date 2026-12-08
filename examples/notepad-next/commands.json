@@ -133,11 +133,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "package",
-        "zip",
-        "installer"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -189,9 +184,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "dmg"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -233,9 +225,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "appimage"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -314,9 +303,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "appdir"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -336,9 +322,6 @@
     {
       "kind": "prepares",
       "unit": "NotepadNext",
-      "targets": [
-        "download_linuxdeploy"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -358,9 +341,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "install_local"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -379,9 +359,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "dmg"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -408,9 +385,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "package"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -437,9 +411,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "zip"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -466,9 +437,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "installer"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -580,9 +548,6 @@
     {
       "kind": "builds",
       "unit": "NotepadNext",
-      "targets": [
-        "appimage"
-      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -676,8 +641,7 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "NotepadNext",
       "interface": "Main window",
       "root": ".",
       "argv": [
@@ -1034,30 +998,6 @@
       "unit": "uchardet",
       "what": "the vendored uchardet tests are not built",
       "why": "thirdparty/uchardet/test/CMakeLists.txt:44 has add_test, but thirdparty/uchardet/CMakeLists.txt only builds the library and never adds the test folder"
-    },
-    {
-      "class": "not_started",
-      "unit": "lua",
-      "what": "the vendored Lua library is not started",
-      "why": "static library target (add_library(lua STATIC ...) in thirdparty/lua/CMakeLists.txt:67) linked into NotepadNext"
-    },
-    {
-      "class": "not_started",
-      "unit": "scintilla",
-      "what": "the vendored Scintilla library is not started",
-      "why": "static library target (add_library(scintilla STATIC ...) in thirdparty/scintilla/CMakeLists.txt:51) linked into NotepadNext and lexilla"
-    },
-    {
-      "class": "not_started",
-      "unit": "lexilla",
-      "what": "the vendored Lexilla library is not started",
-      "why": "static library target (add_library(lexilla STATIC ...) in thirdparty/lexilla/CMakeLists.txt:19) linked into NotepadNext"
-    },
-    {
-      "class": "not_started",
-      "unit": "uchardet",
-      "what": "the vendored uchardet library is not started",
-      "why": "static library target (add_library(uchardet STATIC ...) in thirdparty/uchardet/CMakeLists.txt:6) linked into NotepadNext"
     },
     {
       "class": "no_debug",

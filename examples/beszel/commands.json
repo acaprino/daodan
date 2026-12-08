@@ -4,166 +4,3370 @@
   "commit": "4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2",
   "made": "2026-12-02",
   "commands": [
-    {"kind": "prepares", "unit": "beszel", "root": ".", "argv": ["bun", "install", "--cwd", "./internal/site"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:62", "has": "bun install --cwd ./internal/site", "needs": {"tools": [{"name": "bun", "at": "Makefile:61"}]}, "what": "Installs the dashboard dependencies with bun from the build-web-ui target.", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "beszel", "root": ".", "argv": ["npm", "install", "--prefix", "./internal/site"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:65", "has": "npm install --prefix ./internal/site", "needs": {"tools": [{"name": "npm", "at": "Makefile:65"}]}, "what": "npm fallback of the dashboard install when bun is not on the PATH; resolves from package-lock.json, which disagrees with bun.lock on @lingui versions.", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "beszel", "root": ".", "argv": ["bun", "install", "--no-save", "--cwd", "./internal/site"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:24", "has": "bun install --no-save --cwd ./internal/site", "also_in": [".github/workflows/docker-images.yml:91"], "needs": {"tools": [{"name": "bun", "at": ".github/workflows/release.yml:21"}]}, "what": "Installs the dashboard dependencies in the release and Docker image workflows without rewriting the lockfile.", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "beszel", "root": "internal/site", "argv": ["bun", "run", "sync"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:104", "has": "bun run sync", "also_in": ["internal/site/package.json:10"], "before": [{"root": "internal/site", "argv": ["bun", "install"], "declared_in": "Makefile:104"}], "what": "Extracts and compiles the Lingui message catalogues when src/locales/en/en.ts is missing (generate-locales target, run before dev-server).", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "mod", "tidy"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:58", "has": "go mod tidy", "also_in": [".goreleaser.yml:7"], "needs": {"tools": [{"name": "go", "at": "go.mod:3"}]}, "what": "Tidies go.mod and go.sum; the build-hub, build-agent and build-hub-dev targets depend on it.", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "github.com/henrygd/beszel", "root": "internal", "argv": ["go", "mod", "download"], "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_hub:7", "has": "RUN go mod download", "also_in": ["internal/dockerfile_agent:6", "internal/dockerfile_agent_alpine:6", "internal/dockerfile_agent_intel:6", "internal/dockerfile_agent_nvidia:6", "internal/dockerfile_agent_nvidia_slim:6"], "what": "Downloads the Go modules in the builder stage of the hub and agent images.", "note": "Runs in the image's WORKDIR /app; the build context is the repository root (.github/workflows/docker-images.yml:138), so the module files come from the root.", "in_daodan": "not measured"},
-    {"kind": "prepares", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "generate", "-run", "fetchsmartctl", "./agent"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:85", "has": "go generate -run fetchsmartctl ./agent", "also_in": [".goreleaser.yml:8"], "needs": {"tools": [{"name": "go", "at": "go.mod:3"}]}, "what": "Downloads smartctl.exe for Windows agent builds through the go:generate directive of agent/smart.go (only when OS=windows in the Makefile).", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel", "root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:63", "has": "bun run --cwd ./internal/site build", "before": [{"root": ".", "argv": ["bun", "install", "--cwd", "./internal/site"], "declared_in": "Makefile:62"}], "what": "Builds the dashboard into internal/site/dist, which the hub embeds.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel", "root": ".", "argv": ["npm", "run", "--prefix", "./internal/site", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:66", "has": "npm run --prefix ./internal/site build", "before": [{"root": ".", "argv": ["npm", "install", "--prefix", "./internal/site"], "declared_in": "Makefile:65"}], "what": "npm fallback of the dashboard build when bun is missing.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel", "root": "internal/site", "argv": ["bun", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "internal/site/package.json:8", "has": "lingui extract --overwrite && lingui compile && tsc -b && vite build", "what": "The package build script: extracts and compiles translations, type-checks and runs vite build into dist.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel", "root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:27", "has": "bun run --cwd ./internal/site build", "also_in": [".github/workflows/docker-images.yml:94"], "before": [{"root": ".", "argv": ["bun", "install", "--no-save", "--cwd", "./internal/site"], "declared_in": ".github/workflows/release.yml:24"}], "what": "Builds the dashboard before goreleaser and before the Docker image builds.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "build", "-o", "./build/beszel_$(OS)_$(ARCH)$(EXE_EXT)", "-ldflags", "-w -s", "./internal/cmd/hub"], "env": {"GOOS": "$(OS)", "GOARCH": "$(ARCH)"}, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:93", "has": "go build -o ./build/beszel_$(OS)_$(ARCH)$(EXE_EXT)", "before": [{"root": ".", "argv": ["go", "mod", "tidy"], "declared_in": "Makefile:58"}, {"root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "declared_in": "Makefile:63"}], "needs": {"tools": [{"name": "go", "at": "go.mod:3"}]}, "what": "Builds the hub binary with the embedded dashboard (build-hub; the web build is skipped with SKIP_WEB=true).", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "build", "$(AGENT_GO_TAGS)", "-o", "./build/beszel-agent_$(OS)_$(ARCH)$(EXE_EXT)", "-ldflags", "-w -s", "./internal/cmd/agent"], "env": {"GOOS": "$(OS)", "GOARCH": "$(ARCH)"}, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:90", "has": "go build $(AGENT_GO_TAGS) -o ./build/beszel-agent_$(OS)_$(ARCH)$(EXE_EXT)", "before": [{"root": ".", "argv": ["go", "mod", "tidy"], "declared_in": "Makefile:58"}, {"root": ".", "argv": ["dotnet", "build", "-c", "Release", "./agent/lhm/beszel_lhm.csproj"], "declared_in": "Makefile:75"}, {"root": ".", "argv": ["go", "generate", "-run", "fetchsmartctl", "./agent"], "declared_in": "Makefile:85"}], "what": "Builds the agent binary; adds the glibc tag for NVML on glibc linux/amd64 hosts and, for OS=windows, first builds the LHM helper and fetches smartctl.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "build", "-tags", "development", "-o", "./build/beszel-dev_$(OS)_$(ARCH)$(EXE_EXT)", "-ldflags", "-w -s", "./internal/cmd/hub"], "env": {"GOOS": "$(OS)", "GOARCH": "$(ARCH)"}, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:97", "has": "go build -tags development -o ./build/beszel-dev_$(OS)_$(ARCH)$(EXE_EXT)", "before": [{"root": ".", "argv": ["go", "mod", "tidy"], "declared_in": "Makefile:58"}, {"root": ".", "argv": ["mkdir", "-p", "./internal/site/dist"], "declared_in": "Makefile:96"}], "what": "Builds a development hub that proxies the dashboard to the Vite dev server instead of embedding dist.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["make", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:99", "has": "build: build-agent build-hub", "what": "Default make goal: builds the agent and the hub into ./build.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel_lhm", "root": ".", "argv": ["dotnet", "build", "-c", "Release", "./agent/lhm/beszel_lhm.csproj"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:134", "has": "dotnet build -c Release ./agent/lhm/beszel_lhm.csproj", "also_in": ["Makefile:75"], "needs": {"tools": [{"name": "dotnet", "at": "Makefile:132"}]}, "what": "Builds the .NET Framework 4.8 LibreHardwareMonitor helper that the Windows agent embeds.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel_lhm", "root": "agent", "argv": ["dotnet", "build", "-c", "Release", "lhm/beszel_lhm.csproj"], "source": "project", "grade": "dichiarato", "declared_in": "agent/sensors_windows.go:3", "has": "//go:generate dotnet build -c Release lhm/beszel_lhm.csproj", "what": "go:generate directive of the Windows sensors file that builds the LHM helper from the agent folder.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel_lhm", "root": ".", "argv": ["dotnet", "build", "-c", "Release", "./agent/lhm/beszel_lhm.csproj"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:41", "has": "dotnet build -c Release ./agent/lhm/beszel_lhm.csproj", "needs": {"tools": [{"name": "dotnet", "at": ".github/workflows/release.yml:37"}]}, "what": "Builds the LHM helper in the release workflow with the .NET 9 SDK before goreleaser.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["goreleaser", "release", "--clean"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:50", "has": "args: release --clean", "before": [{"root": ".", "argv": ["bun", "install", "--no-save", "--cwd", "./internal/site"], "declared_in": ".github/workflows/release.yml:24"}, {"root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "declared_in": ".github/workflows/release.yml:27"}, {"root": ".", "argv": ["dotnet", "build", "-c", "Release", "./agent/lhm/beszel_lhm.csproj"], "declared_in": ".github/workflows/release.yml:41"}], "configured_in": ".goreleaser.yml:10", "what": "On a v* tag, builds and publishes the hub and agent archives, Debian packages and other release artefacts with goreleaser.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": "internal", "argv": ["go", "build", "-ldflags", "-w -s", "-o", "/beszel", "./internal/cmd/hub"], "env": {"CGO_ENABLED": "0", "GOOS": "$TARGETOS", "GOARCH": "$TARGETARCH"}, "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_hub:23", "has": "go build -ldflags \"-w -s\" -o /beszel ./internal/cmd/hub", "before": [{"root": "internal", "argv": ["go", "mod", "download"], "declared_in": "internal/dockerfile_hub:7"}, {"root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "declared_in": ".github/workflows/docker-images.yml:94"}], "what": "Builds the hub inside the image builder stage; internal/site/dist must already exist in the build context because the Dockerfile does not build the dashboard.", "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": "internal", "argv": ["go", "build", "-ldflags", "-w -s", "-o", "/agent", "./internal/cmd/agent"], "env": {"CGO_ENABLED": "0", "GOOS": "$TARGETOS", "GOARCH": "$TARGETARCH"}, "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_agent:18", "has": "go build -ldflags \"-w -s\" -o /agent ./internal/cmd/agent", "also_in": ["internal/dockerfile_agent_alpine:16", "internal/dockerfile_agent_intel:13"], "before": [{"root": "internal", "argv": ["go", "mod", "download"], "declared_in": "internal/dockerfile_agent:6"}], "what": "Builds the agent inside the builder stage of the scratch, Alpine and Intel agent images.", "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "github.com/henrygd/beszel", "root": "internal", "argv": ["go", "build", "-tags", "glibc", "-ldflags", "-w -s", "-o", "/agent", "./internal/cmd/agent"], "env": {"CGO_ENABLED": "0", "GOOS": "$TARGETOS", "GOARCH": "$TARGETARCH"}, "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_agent_nvidia:13", "has": "go build -tags glibc -ldflags \"-w -s\" -o /agent ./internal/cmd/agent", "also_in": ["internal/dockerfile_agent_nvidia_slim:21"], "before": [{"root": "internal", "argv": ["go", "mod", "download"], "declared_in": "internal/dockerfile_agent_nvidia:6"}], "what": "Builds the agent with the glibc tag (NVML support) for the NVIDIA agent images.", "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel-hub", "root": ".", "argv": ["helm", "package", "$CHART_PATH", "--destination", ".helm-packages"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/helm-charts.yml:84", "has": "helm package \"$CHART_PATH\" --destination .helm-packages", "needs": {"env": [{"name": "CHART_PATH", "at": ".github/workflows/helm-charts.yml:78"}], "tools": [{"name": "helm", "at": ".github/workflows/helm-charts.yml:66"}]}, "what": "Packages the hub chart when it changed (matrix over changed charts), before helm push to ghcr.io on main.", "in_daodan": "not measured"},
-    {"kind": "builds", "unit": "beszel-agent", "root": ".", "argv": ["helm", "package", "$CHART_PATH", "--destination", ".helm-packages"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/helm-charts.yml:84", "has": "helm package \"$CHART_PATH\" --destination .helm-packages", "needs": {"env": [{"name": "CHART_PATH", "at": ".github/workflows/helm-charts.yml:78"}], "tools": [{"name": "helm", "at": ".github/workflows/helm-charts.yml:66"}]}, "what": "Packages the agent chart when it changed, before helm push to ghcr.io on main.", "in_daodan": "not measured"},
-    {"kind": "tests", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "test", "-tags='testing no_ui'", "./..."], "shell": true, "runner": "go test", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "Makefile:55", "has": "go test -tags='testing no_ui' ./...", "before": [{"root": ".", "argv": ["bun", "run", "--cwd", "./internal/site", "build"], "declared_in": "Makefile:63"}], "needs": {"files": [{"name": "internal/site/dist", "at": "internal/site/embed.go:9"}], "tools": [{"name": "go", "at": "go.mod:3"}]}, "what": "Runs the Go tests of the hub and the agent with the testing tag (in-process PocketBase test apps from internal/tests); no file uses the no_ui tag, so internal/site/dist must exist for the embed to compile.", "in_daodan": "not measured"},
-    {"kind": "tests", "unit": "beszel", "root": "internal/site", "argv": ["bun", "test"], "runner": "bun:test", "scope": "unit", "source": "convention", "grade": "dichiarato", "declared_in": "internal/site/package.json:2", "has": "\"name\": \"beszel\"", "evidence": "internal/site/tests/utils.test.ts", "what": "Runs the dashboard unit tests with Bun's built-in test runner.", "note": "Ten test files under internal/site/tests and src/lib import from bun:test (internal/site/tests/utils.test.ts:1); package.json declares no test script and no workflow runs them; the package is managed with bun (internal/site/bun.lock).", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "interface": "Web dashboard", "root": "internal/cmd/hub", "argv": ["go", "run", "-tags", "development", ".", "serve", "--http", "0.0.0.0:8090"], "env": {"ENV": "dev"}, "source": "project", "grade": "dichiarato", "declared_in": "Makefile:121", "has": "go run -tags development . serve --http 0.0.0.0:8090", "also_in": ["Makefile:119"], "port": 8090, "port_in": "Makefile:121", "surface": "web", "before": [{"root": ".", "argv": ["mkdir", "-p", "./internal/site/dist"], "declared_in": "Makefile:117"}], "needs": {"env": [{"name": "ENV", "at": "Makefile:115"}], "tools": [{"name": "go", "at": "go.mod:3"}], "commands": ["the Vite dev server on localhost:5173 (internal/hub/server_development.go:51), started by make dev-server"]}, "what": "Starts the development hub (PocketBase serve on 8090, ENV=dev) that reverse-proxies the dashboard to Vite; reruns on Go changes when entr is installed.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "interface": "Web dashboard", "root": ".", "argv": ["make", "dev-hub"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:116", "has": "dev-hub:", "port": 8090, "port_in": "Makefile:121", "surface": "web", "what": "Make target wrapping the development hub start.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "beszel", "interface": "Web dashboard", "root": "internal/site", "argv": ["bun", "run", "dev", "--host", "0.0.0.0"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:110", "has": "bun run dev --host 0.0.0.0", "port": 5173, "port_in": "internal/hub/server_development.go:51", "surface": "web", "before": [{"root": "internal/site", "argv": ["bun", "run", "sync"], "declared_in": "Makefile:104"}], "what": "Starts the Vite dev server of the dashboard; the development hub proxies to it.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "beszel", "interface": "Web dashboard", "root": "internal/site", "argv": ["npm", "run", "dev", "--host", "0.0.0.0"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:112", "has": "npm run dev --host 0.0.0.0", "port": 5173, "port_in": "internal/hub/server_development.go:51", "surface": "web", "what": "npm fallback of the Vite dev server start.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "beszel", "interface": "Web dashboard", "root": "internal/site", "argv": ["bun", "run", "dev"], "source": "project", "grade": "dichiarato", "declared_in": "internal/site/package.json:7", "has": "\"dev\": \"vite --host\"", "port": 5173, "port_in": "internal/hub/server_development.go:51", "surface": "web", "what": "The package dev script: Vite with --host.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "beszel", "interface": "Web dashboard", "root": ".", "argv": ["make", "dev-server"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:107", "has": "dev-server: generate-locales", "port": 5173, "port_in": "internal/hub/server_development.go:51", "surface": "web", "what": "Make target that generates locales if missing, then starts the Vite dev server.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "beszel", "interface": "Web dashboard", "root": "internal/site", "argv": ["bun", "run", "preview"], "source": "project", "grade": "dichiarato", "declared_in": "internal/site/package.json:9", "has": "\"preview\": \"vite preview\"", "port": null, "surface": "web", "before": [{"root": "internal/site", "argv": ["bun", "run", "build"], "declared_in": "internal/site/package.json:8"}], "what": "Serves the built dashboard with vite preview; it has no hub behind it, so API calls fail.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["go", "run", "$(AGENT_GO_TAGS)", "github.com/henrygd/beszel/internal/cmd/agent"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:128", "has": "go run $(AGENT_GO_TAGS) github.com/henrygd/beszel/internal/cmd/agent", "also_in": ["Makefile:126"], "port": 45876, "port_in": "agent/server.go:270", "needs": {"env": [{"name": "KEY", "at": "Makefile:140"}], "tools": [{"name": "go", "at": "go.mod:3"}]}, "what": "Starts the agent from source; it exits unless KEY or KEY_FILE gives the hub's public key, then listens for SSH on :45876 and connects to HUB_URL when set.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["make", "dev-agent"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:124", "has": "dev-agent:", "port": 45876, "port_in": "agent/server.go:270", "needs": {"env": [{"name": "KEY", "at": "Makefile:140"}]}, "what": "Make target wrapping the agent start from source.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "interface": "Web dashboard", "root": "internal", "argv": ["/beszel", "serve", "--http=0.0.0.0:8090"], "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_hub:37", "has": "CMD [\"serve\", \"--http=0.0.0.0:8090\"]", "port": 8090, "port_in": "internal/dockerfile_hub:34", "surface": "web", "before": [{"root": "internal", "argv": ["go", "build", "-ldflags", "-w -s", "-o", "/beszel", "./internal/cmd/hub"], "declared_in": "internal/dockerfile_hub:23"}], "what": "Starts the hub in its container with data in the /beszel_data volume.", "note": "ENTRYPOINT [\"/beszel\"] (internal/dockerfile_hub:36) plus this CMD; the final image's WORKDIR is /app.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "root": "internal", "argv": ["/agent"], "source": "project", "grade": "dichiarato", "declared_in": "internal/dockerfile_agent:38", "has": "ENTRYPOINT [\"/agent\"]", "also_in": ["internal/dockerfile_agent_alpine:34", "internal/dockerfile_agent_intel:28", "internal/dockerfile_agent_nvidia:54", "internal/dockerfile_agent_nvidia_slim:121"], "port": 45876, "port_in": "agent/server.go:270", "before": [{"root": "internal", "argv": ["go", "build", "-ldflags", "-w -s", "-o", "/agent", "./internal/cmd/agent"], "declared_in": "internal/dockerfile_agent:18"}], "needs": {"env": [{"name": "KEY", "at": "supplemental/docker/agent/docker-compose.yml:19"}]}, "what": "Starts the agent in its container with data in /var/lib/beszel-agent.", "note": "Same ENTRYPOINT in the five agent images; the builder WORKDIR is /app, and the NVIDIA slim image runs from WORKDIR /var/lib/beszel-agent (internal/dockerfile_agent_nvidia_slim:119).", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "interface": "Web dashboard", "root": "supplemental/docker/hub", "argv": ["docker", "compose", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "supplemental/docker/hub/docker-compose.yml:4", "has": "services:", "port": 8090, "port_in": "supplemental/docker/hub/docker-compose.yml:10", "surface": "web", "what": "Runs the published henrygd/beszel hub image with ./beszel_data mounted.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": "github.com/henrygd/beszel", "root": "supplemental/docker/agent", "argv": ["docker", "compose", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "supplemental/docker/agent/docker-compose.yml:6", "has": "services:", "port": 45876, "port_in": "supplemental/docker/agent/docker-compose.yml:18", "needs": {"env": [{"name": "KEY", "at": "supplemental/docker/agent/docker-compose.yml:19"}, {"name": "HUB_URL", "at": "supplemental/docker/agent/docker-compose.yml:20"}, {"name": "TOKEN", "at": "supplemental/docker/agent/docker-compose.yml:21"}, {"name": "LISTEN", "at": "supplemental/docker/agent/docker-compose.yml:18"}]}, "what": "Runs the published agent image on the host network with the Docker socket mounted; KEY, TOKEN and HUB_URL hold placeholders to replace with the hub's values.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": null, "whole_system": true, "interface": "Web dashboard", "root": "supplemental/docker/same-system", "argv": ["docker", "compose", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "supplemental/docker/same-system/docker-compose.yml:4", "has": "services:", "ports": [{"service": "beszel", "port": 8090, "port_in": "supplemental/docker/same-system/docker-compose.yml:12"}], "surface": "web", "needs": {"env": [{"name": "APP_URL", "at": "supplemental/docker/same-system/docker-compose.yml:10"}, {"name": "LISTEN", "at": "supplemental/docker/same-system/docker-compose.yml:32"}, {"name": "HUB_URL", "at": "supplemental/docker/same-system/docker-compose.yml:33"}, {"name": "TOKEN", "at": "supplemental/docker/same-system/docker-compose.yml:34"}, {"name": "KEY", "at": "supplemental/docker/same-system/docker-compose.yml:35"}]}, "what": "Runs hub and agent on one machine; the agent listens on a shared unix socket and connects to the hub over WebSocket.", "in_daodan": "not measured"},
-    {"kind": "starts", "unit": null, "whole_system": true, "interface": "Web dashboard", "root": ".", "argv": ["make", "-j", "dev"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:140", "has": "make -j dev", "also_in": ["Makefile:141"], "ports": [{"service": "hub", "port": 8090, "port_in": "Makefile:121"}, {"service": "dashboard", "port": 5173, "port_in": "internal/hub/server_development.go:51"}, {"service": "agent", "port": 45876, "port_in": "agent/server.go:270"}], "surface": "web", "needs": {"env": [{"name": "KEY", "at": "Makefile:140"}], "tools": [{"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "Makefile:109"}]}, "what": "Starts the Vite dev server, the development hub and the agent in parallel (dev: dev-server dev-hub dev-agent), with the hub's public key in KEY.", "in_daodan": "not measured"},
-    {"kind": "debug", "unit": "github.com/henrygd/beszel", "interface": "Web dashboard", "root": "internal/cmd/hub", "argv": ["dlv", "debug", ".", "--build-flags=-tags=development", "--", "serve", "--http", "0.0.0.0:8090"], "env": {"ENV": "dev"}, "interactive": true, "source": "proposal", "grade": "proposto", "port": 8090, "port_in": "Makefile:121", "surface": "web", "before": [{"root": ".", "argv": ["mkdir", "-p", "./internal/site/dist"], "declared_in": "Makefile:117"}], "rests_on": ["Makefile:121", "Makefile:115", "internal/cmd/hub/hub.go:51"], "why": "No debugger configuration is in the repository; Delve runs the same development hub start that make dev-hub uses, with ENV=dev for PocketBase dev mode.", "what": "Runs the development hub under the Delve debugger.", "in_daodan": "not measured"},
-    {"kind": "debug", "unit": "github.com/henrygd/beszel", "root": ".", "argv": ["dlv", "debug", "github.com/henrygd/beszel/internal/cmd/agent"], "interactive": true, "source": "proposal", "grade": "proposto", "port": 45876, "port_in": "agent/server.go:270", "needs": {"env": [{"name": "KEY", "at": "Makefile:140"}]}, "rests_on": ["Makefile:128", "agent/server.go:270", "go.mod:3"], "why": "No debugger configuration is in the repository; Delve is the attach convention of Go and runs the same package that make dev-agent starts with go run.", "what": "Runs the agent from source under the Delve debugger.", "in_daodan": "not measured"}
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "bun",
+        "install",
+        "--cwd",
+        "./internal/site"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:62",
+      "has": "bun install --cwd ./internal/site",
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Makefile:61"
+          }
+        ]
+      },
+      "what": "Installs the dashboard dependencies with bun from the build-web-ui target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "./internal/site"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "npm install --prefix ./internal/site",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "Makefile:65"
+          }
+        ]
+      },
+      "what": "npm fallback of the dashboard install when bun is not on the PATH; resolves from package-lock.json, which disagrees with bun.lock on @lingui versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "bun",
+        "install",
+        "--no-save",
+        "--cwd",
+        "./internal/site"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:24",
+      "has": "bun install --no-save --cwd ./internal/site",
+      "also_in": [
+        ".github/workflows/docker-images.yml:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/release.yml:21"
+          }
+        ]
+      },
+      "what": "Installs the dashboard dependencies in the release and Docker image workflows without rewriting the lockfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "run",
+        "sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "bun run sync",
+      "also_in": [
+        "internal/site/package.json:10"
+      ],
+      "before": [
+        {
+          "root": "internal/site",
+          "argv": [
+            "bun",
+            "install"
+          ],
+          "declared_in": "Makefile:104"
+        }
+      ],
+      "what": "Extracts and compiles the Lingui message catalogues when src/locales/en/en.ts is missing (generate-locales target, run before dev-server).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:58",
+      "has": "go mod tidy",
+      "also_in": [
+        ".goreleaser.yml:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Tidies go.mod and go.sum; the build-hub, build-agent and build-hub-dev targets depend on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": "internal",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_hub:7",
+      "has": "RUN go mod download",
+      "also_in": [
+        "internal/dockerfile_agent:6",
+        "internal/dockerfile_agent_alpine:6",
+        "internal/dockerfile_agent_intel:6",
+        "internal/dockerfile_agent_nvidia:6",
+        "internal/dockerfile_agent_nvidia_slim:6"
+      ],
+      "what": "Downloads the Go modules in the builder stage of the hub and agent images.",
+      "note": "Runs in the image's WORKDIR /app; the build context is the repository root (.github/workflows/docker-images.yml:138), so the module files come from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "-run",
+        "fetchsmartctl",
+        "./agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:85",
+      "has": "go generate -run fetchsmartctl ./agent",
+      "also_in": [
+        ".goreleaser.yml:8"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Downloads smartctl.exe for Windows agent builds through the go:generate directive of agent/smart.go (only when OS=windows in the Makefile).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "--cwd",
+        "./internal/site",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "bun run --cwd ./internal/site build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--cwd",
+            "./internal/site"
+          ],
+          "declared_in": "Makefile:62"
+        }
+      ],
+      "what": "Builds the dashboard into internal/site/dist, which the hub embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "--prefix",
+        "./internal/site",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "npm run --prefix ./internal/site build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./internal/site"
+          ],
+          "declared_in": "Makefile:65"
+        }
+      ],
+      "what": "npm fallback of the dashboard build when bun is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:8",
+      "has": "lingui extract --overwrite && lingui compile && tsc -b && vite build",
+      "what": "The package build script: extracts and compiles translations, type-checks and runs vite build into dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "bun",
+        "run",
+        "--cwd",
+        "./internal/site",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:27",
+      "has": "bun run --cwd ./internal/site build",
+      "also_in": [
+        ".github/workflows/docker-images.yml:94"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--no-save",
+            "--cwd",
+            "./internal/site"
+          ],
+          "declared_in": ".github/workflows/release.yml:24"
+        }
+      ],
+      "what": "Builds the dashboard before goreleaser and before the Docker image builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "./build/beszel_$(OS)_$(ARCH)$(EXE_EXT)",
+        "-ldflags",
+        "-w -s",
+        "./internal/cmd/hub"
+      ],
+      "env": {
+        "GOOS": "$(OS)",
+        "GOARCH": "$(ARCH)"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:93",
+      "has": "go build -o ./build/beszel_$(OS)_$(ARCH)$(EXE_EXT)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": "Makefile:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": "Makefile:63"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Builds the hub binary with the embedded dashboard (build-hub; the web build is skipped with SKIP_WEB=true).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "$(AGENT_GO_TAGS)",
+        "-o",
+        "./build/beszel-agent_$(OS)_$(ARCH)$(EXE_EXT)",
+        "-ldflags",
+        "-w -s",
+        "./internal/cmd/agent"
+      ],
+      "env": {
+        "GOOS": "$(OS)",
+        "GOARCH": "$(ARCH)"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:90",
+      "has": "go build $(AGENT_GO_TAGS) -o ./build/beszel-agent_$(OS)_$(ARCH)$(EXE_EXT)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": "Makefile:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-c",
+            "Release",
+            "./agent/lhm/beszel_lhm.csproj"
+          ],
+          "declared_in": "Makefile:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "generate",
+            "-run",
+            "fetchsmartctl",
+            "./agent"
+          ],
+          "declared_in": "Makefile:85"
+        }
+      ],
+      "what": "Builds the agent binary; adds the glibc tag for NVML on glibc linux/amd64 hosts and, for OS=windows, first builds the LHM helper and fetches smartctl.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-tags",
+        "development",
+        "-o",
+        "./build/beszel-dev_$(OS)_$(ARCH)$(EXE_EXT)",
+        "-ldflags",
+        "-w -s",
+        "./internal/cmd/hub"
+      ],
+      "env": {
+        "GOOS": "$(OS)",
+        "GOARCH": "$(ARCH)"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:97",
+      "has": "go build -tags development -o ./build/beszel-dev_$(OS)_$(ARCH)$(EXE_EXT)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "declared_in": "Makefile:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "./internal/site/dist"
+          ],
+          "declared_in": "Makefile:96"
+        }
+      ],
+      "what": "Builds a development hub that proxies the dashboard to the Vite dev server instead of embedding dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:99",
+      "has": "build: build-agent build-hub",
+      "what": "Default make goal: builds the agent and the hub into ./build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel_lhm",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "-c",
+        "Release",
+        "./agent/lhm/beszel_lhm.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:134",
+      "has": "dotnet build -c Release ./agent/lhm/beszel_lhm.csproj",
+      "also_in": [
+        "Makefile:75"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "Makefile:132"
+          }
+        ]
+      },
+      "what": "Builds the .NET Framework 4.8 LibreHardwareMonitor helper that the Windows agent embeds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel_lhm",
+      "root": "agent",
+      "argv": [
+        "dotnet",
+        "build",
+        "-c",
+        "Release",
+        "lhm/beszel_lhm.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agent/sensors_windows.go:3",
+      "has": "//go:generate dotnet build -c Release lhm/beszel_lhm.csproj",
+      "what": "go:generate directive of the Windows sensors file that builds the LHM helper from the agent folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel_lhm",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "-c",
+        "Release",
+        "./agent/lhm/beszel_lhm.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:41",
+      "has": "dotnet build -c Release ./agent/lhm/beszel_lhm.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": ".github/workflows/release.yml:37"
+          }
+        ]
+      },
+      "what": "Builds the LHM helper in the release workflow with the .NET 9 SDK before goreleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "release",
+        "--clean"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:50",
+      "has": "args: release --clean",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--no-save",
+            "--cwd",
+            "./internal/site"
+          ],
+          "declared_in": ".github/workflows/release.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": ".github/workflows/release.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-c",
+            "Release",
+            "./agent/lhm/beszel_lhm.csproj"
+          ],
+          "declared_in": ".github/workflows/release.yml:41"
+        }
+      ],
+      "configured_in": ".goreleaser.yml:10",
+      "what": "On a v* tag, builds and publishes the hub and agent archives, Debian packages and other release artefacts with goreleaser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": "internal",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags",
+        "-w -s",
+        "-o",
+        "/beszel",
+        "./internal/cmd/hub"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "$TARGETOS",
+        "GOARCH": "$TARGETARCH"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_hub:23",
+      "has": "go build -ldflags \"-w -s\" -o /beszel ./internal/cmd/hub",
+      "before": [
+        {
+          "root": "internal",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "internal/dockerfile_hub:7"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": ".github/workflows/docker-images.yml:94"
+        }
+      ],
+      "what": "Builds the hub inside the image builder stage; internal/site/dist must already exist in the build context because the Dockerfile does not build the dashboard.",
+      "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": "internal",
+      "argv": [
+        "go",
+        "build",
+        "-ldflags",
+        "-w -s",
+        "-o",
+        "/agent",
+        "./internal/cmd/agent"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "$TARGETOS",
+        "GOARCH": "$TARGETARCH"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_agent:18",
+      "has": "go build -ldflags \"-w -s\" -o /agent ./internal/cmd/agent",
+      "also_in": [
+        "internal/dockerfile_agent_alpine:16",
+        "internal/dockerfile_agent_intel:13"
+      ],
+      "before": [
+        {
+          "root": "internal",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "internal/dockerfile_agent:6"
+        }
+      ],
+      "what": "Builds the agent inside the builder stage of the scratch, Alpine and Intel agent images.",
+      "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": "internal",
+      "argv": [
+        "go",
+        "build",
+        "-tags",
+        "glibc",
+        "-ldflags",
+        "-w -s",
+        "-o",
+        "/agent",
+        "./internal/cmd/agent"
+      ],
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "$TARGETOS",
+        "GOARCH": "$TARGETARCH"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_agent_nvidia:13",
+      "has": "go build -tags glibc -ldflags \"-w -s\" -o /agent ./internal/cmd/agent",
+      "also_in": [
+        "internal/dockerfile_agent_nvidia_slim:21"
+      ],
+      "before": [
+        {
+          "root": "internal",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "internal/dockerfile_agent_nvidia:6"
+        }
+      ],
+      "what": "Builds the agent with the glibc tag (NVML support) for the NVIDIA agent images.",
+      "note": "Runs in the image's WORKDIR /app with the repository root as build context (.github/workflows/docker-images.yml:138).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel-hub",
+      "root": ".",
+      "argv": [
+        "helm",
+        "package",
+        "$CHART_PATH",
+        "--destination",
+        ".helm-packages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:84",
+      "has": "helm package \"$CHART_PATH\" --destination .helm-packages",
+      "needs": {
+        "env": [
+          {
+            "name": "CHART_PATH",
+            "at": ".github/workflows/helm-charts.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm-charts.yml:66"
+          }
+        ]
+      },
+      "what": "Packages the hub chart when it changed (matrix over changed charts), before helm push to ghcr.io on main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel-agent",
+      "root": ".",
+      "argv": [
+        "helm",
+        "package",
+        "$CHART_PATH",
+        "--destination",
+        ".helm-packages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm-charts.yml:84",
+      "has": "helm package \"$CHART_PATH\" --destination .helm-packages",
+      "needs": {
+        "env": [
+          {
+            "name": "CHART_PATH",
+            "at": ".github/workflows/helm-charts.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "helm",
+            "at": ".github/workflows/helm-charts.yml:66"
+          }
+        ]
+      },
+      "what": "Packages the agent chart when it changed, before helm push to ghcr.io on main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-tags='testing no_ui'",
+        "./..."
+      ],
+      "shell": true,
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "go test -tags='testing no_ui' ./...",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "--cwd",
+            "./internal/site",
+            "build"
+          ],
+          "declared_in": "Makefile:63"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "internal/site/dist",
+            "at": "internal/site/embed.go:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Runs the Go tests of the hub and the agent with the testing tag (in-process PocketBase test apps from internal/tests); no file uses the no_ui tag, so internal/site/dist must exist for the embed to compile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "test"
+      ],
+      "runner": "bun:test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:2",
+      "has": "\"name\": \"beszel\"",
+      "evidence": "internal/site/tests/utils.test.ts:1",
+      "what": "Runs the dashboard unit tests with Bun's built-in test runner.",
+      "note": "Ten test files under internal/site/tests and src/lib import from bun:test (internal/site/tests/utils.test.ts:1); package.json declares no test script and no workflow runs them; the package is managed with bun (internal/site/bun.lock).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "interface": "Web dashboard",
+      "root": "internal/cmd/hub",
+      "argv": [
+        "go",
+        "run",
+        "-tags",
+        "development",
+        ".",
+        "serve",
+        "--http",
+        "0.0.0.0:8090"
+      ],
+      "env": {
+        "ENV": "dev"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:121",
+      "has": "go run -tags development . serve --http 0.0.0.0:8090",
+      "also_in": [
+        "Makefile:119"
+      ],
+      "port": 8090,
+      "port_in": "Makefile:121",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "./internal/site/dist"
+          ],
+          "declared_in": "Makefile:117"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ENV",
+            "at": "Makefile:115"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ],
+        "commands": [
+          "the Vite dev server on localhost:5173 (internal/hub/server_development.go:51), started by make dev-server"
+        ]
+      },
+      "what": "Starts the development hub (PocketBase serve on 8090, ENV=dev) that reverse-proxies the dashboard to Vite; reruns on Go changes when entr is installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "interface": "Web dashboard",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-hub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:116",
+      "has": "dev-hub:",
+      "port": 8090,
+      "port_in": "Makefile:121",
+      "surface": "web",
+      "what": "Make target wrapping the development hub start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel",
+      "interface": "Web dashboard",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "run",
+        "dev",
+        "--host",
+        "0.0.0.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:110",
+      "has": "bun run dev --host 0.0.0.0",
+      "port": 5173,
+      "port_in": "internal/hub/server_development.go:51",
+      "surface": "web",
+      "before": [
+        {
+          "root": "internal/site",
+          "argv": [
+            "bun",
+            "run",
+            "sync"
+          ],
+          "declared_in": "Makefile:104"
+        }
+      ],
+      "what": "Starts the Vite dev server of the dashboard; the development hub proxies to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel",
+      "interface": "Web dashboard",
+      "root": "internal/site",
+      "argv": [
+        "npm",
+        "run",
+        "dev",
+        "--host",
+        "0.0.0.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:112",
+      "has": "npm run dev --host 0.0.0.0",
+      "port": 5173,
+      "port_in": "internal/hub/server_development.go:51",
+      "surface": "web",
+      "what": "npm fallback of the Vite dev server start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel",
+      "interface": "Web dashboard",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:7",
+      "has": "\"dev\": \"vite --host\"",
+      "port": 5173,
+      "port_in": "internal/hub/server_development.go:51",
+      "surface": "web",
+      "what": "The package dev script: Vite with --host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel",
+      "interface": "Web dashboard",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "dev-server: generate-locales",
+      "port": 5173,
+      "port_in": "internal/hub/server_development.go:51",
+      "surface": "web",
+      "what": "Make target that generates locales if missing, then starts the Vite dev server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel",
+      "interface": "Web dashboard",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/site/package.json:9",
+      "has": "\"preview\": \"vite preview\"",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": "internal/site",
+          "argv": [
+            "bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "internal/site/package.json:8"
+        }
+      ],
+      "what": "Serves the built dashboard with vite preview; it has no hub behind it, so API calls fail.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "$(AGENT_GO_TAGS)",
+        "github.com/henrygd/beszel/internal/cmd/agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:128",
+      "has": "go run $(AGENT_GO_TAGS) github.com/henrygd/beszel/internal/cmd/agent",
+      "also_in": [
+        "Makefile:126"
+      ],
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "Makefile:140"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Starts the agent from source; it exits unless KEY or KEY_FILE gives the hub's public key, then listens for SSH on :45876 and connects to HUB_URL when set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:124",
+      "has": "dev-agent:",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "Makefile:140"
+          }
+        ]
+      },
+      "what": "Make target wrapping the agent start from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "interface": "Web dashboard",
+      "root": "internal",
+      "argv": [
+        "/beszel",
+        "serve",
+        "--http=0.0.0.0:8090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_hub:37",
+      "has": "CMD [\"serve\", \"--http=0.0.0.0:8090\"]",
+      "port": 8090,
+      "port_in": "internal/dockerfile_hub:34",
+      "surface": "web",
+      "before": [
+        {
+          "root": "internal",
+          "argv": [
+            "go",
+            "build",
+            "-ldflags",
+            "-w -s",
+            "-o",
+            "/beszel",
+            "./internal/cmd/hub"
+          ],
+          "declared_in": "internal/dockerfile_hub:23"
+        }
+      ],
+      "what": "Starts the hub in its container with data in the /beszel_data volume.",
+      "note": "ENTRYPOINT [\"/beszel\"] (internal/dockerfile_hub:36) plus this CMD; the final image's WORKDIR is /app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": "internal",
+      "argv": [
+        "/agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "internal/dockerfile_agent:38",
+      "has": "ENTRYPOINT [\"/agent\"]",
+      "also_in": [
+        "internal/dockerfile_agent_alpine:34",
+        "internal/dockerfile_agent_intel:28",
+        "internal/dockerfile_agent_nvidia:54",
+        "internal/dockerfile_agent_nvidia_slim:121"
+      ],
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "before": [
+        {
+          "root": "internal",
+          "argv": [
+            "go",
+            "build",
+            "-ldflags",
+            "-w -s",
+            "-o",
+            "/agent",
+            "./internal/cmd/agent"
+          ],
+          "declared_in": "internal/dockerfile_agent:18"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/docker/agent/docker-compose.yml:19"
+          }
+        ]
+      },
+      "what": "Starts the agent in its container with data in /var/lib/beszel-agent.",
+      "note": "Same ENTRYPOINT in the five agent images; the builder WORKDIR is /app, and the NVIDIA slim image runs from WORKDIR /var/lib/beszel-agent (internal/dockerfile_agent_nvidia_slim:119).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "interface": "Web dashboard",
+      "root": "supplemental/docker/hub",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/docker/hub/docker-compose.yml:4",
+      "has": "services:",
+      "port": 8090,
+      "port_in": "supplemental/docker/hub/docker-compose.yml:10",
+      "surface": "web",
+      "what": "Runs the published henrygd/beszel hub image with ./beszel_data mounted.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": "supplemental/docker/agent",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/docker/agent/docker-compose.yml:6",
+      "has": "services:",
+      "port": 45876,
+      "port_in": "supplemental/docker/agent/docker-compose.yml:18",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "supplemental/docker/agent/docker-compose.yml:19"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/docker/agent/docker-compose.yml:20"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/docker/agent/docker-compose.yml:21"
+          },
+          {
+            "name": "LISTEN",
+            "at": "supplemental/docker/agent/docker-compose.yml:18"
+          }
+        ]
+      },
+      "what": "Runs the published agent image on the host network with the Docker socket mounted; KEY, TOKEN and HUB_URL hold placeholders to replace with the hub's values.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web dashboard",
+      "root": "supplemental/docker/same-system",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/docker/same-system/docker-compose.yml:4",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "beszel",
+          "port": 8090,
+          "port_in": "supplemental/docker/same-system/docker-compose.yml:12"
+        }
+      ],
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_URL",
+            "at": "supplemental/docker/same-system/docker-compose.yml:10"
+          },
+          {
+            "name": "LISTEN",
+            "at": "supplemental/docker/same-system/docker-compose.yml:32"
+          },
+          {
+            "name": "HUB_URL",
+            "at": "supplemental/docker/same-system/docker-compose.yml:33"
+          },
+          {
+            "name": "TOKEN",
+            "at": "supplemental/docker/same-system/docker-compose.yml:34"
+          },
+          {
+            "name": "KEY",
+            "at": "supplemental/docker/same-system/docker-compose.yml:35"
+          }
+        ]
+      },
+      "what": "Runs hub and agent on one machine; the agent listens on a shared unix socket and connects to the hub over WebSocket.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web dashboard",
+      "root": ".",
+      "argv": [
+        "make",
+        "-j",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:140",
+      "has": "make -j dev",
+      "also_in": [
+        "Makefile:141"
+      ],
+      "ports": [
+        {
+          "service": "hub",
+          "port": 8090,
+          "port_in": "Makefile:121"
+        },
+        {
+          "service": "dashboard",
+          "port": 5173,
+          "port_in": "internal/hub/server_development.go:51"
+        },
+        {
+          "service": "agent",
+          "port": 45876,
+          "port_in": "agent/server.go:270"
+        }
+      ],
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "Makefile:140"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:109"
+          }
+        ]
+      },
+      "what": "Starts the Vite dev server, the development hub and the agent in parallel (dev: dev-server dev-hub dev-agent), with the hub's public key in KEY.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/henrygd/beszel",
+      "interface": "Web dashboard",
+      "root": "internal/cmd/hub",
+      "argv": [
+        "dlv",
+        "debug",
+        ".",
+        "--build-flags=-tags=development",
+        "--",
+        "serve",
+        "--http",
+        "0.0.0.0:8090"
+      ],
+      "env": {
+        "ENV": "dev"
+      },
+      "interactive": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8090,
+      "port_in": "Makefile:121",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "./internal/site/dist"
+          ],
+          "declared_in": "Makefile:117"
+        }
+      ],
+      "rests_on": [
+        "Makefile:121",
+        "Makefile:115",
+        "internal/cmd/hub/hub.go:51"
+      ],
+      "why": "No debugger configuration is in the repository; Delve runs the same development hub start that make dev-hub uses, with ENV=dev for PocketBase dev mode.",
+      "what": "Runs the development hub under the Delve debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "dlv",
+        "debug",
+        "github.com/henrygd/beszel/internal/cmd/agent"
+      ],
+      "interactive": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 45876,
+      "port_in": "agent/server.go:270",
+      "needs": {
+        "env": [
+          {
+            "name": "KEY",
+            "at": "Makefile:140"
+          }
+        ]
+      },
+      "rests_on": [
+        "Makefile:128",
+        "agent/server.go:270",
+        "go.mod:3"
+      ],
+      "why": "No debugger configuration is in the repository; Delve is the attach convention of Go and runs the same package that make dev-agent starts with go run.",
+      "what": "Runs the agent from source under the Delve debugger.",
+      "in_daodan": "not measured"
+    }
   ],
   "environment": [
-    {"name": "ENV", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts", "debug"], "read_in": ["internal/cmd/hub/hub.go:51"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "Makefile:115", "how": "literal"}], "what": "dev turns on PocketBase development mode for the hub."},
-    {"name": "AGENT_LISTEN", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/agent_server.go:58"], "required": false, "default_in": null, "set_in": [], "what": "Address of an optional separate hub listener for agent WebSocket connections; none when empty."},
-    {"name": "APP_URL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/hub.go:140"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "supplemental/docker/same-system/docker-compose.yml:10", "how": "literal"}], "what": "Public URL of the hub, stored as the PocketBase application URL."},
-    {"name": "AUTO_LOGIN", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/api.go:88", "internal/hub/server.go:70"], "required": false, "default_in": null, "set_in": [], "what": "Email of a user every request is authenticated as."},
-    {"name": "CHECK_UPDATES", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/api.go:194", "internal/hub/api.go:256"], "required": false, "default_in": null, "set_in": [], "what": "true registers /api/beszel/update and the new-version notice."},
-    {"name": "CONTAINER_DETAILS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/api.go:229"], "required": false, "default_in": "internal/hub/api.go:229", "set_in": [], "what": "false removes the container logs and info routes; enabled otherwise."},
-    {"name": "CSP", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/server_production.go:26"], "required": false, "default_in": null, "set_in": [], "what": "Content-Security-Policy applied when serving the embedded dashboard."},
-    {"name": "DISABLE_PASSWORD_AUTH", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/collections.go:28"], "required": false, "default_in": null, "set_in": [], "what": "true disables email and password sign-in for users."},
-    {"name": "DISABLE_SSH", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/systems/system.go:77", "agent/server.go:52", "agent/connection_manager.go:177", "agent/connection_manager.go:391"], "required": false, "default_in": null, "set_in": [], "what": "true disables the SSH transport: no SSH fallback in the hub and no SSH server in the agent."},
-    {"name": "HEARTBEAT_URL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/heartbeat/heartbeat.go:80"], "required": false, "default_in": null, "set_in": [], "what": "URL of an external monitor the hub pings; no heartbeat when empty."},
-    {"name": "HEARTBEAT_INTERVAL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/heartbeat/heartbeat.go:87"], "required": false, "default_in": "internal/hub/heartbeat/heartbeat.go:22", "set_in": [], "what": "Seconds between heartbeats (60 by default)."},
-    {"name": "HEARTBEAT_METHOD", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/heartbeat/heartbeat.go:94"], "required": false, "default_in": "internal/hub/heartbeat/heartbeat.go:93", "set_in": [], "what": "HTTP method of the heartbeat: POST by default, GET or HEAD."},
-    {"name": "MCP", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/mcp/mcp.go:28"], "required": false, "default_in": null, "set_in": [], "what": "true registers the /mcp endpoint for AI agents."},
-    {"name": "MFA_OTP", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/collections.go:40"], "required": false, "default_in": null, "set_in": [], "what": "true enables one-time passwords on the users collection."},
-    {"name": "OAUTH_DEFAULT_USER_ROLE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/users/users.go:31"], "required": false, "default_in": "internal/users/users.go:39", "set_in": [], "what": "Role of users created by OAuth2 sign-in: user (default) or readonly."},
-    {"name": "OAUTH_DISABLE_POPUP", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/server.go:67"], "required": false, "default_in": null, "set_in": [], "what": "true tells the dashboard to use a redirect instead of a popup for OAuth2."},
-    {"name": "SHARE_ALL_SYSTEMS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/collections.go:56", "internal/alerts/alerts_api.go:142", "internal/hub/mcp/mcp.go:140", "internal/hub/systems/system.go:675", "internal/hub/systems/system_realtime.go:235"], "required": false, "default_in": null, "set_in": [], "what": "true lets every authenticated user read all systems and their data."},
-    {"name": "SYNC_SYSTEM_NAMES", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/systems/system.go:330"], "required": false, "default_in": null, "set_in": [], "what": "true renames each system to the hostname the agent reports."},
-    {"name": "TRUSTED_AUTH_HEADER", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/api.go:94", "internal/hub/server.go:71"], "required": false, "default_in": null, "set_in": [], "what": "Name of a request header whose email value authenticates the user (proxy authentication)."},
-    {"name": "TRUSTED_PROXY_IPS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/api.go:114"], "required": false, "default_in": null, "set_in": [], "what": "Peers allowed to send the trusted auth header; any peer when empty."},
-    {"name": "USER_CREATION", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/hub/collections.go:32"], "required": false, "default_in": null, "set_in": [], "what": "true lets OAuth2 sign-in create new users."},
-    {"name": "USER_EMAIL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/migrations/initial-settings.go:30"], "required": false, "default_in": "internal/migrations/initial-settings.go:11", "set_in": [], "what": "Email of the superuser created at first start and, with USER_PASSWORD, of an admin user."},
-    {"name": "USER_PASSWORD", "secret": true, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/migrations/initial-settings.go:31"], "required": false, "default_in": null, "set_in": [], "what": "Password of the accounts created from USER_EMAIL at first start."},
-    {"name": "AMD_SYSFS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/gpu.go:793"], "required": false, "default_in": null, "set_in": [], "what": "true puts the AMD sysfs GPU collector first."},
-    {"name": "BESZEL_AGENT_ALL_PROXY", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:224"], "required": false, "default_in": null, "set_in": [], "what": "Proxy for the agent WebSocket connection, copied into ALL_PROXY."},
-    {"name": "CA_CERT_FILE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:155"], "required": false, "default_in": null, "set_in": [], "what": "CA certificate file trusted for the TLS connection to the hub."},
-    {"name": "CONTAINER_NAME_LABEL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/docker.go:724"], "required": false, "default_in": null, "set_in": [], "what": "Template that builds container display names."},
-    {"name": "DATA_DIR", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/data_dir.go:21"], "required": false, "default_in": "agent/data_dir.go:32", "set_in": [], "what": "Agent data directory, tried before /var/lib/beszel-agent and the home directory."},
-    {"name": "DISK_USAGE_CACHE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/agent.go:97"], "required": false, "default_in": null, "set_in": [], "what": "Duration for which disk usage readings are cached."},
-    {"name": "DOCKER_HOST", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/docker.go:657"], "required": false, "default_in": "agent/docker.go:870", "set_in": [], "what": "Docker or Podman endpoint; set to empty to disable container monitoring."},
-    {"name": "DOCKER_IMAGE_CHECK", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/docker.go:708"], "required": false, "default_in": null, "set_in": [], "what": "Turns on the check of container images against their registry."},
-    {"name": "DOCKER_TIMEOUT", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/docker.go:693"], "required": false, "default_in": "agent/docker.go:692", "set_in": [], "what": "Timeout of Docker API calls, as a Go duration."},
-    {"name": "EXCLUDE_CONTAINERS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/docker.go:712"], "required": false, "default_in": null, "set_in": [], "what": "Comma-separated container name patterns that are not monitored."},
-    {"name": "EXCLUDE_SMART", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/smart.go:497"], "required": false, "default_in": null, "set_in": [], "what": "Devices excluded from SMART collection."},
-    {"name": "EXIT_ON_DNS_ERROR", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/connection_manager.go:428"], "required": false, "default_in": null, "set_in": [], "what": "true makes the agent exit on a DNS lookup error for the hub."},
-    {"name": "EXTRA_FILESYSTEMS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/disk.go:421"], "required": false, "default_in": null, "set_in": [], "what": "Additional filesystems to monitor."},
-    {"name": "FAN_SENSORS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:59"], "required": false, "default_in": null, "set_in": [], "what": "Fan sensor filter; set and empty skips fans."},
-    {"name": "FILESYSTEM", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/disk.go:377"], "required": false, "default_in": null, "set_in": [], "what": "Filesystem entry used as the root disk."},
-    {"name": "GPU_COLLECTOR", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/gpu.go:870"], "required": false, "default_in": null, "set_in": [], "what": "Priority list of GPU collectors to start."},
-    {"name": "HOST_SYS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:334"], "required": false, "default_in": "agent/sensors.go:337", "set_in": [], "what": "Path returned in place of the default sys path for sensor reads."},
-    {"name": "HUB_HEADERS", "secret": true, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:183"], "required": false, "default_in": null, "set_in": [], "what": "Extra HTTP headers the agent sends to the hub, often access-proxy credentials (agent/client.go:191)."},
-    {"name": "HUB_URL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:78"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "supplemental/docker/agent/docker-compose.yml:20", "how": "literal"}, {"where": "compose", "at": "supplemental/docker/same-system/docker-compose.yml:33", "how": "literal"}, {"where": "deployment", "at": "supplemental/helm/beszel-agent/values.yaml:160", "how": "empty"}], "what": "Hub URL for the WebSocket connection; without it the agent only serves SSH."},
-    {"name": "INTEL_GPU_DEVICE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/gpu_intel.go:59"], "required": false, "default_in": null, "set_in": [], "what": "Device passed with -d to the Intel GPU tool."},
-    {"name": "KEY", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts", "debug"], "read_in": ["internal/cmd/agent/agent.go:155"], "required": true, "default_in": null, "set_in": [{"where": "compose", "at": "supplemental/docker/agent/docker-compose.yml:19", "how": "literal"}, {"where": "compose", "at": "supplemental/docker/same-system/docker-compose.yml:35", "how": "literal"}, {"where": "deployment", "at": "supplemental/helm/beszel-agent/values.yaml:162", "how": "empty"}, {"where": "docs", "at": "Makefile:140", "how": "literal"}], "what": "The hub's SSH public keys; the agent exits on Linux unless KEY or KEY_FILE provides them."},
-    {"name": "KEY_FILE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["internal/cmd/agent/agent.go:160"], "required": false, "default_in": null, "set_in": [], "what": "File holding the hub's public keys, read when KEY is unset."},
-    {"name": "LHM", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors_windows.go:51"], "required": false, "default_in": null, "set_in": [], "what": "true uses the embedded LibreHardwareMonitor helper for Windows sensors."},
-    {"name": "LISTEN", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/server.go:263"], "required": false, "default_in": "agent/server.go:270", "set_in": [{"where": "compose", "at": "supplemental/docker/agent/docker-compose.yml:18", "how": "literal"}, {"where": "compose", "at": "supplemental/docker/same-system/docker-compose.yml:32", "how": "literal"}], "what": "SSH listen address, port or unix socket path; :45876 by default."},
-    {"name": "LOG_LEVEL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts", "debug"], "read_in": ["agent/agent.go:107"], "required": false, "default_in": null, "set_in": [], "what": "Agent log level, debug among the accepted values."},
-    {"name": "MEM_CALC", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/agent.go:88"], "required": false, "default_in": null, "set_in": [], "what": "Memory calculation option stored on the agent at start."},
-    {"name": "NETWORK", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/server.go:283"], "required": false, "default_in": null, "set_in": [], "what": "Network of the SSH listener; derived from the address when unset."},
-    {"name": "NICS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/network.go:97"], "required": false, "default_in": null, "set_in": [], "what": "Network interface filter."},
-    {"name": "NVML", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts", "builds"], "read_in": ["agent/gpu.go:785", "Makefile:33", "Makefile:35"], "required": false, "default_in": "Makefile:10", "set_in": [], "what": "At run time true puts the NVML collector before nvidia-smi; in the Makefile auto, true or false decides the glibc build tag of the agent."},
-    {"name": "OS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["builds"], "read_in": ["Makefile:90", "Makefile:93"], "required": false, "default_in": "Makefile:2", "set_in": [], "what": "Target operating system of the Makefile builds, go env GOOS by default."},
-    {"name": "ARCH", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["builds"], "read_in": ["Makefile:90", "Makefile:93"], "required": false, "default_in": "Makefile:3", "set_in": [], "what": "Target architecture of the Makefile builds, go env GOARCH by default."},
-    {"name": "SKIP_WEB", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["builds"], "read_in": ["Makefile:92"], "required": false, "default_in": "Makefile:5", "set_in": [], "what": "true skips the dashboard build in make build-hub."},
-    {"name": "IS_FORK", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["release"], "read_in": [".goreleaser.yml:190", ".goreleaser.yml:224", ".goreleaser.yml:258"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:54", "how": "variable"}], "what": "true makes goreleaser skip uploads that only the upstream repository may do."},
-    {"name": "WINGET_TOKEN", "secret": true, "units": ["github.com/henrygd/beszel"], "used_for": ["release"], "read_in": [".goreleaser.yml:273"], "required": false, "feature": "Winget manifest publication", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:53", "how": "secret"}], "what": "Token goreleaser uses for the Winget publication step."},
-    {"name": "OCI_REGISTRY", "secret": false, "units": ["beszel-hub", "beszel-agent"], "used_for": ["release"], "read_in": [".github/workflows/helm-charts.yml:101", ".github/workflows/helm-charts.yml:109"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/helm-charts.yml:18", "how": "literal"}], "what": "OCI registry the charts are pushed to."},
-    {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:52", ".github/workflows/docker-images.yml:131", ".github/workflows/helm-charts.yml:94"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:52", "how": "secret"}, {"where": "ci", "at": ".github/workflows/docker-images.yml:131", "how": "secret"}, {"where": "ci", "at": ".github/workflows/helm-charts.yml:93", "how": "secret"}], "what": "GitHub token for the goreleaser uploads (taken from the TOKEN secret when set), the GHCR image login and the Helm registry login."},
-    {"name": "DOCKERHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/docker-images.yml:109", ".github/workflows/docker-images.yml:118", ".github/workflows/docker-images.yml:123"], "required": false, "feature": "Docker Hub login and image push", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker-images.yml:123", "how": "secret"}], "what": "Docker Hub access token; without it the Docker Hub tags and login are skipped (docker-images.yml:119)."},
-    {"name": "DOCKERHUB_USERNAME", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/docker-images.yml:122"], "required": false, "feature": "Docker Hub login and image push", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker-images.yml:122", "how": "secret"}], "what": "Docker Hub user name for the image push login."},
-    {"name": "CR_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/update-helm-charts.yml:24"], "required": false, "default_in": ".github/workflows/update-helm-charts.yml:24", "set_in": [{"where": "ci", "at": ".github/workflows/update-helm-charts.yml:24", "how": "secret"}], "what": "Token for the chart-update pull request after a release; the workflow falls back to the job's github.token."},
-    {"name": "AUTOMATION_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/update-helm-charts.yml:31", ".github/workflows/update-helm-charts.yml:78"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/update-helm-charts.yml:24", "how": "reference"}], "what": "Job token for the checkout and the gh calls of the chart-update workflow."},
-    {"name": "GH_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/update-helm-charts.yml:96"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/update-helm-charts.yml:78", "how": "reference"}], "what": "Token the gh CLI uses to open or update the chart-update pull request."},
-    {"name": "CHART_PATH", "secret": false, "units": ["beszel-hub", "beszel-agent"], "used_for": ["builds"], "read_in": [".github/workflows/helm-charts.yml:84"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/helm-charts.yml:78", "how": "variable"}], "what": "Folder of the chart the matrix job packages."},
-    {"name": "CHART_NAME", "secret": false, "units": ["beszel-hub", "beszel-agent"], "used_for": ["builds", "release"], "read_in": [".github/workflows/helm-charts.yml:86", ".github/workflows/helm-charts.yml:101"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/helm-charts.yml:77", "how": "variable"}], "what": "Name of the chart the matrix job packages and publishes."},
-    {"name": "PACKAGE_UPDATES_INTERVAL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/package_updates.go:79"], "required": false, "default_in": "agent/package_updates.go:23", "set_in": [], "what": "Interval of the package update check (one hour by default)."},
-    {"name": "PORT", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/server.go:267"], "required": false, "default_in": "agent/server.go:270", "set_in": [{"where": "deployment", "at": "supplemental/helm/beszel-agent/values.yaml:158", "how": "literal"}, {"where": "deployment", "at": "supplemental/debian/beszel-agent.service:7", "how": "literal"}], "what": "Legacy listen port, read when LISTEN is unset."},
-    {"name": "PRIMARY_SENSOR", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:49"], "required": false, "default_in": null, "set_in": [], "what": "Temperature sensor reported as the primary one."},
-    {"name": "PROXMOX_INSECURE_TLS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/proxmox.go:103"], "required": false, "default_in": "agent/proxmox.go:102", "set_in": [], "what": "false verifies the Proxmox TLS certificate; skipped by default."},
-    {"name": "PROXMOX_NODE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/proxmox.go:111"], "required": false, "default_in": null, "set_in": [], "what": "Proxmox node whose guests are monitored."},
-    {"name": "PROXMOX_TOKEN", "secret": true, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/proxmox.go:97"], "required": false, "feature": "Proxmox guest monitoring", "default_in": null, "set_in": [], "what": "Proxmox VE API token; Proxmox monitoring is off when empty."},
-    {"name": "PROXMOX_URL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/proxmox.go:101"], "required": false, "default_in": "agent/pve/client.go:84", "set_in": [], "what": "Proxmox VE API URL."},
-    {"name": "SENSORS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:51"], "required": false, "default_in": null, "set_in": [], "what": "Temperature sensor filter."},
-    {"name": "SENSORS_TIMEOUT", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:53"], "required": false, "default_in": "agent/sensors.go:30", "set_in": [], "what": "Timeout of a sensor read (2 seconds by default)."},
-    {"name": "SERVICE_PATTERNS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/systemd.go:452"], "required": false, "default_in": null, "set_in": [], "what": "Comma-separated systemd unit patterns to monitor."},
-    {"name": "SKIP_GPU", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/gpu.go:855", "agent/sensors.go:54"], "required": false, "default_in": null, "set_in": [], "what": "true skips GPU collectors, temperatures and fans."},
-    {"name": "SKIP_SYSTEMD", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/systemd.go:101"], "required": false, "default_in": null, "set_in": [], "what": "true turns off systemd service monitoring."},
-    {"name": "SKIP_SYSTEMD_LOGS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/systemd.go:43"], "required": false, "default_in": null, "set_in": [], "what": "true stops the agent from serving systemd service logs to the hub."},
-    {"name": "SKIP_WIFI", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/wifi/wifi.go:29"], "required": false, "default_in": null, "set_in": [], "what": "true skips Wi-Fi collection."},
-    {"name": "SMART_DEVICES", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/smart.go:160"], "required": false, "default_in": null, "set_in": [], "what": "Devices to query with smartctl; set and empty disables SMART."},
-    {"name": "SMART_DEVICES_SEPARATOR", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/smart.go:324"], "required": false, "default_in": "agent/smart.go:326", "set_in": [], "what": "Separator of SMART_DEVICES entries (comma by default)."},
-    {"name": "SMART_INTERVAL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/agent.go:133"], "required": false, "default_in": null, "set_in": [], "what": "Interval of SMART collection, as a Go duration."},
-    {"name": "SYS_SENSORS", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/sensors.go:50"], "required": false, "default_in": null, "set_in": [], "what": "Read into the agent's sensor configuration with SENSORS and PRIMARY_SENSOR."},
-    {"name": "SYSTEM_NAME", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:381"], "required": false, "default_in": null, "set_in": [{"where": "deployment", "at": "supplemental/helm/beszel-agent/values.yaml:166", "how": "empty"}], "what": "System name sent to the hub when a WebSocket agent registers."},
-    {"name": "TOKEN", "secret": true, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:115"], "required": false, "feature": "WebSocket connection to the hub", "default_in": null, "set_in": [{"where": "compose", "at": "supplemental/docker/agent/docker-compose.yml:21", "how": "literal"}, {"where": "compose", "at": "supplemental/docker/same-system/docker-compose.yml:34", "how": "literal"}, {"where": "deployment", "at": "supplemental/helm/beszel-agent/values.yaml:164", "how": "empty"}], "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL."},
-    {"name": "TOKEN_FILE", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/client.go:120"], "required": false, "default_in": null, "set_in": [], "what": "File holding the registration token, read when TOKEN is unset."},
-    {"name": "USE_CGROUP", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/agent.go:90"], "required": false, "default_in": null, "set_in": [], "what": "true forces the cgroup path for memory readings."},
-    {"name": "ZFS_INTERVAL", "secret": false, "units": ["github.com/henrygd/beszel"], "used_for": ["starts"], "read_in": ["agent/agent.go:154"], "required": false, "default_in": "agent/storage_pool.go:81", "set_in": [], "what": "Interval of ZFS pool detail refresh, as a Go duration."}
+    {
+      "name": "ENV",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "internal/cmd/hub/hub.go:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:115",
+          "how": "literal"
+        }
+      ],
+      "what": "dev turns on PocketBase development mode for the hub."
+    },
+    {
+      "name": "AGENT_LISTEN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/agent_server.go:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of an optional separate hub listener for agent WebSocket connections; none when empty."
+    },
+    {
+      "name": "APP_URL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/hub.go:140"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "supplemental/docker/same-system/docker-compose.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Public URL of the hub, stored as the PocketBase application URL."
+    },
+    {
+      "name": "AUTO_LOGIN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/api.go:88",
+        "internal/hub/server.go:70"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Email of a user every request is authenticated as."
+    },
+    {
+      "name": "CHECK_UPDATES",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/api.go:194",
+        "internal/hub/api.go:256"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true registers /api/beszel/update and the new-version notice."
+    },
+    {
+      "name": "CONTAINER_DETAILS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/api.go:229"
+      ],
+      "required": false,
+      "default_in": "internal/hub/api.go:229",
+      "set_in": [],
+      "what": "false removes the container logs and info routes; enabled otherwise."
+    },
+    {
+      "name": "CSP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/server_production.go:26"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Content-Security-Policy applied when serving the embedded dashboard."
+    },
+    {
+      "name": "DISABLE_PASSWORD_AUTH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/collections.go:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true disables email and password sign-in for users."
+    },
+    {
+      "name": "DISABLE_SSH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/systems/system.go:77",
+        "agent/server.go:52",
+        "agent/connection_manager.go:177",
+        "agent/connection_manager.go:391"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true disables the SSH transport: no SSH fallback in the hub and no SSH server in the agent."
+    },
+    {
+      "name": "HEARTBEAT_URL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/heartbeat/heartbeat.go:80"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "URL of an external monitor the hub pings; no heartbeat when empty."
+    },
+    {
+      "name": "HEARTBEAT_INTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/heartbeat/heartbeat.go:87"
+      ],
+      "required": false,
+      "default_in": "internal/hub/heartbeat/heartbeat.go:22",
+      "set_in": [],
+      "what": "Seconds between heartbeats (60 by default)."
+    },
+    {
+      "name": "HEARTBEAT_METHOD",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/heartbeat/heartbeat.go:94"
+      ],
+      "required": false,
+      "default_in": "internal/hub/heartbeat/heartbeat.go:93",
+      "set_in": [],
+      "what": "HTTP method of the heartbeat: POST by default, GET or HEAD."
+    },
+    {
+      "name": "MCP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/mcp/mcp.go:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true registers the /mcp endpoint for AI agents."
+    },
+    {
+      "name": "MFA_OTP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/collections.go:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true enables one-time passwords on the users collection."
+    },
+    {
+      "name": "OAUTH_DEFAULT_USER_ROLE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/users/users.go:31"
+      ],
+      "required": false,
+      "default_in": "internal/users/users.go:39",
+      "set_in": [],
+      "what": "Role of users created by OAuth2 sign-in: user (default) or readonly."
+    },
+    {
+      "name": "OAUTH_DISABLE_POPUP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/server.go:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true tells the dashboard to use a redirect instead of a popup for OAuth2."
+    },
+    {
+      "name": "SHARE_ALL_SYSTEMS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/collections.go:56",
+        "internal/alerts/alerts_api.go:142",
+        "internal/hub/mcp/mcp.go:140",
+        "internal/hub/systems/system.go:675",
+        "internal/hub/systems/system_realtime.go:235"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true lets every authenticated user read all systems and their data."
+    },
+    {
+      "name": "SYNC_SYSTEM_NAMES",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/systems/system.go:330"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true renames each system to the hostname the agent reports."
+    },
+    {
+      "name": "TRUSTED_AUTH_HEADER",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/api.go:94",
+        "internal/hub/server.go:71"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of a request header whose email value authenticates the user (proxy authentication)."
+    },
+    {
+      "name": "TRUSTED_PROXY_IPS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/api.go:114"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Peers allowed to send the trusted auth header; any peer when empty."
+    },
+    {
+      "name": "USER_CREATION",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/hub/collections.go:32"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true lets OAuth2 sign-in create new users."
+    },
+    {
+      "name": "USER_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/migrations/initial-settings.go:30"
+      ],
+      "required": false,
+      "default_in": "internal/migrations/initial-settings.go:11",
+      "set_in": [],
+      "what": "Email of the superuser created at first start and, with USER_PASSWORD, of an admin user."
+    },
+    {
+      "name": "USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/migrations/initial-settings.go:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of the accounts created from USER_EMAIL at first start."
+    },
+    {
+      "name": "AMD_SYSFS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/gpu.go:793"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true puts the AMD sysfs GPU collector first."
+    },
+    {
+      "name": "BESZEL_AGENT_ALL_PROXY",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:224"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy for the agent WebSocket connection, copied into ALL_PROXY."
+    },
+    {
+      "name": "CA_CERT_FILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:155"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "CA certificate file trusted for the TLS connection to the hub."
+    },
+    {
+      "name": "CONTAINER_NAME_LABEL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/docker.go:724"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Template that builds container display names."
+    },
+    {
+      "name": "DATA_DIR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/data_dir.go:21"
+      ],
+      "required": false,
+      "default_in": "agent/data_dir.go:32",
+      "set_in": [],
+      "what": "Agent data directory, tried before /var/lib/beszel-agent and the home directory."
+    },
+    {
+      "name": "DISK_USAGE_CACHE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/agent.go:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Duration for which disk usage readings are cached."
+    },
+    {
+      "name": "DOCKER_HOST",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/docker.go:657"
+      ],
+      "required": false,
+      "default_in": "agent/docker.go:870",
+      "set_in": [],
+      "what": "Docker or Podman endpoint; set to empty to disable container monitoring."
+    },
+    {
+      "name": "DOCKER_IMAGE_CHECK",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/docker.go:708"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Turns on the check of container images against their registry."
+    },
+    {
+      "name": "DOCKER_TIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/docker.go:693"
+      ],
+      "required": false,
+      "default_in": "agent/docker.go:692",
+      "set_in": [],
+      "what": "Timeout of Docker API calls, as a Go duration."
+    },
+    {
+      "name": "EXCLUDE_CONTAINERS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/docker.go:712"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Comma-separated container name patterns that are not monitored."
+    },
+    {
+      "name": "EXCLUDE_SMART",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/smart.go:497"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Devices excluded from SMART collection."
+    },
+    {
+      "name": "EXIT_ON_DNS_ERROR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/connection_manager.go:428"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true makes the agent exit on a DNS lookup error for the hub."
+    },
+    {
+      "name": "EXTRA_FILESYSTEMS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/disk.go:421"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Additional filesystems to monitor."
+    },
+    {
+      "name": "FAN_SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Fan sensor filter; set and empty skips fans."
+    },
+    {
+      "name": "FILESYSTEM",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/disk.go:377"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Filesystem entry used as the root disk."
+    },
+    {
+      "name": "GPU_COLLECTOR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/gpu.go:870"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Priority list of GPU collectors to start."
+    },
+    {
+      "name": "HOST_SYS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:334"
+      ],
+      "required": false,
+      "default_in": "agent/sensors.go:337",
+      "set_in": [],
+      "what": "Path returned in place of the default sys path for sensor reads."
+    },
+    {
+      "name": "HUB_HEADERS",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:183"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra HTTP headers the agent sends to the hub, often access-proxy credentials (agent/client.go:191)."
+    },
+    {
+      "name": "HUB_URL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:78"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "supplemental/docker/agent/docker-compose.yml:20",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "supplemental/docker/same-system/docker-compose.yml:33",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/values.yaml:160",
+          "how": "empty"
+        }
+      ],
+      "what": "Hub URL for the WebSocket connection; without it the agent only serves SSH."
+    },
+    {
+      "name": "INTEL_GPU_DEVICE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/gpu_intel.go:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Device passed with -d to the Intel GPU tool."
+    },
+    {
+      "name": "KEY",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "internal/cmd/agent/agent.go:155"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "supplemental/docker/agent/docker-compose.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "supplemental/docker/same-system/docker-compose.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/values.yaml:162",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "Makefile:140",
+          "how": "literal"
+        }
+      ],
+      "what": "The hub's SSH public keys; the agent exits on Linux unless KEY or KEY_FILE provides them."
+    },
+    {
+      "name": "KEY_FILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "internal/cmd/agent/agent.go:160"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File holding the hub's public keys, read when KEY is unset."
+    },
+    {
+      "name": "LHM",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors_windows.go:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true uses the embedded LibreHardwareMonitor helper for Windows sensors."
+    },
+    {
+      "name": "LISTEN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/server.go:263"
+      ],
+      "required": false,
+      "default_in": "agent/server.go:270",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "supplemental/docker/agent/docker-compose.yml:18",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "supplemental/docker/same-system/docker-compose.yml:32",
+          "how": "literal"
+        }
+      ],
+      "what": "SSH listen address, port or unix socket path; :45876 by default."
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "agent/agent.go:107"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Agent log level, debug among the accepted values."
+    },
+    {
+      "name": "MEM_CALC",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/agent.go:88"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Memory calculation option stored on the agent at start."
+    },
+    {
+      "name": "NETWORK",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/server.go:283"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Network of the SSH listener; derived from the address when unset."
+    },
+    {
+      "name": "NICS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/network.go:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Network interface filter."
+    },
+    {
+      "name": "NVML",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "agent/gpu.go:785",
+        "Makefile:33",
+        "Makefile:35"
+      ],
+      "required": false,
+      "default_in": "Makefile:10",
+      "set_in": [],
+      "what": "At run time true puts the NVML collector before nvidia-smi; in the Makefile auto, true or false decides the glibc build tag of the agent."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:90",
+        "Makefile:93"
+      ],
+      "required": false,
+      "default_in": "Makefile:2",
+      "set_in": [],
+      "what": "Target operating system of the Makefile builds, go env GOOS by default."
+    },
+    {
+      "name": "ARCH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:90",
+        "Makefile:93"
+      ],
+      "required": false,
+      "default_in": "Makefile:3",
+      "set_in": [],
+      "what": "Target architecture of the Makefile builds, go env GOARCH by default."
+    },
+    {
+      "name": "SKIP_WEB",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:92"
+      ],
+      "required": false,
+      "default_in": "Makefile:5",
+      "set_in": [],
+      "what": "true skips the dashboard build in make build-hub."
+    },
+    {
+      "name": "IS_FORK",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".goreleaser.yml:190",
+        ".goreleaser.yml:224",
+        ".goreleaser.yml:258"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:54",
+          "how": "variable"
+        }
+      ],
+      "what": "true makes goreleaser skip uploads that only the upstream repository may do."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".goreleaser.yml:273"
+      ],
+      "required": false,
+      "feature": "Winget manifest publication",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:53",
+          "how": "secret"
+        }
+      ],
+      "what": "Token goreleaser uses for the Winget publication step."
+    },
+    {
+      "name": "OCI_REGISTRY",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:101",
+        ".github/workflows/helm-charts.yml:109"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "OCI registry the charts are pushed to."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:52",
+        ".github/workflows/docker-images.yml:131",
+        ".github/workflows/helm-charts.yml:94"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:52",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-images.yml:131",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:93",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token for the goreleaser uploads (taken from the TOKEN secret when set), the GHCR image login and the Helm registry login."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-images.yml:109",
+        ".github/workflows/docker-images.yml:118",
+        ".github/workflows/docker-images.yml:123"
+      ],
+      "required": false,
+      "feature": "Docker Hub login and image push",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-images.yml:123",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub access token; without it the Docker Hub tags and login are skipped (docker-images.yml:119)."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-images.yml:122"
+      ],
+      "required": false,
+      "feature": "Docker Hub login and image push",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-images.yml:122",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub user name for the image push login."
+    },
+    {
+      "name": "CR_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:24"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/update-helm-charts.yml:24",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-helm-charts.yml:24",
+          "how": "secret"
+        }
+      ],
+      "what": "Token for the chart-update pull request after a release; the workflow falls back to the job's github.token."
+    },
+    {
+      "name": "AUTOMATION_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:31",
+        ".github/workflows/update-helm-charts.yml:78"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-helm-charts.yml:24",
+          "how": "reference"
+        }
+      ],
+      "what": "Job token for the checkout and the gh calls of the chart-update workflow."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/update-helm-charts.yml:96"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-helm-charts.yml:78",
+          "how": "reference"
+        }
+      ],
+      "what": "Token the gh CLI uses to open or update the chart-update pull request."
+    },
+    {
+      "name": "CHART_PATH",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:84"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:78",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the chart the matrix job packages."
+    },
+    {
+      "name": "CHART_NAME",
+      "secret": false,
+      "units": [
+        "beszel-hub",
+        "beszel-agent"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/helm-charts.yml:86",
+        ".github/workflows/helm-charts.yml:101"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:77",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the chart the matrix job packages and publishes."
+    },
+    {
+      "name": "PACKAGE_UPDATES_INTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/package_updates.go:79"
+      ],
+      "required": false,
+      "default_in": "agent/package_updates.go:23",
+      "set_in": [],
+      "what": "Interval of the package update check (one hour by default)."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/server.go:267"
+      ],
+      "required": false,
+      "default_in": "agent/server.go:270",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/values.yaml:158",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/debian/beszel-agent.service:7",
+          "how": "literal"
+        }
+      ],
+      "what": "Legacy listen port, read when LISTEN is unset."
+    },
+    {
+      "name": "PRIMARY_SENSOR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:49"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temperature sensor reported as the primary one."
+    },
+    {
+      "name": "PROXMOX_INSECURE_TLS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/proxmox.go:103"
+      ],
+      "required": false,
+      "default_in": "agent/proxmox.go:102",
+      "set_in": [],
+      "what": "false verifies the Proxmox TLS certificate; skipped by default."
+    },
+    {
+      "name": "PROXMOX_NODE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/proxmox.go:111"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxmox node whose guests are monitored."
+    },
+    {
+      "name": "PROXMOX_TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/proxmox.go:97"
+      ],
+      "required": false,
+      "feature": "Proxmox guest monitoring",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxmox VE API token; Proxmox monitoring is off when empty."
+    },
+    {
+      "name": "PROXMOX_URL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/proxmox.go:101"
+      ],
+      "required": false,
+      "default_in": "agent/pve/client.go:84",
+      "set_in": [],
+      "what": "Proxmox VE API URL."
+    },
+    {
+      "name": "SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temperature sensor filter."
+    },
+    {
+      "name": "SENSORS_TIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:53"
+      ],
+      "required": false,
+      "default_in": "agent/sensors.go:30",
+      "set_in": [],
+      "what": "Timeout of a sensor read (2 seconds by default)."
+    },
+    {
+      "name": "SERVICE_PATTERNS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/systemd.go:452"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Comma-separated systemd unit patterns to monitor."
+    },
+    {
+      "name": "SKIP_GPU",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/gpu.go:855",
+        "agent/sensors.go:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true skips GPU collectors, temperatures and fans."
+    },
+    {
+      "name": "SKIP_SYSTEMD",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/systemd.go:101"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true turns off systemd service monitoring."
+    },
+    {
+      "name": "SKIP_SYSTEMD_LOGS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/systemd.go:43"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true stops the agent from serving systemd service logs to the hub."
+    },
+    {
+      "name": "SKIP_WIFI",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/wifi/wifi.go:29"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true skips Wi-Fi collection."
+    },
+    {
+      "name": "SMART_DEVICES",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/smart.go:160"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Devices to query with smartctl; set and empty disables SMART."
+    },
+    {
+      "name": "SMART_DEVICES_SEPARATOR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/smart.go:324"
+      ],
+      "required": false,
+      "default_in": "agent/smart.go:326",
+      "set_in": [],
+      "what": "Separator of SMART_DEVICES entries (comma by default)."
+    },
+    {
+      "name": "SMART_INTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/agent.go:133"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Interval of SMART collection, as a Go duration."
+    },
+    {
+      "name": "SYS_SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/sensors.go:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Read into the agent's sensor configuration with SENSORS and PRIMARY_SENSOR."
+    },
+    {
+      "name": "SYSTEM_NAME",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:381"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/values.yaml:166",
+          "how": "empty"
+        }
+      ],
+      "what": "System name sent to the hub when a WebSocket agent registers."
+    },
+    {
+      "name": "TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:115"
+      ],
+      "required": false,
+      "feature": "WebSocket connection to the hub",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "supplemental/docker/agent/docker-compose.yml:21",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "supplemental/docker/same-system/docker-compose.yml:34",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/values.yaml:164",
+          "how": "empty"
+        }
+      ],
+      "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL."
+    },
+    {
+      "name": "TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/client.go:120"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File holding the registration token, read when TOKEN is unset."
+    },
+    {
+      "name": "USE_CGROUP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/agent.go:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true forces the cgroup path for memory readings."
+    },
+    {
+      "name": "ZFS_INTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/agent.go:154"
+      ],
+      "required": false,
+      "default_in": "agent/storage_pool.go:81",
+      "set_in": [],
+      "what": "Interval of ZFS pool detail refresh, as a Go duration."
+    }
   ],
   "logins": [
-    {"interface": "Login screen", "unit": "beszel", "method": "form", "at": "internal/site/src/components/login/auth-form.tsx:112", "has": "authWithPassword(email, password)", "checked_at": "internal/hub/collections.go:28", "account": {"from": "registration", "env": [], "at": "internal/users/users.go:90"}, "needed_for": ["every dashboard screen", "Beszel API routes behind RequireAuth"], "what": "Email and password sign-in on the users collection; on an empty database the same form creates the first admin through POST /api/beszel/create-user."},
-    {"interface": "Login screen", "unit": "beszel", "method": "form", "at": "internal/site/src/components/login/auth-form.tsx:112", "has": "authWithPassword(email, password)", "checked_at": "internal/hub/collections.go:28", "account": {"from": "seed", "env": ["USER_EMAIL", "USER_PASSWORD"], "at": "internal/migrations/initial-settings.go:30"}, "needed_for": ["every dashboard screen"], "what": "With USER_EMAIL and USER_PASSWORD set at the first start, the initial migration creates the superuser and an admin user that can sign in directly."},
-    {"interface": "Login screen", "unit": "beszel", "method": "external provider", "at": "internal/site/src/components/login/auth-form.tsx:168", "has": ".authWithOAuth2(oAuthOpts)", "checked_at": "internal/hub/hub.go:117", "external": "OAuth2 provider", "account": {"from": "external", "env": ["USER_CREATION", "OAUTH_DEFAULT_USER_ROLE"], "at": "internal/hub/collections.go:32"}, "needed_for": ["every dashboard screen"], "what": "OAuth2 sign-in through providers configured in PocketBase; new users are created only with USER_CREATION=true."},
-    {"interface": "One-time password screen", "unit": "beszel", "method": "form", "at": "internal/site/src/components/login/otp-forms.tsx:19", "has": ".authWithOTP(otpId, value, { mfaId })", "checked_at": "internal/hub/collections.go:40", "account": {"from": "registration", "env": ["MFA_OTP"], "at": "internal/users/users.go:90"}, "needed_for": ["sign-in by emailed code or as second factor"], "what": "One-time password sent by email; needs a configured SMTP server."},
-    {"interface": "Hub connection", "unit": "github.com/henrygd/beszel", "method": "token", "at": "agent/client.go:233", "has": "\"X-Token\":    []string{client.token}", "checked_at": "internal/hub/agent_connect.go:141", "account": {"from": "registration", "env": ["TOKEN", "TOKEN_FILE", "HUB_URL"], "at": "internal/site/src/components/add-system.tsx:110"}, "needed_for": ["Agent registration over WebSocket"], "what": "The agent authenticates its WebSocket to the hub with the token created in the Add system dialog or the universal token."},
-    {"interface": "Agent", "unit": "github.com/henrygd/beszel", "method": "certificate", "at": "agent/server.go:78", "has": "PublicKeyHandler: func(ctx ssh.Context, key ssh.PublicKey) bool {", "checked_at": "agent/server.go:81", "account": {"from": "none", "env": ["KEY", "KEY_FILE"], "at": "internal/cmd/agent/agent.go:155"}, "needed_for": ["Periodic metric collection over SSH"], "what": "The agent's SSH server accepts only the hub's public key; the hub signs with the id_ed25519 key it generates in its data directory."},
-    {"interface": "MCP server", "unit": "github.com/henrygd/beszel", "method": "api key", "at": "internal/hub/mcp/mcp.go:59", "has": "BindFunc(requireAuth)", "checked_at": "internal/hub/mcp/mcp.go:67", "account": {"from": "registration", "env": ["MCP"], "at": "internal/hub/api_keys.go:70"}, "needed_for": ["API key creation and MCP access"], "what": "AI agents call /mcp with a static API key created by a signed-in user in Settings, API keys."}
+    {
+      "interface": "Login screen",
+      "unit": "beszel",
+      "method": "form",
+      "at": "internal/site/src/components/login/auth-form.tsx:112",
+      "has": "authWithPassword(email, password)",
+      "checked_at": "internal/hub/collections.go:28",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "internal/users/users.go:90"
+      },
+      "needed_for": [
+        "every dashboard screen",
+        "Beszel API routes behind RequireAuth"
+      ],
+      "what": "Email and password sign-in on the users collection; on an empty database the same form creates the first admin through POST /api/beszel/create-user."
+    },
+    {
+      "interface": "Login screen",
+      "unit": "beszel",
+      "method": "form",
+      "at": "internal/site/src/components/login/auth-form.tsx:112",
+      "has": "authWithPassword(email, password)",
+      "checked_at": "internal/hub/collections.go:28",
+      "account": {
+        "from": "seed",
+        "env": [
+          "USER_EMAIL",
+          "USER_PASSWORD"
+        ],
+        "at": "internal/migrations/initial-settings.go:30"
+      },
+      "needed_for": [
+        "every dashboard screen"
+      ],
+      "what": "With USER_EMAIL and USER_PASSWORD set at the first start, the initial migration creates the superuser and an admin user that can sign in directly."
+    },
+    {
+      "interface": "Login screen",
+      "unit": "beszel",
+      "method": "external provider",
+      "at": "internal/site/src/components/login/auth-form.tsx:168",
+      "has": ".authWithOAuth2(oAuthOpts)",
+      "checked_at": "internal/hub/hub.go:117",
+      "external": "OAuth2 provider",
+      "account": {
+        "from": "external",
+        "env": [
+          "USER_CREATION",
+          "OAUTH_DEFAULT_USER_ROLE"
+        ],
+        "at": "internal/hub/collections.go:32"
+      },
+      "needed_for": [
+        "every dashboard screen"
+      ],
+      "what": "OAuth2 sign-in through providers configured in PocketBase; new users are created only with USER_CREATION=true."
+    },
+    {
+      "interface": "One-time password screen",
+      "unit": "beszel",
+      "method": "form",
+      "at": "internal/site/src/components/login/otp-forms.tsx:19",
+      "has": ".authWithOTP(otpId, value, { mfaId })",
+      "checked_at": "internal/hub/collections.go:40",
+      "account": {
+        "from": "registration",
+        "env": [
+          "MFA_OTP"
+        ],
+        "at": "internal/users/users.go:90"
+      },
+      "needed_for": [
+        "sign-in by emailed code or as second factor"
+      ],
+      "what": "One-time password sent by email; needs a configured SMTP server."
+    },
+    {
+      "interface": "Hub connection",
+      "unit": "github.com/henrygd/beszel",
+      "method": "token",
+      "at": "agent/client.go:233",
+      "has": "\"X-Token\":    []string{client.token}",
+      "checked_at": "internal/hub/agent_connect.go:141",
+      "account": {
+        "from": "registration",
+        "env": [
+          "TOKEN",
+          "TOKEN_FILE",
+          "HUB_URL"
+        ],
+        "at": "internal/site/src/components/add-system.tsx:110"
+      },
+      "needed_for": [
+        "Agent registration over WebSocket"
+      ],
+      "what": "The agent authenticates its WebSocket to the hub with the token created in the Add system dialog or the universal token."
+    },
+    {
+      "interface": "Agent",
+      "unit": "github.com/henrygd/beszel",
+      "method": "certificate",
+      "at": "agent/server.go:78",
+      "has": "PublicKeyHandler: func(ctx ssh.Context, key ssh.PublicKey) bool {",
+      "checked_at": "agent/server.go:81",
+      "account": {
+        "from": "none",
+        "env": [
+          "KEY",
+          "KEY_FILE"
+        ],
+        "at": "internal/cmd/agent/agent.go:155"
+      },
+      "needed_for": [
+        "Periodic metric collection over SSH"
+      ],
+      "what": "The agent's SSH server accepts only the hub's public key; the hub signs with the id_ed25519 key it generates in its data directory."
+    },
+    {
+      "interface": "MCP server",
+      "unit": "github.com/henrygd/beszel",
+      "method": "api key",
+      "at": "internal/hub/mcp/mcp.go:59",
+      "has": "BindFunc(requireAuth)",
+      "checked_at": "internal/hub/mcp/mcp.go:67",
+      "account": {
+        "from": "registration",
+        "env": [
+          "MCP"
+        ],
+        "at": "internal/hub/api_keys.go:70"
+      },
+      "needed_for": [
+        "API key creation and MCP access"
+      ],
+      "what": "AI agents call /mcp with a static API key created by a signed-in user in Settings, API keys."
+    }
   ],
   "gaps": [
-    {"class": "no_ui_tests", "unit": "beszel", "what": "No browser test drives the dashboard", "why": "The only dashboard tests are bun:test unit files under internal/site/tests and src/lib; no Playwright, Cypress or similar configuration is tracked."},
-    {"class": "other_kind", "unit": "github.com/henrygd/beszel", "what": "Declared commands that are none of the five kinds: golangci-lint run (Makefile:52), go install golang.org/x/vuln/cmd/govulncheck@latest and govulncheck -show verbose ./... (.github/workflows/vulncheck.yml:25 and :28), go clean (Makefile:48)", "why": "Lint, vulnerability scan and clean-up; the closed command kinds have no lint or clean kind."},
-    {"class": "other_kind", "unit": "beszel", "what": "Declared scripts that are none of the five kinds: sync_no_compile and sync_and_purge (internal/site/package.json:11 and :12), which only extract or purge translation catalogues; Biome is configured (internal/site/biome.json) with no script", "why": "Translation maintenance and formatting are not test, start, build, prepare or debug commands."},
-    {"class": "other_kind", "unit": "beszel-hub", "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)", "why": "Validation and publication of the chart. The argv is helm lint \"${{ matrix.chart.path }}\" --set env.KEY=... and helm template \"${{ matrix.chart.name }}\" \"${{ matrix.chart.path }}\" --set env.KEY=... > /dev/null; the KEY value is a literal SSH public key (not a credential) and is not copied."},
-    {"class": "other_kind", "unit": "beszel-agent", "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)", "why": "The same matrix job validates and publishes the agent chart."},
-    {"class": "no_tests", "unit": "beszel_lhm", "what": "The LibreHardwareMonitor helper has no tests", "why": "agent/lhm holds the csproj and its C# source only; no test project is tracked."},
-    {"class": "not_established", "unit": "beszel-hub", "what": "The hub chart has a helm test hook (supplemental/helm/beszel-hub/templates/tests/test-beszel-hub-endpoint.yaml:6) but no command runs it", "why": "helm test needs the name of an installed release, which no file of the project gives; CI only lints, renders and publishes the chart."},
-    {"class": "not_established", "unit": "beszel-agent", "what": "The agent chart has a helm test hook (supplemental/helm/beszel-agent/templates/tests/test-connection.yaml:8) but no command runs it", "why": "helm test needs the name of an installed release, which no file of the project gives; CI only lints, renders and publishes the chart."},
-    {"class": "not_started", "unit": "beszel_lhm", "what": "The helper is not started on its own", "why": "The Windows agent embeds the built executable and runs it as a child process (agent/sensors_windows.go:45 and :161)."},
-    {"class": "not_started", "unit": "beszel-hub", "what": "No helm install command is declared for the hub chart", "why": "The chart is packaged and pushed by CI only; installation is left to the operator."},
-    {"class": "not_started", "unit": "beszel-agent", "what": "No helm install command is declared for the agent chart", "why": "The chart is packaged and pushed by CI only; installation is left to the operator."},
-    {"class": "no_debug", "unit": "beszel", "what": "No debug command for the dashboard", "why": "No debug configuration is tracked and the Vite dev server has no attach convention beyond the browser's own tools."},
-    {"class": "port_not_declared", "unit": "beszel", "what": "The port of bun run preview (vite preview, internal/site/package.json:9) is not named by any file", "why": "internal/site/vite.config.ts sets no preview port and nothing proxies to it; it is Vite's own default. The dev server port 5173 is named by the development proxy target (internal/hub/server_development.go:51)."},
-    {"class": "external_account_required", "unit": "github.com/henrygd/beszel", "what": "Proxmox guest monitoring, OAuth2 sign-in, email OTP and alert emails need external services", "why": "PROXMOX_TOKEN for a Proxmox VE API (agent/proxmox.go:97), an OAuth2 provider configured in PocketBase, and an SMTP server (internal/alerts/alerts.go:288)."},
-    {"class": "not_established", "unit": "github.com/henrygd/beszel", "what": "The no_ui build tag of the Makefile test target (Makefile:55) has no effect", "why": "No Go file carries a no_ui constraint and internal/site/embed.go:9 embeds all:dist unconditionally, so go test fails without a built or stubbed internal/site/dist."},
-    {"class": "not_established", "unit": "github.com/henrygd/beszel", "what": "Every hub variable can also be given with the BESZEL_HUB_ prefix and every agent variable with BESZEL_AGENT_; the prefixed names are not listed separately", "why": "internal/hub/utils/utils.go:12 and agent/utils/utils.go:18 look up the prefixed name first, then the plain one."}
+    {
+      "class": "no_ui_tests",
+      "unit": "beszel",
+      "what": "No browser test drives the dashboard",
+      "why": "The only dashboard tests are bun:test unit files under internal/site/tests and src/lib; no Playwright, Cypress or similar configuration is tracked."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/henrygd/beszel",
+      "what": "Declared commands that are none of the five kinds: golangci-lint run (Makefile:52), go install golang.org/x/vuln/cmd/govulncheck@latest and govulncheck -show verbose ./... (.github/workflows/vulncheck.yml:25 and :28), go clean (Makefile:48)",
+      "why": "Lint, vulnerability scan and clean-up; the closed command kinds have no lint or clean kind."
+    },
+    {
+      "class": "other_kind",
+      "unit": "beszel",
+      "what": "Declared scripts that are none of the five kinds: sync_no_compile and sync_and_purge (internal/site/package.json:11 and :12), which only extract or purge translation catalogues; Biome is configured (internal/site/biome.json) with no script",
+      "why": "Translation maintenance and formatting are not test, start, build, prepare or debug commands."
+    },
+    {
+      "class": "other_kind",
+      "unit": "beszel-hub",
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
+      "why": "Validation and publication of the chart. The argv is helm lint \"${{ matrix.chart.path }}\" --set env.KEY=... and helm template \"${{ matrix.chart.name }}\" \"${{ matrix.chart.path }}\" --set env.KEY=... > /dev/null; the KEY value is a literal SSH public key (not a credential) and is not copied."
+    },
+    {
+      "class": "other_kind",
+      "unit": "beszel-agent",
+      "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
+      "why": "The same matrix job validates and publishes the agent chart."
+    },
+    {
+      "class": "no_tests",
+      "unit": "beszel_lhm",
+      "what": "The LibreHardwareMonitor helper has no tests",
+      "why": "agent/lhm holds the csproj and its C# source only; no test project is tracked."
+    },
+    {
+      "class": "not_started",
+      "unit": "beszel_lhm",
+      "what": "The helper is not started on its own",
+      "why": "The Windows agent embeds the built executable and runs it as a child process (agent/sensors_windows.go:45 and :161)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "beszel",
+      "what": "No debug command for the dashboard",
+      "why": "No debug configuration is tracked and the Vite dev server has no attach convention beyond the browser's own tools."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "beszel",
+      "what": "The port of bun run preview (vite preview, internal/site/package.json:9) is not named by any file",
+      "why": "internal/site/vite.config.ts sets no preview port and nothing proxies to it; it is Vite's own default. The dev server port 5173 is named by the development proxy target (internal/hub/server_development.go:51)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/henrygd/beszel",
+      "what": "Proxmox guest monitoring, OAuth2 sign-in, email OTP and alert emails need external services",
+      "why": "PROXMOX_TOKEN for a Proxmox VE API (agent/proxmox.go:97), an OAuth2 provider configured in PocketBase, and an SMTP server (internal/alerts/alerts.go:288)."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/henrygd/beszel",
+      "what": "The no_ui build tag of the Makefile test target (Makefile:55) has no effect",
+      "why": "No Go file carries a no_ui constraint and internal/site/embed.go:9 embeds all:dist unconditionally, so go test fails without a built or stubbed internal/site/dist."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/henrygd/beszel",
+      "what": "Every hub variable can also be given with the BESZEL_HUB_ prefix and every agent variable with BESZEL_AGENT_; the prefixed names are not listed separately",
+      "why": "internal/hub/utils/utils.go:12 and agent/utils/utils.go:18 look up the prefixed name first, then the plain one."
+    }
   ]
 }

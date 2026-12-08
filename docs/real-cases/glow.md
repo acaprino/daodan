@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 5 |
 | stores | 2 |
-| declared commands | 9 |
-| proposed commands | 2 |
+| declared commands | 10 |
+| proposed commands | 1 |
 | environment variables | 3 |
 | of which secret | 0 |
 | logins | 0 |
@@ -212,9 +212,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/glow/v3 | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.27.4", "declared_in": "go.mod:3"}]` | Go, Cobra, Viper, Glamour, Bubble Tea, Bubbles, Lip Gloss |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/glow/v3 | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.27.4", "declared_in": "go.mod:3"}]` | Go, Cobra, Viper, Glamour, Bubble Tea, Bubbles, Lip Gloss | yes | Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files. |
 
 ## 7. Edges between modules
 
@@ -280,24 +280,24 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | note | runner | needs |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | charm.land/glow/v3 | . | go, install, charm.land/glow/v3@latest | project | dichiarato | README.md:110 | go install charm.land/glow/v3@latest | Installs the currently published Glow version, independent of this checkout. | not measured | yes |  |  |  |  |  |
-| builds | charm.land/glow/v3 | . | go, build | project | dichiarato | README.md:118 | go build | Builds the Glow executable from the pinned module. | not measured | yes |  |  |  |  |  |
-| starts | charm.land/glow/v3 | . | glow | project | dichiarato | README.md:125 | run `glow` without arguments | Opens the interactive local Markdown browser. | not measured | yes | tui | yes | This documented example assumes a Glow binary on PATH. |  |  |
-| starts | charm.land/glow/v3 | . | glow, README.md | project | dichiarato | README.md:141 | glow README.md | Renders the local README to terminal text. | not measured | yes |  |  | This documented example assumes a Glow binary on PATH. |  |  |
-| tests | charm.land/glow/v3 | . | task, test | project | dichiarato | Taskfile.yaml:11 | test: | Runs the local Go test target. | not measured |  |  |  |  | go test | `{"tools": [{"name": "Task", "at": "Taskfile.yaml:3"}]}` |
-| tests | charm.land/glow/v3 | . | go, test, -race, -covermode, atomic, -coverprofile=profile.cov, ./... | ci | dichiarato | .github/workflows/coverage.yml:22 | go test -race -covermode atomic -coverprofile=profile.cov ./... | Runs the Go tests with the race detector and emits a coverage profile. | not measured |  |  |  |  | go test |  |
-| starts | charm.land/glow/v3 | . | glow, - | project | dichiarato | README.md:144 | \| glow - | Renders Markdown provided over standard input. | not measured | yes |  |  | Pass Markdown on stdin to a Glow binary on PATH. |  |  |
-| starts | charm.land/glow/v3 | . | glow, github.com/charmbracelet/glow | project | dichiarato | README.md:147 | glow github.com/charmbracelet/glow | Displays the public repository README. | not measured | yes |  |  | Requires an installed Glow binary and access to GitHub. |  |  |
-| starts | charm.land/glow/v3 | . | glow, https://host.tld/file.md | project | dichiarato | README.md:150 | glow https://host.tld/file.md | Renders an explicitly selected HTTP(S) Markdown document. | not measured | yes |  |  | The URL is a documentation placeholder. Use a valid document URL with a Glow binary on PATH. |  |  |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | note | runner | needs | scope |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | charm.land/glow/v3 | . | go, install, charm.land/glow/v3@latest | project | dichiarato | README.md:110 | go install charm.land/glow/v3@latest | Installs the currently published Glow version, independent of this checkout. | not measured | yes |  |  |  |  |  |  |
+| builds | charm.land/glow/v3 | . | go, build | project | dichiarato | README.md:118 | go build | Builds the Glow executable from the pinned module. | not measured | yes |  |  |  |  |  |  |
+| starts | charm.land/glow/v3 | . | glow | project | dichiarato | README.md:125 | run `glow` without arguments | Opens the interactive local Markdown browser. | not measured | yes | tui | yes | This documented example assumes a Glow binary on PATH. |  |  |  |
+| starts | charm.land/glow/v3 | . | glow, README.md | project | dichiarato | README.md:141 | glow README.md | Renders the local README to terminal text. | not measured | yes |  |  | This documented example assumes a Glow binary on PATH. |  |  |  |
+| tests | charm.land/glow/v3 | . | task, test | project | dichiarato | Taskfile.yaml:11 | test: | Runs the local Go test target. | not measured |  |  |  |  | go test | `{"tools": [{"name": "Task", "at": "Taskfile.yaml:3"}]}` | unit |
+| tests | charm.land/glow/v3 | . | go, test, -race, -covermode, atomic, -coverprofile=profile.cov, ./... | ci | dichiarato | .github/workflows/coverage.yml:22 | go test -race -covermode atomic -coverprofile=profile.cov ./... | Runs the Go tests with the race detector and emits a coverage profile. | not measured |  |  |  |  | go test |  | unit |
+| starts | charm.land/glow/v3 | . | go, run, . | convention | dichiarato | go.mod:1 | module charm.land/glow/v3 | Opens the pinned local application's interactive browser. | not measured |  | tui | yes |  |  |  |  |
+| starts | charm.land/glow/v3 | . | glow, - | project | dichiarato | README.md:144 | \| glow - | Renders Markdown provided over standard input. | not measured | yes |  |  | Pass Markdown on stdin to a Glow binary on PATH. |  |  |  |
+| starts | charm.land/glow/v3 | . | glow, github.com/charmbracelet/glow | project | dichiarato | README.md:147 | glow github.com/charmbracelet/glow | Displays the public repository README. | not measured | yes |  |  | Requires an installed Glow binary and access to GitHub. |  |  |  |
+| starts | charm.land/glow/v3 | . | glow, https://host.tld/file.md | project | dichiarato | README.md:150 | glow https://host.tld/file.md | Renders an explicitly selected HTTP(S) Markdown document. | not measured | yes |  |  | The URL is a documentation placeholder. Use a valid document URL with a Glow binary on PATH. |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | surface | interactive | rests_on | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | charm.land/glow/v3 | . | go, run, . | proposal | proposto | Opens the pinned local application's interactive browser. | Runs the declared main package in this checkout without depending on an installed Glow version. | tui | yes | go.mod:1, main.go:442, README.md:125 | not measured |
-| starts | charm.land/glow/v3 | . | go, run, ., README.md | proposal | proposto | Renders the pinned local README without relying on an installed binary. | Runs the declared main package from the pinned checkout. |  |  | go.mod:1, main.go:442, README.md:141 | not measured |
+| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| starts | charm.land/glow/v3 | . | go, run, ., README.md | proposal | proposto | Renders the pinned local README without relying on an installed binary. | Runs the declared main package from the pinned checkout. | go.mod:1, main.go:442, README.md:141 | not measured |
 
 ## 16. Environment variables and credentials
 

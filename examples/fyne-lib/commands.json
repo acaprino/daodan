@@ -70,7 +70,8 @@
             "at": "README.md:18"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -103,7 +104,8 @@
         "CC": "clang",
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -137,7 +139,8 @@
         "CC": "clang",
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "builds",
@@ -223,7 +226,8 @@
         "CC": "clang",
         "CGO_LDFLAGS": "-fuse-ld=lld",
         "LANG": "en_US.UTF-8"
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -251,7 +255,8 @@
             "at": ".github/workflows/platform_tests.yml:33"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -281,7 +286,8 @@
           }
         ]
       },
-      "configured_in": ".github/workflows/platform_tests.yml:50"
+      "configured_in": ".github/workflows/platform_tests.yml:50",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -309,7 +315,8 @@
             "at": ".github/workflows/platform_tests.yml:33"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "starts",
@@ -433,12 +440,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "fyne.io/fyne/v2",
-      "what": "The root library cannot start independently.",
-      "why": "Runnable programs are defined in cmd/."
-    },
     {
       "class": "no_debug",
       "unit": "fyne.io/fyne/v2",

@@ -26,7 +26,10 @@
         "GLFW",
         "OpenGL",
         "CGO"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver."
     }
   ],
   "module_edges": [],

@@ -1,107 +1,1959 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "mall",
- "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
- "made": "2026-11-29",
- "commands": [
-  {"kind": "tests", "unit": "com.macro.mall:mall-portal", "root": "mall-portal", "argv": ["mvn", "test"], "runner": "junit-jupiter","scope": "integration", "source": "convention", "grade": "dichiarato", "declared_in": "mall-portal/pom.xml:9", "has": "<packaging>jar</packaging>", "evidence": ["mall-portal/src/test/java/com/macro/mall/portal/PortalProductDaoTests.java:22", "pom.xml:71"], "needs": {"commands": [{"name": "mvn install", "at": "mall-portal/pom.xml:23"}]}, "what": "Runs the test phase of the Portal API.", "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "com.macro.mall:mall-portal", "root": "mall-portal", "argv": ["mvn", "test", "-DskipTests=false"], "runner": "junit-jupiter","scope": "integration", "source": "proposal", "grade": "proposto", "rests_on": ["pom.xml:35", "pom.xml:71", "mall-portal/src/test/java/com/macro/mall/portal/MallPortalApplicationTests.java:9", "mall-portal/src/test/java/com/macro/mall/portal/PortalProductDaoTests.java:22"], "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.", "needs": {"services": [{"name": "MySQL", "at": "mall-portal/src/main/resources/application-dev.yml:6"}, {"name": "MongoDB", "at": "mall-portal/src/main/resources/application-dev.yml:20"}, {"name": "Redis", "at": "mall-portal/src/main/resources/application-dev.yml:24"}, {"name": "RabbitMQ", "at": "mall-portal/src/main/resources/application-dev.yml:30"}], "commands": [{"name": "mvn install", "at": "mall-portal/pom.xml:23"}], "files": [{"name": "document/sql/mall.sql, imported", "at": "document/sql/mall.sql:1085"}]}, "what": "Runs the two tests of the Portal API against the running services.", "note": "Both classes start the whole Spring context; PortalProductDaoTests expects the four products 26 to 29 of the sample data.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "com.macro.mall:mall-search", "root": "mall-search", "argv": ["mvn", "test"], "runner": "junit-jupiter","scope": "integration", "source": "convention", "grade": "dichiarato", "declared_in": "mall-search/pom.xml:9", "has": "<packaging>jar</packaging>", "evidence": ["mall-search/src/test/java/com/macro/mall/search/MallSearchApplicationTests.java:21", "pom.xml:71"], "needs": {"commands": [{"name": "mvn install", "at": "mall-search/pom.xml:23"}]}, "what": "Runs the test phase of the Search API.", "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "com.macro.mall:mall-search", "root": "mall-search", "argv": ["mvn", "test", "-DskipTests=false"], "runner": "junit-jupiter","scope": "integration", "source": "proposal", "grade": "proposto", "rests_on": ["pom.xml:35", "pom.xml:71", "mall-search/src/test/java/com/macro/mall/search/MallSearchApplicationTests.java:21"], "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.", "needs": {"services": [{"name": "MySQL", "at": "mall-search/src/main/resources/application-dev.yml:3"}, {"name": "Elasticsearch", "at": "mall-search/src/main/resources/application-dev.yml:20"}], "commands": [{"name": "mvn install", "at": "mall-search/pom.xml:23"}], "files": [{"name": "document/sql/mall.sql, imported", "at": "document/sql/mall.sql:1085"}], "tools": [{"name": "the ik analysis plugin of Elasticsearch", "at": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36"}]}, "what": "Runs the three tests of the Search API against the running services.", "note": "The test class starts the whole Spring context; testEsProductMapping writes the mapping of the index pms.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "com.macro.mall:mall-demo", "root": "mall-demo", "argv": ["mvn", "test"], "runner": "junit-jupiter","scope": "integration", "source": "convention", "grade": "dichiarato", "declared_in": "mall-demo/pom.xml:9", "has": "<packaging>jar</packaging>", "evidence": ["mall-demo/src/test/java/com/macro/mall/demo/MallDemoApplicationTests.java:13", "pom.xml:71"], "needs": {"commands": [{"name": "mvn install", "at": "mall-demo/pom.xml:22"}]}, "what": "Runs the test phase of the demo application.", "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "com.macro.mall:mall-demo", "root": "mall-demo", "argv": ["mvn", "test", "-DskipTests=false"], "runner": "junit-jupiter","scope": "integration", "source": "proposal", "grade": "proposto", "rests_on": ["pom.xml:35", "pom.xml:71", "mall-demo/src/test/java/com/macro/mall/demo/MallDemoApplicationTests.java:13"], "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.", "needs": {"services": [{"name": "MySQL", "at": "mall-demo/src/main/resources/application.yml:8"}], "commands": [{"name": "mvn install", "at": "mall-demo/pom.xml:22"}]}, "what": "Runs the two tests of the demo application, which start its Spring context.", "in_daodan": "not measured"},
-
-  {"kind": "prepares", "unit": "com.macro.mall:mall", "targets": ["com.macro.mall:mall-common", "com.macro.mall:mall-mbg", "com.macro.mall:mall-security", "com.macro.mall:mall-demo", "com.macro.mall:mall-admin", "com.macro.mall:mall-search", "com.macro.mall:mall-portal"], "root": ".", "argv": ["mvn", "install"], "source": "convention", "grade": "dichiarato", "declared_in": "pom.xml:10", "has": "<packaging>pom</packaging>", "needs": {"tools": [{"name": "JDK 17", "at": "pom.xml:32"}, {"name": "a Docker daemon at the address of docker.host", "at": "pom.xml:36"}]}, "what": "Builds the seven modules and puts the shared ones in the local Maven repository, where the others find them.", "note": "The package phase of mall-admin, mall-search and mall-portal also builds their images through the Docker daemon of docker.host, an address of a private network: without it the command stops there.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "com.macro.mall:mall-mbg", "targets": ["com.macro.mall:mall-mbg"], "root": ".", "argv": ["mvn", "-pl", "mall-mbg", "exec:java", "-Dexec.mainClass=com.macro.mall.Generator"], "source": "proposal", "grade": "proposto", "rests_on": ["mall-mbg/src/main/java/com/macro/mall/Generator.java:17", "mall-mbg/src/main/resources/generatorConfig.xml:38", "mall-mbg/pom.xml:41"], "why": "The generator is a main class no plugin of the project runs, and its output folders are written from the root of the repository.", "before": [{"root": ".", "argv": ["mvn", "install"]}], "needs": {"services": [{"name": "MySQL", "at": "mall-mbg/src/main/resources/generator.properties:2"}], "files": [{"name": "document/sql/mall.sql, imported", "at": "document/sql/mall.sql:1085"}]}, "what": "Writes the model classes and the mappers again from the tables of the database.", "note": "The output folders are written with backslashes (generatorConfig.xml:38), which are folder separators only on Windows; the generated files are in the repository, so a start does not need it.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": ".", "argv": ["mysql", "-h", "localhost", "-u", "root", "-p", "mall", "-e", "source document/sql/mall.sql"], "interactive": true, "source": "proposal", "grade": "proposto", "rests_on": ["document/sql/mall.sql:24", "mall-admin/src/main/resources/application-dev.yml:3", "mall-admin/src/main/resources/application-dev.yml:4", "document/reference/deploy-windows.md:22"], "why": "The notes say to import the file in MySQL and give no command; the servers expect the database mall with its tables and sample data.", "before": [{"root": ".", "argv": ["mysql", "-h", "localhost", "-u", "root", "-p", "-e", "create database mall character set utf8mb4"]}], "needs": {"services": [{"name": "MySQL", "at": "document/docker/docker-compose-env.yml:3"}]}, "what": "Creates the tables and loads the sample data, with the administrators and the members.", "note": "The file holds no statement that creates the database. The client asks for the password of root.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": "document/docker", "argv": ["docker", "compose", "-f", "docker-compose-env.yml", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "document/docker/docker-compose-env.yml:2", "has": "services:", "ports": [{"service": "mysql", "port": 3306, "port_in": "document/docker/docker-compose-env.yml:11"}, {"service": "redis", "port": 6379, "port_in": "document/docker/docker-compose-env.yml:23"}, {"service": "nginx", "port": 80, "port_in": "document/docker/docker-compose-env.yml:32"}, {"service": "rabbitmq", "port": 5672, "port_in": "document/docker/docker-compose-env.yml:39"}, {"service": "elasticsearch", "port": 9200, "port_in": "document/docker/docker-compose-env.yml:52"}, {"service": "logstash", "port": 4560, "port_in": "document/docker/docker-compose-env.yml:66"}, {"service": "kibana", "port": 5601, "port_in": "document/docker/docker-compose-env.yml:80"}, {"service": "mongo", "port": 27017, "port_in": "document/docker/docker-compose-env.yml:87"}, {"service": "minio", "port": 9090, "port_in": "document/docker/docker-compose-env.yml:98"}], "needs": {"files": [{"name": "/mydata/nginx/conf on the host", "at": "document/docker/docker-compose-env.yml:28"}, {"name": "/mydata/logstash/logstash.conf on the host", "at": "document/docker/docker-compose-env.yml:60"}], "tools": [{"name": "docker", "at": "document/docker/docker-compose-env.yml:4"}]}, "what": "Starts the nine services the servers use.", "note": "MinIO is published on 9090, while the development profile of mall-admin looks for it on 9000 (application-dev.yml:24). The mounted folders hide the default configuration of Nginx and MySQL when they are empty.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": "document/docker", "argv": ["mysqld", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"], "source": "project", "grade": "dichiarato", "declared_in": "document/docker/docker-compose-env.yml:6", "has": "command: mysqld", "what": "The command of the MySQL container of the infrastructure stack.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": "document/docker", "argv": ["redis-server", "--appendonly", "yes"], "source": "project", "grade": "dichiarato", "declared_in": "document/docker/docker-compose-env.yml:19", "has": "command: redis-server --appendonly yes", "what": "The command of the Redis container of the infrastructure stack.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": null, "whole_system": true, "root": "document/docker", "argv": ["server", "/data", "--console-address", ":9001"], "source": "project", "grade": "dichiarato", "declared_in": "document/docker/docker-compose-env.yml:91", "has": "command: server /data", "what": "The arguments of the MinIO container of the infrastructure stack.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "com.macro.mall:mall-search", "root": ".", "argv": ["elasticsearch-plugin", "install", "https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v6.2.2/elasticsearch-analysis-ik-6.2.2.zip"], "source": "project", "grade": "dichiarato", "declared_in": "document/reference/deploy-windows.md:38", "has": "elasticsearch-plugin install", "from_docs": true, "configured_in": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36", "what": "Installs the analyzer ik_max_word the index of the products needs.", "note": "It runs in the bin folder of Elasticsearch, and the version of the notes (6.2.2) is not the one of the compose file (7.17.3).", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "com.macro.mall:mall-portal", "root": ".", "argv": ["rabbitmq-plugins", "enable", "rabbitmq_management"], "source": "project", "grade": "dichiarato", "declared_in": "document/reference/deploy-windows.md:69", "has": "rabbitmq-plugins enable rabbitmq_management", "from_docs": true, "what": "Turns on the RabbitMQ pages where the notes create the account and the virtual host of the Portal API.", "note": "The image of the compose file already has the plugin.", "in_daodan": "not measured"},
-
-  {"kind": "builds", "unit": "com.macro.mall:mall", "root": ".", "argv": ["mvn", "package"], "source": "convention", "grade": "dichiarato", "declared_in": "pom.xml:10", "has": "<packaging>pom</packaging>", "needs": {"tools": [{"name": "JDK 17", "at": "pom.xml:32"}, {"name": "a Docker daemon at the address of docker.host", "at": "pom.xml:36"}]}, "what": "Builds the jars of the seven modules and the images of the three servers.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "com.macro.mall:mall-admin", "root": "mall-admin", "argv": ["mvn", "package"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-admin/pom.xml:61", "has": "docker-maven-plugin", "needs": {"commands": [{"name": "mvn install", "at": "mall-admin/pom.xml:22"}], "tools": [{"name": "a Docker daemon at the address of docker.host", "at": "pom.xml:36"}]}, "what": "Builds the executable jar of the Admin API and the image mall/mall-admin.", "note": "The image is built because pom.xml:226 binds the plugin to the package phase.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "com.macro.mall:mall-search", "root": "mall-search", "argv": ["mvn", "package"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-search/pom.xml:45", "has": "docker-maven-plugin", "needs": {"commands": [{"name": "mvn install", "at": "mall-search/pom.xml:23"}], "tools": [{"name": "a Docker daemon at the address of docker.host", "at": "pom.xml:36"}]}, "what": "Builds the executable jar of the Search API and the image mall/mall-search.", "note": "The image is built because pom.xml:226 binds the plugin to the package phase.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "com.macro.mall:mall-portal", "root": "mall-portal", "argv": ["mvn", "package"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-portal/pom.xml:61", "has": "docker-maven-plugin", "needs": {"commands": [{"name": "mvn install", "at": "mall-portal/pom.xml:23"}], "tools": [{"name": "a Docker daemon at the address of docker.host", "at": "pom.xml:36"}]}, "what": "Builds the executable jar of the Portal API and the image mall/mall-portal.", "note": "The image is built because pom.xml:226 binds the plugin to the package phase.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "com.macro.mall:mall-demo", "root": "mall-demo", "argv": ["mvn", "package"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-demo/pom.xml:42", "has": "spring-boot-maven-plugin", "needs": {"commands": [{"name": "mvn install", "at": "mall-demo/pom.xml:22"}]}, "what": "Builds the executable jar of the demo application.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "com.macro.mall:mall-admin", "root": "document/sh", "argv": ["docker", "build", "-t", "${group_name}/${app_name}:${app_version}", "."], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "document/sh/run.sh:18", "has": "docker build -t", "needs": {"files": [{"name": "mall-admin-1.0-SNAPSHOT.jar beside the Dockerfile", "at": "document/sh/Dockerfile:4"}], "tools": [{"name": "docker", "at": "document/sh/run.sh:18"}]}, "what": "Builds the image of the Admin API from the Dockerfile of the folder.", "in_daodan": "not measured"},
-
-  {"kind": "starts", "unit": "com.macro.mall:mall-admin", "root": "document/sh", "argv": ["java", "-jar", "/mall-admin-1.0-SNAPSHOT.jar"], "source": "project", "grade": "dichiarato", "declared_in": "document/sh/Dockerfile:8", "has": "ENTRYPOINT [\"java\"", "port": 8080, "port_in": "document/sh/Dockerfile:6", "needs": {"services": [{"name": "MySQL", "at": "document/sh/run.sh:21"}, {"name": "Redis", "at": "document/sh/run.sh:22"}]}, "what": "Starts the Admin API in the container built from the Dockerfile.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-admin", "root": "mall-admin", "argv": ["java", "-jar", "-Dspring.profiles.active=prod", "/${project.build.finalName}.jar"], "source": "project", "grade": "dichiarato", "declared_in": "pom.xml:254", "has": "<entryPoint>", "port": 8080, "port_in": "document/docker/docker-compose-app.yml:7", "needs": {"services": [{"name": "MySQL", "at": "mall-admin/src/main/resources/application-prod.yml:3"}, {"name": "Redis", "at": "mall-admin/src/main/resources/application-prod.yml:17"}, {"name": "MinIO", "at": "mall-admin/src/main/resources/application-prod.yml:24"}]}, "what": "Starts the Admin API in the image the Maven plugin builds, with the production profile.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-search", "root": "mall-search", "argv": ["java", "-jar", "-Dspring.profiles.active=prod", "/${project.build.finalName}.jar"], "source": "project", "grade": "dichiarato", "declared_in": "pom.xml:254", "has": "<entryPoint>", "port": 8081, "port_in": "mall-search/src/main/resources/application.yml:11", "needs": {"services": [{"name": "MySQL", "at": "mall-search/src/main/resources/application-prod.yml:3"}, {"name": "Elasticsearch", "at": "mall-search/src/main/resources/application-prod.yml:20"}]}, "what": "Starts the Search API in the image the Maven plugin builds, with the production profile.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-portal", "root": "mall-portal", "argv": ["java", "-jar", "-Dspring.profiles.active=prod", "/${project.build.finalName}.jar"], "source": "project", "grade": "dichiarato", "declared_in": "pom.xml:254", "has": "<entryPoint>", "port": 8085, "port_in": "mall-portal/src/main/resources/application-prod.yml:2", "needs": {"services": [{"name": "MySQL", "at": "mall-portal/src/main/resources/application-prod.yml:6"}, {"name": "MongoDB", "at": "mall-portal/src/main/resources/application-prod.yml:20"}, {"name": "Redis", "at": "mall-portal/src/main/resources/application-prod.yml:24"}, {"name": "RabbitMQ", "at": "mall-portal/src/main/resources/application-prod.yml:30"}]}, "what": "Starts the Portal API in the image the Maven plugin builds, with the production profile.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-admin", "root": "document/sh", "argv": ["docker", "run", "-p", "8080:8080", "--name", "${app_name}", "--link", "mysql:db", "--link", "redis:redis", "-e", "TZ=\"Asia/Shanghai\"", "-v", "/etc/localtime:/etc/localtime", "-v", "/mydata/app/${app_name}/logs:/var/logs", "-d", "mall/${app_name}:1.0-SNAPSHOT"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "document/sh/mall-admin.sh:9", "has": "docker run -p 8080:8080", "port": 8080, "port_in": "document/sh/mall-admin.sh:9", "needs": {"services": [{"name": "MySQL container named mysql", "at": "document/sh/mall-admin.sh:10"}, {"name": "Redis container named redis", "at": "document/sh/mall-admin.sh:11"}], "env": [{"name": "TZ", "at": "document/sh/mall-admin.sh:12"}], "tools": [{"name": "docker", "at": "document/sh/mall-admin.sh:9"}]}, "what": "Starts the container of the Admin API from its image.", "note": "The lines before it stop and remove the old container and the images without a name.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-admin", "root": "document/sh", "argv": ["docker", "run", "-p", "8080:8080", "--name", "${app_name}", "--link", "mysql:db", "--link", "redis:redis", "-e", "'spring.profiles.active'=${profile_active}", "-e", "TZ=\"Asia/Shanghai\"", "-v", "/etc/localtime:/etc/localtime", "-v", "/mydata/app/${app_name}/logs:/var/logs", "-d", "${group_name}/${app_name}:${app_version}"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "document/sh/run.sh:20", "has": "docker run -p 8080:8080", "port": 8080, "port_in": "document/sh/run.sh:20", "before": [{"root": "document/sh", "argv": ["docker", "build", "-t", "${group_name}/${app_name}:${app_version}", "."], "declared_in": "document/sh/run.sh:18"}], "needs": {"services": [{"name": "MySQL container named mysql", "at": "document/sh/run.sh:21"}, {"name": "Redis container named redis", "at": "document/sh/run.sh:22"}], "env": [{"name": "spring.profiles.active", "at": "document/sh/run.sh:23"}, {"name": "TZ", "at": "document/sh/run.sh:24"}], "tools": [{"name": "docker", "at": "document/sh/run.sh:20"}]}, "what": "Starts the container of the Admin API from the image the same script builds, with the production profile.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-search", "root": "document/sh", "argv": ["docker", "run", "-p", "8081:8081", "--name", "${app_name}", "--link", "mysql:db", "--link", "elasticsearch:es", "-e", "TZ=\"Asia/Shanghai\"", "-v", "/etc/localtime:/etc/localtime", "-v", "/mydata/app/${app_name}/logs:/var/logs", "-d", "mall/${app_name}:1.0-SNAPSHOT"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "document/sh/mall-search.sh:9", "has": "docker run -p 8081:8081", "port": 8081, "port_in": "document/sh/mall-search.sh:9", "needs": {"services": [{"name": "MySQL container named mysql", "at": "document/sh/mall-search.sh:10"}, {"name": "Elasticsearch container named elasticsearch", "at": "document/sh/mall-search.sh:11"}], "env": [{"name": "TZ", "at": "document/sh/mall-search.sh:12"}], "tools": [{"name": "docker", "at": "document/sh/mall-search.sh:9"}]}, "what": "Starts the container of the Search API from its image.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-portal", "root": "document/sh", "argv": ["docker", "run", "-p", "8085:8085", "--name", "${app_name}", "--link", "mysql:db", "--link", "redis:redis", "--link", "mongo:mongo", "--link", "rabbitmq:rabbit", "-e", "TZ=\"Asia/Shanghai\"", "-v", "/etc/localtime:/etc/localtime", "-v", "/mydata/app/${app_name}/logs:/var/logs", "-d", "mall/${app_name}:1.0-SNAPSHOT"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "document/sh/mall-portal.sh:9", "has": "docker run -p 8085:8085", "port": 8085, "port_in": "document/sh/mall-portal.sh:9", "needs": {"services": [{"name": "MySQL container named mysql", "at": "document/sh/mall-portal.sh:10"}, {"name": "Redis container named redis", "at": "document/sh/mall-portal.sh:11"}, {"name": "MongoDB container named mongo", "at": "document/sh/mall-portal.sh:12"}, {"name": "RabbitMQ container named rabbitmq", "at": "document/sh/mall-portal.sh:13"}], "env": [{"name": "TZ", "at": "document/sh/mall-portal.sh:14"}], "tools": [{"name": "docker", "at": "document/sh/mall-portal.sh:9"}]}, "what": "Starts the container of the Portal API from its image.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": "document/docker", "argv": ["docker", "compose", "-f", "docker-compose-app.yml", "up"], "source": "convention", "grade": "dichiarato", "declared_in": "document/docker/docker-compose-app.yml:2", "has": "services:", "ports": [{"service": "mall-admin", "port": 8080, "port_in": "document/docker/docker-compose-app.yml:7"}, {"service": "mall-search", "port": 8081, "port_in": "document/docker/docker-compose-app.yml:19"}, {"service": "mall-portal", "port": 8085, "port_in": "document/docker/docker-compose-app.yml:32"}], "before": [{"root": ".", "argv": ["mvn", "package"], "declared_in": "pom.xml:226"}, {"root": "document/docker", "argv": ["docker", "compose", "-f", "docker-compose-env.yml", "up"], "declared_in": "document/docker/docker-compose-env.yml:2"}], "needs": {"services": [{"name": "MySQL container named mysql", "at": "document/docker/docker-compose-app.yml:14"}, {"name": "Elasticsearch container named elasticsearch", "at": "document/docker/docker-compose-app.yml:26"}, {"name": "Redis container named redis", "at": "document/docker/docker-compose-app.yml:39"}, {"name": "MongoDB container named mongo", "at": "document/docker/docker-compose-app.yml:40"}, {"name": "RabbitMQ container named rabbitmq", "at": "document/docker/docker-compose-app.yml:42"}], "env": [{"name": "TZ", "at": "document/docker/docker-compose-app.yml:12"}], "tools": [{"name": "docker", "at": "document/docker/docker-compose-app.yml:4"}]}, "what": "Starts the three servers from their images, beside the services of the other compose file.", "note": "The containers of the other file are named in external_links, so they must be running and on the same network, which the same folder gives by default. mall-admin has no link to Redis (docker-compose-app.yml:13), although its production profile looks for the host redis: only the shared network resolves it.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-admin", "interface": "Admin API documentation", "root": "mall-admin", "argv": ["mvn", "spring-boot:run"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-admin/pom.xml:57", "has": "spring-boot-maven-plugin", "surface": "web", "port": 8080, "port_in": "document/reference/deploy-windows.md:93", "needs": {"services": [{"name": "MySQL", "at": "mall-admin/src/main/resources/application-dev.yml:3"}, {"name": "Redis", "at": "mall-admin/src/main/resources/application-dev.yml:17"}], "commands": [{"name": "mvn install", "at": "mall-admin/pom.xml:22"}], "files": [{"name": "document/sql/mall.sql, imported", "at": "document/sql/mall.sql:1085"}]}, "what": "Starts the Admin API with the development profile; its pages are the Swagger UI at /swagger-ui.html.", "note": "The notes start it by running the main method of MallAdminApplication in an IDE (deploy-windows.md:92). README.md:185 says MySQL and Redis are enough for this module.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-search", "interface": "Search API documentation", "root": "mall-search", "argv": ["mvn", "spring-boot:run"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-search/pom.xml:41", "has": "spring-boot-maven-plugin", "surface": "web", "port": 8081, "port_in": "mall-search/src/main/resources/application.yml:11", "needs": {"services": [{"name": "MySQL", "at": "mall-search/src/main/resources/application-dev.yml:3"}, {"name": "Elasticsearch", "at": "mall-search/src/main/resources/application-dev.yml:20"}], "commands": [{"name": "mvn install", "at": "mall-search/pom.xml:23"}], "tools": [{"name": "the ik analysis plugin of Elasticsearch", "at": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36"}]}, "what": "Starts the Search API with the development profile; its pages are the Swagger UI at /swagger-ui.html.", "note": "The notes start it by running the main method of MallSearchApplication in an IDE (deploy-windows.md:97); a search finds products only after the import of POST /esProduct/importAll.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-portal", "interface": "Portal API documentation", "root": "mall-portal", "argv": ["mvn", "spring-boot:run"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-portal/pom.xml:57", "has": "spring-boot-maven-plugin", "surface": "web", "port": 8085, "port_in": "mall-portal/src/main/resources/application-dev.yml:2", "needs": {"services": [{"name": "MySQL", "at": "mall-portal/src/main/resources/application-dev.yml:6"}, {"name": "MongoDB", "at": "mall-portal/src/main/resources/application-dev.yml:20"}, {"name": "Redis", "at": "mall-portal/src/main/resources/application-dev.yml:24"}, {"name": "RabbitMQ with the virtual host /mall and its account", "at": "mall-portal/src/main/resources/application-dev.yml:32"}], "commands": [{"name": "mvn install", "at": "mall-portal/pom.xml:23"}], "files": [{"name": "document/sql/mall.sql, imported", "at": "document/sql/mall.sql:1085"}]}, "what": "Starts the Portal API with the development profile; its pages are the Swagger UI at /swagger-ui.html.", "note": "The notes start it by running the main method of MallPortalApplication in an IDE (deploy-windows.md:104).", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "com.macro.mall:mall-demo", "interface": "Demo API documentation", "root": "mall-demo", "argv": ["mvn", "spring-boot:run"], "source": "convention", "grade": "dichiarato", "declared_in": "mall-demo/pom.xml:42", "has": "spring-boot-maven-plugin", "surface": "web", "port": 8082, "port_in": "mall-demo/src/main/resources/application.yml:2", "needs": {"services": [{"name": "MySQL", "at": "mall-demo/src/main/resources/application.yml:8"}], "commands": [{"name": "mvn install", "at": "mall-demo/pom.xml:22"}]}, "what": "Starts the demo application; its pages are the Swagger UI at /swagger-ui.html.", "note": "The routes under /template also need the Admin API on port 8080 (application.yml:33).", "in_daodan": "not measured"},
-
-  {"kind": "debug", "unit": "com.macro.mall:mall-admin", "interface": "Admin API documentation", "root": "mall-admin", "argv": ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"], "source": "proposal", "grade": "proposto", "surface": "web", "port": 8080, "port_in": "document/reference/deploy-windows.md:93", "rests_on": ["mall-admin/pom.xml:57", "mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java:12"], "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.", "before": [{"root": ".", "argv": ["mvn", "install"]}], "what": "Starts the Admin API with a debugger port.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": "com.macro.mall:mall-search", "interface": "Search API documentation", "root": "mall-search", "argv": ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"], "source": "proposal", "grade": "proposto", "surface": "web", "port": 8081, "port_in": "mall-search/src/main/resources/application.yml:11", "rests_on": ["mall-search/pom.xml:41", "mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java:9"], "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.", "before": [{"root": ".", "argv": ["mvn", "install"]}], "what": "Starts the Search API with a debugger port.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": "com.macro.mall:mall-portal", "interface": "Portal API documentation", "root": "mall-portal", "argv": ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"], "source": "proposal", "grade": "proposto", "surface": "web", "port": 8085, "port_in": "mall-portal/src/main/resources/application-dev.yml:2", "rests_on": ["mall-portal/pom.xml:57", "mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java:9"], "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.", "before": [{"root": ".", "argv": ["mvn", "install"]}], "what": "Starts the Portal API with a debugger port.", "in_daodan": "not measured"},
-  {"kind": "debug", "unit": "com.macro.mall:mall-demo", "interface": "Demo API documentation", "root": "mall-demo", "argv": ["mvn", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"], "source": "proposal", "grade": "proposto", "surface": "web", "port": 8082, "port_in": "mall-demo/src/main/resources/application.yml:2", "rests_on": ["mall-demo/pom.xml:42", "mall-demo/src/main/java/com/macro/mall/demo/MallDemoApplication.java:8"], "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.", "before": [{"root": ".", "argv": ["mvn", "install"]}], "what": "Starts the demo application with a debugger port.", "in_daodan": "not measured"}
- ],
- "environment": [
-  {"name": "MYSQL_ROOT_PASSWORD", "secret": true, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:9", "required": true, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:9", "how": "literal"}], "what": "Password of the root account of the MySQL container."},
-  {"name": "MINIO_ROOT_USER", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:95", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:95", "how": "literal"}], "what": "Name of the root account of the MinIO container, also its access key."},
-  {"name": "MINIO_ROOT_PASSWORD", "secret": true, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:96", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:96", "how": "literal"}], "what": "Password of the root account of the MinIO container, also its secret key."},
-  {"name": "cluster.name", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:45", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:45", "how": "literal"}], "what": "Name of the Elasticsearch cluster."},
-  {"name": "discovery.type", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:46", "required": true, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:46", "how": "literal"}], "what": "Makes Elasticsearch start as a single node."},
-  {"name": "ES_JAVA_OPTS", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:47", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:47", "how": "literal"}], "what": "Memory of the Elasticsearch process."},
-  {"name": "elasticsearch.hosts", "secret": false, "units": [], "used_for": ["prepares"], "read_in": "document/docker/docker-compose-env.yml:78", "required": false, "default_in": null, "feature": "reading the logs in Kibana", "set_in": [{"where": "compose", "at": "document/docker/docker-compose-env.yml:78", "how": "literal"}], "what": "Address of Elasticsearch for Kibana."},
-  {"name": "TZ", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "document/docker/docker-compose-app.yml:12", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "document/docker/docker-compose-app.yml:12", "how": "literal"}, {"where": "compose", "at": "document/docker/docker-compose-app.yml:24", "how": "literal"}, {"where": "compose", "at": "document/docker/docker-compose-app.yml:37", "how": "literal"}, {"where": "compose", "at": "document/docker/docker-compose-env.yml:58", "how": "literal"}, {"where": "script", "at": "document/sh/mall-admin.sh:12", "how": "literal"}, {"where": "script", "at": "document/sh/mall-portal.sh:14", "how": "literal"}, {"where": "script", "at": "document/sh/mall-search.sh:12", "how": "literal"}, {"where": "script", "at": "document/sh/run.sh:24", "how": "literal"}], "what": "Time zone of the containers."},
-  {"name": "spring.profiles.active", "secret": false, "units": ["com.macro.mall:mall-admin", "com.macro.mall:mall-search", "com.macro.mall:mall-portal"], "used_for": ["starts", "tests", "debug"], "read_in": "mall-admin/src/main/resources/application.yml:5", "required": false, "default_in": "mall-admin/src/main/resources/application.yml:5", "set_in": [{"where": "script", "at": "document/sh/run.sh:23", "how": "reference"}], "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254)."},
-  {"name": "LOG_FILE", "secret": false, "units": ["com.macro.mall:mall-common"], "used_for": ["starts"], "read_in": "mall-common/src/main/resources/logback-spring.xml:13", "required": false, "default_in": "mall-common/src/main/resources/logback-spring.xml:13", "set_in": [], "what": "Folder of the log files; Spring Boot fills it from logging.file.name."},
-  {"name": "LOG_PATH", "secret": false, "units": ["com.macro.mall:mall-common"], "used_for": ["starts"], "read_in": "mall-common/src/main/resources/logback-spring.xml:13", "required": false, "default_in": "mall-common/src/main/resources/logback-spring.xml:13", "set_in": [], "what": "Parent folder of the log files; Spring Boot fills it from logging.file.path, which the production profiles set."},
-  {"name": "LOG_TEMP", "secret": false, "units": ["com.macro.mall:mall-common"], "used_for": ["starts"], "read_in": "mall-common/src/main/resources/logback-spring.xml:13", "required": false, "default_in": "mall-common/src/main/resources/logback-spring.xml:13", "set_in": [], "what": "Temporary folder the log files go under when no other is set."},
-  {"name": "LOG_FILE_MAX_SIZE", "secret": false, "units": ["com.macro.mall:mall-common"], "used_for": ["starts"], "read_in": "mall-common/src/main/resources/logback-spring.xml:35", "required": false, "default_in": "mall-common/src/main/resources/logback-spring.xml:35", "set_in": [], "what": "Size after which a log file rolls over."},
-  {"name": "LOG_FILE_MAX_HISTORY", "secret": false, "units": ["com.macro.mall:mall-common"], "used_for": ["starts"], "read_in": "mall-common/src/main/resources/logback-spring.xml:37", "required": false, "default_in": "mall-common/src/main/resources/logback-spring.xml:37", "set_in": [], "what": "Days the log files are kept."}
- ],
- "logins": [
-  {"interface": "Admin web", "unit": "com.macro.mall:mall-admin", "method": "form", "at": "mall-admin/src/main/java/com/macro/mall/controller/UmsAdminController.java:58", "has": "/login", "checked_at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:104", "account": {"from": "seed", "env": [], "at": "document/sql/mall.sql:2174", "user": "admin", "documented_in": "document/postman/mall-admin.postman_collection.json:75"}, "needed_for": ["Administrator sign-in", "Authorization of a back-office request", "Order shipment", "Product creation", "Coupon creation", "Staff role assignment"], "what": "An administrator of the sample data signs in with user name and password and receives a bearer token; the stored password is a hash."},
-  {"interface": "Admin web", "unit": "com.macro.mall:mall-admin", "method": "form", "at": "mall-admin/src/main/java/com/macro/mall/controller/UmsAdminController.java:47", "has": "/register", "checked_at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:104", "account": {"from": "registration", "env": [], "at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:94"}, "needed_for": ["Administrator registration"], "what": "Anyone registers an administrator through an open route, but the account has no role, so the permission check refuses every route outside the white list."},
-  {"interface": "Mobile mall app", "unit": "com.macro.mall:mall-portal", "method": "form", "at": "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:48", "has": "/login", "checked_at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:171", "account": {"from": "seed", "env": [], "at": "document/sql/mall.sql:2740", "user": "test", "documented_in": "document/postman/mall-portal.postman_collection.json:27"}, "needed_for": ["Member sign-in", "Cart addition", "Checkout preparation", "Order placement", "Coupon claim"], "what": "A member of the sample data signs in with user name and password and receives a bearer token; the request collection names the account."},
-  {"interface": "Mobile mall app", "unit": "com.macro.mall:mall-portal", "method": "form", "at": "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:37", "has": "/register", "checked_at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:171", "account": {"from": "registration", "env": [], "at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"}, "needed_for": ["Member registration", "Member sign-in", "Order placement"], "what": "Anyone registers a member with a verification code, which GET /sso/getAuthCode returns in its answer, and signs in with it."},
-  {"interface": "Admin API documentation", "unit": "com.macro.mall:mall-admin", "method": "token", "at": "mall-admin/src/main/java/com/macro/mall/config/SpringDocConfig.java:28", "has": "new Info().title(", "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47", "account": {"from": "seed", "env": [], "at": "document/sql/mall.sql:2174", "user": "admin"}, "needed_for": ["API documentation view", "Order shipment", "Product creation"], "what": "The page opens without a login, but a route tried from it needs the bearer token of a signed-in administrator."},
-  {"interface": "Portal API documentation", "unit": "com.macro.mall:mall-portal", "method": "token", "at": "mall-portal/src/main/java/com/macro/mall/portal/config/SpringDocConfig.java:27", "has": "new Info().title(", "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47", "account": {"from": "registration", "env": [], "at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"}, "needed_for": ["API documentation view", "Order placement"], "what": "The page opens without a login, but a route outside the white list tried from it needs the bearer token of a signed-in member."}
- ],
- "gaps": [
-  {"class": "no_tests", "unit": "com.macro.mall:mall", "what": "The root project has no tests.", "why": "It only aggregates the seven modules."},
-  {"class": "no_tests", "unit": "com.macro.mall:mall-common", "what": "The module has no tests.", "why": "There is no src/test folder."},
-  {"class": "no_tests", "unit": "com.macro.mall:mall-mbg", "what": "The module has no tests.", "why": "There is no src/test folder."},
-  {"class": "no_tests", "unit": "com.macro.mall:mall-security", "what": "The module has no tests.", "why": "There is no src/test folder."},
-  {"class": "no_tests", "unit": "com.macro.mall:mall-admin", "what": "No test is ever built: PmsDaoTests, with two tests, is in src/test/com instead of src/test/java.", "why": "Maven compiles tests only from src/test/java and no configuration adds another folder."},
-  {"class": "no_ui_tests", "unit": "com.macro.mall:mall-admin", "what": "No test drives the Swagger UI page.", "why": "The page comes from a library."},
-  {"class": "no_ui_tests", "unit": "com.macro.mall:mall-portal", "what": "No test drives the Swagger UI page.", "why": "The page comes from a library."},
-  {"class": "no_ui_tests", "unit": "com.macro.mall:mall-search", "what": "No test drives the Swagger UI page.", "why": "The page comes from a library."},
-  {"class": "no_ui_tests", "unit": "com.macro.mall:mall-demo", "what": "No test drives the Swagger UI page.", "why": "The page comes from a library."},
-  {"class": "not_started", "unit": "com.macro.mall:mall", "what": "The root project is not started.", "why": "It only aggregates the modules."},
-  {"class": "not_started", "unit": "com.macro.mall:mall-common", "what": "The module is not started.", "why": "It is a library of the servers."},
-  {"class": "not_started", "unit": "com.macro.mall:mall-mbg", "what": "The module is not started as part of the system.", "why": "It is a library of generated code; its main class is the generator, a development tool."},
-  {"class": "not_started", "unit": "com.macro.mall:mall-security", "what": "The module is not started.", "why": "It is a library of the servers."},
-  {"class": "other_kind", "unit": "com.macro.mall:mall-admin", "what": "docker stop, docker rm and docker rmi in mall-admin.sh and run.sh.", "why": "They clean up before a new container and are none of the five kinds."},
-  {"class": "other_kind", "unit": "com.macro.mall:mall-portal", "what": "docker stop, docker rm and docker rmi in mall-portal.sh.", "why": "They clean up before a new container and are none of the five kinds."},
-  {"class": "other_kind", "unit": "com.macro.mall:mall-search", "what": "docker stop, docker rm and docker rmi in mall-search.sh.", "why": "They clean up before a new container and are none of the five kinds."},
-  {"class": "secret_in_source", "unit": "com.macro.mall:mall-admin", "what": "Passwords of MySQL and of the Druid pages and keys of MinIO: application-dev.yml lines 5, 14, 26 and 27; application-prod.yml lines 5, 14, 26 and 27; the signing key of the tokens: application.yml line 21.", "why": "They are written in the tracked profiles instead of coming from variables. The Redis password of line 20 is empty, and the Aliyun keys of application.yml lines 73 and 74 are placeholders."},
-  {"class": "secret_in_source", "unit": "com.macro.mall:mall-portal", "what": "Passwords of MySQL, of the Druid pages and of RabbitMQ: application-dev.yml lines 8, 17 and 34; application-prod.yml lines 8, 17 and 34; the signing key of the tokens: application.yml line 17.", "why": "They are written in the tracked profiles instead of coming from variables. The Redis password of line 27 is empty, and the Alipay keys (application-dev.yml lines 48 and 49, application-prod.yml lines 53 and 54) are placeholders."},
-  {"class": "secret_in_source", "unit": "com.macro.mall:mall-search", "what": "Passwords of MySQL and of the Druid pages: application-dev.yml lines 5 and 14; application-prod.yml lines 5 and 14.", "why": "They are written in the tracked profiles instead of coming from variables."},
-  {"class": "secret_in_source", "unit": "com.macro.mall:mall-demo", "what": "Password of MySQL: application.yml line 10.", "why": "It is written in the configuration instead of coming from a variable."},
-  {"class": "secret_in_source", "unit": "com.macro.mall:mall-mbg", "what": "Password of MySQL: generator.properties line 4.", "why": "It is written in the configuration of the generator instead of coming from a variable."},
-  {"class": "secret_in_source", "unit": null, "what": "Root passwords of MySQL and MinIO: document/docker/docker-compose-env.yml lines 9 and 96; the RabbitMQ accounts of the notes: document/reference/deploy-windows.md lines 71 and 72; hashed passwords of the sample accounts: document/sql/mall.sql lines 2173 to 2180 and 2740 to 2749; the sign-in requests of the Postman collections, at document/postman/mall-admin.postman_collection.json:75 and mall-portal.postman_collection.json:33.", "why": "They are written in the compose file, the notes, the seed and the collections."},
-  {"class": "not_established", "unit": "com.macro.mall:mall-admin", "what": "Which seeded administrator the sign-in request of the Postman collection names, and whether its password is the one of the seed.", "why": "The body of the request (document/postman/mall-admin.postman_collection.json:75) holds a password and was not read, and the seed holds hashes."},
-  {"class": "external_account_required", "unit": "com.macro.mall:mall-portal", "what": "Payment needs a real Alipay application (id and keys).", "why": "The values of alipay in both profiles are placeholders (application-dev.yml lines 47 to 49)."},
-  {"class": "external_account_required", "unit": "com.macro.mall:mall-admin", "what": "The upload to Aliyun OSS needs a real account and bucket.", "why": "The keys of application.yml lines 73 and 74 are placeholders; the upload to MinIO works without it."},
-  {"class": "outside_repository", "unit": null, "what": "The commands of the two front ends, Admin web and Mobile mall app.", "why": "They live in the repositories mall-admin-web and mall-app-web (README.md:37 and README.md:45)."},
-  {"class": "outside_repository", "unit": null, "what": "A build pipeline on Jenkins.", "why": "README.md names it and links a page outside the repository; no workflow or Jenkins file is tracked, so no command has the source ci."},
-  {"class": "not_established", "unit": "com.macro.mall:mall-portal", "what": "The command that creates the virtual host /mall and the account of RabbitMQ.", "why": "The profiles need them (application-dev.yml lines 32 and 33), and the notes create them by hand in the RabbitMQ pages (deploy-windows.md lines 72 to 76)."},
-  {"class": "not_established", "unit": null, "what": "The account reader of MySQL that the production profiles use.", "why": "application-prod.yml names it (line 4, and line 7 of mall-portal) and no file creates it."},
-  {"class": "not_established", "unit": null, "what": "The files of the host under /mydata.", "why": "The compose file mounts the configuration of Nginx, MySQL and Logstash from there, and no file of the project copies it."},
-  {"class": "not_established", "unit": null, "what": "The login of the Druid pages.", "why": "User name and password are configured (mall-admin application-dev.yml lines 13 and 14, and the same in mall-portal and mall-search), but no file turns the pages on, and the default of the starter is not in the repository."}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "mall",
+  "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "com.macro.mall:mall-portal",
+      "root": "mall-portal",
+      "argv": [
+        "mvn",
+        "test",
+        "-DskipTests=false"
+      ],
+      "runner": "junit-jupiter",
+      "scope": "integration",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "pom.xml:35",
+        "pom.xml:71",
+        "mall-portal/src/test/java/com/macro/mall/portal/MallPortalApplicationTests.java:9",
+        "mall-portal/src/test/java/com/macro/mall/portal/PortalProductDaoTests.java:22"
+      ],
+      "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-portal/src/main/resources/application-dev.yml:6"
+          },
+          {
+            "name": "MongoDB",
+            "at": "mall-portal/src/main/resources/application-dev.yml:20"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-portal/src/main/resources/application-dev.yml:24"
+          },
+          {
+            "name": "RabbitMQ",
+            "at": "mall-portal/src/main/resources/application-dev.yml:30"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-portal/pom.xml:23"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ]
+      },
+      "what": "Runs the two tests of the Portal API against the running services.",
+      "note": "Both classes start the whole Spring context; PortalProductDaoTests expects the four products 26 to 29 of the sample data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "com.macro.mall:mall-search",
+      "root": "mall-search",
+      "argv": [
+        "mvn",
+        "test",
+        "-DskipTests=false"
+      ],
+      "runner": "junit-jupiter",
+      "scope": "integration",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "pom.xml:35",
+        "pom.xml:71",
+        "mall-search/src/test/java/com/macro/mall/search/MallSearchApplicationTests.java:21"
+      ],
+      "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-search/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Elasticsearch",
+            "at": "mall-search/src/main/resources/application-dev.yml:20"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-search/pom.xml:23"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the ik analysis plugin of Elasticsearch",
+            "at": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36"
+          }
+        ]
+      },
+      "what": "Runs the three tests of the Search API against the running services.",
+      "note": "The test class starts the whole Spring context; testEsProductMapping writes the mapping of the index pms.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall",
+      "targets": [
+        "com.macro.mall:mall-common",
+        "com.macro.mall:mall-mbg",
+        "com.macro.mall:mall-security",
+        "com.macro.mall:mall-demo",
+        "com.macro.mall:mall-admin",
+        "com.macro.mall:mall-search",
+        "com.macro.mall:mall-portal"
+      ],
+      "root": ".",
+      "argv": [
+        "mvn",
+        "install"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:10",
+      "has": "<packaging>pom</packaging>",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "pom.xml:32"
+          },
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the seven modules and puts the shared ones in the local Maven repository, where the others find them.",
+      "note": "The package phase of mall-admin, mall-search and mall-portal also builds their images through the Docker daemon of docker.host, an address of a private network: without it the command stops there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-mbg",
+      "targets": [
+        "com.macro.mall:mall-mbg"
+      ],
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-pl",
+        "mall-mbg",
+        "exec:java",
+        "-Dexec.mainClass=com.macro.mall.Generator"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "mall-mbg/src/main/java/com/macro/mall/Generator.java:17",
+        "mall-mbg/src/main/resources/generatorConfig.xml:38",
+        "mall-mbg/pom.xml:41"
+      ],
+      "why": "The generator is a main class no plugin of the project runs, and its output folders are written from the root of the repository.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install"
+          ]
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-mbg/src/main/resources/generator.properties:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ]
+      },
+      "what": "Writes the model classes and the mappers again from the tables of the database.",
+      "note": "The output folders are written with backslashes (generatorConfig.xml:38), which are folder separators only on Windows; the generated files are in the repository, so a start does not need it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "mysql",
+        "-h",
+        "localhost",
+        "-u",
+        "root",
+        "-p",
+        "mall",
+        "-e",
+        "source document/sql/mall.sql"
+      ],
+      "interactive": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "document/sql/mall.sql:24",
+        "mall-admin/src/main/resources/application-dev.yml:3",
+        "mall-admin/src/main/resources/application-dev.yml:4",
+        "document/reference/deploy-windows.md:22"
+      ],
+      "why": "The notes say to import the file in MySQL and give no command; the servers expect the database mall with its tables and sample data.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mysql",
+            "-h",
+            "localhost",
+            "-u",
+            "root",
+            "-p",
+            "-e",
+            "create database mall character set utf8mb4"
+          ]
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "document/docker/docker-compose-env.yml:3"
+          }
+        ]
+      },
+      "what": "Creates the tables and loads the sample data, with the administrators and the members.",
+      "note": "The file holds no statement that creates the database. The client asks for the password of root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/docker",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose-env.yml",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "document/docker/docker-compose-env.yml:2",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "mysql",
+          "port": 3306,
+          "port_in": "document/docker/docker-compose-env.yml:11"
+        },
+        {
+          "service": "redis",
+          "port": 6379,
+          "port_in": "document/docker/docker-compose-env.yml:23"
+        },
+        {
+          "service": "nginx",
+          "port": 80,
+          "port_in": "document/docker/docker-compose-env.yml:32"
+        },
+        {
+          "service": "rabbitmq",
+          "port": 5672,
+          "port_in": "document/docker/docker-compose-env.yml:39"
+        },
+        {
+          "service": "elasticsearch",
+          "port": 9200,
+          "port_in": "document/docker/docker-compose-env.yml:52"
+        },
+        {
+          "service": "logstash",
+          "port": 4560,
+          "port_in": "document/docker/docker-compose-env.yml:66"
+        },
+        {
+          "service": "kibana",
+          "port": 5601,
+          "port_in": "document/docker/docker-compose-env.yml:80"
+        },
+        {
+          "service": "mongo",
+          "port": 27017,
+          "port_in": "document/docker/docker-compose-env.yml:87"
+        },
+        {
+          "service": "minio",
+          "port": 9090,
+          "port_in": "document/docker/docker-compose-env.yml:98"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "/mydata/nginx/conf on the host",
+            "at": "document/docker/docker-compose-env.yml:28"
+          },
+          {
+            "name": "/mydata/logstash/logstash.conf on the host",
+            "at": "document/docker/docker-compose-env.yml:60"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/docker/docker-compose-env.yml:4"
+          }
+        ]
+      },
+      "what": "Starts the nine services the servers use.",
+      "note": "MinIO is published on 9090, while the development profile of mall-admin looks for it on 9000 (application-dev.yml:24). The mounted folders hide the default configuration of Nginx and MySQL when they are empty.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/docker",
+      "argv": [
+        "mysqld",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/docker/docker-compose-env.yml:6",
+      "has": "command: mysqld",
+      "what": "The command of the MySQL container of the infrastructure stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/docker",
+      "argv": [
+        "redis-server",
+        "--appendonly",
+        "yes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/docker/docker-compose-env.yml:19",
+      "has": "command: redis-server --appendonly yes",
+      "what": "The command of the Redis container of the infrastructure stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/docker",
+      "argv": [
+        "server",
+        "/data",
+        "--console-address",
+        ":9001"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/docker/docker-compose-env.yml:91",
+      "has": "command: server /data",
+      "what": "The arguments of the MinIO container of the infrastructure stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-search",
+      "root": ".",
+      "argv": [
+        "elasticsearch-plugin",
+        "install",
+        "https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v6.2.2/elasticsearch-analysis-ik-6.2.2.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:38",
+      "has": "elasticsearch-plugin install",
+      "from_docs": true,
+      "configured_in": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36",
+      "what": "Installs the analyzer ik_max_word the index of the products needs.",
+      "note": "It runs in the bin folder of Elasticsearch, and the version of the notes (6.2.2) is not the one of the compose file (7.17.3).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "com.macro.mall:mall-portal",
+      "root": ".",
+      "argv": [
+        "rabbitmq-plugins",
+        "enable",
+        "rabbitmq_management"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/reference/deploy-windows.md:69",
+      "has": "rabbitmq-plugins enable rabbitmq_management",
+      "from_docs": true,
+      "what": "Turns on the RabbitMQ pages where the notes create the account and the virtual host of the Portal API.",
+      "note": "The image of the compose file already has the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:10",
+      "has": "<packaging>pom</packaging>",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "pom.xml:32"
+          },
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the jars of the seven modules and the images of the three servers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "mall-admin",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-admin/pom.xml:61",
+      "has": "docker-maven-plugin",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-admin/pom.xml:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the executable jar of the Admin API and the image mall/mall-admin.",
+      "note": "The image is built because pom.xml:226 binds the plugin to the package phase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-search",
+      "root": "mall-search",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-search/pom.xml:45",
+      "has": "docker-maven-plugin",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-search/pom.xml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the executable jar of the Search API and the image mall/mall-search.",
+      "note": "The image is built because pom.xml:226 binds the plugin to the package phase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-portal",
+      "root": "mall-portal",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-portal/pom.xml:61",
+      "has": "docker-maven-plugin",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-portal/pom.xml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "a Docker daemon at the address of docker.host",
+            "at": "pom.xml:36"
+          }
+        ]
+      },
+      "what": "Builds the executable jar of the Portal API and the image mall/mall-portal.",
+      "note": "The image is built because pom.xml:226 binds the plugin to the package phase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-demo",
+      "root": "mall-demo",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-demo/pom.xml:42",
+      "has": "spring-boot-maven-plugin",
+      "needs": {
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-demo/pom.xml:22"
+          }
+        ]
+      },
+      "what": "Builds the executable jar of the demo application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "${group_name}/${app_name}:${app_version}",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/run.sh:18",
+      "has": "docker build -t",
+      "needs": {
+        "files": [
+          {
+            "name": "mall-admin-1.0-SNAPSHOT.jar beside the Dockerfile",
+            "at": "document/sh/Dockerfile:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/sh/run.sh:18"
+          }
+        ]
+      },
+      "what": "Builds the image of the Admin API from the Dockerfile of the folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "document/sh",
+      "argv": [
+        "java",
+        "-jar",
+        "/mall-admin-1.0-SNAPSHOT.jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/Dockerfile:8",
+      "has": "ENTRYPOINT [\"java\"",
+      "port": 8080,
+      "port_in": "document/sh/Dockerfile:6",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "document/sh/run.sh:21"
+          },
+          {
+            "name": "Redis",
+            "at": "document/sh/run.sh:22"
+          }
+        ]
+      },
+      "what": "Starts the Admin API in the container built from the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "mall-admin",
+      "argv": [
+        "java",
+        "-jar",
+        "-Dspring.profiles.active=prod",
+        "/${project.build.finalName}.jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:254",
+      "has": "<entryPoint>",
+      "port": 8080,
+      "port_in": "document/docker/docker-compose-app.yml:7",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-admin/src/main/resources/application-prod.yml:3"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-admin/src/main/resources/application-prod.yml:17"
+          },
+          {
+            "name": "MinIO",
+            "at": "mall-admin/src/main/resources/application-prod.yml:24"
+          }
+        ]
+      },
+      "what": "Starts the Admin API in the image the Maven plugin builds, with the production profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-search",
+      "root": "mall-search",
+      "argv": [
+        "java",
+        "-jar",
+        "-Dspring.profiles.active=prod",
+        "/${project.build.finalName}.jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:254",
+      "has": "<entryPoint>",
+      "port": 8081,
+      "port_in": "mall-search/src/main/resources/application.yml:11",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-search/src/main/resources/application-prod.yml:3"
+          },
+          {
+            "name": "Elasticsearch",
+            "at": "mall-search/src/main/resources/application-prod.yml:20"
+          }
+        ]
+      },
+      "what": "Starts the Search API in the image the Maven plugin builds, with the production profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-portal",
+      "root": "mall-portal",
+      "argv": [
+        "java",
+        "-jar",
+        "-Dspring.profiles.active=prod",
+        "/${project.build.finalName}.jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:254",
+      "has": "<entryPoint>",
+      "port": 8085,
+      "port_in": "mall-portal/src/main/resources/application-prod.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-portal/src/main/resources/application-prod.yml:6"
+          },
+          {
+            "name": "MongoDB",
+            "at": "mall-portal/src/main/resources/application-prod.yml:20"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-portal/src/main/resources/application-prod.yml:24"
+          },
+          {
+            "name": "RabbitMQ",
+            "at": "mall-portal/src/main/resources/application-prod.yml:30"
+          }
+        ]
+      },
+      "what": "Starts the Portal API in the image the Maven plugin builds, with the production profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8080:8080",
+        "--name",
+        "${app_name}",
+        "--link",
+        "mysql:db",
+        "--link",
+        "redis:redis",
+        "-e",
+        "TZ=\"Asia/Shanghai\"",
+        "-v",
+        "/etc/localtime:/etc/localtime",
+        "-v",
+        "/mydata/app/${app_name}/logs:/var/logs",
+        "-d",
+        "mall/${app_name}:1.0-SNAPSHOT"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-admin.sh:9",
+      "has": "docker run -p 8080:8080",
+      "port": 8080,
+      "port_in": "document/sh/mall-admin.sh:9",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL container named mysql",
+            "at": "document/sh/mall-admin.sh:10"
+          },
+          {
+            "name": "Redis container named redis",
+            "at": "document/sh/mall-admin.sh:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "TZ",
+            "at": "document/sh/mall-admin.sh:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/sh/mall-admin.sh:9"
+          }
+        ]
+      },
+      "what": "Starts the container of the Admin API from its image.",
+      "note": "The lines before it stop and remove the old container and the images without a name.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8080:8080",
+        "--name",
+        "${app_name}",
+        "--link",
+        "mysql:db",
+        "--link",
+        "redis:redis",
+        "-e",
+        "'spring.profiles.active'=${profile_active}",
+        "-e",
+        "TZ=\"Asia/Shanghai\"",
+        "-v",
+        "/etc/localtime:/etc/localtime",
+        "-v",
+        "/mydata/app/${app_name}/logs:/var/logs",
+        "-d",
+        "${group_name}/${app_name}:${app_version}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/run.sh:20",
+      "has": "docker run -p 8080:8080",
+      "port": 8080,
+      "port_in": "document/sh/run.sh:20",
+      "before": [
+        {
+          "root": "document/sh",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "${group_name}/${app_name}:${app_version}",
+            "."
+          ],
+          "declared_in": "document/sh/run.sh:18"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL container named mysql",
+            "at": "document/sh/run.sh:21"
+          },
+          {
+            "name": "Redis container named redis",
+            "at": "document/sh/run.sh:22"
+          }
+        ],
+        "env": [
+          {
+            "name": "spring.profiles.active",
+            "at": "document/sh/run.sh:23"
+          },
+          {
+            "name": "TZ",
+            "at": "document/sh/run.sh:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/sh/run.sh:20"
+          }
+        ]
+      },
+      "what": "Starts the container of the Admin API from the image the same script builds, with the production profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-search",
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8081:8081",
+        "--name",
+        "${app_name}",
+        "--link",
+        "mysql:db",
+        "--link",
+        "elasticsearch:es",
+        "-e",
+        "TZ=\"Asia/Shanghai\"",
+        "-v",
+        "/etc/localtime:/etc/localtime",
+        "-v",
+        "/mydata/app/${app_name}/logs:/var/logs",
+        "-d",
+        "mall/${app_name}:1.0-SNAPSHOT"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-search.sh:9",
+      "has": "docker run -p 8081:8081",
+      "port": 8081,
+      "port_in": "document/sh/mall-search.sh:9",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL container named mysql",
+            "at": "document/sh/mall-search.sh:10"
+          },
+          {
+            "name": "Elasticsearch container named elasticsearch",
+            "at": "document/sh/mall-search.sh:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "TZ",
+            "at": "document/sh/mall-search.sh:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/sh/mall-search.sh:9"
+          }
+        ]
+      },
+      "what": "Starts the container of the Search API from its image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-portal",
+      "root": "document/sh",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8085:8085",
+        "--name",
+        "${app_name}",
+        "--link",
+        "mysql:db",
+        "--link",
+        "redis:redis",
+        "--link",
+        "mongo:mongo",
+        "--link",
+        "rabbitmq:rabbit",
+        "-e",
+        "TZ=\"Asia/Shanghai\"",
+        "-v",
+        "/etc/localtime:/etc/localtime",
+        "-v",
+        "/mydata/app/${app_name}/logs:/var/logs",
+        "-d",
+        "mall/${app_name}:1.0-SNAPSHOT"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "document/sh/mall-portal.sh:9",
+      "has": "docker run -p 8085:8085",
+      "port": 8085,
+      "port_in": "document/sh/mall-portal.sh:9",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL container named mysql",
+            "at": "document/sh/mall-portal.sh:10"
+          },
+          {
+            "name": "Redis container named redis",
+            "at": "document/sh/mall-portal.sh:11"
+          },
+          {
+            "name": "MongoDB container named mongo",
+            "at": "document/sh/mall-portal.sh:12"
+          },
+          {
+            "name": "RabbitMQ container named rabbitmq",
+            "at": "document/sh/mall-portal.sh:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "TZ",
+            "at": "document/sh/mall-portal.sh:14"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/sh/mall-portal.sh:9"
+          }
+        ]
+      },
+      "what": "Starts the container of the Portal API from its image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "document/docker",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose-app.yml",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "document/docker/docker-compose-app.yml:2",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "mall-admin",
+          "port": 8080,
+          "port_in": "document/docker/docker-compose-app.yml:7"
+        },
+        {
+          "service": "mall-search",
+          "port": 8081,
+          "port_in": "document/docker/docker-compose-app.yml:19"
+        },
+        {
+          "service": "mall-portal",
+          "port": 8085,
+          "port_in": "document/docker/docker-compose-app.yml:32"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "package"
+          ],
+          "declared_in": "pom.xml:226"
+        },
+        {
+          "root": "document/docker",
+          "argv": [
+            "docker",
+            "compose",
+            "-f",
+            "docker-compose-env.yml",
+            "up"
+          ],
+          "declared_in": "document/docker/docker-compose-env.yml:2"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL container named mysql",
+            "at": "document/docker/docker-compose-app.yml:14"
+          },
+          {
+            "name": "Elasticsearch container named elasticsearch",
+            "at": "document/docker/docker-compose-app.yml:26"
+          },
+          {
+            "name": "Redis container named redis",
+            "at": "document/docker/docker-compose-app.yml:39"
+          },
+          {
+            "name": "MongoDB container named mongo",
+            "at": "document/docker/docker-compose-app.yml:40"
+          },
+          {
+            "name": "RabbitMQ container named rabbitmq",
+            "at": "document/docker/docker-compose-app.yml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "TZ",
+            "at": "document/docker/docker-compose-app.yml:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "document/docker/docker-compose-app.yml:4"
+          }
+        ]
+      },
+      "what": "Starts the three servers from their images, beside the services of the other compose file.",
+      "note": "The containers of the other file are named in external_links, so they must be running and on the same network, which the same folder gives by default. mall-admin has no link to Redis (docker-compose-app.yml:13), although its production profile looks for the host redis: only the shared network resolves it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-admin",
+      "interface": "Admin API documentation",
+      "root": "mall-admin",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-admin/pom.xml:57",
+      "has": "spring-boot-maven-plugin",
+      "port": 8080,
+      "port_in": "document/reference/deploy-windows.md:93",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-admin/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-admin/src/main/resources/application-dev.yml:17"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-admin/pom.xml:22"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ]
+      },
+      "what": "Starts the Admin API with the development profile; its pages are the Swagger UI at /swagger-ui.html.",
+      "note": "The notes start it by running the main method of MallAdminApplication in an IDE (deploy-windows.md:92). README.md:185 says MySQL and Redis are enough for this module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-search",
+      "interface": "Search API documentation",
+      "root": "mall-search",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-search/pom.xml:41",
+      "has": "spring-boot-maven-plugin",
+      "port": 8081,
+      "port_in": "mall-search/src/main/resources/application.yml:11",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-search/src/main/resources/application-dev.yml:3"
+          },
+          {
+            "name": "Elasticsearch",
+            "at": "mall-search/src/main/resources/application-dev.yml:20"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-search/pom.xml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the ik analysis plugin of Elasticsearch",
+            "at": "mall-search/src/main/java/com/macro/mall/search/domain/EsProduct.java:36"
+          }
+        ]
+      },
+      "what": "Starts the Search API with the development profile; its pages are the Swagger UI at /swagger-ui.html.",
+      "note": "The notes start it by running the main method of MallSearchApplication in an IDE (deploy-windows.md:97); a search finds products only after the import of POST /esProduct/importAll.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-portal",
+      "interface": "Portal API documentation",
+      "root": "mall-portal",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-portal/pom.xml:57",
+      "has": "spring-boot-maven-plugin",
+      "port": 8085,
+      "port_in": "mall-portal/src/main/resources/application-dev.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-portal/src/main/resources/application-dev.yml:6"
+          },
+          {
+            "name": "MongoDB",
+            "at": "mall-portal/src/main/resources/application-dev.yml:20"
+          },
+          {
+            "name": "Redis",
+            "at": "mall-portal/src/main/resources/application-dev.yml:24"
+          },
+          {
+            "name": "RabbitMQ with the virtual host /mall and its account",
+            "at": "mall-portal/src/main/resources/application-dev.yml:32"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-portal/pom.xml:23"
+          }
+        ],
+        "files": [
+          {
+            "name": "document/sql/mall.sql, imported",
+            "at": "document/sql/mall.sql:1085"
+          }
+        ]
+      },
+      "what": "Starts the Portal API with the development profile; its pages are the Swagger UI at /swagger-ui.html.",
+      "note": "The notes start it by running the main method of MallPortalApplication in an IDE (deploy-windows.md:104).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.macro.mall:mall-demo",
+      "interface": "Demo API documentation",
+      "root": "mall-demo",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mall-demo/pom.xml:42",
+      "has": "spring-boot-maven-plugin",
+      "surface": "web",
+      "port": 8082,
+      "port_in": "mall-demo/src/main/resources/application.yml:2",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL",
+            "at": "mall-demo/src/main/resources/application.yml:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mvn install",
+            "at": "mall-demo/pom.xml:22"
+          }
+        ]
+      },
+      "what": "Starts the demo application; its pages are the Swagger UI at /swagger-ui.html.",
+      "note": "The routes under /template also need the Admin API on port 8080 (application.yml:33).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "com.macro.mall:mall-admin",
+      "interface": "Admin API documentation",
+      "root": "mall-admin",
+      "argv": [
+        "mvn",
+        "spring-boot:run",
+        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8080,
+      "port_in": "document/reference/deploy-windows.md:93",
+      "rests_on": [
+        "mall-admin/pom.xml:57",
+        "mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java:12"
+      ],
+      "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install"
+          ]
+        }
+      ],
+      "what": "Starts the Admin API with a debugger port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "com.macro.mall:mall-search",
+      "interface": "Search API documentation",
+      "root": "mall-search",
+      "argv": [
+        "mvn",
+        "spring-boot:run",
+        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8081,
+      "port_in": "mall-search/src/main/resources/application.yml:11",
+      "rests_on": [
+        "mall-search/pom.xml:41",
+        "mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java:9"
+      ],
+      "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install"
+          ]
+        }
+      ],
+      "what": "Starts the Search API with a debugger port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "com.macro.mall:mall-portal",
+      "interface": "Portal API documentation",
+      "root": "mall-portal",
+      "argv": [
+        "mvn",
+        "spring-boot:run",
+        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8085,
+      "port_in": "mall-portal/src/main/resources/application-dev.yml:2",
+      "rests_on": [
+        "mall-portal/pom.xml:57",
+        "mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java:9"
+      ],
+      "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install"
+          ]
+        }
+      ],
+      "what": "Starts the Portal API with a debugger port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-common",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-pl",
+        "mall-common",
+        "package"
+      ],
+      "source": "convention",
+      "declared_in": "pom.xml:13",
+      "has": "<module>mall-common</module>",
+      "what": "Compiles and packages the common library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-mbg",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-pl",
+        "mall-mbg",
+        "package"
+      ],
+      "source": "convention",
+      "declared_in": "pom.xml:14",
+      "has": "<module>mall-mbg</module>",
+      "what": "Compiles and packages the generated model and mappers; it has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.macro.mall:mall-security",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-pl",
+        "mall-security",
+        "package"
+      ],
+      "source": "convention",
+      "declared_in": "pom.xml:15",
+      "has": "<module>mall-security</module>",
+      "what": "Compiles and packages the security library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the root account of the MySQL container."
+    },
+    {
+      "name": "MINIO_ROOT_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:95",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:95",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the root account of the MinIO container, also its access key."
+    },
+    {
+      "name": "MINIO_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:96",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:96",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the root account of the MinIO container, also its secret key."
+    },
+    {
+      "name": "cluster.name",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:45",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:45",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Elasticsearch cluster."
+    },
+    {
+      "name": "discovery.type",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:46",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Elasticsearch start as a single node."
+    },
+    {
+      "name": "ES_JAVA_OPTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:47",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:47",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory of the Elasticsearch process."
+    },
+    {
+      "name": "elasticsearch.hosts",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-env.yml:78",
+      "required": false,
+      "default_in": null,
+      "feature": "reading the logs in Kibana",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of Elasticsearch for Kibana."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "document/docker/docker-compose-app.yml:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-app.yml:12",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-app.yml:24",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-app.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "document/docker/docker-compose-env.yml:58",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "document/sh/mall-admin.sh:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "document/sh/mall-portal.sh:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "document/sh/mall-search.sh:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "document/sh/run.sh:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the containers."
+    },
+    {
+      "name": "spring.profiles.active",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-admin",
+        "com.macro.mall:mall-search",
+        "com.macro.mall:mall-portal"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": "mall-admin/src/main/resources/application.yml:5",
+      "required": false,
+      "default_in": "mall-admin/src/main/resources/application.yml:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "document/sh/run.sh:23",
+          "how": "reference"
+        }
+      ],
+      "what": "Chooses the development or the production profile of a server; the images set it as a Java property instead (pom.xml:254)."
+    },
+    {
+      "name": "LOG_FILE",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "required": false,
+      "default_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "set_in": [],
+      "what": "Folder of the log files; Spring Boot fills it from logging.file.name."
+    },
+    {
+      "name": "LOG_PATH",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "required": false,
+      "default_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "set_in": [],
+      "what": "Parent folder of the log files; Spring Boot fills it from logging.file.path, which the production profiles set."
+    },
+    {
+      "name": "LOG_TEMP",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "required": false,
+      "default_in": "mall-common/src/main/resources/logback-spring.xml:13",
+      "set_in": [],
+      "what": "Temporary folder the log files go under when no other is set."
+    },
+    {
+      "name": "LOG_FILE_MAX_SIZE",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mall-common/src/main/resources/logback-spring.xml:35",
+      "required": false,
+      "default_in": "mall-common/src/main/resources/logback-spring.xml:35",
+      "set_in": [],
+      "what": "Size after which a log file rolls over."
+    },
+    {
+      "name": "LOG_FILE_MAX_HISTORY",
+      "secret": false,
+      "units": [
+        "com.macro.mall:mall-common"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mall-common/src/main/resources/logback-spring.xml:37",
+      "required": false,
+      "default_in": "mall-common/src/main/resources/logback-spring.xml:37",
+      "set_in": [],
+      "what": "Days the log files are kept."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Admin web",
+      "unit": "com.macro.mall:mall-admin",
+      "method": "form",
+      "at": "mall-admin/src/main/java/com/macro/mall/controller/UmsAdminController.java:58",
+      "has": "/login",
+      "checked_at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:104",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "document/sql/mall.sql:2174",
+        "user": "admin",
+        "documented_in": "document/postman/mall-admin.postman_collection.json:75"
+      },
+      "needed_for": [
+        "Administrator sign-in",
+        "Authorization of a back-office request",
+        "Order shipment",
+        "Product creation",
+        "Coupon creation",
+        "Staff role assignment"
+      ],
+      "what": "An administrator of the sample data signs in with user name and password and receives a bearer token; the stored password is a hash."
+    },
+    {
+      "interface": "Admin web",
+      "unit": "com.macro.mall:mall-admin",
+      "method": "form",
+      "at": "mall-admin/src/main/java/com/macro/mall/controller/UmsAdminController.java:47",
+      "has": "/register",
+      "checked_at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:104",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:94"
+      },
+      "needed_for": [
+        "Administrator registration"
+      ],
+      "what": "Anyone registers an administrator through an open route, but the account has no role, so the permission check refuses every route outside the white list."
+    },
+    {
+      "interface": "Mobile mall app",
+      "unit": "com.macro.mall:mall-portal",
+      "method": "form",
+      "at": "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:48",
+      "has": "/login",
+      "checked_at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:171",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "document/sql/mall.sql:2740",
+        "user": "test",
+        "documented_in": "document/postman/mall-portal.postman_collection.json:27"
+      },
+      "needed_for": [
+        "Member sign-in",
+        "Cart addition",
+        "Checkout preparation",
+        "Order placement",
+        "Coupon claim"
+      ],
+      "what": "A member of the sample data signs in with user name and password and receives a bearer token; the request collection names the account."
+    },
+    {
+      "interface": "Mobile mall app",
+      "unit": "com.macro.mall:mall-portal",
+      "method": "form",
+      "at": "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:37",
+      "has": "/register",
+      "checked_at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:171",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+      },
+      "needed_for": [
+        "Member registration",
+        "Member sign-in",
+        "Order placement"
+      ],
+      "what": "Anyone registers a member with a verification code, which GET /sso/getAuthCode returns in its answer, and signs in with it."
+    },
+    {
+      "interface": "Admin API documentation",
+      "unit": "com.macro.mall:mall-admin",
+      "method": "token",
+      "at": "mall-admin/src/main/java/com/macro/mall/config/SpringDocConfig.java:28",
+      "has": "new Info().title(",
+      "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "document/sql/mall.sql:2174",
+        "user": "admin"
+      },
+      "needed_for": [
+        "API documentation view",
+        "Order shipment",
+        "Product creation"
+      ],
+      "what": "The page opens without a login, but a route tried from it needs the bearer token of a signed-in administrator."
+    },
+    {
+      "interface": "Portal API documentation",
+      "unit": "com.macro.mall:mall-portal",
+      "method": "token",
+      "at": "mall-portal/src/main/java/com/macro/mall/portal/config/SpringDocConfig.java:27",
+      "has": "new Info().title(",
+      "checked_at": "mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java:47",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+      },
+      "needed_for": [
+        "API documentation view",
+        "Order placement"
+      ],
+      "what": "The page opens without a login, but a route outside the white list tried from it needs the bearer token of a signed-in member."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "com.macro.mall:mall-common",
+      "what": "The module has no tests.",
+      "why": "There is no src/test folder."
+    },
+    {
+      "class": "no_tests",
+      "unit": "com.macro.mall:mall-mbg",
+      "what": "The module has no tests.",
+      "why": "There is no src/test folder."
+    },
+    {
+      "class": "no_tests",
+      "unit": "com.macro.mall:mall-security",
+      "what": "The module has no tests.",
+      "why": "There is no src/test folder."
+    },
+    {
+      "class": "no_tests",
+      "unit": "com.macro.mall:mall-admin",
+      "what": "No test is ever built: PmsDaoTests, with two tests, is in src/test/com instead of src/test/java.",
+      "why": "Maven compiles tests only from src/test/java and no configuration adds another folder."
+    },
+    {
+      "class": "other_kind",
+      "unit": "com.macro.mall:mall-admin",
+      "what": "docker stop, docker rm and docker rmi in mall-admin.sh and run.sh.",
+      "why": "They clean up before a new container and are none of the five kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "com.macro.mall:mall-portal",
+      "what": "docker stop, docker rm and docker rmi in mall-portal.sh.",
+      "why": "They clean up before a new container and are none of the five kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "com.macro.mall:mall-search",
+      "what": "docker stop, docker rm and docker rmi in mall-search.sh.",
+      "why": "They clean up before a new container and are none of the five kinds."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.macro.mall:mall-admin",
+      "what": "Passwords of MySQL and of the Druid pages and keys of MinIO: application-dev.yml lines 5, 14, 26 and 27; application-prod.yml lines 5, 14, 26 and 27; the signing key of the tokens: application.yml line 21.",
+      "why": "They are written in the tracked profiles instead of coming from variables. The Redis password of line 20 is empty, and the Aliyun keys of application.yml lines 73 and 74 are placeholders."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.macro.mall:mall-portal",
+      "what": "Passwords of MySQL, of the Druid pages and of RabbitMQ: application-dev.yml lines 8, 17 and 34; application-prod.yml lines 8, 17 and 34; the signing key of the tokens: application.yml line 17.",
+      "why": "They are written in the tracked profiles instead of coming from variables. The Redis password of line 27 is empty, and the Alipay keys (application-dev.yml lines 48 and 49, application-prod.yml lines 53 and 54) are placeholders."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.macro.mall:mall-search",
+      "what": "Passwords of MySQL and of the Druid pages: application-dev.yml lines 5 and 14; application-prod.yml lines 5 and 14.",
+      "why": "They are written in the tracked profiles instead of coming from variables."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.macro.mall:mall-demo",
+      "what": "Password of MySQL: application.yml line 10.",
+      "why": "It is written in the configuration instead of coming from a variable."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.macro.mall:mall-mbg",
+      "what": "Password of MySQL: generator.properties line 4.",
+      "why": "It is written in the configuration of the generator instead of coming from a variable."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "Root passwords of MySQL and MinIO: document/docker/docker-compose-env.yml lines 9 and 96; the RabbitMQ accounts of the notes: document/reference/deploy-windows.md lines 71 and 72; hashed passwords of the sample accounts: document/sql/mall.sql lines 2173 to 2180 and 2740 to 2749; the sign-in requests of the Postman collections, at document/postman/mall-admin.postman_collection.json:75 and mall-portal.postman_collection.json:33.",
+      "why": "They are written in the compose file, the notes, the seed and the collections."
+    },
+    {
+      "class": "not_established",
+      "unit": "com.macro.mall:mall-admin",
+      "what": "Which seeded administrator the sign-in request of the Postman collection names, and whether its password is the one of the seed.",
+      "why": "The body of the request (document/postman/mall-admin.postman_collection.json:75) holds a password and was not read, and the seed holds hashes."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "com.macro.mall:mall-portal",
+      "what": "Payment needs a real Alipay application (id and keys).",
+      "why": "The values of alipay in both profiles are placeholders (application-dev.yml lines 47 to 49)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "com.macro.mall:mall-admin",
+      "what": "The upload to Aliyun OSS needs a real account and bucket.",
+      "why": "The keys of application.yml lines 73 and 74 are placeholders; the upload to MinIO works without it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The commands of the two front ends, Admin web and Mobile mall app.",
+      "why": "They live in the repositories mall-admin-web and mall-app-web (README.md:37 and README.md:45)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "A build pipeline on Jenkins.",
+      "why": "README.md names it and links a page outside the repository; no workflow or Jenkins file is tracked, so no command has the source ci."
+    },
+    {
+      "class": "not_established",
+      "unit": "com.macro.mall:mall-portal",
+      "what": "The command that creates the virtual host /mall and the account of RabbitMQ.",
+      "why": "The profiles need them (application-dev.yml lines 32 and 33), and the notes create them by hand in the RabbitMQ pages (deploy-windows.md lines 72 to 76)."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The account reader of MySQL that the production profiles use.",
+      "why": "application-prod.yml names it (line 4, and line 7 of mall-portal) and no file creates it."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The files of the host under /mydata.",
+      "why": "The compose file mounts the configuration of Nginx, MySQL and Logstash from there, and no file of the project copies it."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The login of the Druid pages.",
+      "why": "User name and password are configured (mall-admin application-dev.yml lines 13 and 14, and the same in mall-portal and mall-search), but no file turns the pages on, and the default of the starter is not in the repository."
+    }
+  ]
 }

@@ -22,7 +22,10 @@
         "Go",
         "GORM",
         "database/sql"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration."
     },
     {
       "name": "gorm.io/gorm/tests",
@@ -58,7 +61,10 @@
         "Microsoft SQL Server",
         "TiDB",
         "openGauss"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss."
     }
   ],
   "module_edges": [

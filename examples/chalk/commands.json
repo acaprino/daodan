@@ -1,379 +1,479 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "chalk",
- "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
- "made": "2026-12-02",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": "chalk",
-   "root": ".",
-   "argv": ["npm", "test"],
-   "runner": "node:test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/main.yml:21",
-   "has": "run: npm test",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": ".github/workflows/main.yml:19"}
-    ]
-   },
-   "what": "Runs the package's test script (xo, the node:test suite under c8, tsc on the declarations) on Node.js 26 and 22 in CI.",
-   "note": "The matrix is at .github/workflows/main.yml:12-14; the job is not fail-fast.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "chalk",
-   "root": ".",
-   "argv": ["xo", "&&", "c8", "node", "--test", "'test/[!_]*.js'", "&&", "tsc", "--noEmit", "--types", "node", "source/index.d.ts"],
-   "shell": true,
-   "runner": "node:test",
-   "scope": "unit",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "package.json:25",
-   "has": "c8 node --test 'test/[!_]*.js'",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:22"}
-    ],
-    "commands": [
-     {"name": "npm install", "at": ".github/workflows/main.yml:20"}
-    ]
-   },
-   "what": "Lints with xo, runs every test file not starting with _ with node --test under c8 coverage, then type-checks source/index.d.ts with tsc.",
-   "note": "The glob skips test/_fixture.js and test/_force-color-fixture.js, which the tests spawn with execa; c8 writes text and lcov reports and excludes source/vendor (package.json:81-89).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "chalk",
-   "root": ".",
-   "argv": ["npm", "install"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/main.yml:20",
-   "has": "run: npm install",
-   "needs": {
-    "tools": [
-     {"name": "node", "at": ".github/workflows/main.yml:19"}
-    ],
-    "files": [
-     {"name": ".npmrc", "at": ".npmrc:1"}
-    ]
-   },
-   "what": "Installs the devDependencies before the tests in CI.",
-   "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "chalk",
-   "interface": "Rainbow animation",
-   "root": ".",
-   "argv": ["node", "examples/rainbow.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:22"}
-    ]
-   },
-   "rests_on": ["examples/rainbow.js:37", "package.json:8", "package.json:22", "package.json:57", "package.json:59"],
-   "why": "The example is an ESM script with top-level await (type module) that imports the devDependencies color-convert and log-update, and nothing in the project names a command for it.",
-   "what": "Animates the sentence 'We hope you enjoy Chalk! <3' through the hue circle in the terminal.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "chalk",
-   "interface": "Style screenshot",
-   "root": ".",
-   "argv": ["node", "examples/screenshot.js"],
-   "source": "proposal",
-   "grade": "proposto",
-   "before": [
-    {"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "node", "at": "package.json:22"}
-    ]
-   },
-   "rests_on": ["examples/screenshot.js:6", "package.json:8", "package.json:22", "package.json:55"],
-   "why": "The example is an ESM script with top-level code that imports the devDependency ansi-styles, and nothing in the project names a command for it.",
-   "what": "Prints every shown style name in its own style, as in the readme screenshot.",
-   "note": "Colors appear only when stdout is a color terminal, or with FORCE_COLOR set.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "FORCE_COLOR",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": ["source/vendor/supports-color/index.js:39", "source/vendor/supports-color/index.js:55"],
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:15", "how": "literal"},
-    {"where": "docs", "at": "readme.md:149", "how": "literal"}
-   ],
-   "what": "Forces color off (0, false), on with detection (true, empty) or to an exact level (1-3)."
-  },
-  {
-   "name": "TERM",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": ["source/vendor/supports-color/index.js:112", "source/vendor/supports-color/index.js:177"],
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:31", "how": "literal"}
-   ],
-   "what": "Terminal type: dumb keeps the minimum level, -256color gives level 2, kitty, ghostty and wezterm level 3."
-  },
-  {
-   "name": "COLORTERM",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": ["source/vendor/supports-color/index.js:146", "source/vendor/supports-color/index.js:185"],
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:15", "how": "literal"}
-   ],
-   "what": "truecolor gives level 3; any other value gives level 1."
-  },
-  {
-   "name": "TERM_PROGRAM",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:165",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "iTerm.app and Apple_Terminal select level 3 or 2."
-  },
-  {
-   "name": "TERM_PROGRAM_VERSION",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:163",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "iTerm version: 3 or later gives level 3."
-  },
-  {
-   "name": "CI",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": "source/vendor/supports-color/index.js:130",
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:27", "how": "literal"}
-   ],
-   "what": "Marks a CI run; the CI vendor variables then decide the level."
-  },
-  {
-   "name": "GITHUB_ACTIONS",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": "source/vendor/supports-color/index.js:131",
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:27", "how": "literal"}
-   ],
-   "what": "With CI, gives level 3 (as do GITEA_ACTIONS and CIRCLECI)."
-  },
-  {
-   "name": "GITEA_ACTIONS",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:131",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 3."
-  },
-  {
-   "name": "CIRCLECI",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:131",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 3."
-  },
-  {
-   "name": "TRAVIS",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 1 (as do APPVEYOR, GITLAB_CI, BUILDKITE and DRONE)."
-  },
-  {
-   "name": "APPVEYOR",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 1."
-  },
-  {
-   "name": "GITLAB_CI",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 1."
-  },
-  {
-   "name": "BUILDKITE",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 1."
-  },
-  {
-   "name": "DRONE",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, gives level 1."
-  },
-  {
-   "name": "CI_NAME",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:135",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "With CI, codeship gives level 1."
-  },
-  {
-   "name": "TF_BUILD",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": "source/vendor/supports-color/index.js:102",
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:65", "how": "literal"}
-   ],
-   "what": "Azure DevOps: with AGENT_NAME, gives level 1 even without a TTY."
-  },
-  {
-   "name": "AGENT_NAME",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["tests", "starts"],
-   "read_in": "source/vendor/supports-color/index.js:102",
-   "required": false,
-   "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/force-color.js:65", "how": "literal"}
-   ],
-   "what": "Azure DevOps agent name, read with TF_BUILD."
-  },
-  {
-   "name": "TEAMCITY_VERSION",
-   "secret": false,
-   "units": ["chalk"],
-   "used_for": ["starts"],
-   "read_in": "source/vendor/supports-color/index.js:143",
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "TeamCity 9.1 or later gives level 1, earlier versions 0."
-  }
- ],
- "logins": [],
- "gaps": [
-  {
-   "class": "not_started",
-   "unit": "chalk",
-   "what": "chalk itself is a library: nothing starts it, and it has no build step",
-   "why": "package.json exports source/index.js as it is (files: source) and declares no start or build script; a caller imports it. Only the two examples, proposed as starts of their interfaces, and the benchmark run."
-  },
-  {
-   "class": "no_debug",
-   "unit": "chalk",
-   "what": "no debug command declared for chalk or its examples",
-   "why": "No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach."
-  },
-  {
-   "class": "no_ui_tests",
-   "unit": "chalk",
-   "what": "Rainbow animation has no test",
-   "why": "No test imports or runs examples/rainbow.js."
-  },
-  {
-   "class": "no_ui_tests",
-   "unit": "chalk",
-   "what": "Style screenshot has no test",
-   "why": "No test imports or runs examples/screenshot.js."
-  },
-  {
-   "class": "no_login",
-   "unit": "chalk",
-   "what": "the system has no login",
-   "why": "chalk is an in-process styling library with no server, account or authentication."
-  },
-  {
-   "class": "other_kind",
-   "unit": "chalk",
-   "what": "xo lint and tsc type-check inside the test script (package.json:25), and the benchmark npm run bench = node --experimental-bench --bench benchmark.js (package.json:26)",
-   "why": "Linting, type-checking and benchmarking are none of the five kinds; the first two run as part of npm test."
-  },
-  {
-   "class": "not_established",
-   "unit": "chalk",
-   "what": "how chalk is released and published to npm",
-   "why": "No workflow, script or release file in the repository publishes the package."
-  }
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "chalk",
+  "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "chalk",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:21",
+      "has": "run: npm test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:19"
+          }
+        ]
+      },
+      "what": "Runs the package's test script (xo, the node:test suite under c8, tsc on the declarations) on Node.js 26 and 22 in CI.",
+      "note": "The matrix is at .github/workflows/main.yml:12-14; the job is not fail-fast.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "chalk",
+      "root": ".",
+      "argv": [
+        "xo",
+        "&&",
+        "c8",
+        "node",
+        "--test",
+        "'test/[!_]*.js'",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "--types",
+        "node",
+        "source/index.d.ts"
+      ],
+      "shell": true,
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "c8 node --test 'test/[!_]*.js'",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:22"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install",
+            "at": ".github/workflows/main.yml:20"
+          }
+        ]
+      },
+      "what": "Lints with xo, runs every test file not starting with _ with node --test under c8 coverage, then type-checks source/index.d.ts with tsc.",
+      "note": "The glob skips test/_fixture.js and test/_force-color-fixture.js, which the tests spawn with execa; c8 writes text and lcov reports and excludes source/vendor (package.json:81-89).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "chalk",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:20",
+      "has": "run: npm install",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:19"
+          }
+        ],
+        "files": [
+          {
+            "name": ".npmrc",
+            "at": ".npmrc:1"
+          }
+        ]
+      },
+      "what": "Installs the devDependencies before the tests in CI.",
+      "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "source/vendor/supports-color/index.js:39",
+        "source/vendor/supports-color/index.js:55"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:15",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "readme.md:149",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces color off (0, false), on with detection (true, empty) or to an exact level (1-3)."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "source/vendor/supports-color/index.js:112",
+        "source/vendor/supports-color/index.js:177"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Terminal type: dumb keeps the minimum level, -256color gives level 2, kitty, ghostty and wezterm level 3."
+    },
+    {
+      "name": "COLORTERM",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "source/vendor/supports-color/index.js:146",
+        "source/vendor/supports-color/index.js:185"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:15",
+          "how": "literal"
+        }
+      ],
+      "what": "truecolor gives level 3; any other value gives level 1."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:165",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "iTerm.app and Apple_Terminal select level 3 or 2."
+    },
+    {
+      "name": "TERM_PROGRAM_VERSION",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:163",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "iTerm version: 3 or later gives level 3."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:130",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Marks a CI run; the CI vendor variables then decide the level."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:131",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:27",
+          "how": "literal"
+        }
+      ],
+      "what": "With CI, gives level 3 (as do GITEA_ACTIONS and CIRCLECI)."
+    },
+    {
+      "name": "GITEA_ACTIONS",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:131",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 3."
+    },
+    {
+      "name": "CIRCLECI",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:131",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 3."
+    },
+    {
+      "name": "TRAVIS",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 1 (as do APPVEYOR, GITLAB_CI, BUILDKITE and DRONE)."
+    },
+    {
+      "name": "APPVEYOR",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 1."
+    },
+    {
+      "name": "GITLAB_CI",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 1."
+    },
+    {
+      "name": "BUILDKITE",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 1."
+    },
+    {
+      "name": "DRONE",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, gives level 1."
+    },
+    {
+      "name": "CI_NAME",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With CI, codeship gives level 1."
+    },
+    {
+      "name": "TF_BUILD",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:102",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:65",
+          "how": "literal"
+        }
+      ],
+      "what": "Azure DevOps: with AGENT_NAME, gives level 1 even without a TTY."
+    },
+    {
+      "name": "AGENT_NAME",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:102",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/force-color.js:65",
+          "how": "literal"
+        }
+      ],
+      "what": "Azure DevOps agent name, read with TF_BUILD."
+    },
+    {
+      "name": "TEAMCITY_VERSION",
+      "secret": false,
+      "units": [
+        "chalk"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "source/vendor/supports-color/index.js:143",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "TeamCity 9.1 or later gives level 1, earlier versions 0."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "chalk",
+      "what": "no debug command declared for chalk or its examples",
+      "why": "No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach."
+    },
+    {
+      "class": "no_login",
+      "unit": "chalk",
+      "what": "the system has no login",
+      "why": "chalk is an in-process styling library with no server, account or authentication."
+    },
+    {
+      "class": "other_kind",
+      "unit": "chalk",
+      "what": "xo lint and tsc type-check inside the test script (package.json:25), and the benchmark npm run bench = node --experimental-bench --bench benchmark.js (package.json:26)",
+      "why": "Linting, type-checking and benchmarking are none of the five kinds; the first two run as part of npm test."
+    },
+    {
+      "class": "not_established",
+      "unit": "chalk",
+      "what": "how chalk is released and published to npm",
+      "why": "No workflow, script or release file in the repository publishes the package."
+    }
+  ]
 }

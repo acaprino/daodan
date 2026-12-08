@@ -20,12 +20,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | flows | 3 |
 | flow steps | 6 |
 | modules | 14 |
-| entry points | 5 |
+| entry points | 6 |
 | routes joined to callers | 0 |
 | external calls | 0 |
 | stores | 0 |
-| declared commands | 16 |
-| proposed commands | 0 |
+| declared commands | 25 |
+| proposed commands | 1 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -156,22 +156,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| react-email-monorepo | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo, Vitest, Playwright, React, Next.js |
-| demo | apps/demo | pnpm | apps/demo/package.json | pnpm-lock.yaml | typescript, javascript | React Email demo |
-| docs | apps/docs | pnpm | apps/docs/package.json | pnpm-lock.yaml | typescript, javascript | Mintlify |
-| web | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, javascript | Next.js |
-| @benchmarks/tailwind-component | benchmarks/tailwind | pnpm | benchmarks/tailwind/package.json | pnpm-lock.yaml | typescript, javascript | Tailwind CSS |
-| @benchmarks/ui | benchmarks/ui | pnpm | benchmarks/ui/package.json | pnpm-lock.yaml | typescript, javascript | React |
-| create-email | packages/create-email | pnpm | packages/create-email/package.json | pnpm-lock.yaml | typescript, javascript | Node.js |
-| @react-email/editor | packages/editor | pnpm | packages/editor/package.json | pnpm-lock.yaml | typescript, javascript | React editor |
-| react-email | packages/react-email | pnpm | packages/react-email/package.json | pnpm-lock.yaml | typescript, javascript | React Email CLI |
-| @react-email/render | packages/render | pnpm | packages/render/package.json | pnpm-lock.yaml | typescript, javascript | React DOM streaming |
-| tsconfig | packages/tsconfig | pnpm | packages/tsconfig/package.json | pnpm-lock.yaml | typescript, javascript | TypeScript config |
-| @react-email/ui | packages/ui | pnpm | packages/ui/package.json | pnpm-lock.yaml | typescript, javascript | React |
-| email-dev | packages/react-email/dev | pnpm | packages/react-email/dev/package.json | pnpm-lock.yaml | typescript, javascript | tsx |
-| playground | playground | pnpm | playground/package.json | pnpm-lock.yaml | typescript, javascript | React Email preview |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| react-email-monorepo | workspace | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo, Vitest, Playwright, React, Next.js | no | Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release. |
+| demo | example | apps/demo | pnpm | apps/demo/package.json | pnpm-lock.yaml | typescript, javascript | React Email demo | no | Preview app of the checked-in example email templates, served by the email CLI run from source. |
+| docs | docs | apps/docs | pnpm | apps/docs/package.json | pnpm-lock.yaml | typescript, javascript | Mintlify | no | The Mintlify documentation site of React Email. |
+| web | web | apps/web | pnpm | apps/web/package.json | pnpm-lock.yaml | typescript, javascript | Next.js | yes | The react.email website, a Next.js app with the component gallery and editor examples. |
+| @benchmarks/tailwind-component | benchmark | benchmarks/tailwind | pnpm | benchmarks/tailwind/package.json | pnpm-lock.yaml | typescript, javascript | Tailwind CSS | no | tinybench benchmarks that measure the rendering cost of the Tailwind component. |
+| @benchmarks/ui | benchmark | benchmarks/ui | pnpm | benchmarks/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | no | tinybench benchmarks that time email previews served by the preview server. |
+| create-email | cli | packages/create-email | pnpm | packages/create-email/package.json | pnpm-lock.yaml | typescript, javascript | Node.js | yes | Command line that scaffolds a new React Email project from a template. |
+| @react-email/editor | library | packages/editor | pnpm | packages/editor/package.json | pnpm-lock.yaml | typescript, javascript | React editor | no | A rich text editor for editing and building email templates. |
+| react-email | cli | packages/react-email | pnpm | packages/react-email/package.json | pnpm-lock.yaml | typescript, javascript | React Email CLI | yes | The email command line (dev, build, start, export of a live preview of email templates) and the React Email components. |
+| @react-email/render | library | packages/render | pnpm | packages/render/package.json | pnpm-lock.yaml | typescript, javascript | React DOM streaming | no | Transforms React components into HTML email templates. |
+| tsconfig | config | packages/tsconfig | pnpm | packages/tsconfig/package.json | pnpm-lock.yaml | typescript, javascript | TypeScript config | no | Shared TypeScript configuration files of the workspace. |
+| @react-email/ui | web | packages/ui | pnpm | packages/ui/package.json | pnpm-lock.yaml | typescript, javascript | React | yes | The Next.js preview app that shows email templates live in the browser. |
+| email-dev | tooling | packages/react-email/dev | pnpm | packages/react-email/dev/package.json | pnpm-lock.yaml | typescript, javascript | tsx | no | Private wrapper that runs the email command line from its TypeScript source with tsx. |
+| playground | example | playground | pnpm | playground/package.json | pnpm-lock.yaml | typescript, javascript | React Email preview | no | Playground to experiment with the components from source in the live preview. |
 
 ## 7. Edges between modules
 
@@ -202,6 +202,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | workspace-dependency | playground | email-dev | playground/package.json |
 | workspace-dependency | playground | @react-email/ui | playground/package.json |
 | workspace-dependency | playground | tsconfig | playground/package.json |
+| workspace-dependency | react-email-monorepo | tsconfig | package.json |
 
 ## 8. External services and projects
 
@@ -220,7 +221,7 @@ None.
 
 | name | module | at | port |
 | --- | --- | --- | --- |
-| Email preview development server | demo | packages/react-email/src/cli/commands/dev.ts:23 | 3000 |
+| Email preview development server | react-email | packages/react-email/src/cli/commands/dev.ts:23 | 3000 |
 
 ### test
 
@@ -228,6 +229,7 @@ None.
 | --- | --- | --- |
 | Node stream render tests | @react-email/render | packages/render/src/node/render-node.spec.tsx |
 | Tailwind and render browser integration | react-email | .github/workflows/e2e.yml:46 |
+| Tailwind and render browser integration | @react-email/render | .github/workflows/e2e.yml:46 |
 
 ## 10. Routes and their callers
 
@@ -251,28 +253,39 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | before | needs | runner | scope | surface | port | port_in | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares |  |  | . | pnpm, install, --frozen-lockfile, --prefer-offline | ci | dichiarato | .github/workflows/tests.yml:34 | pnpm install --frozen-lockfile --prefer-offline | Installs the pinned monorepo dependencies. | not measured | yes |  |  |  |  |  |  |  |  |
-| builds |  |  | . | pnpm, build | ci | dichiarato | .github/workflows/tests.yml:36 | pnpm build | Builds workspace packages and apps in Turbo dependency order. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  |  |  |  |  |
-| tests |  |  | . | pnpm, test | ci | dichiarato | .github/workflows/tests.yml:44 | pnpm test | Runs the workspace test scripts through Turbo. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  | Vitest |  |  |  |  |  |
-| tests |  |  | . | pnpm, vitest, run, scripts/release.spec.mts, scripts/publish-tarballs.spec.mts | ci | dichiarato | .github/workflows/tests.yml:55 | pnpm vitest run scripts/release.spec.mts | Runs the release helper's unit tests separately from the workspaces. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  | Vitest | unit |  |  |  |  |
-| prepares |  |  | . | pnpm, exec, playwright, install, chromium, --with-deps | ci | dichiarato | .github/workflows/e2e.yml:36 | pnpm exec playwright install chromium --with-deps | Installs Chromium and system dependencies for integration tests. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  |  |  |  |  |  |  |
-| tests |  |  | . | pnpm, turbo, test:e2e | ci | dichiarato | .github/workflows/e2e.yml:46 | pnpm turbo test:e2e | Runs browser-driven integration tests for Tailwind and rendering. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/e2e.yml:34"}, {"root": ".", "argv": ["pnpm", "exec", "playwright", "install", "chromium", "--with-deps"], "declared_in": ".github/workflows/e2e.yml:36"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/e2e.yml:38"}]` |  | Vitest and Playwright | integration |  |  |  |  |
-| starts | demo | Template preview server | apps/demo | pnpm, dev | project | dichiarato | apps/demo/package.json:7 | email-dev dev | Starts the checked-in template demo with live reload. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  | web | 3000 | packages/react-email/src/cli/index.ts:76 | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
-| builds | demo |  | apps/demo | pnpm, build | project | dichiarato | apps/demo/package.json:6 | email-dev build | Builds the production demo preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
-| starts | demo | Template preview server | apps/demo | pnpm, start | project | dichiarato | apps/demo/package.json:8 | email-dev start | Serves the built demo preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": "apps/demo", "argv": ["pnpm", "build"], "declared_in": "apps/demo/package.json:6"}]` |  |  |  | web |  |  |  |
-| builds | demo |  | apps/demo | pnpm, export | project | dichiarato | apps/demo/package.json:9 | email-dev export | Exports demo templates into generated files. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
-| starts | playground | Template preview server | playground | pnpm, dev | project | dichiarato | playground/package.json:7 | email-dev dev | Starts the isolated playground preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  | web | 3000 | packages/react-email/src/cli/index.ts:76 | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
-| builds | playground |  | playground | pnpm, export | project | dichiarato | playground/package.json:8 | email-dev export | Exports the playground's local templates into files. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
-| starts | web |  | apps/web | pnpm, dev | project | dichiarato | apps/web/package.json:6 | next dev | Starts the React Email website developer server. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  | web |  |  | Build the workspace dependencies first. The web API also expects REDIS_URL. |
-| builds | web |  | apps/web | pnpm, build | project | dichiarato | apps/web/package.json:7 | next build | Builds the Next.js website. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  |  |  |  | Build the workspace dependencies first. The web API also expects REDIS_URL. |
-| starts | docs |  | apps/docs | pnpm, dev | project | dichiarato | apps/docs/package.json:6 | npx mint@4.2.1158 dev | Starts the independent Mintlify documentation development server. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  |  |  | web |  |  |  |
-| tests | @react-email/render |  | packages/render | pnpm, test | project | dichiarato | packages/render/package.json:101 | vitest run | Runs the renderer package's tests once. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  | Vitest |  |  |  |  |  |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | whole_system | before | needs | runner | scope | targets | surface | port | port_in | note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares |  |  | . | pnpm, install, --frozen-lockfile, --prefer-offline | ci | dichiarato | .github/workflows/tests.yml:34 | pnpm install --frozen-lockfile --prefer-offline | Installs the pinned monorepo dependencies. | not measured | yes |  |  |  |  |  |  |  |  |  |
+| builds |  |  | . | pnpm, build | ci | dichiarato | .github/workflows/tests.yml:36 | pnpm build | Builds workspace packages and apps in Turbo dependency order. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  |  |  |  |  |  |
+| tests |  |  | . | pnpm, test | ci | dichiarato | .github/workflows/tests.yml:44 | pnpm test | Runs the workspace test scripts through Turbo. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  | Vitest | unit |  |  |  |  |  |
+| tests |  |  | . | pnpm, vitest, run, scripts/release.spec.mts, scripts/publish-tarballs.spec.mts | ci | dichiarato | .github/workflows/tests.yml:55 | pnpm vitest run scripts/release.spec.mts | Runs the release helper's unit tests separately from the workspaces. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  | Vitest | unit | react-email-monorepo |  |  |  |  |
+| prepares |  |  | . | pnpm, exec, playwright, install, chromium, --with-deps | ci | dichiarato | .github/workflows/e2e.yml:36 | pnpm exec playwright install chromium --with-deps | Installs Chromium and system dependencies for integration tests. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/e2e.yml:34"}]` |  |  |  |  |  |  |  |  |
+| tests |  |  | . | pnpm, turbo, test:e2e | ci | dichiarato | .github/workflows/e2e.yml:46 | pnpm turbo test:e2e | Runs browser-driven integration tests for Tailwind and rendering. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/e2e.yml:34"}, {"root": ".", "argv": ["pnpm", "exec", "playwright", "install", "chromium", "--with-deps"], "declared_in": ".github/workflows/e2e.yml:36"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/e2e.yml:38"}]` |  | Vitest and Playwright | integration | react-email, @react-email/render |  |  |  |  |
+| starts | demo | Template preview server | apps/demo | pnpm, dev | project | dichiarato | apps/demo/package.json:7 | email-dev dev | Starts the checked-in template demo with live reload. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  | web | 3000 | packages/react-email/src/cli/index.ts:76 | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
+| builds | demo |  | apps/demo | pnpm, build | project | dichiarato | apps/demo/package.json:6 | email-dev build | Builds the production demo preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
+| starts | demo | Template preview server | apps/demo | pnpm, start | project | dichiarato | apps/demo/package.json:8 | email-dev start | Serves the built demo preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": "apps/demo", "argv": ["pnpm", "build"], "declared_in": "apps/demo/package.json:6"}]` |  |  |  |  | web |  |  |  |
+| builds | demo |  | apps/demo | pnpm, export | project | dichiarato | apps/demo/package.json:9 | email-dev export | Exports demo templates into generated files. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
+| starts | playground | Template preview server | playground | pnpm, dev | project | dichiarato | playground/package.json:7 | email-dev dev | Starts the isolated playground preview. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  | web | 3000 | packages/react-email/src/cli/index.ts:76 | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
+| builds | playground |  | playground | pnpm, export | project | dichiarato | playground/package.json:8 | email-dev export | Exports the playground's local templates into files. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` |  |  |  |  |  |  |  | Build the workspace dependencies first. The email-dev wrapper runs the TypeScript CLI, which resolves locally built workspace exports. |
+| starts | web |  | apps/web | pnpm, dev | project | dichiarato | apps/web/package.json:6 | next dev | Starts the React Email website developer server. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  |  | web |  |  | Build the workspace dependencies first. The web API also expects REDIS_URL. |
+| builds | web |  | apps/web | pnpm, build | project | dichiarato | apps/web/package.json:7 | next build | Builds the Next.js website. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/tests.yml:36"}]` | `{"env": [{"name": "REDIS_URL"}]}` |  |  |  |  |  |  | Build the workspace dependencies first. The web API also expects REDIS_URL. |
+| starts | docs |  | apps/docs | pnpm, dev | project | dichiarato | apps/docs/package.json:6 | npx mint@4.2.1158 dev | Starts the independent Mintlify documentation development server. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  |  |  |  | web |  |  |  |
+| tests | @react-email/render |  | packages/render | pnpm, test | project | dichiarato | packages/render/package.json:101 | vitest run | Runs the renderer package's tests once. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], "declared_in": ".github/workflows/tests.yml:34"}]` |  | Vitest | unit |  |  |  |  |  |
+| tests | web |  | apps/web | pnpm, test | project | dichiarato | apps/web/package.json:11 | vitest run --bail 1 | Runs the website's Vitest tests once. | not measured |  |  |  | vitest | unit |  |  |  |  |  |
+| tests | create-email |  | packages/create-email | pnpm, test | project | dichiarato | packages/create-email/package.json:16 | vitest run | Runs the scaffolder's Vitest tests once. | not measured |  |  |  | vitest | unit |  |  |  |  |  |
+| tests | @react-email/editor |  | packages/editor | pnpm, test | project | dichiarato | packages/editor/package.json:84 | vitest run | Runs the editor's Vitest projects (unit and browser) once. | not measured |  |  |  | vitest | unit |  |  |  |  |  |
+| tests | react-email |  | packages/react-email | pnpm, test | project | dichiarato | packages/react-email/package.json:18 | vitest run | Runs the Vitest tests of the CLI and the components once. | not measured |  |  |  | vitest | unit |  |  |  |  |  |
+| starts | email-dev |  | packages/react-email/dev | pnpm, start | project | dichiarato | packages/react-email/dev/package.json:8 | node . | Runs the email command line from its TypeScript source (../src/cli/index.ts) through tsx. | not measured |  |  |  |  |  | react-email |  |  |  |  |
+| starts | @react-email/ui |  | packages/ui | pnpm, dev | project | dichiarato | packages/ui/package.json:9 | tsx ./scripts/dev.mts | Starts the Next.js development server of the preview app alone, without the CLI. | not measured |  |  |  |  |  |  | web |  |  |  |
+| tests | @react-email/ui |  | packages/ui | pnpm, test | project | dichiarato | packages/ui/package.json:11 | vitest run | Runs the preview app's Vitest tests once. | not measured |  |  |  | vitest | unit |  |  |  |  |  |
+| starts | @benchmarks/tailwind-component |  | benchmarks/tailwind | pnpm, with-vs-without | project | dichiarato | benchmarks/tailwind/package.json:7 | tsx ./src/benchmark-with-vs-without | Runs the benchmark of rendering with and without the Tailwind component. | not measured |  |  |  |  |  |  |  |  |  |  |
+| starts | @benchmarks/ui |  | benchmarks/ui | pnpm, email-previews | project | dichiarato | benchmarks/ui/package.json:7 | tsx ./src/email-previews.ts | Runs the benchmark of hot email previews against a preview server it starts. | not measured |  |  |  |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-None.
+| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| starts | create-email | packages/create-email | node, src/index.js | proposal | proposto | Runs the create-email command line from source. | No script starts it; its bin is the plain JavaScript file src/index.js, which Node runs from source. | packages/create-email/package.json:36 | not measured |
 
 ## 16. Environment variables and credentials
 
@@ -302,5 +315,4 @@ None.
 
 | what | why | class |
 | --- | --- | --- |
-| Root workspace development server | The demo, playground, web and docs packages define individual start or dev commands. | not_started |
 | Independent mail provider examples | These examples are tracked but outside the pnpm workspace globs and require separate provider setup. | other_kind |

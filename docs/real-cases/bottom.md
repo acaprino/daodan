@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 9 |
 | stores | 5 |
-| declared commands | 27 |
-| proposed commands | 1 |
+| declared commands | 28 |
+| proposed commands | 0 |
 | environment variables | 17 |
 | of which secret | 2 |
 | logins | 0 |
@@ -425,12 +425,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| bottom | . | cargo | Cargo.toml | Cargo.lock | rust, toml, xml, shell, powershell, svg | `[{"tool": "rust", "version": "1.95.0", "declared_in": "Cargo.toml:43"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:41"}, {"tool": "rust", "version": "1.100.1", "declared_in": ".github/ci/rust_version.txt:1"}, {"tool": "wix", "version": "4.0.6", "declared_in": ".github/workflows/build_releases.yml:377"}]` | rust, cargo, cargo-features, build-script, ratatui, ratatui-core, ratatui-crossterm, crossterm, clap, clap_complete, clap_complete_nushell, clap_complete_fig, clap_mangen, sysinfo, starship-battery, nvml-wrapper, terminal-colorsaurus, ctrlc, dirs, serde, toml_edit, regex, humantime, indexmap, itertools, rustc-hash, anyhow, indoc, unicode-ellipsis, unicode-segmentation, unicode-width, timeless, fern, log, schemars, strum, libc, rustix, mimalloc, core-foundation, mach2, windows-rs, sysctl, serde_json, assert_cmd, predicates, tempfile, portable-pty, cargo-test, cargo-llvm-cov, cargo-deb, cargo-generate-rpm, cargo-wix, wix, cross, github-actions |
-| schema_gen | scripts/schema_gen | cargo | scripts/schema_gen/Cargo.toml | scripts/schema_gen/Cargo.lock | rust | `[{"tool": "rust-edition", "version": "2024", "declared_in": "scripts/schema_gen/Cargo.toml:4"}]` | rust, cargo, clap, schemars, serde_json, strum, itertools, anyhow |
-|  | docs | pip | docs/requirements.txt |  | python, yaml, html, css, shell | `[{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/docs.yml:47"}]` | python, pip, mkdocs, mkdocs-material, mike, mkdocs-redirects, mkdocs-git-revision-date-localized-plugin, github-pages |
-|  | scripts/schema | pip | scripts/schema/requirements.txt |  | python, shell, toml | `[{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/validate_schema.yml:51"}]` | python, pip, jsonschema-rs, tomllib |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bottom | tui | . | cargo | Cargo.toml | Cargo.lock | rust, toml, xml, shell, powershell, svg | `[{"tool": "rust", "version": "1.95.0", "declared_in": "Cargo.toml:43"}, {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:41"}, {"tool": "rust", "version": "1.100.1", "declared_in": ".github/ci/rust_version.txt:1"}, {"tool": "wix", "version": "4.0.6", "declared_in": ".github/workflows/build_releases.yml:377"}]` | rust, cargo, cargo-features, build-script, ratatui, ratatui-core, ratatui-crossterm, crossterm, clap, clap_complete, clap_complete_nushell, clap_complete_fig, clap_mangen, sysinfo, starship-battery, nvml-wrapper, terminal-colorsaurus, ctrlc, dirs, serde, toml_edit, regex, humantime, indexmap, itertools, rustc-hash, anyhow, indoc, unicode-ellipsis, unicode-segmentation, unicode-width, timeless, fern, log, schemars, strum, libc, rustix, mimalloc, core-foundation, mach2, windows-rs, sysctl, serde_json, assert_cmd, predicates, tempfile, portable-pty, cargo-test, cargo-llvm-cov, cargo-deb, cargo-generate-rpm, cargo-wix, wix, cross, github-actions | yes | Cross-platform terminal system and process monitor (btm) built on Ratatui and Crossterm. |
+| schema_gen | tooling | scripts/schema_gen | cargo | scripts/schema_gen/Cargo.toml | scripts/schema_gen/Cargo.lock | rust | `[{"tool": "rust-edition", "version": "2024", "declared_in": "scripts/schema_gen/Cargo.toml:4"}]` | rust, cargo, clap, schemars, serde_json, strum, itertools, anyhow | no | Internal Rust helper that generates the JSON Schema of bottom's configuration file from the root crate's types. |
+|  | docs | docs | pip | docs/requirements.txt |  | python, yaml, html, css, shell | `[{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/docs.yml:47"}]` | python, pip, mkdocs, mkdocs-material, mike, mkdocs-redirects, mkdocs-git-revision-date-localized-plugin, github-pages | no | MkDocs Material documentation site of bottom. |
+|  | tooling | scripts/schema | pip | scripts/schema/requirements.txt |  | python, shell, toml | `[{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/validate_schema.yml:51"}]` | python, pip, jsonschema-rs, tomllib | no | Python script that validates a configuration file against the generated JSON Schema, run in CI. |
 
 ## 7. Edges between modules
 
@@ -620,12 +620,11 @@ None.
 | prepares | docs |  |  | . | pip, install, -r, docs/requirements.txt | ci | dichiarato | .github/workflows/test_docs.yml:45 | run: pip install -r docs/requirements.txt | Installs MkDocs, Material for MkDocs, mike, and documentation plugins in CI. |  |  |  |  |  |  | not measured |  |  |  | .github/workflows/docs.yml:50 |  |  |
 | prepares | docs |  | docs/serve.sh:1 | docs | pip, install, -r, requirements.txt | project | dichiarato | docs/serve.sh:13 | pip install -r requirements.txt; | Installs MkDocs Python dependencies inside docs/.venv before serving docs locally. |  |  |  |  |  |  | not measured |  |  |  | docs/mike.sh:16 |  |  |
 | prepares | scripts/schema |  |  | . | pip, install, -r, scripts/schema/requirements.txt | ci | dichiarato | .github/workflows/validate_schema.yml:54 | run: pip install -r scripts/schema/requirements.txt | Installs jsonschema-rs for validating bottom.toml configs against JSON Schemas. |  |  |  |  |  |  | not measured |  |  |  |  |  |  |
+| starts | bottom |  |  | . | cargo, run | convention | dichiarato | Cargo.toml:60 | name = "btm" | Builds and runs the btm terminal monitor from source. |  |  |  |  |  |  | not measured |  | tui |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | surface | rests_on | needs | note | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | bottom | Terminal UI | . | cargo, run, --bin, btm | proposal | proposto | Builds and launches the btm TUI system monitor from the repository root. | No project script launches btm directly from a source checkout (desktop/bottom.desktop runs an installed binary); Cargo.toml defines the btm binary at src/bin/main.rs calling start_bottom. | tui | Cargo.toml:60, src/bin/main.rs:5, src/lib.rs:332 | `{"tools": [{"name": "Rust toolchain with Cargo (rust-version 1.95.0)", "at": "Cargo.toml:43"}, {"name": "interactive terminal emulator", "at": "src/lib.rs:125"}]}` | Interactive TUI program: listens on no network port. Automatically creates bottom.toml if absent. | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -679,14 +678,7 @@ None.
 | unit | what | why | class |
 | --- | --- | --- | --- |
 |  | bottom has no user login or authentication | btm is a local terminal system monitor and docs/ is a public static documentation site; credentials exist only in CI release/coverage/signing workflows. | no_login |
-| schema_gen | schema_gen has no tests of its own | scripts/schema_gen/src/main.rs contains no #[test] functions or tests/ directory; generated schemas are validated instead by scripts/schema/validator.py. | no_tests |
-| docs | docs has no automated test suite | docs/ contains MkDocs content and two small hooks with no pytest/unittest files; CI checks only mkdocs build (.github/workflows/test_docs.yml:50). | no_tests |
-| docs | MkDocs site has no browser UI tests | No Playwright, Cypress, or Selenium tests exist for the static documentation site. | no_ui_tests |
-| scripts/schema | scripts/schema is not started as a persistent service | scripts/schema/validator.py is a one-shot CLI validation script invoked by CI (.github/workflows/validate_schema.yml:58). | not_started |
 | bottom | no debug launcher or attach command declared for bottom | No .vscode/launch.json or debugger script is committed, and Rust has no runtime attach flag convention like node --inspect (the logging Cargo feature writes debug.log for diagnostics). | no_debug |
-| schema_gen | no debug command for schema_gen | One-shot Rust CLI code generator with no debugger configuration. | no_debug |
-| docs | no debug command for docs | Static MkDocs site with no debugger configuration. | no_debug |
-| scripts/schema | no debug command for scripts/schema | One-shot validation script with no debugger configuration. | no_debug |
 | docs | local port of mkdocs serve and mike serve is not declared | docs/serve.sh:14 and docs/mike.sh:17 run mkdocs/mike serve without -a/--dev-addr, relying on MkDocs' built-in default port. | port_not_declared |
 | bottom | format, lint, security audit, release publication, and git hook commands | cargo fmt --all -- --check (.github/workflows/ci.yml:105, scripts/hooks/pre-push:8) checks formatting; cargo clippy (.github/workflows/ci.yml:121, scripts/hooks/pre-push:11) lints; rustsec/audit-check (.github/workflows/audit.yml:44) and zizmor (.github/workflows/zizmor.yml:40) audit dependencies and workflows; gh release create/edit/delete (.github/workflows/deployment.yml:140, nightly.yml:141), curl choco-bottom dispatch (post_release.yml:77), and cargo publish (post_release.yml:98) perform release publication. | other_kind |
 | docs | versioned documentation deployment commands | mike deploy --push (.github/workflows/docs.yml:59, :61, :63) and actions/deploy-pages (.github/workflows/publish_github_pages.yml:44) publish docs to GitHub Pages. | other_kind |

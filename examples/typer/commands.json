@@ -9,24 +9,6 @@
       "kind": "prepares",
       "argv": [
         "uv",
-        "add",
-        "typer"
-      ],
-      "declared_in": "README.md:51",
-      "has": "uv add typer",
-      "what": "Adds the published library to a consumer app.",
-      "source": "project",
-      "root": ".",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "from_docs": true,
-      "note": "Run in the consumer project root."
-    },
-    {
-      "unit": "typer",
-      "kind": "prepares",
-      "argv": [
-        "uv",
         "sync",
         "--no-dev",
         "--group",
@@ -182,7 +164,8 @@
           ],
           "declared_in": ".github/workflows/test.yml:65"
         }
-      ]
+      ],
+      "scope": "integration"
     },
     {
       "unit": "typer",
@@ -203,11 +186,6 @@
   "environment": [],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "what": "Docs site as a runtime dependency of Typer commands",
-      "why": "Typer commands run locally. The documentation preview uses a separate dependency group."
-    },
     {
       "class": "other_kind",
       "unit": "typer",

@@ -196,39 +196,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": ":buildSrc",
-      "root": "buildSrc",
-      "argv": [
-        "../gradlew",
-        "build"
-      ],
-      "source": "convention",
-      "grade": "dichiarato",
-      "declared_in": "buildSrc/build.gradle.kts:1",
-      "has": "plugins { `kotlin-dsl` }",
-      "needs": {
-        "files": [
-          {
-            "name": "gradlew",
-            "at": "gradlew"
-          }
-        ],
-        "tools": [
-          {
-            "name": "java",
-            "at": "buildSrc/build.gradle.kts:13"
-          },
-          {
-            "name": "gradle",
-            "at": "gradle/wrapper/gradle-wrapper.properties:4"
-          }
-        ]
-      },
-      "what": "Compiles the Gradle kotlin-dsl buildSrc convention project (Version.kt).",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "tests",
       "unit": ":app",
       "root": ".",
@@ -279,7 +246,7 @@
         ":app:connectedGenericDebugAndroidTest"
       ],
       "runner": "androidx-test",
-      "scope": "ui",
+      "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "app/build.gradle.kts:54",
@@ -660,57 +627,9 @@
     },
     {
       "class": "no_tests",
-      "unit": ":",
-      "what": "Root Gradle project (:) declares no test sources or test runner of its own",
-      "why": "Only :app contains test sources under app/src/test and app/src/androidTest."
-    },
-    {
-      "class": "no_tests",
       "unit": ":color",
       "what": "Library module :color has no unit or instrumented tests",
       "why": "color/src contains only main sources and no test or androidTest source sets."
-    },
-    {
-      "class": "no_tests",
-      "unit": ":buildSrc",
-      "what": "Build-logic module :buildSrc has no test sources",
-      "why": "buildSrc/src contains only main/kotlin/Version.kt."
-    },
-    {
-      "class": "not_started",
-      "unit": ":",
-      "what": "Root Gradle project (:) is a multi-module build aggregator, not a runnable process",
-      "why": "build.gradle.kts declares only plugin aliases and a clean task."
-    },
-    {
-      "class": "not_started",
-      "unit": ":color",
-      "what": "Module :color is an Android library consumed by :app, not a standalone executable",
-      "why": "color/build.gradle.kts applies com.android.library with no launcher activity."
-    },
-    {
-      "class": "not_started",
-      "unit": ":buildSrc",
-      "what": "Module :buildSrc is a Gradle build-time kotlin-dsl module, not a runtime service",
-      "why": "buildSrc/build.gradle.kts provides Version.kt only during Gradle configuration."
-    },
-    {
-      "class": "no_debug",
-      "unit": ":",
-      "what": "No debug command for root Gradle aggregator (:)",
-      "why": "The root module does not run as a standalone process."
-    },
-    {
-      "class": "no_debug",
-      "unit": ":color",
-      "what": "No standalone debug command for :color library module",
-      "why": "It is compiled into :app and debugged through the :app Android process."
-    },
-    {
-      "class": "no_debug",
-      "unit": ":buildSrc",
-      "what": "No debug command declared for :buildSrc",
-      "why": "buildSrc executes only during Gradle build configuration."
     },
     {
       "class": "other_kind",

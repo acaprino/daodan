@@ -1,158 +1,632 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "streamlit-llm-examples",
- "modules": [
-  {
-   "name": null,
-   "root": ".",
-   "tool": "pip",
-   "manifest": "requirements.txt",
-   "lockfile": null,
-   "languages": ["python"],
-   "toolchains": [
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/app-testing.yml:19"},
-    {"tool": "python", "version": "3.11-bullseye", "declared_in": ".devcontainer/devcontainer.json:4"}
-   ],
-   "technologies": [
-    "python",
-    "streamlit",
-    "langchain",
-    "langchain-community",
-    "openai",
-    "anthropic",
-    "duckduckgo-search",
-    "trubrics",
-    "streamlit-feedback",
-    "pytest",
-    "black",
-    "mypy",
-    "pre-commit",
-    "ruff",
-    "watchdog",
-    "devcontainer",
-    "github-actions"
-   ],
-   "start": {
-    "command": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false",
-    "declared_in": ".devcontainer/devcontainer.json:30",
-    "port": 8501
-   },
-   "test": {
-    "command": "pytest",
-    "declared_in": "requirements-dev.txt:5",
-    "runner": "pytest",
-    "source": "convention"
-   }
-  }
- ],
- "module_edges": [],
- "externals": [
-  {"registry": "openai", "type": "servizio o API", "declared_in": ["requirements.txt:3", "Chatbot.py:1", "pages/2_Chat_with_search.py:5", "pages/3_Langchain_Quickstart.py:2", "pages/4_Langchain_PromptTemplate.py:2", "pages/5_Chat_with_user_feedback.py:1"], "used_by": ["Chatbot.py:23", "Chatbot.py:26", "pages/2_Chat_with_search.py:39", "pages/3_Langchain_Quickstart.py::generate_response", "pages/4_Langchain_PromptTemplate.py::blog_outline", "pages/5_Chat_with_user_feedback.py:37", "pages/5_Chat_with_user_feedback.py:38"]},
-  {"registry": "anthropic", "type": "servizio o API", "declared_in": ["requirements.txt:5", "pages/1_File_Q&A.py:2"], "used_by": ["pages/1_File_Q&A.py:25", "pages/1_File_Q&A.py:26"]},
-  {"name": "DuckDuckGo", "type": "servizio o API", "declared_in": ["requirements.txt:4", "pages/2_Chat_with_search.py:6"], "used_by": ["pages/2_Chat_with_search.py:40", "pages/2_Chat_with_search.py:46"]},
-  {"name": "Trubrics", "type": "servizio o API", "declared_in": ["requirements.txt:6", "pages/5_Chat_with_user_feedback.py:4"], "used_by": ["pages/5_Chat_with_user_feedback.py:54", "pages/5_Chat_with_user_feedback.py:58", "pages/5_Chat_with_user_feedback.py:64"]},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/app-testing.yml:14"], "used_by": [".github/workflows/app-testing.yml:20", ".github/workflows/app-testing.yml:26"]},
-  {"registry": "github", "type": "servizio o API", "url": "https://github.com", "declared_in": ["Chatbot.py:8", "pages/1_File_Q&A.py:7", "pages/2_Chat_with_search.py:14", "pages/5_Chat_with_user_feedback.py:10", ".pre-commit-config.yaml:2", ".pre-commit-config.yaml:8"], "used_by": ["Chatbot.py:7", "Chatbot.py:8", "pages/1_File_Q&A.py:6", "pages/1_File_Q&A.py:7", "pages/2_Chat_with_search.py:13", "pages/2_Chat_with_search.py:14", "pages/5_Chat_with_user_feedback.py:9", "pages/5_Chat_with_user_feedback.py:10"]},
-  {"name": "Microsoft Container Registry", "type": "servizio o API", "url": "https://mcr.microsoft.com", "declared_in": [".devcontainer/devcontainer.json:4"], "used_by": [".devcontainer/devcontainer.json:4"]},
-  {"name": "PyPI", "type": "servizio o API", "declared_in": [".devcontainer/devcontainer.json:26", "README.md:48"], "used_by": [".devcontainer/devcontainer.json:26", "README.md:48"]}
- ],
- "entry_points": {
-  "main": [
-   {"module": ".", "at": "Chatbot.py:1", "kind": "Streamlit multipage entry script", "declared_in": ".devcontainer/devcontainer.json:30"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "streamlit-llm-examples",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/app-testing.yml:19"
+        },
+        {
+          "tool": "python",
+          "version": "3.11-bullseye",
+          "declared_in": ".devcontainer/devcontainer.json:4"
+        }
+      ],
+      "technologies": [
+        "python",
+        "streamlit",
+        "langchain",
+        "langchain-community",
+        "openai",
+        "anthropic",
+        "duckduckgo-search",
+        "trubrics",
+        "streamlit-feedback",
+        "pytest",
+        "black",
+        "mypy",
+        "pre-commit",
+        "ruff",
+        "watchdog",
+        "devcontainer",
+        "github-actions"
+      ],
+      "start": {
+        "command": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false",
+        "declared_in": ".devcontainer/devcontainer.json:30",
+        "port": 8501
+      },
+      "test": {
+        "command": "pytest",
+        "declared_in": "requirements-dev.txt:5",
+        "runner": "pytest",
+        "source": "convention"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Streamlit multipage app of LLM examples: a chatbot, file Q&A with Anthropic, chat with web search, LangChain quickstarts and chat with user feedback."
+    }
   ],
-  "page": [
-   {"module": ".", "at": "Chatbot.py:10", "title": "Chatbot", "kind": "Streamlit main page", "in": "Chatbot.py"},
-   {"module": ".", "at": "pages/1_File_Q&A.py:9", "title": "File Q&A with Anthropic", "kind": "Streamlit multipage script", "in": "pages/1_File_Q&A.py"},
-   {"module": ".", "at": "pages/2_Chat_with_search.py:16", "title": "LangChain - Chat with search", "kind": "Streamlit multipage script", "in": "pages/2_Chat_with_search.py"},
-   {"module": ".", "at": "pages/3_Langchain_Quickstart.py:4", "title": "Langchain Quickstart App", "kind": "Streamlit multipage script", "in": "pages/3_Langchain_Quickstart.py"},
-   {"module": ".", "at": "pages/4_Langchain_PromptTemplate.py:5", "title": "Langchain - Blog Outline Generator App", "kind": "Streamlit multipage script", "in": "pages/4_Langchain_PromptTemplate.py"},
-   {"module": ".", "at": "pages/5_Chat_with_user_feedback.py:12", "title": "Chat with feedback (Trubrics)", "kind": "Streamlit multipage script", "in": "pages/5_Chat_with_user_feedback.py"}
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:3",
+        "Chatbot.py:1",
+        "pages/2_Chat_with_search.py:5",
+        "pages/3_Langchain_Quickstart.py:2",
+        "pages/4_Langchain_PromptTemplate.py:2",
+        "pages/5_Chat_with_user_feedback.py:1"
+      ],
+      "used_by": [
+        "Chatbot.py:23",
+        "Chatbot.py:26",
+        "pages/2_Chat_with_search.py:39",
+        "pages/3_Langchain_Quickstart.py::generate_response",
+        "pages/4_Langchain_PromptTemplate.py::blog_outline",
+        "pages/5_Chat_with_user_feedback.py:37",
+        "pages/5_Chat_with_user_feedback.py:38"
+      ]
+    },
+    {
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:5",
+        "pages/1_File_Q&A.py:2"
+      ],
+      "used_by": [
+        "pages/1_File_Q&A.py:25",
+        "pages/1_File_Q&A.py:26"
+      ]
+    },
+    {
+      "name": "DuckDuckGo",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:4",
+        "pages/2_Chat_with_search.py:6"
+      ],
+      "used_by": [
+        "pages/2_Chat_with_search.py:40",
+        "pages/2_Chat_with_search.py:46"
+      ]
+    },
+    {
+      "name": "Trubrics",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:6",
+        "pages/5_Chat_with_user_feedback.py:4"
+      ],
+      "used_by": [
+        "pages/5_Chat_with_user_feedback.py:54",
+        "pages/5_Chat_with_user_feedback.py:58",
+        "pages/5_Chat_with_user_feedback.py:64"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/app-testing.yml:14"
+      ],
+      "used_by": [
+        ".github/workflows/app-testing.yml:20",
+        ".github/workflows/app-testing.yml:26"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [
+        "Chatbot.py:8",
+        "pages/1_File_Q&A.py:7",
+        "pages/2_Chat_with_search.py:14",
+        "pages/5_Chat_with_user_feedback.py:10",
+        ".pre-commit-config.yaml:2",
+        ".pre-commit-config.yaml:8"
+      ],
+      "used_by": [
+        "Chatbot.py:7",
+        "Chatbot.py:8",
+        "pages/1_File_Q&A.py:6",
+        "pages/1_File_Q&A.py:7",
+        "pages/2_Chat_with_search.py:13",
+        "pages/2_Chat_with_search.py:14",
+        "pages/5_Chat_with_user_feedback.py:9",
+        "pages/5_Chat_with_user_feedback.py:10"
+      ]
+    },
+    {
+      "name": "Microsoft Container Registry",
+      "type": "servizio o API",
+      "url": "https://mcr.microsoft.com",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:4"
+      ],
+      "used_by": [
+        ".devcontainer/devcontainer.json:4"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:26",
+        "README.md:48"
+      ],
+      "used_by": [
+        ".devcontainer/devcontainer.json:26",
+        "README.md:48"
+      ]
+    }
   ],
-  "action": [
-   {"label": "OpenAI API Key", "in": "Chatbot.py", "at": "Chatbot.py:5", "does": "password text_input storing sidebar key under widget key chatbot_api_key"},
-   {"label": "Chat input", "in": "Chatbot.py", "at": "Chatbot.py:18", "does": "appends user prompt to st.session_state.messages and calls OpenAI gpt-3.5-turbo"},
-   {"label": "Anthropic API Key", "in": "pages/1_File_Q&A.py", "at": "pages/1_File_Q&A.py:5", "does": "password text_input storing sidebar key under widget key file_qa_api_key"},
-   {"label": "Upload an article", "in": "pages/1_File_Q&A.py", "at": "pages/1_File_Q&A.py:10", "does": "uploads a .txt or .md file in memory and enables the question input"},
-   {"label": "Ask something about the article", "in": "pages/1_File_Q&A.py", "at": "pages/1_File_Q&A.py:11", "does": "triggers Anthropic claude-v1 completion when article, question, and API key are provided"},
-   {"label": "OpenAI API Key", "in": "pages/2_Chat_with_search.py", "at": "pages/2_Chat_with_search.py:9", "does": "password text_input storing sidebar key under widget key langchain_search_api_key_openai"},
-   {"label": "Chat input", "in": "pages/2_Chat_with_search.py", "at": "pages/2_Chat_with_search.py:31", "does": "runs LangChain ReAct agent with ChatOpenAI and DuckDuckGoSearchRun"},
-   {"label": "OpenAI API Key", "in": "pages/3_Langchain_Quickstart.py", "at": "pages/3_Langchain_Quickstart.py:7", "does": "sidebar password text_input supplying the OpenAI API key"},
-   {"label": "Enter text:", "in": "pages/3_Langchain_Quickstart.py", "at": "pages/3_Langchain_Quickstart.py:17", "does": "text area inside my_form holding the prompt"},
-   {"label": "Submit", "in": "pages/3_Langchain_Quickstart.py", "at": "pages/3_Langchain_Quickstart.py:18", "does": "submits my_form to generate_response", "handler": "pages/3_Langchain_Quickstart.py::generate_response"},
-   {"label": "OpenAI API Key", "in": "pages/4_Langchain_PromptTemplate.py", "at": "pages/4_Langchain_PromptTemplate.py:7", "does": "sidebar password text_input supplying the OpenAI API key"},
-   {"label": "Enter prompt:", "in": "pages/4_Langchain_PromptTemplate.py", "at": "pages/4_Langchain_PromptTemplate.py:24", "does": "text input inside myform holding the blog topic"},
-   {"label": "Submit", "in": "pages/4_Langchain_PromptTemplate.py", "at": "pages/4_Langchain_PromptTemplate.py:25", "does": "submits myform to blog_outline", "handler": "pages/4_Langchain_PromptTemplate.py::blog_outline"},
-   {"label": "OpenAI API Key", "in": "pages/5_Chat_with_user_feedback.py", "at": "pages/5_Chat_with_user_feedback.py:7", "does": "password text_input storing sidebar key under widget key feedback_api_key"},
-   {"label": "Chat input", "in": "pages/5_Chat_with_user_feedback.py", "at": "pages/5_Chat_with_user_feedback.py:30", "does": "calls OpenAI gpt-3.5-turbo and stores reply in st.session_state['response'] and messages"},
-   {"label": "Thumbs feedback", "in": "pages/5_Chat_with_user_feedback.py", "at": "pages/5_Chat_with_user_feedback.py:45", "does": "collects thumbs rating and optional text via streamlit_feedback and saves to Trubrics if TRUBRICS_EMAIL is in st.secrets"}
+  "entry_points": {
+    "main": [
+      {
+        "module": ".",
+        "at": "Chatbot.py:1",
+        "kind": "Streamlit multipage entry script",
+        "declared_in": ".devcontainer/devcontainer.json:30"
+      }
+    ],
+    "page": [
+      {
+        "module": ".",
+        "at": "Chatbot.py:10",
+        "title": "Chatbot",
+        "kind": "Streamlit main page",
+        "in": "Chatbot.py"
+      },
+      {
+        "module": ".",
+        "at": "pages/1_File_Q&A.py:9",
+        "title": "File Q&A with Anthropic",
+        "kind": "Streamlit multipage script",
+        "in": "pages/1_File_Q&A.py"
+      },
+      {
+        "module": ".",
+        "at": "pages/2_Chat_with_search.py:16",
+        "title": "LangChain - Chat with search",
+        "kind": "Streamlit multipage script",
+        "in": "pages/2_Chat_with_search.py"
+      },
+      {
+        "module": ".",
+        "at": "pages/3_Langchain_Quickstart.py:4",
+        "title": "Langchain Quickstart App",
+        "kind": "Streamlit multipage script",
+        "in": "pages/3_Langchain_Quickstart.py"
+      },
+      {
+        "module": ".",
+        "at": "pages/4_Langchain_PromptTemplate.py:5",
+        "title": "Langchain - Blog Outline Generator App",
+        "kind": "Streamlit multipage script",
+        "in": "pages/4_Langchain_PromptTemplate.py"
+      },
+      {
+        "module": ".",
+        "at": "pages/5_Chat_with_user_feedback.py:12",
+        "title": "Chat with feedback (Trubrics)",
+        "kind": "Streamlit multipage script",
+        "in": "pages/5_Chat_with_user_feedback.py"
+      }
+    ],
+    "action": [
+      {
+        "label": "OpenAI API Key",
+        "in": "Chatbot.py",
+        "at": "Chatbot.py:5",
+        "does": "password text_input storing sidebar key under widget key chatbot_api_key"
+      },
+      {
+        "label": "Chat input",
+        "in": "Chatbot.py",
+        "at": "Chatbot.py:18",
+        "does": "appends user prompt to st.session_state.messages and calls OpenAI gpt-3.5-turbo"
+      },
+      {
+        "label": "Anthropic API Key",
+        "in": "pages/1_File_Q&A.py",
+        "at": "pages/1_File_Q&A.py:5",
+        "does": "password text_input storing sidebar key under widget key file_qa_api_key"
+      },
+      {
+        "label": "Upload an article",
+        "in": "pages/1_File_Q&A.py",
+        "at": "pages/1_File_Q&A.py:10",
+        "does": "uploads a .txt or .md file in memory and enables the question input"
+      },
+      {
+        "label": "Ask something about the article",
+        "in": "pages/1_File_Q&A.py",
+        "at": "pages/1_File_Q&A.py:11",
+        "does": "triggers Anthropic claude-v1 completion when article, question, and API key are provided"
+      },
+      {
+        "label": "OpenAI API Key",
+        "in": "pages/2_Chat_with_search.py",
+        "at": "pages/2_Chat_with_search.py:9",
+        "does": "password text_input storing sidebar key under widget key langchain_search_api_key_openai"
+      },
+      {
+        "label": "Chat input",
+        "in": "pages/2_Chat_with_search.py",
+        "at": "pages/2_Chat_with_search.py:31",
+        "does": "runs LangChain ReAct agent with ChatOpenAI and DuckDuckGoSearchRun"
+      },
+      {
+        "label": "OpenAI API Key",
+        "in": "pages/3_Langchain_Quickstart.py",
+        "at": "pages/3_Langchain_Quickstart.py:7",
+        "does": "sidebar password text_input supplying the OpenAI API key"
+      },
+      {
+        "label": "Enter text:",
+        "in": "pages/3_Langchain_Quickstart.py",
+        "at": "pages/3_Langchain_Quickstart.py:17",
+        "does": "text area inside my_form holding the prompt"
+      },
+      {
+        "label": "Submit",
+        "in": "pages/3_Langchain_Quickstart.py",
+        "at": "pages/3_Langchain_Quickstart.py:18",
+        "does": "submits my_form to generate_response",
+        "handler": "pages/3_Langchain_Quickstart.py::generate_response"
+      },
+      {
+        "label": "OpenAI API Key",
+        "in": "pages/4_Langchain_PromptTemplate.py",
+        "at": "pages/4_Langchain_PromptTemplate.py:7",
+        "does": "sidebar password text_input supplying the OpenAI API key"
+      },
+      {
+        "label": "Enter prompt:",
+        "in": "pages/4_Langchain_PromptTemplate.py",
+        "at": "pages/4_Langchain_PromptTemplate.py:24",
+        "does": "text input inside myform holding the blog topic"
+      },
+      {
+        "label": "Submit",
+        "in": "pages/4_Langchain_PromptTemplate.py",
+        "at": "pages/4_Langchain_PromptTemplate.py:25",
+        "does": "submits myform to blog_outline",
+        "handler": "pages/4_Langchain_PromptTemplate.py::blog_outline"
+      },
+      {
+        "label": "OpenAI API Key",
+        "in": "pages/5_Chat_with_user_feedback.py",
+        "at": "pages/5_Chat_with_user_feedback.py:7",
+        "does": "password text_input storing sidebar key under widget key feedback_api_key"
+      },
+      {
+        "label": "Chat input",
+        "in": "pages/5_Chat_with_user_feedback.py",
+        "at": "pages/5_Chat_with_user_feedback.py:30",
+        "does": "calls OpenAI gpt-3.5-turbo and stores reply in st.session_state['response'] and messages"
+      },
+      {
+        "label": "Thumbs feedback",
+        "in": "pages/5_Chat_with_user_feedback.py",
+        "at": "pages/5_Chat_with_user_feedback.py:45",
+        "does": "collects thumbs rating and optional text via streamlit_feedback and saves to Trubrics if TRUBRICS_EMAIL is in st.secrets"
+      }
+    ],
+    "test": [
+      {
+        "module": ".",
+        "symbol": "app_test.py::test_Chatbot",
+        "at": "app_test.py:29",
+        "runner": "pytest",
+        "in": "app_test.py"
+      },
+      {
+        "module": ".",
+        "symbol": "app_test.py::test_Langchain_Quickstart",
+        "at": "app_test.py:47",
+        "runner": "pytest",
+        "in": "app_test.py"
+      }
+    ],
+    "event": [
+      {
+        "module": ".",
+        "name": "App testing CI workflow",
+        "at": ".github/workflows/app-testing.yml:13",
+        "triggers": [
+          "push (main)",
+          "pull_request (main)"
+        ]
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "Chatbot.py:26",
+      "to": "openai",
+      "what": "client.chat.completions.create(model='gpt-3.5-turbo', messages=st.session_state.messages)"
+    },
+    {
+      "caller": "pages/1_File_Q&A.py:26",
+      "to": "anthropic",
+      "what": "client.completions.create(model='claude-v1', max_tokens_to_sample=100) with uploaded article and question"
+    },
+    {
+      "caller": "pages/2_Chat_with_search.py:39",
+      "to": "openai",
+      "what": "ChatOpenAI(model_name='gpt-3.5-turbo', streaming=True) invoked by search_agent.run at line 46",
+      "used_by": [
+        "pages/2_Chat_with_search.py:46"
+      ]
+    },
+    {
+      "caller": "pages/2_Chat_with_search.py:40",
+      "to": "DuckDuckGo",
+      "what": "DuckDuckGoSearchRun web search tool invoked by search_agent.run at line 46",
+      "used_by": [
+        "pages/2_Chat_with_search.py:46"
+      ]
+    },
+    {
+      "caller": "pages/3_Langchain_Quickstart.py:13",
+      "to": "openai",
+      "what": "langchain.llms.OpenAI(temperature=0.7) text completion call inside generate_response",
+      "used_by": [
+        "pages/3_Langchain_Quickstart.py:22"
+      ]
+    },
+    {
+      "caller": "pages/4_Langchain_PromptTemplate.py:18",
+      "to": "openai",
+      "what": "langchain.llms.OpenAI(model_name='text-davinci-003') blog outline completion inside blog_outline",
+      "used_by": [
+        "pages/4_Langchain_PromptTemplate.py:29"
+      ]
+    },
+    {
+      "caller": "pages/5_Chat_with_user_feedback.py:38",
+      "to": "openai",
+      "what": "client.chat.completions.create(model='gpt-3.5-turbo', messages=messages)"
+    },
+    {
+      "caller": "pages/5_Chat_with_user_feedback.py:54",
+      "to": "Trubrics",
+      "what": "trubrics.init authenticating with st.secrets.TRUBRICS_EMAIL and st.secrets.TRUBRICS_PASSWORD"
+    },
+    {
+      "caller": "pages/5_Chat_with_user_feedback.py:64",
+      "to": "Trubrics",
+      "what": "trubrics.save persisting thumbs feedback and chat metadata"
+    },
+    {
+      "caller": "Chatbot.py:8",
+      "to": "github",
+      "what": "Codespaces SVG badge loaded by the browser"
+    },
+    {
+      "caller": "pages/1_File_Q&A.py:7",
+      "to": "github",
+      "what": "Codespaces SVG badge loaded by the browser"
+    },
+    {
+      "caller": "pages/2_Chat_with_search.py:14",
+      "to": "github",
+      "what": "Codespaces SVG badge loaded by the browser"
+    },
+    {
+      "caller": "pages/5_Chat_with_user_feedback.py:10",
+      "to": "github",
+      "what": "Codespaces SVG badge loaded by the browser"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:4",
+      "to": "Microsoft Container Registry",
+      "what": "pulls mcr.microsoft.com/devcontainers/python:3.11-bullseye at devcontainer creation"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:26",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages via pip3 install --user"
+    },
+    {
+      "caller": ".pre-commit-config.yaml:2",
+      "to": "github",
+      "what": "fetches pre-commit/pre-commit-hooks v4.4.0"
+    },
+    {
+      "caller": ".pre-commit-config.yaml:8",
+      "to": "github",
+      "what": "fetches astral-sh/ruff-pre-commit v0.1.14"
+    }
   ],
-  "test": [
-   {"module": ".", "symbol": "app_test.py::test_Chatbot", "at": "app_test.py:29", "runner": "pytest", "in": "app_test.py"},
-   {"module": ".", "symbol": "app_test.py::test_Langchain_Quickstart", "at": "app_test.py:47", "runner": "pytest", "in": "app_test.py"}
+  "stores": {
+    "streamlit-session-state/messages": {
+      "node_type": "entità",
+      "kind": "Streamlit per-session in-memory state list shared across three chat pages",
+      "declared_in": [
+        "Chatbot.py:13",
+        "pages/2_Chat_with_search.py:24",
+        "pages/5_Chat_with_user_feedback.py:20"
+      ],
+      "writes": [
+        "Chatbot.py:13",
+        "Chatbot.py:24",
+        "Chatbot.py:28",
+        "pages/2_Chat_with_search.py:24",
+        "pages/2_Chat_with_search.py:32",
+        "pages/2_Chat_with_search.py:47",
+        "pages/5_Chat_with_user_feedback.py:20",
+        "pages/5_Chat_with_user_feedback.py:31",
+        "pages/5_Chat_with_user_feedback.py:41"
+      ],
+      "reads": [
+        "Chatbot.py:12",
+        "Chatbot.py:15",
+        "Chatbot.py:26",
+        "pages/2_Chat_with_search.py:23",
+        "pages/2_Chat_with_search.py:28",
+        "pages/2_Chat_with_search.py:46",
+        "pages/5_Chat_with_user_feedback.py:19",
+        "pages/5_Chat_with_user_feedback.py:26",
+        "pages/5_Chat_with_user_feedback.py:38",
+        "pages/5_Chat_with_user_feedback.py:48",
+        "pages/5_Chat_with_user_feedback.py:62"
+      ]
+    },
+    "streamlit-session-state/response": {
+      "node_type": "entità",
+      "kind": "Streamlit per-session in-memory state holding the latest assistant reply on page 5",
+      "declared_in": [
+        "pages/5_Chat_with_user_feedback.py:24"
+      ],
+      "writes": [
+        "pages/5_Chat_with_user_feedback.py:24",
+        "pages/5_Chat_with_user_feedback.py:39"
+      ],
+      "reads": [
+        "pages/5_Chat_with_user_feedback.py:23",
+        "pages/5_Chat_with_user_feedback.py:41",
+        "pages/5_Chat_with_user_feedback.py:42",
+        "pages/5_Chat_with_user_feedback.py:44"
+      ]
+    },
+    "streamlit-secrets/secrets.toml": {
+      "node_type": "filesystem",
+      "kind": "Untracked secrets.toml file or Streamlit Community Cloud secrets store read via st.secrets",
+      "declared_in": [
+        ".gitignore:4",
+        "pages/5_Chat_with_user_feedback.py:53"
+      ],
+      "writes": [],
+      "reads": [
+        "pages/5_Chat_with_user_feedback.py:53",
+        "pages/5_Chat_with_user_feedback.py:55",
+        "pages/5_Chat_with_user_feedback.py:56"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "TRUBRICS_EMAIL",
+      "kind": "Streamlit secret (st.secrets)",
+      "declared_in": [
+        "pages/5_Chat_with_user_feedback.py:53"
+      ],
+      "reads": [
+        "pages/5_Chat_with_user_feedback.py:53",
+        "pages/5_Chat_with_user_feedback.py:55"
+      ]
+    },
+    {
+      "key": "TRUBRICS_PASSWORD",
+      "kind": "Streamlit secret (st.secrets)",
+      "declared_in": [
+        "pages/5_Chat_with_user_feedback.py:56"
+      ],
+      "reads": [
+        "pages/5_Chat_with_user_feedback.py:56"
+      ],
+      "note": "read unconditionally whenever TRUBRICS_EMAIL is present in st.secrets"
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "kind": "documented Streamlit Cloud secret, unread by app code",
+      "declared_in": [
+        "README.md:40"
+      ],
+      "reads": [],
+      "note": "README.md:34-40 instructs setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but all five OpenAI pages read the key only from sidebar st.text_input widgets"
+    },
+    {
+      "key": "line-length",
+      "kind": "Ruff setting",
+      "value": 105,
+      "declared_in": [
+        ".ruff.toml:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "gpt-3.5-turbo",
+      "kind": "literal model constant",
+      "declared_in": [
+        "Chatbot.py:26",
+        "pages/2_Chat_with_search.py:39",
+        "pages/5_Chat_with_user_feedback.py:38"
+      ],
+      "reads": [
+        "Chatbot.py:26",
+        "pages/2_Chat_with_search.py:39",
+        "pages/5_Chat_with_user_feedback.py:38"
+      ]
+    },
+    {
+      "key": "claude-v1",
+      "kind": "literal model constant",
+      "declared_in": [
+        "pages/1_File_Q&A.py:29"
+      ],
+      "reads": [
+        "pages/1_File_Q&A.py:26"
+      ]
+    },
+    {
+      "key": "text-davinci-003",
+      "kind": "literal model constant",
+      "declared_in": [
+        "pages/4_Langchain_PromptTemplate.py:12"
+      ],
+      "reads": [
+        "pages/4_Langchain_PromptTemplate.py:18"
+      ]
+    }
   ],
-  "event": [
-   {"module": ".", "name": "App testing CI workflow", "at": ".github/workflows/app-testing.yml:13", "triggers": ["push (main)", "pull_request (main)"]}
+  "gaps": [
+    {
+      "what": "Streamlit multipage URLs are derived implicitly from Chatbot.py and pages/*.py filenames with no explicit HTTP route declarations in code; routes is empty",
+      "class": "framework_convention"
+    },
+    {
+      "what": "Chatbot.py:13, pages/2_Chat_with_search.py:24, and pages/5_Chat_with_user_feedback.py:20 all read and write st.session_state['messages'], sharing chat history across page switches",
+      "class": "shared_state"
+    },
+    {
+      "what": "README.md:34-40 documents setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but none of the Python files read OPENAI_API_KEY from os.environ or st.secrets",
+      "class": "docs_code_mismatch"
+    },
+    {
+      "what": "pages/5_Chat_with_user_feedback.py:53 checks only 'TRUBRICS_EMAIL' in st.secrets before reading st.secrets.TRUBRICS_PASSWORD at line 56",
+      "class": "implicit_config_dependency"
+    },
+    {
+      "what": "CI (.github/workflows/app-testing.yml:20) delegates dependency installation, Chatbot.py smoke testing, Ruff linting, and pytest invocation to streamlit/streamlit-app-action@v0.0.3 outside the repository",
+      "class": "outside_repository"
+    },
+    {
+      "what": "requirements.txt:8 declares langchain-community==0.0.3 without direct imports in project code (runtime dependency used by langchain==0.0.350)",
+      "class": "implicit_runtime_dependency"
+    },
+    {
+      "what": "app_test.py tests only Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI calls; live execution of all pages requires real OpenAI, Anthropic, and optional Trubrics accounts plus internet access for DuckDuckGo",
+      "class": "needs_live_service"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": "Chatbot.py:26", "to": "openai", "what": "client.chat.completions.create(model='gpt-3.5-turbo', messages=st.session_state.messages)"},
-  {"caller": "pages/1_File_Q&A.py:26", "to": "anthropic", "what": "client.completions.create(model='claude-v1', max_tokens_to_sample=100) with uploaded article and question"},
-  {"caller": "pages/2_Chat_with_search.py:39", "to": "openai", "what": "ChatOpenAI(model_name='gpt-3.5-turbo', streaming=True) invoked by search_agent.run at line 46", "used_by": ["pages/2_Chat_with_search.py:46"]},
-  {"caller": "pages/2_Chat_with_search.py:40", "to": "DuckDuckGo", "what": "DuckDuckGoSearchRun web search tool invoked by search_agent.run at line 46", "used_by": ["pages/2_Chat_with_search.py:46"]},
-  {"caller": "pages/3_Langchain_Quickstart.py:13", "to": "openai", "what": "langchain.llms.OpenAI(temperature=0.7) text completion call inside generate_response", "used_by": ["pages/3_Langchain_Quickstart.py:22"]},
-  {"caller": "pages/4_Langchain_PromptTemplate.py:18", "to": "openai", "what": "langchain.llms.OpenAI(model_name='text-davinci-003') blog outline completion inside blog_outline", "used_by": ["pages/4_Langchain_PromptTemplate.py:29"]},
-  {"caller": "pages/5_Chat_with_user_feedback.py:38", "to": "openai", "what": "client.chat.completions.create(model='gpt-3.5-turbo', messages=messages)"},
-  {"caller": "pages/5_Chat_with_user_feedback.py:54", "to": "Trubrics", "what": "trubrics.init authenticating with st.secrets.TRUBRICS_EMAIL and st.secrets.TRUBRICS_PASSWORD"},
-  {"caller": "pages/5_Chat_with_user_feedback.py:64", "to": "Trubrics", "what": "trubrics.save persisting thumbs feedback and chat metadata"},
-  {"caller": "Chatbot.py:8", "to": "github", "what": "Codespaces SVG badge loaded by the browser"},
-  {"caller": "pages/1_File_Q&A.py:7", "to": "github", "what": "Codespaces SVG badge loaded by the browser"},
-  {"caller": "pages/2_Chat_with_search.py:14", "to": "github", "what": "Codespaces SVG badge loaded by the browser"},
-  {"caller": "pages/5_Chat_with_user_feedback.py:10", "to": "github", "what": "Codespaces SVG badge loaded by the browser"},
-  {"caller": ".devcontainer/devcontainer.json:4", "to": "Microsoft Container Registry", "what": "pulls mcr.microsoft.com/devcontainers/python:3.11-bullseye at devcontainer creation"},
-  {"caller": ".devcontainer/devcontainer.json:26", "to": "PyPI", "what": "installs requirements.txt packages via pip3 install --user"},
-  {"caller": ".pre-commit-config.yaml:2", "to": "github", "what": "fetches pre-commit/pre-commit-hooks v4.4.0"},
-  {"caller": ".pre-commit-config.yaml:8", "to": "github", "what": "fetches astral-sh/ruff-pre-commit v0.1.14"}
- ],
- "stores": {
-  "streamlit-session-state/messages": {
-   "node_type": "entità",
-   "kind": "Streamlit per-session in-memory state list shared across three chat pages",
-   "declared_in": ["Chatbot.py:13", "pages/2_Chat_with_search.py:24", "pages/5_Chat_with_user_feedback.py:20"],
-   "writes": ["Chatbot.py:13", "Chatbot.py:24", "Chatbot.py:28", "pages/2_Chat_with_search.py:24", "pages/2_Chat_with_search.py:32", "pages/2_Chat_with_search.py:47", "pages/5_Chat_with_user_feedback.py:20", "pages/5_Chat_with_user_feedback.py:31", "pages/5_Chat_with_user_feedback.py:41"],
-   "reads": ["Chatbot.py:12", "Chatbot.py:15", "Chatbot.py:26", "pages/2_Chat_with_search.py:23", "pages/2_Chat_with_search.py:28", "pages/2_Chat_with_search.py:46", "pages/5_Chat_with_user_feedback.py:19", "pages/5_Chat_with_user_feedback.py:26", "pages/5_Chat_with_user_feedback.py:38", "pages/5_Chat_with_user_feedback.py:48", "pages/5_Chat_with_user_feedback.py:62"]
-  },
-  "streamlit-session-state/response": {
-   "node_type": "entità",
-   "kind": "Streamlit per-session in-memory state holding the latest assistant reply on page 5",
-   "declared_in": ["pages/5_Chat_with_user_feedback.py:24"],
-   "writes": ["pages/5_Chat_with_user_feedback.py:24", "pages/5_Chat_with_user_feedback.py:39"],
-   "reads": ["pages/5_Chat_with_user_feedback.py:23", "pages/5_Chat_with_user_feedback.py:41", "pages/5_Chat_with_user_feedback.py:42", "pages/5_Chat_with_user_feedback.py:44"]
-  },
-  "streamlit-secrets/secrets.toml": {
-   "node_type": "filesystem",
-   "kind": "Untracked secrets.toml file or Streamlit Community Cloud secrets store read via st.secrets",
-   "declared_in": [".gitignore:4", "pages/5_Chat_with_user_feedback.py:53"],
-   "writes": [],
-   "reads": ["pages/5_Chat_with_user_feedback.py:53", "pages/5_Chat_with_user_feedback.py:55", "pages/5_Chat_with_user_feedback.py:56"]
-  }
- },
- "config": [
-  {"key": "TRUBRICS_EMAIL", "kind": "Streamlit secret (st.secrets)", "declared_in": ["pages/5_Chat_with_user_feedback.py:53"], "reads": ["pages/5_Chat_with_user_feedback.py:53", "pages/5_Chat_with_user_feedback.py:55"]},
-  {"key": "TRUBRICS_PASSWORD", "kind": "Streamlit secret (st.secrets)", "declared_in": ["pages/5_Chat_with_user_feedback.py:56"], "reads": ["pages/5_Chat_with_user_feedback.py:56"], "note": "read unconditionally whenever TRUBRICS_EMAIL is present in st.secrets"},
-  {"key": "OPENAI_API_KEY", "kind": "documented Streamlit Cloud secret, unread by app code", "declared_in": ["README.md:40"], "reads": [], "note": "README.md:34-40 instructs setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but all five OpenAI pages read the key only from sidebar st.text_input widgets"},
-  {"key": "line-length", "kind": "Ruff setting", "value": 105, "declared_in": [".ruff.toml:1"], "reads": []},
-  {"key": "gpt-3.5-turbo", "kind": "literal model constant", "declared_in": ["Chatbot.py:26", "pages/2_Chat_with_search.py:39", "pages/5_Chat_with_user_feedback.py:38"], "reads": ["Chatbot.py:26", "pages/2_Chat_with_search.py:39", "pages/5_Chat_with_user_feedback.py:38"]},
-  {"key": "claude-v1", "kind": "literal model constant", "declared_in": ["pages/1_File_Q&A.py:29"], "reads": ["pages/1_File_Q&A.py:26"]},
-  {"key": "text-davinci-003", "kind": "literal model constant", "declared_in": ["pages/4_Langchain_PromptTemplate.py:12"], "reads": ["pages/4_Langchain_PromptTemplate.py:18"]}
- ],
- "gaps": [
-  {"what": "Streamlit multipage URLs are derived implicitly from Chatbot.py and pages/*.py filenames with no explicit HTTP route declarations in code; routes is empty", "class": "framework_convention"},
-  {"what": "Chatbot.py:13, pages/2_Chat_with_search.py:24, and pages/5_Chat_with_user_feedback.py:20 all read and write st.session_state['messages'], sharing chat history across page switches", "class": "shared_state"},
-  {"what": "README.md:34-40 documents setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but none of the Python files read OPENAI_API_KEY from os.environ or st.secrets", "class": "docs_code_mismatch"},
-  {"what": "pages/5_Chat_with_user_feedback.py:53 checks only 'TRUBRICS_EMAIL' in st.secrets before reading st.secrets.TRUBRICS_PASSWORD at line 56", "class": "implicit_config_dependency"},
-  {"what": "CI (.github/workflows/app-testing.yml:20) delegates dependency installation, Chatbot.py smoke testing, Ruff linting, and pytest invocation to streamlit/streamlit-app-action@v0.0.3 outside the repository", "class": "outside_repository"},
-  {"what": "requirements.txt:8 declares langchain-community==0.0.3 without direct imports in project code (runtime dependency used by langchain==0.0.350)", "class": "implicit_runtime_dependency"},
-  {"what": "app_test.py tests only Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI calls; live execution of all pages requires real OpenAI, Anthropic, and optional Trubrics accounts plus internet access for DuckDuckGo", "class": "needs_live_service"}
- ]
 }

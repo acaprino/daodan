@@ -18,7 +18,10 @@
         "avalonia",
         "skiasharp"
       ],
-      "target_framework": "net11.0"
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Avalonia UI layer of ShareX: theming, controls, imaging and input helpers used by the other projects."
     },
     {
       "name": "ShareX.HelpersLib",
@@ -34,7 +37,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "General helpers of ShareX: file, native interop, settings and localization utilities."
     },
     {
       "name": "ShareX.HistoryLib",
@@ -52,7 +58,10 @@
         "sqlite",
         "avalonia"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Capture and upload history of ShareX stored in SQLite, with its views."
     },
     {
       "name": "ShareX.Icons",
@@ -68,7 +77,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net11.0"
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "library",
+      "description": "SVG icon packs of ShareX embedded as resources, with the catalog and Avalonia drawing code."
     },
     {
       "name": "ShareX.ImageEditor.App",
@@ -85,7 +97,10 @@
         "nuget",
         "avalonia"
       ],
-      "target_framework": "net11.0"
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "example",
+      "description": "Standalone Avalonia host that opens the ShareX image editor on its own, outside the delivered application."
     },
     {
       "name": "ShareX.ImageEditor",
@@ -103,7 +118,10 @@
         "avalonia",
         "skiasharp"
       ],
-      "target_framework": "net11.0"
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Avalonia image editor of ShareX: annotation tools, image effects and the editor window."
     },
     {
       "name": "ShareX.ImageEffectsLib",
@@ -119,7 +137,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Image effects and effect presets of ShareX with their configuration UI."
     },
     {
       "name": "ShareX.NativeMessagingHost",
@@ -135,7 +156,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": true,
+      "type": "cli",
+      "description": "Native messaging host that receives data from the ShareX browser extension and passes it to ShareX.exe."
     },
     {
       "name": "ShareX.OCR",
@@ -153,7 +177,10 @@
         "onnxruntime",
         "skiasharp"
       ],
-      "target_framework": "net11.0"
+      "target_framework": "net11.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Offline OCR using PaddleOCR ONNX models."
     },
     {
       "name": "ShareX.PhotoEditor",
@@ -171,7 +198,10 @@
         "avalonia",
         "skiasharp"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Avalonia photo editor of ShareX built on the image editor."
     },
     {
       "name": "ShareX.PixelEditor",
@@ -189,7 +219,10 @@
         "avalonia",
         "skiasharp"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Avalonia pixel art editor of ShareX built on the photo editor."
     },
     {
       "name": "ShareX.ScreenCaptureLib",
@@ -207,7 +240,10 @@
         "direct3d11",
         "gdi"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Screen and region capture of ShareX using Direct3D 11 and GDI."
     },
     {
       "name": "ShareX.ScreenRecordingLib",
@@ -225,7 +261,10 @@
         "mediafoundation",
         "direct3d11"
       ],
-      "target_framework": "net11.0-windows10.0.22621.0"
+      "target_framework": "net11.0-windows10.0.22621.0",
+      "runnable": false,
+      "type": "library",
+      "description": "Windows-native GPU screen recording and WASAPI audio capture with Media Foundation."
     },
     {
       "name": "ShareX.Setup",
@@ -242,7 +281,10 @@
         "nuget",
         "inno setup"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "tooling",
+      "description": "Release tool that packages ShareX into the installer, portable, Steam and Microsoft Store outputs."
     },
     {
       "name": "ShareX.Steam",
@@ -259,7 +301,10 @@
         "nuget",
         "net framework"
       ],
-      "target_framework": "net48"
+      "target_framework": "net48",
+      "runnable": true,
+      "type": "cli",
+      "description": "Steam launcher of ShareX that installs updates from the Steam folder and starts ShareX.exe."
     },
     {
       "name": "ShareX.Tools",
@@ -275,7 +320,10 @@
         "dotnet",
         "nuget"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Utility tool windows of ShareX such as the color picker, window inspector, monitor test and remote storage browser."
     },
     {
       "name": "ShareX.UploadersLib",
@@ -294,7 +342,10 @@
         "fluentftp",
         "ssh.net"
       ],
-      "target_framework": "net11.0-windows"
+      "target_framework": "net11.0-windows",
+      "runnable": false,
+      "type": "library",
+      "description": "Upload destinations of ShareX: HTTP, FTP, SFTP and custom uploaders."
     },
     {
       "name": "ShareX",
@@ -313,7 +364,10 @@
         "skiasharp",
         "win32"
       ],
-      "target_framework": "net11.0-windows10.0.22621.0"
+      "target_framework": "net11.0-windows10.0.22621.0",
+      "runnable": true,
+      "type": "desktop",
+      "description": "Main ShareX application: an Avalonia desktop app for screen capture, recording, editing, history and upload to configured destinations."
     }
   ],
   "module_edges": [

@@ -8,13 +8,44 @@
       "tool": "uv",
       "manifest": "pyproject.toml",
       "lockfile": "uv.lock",
-      "languages": ["python", "sql", "yaml", "toml", "json", "makefile", "jinja", "mako", "dockerfile", "ini"],
+      "languages": [
+        "python",
+        "sql",
+        "yaml",
+        "toml",
+        "json",
+        "makefile",
+        "jinja",
+        "mako",
+        "dockerfile",
+        "ini"
+      ],
       "toolchains": [
-        {"tool": "python", "version": ">=3.12", "declared_in": "pyproject.toml:9"},
-        {"tool": "python", "version": "py312", "declared_in": "pyproject.toml:34"},
-        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/check.yaml:15"},
-        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/cli_test.yaml:29"},
-        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/release.yaml:20"}
+        {
+          "tool": "python",
+          "version": ">=3.12",
+          "declared_in": "pyproject.toml:9"
+        },
+        {
+          "tool": "python",
+          "version": "py312",
+          "declared_in": "pyproject.toml:34"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/check.yaml:15"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/cli_test.yaml:29"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/release.yaml:20"
+        }
       ],
       "technologies": [
         "python",
@@ -41,8 +72,20 @@
         "github-actions",
         "twine"
       ],
-      "start": {"command": "python -m fastapi_forge start", "declared_in": "Makefile:9", "port": 8777},
-      "test": {"command": "uv run pytest tests -s -v", "declared_in": ".github/workflows/check.yaml:23", "runner": "pytest", "source": "ci"}
+      "start": {
+        "command": "python -m fastapi_forge start",
+        "declared_in": "Makefile:9",
+        "port": 8777
+      },
+      "test": {
+        "command": "uv run pytest tests -s -v",
+        "declared_in": ".github/workflows/check.yaml:23",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "FastAPI project generator with a NiceGUI web designer and a Click command line that render Cookiecutter templates from a project specification."
     }
   ],
   "module_edges": [],
@@ -50,7 +93,11 @@
     {
       "registry": "postgresql",
       "type": "database",
-      "declared_in": ["pyproject.toml:17", "docker-compose.yaml:3", ".github/workflows/cli_test.yaml:10"],
+      "declared_in": [
+        "pyproject.toml:17",
+        "docker-compose.yaml:3",
+        ".github/workflows/cli_test.yaml:10"
+      ],
       "used_by": [
         "fastapi_forge/project_io/database/postgres_inspector.py::PostgresInspector",
         "fastapi_forge/project_io/database/schema.py::SchemaInspector",
@@ -61,15 +108,24 @@
       "name": "unpkg",
       "type": "servizio o API",
       "url": "https://unpkg.com",
-      "declared_in": ["fastapi_forge/frontend/main.py:24"],
-      "used_by": ["fastapi_forge/frontend/main.py::setup_ui"]
+      "declared_in": [
+        "fastapi_forge/frontend/main.py:24"
+      ],
+      "used_by": [
+        "fastapi_forge/frontend/main.py::setup_ui"
+      ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
       "url": "https://github.com/mslaursen/fastapi-forge",
-      "declared_in": ["fastapi_forge/frontend/components/header.py:16", "pyproject.toml:25"],
-      "used_by": ["fastapi_forge/frontend/components/header.py::Header._build"]
+      "declared_in": [
+        "fastapi_forge/frontend/components/header.py:16",
+        "pyproject.toml:25"
+      ],
+      "used_by": [
+        "fastapi_forge/frontend/components/header.py::Header._build"
+      ]
     },
     {
       "registry": "github.actions",
@@ -88,8 +144,14 @@
     {
       "registry": "docker-hub",
       "type": "altro",
-      "declared_in": ["docker-compose.yaml:3", ".github/workflows/cli_test.yaml:10"],
-      "used_by": ["docker-compose.yaml", ".github/workflows/cli_test.yaml"]
+      "declared_in": [
+        "docker-compose.yaml:3",
+        ".github/workflows/cli_test.yaml:10"
+      ],
+      "used_by": [
+        "docker-compose.yaml",
+        ".github/workflows/cli_test.yaml"
+      ]
     },
     {
       "name": "PyPI",
@@ -130,26 +192,141 @@
       }
     ],
     "action": [
-      {"label": "GitHub link", "in": "fastapi_forge/frontend/components/header.py", "at": "fastapi_forge/frontend/components/header.py:12", "does": "navigates browser to https://github.com/mslaursen/fastapi-forge"},
-      {"label": "Dark mode toggle", "in": "fastapi_forge/frontend/components/header.py", "at": "fastapi_forge/frontend/components/header.py:26", "does": "toggles NiceGUI dark mode"},
-      {"label": "Models / Enums toggle", "in": "fastapi_forge/frontend/panels/left_panel.py", "at": "fastapi_forge/frontend/panels/left_panel.py:25", "does": "switches central editor between ModelEditorPanel and EnumEditorPanel", "handler": "fastapi_forge/frontend/panels/left_panel.py::NavigationTabs._on_toggle_change"},
-      {"label": "Add Model / Add Enum", "in": "fastapi_forge/frontend/components/item_create.py", "at": "fastapi_forge/frontend/components/item_create.py:35", "does": "adds a model or custom enum to ProjectState", "handler": "fastapi_forge/frontend/components/item_create.py::_RowCreate._add_item"},
-      {"label": "Select model or enum row", "in": "fastapi_forge/frontend/components/item_row.py", "at": "fastapi_forge/frontend/components/item_row.py:39", "does": "selects model or custom enum in ProjectState"},
-      {"label": "Edit / Save / Delete model or enum", "in": "fastapi_forge/frontend/components/item_row.py", "at": "fastapi_forge/frontend/components/item_row.py:82", "does": "renames or removes model or custom enum in ProjectState", "handler": "fastapi_forge/frontend/components/item_row.py::_ItemRow._save_item"},
-      {"label": "Export", "in": "fastapi_forge/frontend/panels/left_panel.py", "at": "fastapi_forge/frontend/panels/left_panel.py:46", "does": "exports ProjectSpec to <cwd>/<project_name>.yaml", "handler": "fastapi_forge/frontend/panels/left_panel.py::ExportButton._export_project"},
-      {"label": "Preview SQLAlchemy model code", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:134", "does": "renders selected model with Jinja2 ModelRenderer and opens a dialog", "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._show_code_preview"},
-      {"label": "Authentication model toggle", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:115", "does": "marks or unmarks selected model as JWT auth model and adds/removes email and password fields", "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._toggle_auth_model"},
-      {"label": "Generate switches (Endpoints, Tests, DAOs, DTOs)", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:146", "does": "updates ModelMetadata generation flags on selected model"},
-      {"label": "Quick-Add (Primary Key, Created At, Updated At)", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:189", "does": "adds or removes standard id/created_at/updated_at fields", "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._toggle_quick_add"},
-      {"label": "Add / Edit / Delete Field", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:212", "does": "opens AddFieldModal/UpdateFieldModal or deletes selected field", "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._handle_modal_add_field"},
-      {"label": "Preview SQLAlchemy field code", "in": "fastapi_forge/frontend/modals/field_modal.py", "at": "fastapi_forge/frontend/modals/field_modal.py:37", "does": "renders field mapped_column preview with JinjaFilters.generate_field", "handler": "fastapi_forge/frontend/modals/field_modal.py::BaseFieldModal._show_field_preview"},
-      {"label": "Add / Edit / Delete Relationship", "in": "fastapi_forge/frontend/panels/model_editor_panel.py", "at": "fastapi_forge/frontend/panels/model_editor_panel.py:216", "does": "opens AddRelationModal/UpdateRelationModal or deletes selected relationship", "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._handle_modal_add_relation"},
-      {"label": "Preview Python enum code", "in": "fastapi_forge/frontend/panels/enum_editor_panel.py", "at": "fastapi_forge/frontend/panels/enum_editor_panel.py:51", "does": "opens dialog with CustomEnum.class_definition", "handler": "fastapi_forge/frontend/panels/enum_editor_panel.py::EnumEditorPanel._show_code_preview"},
-      {"label": "Add / Edit / Delete Enum Value", "in": "fastapi_forge/frontend/panels/enum_editor_panel.py", "at": "fastapi_forge/frontend/panels/enum_editor_panel.py:56", "does": "opens AddEnumValueModal/UpdateEnumValueModal or deletes selected enum value", "handler": "fastapi_forge/frontend/panels/enum_editor_panel.py::EnumEditorPanel._handle_modal_add_value"},
-      {"label": "Upload from database", "in": "fastapi_forge/frontend/panels/project_config_panel.py", "at": "fastapi_forge/frontend/panels/project_config_panel.py:101", "does": "prompts confirmation, inspects Postgres schema via psycopg2, and overwrites ProjectState", "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._load_from_conn_string"},
-      {"label": "JWT Auth checkbox", "in": "fastapi_forge/frontend/panels/project_config_panel.py", "at": "fastapi_forge/frontend/panels/project_config_panel.py:151", "does": "toggles use_builtin_auth and optionally creates default auth_user model and UserRole enum", "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._handle_builtin_auth_change"},
-      {"label": "Service integration checkboxes (Postgres, Alembic, RabbitMQ, Taskiq, Redis, Prometheus, Logfire)", "in": "fastapi_forge/frontend/panels/project_config_panel.py", "at": "fastapi_forge/frontend/panels/project_config_panel.py:124", "does": "binds feature flags to ProjectState and gates Alembic/JWT on Postgres and Taskiq on Redis+RabbitMQ"},
-      {"label": "Generate", "in": "fastapi_forge/frontend/panels/project_config_panel.py", "at": "fastapi_forge/frontend/panels/project_config_panel.py:235", "does": "validates ProjectSpec, confirms overwrite if directory exists, and invokes build_fastapi_project", "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._create_project"}
+      {
+        "label": "GitHub link",
+        "in": "fastapi_forge/frontend/components/header.py",
+        "at": "fastapi_forge/frontend/components/header.py:12",
+        "does": "navigates browser to https://github.com/mslaursen/fastapi-forge"
+      },
+      {
+        "label": "Dark mode toggle",
+        "in": "fastapi_forge/frontend/components/header.py",
+        "at": "fastapi_forge/frontend/components/header.py:26",
+        "does": "toggles NiceGUI dark mode"
+      },
+      {
+        "label": "Models / Enums toggle",
+        "in": "fastapi_forge/frontend/panels/left_panel.py",
+        "at": "fastapi_forge/frontend/panels/left_panel.py:25",
+        "does": "switches central editor between ModelEditorPanel and EnumEditorPanel",
+        "handler": "fastapi_forge/frontend/panels/left_panel.py::NavigationTabs._on_toggle_change"
+      },
+      {
+        "label": "Add Model / Add Enum",
+        "in": "fastapi_forge/frontend/components/item_create.py",
+        "at": "fastapi_forge/frontend/components/item_create.py:35",
+        "does": "adds a model or custom enum to ProjectState",
+        "handler": "fastapi_forge/frontend/components/item_create.py::_RowCreate._add_item"
+      },
+      {
+        "label": "Select model or enum row",
+        "in": "fastapi_forge/frontend/components/item_row.py",
+        "at": "fastapi_forge/frontend/components/item_row.py:39",
+        "does": "selects model or custom enum in ProjectState"
+      },
+      {
+        "label": "Edit / Save / Delete model or enum",
+        "in": "fastapi_forge/frontend/components/item_row.py",
+        "at": "fastapi_forge/frontend/components/item_row.py:82",
+        "does": "renames or removes model or custom enum in ProjectState",
+        "handler": "fastapi_forge/frontend/components/item_row.py::_ItemRow._save_item"
+      },
+      {
+        "label": "Export",
+        "in": "fastapi_forge/frontend/panels/left_panel.py",
+        "at": "fastapi_forge/frontend/panels/left_panel.py:46",
+        "does": "exports ProjectSpec to <cwd>/<project_name>.yaml",
+        "handler": "fastapi_forge/frontend/panels/left_panel.py::ExportButton._export_project"
+      },
+      {
+        "label": "Preview SQLAlchemy model code",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:134",
+        "does": "renders selected model with Jinja2 ModelRenderer and opens a dialog",
+        "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._show_code_preview"
+      },
+      {
+        "label": "Authentication model toggle",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:115",
+        "does": "marks or unmarks selected model as JWT auth model and adds/removes email and password fields",
+        "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._toggle_auth_model"
+      },
+      {
+        "label": "Generate switches (Endpoints, Tests, DAOs, DTOs)",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:146",
+        "does": "updates ModelMetadata generation flags on selected model"
+      },
+      {
+        "label": "Quick-Add (Primary Key, Created At, Updated At)",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:189",
+        "does": "adds or removes standard id/created_at/updated_at fields",
+        "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._toggle_quick_add"
+      },
+      {
+        "label": "Add / Edit / Delete Field",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:212",
+        "does": "opens AddFieldModal/UpdateFieldModal or deletes selected field",
+        "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._handle_modal_add_field"
+      },
+      {
+        "label": "Preview SQLAlchemy field code",
+        "in": "fastapi_forge/frontend/modals/field_modal.py",
+        "at": "fastapi_forge/frontend/modals/field_modal.py:37",
+        "does": "renders field mapped_column preview with JinjaFilters.generate_field",
+        "handler": "fastapi_forge/frontend/modals/field_modal.py::BaseFieldModal._show_field_preview"
+      },
+      {
+        "label": "Add / Edit / Delete Relationship",
+        "in": "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/model_editor_panel.py:216",
+        "does": "opens AddRelationModal/UpdateRelationModal or deletes selected relationship",
+        "handler": "fastapi_forge/frontend/panels/model_editor_panel.py::ModelEditorPanel._handle_modal_add_relation"
+      },
+      {
+        "label": "Preview Python enum code",
+        "in": "fastapi_forge/frontend/panels/enum_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/enum_editor_panel.py:51",
+        "does": "opens dialog with CustomEnum.class_definition",
+        "handler": "fastapi_forge/frontend/panels/enum_editor_panel.py::EnumEditorPanel._show_code_preview"
+      },
+      {
+        "label": "Add / Edit / Delete Enum Value",
+        "in": "fastapi_forge/frontend/panels/enum_editor_panel.py",
+        "at": "fastapi_forge/frontend/panels/enum_editor_panel.py:56",
+        "does": "opens AddEnumValueModal/UpdateEnumValueModal or deletes selected enum value",
+        "handler": "fastapi_forge/frontend/panels/enum_editor_panel.py::EnumEditorPanel._handle_modal_add_value"
+      },
+      {
+        "label": "Upload from database",
+        "in": "fastapi_forge/frontend/panels/project_config_panel.py",
+        "at": "fastapi_forge/frontend/panels/project_config_panel.py:101",
+        "does": "prompts confirmation, inspects Postgres schema via psycopg2, and overwrites ProjectState",
+        "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._load_from_conn_string"
+      },
+      {
+        "label": "JWT Auth checkbox",
+        "in": "fastapi_forge/frontend/panels/project_config_panel.py",
+        "at": "fastapi_forge/frontend/panels/project_config_panel.py:151",
+        "does": "toggles use_builtin_auth and optionally creates default auth_user model and UserRole enum",
+        "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._handle_builtin_auth_change"
+      },
+      {
+        "label": "Service integration checkboxes (Postgres, Alembic, RabbitMQ, Taskiq, Redis, Prometheus, Logfire)",
+        "in": "fastapi_forge/frontend/panels/project_config_panel.py",
+        "at": "fastapi_forge/frontend/panels/project_config_panel.py:124",
+        "does": "binds feature flags to ProjectState and gates Alembic/JWT on Postgres and Taskiq on Redis+RabbitMQ"
+      },
+      {
+        "label": "Generate",
+        "in": "fastapi_forge/frontend/panels/project_config_panel.py",
+        "at": "fastapi_forge/frontend/panels/project_config_panel.py:235",
+        "does": "validates ProjectSpec, confirms overwrite if directory exists, and invokes build_fastapi_project",
+        "handler": "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._create_project"
+      }
     ],
     "main": [
       {
@@ -218,35 +395,180 @@
       }
     ],
     "test": [
-      {"module": "fastapi-forge", "at": "tests/test_render.py:23", "symbol": "tests/test_render.py::test_render_post_test", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:21", "symbol": "tests/test_schemas.py::test_primary_key_defaults_to_unique", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:31", "symbol": "tests/test_schemas.py::test_primary_key_cannot_be_nullable", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:55", "symbol": "tests/test_schemas.py::test_invalid_field_name", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:77", "symbol": "tests/test_schemas.py::test_factory_field_value", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:85", "symbol": "tests/test_schemas.py::test_type_missing_type_enum", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:91", "symbol": "tests/test_schemas.py::test_type_incorrect_type", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:115", "symbol": "tests/test_schemas.py::test_fields", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:125", "symbol": "tests/test_schemas.py::test_field_name_not_endswith_id", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:140", "symbol": "tests/test_schemas.py::test_custom_enum_not_unique_names", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:152", "symbol": "tests/test_schemas.py::test_custom_enum_valid", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:177", "symbol": "tests/test_schemas.py::test_project_spec_non_existing_target_model", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:202", "symbol": "tests/test_schemas.py::test_project_spec_duplicate_model_names", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:219", "symbol": "tests/test_schemas.py::test_project_spec_invalid_enum_reference", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:242", "symbol": "tests/test_schemas.py::test_project_spec_multiple_auth_models", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:261", "symbol": "tests/test_schemas.py::test_project_spec_get_auth_model", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:276", "symbol": "tests/test_schemas.py::test_project_spec_no_auth_model_when_not_using_auth", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:290", "symbol": "tests/test_schemas.py::test_project_spec_taskiq_dependencies", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:303", "symbol": "tests/test_schemas.py::test_project_spec_alembic_requires_postgres", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:313", "symbol": "tests/test_schemas.py::test_project_spec_auth_requires_postgres", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:330", "symbol": "tests/test_schemas.py::test_model_missing_primary_key", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_schemas.py:344", "symbol": "tests/test_schemas.py::test_model_multiple_primary_keys", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_string_utils.py:40", "symbol": "tests/test_string_utils.py::test_camel_to_snake", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:12", "symbol": "tests/test_type_registry.py::test_registry_operations", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:32", "symbol": "tests/test_type_registry.py::test_registry_get_not_found", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:39", "symbol": "tests/test_type_registry.py::test_key_already_registered", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:67", "symbol": "tests/test_type_registry.py::test_custom_enum_register", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:77", "symbol": "tests/test_type_registry.py::test_custom_enum_register_w_values", "runner": "pytest"},
-      {"module": "fastapi-forge", "at": "tests/test_type_registry.py:91", "symbol": "tests/test_type_registry.py::test_duplicate_custom_enum", "runner": "pytest"}
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_render.py:23",
+        "symbol": "tests/test_render.py::test_render_post_test",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:21",
+        "symbol": "tests/test_schemas.py::test_primary_key_defaults_to_unique",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:31",
+        "symbol": "tests/test_schemas.py::test_primary_key_cannot_be_nullable",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:55",
+        "symbol": "tests/test_schemas.py::test_invalid_field_name",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:77",
+        "symbol": "tests/test_schemas.py::test_factory_field_value",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:85",
+        "symbol": "tests/test_schemas.py::test_type_missing_type_enum",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:91",
+        "symbol": "tests/test_schemas.py::test_type_incorrect_type",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:115",
+        "symbol": "tests/test_schemas.py::test_fields",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:125",
+        "symbol": "tests/test_schemas.py::test_field_name_not_endswith_id",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:140",
+        "symbol": "tests/test_schemas.py::test_custom_enum_not_unique_names",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:152",
+        "symbol": "tests/test_schemas.py::test_custom_enum_valid",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:177",
+        "symbol": "tests/test_schemas.py::test_project_spec_non_existing_target_model",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:202",
+        "symbol": "tests/test_schemas.py::test_project_spec_duplicate_model_names",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:219",
+        "symbol": "tests/test_schemas.py::test_project_spec_invalid_enum_reference",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:242",
+        "symbol": "tests/test_schemas.py::test_project_spec_multiple_auth_models",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:261",
+        "symbol": "tests/test_schemas.py::test_project_spec_get_auth_model",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:276",
+        "symbol": "tests/test_schemas.py::test_project_spec_no_auth_model_when_not_using_auth",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:290",
+        "symbol": "tests/test_schemas.py::test_project_spec_taskiq_dependencies",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:303",
+        "symbol": "tests/test_schemas.py::test_project_spec_alembic_requires_postgres",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:313",
+        "symbol": "tests/test_schemas.py::test_project_spec_auth_requires_postgres",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:330",
+        "symbol": "tests/test_schemas.py::test_model_missing_primary_key",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_schemas.py:344",
+        "symbol": "tests/test_schemas.py::test_model_multiple_primary_keys",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_string_utils.py:40",
+        "symbol": "tests/test_string_utils.py::test_camel_to_snake",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:12",
+        "symbol": "tests/test_type_registry.py::test_registry_operations",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:32",
+        "symbol": "tests/test_type_registry.py::test_registry_get_not_found",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:39",
+        "symbol": "tests/test_type_registry.py::test_key_already_registered",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:67",
+        "symbol": "tests/test_type_registry.py::test_custom_enum_register",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:77",
+        "symbol": "tests/test_type_registry.py::test_custom_enum_register_w_values",
+        "runner": "pytest"
+      },
+      {
+        "module": "fastapi-forge",
+        "at": "tests/test_type_registry.py:91",
+        "symbol": "tests/test_type_registry.py::test_duplicate_custom_enum",
+        "runner": "pytest"
+      }
     ]
   },
   "routes": [],
@@ -264,19 +586,25 @@
       "caller": "fastapi_forge/project_io/database/postgres_inspector.py:29",
       "to": "postgresql",
       "what": "queries pg_catalog.pg_type and pg_enum for custom enum definitions",
-      "used_by": ["fastapi_forge/project_io/database/schema.py:28"]
+      "used_by": [
+        "fastapi_forge/project_io/database/schema.py:28"
+      ]
     },
     {
       "caller": "fastapi_forge/project_io/database/postgres_inspector.py:43",
       "to": "postgresql",
       "what": "queries pg_catalog and information_schema.columns for columns using custom enum types",
-      "used_by": ["fastapi_forge/project_io/database/schema.py:29"]
+      "used_by": [
+        "fastapi_forge/project_io/database/schema.py:29"
+      ]
     },
     {
       "caller": "fastapi_forge/project_io/database/postgres_inspector.py:70",
       "to": "postgresql",
       "what": "queries information_schema tables, columns, primary keys, unique constraints, and foreign keys",
-      "used_by": ["fastapi_forge/project_io/database/schema.py:31"]
+      "used_by": [
+        "fastapi_forge/project_io/database/schema.py:31"
+      ]
     },
     {
       "caller": "fastapi_forge/frontend/main.py:24",
@@ -330,7 +658,9 @@
     "memory/ProjectState": {
       "node_type": "entità",
       "kind": "in-memory singleton Pydantic state holding active models, custom enums, feature toggles, selections, and NiceGUI refresh callbacks",
-      "declared_in": ["fastapi_forge/frontend/state.py:289"],
+      "declared_in": [
+        "fastapi_forge/frontend/state.py:289"
+      ],
       "writes": [
         "fastapi_forge/frontend/main.py::init",
         "fastapi_forge/frontend/state.py::ProjectState.initialize_from_project",
@@ -370,33 +700,51 @@
     "memory/TypeInfoRegistry": {
       "node_type": "entità",
       "kind": "in-memory registry mapping FieldDataTypeEnum values to SQLAlchemy, Python, and Faker metadata",
-      "declared_in": ["fastapi_forge/type_info_registry.py:99"],
-      "writes": ["fastapi_forge/type_info_registry.py::BaseRegistry.register"],
-      "reads": ["fastapi_forge/schemas.py::ModelField.type_info"]
+      "declared_in": [
+        "fastapi_forge/type_info_registry.py:99"
+      ],
+      "writes": [
+        "fastapi_forge/type_info_registry.py::BaseRegistry.register"
+      ],
+      "reads": [
+        "fastapi_forge/schemas.py::ModelField.type_info"
+      ]
     },
     "memory/EnumTypeInfoRegistry": {
       "node_type": "entità",
       "kind": "in-memory registry of dynamic custom enum TypeInfo entries registered on CustomEnum instantiation",
-      "declared_in": ["fastapi_forge/type_info_registry.py:96"],
+      "declared_in": [
+        "fastapi_forge/type_info_registry.py:96"
+      ],
       "writes": [
         "fastapi_forge/schemas.py::CustomEnum.__init__",
         "fastapi_forge/frontend/state.py::ProjectState.delete_enum",
         "fastapi_forge/frontend/state.py::ProjectState.update_enum_name",
         "fastapi_forge/frontend/panels/project_config_panel.py::ProjectConfigPanel._load_from_conn_string"
       ],
-      "reads": ["fastapi_forge/schemas.py::ModelField.type_info"]
+      "reads": [
+        "fastapi_forge/schemas.py::ModelField.type_info"
+      ]
     },
     "memory/RendererRegistry": {
       "node_type": "entità",
       "kind": "in-memory class-level registry mapping RendererType enum keys to Jinja2 Renderer subclasses",
-      "declared_in": ["fastapi_forge/render/registry.py:10"],
-      "writes": ["fastapi_forge/render/registry.py::RendererRegistry.register"],
-      "reads": ["fastapi_forge/render/__init__.py::create_jinja_render_manager"]
+      "declared_in": [
+        "fastapi_forge/render/registry.py:10"
+      ],
+      "writes": [
+        "fastapi_forge/render/registry.py::RendererRegistry.register"
+      ],
+      "reads": [
+        "fastapi_forge/render/__init__.py::create_jinja_render_manager"
+      ]
     },
     "files/example-projects/game_zone.yaml": {
       "node_type": "filesystem",
       "kind": "bundled YAML project specification loaded by --use-example",
-      "declared_in": ["fastapi_forge/example-projects/game_zone.yaml:1"],
+      "declared_in": [
+        "fastapi_forge/example-projects/game_zone.yaml:1"
+      ],
       "writes": [],
       "reads": [
         "fastapi_forge/__main__.py::start",
@@ -414,14 +762,21 @@
         "fastapi_forge/project_io/exporter/yaml_exporter.py::YamlProjectExporter.export_project",
         "fastapi_forge/project_io/io/writer.py::AsyncIOWriter.write_file"
       ],
-      "reads": ["fastapi_forge/project_io/loader/yaml_loader.py::YamlProjectLoader._load_project_to_dict"]
+      "reads": [
+        "fastapi_forge/project_io/loader/yaml_loader.py::YamlProjectLoader._load_project_to_dict"
+      ]
     },
     "files/cookiecutter-template": {
       "node_type": "filesystem",
       "kind": "bundled Cookiecutter project template scaffold and cookiecutter.json",
-      "declared_in": ["fastapi_forge/template/cookiecutter.json:1", "fastapi_forge/core/build.py:51"],
+      "declared_in": [
+        "fastapi_forge/template/cookiecutter.json:1",
+        "fastapi_forge/core/build.py:51"
+      ],
       "writes": [],
-      "reads": ["fastapi_forge/core/cookiecutter_adapter/adapters.py::OverwriteCookiecutterAdapter.generate"]
+      "reads": [
+        "fastapi_forge/core/cookiecutter_adapter/adapters.py::OverwriteCookiecutterAdapter.generate"
+      ]
     },
     "files/generated-project": {
       "node_type": "filesystem",
@@ -447,8 +802,13 @@
     "postgres/sample-schema": {
       "node_type": "database",
       "kind": "optional local Docker Compose PostgreSQL database initialized from init.sql (users, products, orders, order_items, reviews, categories, inventory_log)",
-      "declared_in": ["docker-compose.yaml:2", "init.sql:6"],
-      "writes": ["docker-compose.yaml"],
+      "declared_in": [
+        "docker-compose.yaml:2",
+        "init.sql:6"
+      ],
+      "writes": [
+        "docker-compose.yaml"
+      ],
       "reads": [
         "fastapi_forge/project_io/database/postgres_inspector.py::PostgresInspector.fetch_enums",
         "fastapi_forge/project_io/database/postgres_inspector.py::PostgresInspector.fetch_enum_columns",
@@ -457,30 +817,161 @@
     }
   },
   "config": [
-    {"key": "POSTGRES_USER", "declared_in": ["docker-compose.yaml:8", ".github/workflows/cli_test.yaml:13"], "reads": [], "note": "PostgreSQL container username for local sample DB and CI service"},
-    {"key": "POSTGRES_PASSWORD", "declared_in": ["docker-compose.yaml:7", ".github/workflows/cli_test.yaml:12"], "reads": [], "note": "PostgreSQL container password set as literal in compose and CI (value not read)"},
-    {"key": "POSTGRES_DB", "declared_in": ["docker-compose.yaml:9", ".github/workflows/cli_test.yaml:14"], "reads": [], "note": "PostgreSQL container database name"},
-    {"key": "GAME_ZONE_PG_HOST", "declared_in": [".github/workflows/cli_test.yaml:37"], "reads": [], "note": "consumed by the generated game_zone FastAPI project during CI integration tests"},
-    {"key": "GAME_ZONE_PG_PORT", "declared_in": [".github/workflows/cli_test.yaml:38"], "reads": [], "note": "mapped Postgres service container port passed to the generated game_zone test suite"},
-    {"key": "GAME_ZONE_PG_USER", "declared_in": [".github/workflows/cli_test.yaml:39"], "reads": [], "note": "Postgres username passed to the generated game_zone test suite"},
-    {"key": "GAME_ZONE_PG_PASSWORD", "declared_in": [".github/workflows/cli_test.yaml:40"], "reads": [], "note": "Postgres password set as literal in CI for the generated game_zone test suite (value not read)"},
-    {"key": "GAME_ZONE_PG_DATABASE", "declared_in": [".github/workflows/cli_test.yaml:41"], "reads": [], "note": "Postgres database name passed to the generated game_zone test suite"},
-    {"key": "TWINE_USERNAME", "declared_in": [".github/workflows/release.yaml:32"], "reads": [], "note": "GitHub Actions secret used by twine upload during PyPI release"},
-    {"key": "TWINE_PASSWORD", "declared_in": [".github/workflows/release.yaml:33"], "reads": [], "note": "GitHub Actions secret used by twine upload during PyPI release"},
-    {"key": "UI port range", "kind": "literal constant", "value": "8777..8999", "declared_in": ["fastapi_forge/frontend/main.py:44"], "reads": ["fastapi_forge/frontend/main.py:41"]},
-    {"key": "forge-config.yaml", "kind": "Cookiecutter cleanup manifest", "declared_in": ["fastapi_forge/template/{{cookiecutter.project_name}}/forge-config.yaml:4"], "reads": ["fastapi_forge/template/hooks/post_gen_project.py:44"]},
-    {"key": "cookiecutter.json", "kind": "Cookiecutter default context", "declared_in": ["fastapi_forge/template/cookiecutter.json:1"], "reads": ["fastapi_forge/core/cookiecutter_adapter/adapters.py:18"]}
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        "docker-compose.yaml:8",
+        ".github/workflows/cli_test.yaml:13"
+      ],
+      "reads": [],
+      "note": "PostgreSQL container username for local sample DB and CI service"
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "docker-compose.yaml:7",
+        ".github/workflows/cli_test.yaml:12"
+      ],
+      "reads": [],
+      "note": "PostgreSQL container password set as literal in compose and CI (value not read)"
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        "docker-compose.yaml:9",
+        ".github/workflows/cli_test.yaml:14"
+      ],
+      "reads": [],
+      "note": "PostgreSQL container database name"
+    },
+    {
+      "key": "GAME_ZONE_PG_HOST",
+      "declared_in": [
+        ".github/workflows/cli_test.yaml:37"
+      ],
+      "reads": [],
+      "note": "consumed by the generated game_zone FastAPI project during CI integration tests"
+    },
+    {
+      "key": "GAME_ZONE_PG_PORT",
+      "declared_in": [
+        ".github/workflows/cli_test.yaml:38"
+      ],
+      "reads": [],
+      "note": "mapped Postgres service container port passed to the generated game_zone test suite"
+    },
+    {
+      "key": "GAME_ZONE_PG_USER",
+      "declared_in": [
+        ".github/workflows/cli_test.yaml:39"
+      ],
+      "reads": [],
+      "note": "Postgres username passed to the generated game_zone test suite"
+    },
+    {
+      "key": "GAME_ZONE_PG_PASSWORD",
+      "declared_in": [
+        ".github/workflows/cli_test.yaml:40"
+      ],
+      "reads": [],
+      "note": "Postgres password set as literal in CI for the generated game_zone test suite (value not read)"
+    },
+    {
+      "key": "GAME_ZONE_PG_DATABASE",
+      "declared_in": [
+        ".github/workflows/cli_test.yaml:41"
+      ],
+      "reads": [],
+      "note": "Postgres database name passed to the generated game_zone test suite"
+    },
+    {
+      "key": "TWINE_USERNAME",
+      "declared_in": [
+        ".github/workflows/release.yaml:32"
+      ],
+      "reads": [],
+      "note": "GitHub Actions secret used by twine upload during PyPI release"
+    },
+    {
+      "key": "TWINE_PASSWORD",
+      "declared_in": [
+        ".github/workflows/release.yaml:33"
+      ],
+      "reads": [],
+      "note": "GitHub Actions secret used by twine upload during PyPI release"
+    },
+    {
+      "key": "UI port range",
+      "kind": "literal constant",
+      "value": "8777..8999",
+      "declared_in": [
+        "fastapi_forge/frontend/main.py:44"
+      ],
+      "reads": [
+        "fastapi_forge/frontend/main.py:41"
+      ]
+    },
+    {
+      "key": "forge-config.yaml",
+      "kind": "Cookiecutter cleanup manifest",
+      "declared_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/forge-config.yaml:4"
+      ],
+      "reads": [
+        "fastapi_forge/template/hooks/post_gen_project.py:44"
+      ]
+    },
+    {
+      "key": "cookiecutter.json",
+      "kind": "Cookiecutter default context",
+      "declared_in": [
+        "fastapi_forge/template/cookiecutter.json:1"
+      ],
+      "reads": [
+        "fastapi_forge/core/cookiecutter_adapter/adapters.py:18"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "fastapi_forge/template/{{cookiecutter.project_name}}/ holds a full FastAPI/SQLAlchemy/Alembic/Redis/RabbitMQ/Taskiq/Prometheus/Logfire/JWT scaffold with its own pyproject.toml, Dockerfile, Makefile, docker-compose.yaml, and .github/workflows/check.yaml: these are Cookiecutter template outputs, not runtime routes, modules, dependencies, or services of fastapi-forge", "class": "template_payload"},
-    {"what": "NiceGUI mounts the designer on the auto-index route GET / and drives all UI actions over its internal Socket.IO/WebSocket transport rather than explicit HTTP API routes, so top-level routes has no internal HTTP callers", "class": "framework_callback"},
-    {"what": "fastapi_forge/frontend/main.py:44 picks the first free port in 8777..8999 dynamically via native.find_open_port(8777, 8999)", "class": "dynamic_port"},
-    {"what": "pydantic, jinja2, pyyaml (imported as yaml), and aiofiles are imported directly in fastapi_forge source code without being listed in pyproject.toml dependencies (only transitively locked in uv.lock)", "class": "transitive_import"},
-    {"what": "post_gen_project.py:12-21 shells out to uv lock, cp .env.example .env, and make lint inside the generated project directory; cp and make assume a POSIX environment and uv lock requires network access to PyPI", "class": "subprocess_call"},
-    {"what": "fastapi_forge/project_io/__init__.py::load_from_yaml and load_from_database have no callers inside the repository", "class": "no_caller_in_repository"},
-    {"what": "Makefile:17 invokes python -m fastapi_forge version, whereas fastapi_forge/__main__.py:44 exposes --version via @click.version_option and defines no version subcommand", "class": "note"},
-    {"what": "pyproject.toml:120 lists testpaths = [\"tests\", \"integration\"], but no integration/ directory exists in the checkout", "class": "note"},
-    {"what": "init.sql:122 creates an index on categories(parent_category_id), a column absent from CREATE TABLE categories (init.sql:84-94), and docker-compose.yaml:16 runs pg_isready -U postgres while POSTGRES_USER is forge", "class": "note"},
-    {"what": "PostgreSQL schema introspection and CI end-to-end generation tests require a running PostgreSQL server", "class": "needs_live_service"}
+    {
+      "what": "fastapi_forge/template/{{cookiecutter.project_name}}/ holds a full FastAPI/SQLAlchemy/Alembic/Redis/RabbitMQ/Taskiq/Prometheus/Logfire/JWT scaffold with its own pyproject.toml, Dockerfile, Makefile, docker-compose.yaml, and .github/workflows/check.yaml: these are Cookiecutter template outputs, not runtime routes, modules, dependencies, or services of fastapi-forge",
+      "class": "template_payload"
+    },
+    {
+      "what": "NiceGUI mounts the designer on the auto-index route GET / and drives all UI actions over its internal Socket.IO/WebSocket transport rather than explicit HTTP API routes, so top-level routes has no internal HTTP callers",
+      "class": "framework_callback"
+    },
+    {
+      "what": "fastapi_forge/frontend/main.py:44 picks the first free port in 8777..8999 dynamically via native.find_open_port(8777, 8999)",
+      "class": "dynamic_port"
+    },
+    {
+      "what": "pydantic, jinja2, pyyaml (imported as yaml), and aiofiles are imported directly in fastapi_forge source code without being listed in pyproject.toml dependencies (only transitively locked in uv.lock)",
+      "class": "transitive_import"
+    },
+    {
+      "what": "post_gen_project.py:12-21 shells out to uv lock, cp .env.example .env, and make lint inside the generated project directory; cp and make assume a POSIX environment and uv lock requires network access to PyPI",
+      "class": "subprocess_call"
+    },
+    {
+      "what": "fastapi_forge/project_io/__init__.py::load_from_yaml and load_from_database have no callers inside the repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "Makefile:17 invokes python -m fastapi_forge version, whereas fastapi_forge/__main__.py:44 exposes --version via @click.version_option and defines no version subcommand",
+      "class": "note"
+    },
+    {
+      "what": "pyproject.toml:120 lists testpaths = [\"tests\", \"integration\"], but no integration/ directory exists in the checkout",
+      "class": "note"
+    },
+    {
+      "what": "init.sql:122 creates an index on categories(parent_category_id), a column absent from CREATE TABLE categories (init.sql:84-94), and docker-compose.yaml:16 runs pg_isready -U postgres while POSTGRES_USER is forge",
+      "class": "note"
+    },
+    {
+      "what": "PostgreSQL schema introspection and CI end-to-end generation tests require a running PostgreSQL server",
+      "class": "needs_live_service"
+    }
   ]
 }

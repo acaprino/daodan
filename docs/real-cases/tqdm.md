@@ -202,9 +202,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| tqdm | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tqdm | cli | . | pip | pyproject.toml |  | python | setuptools, tox, pytest, IPython, ipywidgets, Matplotlib, Tkinter | yes | Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe. |
 
 ## 7. Edges between modules
 
@@ -253,19 +253,19 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | before | note | runner | also_in | scope | needs |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | before | note | runner | scope | also_in | needs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | prepares | tqdm | . | pip, install, tqdm | project | dichiarato | README.rst:90 | pip install tqdm | Installs the published package. | not measured | yes |  |  |  |  |  |  |
 | prepares | tqdm | . | python, -m, pip, install, -e, . | project | dichiarato | Makefile:148 | python -m pip install -e . | Installs the checkout in editable mode. | not measured |  |  |  |  |  |  |  |
 | prepares | tqdm | . | pip, install, -r, .meta/requirements-build.txt | ci | dichiarato | .github/workflows/test.yml:81 | pip install -r .meta/requirements-build.txt | Installs the CI package build and metadata tools. | not measured |  |  |  |  |  |  |  |
 | prepares | tqdm | . | python, -m, pip, install, -r, .meta/requirements-test.txt | project | dichiarato | Makefile:152 | python -m pip install -r .meta/requirements-test.txt | Installs test dependencies declared by the Makefile. | not measured |  |  |  |  |  |  |  |
-| starts | tqdm | . | python, -m, tqdm | project | dichiarato | README.rst:226 | python -m tqdm | Reads pipeline input and mirrors it to stdout with a progress report sent to stderr. | not measured | yes | `[{"root": ".", "argv": ["pip", "install", "tqdm"], "declared_in": "README.rst:90"}]` | The CLI takes input from stdin and exits at EOF. |  |  |  |  |
-| tests | tqdm | . | tox | ci | dichiarato | .github/workflows/test.yml:35 | run: tox | Runs the selected CI test environments. | not measured |  | `[{"root": ".", "argv": ["pip", "install", "tox>=4", "tox-gh"], "declared_in": ".github/workflows/test.yml:30"}]` |  | tox/pytest |  |  |  |
-| tests | tqdm | . | pytest | project | dichiarato | Makefile:55 | pytest | Runs the configured Python test suite. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest |  |  |  |
-| tests | tqdm | . | pytest, -k, perf | project | dichiarato | Makefile:73 | pytest -k perf | Runs the performance subset separately. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest |  |  |  |
+| starts | tqdm | . | python, -m, tqdm | project | dichiarato | README.rst:226 | python -m tqdm | Reads pipeline input and mirrors it to stdout with a progress report sent to stderr. | not measured | yes | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-e", "."], "declared_in": "Makefile:148"}]` | The CLI takes input from stdin and exits at EOF. |  |  |  |  |
+| tests | tqdm | . | tox | ci | dichiarato | .github/workflows/test.yml:35 | run: tox | Runs the selected CI test environments. | not measured |  | `[{"root": ".", "argv": ["pip", "install", "tox>=4", "tox-gh"], "declared_in": ".github/workflows/test.yml:30"}]` |  | pytest | unit |  |  |
+| tests | tqdm | . | pytest | project | dichiarato | Makefile:55 | pytest | Runs the configured Python test suite. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest | unit |  |  |
+| tests | tqdm | . | pytest, -k, perf | project | dichiarato | Makefile:73 | pytest -k perf | Runs the performance subset separately. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest | unit |  |  |
 | builds | tqdm | . | make, build, .dockerignore, Dockerfile, snapcraft.yaml | ci | dichiarato | .github/workflows/test.yml:82 | make build .dockerignore Dockerfile snapcraft.yaml | Builds Python distributions and produces the container and Snap packaging inputs. | not measured |  | `[{"root": ".", "argv": ["pip", "install", "-r", ".meta/requirements-build.txt"], "declared_in": ".github/workflows/test.yml:81"}]` |  |  |  |  |  |
 | builds | tqdm | . | python, -m, build | project | dichiarato | Makefile:158 | python -m build | Builds the distribution artifacts within the declared packaging recipe. | not measured |  | `[{"root": ".", "argv": ["pip", "install", "-r", ".meta/requirements-build.txt"], "declared_in": ".github/workflows/test.yml:81"}]` |  |  |  |  |  |
-| tests | tqdm | . | make, testnb | project | dichiarato | Makefile:63 | testnb: | Run the checked-in notebook with nbval and report coverage for the notebook renderer. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest with nbval | Makefile:64 | integration | `{"tools": [{"name": "GNU Make", "at": "Makefile:63"}, {"name": "nbval", "at": ".meta/requirements-test.txt:6"}, {"name": "ipywidgets", "at": ".meta/requirements-test.txt:7"}]}` |
+| tests | tqdm | . | make, testnb | project | dichiarato | Makefile:63 | testnb: | Run the checked-in notebook with nbval and report coverage for the notebook renderer. | not measured |  | `[{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", ".meta/requirements-test.txt"], "declared_in": "Makefile:152"}]` |  | pytest with nbval | integration | Makefile:64 | `{"tools": [{"name": "GNU Make", "at": "Makefile:63"}, {"name": "nbval", "at": ".meta/requirements-test.txt:6"}, {"name": "ipywidgets", "at": ".meta/requirements-test.txt:7"}]}` |
 
 ## 15. Commands proposed where the project declares none
 
@@ -297,7 +297,7 @@ None.
 
 ### Of the commands
 
-| what | why | class |
-| --- | --- | --- |
-| Repository debug launcher | The Makefile declares a command help target and test harnesses. | no_debug |
-| Account for core CLI or Python API | The stream filter and progress meter run locally. Optional notification integrations are independent. | no_login |
+| unit | what | why | class |
+| --- | --- | --- | --- |
+|  | Account for core CLI or Python API | The stream filter and progress meter run locally. Optional notification integrations are independent. | no_login |
+| tqdm | Repository debug launcher | The Makefile declares a command help target and test harnesses. | no_debug |

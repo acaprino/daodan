@@ -1,82 +1,1349 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "spotify-player",
- "commit": "8d17edec9bceb568e23aed290202bc64c9f05eb3",
- "made": "2026-12-02",
- "commands": [
-  {"kind": "tests", "unit": "spotify_player", "root": ".", "argv": ["cargo", "test", "--no-default-features", "--features", "${{ env.RUST_FEATURES }}"], "shell": true, "runner": "cargo test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:54", "has": "cargo test --no-default-features --features ${{ env.RUST_FEATURES }}", "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "libssl-dev", "libasound2-dev", "libdbus-1-dev", "libxcb-shape0-dev", "libxcb-xfixes0-dev"], "shell": true, "declared_in": ".github/workflows/ci.yml:27"}], "needs": {"tools": [{"name": "cargo", "at": ".github/workflows/ci.yml:54"}], "env": [{"name": "RUST_FEATURES", "at": ".github/workflows/ci.yml:12"}]}, "what": "Runs the unit tests of spotify_player with the CI feature set rodio-backend, media-control, image, notify and fzf, on macOS, Windows and Ubuntu with the stable toolchain.", "note": "The apt step runs on Linux only (ci.yml:28); the matrix is at ci.yml:20-21.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "spotify_player", "root": ".", "argv": ["cargo", "test", "--no-default-features", "--features", "rodio-backend,media-control,image,notify,fzf"], "runner": "cargo test", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "AGENTS.md:74", "has": "cargo test --no-default-features --features rodio-backend,media-control,image,notify,fzf", "from_docs": true, "needs": {"tools": [{"name": "cargo", "at": "AGENTS.md:74"}]}, "what": "The same unit tests with the feature set written out, as the contributor guide gives them.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "libssl-dev", "libasound2-dev", "libdbus-1-dev", "libxcb-shape0-dev", "libxcb-xfixes0-dev"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:27", "has": "sudo apt-get install libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev", "needs": {"tools": [{"name": "apt-get", "at": ".github/workflows/ci.yml:27"}]}, "what": "Installs the OpenSSL, ALSA, D-Bus and XCB development libraries that spotify_player's dependencies link against on Linux.", "note": "Runs on the Linux runner of the CI matrix only (ci.yml:28).", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "${{ matrix.dependencies }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/cd.yml:37", "has": "sudo apt-get update && sudo apt-get install -y ${{ matrix.dependencies }}", "needs": {"tools": [{"name": "apt-get", "at": ".github/workflows/cd.yml:37"}]}, "what": "Installs the Linux build libraries of the release job.", "note": "Runs only where the matrix sets dependencies (cd.yml:36): x86_64-unknown-linux-gnu with libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev (cd.yml:24).", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["sudo", "apt", "install", "libssl-dev", "libasound2-dev", "libdbus-1-dev"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:76", "has": "sudo apt install libssl-dev libasound2-dev libdbus-1-dev", "from_docs": true, "what": "Installs the OpenSSL, ALSA and D-Bus development libraries on Debian-based systems before a build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["sudo", "dnf", "install", "openssl-devel", "alsa-lib-devel", "dbus-devel"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:82", "has": "sudo dnf install openssl-devel alsa-lib-devel dbus-devel", "from_docs": true, "what": "Installs the same build libraries on RHEL or Fedora with dnf.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["sudo", "yum", "install", "openssl-devel", "alsa-lib-devel", "dbus-devel"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:88", "has": "sudo yum install openssl-devel alsa-lib-devel dbus-devel", "from_docs": true, "what": "Installs the same build libraries on RHEL or Fedora with yum.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["pkg", "install", "rust", "openssl", "pulseaudio"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:100", "has": "pkg install rust openssl pulseaudio", "from_docs": true, "what": "Installs Rust, OpenSSL and PulseAudio on Termux before the Termux build variant (README.md:101).", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["nix-shell"], "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "README.md:181", "has": "run `nix-shell` in the root of the source checkout", "from_docs": true, "what": "Opens a Nix shell with the build prerequisites in the checkout.", "note": "README.md:181 says a provided shell.nix installs the prerequisites, but no shell.nix is tracked at this commit; flake.nix:22 declares a devShell instead.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["docker", "pull", "aome510/spotify_player:latest"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:190", "has": "docker pull aome510/spotify_player:latest", "from_docs": true, "needs": {"tools": [{"name": "docker", "at": "README.md:190"}]}, "what": "Downloads the published Docker image before the documented docker run.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "cross", "--git", "https://github.com/cross-rs/cross"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/cd.yml:46", "has": "cargo install cross --git https://github.com/cross-rs/cross", "needs": {"tools": [{"name": "cargo", "at": ".github/workflows/cd.yml:46"}]}, "what": "Installs cross for the aarch64-unknown-linux-gnu release build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "root": "ci", "argv": ["dpkg", "--add-architecture", "$CROSS_DEB_ARCH", "&&", "apt-get", "update", "&&", "apt-get", "install", "-y", "libssl-dev:$CROSS_DEB_ARCH", "libasound2-dev:$CROSS_DEB_ARCH", "libdbus-1-dev:$CROSS_DEB_ARCH", "libxcb-shape0-dev:$CROSS_DEB_ARCH", "libxcb-xfixes0-dev:$CROSS_DEB_ARCH"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "ci/Dockerfile-cross:5", "has": "dpkg --add-architecture $CROSS_DEB_ARCH", "needs": {"env": [{"name": "CROSS_BASE_IMAGE", "at": "ci/Dockerfile-cross:1"}, {"name": "CROSS_DEB_ARCH", "at": "ci/Dockerfile-cross:4"}]}, "what": "Adds the target architecture's libraries to the cross image used for aarch64 Linux (Cross.toml:8).", "note": "RUN step of ci/Dockerfile-cross, built by cross from $CROSS_BASE_IMAGE.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "spotify_player", "interface": "CLI command client", "root": ".", "argv": ["spotify_player", "authenticate"], "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "README.md:418", "has": "spotify_player authenticate", "from_docs": true, "what": "Runs every Spotify login flow (Web API identities, then librespot) before first use; opens the browser and waits for the loopback callback.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "build", "--locked", "--release", "--target", "${{ matrix.target }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/cd.yml:49", "has": "build --locked --release --target ${{ matrix.target }}", "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "${{ matrix.dependencies }}"], "shell": true, "declared_in": ".github/workflows/cd.yml:37"}], "needs": {"tools": [{"name": "cargo", "at": ".github/workflows/cd.yml:40"}]}, "what": "Release build with the default features for x86_64 and aarch64 macOS, x86_64 Linux and Windows on a v*.*.* tag.", "note": "The line writes ${{ matrix.cross_arch && 'cross' || 'cargo' }}: cargo for every target except aarch64-unknown-linux-gnu (cd.yml:26-27), which takes the cross entry. The apt step runs only for x86_64-unknown-linux-gnu (cd.yml:24, :36).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cross", "build", "--locked", "--release", "--target", "${{ matrix.target }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/cd.yml:49", "has": "build --locked --release --target ${{ matrix.target }}", "before": [{"root": ".", "argv": ["cargo", "install", "cross", "--git", "https://github.com/cross-rs/cross"], "declared_in": ".github/workflows/cd.yml:46"}], "needs": {"tools": [{"name": "cross", "at": ".github/workflows/cd.yml:46"}, {"name": "docker", "at": "Cross.toml:8"}], "env": [{"name": "CROSS_DEBUG", "at": "Cross.toml:3"}, {"name": "RUST_BACKTRACE", "at": "Cross.toml:4"}]}, "what": "Release build for aarch64-unknown-linux-gnu inside the cross image built from ci/Dockerfile-cross.", "note": "Only where matrix.cross_arch is set (cd.yml:26-27); Cross.toml:7-8 points the target at ./ci/Dockerfile-cross.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "build", "--release", "--bin", "spotify_player", "--no-default-features"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile:4", "has": "cargo build --release --bin spotify_player --no-default-features", "what": "Builds the binary for the Docker image without default features: no streaming, no media control, no rustls-tls.", "note": "Builder stage FROM rust with WORKDIR app (Dockerfile:2); docker.yml builds and pushes this Dockerfile.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["nix", "build", "."], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/nix.yml:23", "has": "nix build .", "needs": {"tools": [{"name": "nix", "at": ".github/workflows/nix.yml:20"}]}, "what": "Builds the flake's default package (default.nix) when a pull request or a push to master changes spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), a path that does not exist at this commit: the lockfile is at the root.", "note": "default.nix builds with buildNoDefaultFeatures (default.nix:99) and buildFeatures from withStreaming, withDaemon, withAudioBackend rodio, withMediaControl, withImage, withNotify, withSixel and withFuzzy (default.nix:101).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--locked"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:129", "has": "cargo install spotify_player --locked", "from_docs": true, "what": "Installs the published crate with the default features rodio-backend, media-control and rustls-tls.", "note": "cargo install builds the crate from crates.io, not this checkout.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--no-default-features", "--features", "pulseaudio-backend,media-control,native-tls"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:101", "has": "cargo install spotify_player --no-default-features --features pulseaudio-backend,media-control,native-tls", "from_docs": true, "what": "Termux build variant: PulseAudio backend and native TLS.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--no-default-features", "--features", "pulseaudio-backend"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:288", "has": "cargo install spotify_player --no-default-features --features pulseaudio-backend", "from_docs": true, "what": "Build variant with the PulseAudio audio backend instead of rodio.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--no-default-features"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:299", "has": "cargo install spotify_player --no-default-features", "from_docs": true, "what": "Build variant without streaming (no audio backend).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--features", "image"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:321", "has": "cargo install spotify_player --features image", "from_docs": true, "what": "Build variant with cover images in the terminal.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--features", "pixelate"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:353", "has": "cargo install spotify_player --features pixelate", "from_docs": true, "what": "Build variant with pixelated cover images.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--features", "notify"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:369", "has": "cargo install spotify_player --features notify", "from_docs": true, "what": "Build variant with desktop notifications.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--features", "daemon"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:383", "has": "cargo install spotify_player --features daemon", "from_docs": true, "what": "Build variant with the daemon mode.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "spotify_player", "root": ".", "argv": ["cargo", "install", "spotify_player", "--no-default-features", "--features", "daemon,rodio-backend"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:395", "has": "cargo install spotify_player --no-default-features --features daemon,rodio-backend", "from_docs": true, "what": "Daemon build for macOS without media control.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "spotify_player", "interface": "Terminal client", "root": ".", "argv": ["./spotify_player", "-c", "./config", "-C", "./cache"], "interactive": true, "port": 8080, "port_in": "spotify_player/src/config/mod.rs:315", "surface": "tui", "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile:13", "has": "CMD [\"./spotify_player\", \"-c\", \"./config\", \"-C\", \"./cache\"]", "what": "Starts the TUI in the Docker image with the config and cache folders of the image.", "note": "Runs in /app of the distroless image (Dockerfile:11). Port 8080 is the UDP loopback socket for CLI commands (client_port), not an HTTP port.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "spotify_player", "interface": "Terminal client", "root": ".", "argv": ["docker", "run", "--rm", "-it", "aome510/spotify_player:latest"], "interactive": true, "port": 8080, "port_in": "spotify_player/src/config/mod.rs:315", "surface": "tui", "source": "project", "grade": "dichiarato", "declared_in": "README.md:196", "has": "docker run --rm -it aome510/spotify_player:latest", "from_docs": true, "needs": {"commands": [{"name": "docker pull aome510/spotify_player:latest", "at": "README.md:190"}], "tools": [{"name": "docker", "at": "README.md:196"}]}, "what": "Runs the published Docker image interactively with the image's own config and cache folders.", "note": "Port 8080 is the client_port UDP loopback socket inside the container; the command publishes no port.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "spotify_player", "interface": "Terminal client", "root": ".", "argv": ["docker", "run", "--rm", "-v", "$APP_CONFIG_FOLDER:/app/config/", "-v", "$APP_CACHE_FOLDER:/app/cache/", "-it", "aome510/spotify_player:latest"], "interactive": true, "port": 8080, "port_in": "spotify_player/src/config/mod.rs:315", "surface": "tui", "source": "project", "grade": "dichiarato", "declared_in": "README.md:202", "has": "docker run --rm \\", "from_docs": true, "needs": {"env": [{"name": "APP_CONFIG_FOLDER", "at": "README.md:203"}, {"name": "APP_CACHE_FOLDER", "at": "README.md:204"}], "tools": [{"name": "docker", "at": "README.md:202"}]}, "what": "Runs the published Docker image with the local config and cache folders mounted on /app/config and /app/cache.", "note": "The command spans README.md:202-205.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "spotify_player", "root": ".", "argv": ["spotify_player", "-d"], "interactive": false, "port": 8080, "port_in": "spotify_player/src/config/mod.rs:315", "source": "project", "grade": "dichiarato", "declared_in": "README.md:386", "has": "spotify_player -d", "from_docs": true, "what": "Starts the headless daemon that keeps the session and the integrated player and serves CLI commands, without the terminal UI (spotify_player/src/main.rs:168).", "note": "Needs a binary built with the daemon feature (spotify_player/Cargo.toml:107), which is not in the default set (spotify_player/Cargo.toml:118). Port 8080 is the UDP loopback socket for CLI commands. Not supported on Windows (README.md:390).", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "spotify_player", "interface": "CLI command client", "root": ".", "argv": ["spotify_player", "playback", "start", "track", "--id", "$(spotify_player search \"$query\" | jq '.tracks.[0].id' | xargs)"], "shell": true, "port": null, "source": "project", "grade": "dichiarato", "declared_in": "README.md:429", "has": "spotify_player playback start track --id", "from_docs": true, "what": "CLI subcommand example: searches and starts playback of the first track through the running client's socket, or a client of its own.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "interface": "Terminal client", "root": ".", "argv": ["cargo", "run", "--bin", "spotify_player"], "interactive": true, "port": 8080, "port_in": "spotify_player/src/config/mod.rs:315", "surface": "tui", "source": "proposal", "grade": "proposto", "rests_on": ["Cargo.toml:2", "spotify_player/Cargo.toml:2", "spotify_player/src/main.rs:227"], "why": "The project declares no local run command; the only workspace member is the spotify_player package, whose binary starts the TUI when no subcommand is given.", "what": "Runs the TUI from the checkout with the default features; the one process holds the whole system (client, CLI socket, watchers and, with streaming, the integrated player).", "in_daodan": "not measured"}
- ],
- "environment": [
-  {"name": "RUST_LOG", "secret": false, "units": ["spotify_player"], "used_for": ["starts", "debug"], "read_in": "spotify_player/src/main.rs:31", "required": false, "default_in": "spotify_player/src/main.rs:44", "set_in": [{"where": "docs", "at": "README.md:557", "how": "reference"}], "what": "Log filter; off disables log files; set to spotify_player=info,librespot=info when unset."},
-  {"name": "PULSE_PROP_application.name", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/main.rs:86", "required": false, "feature": "pulseaudio-backend", "default_in": "spotify_player/src/main.rs:87", "set_in": [], "what": "PulseAudio application name; the program sets it when absent."},
-  {"name": "PULSE_PROP_application.icon_name", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/main.rs:89", "required": false, "feature": "pulseaudio-backend", "default_in": "spotify_player/src/main.rs:90", "set_in": [], "what": "PulseAudio icon name; the program sets it when absent."},
-  {"name": "PULSE_PROP_stream.description", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/main.rs:92", "required": false, "feature": "pulseaudio-backend", "default_in": "spotify_player/src/main.rs:94", "set_in": [], "what": "PulseAudio stream description; defaults to the Connect device name."},
-  {"name": "PULSE_PROP_media.software", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/main.rs:102", "required": false, "feature": "pulseaudio-backend", "default_in": "spotify_player/src/main.rs:103", "set_in": [], "what": "PulseAudio media software property; the program sets it when absent."},
-  {"name": "PULSE_PROP_media.role", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/main.rs:105", "required": false, "feature": "pulseaudio-backend", "default_in": "spotify_player/src/main.rs:106", "set_in": [], "what": "PulseAudio media role; the program sets it to music when absent."},
-  {"name": "TERM_PROGRAM", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/ui/mod.rs:122", "required": false, "feature": "image", "default_in": null, "set_in": [], "what": "Terminal program name; iTerm.app selects the native iTerm2 image protocol."},
-  {"name": "LC_TERMINAL", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/ui/mod.rs:123", "required": false, "feature": "image", "default_in": null, "set_in": [], "what": "Terminal name forwarded over SSH; iTerm2 selects the native iTerm2 image protocol."},
-  {"name": "WAYLAND_DISPLAY", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/event/clipboard.rs:87", "required": false, "default_in": null, "set_in": [], "what": "When set, wl-copy and wl-paste are used for the clipboard."},
-  {"name": "DISPLAY", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "spotify_player/src/event/clipboard.rs:95", "required": false, "default_in": null, "set_in": [], "what": "When set, xclip or xsel is used for the clipboard."},
-  {"name": "APP_CONFIG_FOLDER", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "README.md:203", "required": false, "default_in": null, "set_in": [{"where": "docs", "at": "README.md:203", "how": "reference"}], "what": "Host folder mounted as /app/config in the documented docker run."},
-  {"name": "APP_CACHE_FOLDER", "secret": false, "units": ["spotify_player"], "used_for": ["starts"], "read_in": "README.md:204", "required": false, "default_in": null, "set_in": [{"where": "docs", "at": "README.md:204", "how": "reference"}], "what": "Host folder mounted as /app/cache in the documented docker run."},
-  {"name": "CARGO_TERM_COLOR", "secret": false, "units": [], "used_for": ["tests"], "read_in": ".github/workflows/ci.yml:10", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:10", "how": "literal"}], "what": "Colours cargo output in CI."},
-  {"name": "RUST_BACKTRACE", "secret": false, "units": [], "used_for": ["tests", "builds"], "read_in": ".github/workflows/ci.yml:11", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:11", "how": "literal"}], "what": "Backtraces in CI; Cross.toml:4 also passes it into the cross container."},
-  {"name": "RUST_FEATURES", "secret": false, "units": ["spotify_player"], "used_for": ["tests"], "read_in": ".github/workflows/ci.yml:54", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:12", "how": "literal"}], "what": "Feature list of the CI test and clippy runs: rodio-backend,media-control,image,notify,fzf."},
-  {"name": "DOCKERHUB_USERNAME", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/docker.yml:19", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker.yml:19", "how": "secret"}, {"where": "ci", "at": ".github/workflows/docker.yml:31", "how": "secret"}], "what": "Docker Hub account for the login and the image tag of the Docker workflow."},
-  {"name": "DOCKERHUB_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/docker.yml:20", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/docker.yml:20", "how": "secret"}], "what": "Docker Hub credential for the image push."},
-  {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release", "builds"], "read_in": ".github/workflows/cd.yml:71", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/cd.yml:71", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nix.yml:22", "how": "secret"}], "what": "Workflow token for the release upload and for the Nix installer's GitHub access."},
-  {"name": "CROSS_DEBUG", "secret": false, "units": [], "used_for": ["builds"], "read_in": "Cross.toml:3", "required": false, "default_in": null, "set_in": [], "what": "Passed through by cross into the build container."},
-  {"name": "CROSS_BASE_IMAGE", "secret": false, "units": [], "used_for": ["builds"], "read_in": "ci/Dockerfile-cross:2", "required": true, "default_in": null, "set_in": [], "what": "Base image of the cross target, supplied by cross as a build argument."},
-  {"name": "CROSS_DEB_ARCH", "secret": false, "units": [], "used_for": ["builds"], "read_in": "ci/Dockerfile-cross:5", "required": true, "default_in": null, "set_in": [], "what": "Debian architecture of the cross target, supplied by cross as a build argument."}
- ],
- "logins": [
-  {"interface": "Terminal client", "unit": "spotify_player", "method": "external provider", "at": "spotify_player/src/auth.rs:227", "has": "fn obtain_auth_code", "checked_at": "spotify_player/src/auth.rs:206", "account": {"from": "external", "env": [], "at": "README.md:61"}, "external": "Spotify accounts service", "needed_for": ["Spotify account authorization", "Startup and library load", "Playback control", "Catalog search", "Library and playlist editing", "Playback device switching", "CLI command through the client socket", "Playlist import and sync"], "what": "OAuth authorization code with PKCE in the browser for each Web API identity, with the code received on the loopback redirect URI; the token is cached in the cache folder."},
-  {"interface": "Terminal client", "unit": "spotify_player", "method": "external provider", "at": "spotify_player/src/auth.rs:112", "has": "get_oauth_access_token(", "checked_at": "spotify_player/src/auth.rs:374", "account": {"from": "external", "env": [], "at": "README.md:61"}, "external": "Spotify accounts service", "needed_for": ["Startup and library load", "Integrated Connect streaming", "Lyrics display", "Session watch and token refresh"], "what": "Browser login for the librespot session; librespot stores the credentials in the cache folder when the session connects (spotify_player/src/client/mod.rs:291)."}
- ],
- "gaps": [
-  {"class": "no_tests", "unit": "lyric_finder", "what": "lyric_finder has no tests", "why": "The crate has only src/lib.rs and an example; no #[test] and no CI step builds or tests it."},
-  {"class": "no_ui_tests", "unit": "spotify_player", "what": "No tests of the TUI, the event handling or the CLI", "why": "The 45 tests are unit tests of auth, client, middleware, state data and queue; nothing drives a terminal."},
-  {"class": "no_debug", "unit": "spotify_player", "what": "No debug configuration", "why": "There is no launch.json or other debugger configuration; .vscode/settings.json and .dir-locals.el only configure rust-analyzer features and the clippy check."},
-  {"class": "not_started", "unit": "lyric_finder", "what": "lyric_finder is a library that is not started", "why": "Its only runnable target is the lyric-finder example (lyric_finder/Cargo.toml:23-25), but the crate is not a member of the root workspace (Cargo.toml:2) and inherits [lints] from it (lyric_finder/Cargo.toml:27-28), so it cannot be built in place at this commit without changing a manifest; nothing in spotify_player uses it and it is not in Cargo.lock."},
-  {"class": "not_started", "unit": null, "what": "The root Cargo.toml is a virtual workspace", "why": "It declares members = [\"spotify_player\"] (Cargo.toml:2) and no package, so it has nothing to build or start of its own."},
-  {"class": "not_established", "unit": "spotify_player", "what": "The Nix workflow never fires at this commit", "why": "Its pull_request and push path filters name spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), which is not tracked; the lockfile is Cargo.lock at the root."},
-  {"class": "other_kind", "unit": "spotify_player", "what": "Format and lint: cargo fmt --all -- --check (.github/workflows/ci.yml:51), cargo clippy with and without RUST_FEATURES (.github/workflows/ci.yml:57, :60), cargo-machete (.github/workflows/ci.yml:69), typos (.github/workflows/ci.yml:81), the same fmt and clippy in AGENTS.md:73-76", "why": "Checks, not tests, builds or starts."},
-  {"class": "other_kind", "unit": "spotify_player", "what": "Release steps: 7z, sha256sum, tar and shasum packaging (.github/workflows/cd.yml:57-62), softprops/action-gh-release (.github/workflows/cd.yml:67), docker/build-push-action push (.github/workflows/docker.yml:28) and cargo publish (scripts/publish:11)", "why": "Packaging and publishing, not a build the project runs to use it."},
-  {"class": "other_kind", "unit": null, "what": "scripts/theme_parse converts an iTerm2 colour scheme into theme entries", "why": "Developer tool, not part of building, testing or running the project."},
-  {"class": "external_account_required", "unit": "spotify_player", "what": "A Spotify Premium account", "why": "README.md:61 says a Premium account is required; every start needs the Spotify login."},
-  {"class": "no_test_account", "unit": "spotify_player", "what": "No test account or fixture login", "why": "Logins go only to Spotify's accounts service; the repository has no seed or test user."},
-  {"class": "secret_in_source", "unit": "spotify_player", "what": "spotify_player/src/auth.rs:14 and spotify_player/src/auth.rs:15", "why": "Hard-coded default Spotify client ids (public PKCE clients, no client secret); the values are deliberately not copied here."},
-  {"class": "outside_repository", "unit": "spotify_player", "what": "player_event_hook_command and client_id_command of app.toml", "why": "User programs run by the client (spotify_player/src/config/mod.rs:199); nothing in the repository supplies them."}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "spotify-player",
+  "commit": "8d17edec9bceb568e23aed290202bc64c9f05eb3",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--no-default-features",
+        "--features",
+        "${{ env.RUST_FEATURES }}"
+      ],
+      "shell": true,
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:54",
+      "has": "cargo test --no-default-features --features ${{ env.RUST_FEATURES }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "libssl-dev",
+            "libasound2-dev",
+            "libdbus-1-dev",
+            "libxcb-shape0-dev",
+            "libxcb-xfixes0-dev"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": ".github/workflows/ci.yml:54"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUST_FEATURES",
+            "at": ".github/workflows/ci.yml:12"
+          }
+        ]
+      },
+      "what": "Runs the unit tests of spotify_player with the CI feature set rodio-backend, media-control, image, notify and fzf, on macOS, Windows and Ubuntu with the stable toolchain.",
+      "note": "The apt step runs on Linux only (ci.yml:28); the matrix is at ci.yml:20-21.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--no-default-features",
+        "--features",
+        "rodio-backend,media-control,image,notify,fzf"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:74",
+      "has": "cargo test --no-default-features --features rodio-backend,media-control,image,notify,fzf",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "AGENTS.md:74"
+          }
+        ]
+      },
+      "what": "The same unit tests with the feature set written out, as the contributor guide gives them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "libssl-dev",
+        "libasound2-dev",
+        "libdbus-1-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:27",
+      "has": "sudo apt-get install libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:27"
+          }
+        ]
+      },
+      "what": "Installs the OpenSSL, ALSA, D-Bus and XCB development libraries that spotify_player's dependencies link against on Linux.",
+      "note": "Runs on the Linux runner of the CI matrix only (ci.yml:28).",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "${{ matrix.dependencies }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:37",
+      "has": "sudo apt-get install -y ${{ matrix.dependencies }}",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/cd.yml:37"
+          }
+        ]
+      },
+      "what": "Installs the Linux build libraries of the release job.",
+      "note": "Runs only where the matrix sets dependencies (cd.yml:36): x86_64-unknown-linux-gnu with libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev (cd.yml:24).",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cd.yml:37"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libssl-dev",
+        "libasound2-dev",
+        "libdbus-1-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:76",
+      "has": "sudo apt install libssl-dev libasound2-dev libdbus-1-dev",
+      "from_docs": true,
+      "what": "Installs the OpenSSL, ALSA and D-Bus development libraries on Debian-based systems before a build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "openssl-devel",
+        "alsa-lib-devel",
+        "dbus-devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:82",
+      "has": "sudo dnf install openssl-devel alsa-lib-devel dbus-devel",
+      "from_docs": true,
+      "what": "Installs the same build libraries on RHEL or Fedora with dnf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "yum",
+        "install",
+        "openssl-devel",
+        "alsa-lib-devel",
+        "dbus-devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:88",
+      "has": "sudo yum install openssl-devel alsa-lib-devel dbus-devel",
+      "from_docs": true,
+      "what": "Installs the same build libraries on RHEL or Fedora with yum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "rust",
+        "openssl",
+        "pulseaudio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:100",
+      "has": "pkg install rust openssl pulseaudio",
+      "from_docs": true,
+      "what": "Installs Rust, OpenSSL and PulseAudio on Termux before the Termux build variant (README.md:101).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "nix-shell"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:181",
+      "has": "run `nix-shell` in the root of the source checkout",
+      "from_docs": true,
+      "what": "Opens a Nix shell with the build prerequisites in the checkout.",
+      "note": "README.md:181 says a provided shell.nix installs the prerequisites, but no shell.nix is tracked at this commit; flake.nix:22 declares a devShell instead.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "aome510/spotify_player:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:190",
+      "has": "docker pull aome510/spotify_player:latest",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:190"
+          }
+        ]
+      },
+      "what": "Downloads the published Docker image before the documented docker run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "cross",
+        "--git",
+        "https://github.com/cross-rs/cross"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:46",
+      "has": "cargo install cross --git https://github.com/cross-rs/cross",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": ".github/workflows/cd.yml:46"
+          }
+        ]
+      },
+      "what": "Installs cross for the aarch64-unknown-linux-gnu release build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "root": "ci",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "libssl-dev:$CROSS_DEB_ARCH",
+        "libasound2-dev:$CROSS_DEB_ARCH",
+        "libdbus-1-dev:$CROSS_DEB_ARCH",
+        "libxcb-shape0-dev:$CROSS_DEB_ARCH",
+        "libxcb-xfixes0-dev:$CROSS_DEB_ARCH"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ci/Dockerfile-cross:7",
+      "has": "apt-get install -y libssl-dev:$CROSS_DEB_ARCH",
+      "needs": {
+        "env": [
+          {
+            "name": "CROSS_BASE_IMAGE",
+            "at": "ci/Dockerfile-cross:1"
+          },
+          {
+            "name": "CROSS_DEB_ARCH",
+            "at": "ci/Dockerfile-cross:4"
+          }
+        ]
+      },
+      "what": "Adds the target architecture's libraries to the cross image used for aarch64 Linux (Cross.toml:8).",
+      "note": "RUN step of ci/Dockerfile-cross, built by cross from $CROSS_BASE_IMAGE.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "ci",
+          "argv": [
+            "dpkg",
+            "--add-architecture",
+            "$CROSS_DEB_ARCH"
+          ],
+          "shell": true,
+          "declared_in": "ci/Dockerfile-cross:5"
+        },
+        {
+          "root": "ci",
+          "argv": [
+            "apt-get",
+            "update"
+          ],
+          "declared_in": "ci/Dockerfile-cross:6"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "spotify_player",
+      "interface": "CLI command client",
+      "root": ".",
+      "argv": [
+        "spotify_player",
+        "authenticate"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:418",
+      "has": "spotify_player authenticate",
+      "from_docs": true,
+      "what": "Runs every Spotify login flow (Web API identities, then librespot) before first use; opens the browser and waits for the loopback callback.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:49",
+      "has": "build --locked --release --target ${{ matrix.target }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "${{ matrix.dependencies }}"
+          ],
+          "shell": true,
+          "declared_in": ".github/workflows/cd.yml:37"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": ".github/workflows/cd.yml:40"
+          }
+        ]
+      },
+      "what": "Release build with the default features for x86_64 and aarch64 macOS, x86_64 Linux and Windows on a v*.*.* tag.",
+      "note": "The line writes ${{ matrix.cross_arch && 'cross' || 'cargo' }}: cargo for every target except aarch64-unknown-linux-gnu (cd.yml:26-27), which takes the cross entry. The apt step runs only for x86_64-unknown-linux-gnu (cd.yml:24, :36).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cross",
+        "build",
+        "--locked",
+        "--release",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:49",
+      "has": "build --locked --release --target ${{ matrix.target }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cross",
+            "--git",
+            "https://github.com/cross-rs/cross"
+          ],
+          "declared_in": ".github/workflows/cd.yml:46"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cross",
+            "at": ".github/workflows/cd.yml:46"
+          },
+          {
+            "name": "docker",
+            "at": "Cross.toml:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "CROSS_DEBUG",
+            "at": "Cross.toml:3"
+          },
+          {
+            "name": "RUST_BACKTRACE",
+            "at": "Cross.toml:4"
+          }
+        ]
+      },
+      "what": "Release build for aarch64-unknown-linux-gnu inside the cross image built from ci/Dockerfile-cross.",
+      "note": "Only where matrix.cross_arch is set (cd.yml:26-27); Cross.toml:7-8 points the target at ./ci/Dockerfile-cross.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--bin",
+        "spotify_player",
+        "--no-default-features"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:4",
+      "has": "cargo build --release --bin spotify_player --no-default-features",
+      "what": "Builds the binary for the Docker image without default features: no streaming, no media control, no rustls-tls.",
+      "note": "Builder stage FROM rust with WORKDIR app (Dockerfile:2); docker.yml builds and pushes this Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nix.yml:23",
+      "has": "nix build .",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/workflows/nix.yml:20"
+          }
+        ]
+      },
+      "what": "Builds the flake's default package (default.nix) when a pull request or a push to master changes spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), a path that does not exist at this commit: the lockfile is at the root.",
+      "note": "default.nix builds with buildNoDefaultFeatures (default.nix:99) and buildFeatures from withStreaming, withDaemon, withAudioBackend rodio, withMediaControl, withImage, withNotify, withSixel and withFuzzy (default.nix:101).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:129",
+      "has": "cargo install spotify_player --locked",
+      "from_docs": true,
+      "what": "Installs the published crate with the default features rodio-backend, media-control and rustls-tls.",
+      "note": "cargo install builds the crate from crates.io, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--no-default-features",
+        "--features",
+        "pulseaudio-backend,media-control,native-tls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:101",
+      "has": "cargo install spotify_player --no-default-features --features pulseaudio-backend,media-control,native-tls",
+      "from_docs": true,
+      "what": "Termux build variant: PulseAudio backend and native TLS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--no-default-features",
+        "--features",
+        "pulseaudio-backend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:288",
+      "has": "cargo install spotify_player --no-default-features --features pulseaudio-backend",
+      "from_docs": true,
+      "what": "Build variant with the PulseAudio audio backend instead of rodio.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--no-default-features"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:299",
+      "has": "cargo install spotify_player --no-default-features",
+      "from_docs": true,
+      "what": "Build variant without streaming (no audio backend).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--features",
+        "image"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:321",
+      "has": "cargo install spotify_player --features image",
+      "from_docs": true,
+      "what": "Build variant with cover images in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--features",
+        "pixelate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:353",
+      "has": "cargo install spotify_player --features pixelate",
+      "from_docs": true,
+      "what": "Build variant with pixelated cover images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--features",
+        "notify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:369",
+      "has": "cargo install spotify_player --features notify",
+      "from_docs": true,
+      "what": "Build variant with desktop notifications.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--features",
+        "daemon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:383",
+      "has": "cargo install spotify_player --features daemon",
+      "from_docs": true,
+      "what": "Build variant with the daemon mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "spotify_player",
+        "--no-default-features",
+        "--features",
+        "daemon,rodio-backend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:395",
+      "has": "cargo install spotify_player --no-default-features --features daemon,rodio-backend",
+      "from_docs": true,
+      "what": "Daemon build for macOS without media control.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "spotify_player",
+      "interface": "Terminal client",
+      "root": ".",
+      "argv": [
+        "./spotify_player",
+        "-c",
+        "./config",
+        "-C",
+        "./cache"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:13",
+      "has": "CMD [\"./spotify_player\", \"-c\", \"./config\", \"-C\", \"./cache\"]",
+      "what": "Starts the TUI in the Docker image with the config and cache folders of the image.",
+      "note": "Runs in /app of the distroless image (Dockerfile:11). Port 8080 is the UDP loopback socket for CLI commands (client_port), not an HTTP port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "spotify_player",
+      "interface": "Terminal client",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "aome510/spotify_player:latest"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:196",
+      "has": "docker run --rm -it aome510/spotify_player:latest",
+      "from_docs": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "docker pull aome510/spotify_player:latest",
+            "at": "README.md:190"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:196"
+          }
+        ]
+      },
+      "what": "Runs the published Docker image interactively with the image's own config and cache folders.",
+      "note": "Port 8080 is the client_port UDP loopback socket inside the container; the command publishes no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "spotify_player",
+      "interface": "Terminal client",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$APP_CONFIG_FOLDER:/app/config/",
+        "-v",
+        "$APP_CACHE_FOLDER:/app/cache/",
+        "-it",
+        "aome510/spotify_player:latest"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:202",
+      "has": "docker run --rm \\",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "APP_CONFIG_FOLDER",
+            "at": "README.md:203"
+          },
+          {
+            "name": "APP_CACHE_FOLDER",
+            "at": "README.md:204"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:202"
+          }
+        ]
+      },
+      "what": "Runs the published Docker image with the local config and cache folders mounted on /app/config and /app/cache.",
+      "note": "The command spans README.md:202-205.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "spotify_player",
+      "root": ".",
+      "argv": [
+        "spotify_player",
+        "-d"
+      ],
+      "interactive": false,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:386",
+      "has": "spotify_player -d",
+      "from_docs": true,
+      "what": "Starts the headless daemon that keeps the session and the integrated player and serves CLI commands, without the terminal UI (spotify_player/src/main.rs:168).",
+      "note": "Needs a binary built with the daemon feature (spotify_player/Cargo.toml:107), which is not in the default set (spotify_player/Cargo.toml:118). Port 8080 is the UDP loopback socket for CLI commands. Not supported on Windows (README.md:390).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "spotify_player",
+      "root": "spotify_player",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "convention",
+      "declared_in": "spotify_player/Cargo.toml:2",
+      "has": "name = \"spotify_player\"",
+      "what": "Starts the terminal client from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "spotify_player/src/main.rs:31",
+      "required": false,
+      "default_in": "spotify_player/src/main.rs:44",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:557",
+          "how": "reference"
+        }
+      ],
+      "what": "Log filter; off disables log files; set to spotify_player=info,librespot=info when unset."
+    },
+    {
+      "name": "PULSE_PROP_application.name",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/main.rs:86",
+      "required": false,
+      "feature": "pulseaudio-backend",
+      "default_in": "spotify_player/src/main.rs:87",
+      "set_in": [],
+      "what": "PulseAudio application name; the program sets it when absent."
+    },
+    {
+      "name": "PULSE_PROP_application.icon_name",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/main.rs:89",
+      "required": false,
+      "feature": "pulseaudio-backend",
+      "default_in": "spotify_player/src/main.rs:90",
+      "set_in": [],
+      "what": "PulseAudio icon name; the program sets it when absent."
+    },
+    {
+      "name": "PULSE_PROP_stream.description",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/main.rs:92",
+      "required": false,
+      "feature": "pulseaudio-backend",
+      "default_in": "spotify_player/src/main.rs:94",
+      "set_in": [],
+      "what": "PulseAudio stream description; defaults to the Connect device name."
+    },
+    {
+      "name": "PULSE_PROP_media.software",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/main.rs:102",
+      "required": false,
+      "feature": "pulseaudio-backend",
+      "default_in": "spotify_player/src/main.rs:103",
+      "set_in": [],
+      "what": "PulseAudio media software property; the program sets it when absent."
+    },
+    {
+      "name": "PULSE_PROP_media.role",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/main.rs:105",
+      "required": false,
+      "feature": "pulseaudio-backend",
+      "default_in": "spotify_player/src/main.rs:106",
+      "set_in": [],
+      "what": "PulseAudio media role; the program sets it to music when absent."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/ui/mod.rs:122",
+      "required": false,
+      "feature": "image",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal program name; iTerm.app selects the native iTerm2 image protocol."
+    },
+    {
+      "name": "LC_TERMINAL",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/ui/mod.rs:123",
+      "required": false,
+      "feature": "image",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal name forwarded over SSH; iTerm2 selects the native iTerm2 image protocol."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/event/clipboard.rs:87",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, wl-copy and wl-paste are used for the clipboard."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "spotify_player/src/event/clipboard.rs:95",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, xclip or xsel is used for the clipboard."
+    },
+    {
+      "name": "APP_CONFIG_FOLDER",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "README.md:203",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:203",
+          "how": "reference"
+        }
+      ],
+      "what": "Host folder mounted as /app/config in the documented docker run."
+    },
+    {
+      "name": "APP_CACHE_FOLDER",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "README.md:204",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:204",
+          "how": "reference"
+        }
+      ],
+      "what": "Host folder mounted as /app/cache in the documented docker run."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Colours cargo output in CI."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yml:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Backtraces in CI; Cross.toml:4 also passes it into the cross container."
+    },
+    {
+      "name": "RUST_FEATURES",
+      "secret": false,
+      "units": [
+        "spotify_player"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:54",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Feature list of the CI test and clippy runs: rodio-backend,media-control,image,notify,fzf."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:19",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:31",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account for the login and the image tag of the Docker workflow."
+    },
+    {
+      "name": "DOCKERHUB_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:20",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub credential for the image push."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "read_in": ".github/workflows/cd.yml:71",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nix.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow token for the release upload and for the Nix installer's GitHub access."
+    },
+    {
+      "name": "CROSS_DEBUG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Cross.toml:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Passed through by cross into the build container."
+    },
+    {
+      "name": "CROSS_BASE_IMAGE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "ci/Dockerfile-cross:2",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base image of the cross target, supplied by cross as a build argument."
+    },
+    {
+      "name": "CROSS_DEB_ARCH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "ci/Dockerfile-cross:5",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Debian architecture of the cross target, supplied by cross as a build argument."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Terminal client",
+      "unit": "spotify_player",
+      "method": "external provider",
+      "at": "spotify_player/src/auth.rs:227",
+      "has": "fn obtain_auth_code",
+      "checked_at": "spotify_player/src/auth.rs:206",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "README.md:61"
+      },
+      "external": "Spotify accounts service",
+      "needed_for": [
+        "Spotify account authorization",
+        "Startup and library load",
+        "Playback control",
+        "Catalog search",
+        "Library and playlist editing",
+        "Playback device switching",
+        "CLI command through the client socket",
+        "Playlist import and sync"
+      ],
+      "what": "OAuth authorization code with PKCE in the browser for each Web API identity, with the code received on the loopback redirect URI; the token is cached in the cache folder."
+    },
+    {
+      "interface": "Terminal client",
+      "unit": "spotify_player",
+      "method": "external provider",
+      "at": "spotify_player/src/auth.rs:112",
+      "has": "get_oauth_access_token(",
+      "checked_at": "spotify_player/src/auth.rs:374",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "README.md:61"
+      },
+      "external": "Spotify accounts service",
+      "needed_for": [
+        "Startup and library load",
+        "Integrated Connect streaming",
+        "Lyrics display",
+        "Session watch and token refresh"
+      ],
+      "what": "Browser login for the librespot session; librespot stores the credentials in the cache folder when the session connects (spotify_player/src/client/mod.rs:291)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "lyric_finder",
+      "what": "lyric_finder has no tests",
+      "why": "The crate has only src/lib.rs and an example; no #[test] and no CI step builds or tests it."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "spotify_player",
+      "what": "No tests of the TUI, the event handling or the CLI",
+      "why": "The 45 tests are unit tests of auth, client, middleware, state data and queue; nothing drives a terminal."
+    },
+    {
+      "class": "no_debug",
+      "unit": "spotify_player",
+      "what": "No debug configuration",
+      "why": "There is no launch.json or other debugger configuration; .vscode/settings.json and .dir-locals.el only configure rust-analyzer features and the clippy check."
+    },
+    {
+      "class": "not_established",
+      "unit": "spotify_player",
+      "what": "The Nix workflow never fires at this commit",
+      "why": "Its pull_request and push path filters name spotify_player/Cargo.lock (.github/workflows/nix.yml:7, :12), which is not tracked; the lockfile is Cargo.lock at the root."
+    },
+    {
+      "class": "other_kind",
+      "unit": "spotify_player",
+      "what": "Format and lint: cargo fmt --all -- --check (.github/workflows/ci.yml:51), cargo clippy with and without RUST_FEATURES (.github/workflows/ci.yml:57, :60), cargo-machete (.github/workflows/ci.yml:69), typos (.github/workflows/ci.yml:81), the same fmt and clippy in AGENTS.md:73-76",
+      "why": "Checks, not tests, builds or starts."
+    },
+    {
+      "class": "other_kind",
+      "unit": "spotify_player",
+      "what": "Release steps: 7z, sha256sum, tar and shasum packaging (.github/workflows/cd.yml:57-62), softprops/action-gh-release (.github/workflows/cd.yml:67), docker/build-push-action push (.github/workflows/docker.yml:28) and cargo publish (scripts/publish:11)",
+      "why": "Packaging and publishing, not a build the project runs to use it."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "scripts/theme_parse converts an iTerm2 colour scheme into theme entries",
+      "why": "Developer tool, not part of building, testing or running the project."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "spotify_player",
+      "what": "A Spotify Premium account",
+      "why": "README.md:61 says a Premium account is required; every start needs the Spotify login."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "spotify_player",
+      "what": "No test account or fixture login",
+      "why": "Logins go only to Spotify's accounts service; the repository has no seed or test user."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "spotify_player",
+      "what": "spotify_player/src/auth.rs:14 and spotify_player/src/auth.rs:15",
+      "why": "Hard-coded default Spotify client ids (public PKCE clients, no client secret); the values are deliberately not copied here."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "spotify_player",
+      "what": "player_event_hook_command and client_id_command of app.toml",
+      "why": "User programs run by the client (spotify_player/src/config/mod.rs:199); nothing in the repository supplies them."
+    }
+  ]
 }

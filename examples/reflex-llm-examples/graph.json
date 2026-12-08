@@ -8,11 +8,46 @@
       "tool": "pip",
       "manifest": "agentic_rag/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "agno", "google-genai", "google-generativeai", "pgvector", "postgresql", "psycopg", "sqlalchemy", "pypdf", "duckduckgo-search", "qdrant-client", "beautifulsoup4", "react-loading-icons", "uv", "docker"],
-      "start": {"command": "reflex run", "declared_in": "agentic_rag/README.md:86", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "agno",
+        "google-genai",
+        "google-generativeai",
+        "pgvector",
+        "postgresql",
+        "psycopg",
+        "sqlalchemy",
+        "pypdf",
+        "duckduckgo-search",
+        "qdrant-client",
+        "beautifulsoup4",
+        "react-loading-icons",
+        "uv",
+        "docker"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "agentic_rag/README.md:86",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on an uploaded PDF with an agentic RAG on Gemini, pgvector and web search."
     },
     {
       "name": null,
@@ -20,11 +55,39 @@
       "tool": "pip",
       "manifest": "ai_stock_analyst_agent/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "agno", "google-genai", "google-generativeai", "yfinance", "duckduckgo-search", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "ai_stock_analyst_agent/README.md:46", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "agno",
+        "google-genai",
+        "google-generativeai",
+        "yfinance",
+        "duckduckgo-search",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "ai_stock_analyst_agent/README.md:46",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app with an Agno agent on Gemini that analyses stocks from Yahoo Finance data and web search."
     },
     {
       "name": null,
@@ -32,11 +95,41 @@
       "tool": "pip",
       "manifest": "browser_use_locally/requirements.txt",
       "lockfile": null,
-      "languages": ["python", "javascript"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "browser-use", "langchain-ollama", "ollama", "playwright", "react", "chakra-ui", "next-themes", "uv"],
-      "start": {"command": "reflex run", "declared_in": "browser_use_locally/README.md:44", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "browser-use",
+        "langchain-ollama",
+        "ollama",
+        "playwright",
+        "react",
+        "chakra-ui",
+        "next-themes",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "browser_use_locally/README.md:44",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that automates a browser task described in text with Browser Use and a local Ollama model."
     },
     {
       "name": null,
@@ -44,11 +137,37 @@
       "tool": "pip",
       "manifest": "chat_with_github/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "embedchain", "ollama", "chromadb", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "chat_with_github/README.md:34", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "embedchain",
+        "ollama",
+        "chromadb",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "chat_with_github/README.md:34",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on a GitHub repository with an EmbedChain RAG on a local Ollama model."
     },
     {
       "name": null,
@@ -56,11 +175,41 @@
       "tool": "pip",
       "manifest": "chat_with_pdf_locally/requirements.txt",
       "lockfile": null,
-      "languages": ["python", "javascript"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "embedchain", "ollama", "chromadb", "react", "chakra-ui", "next-themes", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "chat_with_pdf_locally/README.md:38", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "embedchain",
+        "ollama",
+        "chromadb",
+        "react",
+        "chakra-ui",
+        "next-themes",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "chat_with_pdf_locally/README.md:38",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on an uploaded PDF with an EmbedChain RAG on a local Llama 3.2."
     },
     {
       "name": null,
@@ -68,11 +217,36 @@
       "tool": "pip",
       "manifest": "deepseek_r1_chatui/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "langchain", "ollama", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "deepseek_r1_chatui/README.md:31", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "langchain",
+        "ollama",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "deepseek_r1_chatui/README.md:31",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex ChatGPT-style web chat with DeepSeek-r1 running locally through Ollama."
     },
     {
       "name": null,
@@ -80,11 +254,41 @@
       "tool": "pip",
       "manifest": "deepseek_r1_rag/requirements.txt",
       "lockfile": null,
-      "languages": ["python", "javascript"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "ollama", "llamaindex", "huggingface", "react", "chakra-ui", "next-themes", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "deepseek_r1_rag/README.md:38", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "ollama",
+        "llamaindex",
+        "huggingface",
+        "react",
+        "chakra-ui",
+        "next-themes",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "deepseek_r1_rag/README.md:38",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on an uploaded PDF with a LlamaIndex RAG on a local DeepSeek-r1."
     },
     {
       "name": null,
@@ -92,11 +296,38 @@
       "tool": "pip",
       "manifest": "multi_modal_ai_agent/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "google-generativeai", "phidata", "duckduckgo-search", "agno", "tailwindcss", "uv"],
-      "start": {"command": "reflex run", "declared_in": "multi_modal_ai_agent/README.md:41", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "google-generativeai",
+        "phidata",
+        "duckduckgo-search",
+        "agno",
+        "tailwindcss",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "multi_modal_ai_agent/README.md:41",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on an uploaded video with a Gemini agent that also searches the web."
     },
     {
       "name": null,
@@ -104,11 +335,39 @@
       "tool": "pip",
       "manifest": "multi_modal_medical_agent/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "phidata", "agno", "google-generativeai", "duckduckgo-search", "pillow", "tailwindcss", "uv"],
-      "start": {"command": "reflex run", "declared_in": "multi_modal_medical_agent/README.md:46", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "phidata",
+        "agno",
+        "google-generativeai",
+        "duckduckgo-search",
+        "pillow",
+        "tailwindcss",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "multi_modal_medical_agent/README.md:46",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that analyses an uploaded medical image with a Gemini agent and web search."
     },
     {
       "name": null,
@@ -116,11 +375,37 @@
       "tool": "pip",
       "manifest": "news_agent/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "openai-swarm", "duckduckgo-search", "python-dotenv", "ollama", "uv"],
-      "start": {"command": "reflex run", "declared_in": "news_agent/README.md:40", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "openai-swarm",
+        "duckduckgo-search",
+        "python-dotenv",
+        "ollama",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "news_agent/README.md:40",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app where OpenAI Swarm agents on a local Llama 3.2 research news on a topic and write a summary."
     },
     {
       "name": null,
@@ -128,11 +413,35 @@
       "tool": "pip",
       "manifest": "open_deep_researcher/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "google-generativeai", "aiohttp", "uv"],
-      "start": {"command": "reflex run", "declared_in": "open_deep_researcher/README.md:74", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "google-generativeai",
+        "aiohttp",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "open_deep_researcher/README.md:74",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app of an iterative research agent on Gemini, SerpApi and Jina that writes a report on a query."
     },
     {
       "name": null,
@@ -140,11 +449,34 @@
       "tool": "pip",
       "manifest": "rag_app/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "google-generativeai", "uv"],
-      "start": {"command": "reflex run", "declared_in": null, "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "google-generativeai",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": null,
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex chat web app on Google Gemini."
     },
     {
       "name": null,
@@ -152,11 +484,40 @@
       "tool": "pip",
       "manifest": "rag_with_docling/requirements.txt",
       "lockfile": null,
-      "languages": ["python"],
-      "toolchains": [{"tool": "python", "version": "3.12", "declared_in": ".github/workflows/export.yml:36"}],
-      "technologies": ["python", "reflex", "agno", "llamaindex", "docling", "ollama", "huggingface", "pandas", "react-loading-icons", "uv"],
-      "start": {"command": "reflex run", "declared_in": "rag_with_docling/README.md:38", "port": null},
-      "build": {"command": "uv run reflex export", "declared_in": ".github/workflows/export.yml:43"}
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/export.yml:36"
+        }
+      ],
+      "technologies": [
+        "python",
+        "reflex",
+        "agno",
+        "llamaindex",
+        "docling",
+        "ollama",
+        "huggingface",
+        "pandas",
+        "react-loading-icons",
+        "uv"
+      ],
+      "start": {
+        "command": "reflex run",
+        "declared_in": "rag_with_docling/README.md:38",
+        "port": null
+      },
+      "build": {
+        "command": "uv run reflex export",
+        "declared_in": ".github/workflows/export.yml:43"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Reflex web app that answers questions on an uploaded Excel file with Docling and a local DeepSeek-r1."
     }
   ],
   "module_edges": [],
@@ -207,7 +568,11 @@
     {
       "registry": "postgresql",
       "type": "database",
-      "declared_in": ["agentic_rag/chat/components/chat.py:25", "agentic_rag/requirements.txt:7", "agentic_rag/requirements.txt:8"],
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:25",
+        "agentic_rag/requirements.txt:7",
+        "agentic_rag/requirements.txt:8"
+      ],
       "used_by": [
         "agentic_rag/chat/components/chat.py::get_agentic_rag_agent",
         "agentic_rag/chat/components/chat.py::State.handle_upload",
@@ -234,19 +599,33 @@
     {
       "name": "Yahoo Finance",
       "type": "servizio o API",
-      "declared_in": ["ai_stock_analyst_agent/requirements.txt:5"],
-      "used_by": ["ai_stock_analyst_agent/agent/agent.py::State._create_agent"]
+      "declared_in": [
+        "ai_stock_analyst_agent/requirements.txt:5"
+      ],
+      "used_by": [
+        "ai_stock_analyst_agent/agent/agent.py::State._create_agent"
+      ]
     },
     {
       "registry": "github",
       "type": "servizio o API",
-      "declared_in": ["chat_with_github/chat/chat.py:8", "news_agent/requirements.txt:2", ".github/workflows/export.yml:6"],
-      "used_by": ["chat_with_github/chat/chat.py::State.get_loader", "chat_with_github/chat/chat.py::State.handle_repo_input"]
+      "declared_in": [
+        "chat_with_github/chat/chat.py:8",
+        "news_agent/requirements.txt:2",
+        ".github/workflows/export.yml:6"
+      ],
+      "used_by": [
+        "chat_with_github/chat/chat.py::State.get_loader",
+        "chat_with_github/chat/chat.py::State.handle_repo_input"
+      ]
     },
     {
       "registry": "huggingface",
       "type": "servizio o API",
-      "declared_in": ["deepseek_r1_rag/requirements.txt:4", "rag_with_docling/requirements.txt:5"],
+      "declared_in": [
+        "deepseek_r1_rag/requirements.txt:4",
+        "rag_with_docling/requirements.txt:5"
+      ],
       "used_by": [
         "deepseek_r1_rag/chat/components/chat.py::State.setup_llamaindex",
         "rag_with_docling/chat/chat.py::State.handle_upload"
@@ -256,316 +635,1299 @@
       "name": "SerpApi",
       "type": "servizio o API",
       "url": "https://serpapi.com/search",
-      "declared_in": ["open_deep_researcher/researcher/researcher.py:15"],
-      "used_by": ["open_deep_researcher/researcher/researcher.py::perform_search_async"]
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:15"
+      ],
+      "used_by": [
+        "open_deep_researcher/researcher/researcher.py::perform_search_async"
+      ]
     },
     {
       "registry": "jina-reader",
       "type": "servizio o API",
       "url": "https://r.jina.ai/",
-      "declared_in": ["open_deep_researcher/researcher/researcher.py:16"],
-      "used_by": ["open_deep_researcher/researcher/researcher.py::fetch_webpage_text_async"]
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:16"
+      ],
+      "used_by": [
+        "open_deep_researcher/researcher/researcher.py::fetch_webpage_text_async"
+      ]
     },
     {
       "name": "External websites",
       "type": "servizio o API",
-      "declared_in": ["browser_use_locally/browser_agent/browser_agent.py:30"],
-      "used_by": ["browser_use_locally/browser_agent/browser_agent.py::State.run_search"]
+      "declared_in": [
+        "browser_use_locally/browser_agent/browser_agent.py:30"
+      ],
+      "used_by": [
+        "browser_use_locally/browser_agent/browser_agent.py::State.run_search"
+      ]
     },
     {
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/export.yml:1"],
-      "used_by": [".github/workflows/export.yml"]
+      "declared_in": [
+        ".github/workflows/export.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/export.yml"
+      ]
     },
     {
       "name": "PyPI",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/export.yml:40"],
-      "used_by": [".github/workflows/export.yml"]
+      "declared_in": [
+        ".github/workflows/export.yml:40"
+      ],
+      "used_by": [
+        ".github/workflows/export.yml"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
-      "declared_in": ["agentic_rag/README.md:52"],
-      "used_by": ["agentic_rag/README.md"]
+      "declared_in": [
+        "agentic_rag/README.md:52"
+      ],
+      "used_by": [
+        "agentic_rag/README.md"
+      ]
     }
   ],
   "entry_points": {
     "route": [
-      {"module": "agentic_rag", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "agentic_rag/chat/chat.py::index", "at": "agentic_rag/chat/chat.py:36"},
-      {"module": "ai_stock_analyst_agent", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "ai_stock_analyst_agent/agent/agent.py::index", "at": "ai_stock_analyst_agent/agent/agent.py:374"},
-      {"module": "browser_use_locally", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "browser_use_locally/browser_agent/browser_agent.py::index", "at": "browser_use_locally/browser_agent/browser_agent.py:90"},
-      {"module": "chat_with_github", "method": "GET", "path": "/", "literal": "route=\"/\"", "handler": "chat_with_github/chat/chat.py::index", "at": "chat_with_github/chat/chat.py:366"},
-      {"module": "chat_with_pdf_locally", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "chat_with_pdf_locally/chat/chat.py::index", "at": "chat_with_pdf_locally/chat/chat.py:36"},
-      {"module": "deepseek_r1_chatui", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "deepseek_r1_chatui/chat/chat.py::index", "at": "deepseek_r1_chatui/chat/chat.py:29"},
-      {"module": "deepseek_r1_rag", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "deepseek_r1_rag/chat/chat.py::index", "at": "deepseek_r1_rag/chat/chat.py:36"},
-      {"module": "multi_modal_ai_agent", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index", "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:179"},
-      {"module": "multi_modal_medical_agent", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "multi_modal_medical_agent/agent/agent.py::index", "at": "multi_modal_medical_agent/agent/agent.py:262"},
-      {"module": "news_agent", "method": "GET", "path": "/", "literal": "route=\"/\"", "handler": "news_agent/news_agent/news_agent.py::news_page", "at": "news_agent/news_agent/news_agent.py:184"},
-      {"module": "open_deep_researcher", "method": "GET", "path": "/", "literal": "app.add_page(index", "handler": "open_deep_researcher/researcher/researcher.py::index", "at": "open_deep_researcher/researcher/researcher.py:392"},
-      {"module": "rag_app", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "rag_app/rag_app/rag_app.py::index", "at": "rag_app/rag_app/rag_app.py:12"},
-      {"module": "rag_with_docling", "method": "GET", "path": "/", "literal": "app.add_page(index)", "handler": "rag_with_docling/chat/chat.py::index", "at": "rag_with_docling/chat/chat.py:412"}
+      {
+        "module": "agentic_rag",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "agentic_rag/chat/chat.py::index",
+        "at": "agentic_rag/chat/chat.py:36"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::index",
+        "at": "ai_stock_analyst_agent/agent/agent.py:374"
+      },
+      {
+        "module": "browser_use_locally",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "browser_use_locally/browser_agent/browser_agent.py::index",
+        "at": "browser_use_locally/browser_agent/browser_agent.py:90"
+      },
+      {
+        "module": "chat_with_github",
+        "method": "GET",
+        "path": "/",
+        "literal": "route=\"/\"",
+        "handler": "chat_with_github/chat/chat.py::index",
+        "at": "chat_with_github/chat/chat.py:366"
+      },
+      {
+        "module": "chat_with_pdf_locally",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "chat_with_pdf_locally/chat/chat.py::index",
+        "at": "chat_with_pdf_locally/chat/chat.py:36"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "deepseek_r1_chatui/chat/chat.py::index",
+        "at": "deepseek_r1_chatui/chat/chat.py:29"
+      },
+      {
+        "module": "deepseek_r1_rag",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "deepseek_r1_rag/chat/chat.py::index",
+        "at": "deepseek_r1_rag/chat/chat.py:36"
+      },
+      {
+        "module": "multi_modal_ai_agent",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index",
+        "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:179"
+      },
+      {
+        "module": "multi_modal_medical_agent",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "multi_modal_medical_agent/agent/agent.py::index",
+        "at": "multi_modal_medical_agent/agent/agent.py:262"
+      },
+      {
+        "module": "news_agent",
+        "method": "GET",
+        "path": "/",
+        "literal": "route=\"/\"",
+        "handler": "news_agent/news_agent/news_agent.py::news_page",
+        "at": "news_agent/news_agent/news_agent.py:184"
+      },
+      {
+        "module": "open_deep_researcher",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index",
+        "handler": "open_deep_researcher/researcher/researcher.py::index",
+        "at": "open_deep_researcher/researcher/researcher.py:392"
+      },
+      {
+        "module": "rag_app",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "rag_app/rag_app/rag_app.py::index",
+        "at": "rag_app/rag_app/rag_app.py:12"
+      },
+      {
+        "module": "rag_with_docling",
+        "method": "GET",
+        "path": "/",
+        "literal": "app.add_page(index)",
+        "handler": "rag_with_docling/chat/chat.py::index",
+        "at": "rag_with_docling/chat/chat.py:412"
+      }
     ],
     "page": [
-      {"module": "agentic_rag", "title": "Agentic RAG using Gemini 2.0 Flash", "rendered_by": "agentic_rag/chat/chat.py::index", "at": "agentic_rag/chat/chat.py:5", "route": "/"},
-      {"module": "ai_stock_analyst_agent", "title": "AI Finance Agent", "rendered_by": "ai_stock_analyst_agent/agent/agent.py::index", "at": "ai_stock_analyst_agent/agent/agent.py:343", "route": "/"},
-      {"module": "browser_use_locally", "title": "Open Source Operator using Browser Use", "rendered_by": "browser_use_locally/browser_agent/browser_agent.py::index", "at": "browser_use_locally/browser_agent/browser_agent.py:45", "route": "/"},
-      {"module": "chat_with_github", "title": "GitHub Repository Chat", "rendered_by": "chat_with_github/chat/chat.py::index", "at": "chat_with_github/chat/chat.py:272", "route": "/"},
-      {"module": "chat_with_pdf_locally", "title": "Chat with PDF using Llama 3.2", "rendered_by": "chat_with_pdf_locally/chat/chat.py::index", "at": "chat_with_pdf_locally/chat/chat.py:5", "route": "/"},
-      {"module": "deepseek_r1_chatui", "title": "Chat with DeepSeek-r1 Locally", "rendered_by": "deepseek_r1_chatui/chat/chat.py::index", "at": "deepseek_r1_chatui/chat/chat.py:8", "route": "/"},
-      {"module": "deepseek_r1_rag", "title": "Chat with DeepSeek-R1", "rendered_by": "deepseek_r1_rag/chat/chat.py::index", "at": "deepseek_r1_rag/chat/chat.py:5", "route": "/"},
-      {"module": "multi_modal_ai_agent", "title": "Multimodal AI Agent", "rendered_by": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index", "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:87", "route": "/"},
-      {"module": "multi_modal_medical_agent", "title": "Medical Imaging Analysis Agent", "rendered_by": "multi_modal_medical_agent/agent/agent.py::index", "at": "multi_modal_medical_agent/agent/agent.py:246", "route": "/"},
-      {"module": "news_agent", "title": "AI News Agent", "rendered_by": "news_agent/news_agent/news_agent.py::news_page", "at": "news_agent/news_agent/news_agent.py:137", "route": "/"},
-      {"module": "open_deep_researcher", "title": "Research Assistant", "rendered_by": "open_deep_researcher/researcher/researcher.py::index", "at": "open_deep_researcher/researcher/researcher.py:314", "route": "/"},
-      {"module": "rag_app", "title": "User Profile Data / gemini-1.5-flash", "rendered_by": "rag_app/rag_app/rag_app.py::index", "at": "rag_app/rag_app/rag_app.py:7", "route": "/"},
-      {"module": "rag_with_docling", "title": "Chat with Excel using DeepSeek-R1", "rendered_by": "rag_with_docling/chat/chat.py::index", "at": "rag_with_docling/chat/chat.py:379", "route": "/"}
+      {
+        "module": "agentic_rag",
+        "title": "Agentic RAG using Gemini 2.0 Flash",
+        "rendered_by": "agentic_rag/chat/chat.py::index",
+        "at": "agentic_rag/chat/chat.py:5",
+        "route": "/"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "title": "AI Finance Agent",
+        "rendered_by": "ai_stock_analyst_agent/agent/agent.py::index",
+        "at": "ai_stock_analyst_agent/agent/agent.py:343",
+        "route": "/"
+      },
+      {
+        "module": "browser_use_locally",
+        "title": "Open Source Operator using Browser Use",
+        "rendered_by": "browser_use_locally/browser_agent/browser_agent.py::index",
+        "at": "browser_use_locally/browser_agent/browser_agent.py:45",
+        "route": "/"
+      },
+      {
+        "module": "chat_with_github",
+        "title": "GitHub Repository Chat",
+        "rendered_by": "chat_with_github/chat/chat.py::index",
+        "at": "chat_with_github/chat/chat.py:272",
+        "route": "/"
+      },
+      {
+        "module": "chat_with_pdf_locally",
+        "title": "Chat with PDF using Llama 3.2",
+        "rendered_by": "chat_with_pdf_locally/chat/chat.py::index",
+        "at": "chat_with_pdf_locally/chat/chat.py:5",
+        "route": "/"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "title": "Chat with DeepSeek-r1 Locally",
+        "rendered_by": "deepseek_r1_chatui/chat/chat.py::index",
+        "at": "deepseek_r1_chatui/chat/chat.py:8",
+        "route": "/"
+      },
+      {
+        "module": "deepseek_r1_rag",
+        "title": "Chat with DeepSeek-R1",
+        "rendered_by": "deepseek_r1_rag/chat/chat.py::index",
+        "at": "deepseek_r1_rag/chat/chat.py:5",
+        "route": "/"
+      },
+      {
+        "module": "multi_modal_ai_agent",
+        "title": "Multimodal AI Agent",
+        "rendered_by": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index",
+        "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:87",
+        "route": "/"
+      },
+      {
+        "module": "multi_modal_medical_agent",
+        "title": "Medical Imaging Analysis Agent",
+        "rendered_by": "multi_modal_medical_agent/agent/agent.py::index",
+        "at": "multi_modal_medical_agent/agent/agent.py:246",
+        "route": "/"
+      },
+      {
+        "module": "news_agent",
+        "title": "AI News Agent",
+        "rendered_by": "news_agent/news_agent/news_agent.py::news_page",
+        "at": "news_agent/news_agent/news_agent.py:137",
+        "route": "/"
+      },
+      {
+        "module": "open_deep_researcher",
+        "title": "Research Assistant",
+        "rendered_by": "open_deep_researcher/researcher/researcher.py::index",
+        "at": "open_deep_researcher/researcher/researcher.py:314",
+        "route": "/"
+      },
+      {
+        "module": "rag_app",
+        "title": "User Profile Data / gemini-1.5-flash",
+        "rendered_by": "rag_app/rag_app/rag_app.py::index",
+        "at": "rag_app/rag_app/rag_app.py:7",
+        "route": "/"
+      },
+      {
+        "module": "rag_with_docling",
+        "title": "Chat with Excel using DeepSeek-R1",
+        "rendered_by": "rag_with_docling/chat/chat.py::index",
+        "at": "rag_with_docling/chat/chat.py:379",
+        "route": "/"
+      }
     ],
     "action": [
-      {"module": "agentic_rag", "label": "New Chat", "in": "agentic_rag/chat/chat.py", "at": "agentic_rag/chat/chat.py:15", "handler": "agentic_rag/chat/components/chat.py::State.create_new_chat", "does": "creates a new chat thread"},
-      {"module": "agentic_rag", "label": "Add to Knowledge Base", "in": "agentic_rag/chat/components/chat.py", "at": "agentic_rag/chat/components/chat.py:489", "handler": "agentic_rag/chat/components/chat.py::State.handle_upload", "does": "uploads a PDF and indexes it into PostgreSQL pgvector"},
-      {"module": "agentic_rag", "label": "Clear Knowledge Base", "in": "agentic_rag/chat/components/chat.py", "at": "agentic_rag/chat/components/chat.py:495", "handler": "agentic_rag/chat/components/chat.py::State.clear_knowledge_base", "does": "deletes all vectors from pgvector and clears state"},
-      {"module": "agentic_rag", "label": "Send", "in": "agentic_rag/chat/components/chat.py", "at": "agentic_rag/chat/components/chat.py:445", "handler": "agentic_rag/chat/components/chat.py::State.process_question", "does": "streams an Agentic RAG answer using Gemini and DuckDuckGo"},
-
-      {"module": "ai_stock_analyst_agent", "label": "New Chat", "in": "ai_stock_analyst_agent/agent/agent.py", "at": "ai_stock_analyst_agent/agent/agent.py:353", "handler": "ai_stock_analyst_agent/agent/agent.py::State.create_new_chat", "does": "starts a new chat thread"},
-      {"module": "ai_stock_analyst_agent", "label": "Analyze (form)", "in": "ai_stock_analyst_agent/agent/agent.py", "at": "ai_stock_analyst_agent/agent/agent.py:267", "handler": "ai_stock_analyst_agent/agent/agent.py::State.process_question", "does": "streams a financial report for the submitted stock question"},
-      {"module": "ai_stock_analyst_agent", "label": "Analyze (watchlist)", "in": "ai_stock_analyst_agent/agent/agent.py", "at": "ai_stock_analyst_agent/agent/agent.py:308", "handler": "ai_stock_analyst_agent/agent/agent.py::State.process_question", "does": "analyzes a specific watchlist ticker symbol"},
-      {"module": "ai_stock_analyst_agent", "label": "Remove watchlist ticker", "in": "ai_stock_analyst_agent/agent/agent.py", "at": "ai_stock_analyst_agent/agent/agent.py:302", "handler": "ai_stock_analyst_agent/agent/agent.py::State.remove_from_watchlist", "does": "removes a ticker symbol from the watchlist"},
-      {"module": "ai_stock_analyst_agent", "label": "Add", "in": "ai_stock_analyst_agent/agent/agent.py", "at": "ai_stock_analyst_agent/agent/agent.py:332", "handler": "ai_stock_analyst_agent/agent/agent.py::State.add_to_watchlist", "does": "adds a ticker symbol to the sidebar watchlist"},
-
-      {"module": "browser_use_locally", "label": "Task description", "in": "browser_use_locally/browser_agent/browser_agent.py", "at": "browser_use_locally/browser_agent/browser_agent.py:53", "handler": "browser_use_locally/browser_agent/browser_agent.py::State", "does": "updates task_description via Reflex auto-setter"},
-      {"module": "browser_use_locally", "label": "Run Task", "in": "browser_use_locally/browser_agent/browser_agent.py", "at": "browser_use_locally/browser_agent/browser_agent.py:60", "handler": "browser_use_locally/browser_agent/browser_agent.py::State.execute_task", "does": "executes browser automation with Ollama Qwen 2.5 and Playwright"},
-
-      {"module": "chat_with_github", "label": "Theme toggle", "in": "chat_with_github/chat/chat.py", "at": "chat_with_github/chat/chat.py:267", "does": "toggles light and dark color mode on the client"},
-      {"module": "chat_with_github", "label": "Github Repo input", "in": "chat_with_github/chat/chat.py", "at": "chat_with_github/chat/chat.py:325", "handler": "chat_with_github/chat/chat.py::State.update_repo", "does": "updates target GitHub repository name"},
-      {"module": "chat_with_github", "label": "Process", "in": "chat_with_github/chat/chat.py", "at": "chat_with_github/chat/chat.py:338", "handler": "chat_with_github/chat/chat.py::State.handle_repo_input", "does": "loads and embeds the GitHub repository into Chroma"},
-      {"module": "chat_with_github", "label": "Send", "in": "chat_with_github/chat/chat.py", "at": "chat_with_github/chat/chat.py:220", "handler": "chat_with_github/chat/chat.py::State.process_question", "does": "answers a question about the indexed repository"},
-
-      {"module": "chat_with_pdf_locally", "label": "New Chat", "in": "chat_with_pdf_locally/chat/chat.py", "at": "chat_with_pdf_locally/chat/chat.py:15", "handler": "chat_with_pdf_locally/chat/components/chat.py::State.create_new_chat", "does": "creates a new chat thread"},
-      {"module": "chat_with_pdf_locally", "label": "Add to Knowledge Base", "in": "chat_with_pdf_locally/chat/components/chat.py", "at": "chat_with_pdf_locally/chat/components/chat.py:306", "handler": "chat_with_pdf_locally/chat/components/chat.py::State.handle_upload", "does": "saves PDF and indexes it into local Chroma with Ollama embeddings"},
-      {"module": "chat_with_pdf_locally", "label": "Send", "in": "chat_with_pdf_locally/chat/components/chat.py", "at": "chat_with_pdf_locally/chat/components/chat.py:261", "handler": "chat_with_pdf_locally/chat/components/chat.py::State.process_question", "does": "answers a question using Chroma retrieval and Ollama Llama 3.2"},
-
-      {"module": "deepseek_r1_chatui", "label": "Create chat", "in": "deepseek_r1_chatui/chat/components/navbar.py", "at": "deepseek_r1_chatui/chat/components/navbar.py:75", "handler": "deepseek_r1_chatui/chat/state.py::State.create_chat", "does": "creates and selects a named chat thread"},
-      {"module": "deepseek_r1_chatui", "label": "Select chat", "in": "deepseek_r1_chatui/chat/components/navbar.py", "at": "deepseek_r1_chatui/chat/components/navbar.py:15", "handler": "deepseek_r1_chatui/chat/state.py::State.set_chat", "does": "switches active chat thread"},
-      {"module": "deepseek_r1_chatui", "label": "Delete chat", "in": "deepseek_r1_chatui/chat/components/navbar.py", "at": "deepseek_r1_chatui/chat/components/navbar.py:22", "handler": "deepseek_r1_chatui/chat/state.py::State.delete_chat", "does": "deletes the active chat thread"},
-      {"module": "deepseek_r1_chatui", "label": "Send", "in": "deepseek_r1_chatui/chat/components/chat.py", "at": "deepseek_r1_chatui/chat/components/chat.py:94", "handler": "deepseek_r1_chatui/chat/state.py::State.process_question", "does": "streams a reply from Ollama DeepSeek-R1"},
-
-      {"module": "deepseek_r1_rag", "label": "New Chat", "in": "deepseek_r1_rag/chat/chat.py", "at": "deepseek_r1_rag/chat/chat.py:15", "handler": "deepseek_r1_rag/chat/components/chat.py::State.create_new_chat", "does": "creates a new chat thread"},
-      {"module": "deepseek_r1_rag", "label": "Add to Knowledge Base", "in": "deepseek_r1_rag/chat/components/chat.py", "at": "deepseek_r1_rag/chat/components/chat.py:341", "handler": "deepseek_r1_rag/chat/components/chat.py::State.handle_upload", "does": "uploads PDF and initializes LlamaIndex with Hugging Face embeddings"},
-      {"module": "deepseek_r1_rag", "label": "Send", "in": "deepseek_r1_rag/chat/components/chat.py", "at": "deepseek_r1_rag/chat/components/chat.py:296", "handler": "deepseek_r1_rag/chat/components/chat.py::State.process_question", "does": "queries the LlamaIndex engine with Ollama DeepSeek-R1"},
-
-      {"module": "multi_modal_ai_agent", "label": "Upload", "in": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py", "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:126", "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload", "does": "saves an uploaded video file to Reflex upload storage"},
-      {"module": "multi_modal_ai_agent", "label": "Analyze & Research", "in": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py", "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:152", "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.analyze_video", "does": "uploads the video to Gemini and requests a description"},
-
-      {"module": "multi_modal_medical_agent", "label": "Upload Image", "in": "multi_modal_medical_agent/agent/agent.py", "at": "multi_modal_medical_agent/agent/agent.py:186", "handler": "multi_modal_medical_agent/agent/agent.py::MedicalState.handle_upload", "does": "saves an uploaded medical image to Reflex upload storage"},
-      {"module": "multi_modal_medical_agent", "label": "Analyze Image", "in": "multi_modal_medical_agent/agent/agent.py", "at": "multi_modal_medical_agent/agent/agent.py:224", "handler": "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image", "does": "resizes the image, runs Gemini + DuckDuckGo analysis, and deletes the file"},
-
-      {"module": "news_agent", "label": "Topic input", "in": "news_agent/news_agent/news_agent.py", "at": "news_agent/news_agent/news_agent.py:145", "handler": "news_agent/news_agent/news_agent.py::State.update_topic", "does": "updates the news search topic"},
-      {"module": "news_agent", "label": "Process News", "in": "news_agent/news_agent/news_agent.py", "at": "news_agent/news_agent/news_agent.py:150", "handler": "news_agent/news_agent/news_agent.py::State.process_news", "does": "runs the Swarm news search and synthesis workflow"},
-      {"module": "news_agent", "label": "Copy the Summary", "in": "news_agent/news_agent/news_agent.py", "at": "news_agent/news_agent/news_agent.py:167", "does": "copies the generated news summary to the browser clipboard"},
-
-      {"module": "open_deep_researcher", "label": "Research Query/Topic", "in": "open_deep_researcher/researcher/researcher.py", "at": "open_deep_researcher/researcher/researcher.py:330", "handler": "open_deep_researcher/researcher/researcher.py::ResearchState", "does": "updates user_query via Reflex auto-setter"},
-      {"module": "open_deep_researcher", "label": "Start Research", "in": "open_deep_researcher/researcher/researcher.py", "at": "open_deep_researcher/researcher/researcher.py:335", "handler": "open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit", "does": "runs iterative Gemini, SerpApi, and Jina Reader research"},
-
-      {"module": "rag_app", "label": "Unit radio", "in": "rag_app/rag_app/rag/shared/profile_components.py", "at": "rag_app/rag_app/rag/shared/profile_components.py:14", "handler": "rag_app/rag_app/rag/state.py::State.set_units", "does": "switches metric and imperial profile units"},
-      {"module": "rag_app", "label": "Profile dropdowns", "in": "rag_app/rag_app/rag/shared/profile_components.py", "at": "rag_app/rag_app/rag/shared/profile_components.py:44", "handler": "rag_app/rag_app/rag/state.py::State.set_profile_stats", "does": "stores physical stats and lifestyle selections into State.data"},
-      {"module": "rag_app", "label": "send", "in": "rag_app/rag_app/rag/shared/chat.py", "at": "rag_app/rag_app/rag/shared/chat.py:41", "handler": "rag_app/rag_app/rag/state.py::State.send_prompt", "does": "sends the prompt to the Gemini 1.5 Flash chat session"},
-
-      {"module": "rag_with_docling", "label": "New Chat", "in": "rag_with_docling/chat/chat.py", "at": "rag_with_docling/chat/chat.py:391", "handler": "rag_with_docling/chat/chat.py::State.create_new_chat", "does": "creates a new chat thread"},
-      {"module": "rag_with_docling", "label": "Add to Knowledge Base", "in": "rag_with_docling/chat/chat.py", "at": "rag_with_docling/chat/chat.py:353", "handler": "rag_with_docling/chat/chat.py::State.handle_upload", "does": "parses the uploaded Excel file with Docling and builds a LlamaIndex index"},
-      {"module": "rag_with_docling", "label": "Process", "in": "rag_with_docling/chat/chat.py", "at": "rag_with_docling/chat/chat.py:304", "handler": "rag_with_docling/chat/chat.py::State.process_query", "does": "streams an Ollama DeepSeek-R1 answer grounded in the Excel index"}
+      {
+        "module": "agentic_rag",
+        "label": "New Chat",
+        "in": "agentic_rag/chat/chat.py",
+        "at": "agentic_rag/chat/chat.py:15",
+        "handler": "agentic_rag/chat/components/chat.py::State.create_new_chat",
+        "does": "creates a new chat thread"
+      },
+      {
+        "module": "agentic_rag",
+        "label": "Add to Knowledge Base",
+        "in": "agentic_rag/chat/components/chat.py",
+        "at": "agentic_rag/chat/components/chat.py:489",
+        "handler": "agentic_rag/chat/components/chat.py::State.handle_upload",
+        "does": "uploads a PDF and indexes it into PostgreSQL pgvector"
+      },
+      {
+        "module": "agentic_rag",
+        "label": "Clear Knowledge Base",
+        "in": "agentic_rag/chat/components/chat.py",
+        "at": "agentic_rag/chat/components/chat.py:495",
+        "handler": "agentic_rag/chat/components/chat.py::State.clear_knowledge_base",
+        "does": "deletes all vectors from pgvector and clears state"
+      },
+      {
+        "module": "agentic_rag",
+        "label": "Send",
+        "in": "agentic_rag/chat/components/chat.py",
+        "at": "agentic_rag/chat/components/chat.py:445",
+        "handler": "agentic_rag/chat/components/chat.py::State.process_question",
+        "does": "streams an Agentic RAG answer using Gemini and DuckDuckGo"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "label": "New Chat",
+        "in": "ai_stock_analyst_agent/agent/agent.py",
+        "at": "ai_stock_analyst_agent/agent/agent.py:353",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::State.create_new_chat",
+        "does": "starts a new chat thread"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "label": "Analyze (form)",
+        "in": "ai_stock_analyst_agent/agent/agent.py",
+        "at": "ai_stock_analyst_agent/agent/agent.py:267",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::State.process_question",
+        "does": "streams a financial report for the submitted stock question"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "label": "Analyze (watchlist)",
+        "in": "ai_stock_analyst_agent/agent/agent.py",
+        "at": "ai_stock_analyst_agent/agent/agent.py:308",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::State.process_question",
+        "does": "analyzes a specific watchlist ticker symbol"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "label": "Remove watchlist ticker",
+        "in": "ai_stock_analyst_agent/agent/agent.py",
+        "at": "ai_stock_analyst_agent/agent/agent.py:302",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::State.remove_from_watchlist",
+        "does": "removes a ticker symbol from the watchlist"
+      },
+      {
+        "module": "ai_stock_analyst_agent",
+        "label": "Add",
+        "in": "ai_stock_analyst_agent/agent/agent.py",
+        "at": "ai_stock_analyst_agent/agent/agent.py:332",
+        "handler": "ai_stock_analyst_agent/agent/agent.py::State.add_to_watchlist",
+        "does": "adds a ticker symbol to the sidebar watchlist"
+      },
+      {
+        "module": "browser_use_locally",
+        "label": "Task description",
+        "in": "browser_use_locally/browser_agent/browser_agent.py",
+        "at": "browser_use_locally/browser_agent/browser_agent.py:53",
+        "handler": "browser_use_locally/browser_agent/browser_agent.py::State",
+        "does": "updates task_description via Reflex auto-setter"
+      },
+      {
+        "module": "browser_use_locally",
+        "label": "Run Task",
+        "in": "browser_use_locally/browser_agent/browser_agent.py",
+        "at": "browser_use_locally/browser_agent/browser_agent.py:60",
+        "handler": "browser_use_locally/browser_agent/browser_agent.py::State.execute_task",
+        "does": "executes browser automation with Ollama Qwen 2.5 and Playwright"
+      },
+      {
+        "module": "chat_with_github",
+        "label": "Theme toggle",
+        "in": "chat_with_github/chat/chat.py",
+        "at": "chat_with_github/chat/chat.py:267",
+        "does": "toggles light and dark color mode on the client"
+      },
+      {
+        "module": "chat_with_github",
+        "label": "Github Repo input",
+        "in": "chat_with_github/chat/chat.py",
+        "at": "chat_with_github/chat/chat.py:325",
+        "handler": "chat_with_github/chat/chat.py::State.update_repo",
+        "does": "updates target GitHub repository name"
+      },
+      {
+        "module": "chat_with_github",
+        "label": "Process",
+        "in": "chat_with_github/chat/chat.py",
+        "at": "chat_with_github/chat/chat.py:338",
+        "handler": "chat_with_github/chat/chat.py::State.handle_repo_input",
+        "does": "loads and embeds the GitHub repository into Chroma"
+      },
+      {
+        "module": "chat_with_github",
+        "label": "Send",
+        "in": "chat_with_github/chat/chat.py",
+        "at": "chat_with_github/chat/chat.py:220",
+        "handler": "chat_with_github/chat/chat.py::State.process_question",
+        "does": "answers a question about the indexed repository"
+      },
+      {
+        "module": "chat_with_pdf_locally",
+        "label": "New Chat",
+        "in": "chat_with_pdf_locally/chat/chat.py",
+        "at": "chat_with_pdf_locally/chat/chat.py:15",
+        "handler": "chat_with_pdf_locally/chat/components/chat.py::State.create_new_chat",
+        "does": "creates a new chat thread"
+      },
+      {
+        "module": "chat_with_pdf_locally",
+        "label": "Add to Knowledge Base",
+        "in": "chat_with_pdf_locally/chat/components/chat.py",
+        "at": "chat_with_pdf_locally/chat/components/chat.py:306",
+        "handler": "chat_with_pdf_locally/chat/components/chat.py::State.handle_upload",
+        "does": "saves PDF and indexes it into local Chroma with Ollama embeddings"
+      },
+      {
+        "module": "chat_with_pdf_locally",
+        "label": "Send",
+        "in": "chat_with_pdf_locally/chat/components/chat.py",
+        "at": "chat_with_pdf_locally/chat/components/chat.py:261",
+        "handler": "chat_with_pdf_locally/chat/components/chat.py::State.process_question",
+        "does": "answers a question using Chroma retrieval and Ollama Llama 3.2"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "label": "Create chat",
+        "in": "deepseek_r1_chatui/chat/components/navbar.py",
+        "at": "deepseek_r1_chatui/chat/components/navbar.py:75",
+        "handler": "deepseek_r1_chatui/chat/state.py::State.create_chat",
+        "does": "creates and selects a named chat thread"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "label": "Select chat",
+        "in": "deepseek_r1_chatui/chat/components/navbar.py",
+        "at": "deepseek_r1_chatui/chat/components/navbar.py:15",
+        "handler": "deepseek_r1_chatui/chat/state.py::State.set_chat",
+        "does": "switches active chat thread"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "label": "Delete chat",
+        "in": "deepseek_r1_chatui/chat/components/navbar.py",
+        "at": "deepseek_r1_chatui/chat/components/navbar.py:22",
+        "handler": "deepseek_r1_chatui/chat/state.py::State.delete_chat",
+        "does": "deletes the active chat thread"
+      },
+      {
+        "module": "deepseek_r1_chatui",
+        "label": "Send",
+        "in": "deepseek_r1_chatui/chat/components/chat.py",
+        "at": "deepseek_r1_chatui/chat/components/chat.py:94",
+        "handler": "deepseek_r1_chatui/chat/state.py::State.process_question",
+        "does": "streams a reply from Ollama DeepSeek-R1"
+      },
+      {
+        "module": "deepseek_r1_rag",
+        "label": "New Chat",
+        "in": "deepseek_r1_rag/chat/chat.py",
+        "at": "deepseek_r1_rag/chat/chat.py:15",
+        "handler": "deepseek_r1_rag/chat/components/chat.py::State.create_new_chat",
+        "does": "creates a new chat thread"
+      },
+      {
+        "module": "deepseek_r1_rag",
+        "label": "Add to Knowledge Base",
+        "in": "deepseek_r1_rag/chat/components/chat.py",
+        "at": "deepseek_r1_rag/chat/components/chat.py:341",
+        "handler": "deepseek_r1_rag/chat/components/chat.py::State.handle_upload",
+        "does": "uploads PDF and initializes LlamaIndex with Hugging Face embeddings"
+      },
+      {
+        "module": "deepseek_r1_rag",
+        "label": "Send",
+        "in": "deepseek_r1_rag/chat/components/chat.py",
+        "at": "deepseek_r1_rag/chat/components/chat.py:296",
+        "handler": "deepseek_r1_rag/chat/components/chat.py::State.process_question",
+        "does": "queries the LlamaIndex engine with Ollama DeepSeek-R1"
+      },
+      {
+        "module": "multi_modal_ai_agent",
+        "label": "Upload",
+        "in": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py",
+        "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:126",
+        "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload",
+        "does": "saves an uploaded video file to Reflex upload storage"
+      },
+      {
+        "module": "multi_modal_ai_agent",
+        "label": "Analyze & Research",
+        "in": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py",
+        "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:152",
+        "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.analyze_video",
+        "does": "uploads the video to Gemini and requests a description"
+      },
+      {
+        "module": "multi_modal_medical_agent",
+        "label": "Upload Image",
+        "in": "multi_modal_medical_agent/agent/agent.py",
+        "at": "multi_modal_medical_agent/agent/agent.py:186",
+        "handler": "multi_modal_medical_agent/agent/agent.py::MedicalState.handle_upload",
+        "does": "saves an uploaded medical image to Reflex upload storage"
+      },
+      {
+        "module": "multi_modal_medical_agent",
+        "label": "Analyze Image",
+        "in": "multi_modal_medical_agent/agent/agent.py",
+        "at": "multi_modal_medical_agent/agent/agent.py:224",
+        "handler": "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image",
+        "does": "resizes the image, runs Gemini + DuckDuckGo analysis, and deletes the file"
+      },
+      {
+        "module": "news_agent",
+        "label": "Topic input",
+        "in": "news_agent/news_agent/news_agent.py",
+        "at": "news_agent/news_agent/news_agent.py:145",
+        "handler": "news_agent/news_agent/news_agent.py::State.update_topic",
+        "does": "updates the news search topic"
+      },
+      {
+        "module": "news_agent",
+        "label": "Process News",
+        "in": "news_agent/news_agent/news_agent.py",
+        "at": "news_agent/news_agent/news_agent.py:150",
+        "handler": "news_agent/news_agent/news_agent.py::State.process_news",
+        "does": "runs the Swarm news search and synthesis workflow"
+      },
+      {
+        "module": "news_agent",
+        "label": "Copy the Summary",
+        "in": "news_agent/news_agent/news_agent.py",
+        "at": "news_agent/news_agent/news_agent.py:167",
+        "does": "copies the generated news summary to the browser clipboard"
+      },
+      {
+        "module": "open_deep_researcher",
+        "label": "Research Query/Topic",
+        "in": "open_deep_researcher/researcher/researcher.py",
+        "at": "open_deep_researcher/researcher/researcher.py:330",
+        "handler": "open_deep_researcher/researcher/researcher.py::ResearchState",
+        "does": "updates user_query via Reflex auto-setter"
+      },
+      {
+        "module": "open_deep_researcher",
+        "label": "Start Research",
+        "in": "open_deep_researcher/researcher/researcher.py",
+        "at": "open_deep_researcher/researcher/researcher.py:335",
+        "handler": "open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit",
+        "does": "runs iterative Gemini, SerpApi, and Jina Reader research"
+      },
+      {
+        "module": "rag_app",
+        "label": "Unit radio",
+        "in": "rag_app/rag_app/rag/shared/profile_components.py",
+        "at": "rag_app/rag_app/rag/shared/profile_components.py:14",
+        "handler": "rag_app/rag_app/rag/state.py::State.set_units",
+        "does": "switches metric and imperial profile units"
+      },
+      {
+        "module": "rag_app",
+        "label": "Profile dropdowns",
+        "in": "rag_app/rag_app/rag/shared/profile_components.py",
+        "at": "rag_app/rag_app/rag/shared/profile_components.py:44",
+        "handler": "rag_app/rag_app/rag/state.py::State.set_profile_stats",
+        "does": "stores physical stats and lifestyle selections into State.data"
+      },
+      {
+        "module": "rag_app",
+        "label": "send",
+        "in": "rag_app/rag_app/rag/shared/chat.py",
+        "at": "rag_app/rag_app/rag/shared/chat.py:41",
+        "handler": "rag_app/rag_app/rag/state.py::State.send_prompt",
+        "does": "sends the prompt to the Gemini 1.5 Flash chat session"
+      },
+      {
+        "module": "rag_with_docling",
+        "label": "New Chat",
+        "in": "rag_with_docling/chat/chat.py",
+        "at": "rag_with_docling/chat/chat.py:391",
+        "handler": "rag_with_docling/chat/chat.py::State.create_new_chat",
+        "does": "creates a new chat thread"
+      },
+      {
+        "module": "rag_with_docling",
+        "label": "Add to Knowledge Base",
+        "in": "rag_with_docling/chat/chat.py",
+        "at": "rag_with_docling/chat/chat.py:353",
+        "handler": "rag_with_docling/chat/chat.py::State.handle_upload",
+        "does": "parses the uploaded Excel file with Docling and builds a LlamaIndex index"
+      },
+      {
+        "module": "rag_with_docling",
+        "label": "Process",
+        "in": "rag_with_docling/chat/chat.py",
+        "at": "rag_with_docling/chat/chat.py:304",
+        "handler": "rag_with_docling/chat/chat.py::State.process_query",
+        "does": "streams an Ollama DeepSeek-R1 answer grounded in the Excel index"
+      }
     ],
     "workflow": [
-      {"module": null, "name": "Check Export", "at": ".github/workflows/export.yml:1", "triggers": ["push (main)", "pull_request (main)"]}
+      {
+        "module": null,
+        "name": "Check Export",
+        "at": ".github/workflows/export.yml:1",
+        "triggers": [
+          "push (main)",
+          "pull_request (main)"
+        ]
+      }
     ]
   },
   "routes": [
-    {"module": "agentic_rag", "method": "GET", "path": "/", "handler": "agentic_rag/chat/chat.py::index", "at": "agentic_rag/chat/chat.py:36", "callers": []},
-    {"module": "ai_stock_analyst_agent", "method": "GET", "path": "/", "handler": "ai_stock_analyst_agent/agent/agent.py::index", "at": "ai_stock_analyst_agent/agent/agent.py:374", "callers": []},
-    {"module": "browser_use_locally", "method": "GET", "path": "/", "handler": "browser_use_locally/browser_agent/browser_agent.py::index", "at": "browser_use_locally/browser_agent/browser_agent.py:90", "callers": []},
-    {"module": "chat_with_github", "method": "GET", "path": "/", "handler": "chat_with_github/chat/chat.py::index", "at": "chat_with_github/chat/chat.py:366", "callers": []},
-    {"module": "chat_with_pdf_locally", "method": "GET", "path": "/", "handler": "chat_with_pdf_locally/chat/chat.py::index", "at": "chat_with_pdf_locally/chat/chat.py:36", "callers": []},
-    {"module": "deepseek_r1_chatui", "method": "GET", "path": "/", "handler": "deepseek_r1_chatui/chat/chat.py::index", "at": "deepseek_r1_chatui/chat/chat.py:29", "callers": []},
-    {"module": "deepseek_r1_rag", "method": "GET", "path": "/", "handler": "deepseek_r1_rag/chat/chat.py::index", "at": "deepseek_r1_rag/chat/chat.py:36", "callers": []},
-    {"module": "multi_modal_ai_agent", "method": "GET", "path": "/", "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index", "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:179", "callers": []},
-    {"module": "multi_modal_medical_agent", "method": "GET", "path": "/", "handler": "multi_modal_medical_agent/agent/agent.py::index", "at": "multi_modal_medical_agent/agent/agent.py:262", "callers": []},
-    {"module": "news_agent", "method": "GET", "path": "/", "handler": "news_agent/news_agent/news_agent.py::news_page", "at": "news_agent/news_agent/news_agent.py:184", "callers": []},
-    {"module": "open_deep_researcher", "method": "GET", "path": "/", "handler": "open_deep_researcher/researcher/researcher.py::index", "at": "open_deep_researcher/researcher/researcher.py:392", "callers": []},
-    {"module": "rag_app", "method": "GET", "path": "/", "handler": "rag_app/rag_app/rag_app.py::index", "at": "rag_app/rag_app/rag_app.py:12", "callers": []},
-    {"module": "rag_with_docling", "method": "GET", "path": "/", "handler": "rag_with_docling/chat/chat.py::index", "at": "rag_with_docling/chat/chat.py:412", "callers": []}
+    {
+      "module": "agentic_rag",
+      "method": "GET",
+      "path": "/",
+      "handler": "agentic_rag/chat/chat.py::index",
+      "at": "agentic_rag/chat/chat.py:36",
+      "callers": []
+    },
+    {
+      "module": "ai_stock_analyst_agent",
+      "method": "GET",
+      "path": "/",
+      "handler": "ai_stock_analyst_agent/agent/agent.py::index",
+      "at": "ai_stock_analyst_agent/agent/agent.py:374",
+      "callers": []
+    },
+    {
+      "module": "browser_use_locally",
+      "method": "GET",
+      "path": "/",
+      "handler": "browser_use_locally/browser_agent/browser_agent.py::index",
+      "at": "browser_use_locally/browser_agent/browser_agent.py:90",
+      "callers": []
+    },
+    {
+      "module": "chat_with_github",
+      "method": "GET",
+      "path": "/",
+      "handler": "chat_with_github/chat/chat.py::index",
+      "at": "chat_with_github/chat/chat.py:366",
+      "callers": []
+    },
+    {
+      "module": "chat_with_pdf_locally",
+      "method": "GET",
+      "path": "/",
+      "handler": "chat_with_pdf_locally/chat/chat.py::index",
+      "at": "chat_with_pdf_locally/chat/chat.py:36",
+      "callers": []
+    },
+    {
+      "module": "deepseek_r1_chatui",
+      "method": "GET",
+      "path": "/",
+      "handler": "deepseek_r1_chatui/chat/chat.py::index",
+      "at": "deepseek_r1_chatui/chat/chat.py:29",
+      "callers": []
+    },
+    {
+      "module": "deepseek_r1_rag",
+      "method": "GET",
+      "path": "/",
+      "handler": "deepseek_r1_rag/chat/chat.py::index",
+      "at": "deepseek_r1_rag/chat/chat.py:36",
+      "callers": []
+    },
+    {
+      "module": "multi_modal_ai_agent",
+      "method": "GET",
+      "path": "/",
+      "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index",
+      "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:179",
+      "callers": []
+    },
+    {
+      "module": "multi_modal_medical_agent",
+      "method": "GET",
+      "path": "/",
+      "handler": "multi_modal_medical_agent/agent/agent.py::index",
+      "at": "multi_modal_medical_agent/agent/agent.py:262",
+      "callers": []
+    },
+    {
+      "module": "news_agent",
+      "method": "GET",
+      "path": "/",
+      "handler": "news_agent/news_agent/news_agent.py::news_page",
+      "at": "news_agent/news_agent/news_agent.py:184",
+      "callers": []
+    },
+    {
+      "module": "open_deep_researcher",
+      "method": "GET",
+      "path": "/",
+      "handler": "open_deep_researcher/researcher/researcher.py::index",
+      "at": "open_deep_researcher/researcher/researcher.py:392",
+      "callers": []
+    },
+    {
+      "module": "rag_app",
+      "method": "GET",
+      "path": "/",
+      "handler": "rag_app/rag_app/rag_app.py::index",
+      "at": "rag_app/rag_app/rag_app.py:12",
+      "callers": []
+    },
+    {
+      "module": "rag_with_docling",
+      "method": "GET",
+      "path": "/",
+      "handler": "rag_with_docling/chat/chat.py::index",
+      "at": "rag_with_docling/chat/chat.py:412",
+      "callers": []
+    }
   ],
   "external_calls": [
-    {"caller": "agentic_rag/chat/components/chat.py:52", "to": "geminiai", "what": "GeminiEmbedder generates embeddings for PDF chunks", "used_by": ["agentic_rag/chat/components/chat.py::State.handle_upload"]},
-    {"caller": "agentic_rag/chat/components/chat.py:288", "to": "geminiai", "what": "Agno Agent streams answers from gemini-2.0-flash", "used_by": ["agentic_rag/chat/components/chat.py::State.process_question"]},
-    {"caller": "agentic_rag/chat/components/chat.py:247", "to": "postgresql", "what": "PgVector upserts PDF chunks and embeddings into ai.pdf_documents_v2"},
-    {"caller": "agentic_rag/chat/components/chat.py:288", "to": "postgresql", "what": "Agno queries ai.pdf_documents_v2 and reads/writes pdf_agent_memory and pdf_agent_sessions"},
-    {"caller": "agentic_rag/chat/components/chat.py:334", "to": "postgresql", "what": "PgVector deletes all vectors in ai.pdf_documents_v2"},
-    {"caller": "agentic_rag/chat/components/chat.py:102", "to": "DuckDuckGo", "what": "Agno DuckDuckGoTools fallback web search during agent.run", "used_by": ["agentic_rag/chat/components/chat.py::State.process_question"]},
-
-    {"caller": "ai_stock_analyst_agent/agent/agent.py:153", "to": "geminiai", "what": "Agno Agent streams stock analysis from gemini-2.0-flash-exp"},
-    {"caller": "ai_stock_analyst_agent/agent/agent.py:91", "to": "Yahoo Finance", "what": "YFinanceTools fetches live stock prices, fundamentals, history, ratings, and news", "used_by": ["ai_stock_analyst_agent/agent/agent.py::State.process_question"]},
-
-    {"caller": "browser_use_locally/browser_agent/browser_agent.py:32", "to": "ollama", "what": "ChatOllama drives browser_use Agent with qwen2.5:latest", "used_by": ["browser_use_locally/browser_agent/browser_agent.py::State.execute_task"]},
-    {"caller": "browser_use_locally/browser_agent/browser_agent.py:38", "to": "External websites", "what": "browser_use Agent navigates arbitrary websites via local Playwright browser", "used_by": ["browser_use_locally/browser_agent/browser_agent.py::State.execute_task"]},
-
-    {"caller": "chat_with_github/chat/chat.py:130", "to": "github", "what": "EmbedChain GithubLoader fetches repository contents using GITHUB_TOKEN"},
-    {"caller": "chat_with_github/chat/chat.py:130", "to": "ollama", "what": "EmbedChain requests llama3:instruct embeddings from http://localhost:11434"},
-    {"caller": "chat_with_github/chat/chat.py:107", "to": "ollama", "what": "EmbedChain sends RAG prompt to llama3:instruct at http://localhost:11434"},
-
-    {"caller": "chat_with_pdf_locally/chat/components/chat.py:151", "to": "ollama", "what": "EmbedChain requests llama3.2:latest embeddings from http://localhost:11434"},
-    {"caller": "chat_with_pdf_locally/chat/components/chat.py:118", "to": "ollama", "what": "EmbedChain sends PDF RAG query to llama3.2:latest at http://localhost:11434"},
-
-    {"caller": "deepseek_r1_chatui/chat/state.py:97", "to": "ollama", "what": "ollama.AsyncClient streams chat responses from deepseek-r1:1.5b"},
-
-    {"caller": "deepseek_r1_rag/chat/components/chat.py:93", "to": "huggingface", "what": "HuggingFaceEmbedding downloads BAAI/bge-large-en-v1.5 weights", "used_by": ["deepseek_r1_rag/chat/components/chat.py::State.handle_upload"]},
-    {"caller": "deepseek_r1_rag/chat/components/chat.py:142", "to": "ollama", "what": "LlamaIndex streams RAG query responses from deepseek-r1:1.5b"},
-
-    {"caller": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:63", "to": "geminiai", "what": "Uploads video file to Gemini Files API and polls status"},
-    {"caller": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:69", "to": "geminiai", "what": "Generates video description with gemini-2.0-flash"},
-
-    {"caller": "multi_modal_medical_agent/agent/agent.py:118", "to": "geminiai", "what": "Phidata Agent sends resized medical image and radiology prompt to gemini-2.0-flash-exp"},
-    {"caller": "multi_modal_medical_agent/agent/agent.py:89", "to": "DuckDuckGo", "what": "Phidata DuckDuckGo tool searches medical literature and protocols", "used_by": ["multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image"]},
-
-    {"caller": "news_agent/news_agent/news_agent.py:23", "to": "DuckDuckGo", "what": "DDGS().text retrieves up to 3 recent news articles for the topic", "used_by": ["news_agent/news_agent/news_agent.py::State.process_news"]},
-    {"caller": "news_agent/news_agent/news_agent.py:103", "to": "ollama", "what": "OpenAI Swarm search_agent runs against llama3.2 via OPENAI_BASE_URL"},
-    {"caller": "news_agent/news_agent/news_agent.py:113", "to": "ollama", "what": "OpenAI Swarm summary_agent synthesizes collected news via llama3.2"},
-
-    {"caller": "open_deep_researcher/researcher/researcher.py:28", "to": "geminiai", "what": "gemini-1.5-flash generates queries, evaluates usefulness, extracts context, and writes final report", "used_by": ["open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit"]},
-    {"caller": "open_deep_researcher/researcher/researcher.py:66", "to": "SerpApi", "what": "GET https://serpapi.com/search retrieves Google organic result links", "used_by": ["open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit"]},
-    {"caller": "open_deep_researcher/researcher/researcher.py:84", "to": "jina-reader", "what": "GET https://r.jina.ai/{url} fetches extracted text of each candidate webpage", "used_by": ["open_deep_researcher/researcher/researcher.py::ResearchState.process_link"]},
-
-    {"caller": "rag_app/rag_app/rag/state.py:100", "to": "geminiai", "what": "Gemini 1.5 Flash chat_session.send_message answers with injected user profile context", "used_by": ["rag_app/rag_app/rag/state.py::State.send_prompt"]},
-
-    {"caller": "rag_with_docling/chat/chat.py:129", "to": "huggingface", "what": "HuggingFaceEmbedding downloads BAAI/bge-large-en-v1.5 weights", "used_by": ["rag_with_docling/chat/chat.py::State.handle_upload"]},
-    {"caller": "rag_with_docling/chat/chat.py:205", "to": "ollama", "what": "LlamaIndex query engine streams spreadsheet answers from deepseek-r1:1.5b"},
-
-    {"caller": ".github/workflows/export.yml:40", "to": "PyPI", "what": "uv pip install -r requirements.txt installs Python packages for each app in CI"},
-    {"caller": "news_agent/requirements.txt:2", "to": "github", "what": "pip/uv clones openai/swarm from GitHub during news_agent dependency installation"},
-    {"caller": "agentic_rag/README.md:52", "to": "docker-hub", "what": "documented docker run pulls agnohq/pgvector:16 container image"}
+    {
+      "caller": "agentic_rag/chat/components/chat.py:52",
+      "to": "geminiai",
+      "what": "GeminiEmbedder generates embeddings for PDF chunks",
+      "used_by": [
+        "agentic_rag/chat/components/chat.py::State.handle_upload"
+      ]
+    },
+    {
+      "caller": "agentic_rag/chat/components/chat.py:288",
+      "to": "geminiai",
+      "what": "Agno Agent streams answers from gemini-2.0-flash",
+      "used_by": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ]
+    },
+    {
+      "caller": "agentic_rag/chat/components/chat.py:247",
+      "to": "postgresql",
+      "what": "PgVector upserts PDF chunks and embeddings into ai.pdf_documents_v2"
+    },
+    {
+      "caller": "agentic_rag/chat/components/chat.py:288",
+      "to": "postgresql",
+      "what": "Agno queries ai.pdf_documents_v2 and reads/writes pdf_agent_memory and pdf_agent_sessions"
+    },
+    {
+      "caller": "agentic_rag/chat/components/chat.py:334",
+      "to": "postgresql",
+      "what": "PgVector deletes all vectors in ai.pdf_documents_v2"
+    },
+    {
+      "caller": "agentic_rag/chat/components/chat.py:102",
+      "to": "DuckDuckGo",
+      "what": "Agno DuckDuckGoTools fallback web search during agent.run",
+      "used_by": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ]
+    },
+    {
+      "caller": "ai_stock_analyst_agent/agent/agent.py:153",
+      "to": "geminiai",
+      "what": "Agno Agent streams stock analysis from gemini-2.0-flash-exp"
+    },
+    {
+      "caller": "ai_stock_analyst_agent/agent/agent.py:91",
+      "to": "Yahoo Finance",
+      "what": "YFinanceTools fetches live stock prices, fundamentals, history, ratings, and news",
+      "used_by": [
+        "ai_stock_analyst_agent/agent/agent.py::State.process_question"
+      ]
+    },
+    {
+      "caller": "browser_use_locally/browser_agent/browser_agent.py:32",
+      "to": "ollama",
+      "what": "ChatOllama drives browser_use Agent with qwen2.5:latest",
+      "used_by": [
+        "browser_use_locally/browser_agent/browser_agent.py::State.execute_task"
+      ]
+    },
+    {
+      "caller": "browser_use_locally/browser_agent/browser_agent.py:38",
+      "to": "External websites",
+      "what": "browser_use Agent navigates arbitrary websites via local Playwright browser",
+      "used_by": [
+        "browser_use_locally/browser_agent/browser_agent.py::State.execute_task"
+      ]
+    },
+    {
+      "caller": "chat_with_github/chat/chat.py:130",
+      "to": "github",
+      "what": "EmbedChain GithubLoader fetches repository contents using GITHUB_TOKEN"
+    },
+    {
+      "caller": "chat_with_github/chat/chat.py:130",
+      "to": "ollama",
+      "what": "EmbedChain requests llama3:instruct embeddings from http://localhost:11434"
+    },
+    {
+      "caller": "chat_with_github/chat/chat.py:107",
+      "to": "ollama",
+      "what": "EmbedChain sends RAG prompt to llama3:instruct at http://localhost:11434"
+    },
+    {
+      "caller": "chat_with_pdf_locally/chat/components/chat.py:151",
+      "to": "ollama",
+      "what": "EmbedChain requests llama3.2:latest embeddings from http://localhost:11434"
+    },
+    {
+      "caller": "chat_with_pdf_locally/chat/components/chat.py:118",
+      "to": "ollama",
+      "what": "EmbedChain sends PDF RAG query to llama3.2:latest at http://localhost:11434"
+    },
+    {
+      "caller": "deepseek_r1_chatui/chat/state.py:97",
+      "to": "ollama",
+      "what": "ollama.AsyncClient streams chat responses from deepseek-r1:1.5b"
+    },
+    {
+      "caller": "deepseek_r1_rag/chat/components/chat.py:93",
+      "to": "huggingface",
+      "what": "HuggingFaceEmbedding downloads BAAI/bge-large-en-v1.5 weights",
+      "used_by": [
+        "deepseek_r1_rag/chat/components/chat.py::State.handle_upload"
+      ]
+    },
+    {
+      "caller": "deepseek_r1_rag/chat/components/chat.py:142",
+      "to": "ollama",
+      "what": "LlamaIndex streams RAG query responses from deepseek-r1:1.5b"
+    },
+    {
+      "caller": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:63",
+      "to": "geminiai",
+      "what": "Uploads video file to Gemini Files API and polls status"
+    },
+    {
+      "caller": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:69",
+      "to": "geminiai",
+      "what": "Generates video description with gemini-2.0-flash"
+    },
+    {
+      "caller": "multi_modal_medical_agent/agent/agent.py:118",
+      "to": "geminiai",
+      "what": "Phidata Agent sends resized medical image and radiology prompt to gemini-2.0-flash-exp"
+    },
+    {
+      "caller": "multi_modal_medical_agent/agent/agent.py:89",
+      "to": "DuckDuckGo",
+      "what": "Phidata DuckDuckGo tool searches medical literature and protocols",
+      "used_by": [
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image"
+      ]
+    },
+    {
+      "caller": "news_agent/news_agent/news_agent.py:23",
+      "to": "DuckDuckGo",
+      "what": "DDGS().text retrieves up to 3 recent news articles for the topic",
+      "used_by": [
+        "news_agent/news_agent/news_agent.py::State.process_news"
+      ]
+    },
+    {
+      "caller": "news_agent/news_agent/news_agent.py:103",
+      "to": "ollama",
+      "what": "OpenAI Swarm search_agent runs against llama3.2 via OPENAI_BASE_URL"
+    },
+    {
+      "caller": "news_agent/news_agent/news_agent.py:113",
+      "to": "ollama",
+      "what": "OpenAI Swarm summary_agent synthesizes collected news via llama3.2"
+    },
+    {
+      "caller": "open_deep_researcher/researcher/researcher.py:28",
+      "to": "geminiai",
+      "what": "gemini-1.5-flash generates queries, evaluates usefulness, extracts context, and writes final report",
+      "used_by": [
+        "open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit"
+      ]
+    },
+    {
+      "caller": "open_deep_researcher/researcher/researcher.py:66",
+      "to": "SerpApi",
+      "what": "GET https://serpapi.com/search retrieves Google organic result links",
+      "used_by": [
+        "open_deep_researcher/researcher/researcher.py::ResearchState.handle_submit"
+      ]
+    },
+    {
+      "caller": "open_deep_researcher/researcher/researcher.py:84",
+      "to": "jina-reader",
+      "what": "GET https://r.jina.ai/{url} fetches extracted text of each candidate webpage",
+      "used_by": [
+        "open_deep_researcher/researcher/researcher.py::ResearchState.process_link"
+      ]
+    },
+    {
+      "caller": "rag_app/rag_app/rag/state.py:100",
+      "to": "geminiai",
+      "what": "Gemini 1.5 Flash chat_session.send_message answers with injected user profile context",
+      "used_by": [
+        "rag_app/rag_app/rag/state.py::State.send_prompt"
+      ]
+    },
+    {
+      "caller": "rag_with_docling/chat/chat.py:129",
+      "to": "huggingface",
+      "what": "HuggingFaceEmbedding downloads BAAI/bge-large-en-v1.5 weights",
+      "used_by": [
+        "rag_with_docling/chat/chat.py::State.handle_upload"
+      ]
+    },
+    {
+      "caller": "rag_with_docling/chat/chat.py:205",
+      "to": "ollama",
+      "what": "LlamaIndex query engine streams spreadsheet answers from deepseek-r1:1.5b"
+    },
+    {
+      "caller": ".github/workflows/export.yml:40",
+      "to": "PyPI",
+      "what": "uv pip install -r requirements.txt installs Python packages for each app in CI"
+    },
+    {
+      "caller": "news_agent/requirements.txt:2",
+      "to": "github",
+      "what": "pip/uv clones openai/swarm from GitHub during news_agent dependency installation"
+    },
+    {
+      "caller": "agentic_rag/README.md:52",
+      "to": "docker-hub",
+      "what": "documented docker run pulls agnohq/pgvector:16 container image"
+    }
   ],
   "stores": {
     "postgres/ai.pdf_documents_v2": {
       "node_type": "entità",
       "kind": "PostgreSQL pgvector table",
-      "declared_in": ["agentic_rag/chat/components/chat.py:48", "agentic_rag/README.md:71"],
-      "writes": ["agentic_rag/chat/components/chat.py::State.handle_upload", "agentic_rag/chat/components/chat.py::State.clear_knowledge_base"],
-      "reads": ["agentic_rag/chat/components/chat.py::State.process_question"]
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:48",
+        "agentic_rag/README.md:71"
+      ],
+      "writes": [
+        "agentic_rag/chat/components/chat.py::State.handle_upload",
+        "agentic_rag/chat/components/chat.py::State.clear_knowledge_base"
+      ],
+      "reads": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ]
     },
     "postgres/pdf_agent_memory": {
       "node_type": "entità",
       "kind": "PostgreSQL table (Agno PgMemoryDb)",
-      "declared_in": ["agentic_rag/chat/components/chat.py:41"],
-      "writes": ["agentic_rag/chat/components/chat.py::State.process_question"],
-      "reads": ["agentic_rag/chat/components/chat.py::State.process_question"]
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:41"
+      ],
+      "writes": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ],
+      "reads": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ]
     },
     "postgres/pdf_agent_sessions": {
       "node_type": "entità",
       "kind": "PostgreSQL table (Agno PostgresAgentStorage)",
-      "declared_in": ["agentic_rag/chat/components/chat.py:66"],
-      "writes": ["agentic_rag/chat/components/chat.py::State.process_question"],
-      "reads": ["agentic_rag/chat/components/chat.py::State.process_question"]
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:66"
+      ],
+      "writes": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ],
+      "reads": [
+        "agentic_rag/chat/components/chat.py::State.process_question"
+      ]
     },
     "files/agentic_rag_temp": {
       "node_type": "filesystem",
       "kind": "temporary directory storing uploaded PDF files",
-      "declared_in": ["agentic_rag/chat/components/chat.py:228"],
-      "writes": ["agentic_rag/chat/components/chat.py::State.handle_upload"],
-      "reads": ["agentic_rag/chat/components/chat.py::State.handle_upload"]
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:228"
+      ],
+      "writes": [
+        "agentic_rag/chat/components/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "agentic_rag/chat/components/chat.py::State.handle_upload"
+      ]
     },
     "chroma/chat_with_github": {
       "node_type": "filesystem",
       "kind": "embedded ChromaDB vector store in temporary directory",
-      "declared_in": ["chat_with_github/chat/chat.py:55", "chat_with_github/chat/chat.py:77"],
-      "writes": ["chat_with_github/chat/chat.py::State.handle_repo_input"],
-      "reads": ["chat_with_github/chat/chat.py::State.process_question"]
+      "declared_in": [
+        "chat_with_github/chat/chat.py:55",
+        "chat_with_github/chat/chat.py:77"
+      ],
+      "writes": [
+        "chat_with_github/chat/chat.py::State.handle_repo_input"
+      ],
+      "reads": [
+        "chat_with_github/chat/chat.py::State.process_question"
+      ]
     },
     "files/chat_with_pdf_locally_uploads": {
       "node_type": "filesystem",
       "kind": "Reflex upload directory storing uploaded PDFs",
-      "declared_in": ["chat_with_pdf_locally/chat/components/chat.py:139"],
-      "writes": ["chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"],
-      "reads": ["chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"]
+      "declared_in": [
+        "chat_with_pdf_locally/chat/components/chat.py:139"
+      ],
+      "writes": [
+        "chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"
+      ]
     },
     "chroma/chat_with_pdf_locally": {
       "node_type": "filesystem",
       "kind": "embedded ChromaDB vector store in temporary directory",
-      "declared_in": ["chat_with_pdf_locally/chat/components/chat.py:74", "chat_with_pdf_locally/chat/components/chat.py:92"],
-      "writes": ["chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"],
-      "reads": ["chat_with_pdf_locally/chat/components/chat.py::State.process_question"]
+      "declared_in": [
+        "chat_with_pdf_locally/chat/components/chat.py:74",
+        "chat_with_pdf_locally/chat/components/chat.py:92"
+      ],
+      "writes": [
+        "chat_with_pdf_locally/chat/components/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "chat_with_pdf_locally/chat/components/chat.py::State.process_question"
+      ]
     },
     "files/deepseek_r1_rag_temp": {
       "node_type": "filesystem",
       "kind": "temporary directory storing uploaded PDFs for SimpleDirectoryReader",
-      "declared_in": ["deepseek_r1_rag/chat/components/chat.py:172"],
-      "writes": ["deepseek_r1_rag/chat/components/chat.py::State.handle_upload"],
-      "reads": ["deepseek_r1_rag/chat/components/chat.py::State.setup_llamaindex"]
+      "declared_in": [
+        "deepseek_r1_rag/chat/components/chat.py:172"
+      ],
+      "writes": [
+        "deepseek_r1_rag/chat/components/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "deepseek_r1_rag/chat/components/chat.py::State.setup_llamaindex"
+      ]
     },
     "files/multi_modal_ai_agent_uploads": {
       "node_type": "filesystem",
       "kind": "Reflex upload directory storing uploaded videos",
-      "declared_in": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:28"],
-      "writes": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload"],
-      "reads": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.analyze_video", "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index"]
+      "declared_in": [
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:28"
+      ],
+      "writes": [
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload"
+      ],
+      "reads": [
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.analyze_video",
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index"
+      ]
     },
     "files/multi_modal_medical_agent_uploads": {
       "node_type": "filesystem",
       "kind": "Reflex upload directory storing uploaded and resized medical images until deleted",
-      "declared_in": ["multi_modal_medical_agent/agent/agent.py:71"],
-      "writes": ["multi_modal_medical_agent/agent/agent.py::MedicalState.handle_upload", "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image"],
-      "reads": ["multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image", "multi_modal_medical_agent/agent/agent.py::analysis_section"]
+      "declared_in": [
+        "multi_modal_medical_agent/agent/agent.py:71"
+      ],
+      "writes": [
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.handle_upload",
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image"
+      ],
+      "reads": [
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image",
+        "multi_modal_medical_agent/agent/agent.py::analysis_section"
+      ]
     },
     "files/rag_with_docling_temp": {
       "node_type": "filesystem",
       "kind": "temporary directory storing uploaded Excel spreadsheets during indexing",
-      "declared_in": ["rag_with_docling/chat/chat.py:113"],
-      "writes": ["rag_with_docling/chat/chat.py::State.handle_upload"],
-      "reads": ["rag_with_docling/chat/chat.py::State.handle_upload"]
+      "declared_in": [
+        "rag_with_docling/chat/chat.py:113"
+      ],
+      "writes": [
+        "rag_with_docling/chat/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "rag_with_docling/chat/chat.py::State.handle_upload"
+      ]
     },
     "memory/rag_app_chat_session": {
       "node_type": "entità",
       "kind": "module-global Gemini chat_session shared across Reflex sessions",
-      "declared_in": ["rag_app/rag_app/rag/state.py:23"],
-      "writes": ["rag_app/rag_app/rag/state.py::State.track_profil_stat_changes", "rag_app/rag_app/rag/state.py::State.send_message_to_chat"],
-      "reads": ["rag_app/rag_app/rag/state.py::State.track_profil_stat_changes", "rag_app/rag_app/rag/state.py::State.send_message_to_chat"]
+      "declared_in": [
+        "rag_app/rag_app/rag/state.py:23"
+      ],
+      "writes": [
+        "rag_app/rag_app/rag/state.py::State.track_profil_stat_changes",
+        "rag_app/rag_app/rag/state.py::State.send_message_to_chat"
+      ],
+      "reads": [
+        "rag_app/rag_app/rag/state.py::State.track_profil_stat_changes",
+        "rag_app/rag_app/rag/state.py::State.send_message_to_chat"
+      ]
     },
     "memory/rag_with_docling_file_cache": {
       "node_type": "entità",
       "kind": "in-memory dict caching LlamaIndex query engines by session and filename",
-      "declared_in": ["rag_with_docling/chat/chat.py:88"],
-      "writes": ["rag_with_docling/chat/chat.py::State.handle_upload"],
-      "reads": ["rag_with_docling/chat/chat.py::State.handle_upload"]
+      "declared_in": [
+        "rag_with_docling/chat/chat.py:88"
+      ],
+      "writes": [
+        "rag_with_docling/chat/chat.py::State.handle_upload"
+      ],
+      "reads": [
+        "rag_with_docling/chat/chat.py::State.handle_upload"
+      ]
     }
   },
   "config": [
-    {"key": "TELEMETRY_ENABLED", "declared_in": [".github/workflows/export.yml:4"], "reads": [], "value": false, "note": "disables Reflex telemetry in CI"},
-    {"key": "GOOGLE_API_KEY", "declared_in": ["multi_modal_medical_agent/agent/agent.py:10", "agentic_rag/README.md:35", "ai_stock_analyst_agent/README.md:40", "multi_modal_ai_agent/README.md:35", "multi_modal_medical_agent/README.md:40"], "reads": ["multi_modal_medical_agent/agent/agent.py:86", "multi_modal_medical_agent/agent/agent.py:88"], "note": "also read implicitly inside google-genai, google-generativeai, and Agno Gemini clients"},
-    {"key": "GITHUB_TOKEN", "declared_in": ["chat_with_github/chat/chat.py:10"], "reads": ["chat_with_github/chat/chat.py:90"]},
-    {"key": "KEY", "declared_in": ["rag_app/rag_app/rag/state.py:7"], "reads": ["rag_app/rag_app/rag/state.py:8"], "note": "Gemini API key name specific to rag_app"},
-    {"key": "OPENAI_BASE_URL", "declared_in": ["news_agent/news_agent/news_agent.py:9"], "reads": ["news_agent/news_agent/news_agent.py:14"], "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"},
-    {"key": "OPENAI_API_KEY", "declared_in": ["news_agent/news_agent/news_agent.py:9"], "reads": ["news_agent/news_agent/news_agent.py:14"], "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"},
-    {"key": "db_url", "kind": "literal constant with hardcoded database credentials", "declared_in": ["agentic_rag/chat/components/chat.py:25"], "reads": ["agentic_rag/chat/components/chat.py:41", "agentic_rag/chat/components/chat.py:49", "agentic_rag/chat/components/chat.py:66"]},
-    {"key": "GEMINI_API_KEY", "kind": "hardcoded placeholder constant", "declared_in": ["open_deep_researcher/researcher/researcher.py:11"], "reads": ["open_deep_researcher/researcher/researcher.py:18"]},
-    {"key": "SERPAPI_API_KEY", "kind": "hardcoded placeholder constant", "declared_in": ["open_deep_researcher/researcher/researcher.py:12"], "reads": ["open_deep_researcher/researcher/researcher.py:64"]},
-    {"key": "JINA_API_KEY", "kind": "hardcoded placeholder constant", "declared_in": ["open_deep_researcher/researcher/researcher.py:13"], "reads": ["open_deep_researcher/researcher/researcher.py:82"]},
-    {"key": "SERPAPI_URL", "kind": "literal constant", "value": "https://serpapi.com/search", "declared_in": ["open_deep_researcher/researcher/researcher.py:15"], "reads": ["open_deep_researcher/researcher/researcher.py:66"]},
-    {"key": "JINA_BASE_URL", "kind": "literal constant", "value": "https://r.jina.ai/", "declared_in": ["open_deep_researcher/researcher/researcher.py:16"], "reads": ["open_deep_researcher/researcher/researcher.py:81"]},
-    {"key": "MODEL", "kind": "literal constant", "value": "llama3.2", "declared_in": ["news_agent/news_agent/news_agent.py:13"], "reads": ["news_agent/news_agent/news_agent.py:45", "news_agent/news_agent/news_agent.py:75"]},
-    {"key": "state_manager_mode", "kind": "Reflex config constant", "value": "StateManagerMode.MEMORY", "declared_in": ["browser_use_locally/rxconfig.py:4"], "reads": []}
+    {
+      "key": "TELEMETRY_ENABLED",
+      "declared_in": [
+        ".github/workflows/export.yml:4"
+      ],
+      "reads": [],
+      "value": false,
+      "note": "disables Reflex telemetry in CI"
+    },
+    {
+      "key": "GOOGLE_API_KEY",
+      "declared_in": [
+        "multi_modal_medical_agent/agent/agent.py:10",
+        "agentic_rag/README.md:35",
+        "ai_stock_analyst_agent/README.md:40",
+        "multi_modal_ai_agent/README.md:35",
+        "multi_modal_medical_agent/README.md:40"
+      ],
+      "reads": [
+        "multi_modal_medical_agent/agent/agent.py:86",
+        "multi_modal_medical_agent/agent/agent.py:88"
+      ],
+      "note": "also read implicitly inside google-genai, google-generativeai, and Agno Gemini clients"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        "chat_with_github/chat/chat.py:10"
+      ],
+      "reads": [
+        "chat_with_github/chat/chat.py:90"
+      ]
+    },
+    {
+      "key": "KEY",
+      "declared_in": [
+        "rag_app/rag_app/rag/state.py:7"
+      ],
+      "reads": [
+        "rag_app/rag_app/rag/state.py:8"
+      ],
+      "note": "Gemini API key name specific to rag_app"
+    },
+    {
+      "key": "OPENAI_BASE_URL",
+      "declared_in": [
+        "news_agent/news_agent/news_agent.py:9"
+      ],
+      "reads": [
+        "news_agent/news_agent/news_agent.py:14"
+      ],
+      "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        "news_agent/news_agent/news_agent.py:9"
+      ],
+      "reads": [
+        "news_agent/news_agent/news_agent.py:14"
+      ],
+      "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"
+    },
+    {
+      "key": "db_url",
+      "kind": "literal constant with hardcoded database credentials",
+      "declared_in": [
+        "agentic_rag/chat/components/chat.py:25"
+      ],
+      "reads": [
+        "agentic_rag/chat/components/chat.py:41",
+        "agentic_rag/chat/components/chat.py:49",
+        "agentic_rag/chat/components/chat.py:66"
+      ]
+    },
+    {
+      "key": "GEMINI_API_KEY",
+      "kind": "hardcoded placeholder constant",
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:11"
+      ],
+      "reads": [
+        "open_deep_researcher/researcher/researcher.py:18"
+      ]
+    },
+    {
+      "key": "SERPAPI_API_KEY",
+      "kind": "hardcoded placeholder constant",
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:12"
+      ],
+      "reads": [
+        "open_deep_researcher/researcher/researcher.py:64"
+      ]
+    },
+    {
+      "key": "JINA_API_KEY",
+      "kind": "hardcoded placeholder constant",
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:13"
+      ],
+      "reads": [
+        "open_deep_researcher/researcher/researcher.py:82"
+      ]
+    },
+    {
+      "key": "SERPAPI_URL",
+      "kind": "literal constant",
+      "value": "https://serpapi.com/search",
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:15"
+      ],
+      "reads": [
+        "open_deep_researcher/researcher/researcher.py:66"
+      ]
+    },
+    {
+      "key": "JINA_BASE_URL",
+      "kind": "literal constant",
+      "value": "https://r.jina.ai/",
+      "declared_in": [
+        "open_deep_researcher/researcher/researcher.py:16"
+      ],
+      "reads": [
+        "open_deep_researcher/researcher/researcher.py:81"
+      ]
+    },
+    {
+      "key": "MODEL",
+      "kind": "literal constant",
+      "value": "llama3.2",
+      "declared_in": [
+        "news_agent/news_agent/news_agent.py:13"
+      ],
+      "reads": [
+        "news_agent/news_agent/news_agent.py:45",
+        "news_agent/news_agent/news_agent.py:75"
+      ]
+    },
+    {
+      "key": "state_manager_mode",
+      "kind": "Reflex config constant",
+      "value": "StateManagerMode.MEMORY",
+      "declared_in": [
+        "browser_use_locally/rxconfig.py:4"
+      ],
+      "reads": []
+    }
   ],
   "gaps": [
-    {"what": "Reflex compiles UI components and State event handlers into a generated Next.js/Vite frontend talking to built-in /_event WebSocket and /_upload HTTP endpoints; none of the 13 apps declares explicit custom REST routes or frontend HTTP callers, so GET / routes have no static callers in the repo", "class": "framework_callback"},
-    {"what": "none of the 13 apps contains any automated unit, integration, or UI test files", "class": "no_tests"},
-    {"what": "values of news_agent/.env were not read, only its variable names OPENAI_BASE_URL and OPENAI_API_KEY", "class": "environment_file"},
-    {"what": "agentic_rag/chat/components/chat.py:25 embeds default PostgreSQL credentials in db_url instead of reading an environment variable", "class": "secret_in_source"},
-    {"what": "open_deep_researcher/researcher/researcher.py:11-13 hardcodes placeholder constants for GEMINI_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY instead of calling os.getenv, contradicting open_deep_researcher/README.md:56,62,68", "class": "secret_in_source"},
-    {"what": "chat_with_github/chat/chat.py:70,81 configures Ollama model llama3:instruct while chat_with_github/README.md:28 instructs ollama pull llama3.2", "class": "note"},
-    {"what": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:2,61 imports google.generativeai as genai but calls genai.Client() from google-genai and ignores self.question in the prompt at line 73", "class": "note"},
-    {"what": "dead code never imported or rendered: deepseek_r1_chatui/chat/components/modal.py, rag_app/rag_app/rag/shared/navigation.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py, and excel_preview/reset_chat in rag_with_docling/chat/chat.py:185,228", "class": "no_caller_in_repository"},
-    {"what": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml and deepseek_r1_chatui/.github/workflows/repository_dispatch.yml live in app subdirectories, so GitHub Actions ignores them in this repository", "class": "note"},
-    {"what": "unused manifest dependencies (qdrant-client, bs4 in agentic_rag; duckduckgo-search in ai_stock_analyst_agent; phidata, duckduckgo-search in multi_modal_ai_agent; agno in multi_modal_medical_agent and rag_with_docling) and undeclared direct imports (pandas in rag_with_docling/chat/chat.py:5; agno in multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py:3)", "class": "dependency_outside_manifest"},
-    {"what": "six apps declare a custom Reflex component LoadingIcon referencing the npm package react-loading-icons without any package.json in the repository", "class": "dependency_outside_manifest"},
-    {"what": "agentic_rag/db/ commits leftover ChromaDB binary files unused by the PostgreSQL pgvector code, and deepseek_r1_rag/chat/components/chat.py:78 creates an unused db_path temp directory", "class": "note"},
-    {"what": "running the apps end-to-end requires live external APIs (Gemini AI, GitHub, SerpApi, Jina Reader, DuckDuckGo, Yahoo Finance) and local services (Ollama with pulled models, PostgreSQL+pgvector container, Playwright browser binaries)", "class": "needs_live_service"}
+    {
+      "what": "Reflex compiles UI components and State event handlers into a generated Next.js/Vite frontend talking to built-in /_event WebSocket and /_upload HTTP endpoints; none of the 13 apps declares explicit custom REST routes or frontend HTTP callers, so GET / routes have no static callers in the repo",
+      "class": "framework_callback"
+    },
+    {
+      "what": "none of the 13 apps contains any automated unit, integration, or UI test files",
+      "class": "no_tests"
+    },
+    {
+      "what": "values of news_agent/.env were not read, only its variable names OPENAI_BASE_URL and OPENAI_API_KEY",
+      "class": "environment_file"
+    },
+    {
+      "what": "agentic_rag/chat/components/chat.py:25 embeds default PostgreSQL credentials in db_url instead of reading an environment variable",
+      "class": "secret_in_source"
+    },
+    {
+      "what": "open_deep_researcher/researcher/researcher.py:11-13 hardcodes placeholder constants for GEMINI_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY instead of calling os.getenv, contradicting open_deep_researcher/README.md:56,62,68",
+      "class": "secret_in_source"
+    },
+    {
+      "what": "chat_with_github/chat/chat.py:70,81 configures Ollama model llama3:instruct while chat_with_github/README.md:28 instructs ollama pull llama3.2",
+      "class": "note"
+    },
+    {
+      "what": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:2,61 imports google.generativeai as genai but calls genai.Client() from google-genai and ignores self.question in the prompt at line 73",
+      "class": "note"
+    },
+    {
+      "what": "dead code never imported or rendered: deepseek_r1_chatui/chat/components/modal.py, rag_app/rag_app/rag/shared/navigation.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py, and excel_preview/reset_chat in rag_with_docling/chat/chat.py:185,228",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml and deepseek_r1_chatui/.github/workflows/repository_dispatch.yml live in app subdirectories, so GitHub Actions ignores them in this repository",
+      "class": "note"
+    },
+    {
+      "what": "unused manifest dependencies (qdrant-client, bs4 in agentic_rag; duckduckgo-search in ai_stock_analyst_agent; phidata, duckduckgo-search in multi_modal_ai_agent; agno in multi_modal_medical_agent and rag_with_docling) and undeclared direct imports (pandas in rag_with_docling/chat/chat.py:5; agno in multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py:3)",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "six apps declare a custom Reflex component LoadingIcon referencing the npm package react-loading-icons without any package.json in the repository",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "agentic_rag/db/ commits leftover ChromaDB binary files unused by the PostgreSQL pgvector code, and deepseek_r1_rag/chat/components/chat.py:78 creates an unused db_path temp directory",
+      "class": "note"
+    },
+    {
+      "what": "running the apps end-to-end requires live external APIs (Gemini AI, GitHub, SerpApi, Jina Reader, DuckDuckGo, Yahoo Finance) and local services (Ollama with pulled models, PostgreSQL+pgvector container, Playwright browser binaries)",
+      "class": "needs_live_service"
+    }
   ]
 }

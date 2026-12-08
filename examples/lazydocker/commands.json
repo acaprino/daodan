@@ -34,7 +34,7 @@
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/ci.yml:40",
       "has": "bash ./test.sh",
-      "runner": "Go testing (gotest optional) and Go race detector",
+      "runner": "go test",
       "needs": {
         "tools": [
           {
@@ -53,7 +53,8 @@
       },
       "env": {
         "GOFLAGS": "-mod=vendor"
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -71,7 +72,7 @@
       "in_daodan": "not measured",
       "declared_in": ".circleci/config.yml:26",
       "has": "go test -v ./...",
-      "runner": "Go testing",
+      "runner": "go test",
       "needs": {
         "tools": [
           {
@@ -82,7 +83,8 @@
       },
       "env": {
         "GOFLAGS": "-mod=vendor"
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "builds",
@@ -169,71 +171,6 @@
       }
     },
     {
-      "kind": "starts",
-      "unit": "github.com/jesseduffield/lazydocker",
-      "root": ".",
-      "argv": [
-        "lazydocker"
-      ],
-      "source": "convention",
-      "grade": "dichiarato",
-      "what": "Open the installed terminal program against the Docker endpoint selected by its configuration.",
-      "in_daodan": "not measured",
-      "declared_in": "main.go:48",
-      "has": "flaggy.SetName(\"lazydocker\")",
-      "needs": {
-        "devices": [
-          {
-            "name": "Interactive terminal",
-            "at": "pkg/gui/gui.go:275"
-          }
-        ],
-        "services": [
-          {
-            "name": "Authorized Docker Engine connection for resource views",
-            "at": "pkg/commands/docker.go:378"
-          }
-        ],
-        "tools": [
-          {
-            "name": "Docker Compose CLI for project and service views",
-            "at": "pkg/commands/docker.go:182"
-          }
-        ]
-      },
-      "surface": "tui",
-      "interface": "Terminal display",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "go",
-            "install"
-          ],
-          "declared_in": "README.md:228"
-        }
-      ]
-    },
-    {
-      "kind": "debug",
-      "unit": "github.com/jesseduffield/lazydocker",
-      "root": ".",
-      "argv": [
-        "lazydocker",
-        "--config"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "what": "Print built-in config defaults and exit before creating a Docker connection.",
-      "in_daodan": "not measured",
-      "declared_in": "main.go:52",
-      "has": "\"config\", \"Print the current default config\"",
-      "also_in": [
-        "main.go:63",
-        "main.go:68"
-      ]
-    },
-    {
       "kind": "debug",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
@@ -275,35 +212,45 @@
       "interface": "Terminal display"
     },
     {
-      "kind": "debug",
+      "kind": "starts",
       "unit": "github.com/jesseduffield/lazydocker",
       "root": ".",
       "argv": [
-        "docker",
-        "compose",
-        "-f",
-        "test/docker-compose.yml",
-        "config",
-        "--services"
+        "go",
+        "run",
+        "main.go"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "List the service names in the checked-in sample Compose configuration without launching the fixture containers.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "test/docker-compose.yml:2",
-        "pkg/config/app_config.go:388",
-        "pkg/commands/docker.go:439"
+      "surface": "tui",
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "README.md:231",
+      "has": "go run main.go",
+      "also_in": [
+        "CONTRIBUTING.md:35"
       ],
-      "why": "The app already probes Compose service names. The proposal applies the same inspection to the explicit local fixture.",
+      "what": "Compiles and runs the terminal interface from source.",
       "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Authorized Docker Engine connection for resource views",
+            "at": "pkg/commands/docker.go:378"
+          }
+        ],
         "tools": [
           {
             "name": "Docker Compose CLI for project and service views",
             "at": "pkg/commands/docker.go:182"
           }
         ]
-      }
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -562,25 +509,22 @@
   "logins": [],
   "gaps": [
     {
-      "class": "outside_repository",
-      "what": "Docker daemon setup and access",
-      "why": "The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users."
-    },
-    {
-      "class": "outside_repository",
-      "what": "Container image packaging and tag publishing flow",
-      "why": "The Dockerfile and GoReleaser workflow define packaging. This command inventory documents local runtime and source build/test workflows."
-    },
-    {
-      "class": "no_ui_tests",
-      "what": "Dedicated end-to-end TUI test launcher",
-      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
-    },
-    {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazydocker",
       "what": "Linting is a separate CI diagnostics step.",
       "why": ".github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Docker daemon setup and access",
+      "why": "The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Dedicated end-to-end TUI test launcher",
+      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
     }
   ]
 }

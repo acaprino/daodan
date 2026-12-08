@@ -133,7 +133,10 @@
     "declared_in": ".github/workflows/ci.yml:80",
     "runner": "mocha",
     "source": "ci"
-   }
+   },
+   "runnable": false,
+   "type": "library",
+   "description": "Express, the minimalist web framework for Node.js: application, router, request and response helpers, with example servers."
   }
  ],
  "module_edges": [],

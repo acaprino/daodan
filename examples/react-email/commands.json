@@ -92,7 +92,8 @@
           ],
           "declared_in": ".github/workflows/tests.yml:36"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": null,
@@ -125,6 +126,9 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
+      ],
+      "targets": [
+        "react-email-monorepo"
       ]
     },
     {
@@ -155,7 +159,7 @@
             "--frozen-lockfile",
             "--prefer-offline"
           ],
-          "declared_in": ".github/workflows/tests.yml:34"
+          "declared_in": ".github/workflows/e2e.yml:34"
         }
       ]
     },
@@ -208,6 +212,10 @@
           ],
           "declared_in": ".github/workflows/e2e.yml:38"
         }
+      ],
+      "targets": [
+        "react-email",
+        "@react-email/render"
       ]
     },
     {
@@ -460,6 +468,14 @@
             "--prefer-offline"
           ],
           "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
       "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
@@ -495,6 +511,14 @@
             "--prefer-offline"
           ],
           "declared_in": ".github/workflows/tests.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/tests.yml:36"
         }
       ],
       "note": "Build the workspace dependencies first. The web API also expects REDIS_URL.",
@@ -560,7 +584,174 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
-      ]
+      ],
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "apps/web/package.json:11",
+      "has": "vitest run --bail 1",
+      "what": "Runs the website's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/create-email/package.json:16",
+      "has": "vitest run",
+      "what": "Runs the scaffolder's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "node",
+        "src/index.js"
+      ],
+      "source": "proposal",
+      "rests_on": [
+        "packages/create-email/package.json:36"
+      ],
+      "why": "No script starts it; its bin is the plain JavaScript file src/index.js, which Node runs from source.",
+      "what": "Runs the create-email command line from source.",
+      "grade": "proposto",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/editor/package.json:84",
+      "has": "vitest run",
+      "what": "Runs the editor's Vitest projects (unit and browser) once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/react-email/package.json:18",
+      "has": "vitest run",
+      "what": "Runs the Vitest tests of the CLI and the components once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "email-dev",
+      "root": "packages/react-email/dev",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "targets": [
+        "react-email"
+      ],
+      "source": "project",
+      "declared_in": "packages/react-email/dev/package.json:8",
+      "has": "node .",
+      "what": "Runs the email command line from its TypeScript source (../src/cli/index.ts) through tsx.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "surface": "web",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:9",
+      "has": "tsx ./scripts/dev.mts",
+      "what": "Starts the Next.js development server of the preview app alone, without the CLI.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:11",
+      "has": "vitest run",
+      "what": "Runs the preview app's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/tailwind-component",
+      "root": "benchmarks/tailwind",
+      "argv": [
+        "pnpm",
+        "with-vs-without"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/tailwind/package.json:7",
+      "has": "tsx ./src/benchmark-with-vs-without",
+      "what": "Runs the benchmark of rendering with and without the Tailwind component.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/ui",
+      "root": "benchmarks/ui",
+      "argv": [
+        "pnpm",
+        "email-previews"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/ui/package.json:7",
+      "has": "tsx ./src/email-previews.ts",
+      "what": "Runs the benchmark of hot email previews against a preview server it starts.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -596,11 +787,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "what": "Root workspace development server",
-      "why": "The demo, playground, web and docs packages define individual start or dev commands."
-    },
     {
       "class": "other_kind",
       "what": "Independent mail provider examples",

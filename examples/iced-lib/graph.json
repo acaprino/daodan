@@ -14,7 +14,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API."
   },
   {
    "name": "iced_beacon",
@@ -28,7 +31,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Client/server protocol used to monitor and supervise iced applications."
   },
   {
    "name": "iced_core",
@@ -42,7 +48,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors)."
   },
   {
    "name": "iced_debug",
@@ -56,7 +65,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading."
   },
   {
    "name": "iced_devtools",
@@ -70,7 +82,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Developer tools overlay that can be attached to any iced program."
   },
   {
    "name": "arc",
@@ -84,7 +99,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An application that uses the `Canvas` widget to draw a rotating arc."
   },
   {
    "name": "bezier_tool",
@@ -98,7 +116,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget."
   },
   {
    "name": "changelog",
@@ -112,7 +133,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating changelog."
   },
   {
    "name": "checkbox",
@@ -126,7 +150,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A box that can be checked."
   },
   {
    "name": "clock",
@@ -140,7 +167,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time."
   },
   {
    "name": "color_palette",
@@ -154,7 +184,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A color palette generator, based on a user-defined root color."
   },
   {
    "name": "combo_box",
@@ -168,7 +201,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A dropdown list of searchable and selectable options."
   },
   {
    "name": "component",
@@ -182,7 +218,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating component."
   },
   {
    "name": "counter",
@@ -196,7 +235,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: The classic counter example explained in the `README`."
   },
   {
    "name": "custom_quad",
@@ -210,7 +252,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating custom quad."
   },
   {
    "name": "custom_shader",
@@ -224,7 +269,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating custom shader."
   },
   {
    "name": "custom_widget",
@@ -238,7 +286,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A demonstration of how to build a custom widget that draws a circle."
   },
   {
    "name": "delineate",
@@ -252,7 +303,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating delineate."
   },
   {
    "name": "download_progress",
@@ -266,7 +320,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress."
   },
   {
    "name": "editor",
@@ -280,7 +337,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating editor."
   },
   {
    "name": "events",
@@ -294,7 +354,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A log of native events displayed using a conditional `Subscription`."
   },
   {
    "name": "exit",
@@ -308,7 +371,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: how to exit an application based on user input."
   },
   {
    "name": "ferris",
@@ -322,7 +388,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating ferris."
   },
   {
    "name": "gallery",
@@ -336,7 +405,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating gallery."
   },
   {
    "name": "game_of_life",
@@ -350,7 +422,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway."
   },
   {
    "name": "geometry",
@@ -364,7 +439,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`."
   },
   {
    "name": "gradient",
@@ -378,7 +456,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating gradient."
   },
   {
    "name": "integration",
@@ -392,7 +473,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application."
   },
   {
    "name": "layout",
@@ -406,7 +490,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating layout."
   },
   {
    "name": "lazy",
@@ -420,7 +507,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating lazy."
   },
   {
    "name": "loading_spinners",
@@ -434,7 +524,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: Example implementation of animated indeterminate loading spinners."
   },
   {
    "name": "loupe",
@@ -448,7 +541,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating loupe."
   },
   {
    "name": "markdown",
@@ -462,7 +558,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating markdown."
   },
   {
    "name": "modal",
@@ -476,7 +575,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating modal."
   },
   {
    "name": "multi_window",
@@ -490,7 +592,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating multi window."
   },
   {
    "name": "multitouch",
@@ -504,7 +609,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating multitouch."
   },
   {
    "name": "pane_grid",
@@ -518,7 +626,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A grid of panes that can be split, resized, and reorganized."
   },
   {
    "name": "pick_list",
@@ -532,7 +643,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A dropdown list of selectable options."
   },
   {
    "name": "pokedex",
@@ -546,7 +660,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI."
   },
   {
    "name": "progress_bar",
@@ -560,7 +677,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A simple progress bar that can be filled by using a slider."
   },
   {
    "name": "qr_code",
@@ -574,7 +694,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A basic QR code generator that showcases the `QRCode` widget."
   },
   {
    "name": "sandpiles",
@@ -588,7 +711,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating sandpiles."
   },
   {
    "name": "screenshot",
@@ -602,7 +728,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating screenshot."
   },
   {
    "name": "scrollable",
@@ -616,7 +745,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An example showcasing the various size and style options for the Scrollable."
   },
   {
    "name": "sierpinski_triangle",
@@ -630,7 +762,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider."
   },
   {
    "name": "slider",
@@ -644,7 +779,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values."
   },
   {
    "name": "solar_system",
@@ -658,7 +796,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms."
   },
   {
    "name": "stopwatch",
@@ -672,7 +813,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A watch with start/stop and reset buttons showcasing how to listen to time."
   },
   {
    "name": "styling",
@@ -686,7 +830,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An example showcasing custom styling with a light and dark theme."
   },
   {
    "name": "svg",
@@ -700,7 +847,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget."
   },
   {
    "name": "system_information",
@@ -714,7 +864,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating system information."
   },
   {
    "name": "table",
@@ -728,7 +881,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating table."
   },
   {
    "name": "text",
@@ -742,7 +898,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating text."
   },
   {
    "name": "the_matrix",
@@ -756,7 +915,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating the matrix."
   },
   {
    "name": "toast",
@@ -770,7 +932,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating toast."
   },
   {
    "name": "todos",
@@ -784,7 +949,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A todos tracker inspired by TodoMVC."
   },
   {
    "name": "tour",
@@ -798,7 +966,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced."
   },
   {
    "name": "url_handler",
@@ -812,7 +983,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating url handler."
   },
   {
    "name": "vectorial_text",
@@ -826,7 +1000,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example application demonstrating vectorial text."
   },
   {
    "name": "websocket",
@@ -840,7 +1017,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "example",
+   "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server."
   },
   {
    "name": "iced_futures",
@@ -854,7 +1034,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Commands, subscriptions and future executors used by the iced runtime."
   },
   {
    "name": "iced_graphics",
@@ -868,7 +1051,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Backend-agnostic graphics types used to build an iced renderer."
   },
   {
    "name": "iced_highlighter",
@@ -882,7 +1068,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Syntax highlighter for iced text editors."
   },
   {
    "name": "iced_program",
@@ -896,7 +1085,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Definition of an iced program shared by the runtimes and tools."
   },
   {
    "name": "iced_renderer",
@@ -910,7 +1102,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Official iced renderer that selects between the wgpu and vello_cpu backends."
   },
   {
    "name": "iced_runtime",
@@ -924,7 +1119,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks."
   },
   {
    "name": "iced_selector",
@@ -938,7 +1136,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Abstractions for selecting data from the iced widget tree."
   },
   {
    "name": "iced_test",
@@ -952,7 +1153,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "test",
+   "description": "Library for testing iced applications in headless mode."
   },
   {
    "name": "iced_tester",
@@ -966,7 +1170,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature."
   },
   {
    "name": "iced_vello_cpu",
@@ -980,7 +1187,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Software renderer for iced built on vello_cpu."
   },
   {
    "name": "iced_wgpu",
@@ -995,7 +1205,10 @@
     "cargo",
     "rust",
     "wgpu"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "GPU renderer for iced built on wgpu."
   },
   {
    "name": "iced_widget",
@@ -1009,7 +1222,10 @@
    "technologies": [
     "cargo",
     "rust"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Built-in widgets of iced."
   },
   {
    "name": "iced_winit",
@@ -1024,7 +1240,10 @@
     "cargo",
     "rust",
     "winit"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Native windowing runtime for iced built on winit."
   }
  ],
  "module_edges": [

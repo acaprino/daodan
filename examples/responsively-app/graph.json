@@ -19,7 +19,10 @@
         "Vitest",
         "Playwright",
         "Electron Builder"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development."
     },
     {
       "name": "Responsively-Helper",
@@ -34,7 +37,10 @@
         "Manifest V3",
         "React",
         "Webpack"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Browser extension that opens the current page in Responsively App."
     },
     {
       "name": "@responsively/mcp",
@@ -48,7 +54,10 @@
       "technologies": [
         "Node.js",
         "MCP stdio"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge."
     },
     {
       "name": "ResponsivelyApp",
@@ -61,7 +70,10 @@
       ],
       "technologies": [
         "Electron Builder"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Release manifest of the packaged Electron app, holding its native dependencies for electron-builder."
     }
   ],
   "module_edges": [

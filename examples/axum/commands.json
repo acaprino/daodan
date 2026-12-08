@@ -740,36 +740,6 @@
       "why": "axum is a Rust HTTP framework library workspace; standalone OAuth and JWT demos inside examples/oauth and examples/jwt are optional consumer demonstrations rather than logins of axum itself."
     },
     {
-      "class": "not_started",
-      "unit": "axum",
-      "what": "axum is a library crate and is not started directly",
-      "why": "axum/Cargo.toml defines a Rust library crate (plus a benchmark harness in axum/benches/benches.rs) consumed by downstream binaries."
-    },
-    {
-      "class": "not_started",
-      "unit": "axum-core",
-      "what": "axum-core is a library crate and is not started directly",
-      "why": "axum-core/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "axum-extra",
-      "what": "axum-extra is a library crate and is not started directly",
-      "why": "axum-extra/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "axum-macros",
-      "what": "axum-macros is a procedural macro library crate and is not started directly",
-      "why": "axum-macros/Cargo.toml defines only a proc-macro library target invoked by rustc at compile time."
-    },
-    {
-      "class": "not_started",
-      "unit": "tower-serve",
-      "what": "tower-serve is a library crate and is not started directly",
-      "why": "tower-serve/Cargo.toml defines only a Rust library target providing serve() for downstream servers."
-    },
-    {
       "class": "no_debug",
       "unit": "axum",
       "what": "No debug launcher or IDE debug configuration is declared for axum",
@@ -800,28 +770,10 @@
       "why": "tower-serve is a pure Rust library crate without a debug configuration."
     },
     {
-      "class": "no_debug",
-      "unit": "examples",
-      "what": "No debug launcher is declared for the examples workspace",
-      "why": "No .vscode/launch.json or debugger script is committed for the example binaries."
-    },
-    {
       "class": "other_kind",
       "unit": "axum",
       "what": "Linting, formatting, rustdoc, external-type auditing, dependency sorting/denying, spell-checking, benchmarks, and release automation outside the 5 command kinds: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), cargo doc (.github/workflows/CI.yml:43-49), cargo hack check-external-types (.github/workflows/CI.yml:83), cargo-deny (.github/workflows/CI.yml:162), cargo-sort (.github/workflows/CI.yml:210), typos (.github/workflows/CI.yml:221), release-plz (.github/workflows/release-plz.yml:34,55), and cargo bench (axum/benches/benches.rs:15)",
       "why": "Static checks, documentation builds, dependency audits, benchmarks, and crate publishing fall outside tests, starts, builds, prepares, and debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "examples",
-      "what": "Linting, formatting, and dependency-sorting checks for examples: cargo clippy (.github/workflows/CI.yml:30), cargo fmt --all --check (.github/workflows/CI.yml:32), and cargo-sort --workspace --grouped --check (.github/workflows/CI.yml:212)",
-      "why": "Formatting, linting, and Cargo.toml dependency ordering checks fall outside the five command kinds."
-    },
-    {
-      "class": "not_established",
-      "unit": "examples",
-      "what": "Individual start commands and optional demo environment variables (such as DATABASE_URL, JWT_SECRET, CLIENT_ID, CLIENT_SECRET, RUST_LOG) for the remaining 52 standalone example binaries under examples/",
-      "why": "The 55 example crates are grouped under the virtual examples module; the 3 examples with explicit README start commands are listed, while the remaining 52 follow standard cargo run -p <example> inside examples/ and are not individually enumerated."
     }
   ]
 }

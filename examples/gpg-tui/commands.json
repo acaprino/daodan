@@ -39,9 +39,12 @@
     {
       "kind": "prepares",
       "argv": [
-        "bash",
-        "-c",
-        "cargo install --root \"$HOME/.cargo\" --path ."
+        "cargo",
+        "install",
+        "--root",
+        "$HOME/.cargo",
+        "--path",
+        "."
       ],
       "declared_in": "README.md:280",
       "has": "cargo install --root",
@@ -299,51 +302,16 @@
         {
           "root": ".",
           "argv": [
-            "bash",
-            "-c",
-            "cargo install --root \"$HOME/.cargo\" --path ."
+            "cargo",
+            "install",
+            "--root",
+            "$HOME/.cargo",
+            "--path",
+            "."
           ],
           "declared_in": "README.md:280"
         }
       ]
-    },
-    {
-      "kind": "starts",
-      "unit": "gpg-tui",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--locked"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:24",
-        "CONTRIBUTING.md:23",
-        "src/main.rs:20"
-      ],
-      "why": "The package designates gpg-tui as its default binary. This uses the pinned local dependency lock.",
-      "what": "Compile and launch the pinned local main binary in a terminal.",
-      "surface": "tui",
-      "interface": "GPG TUI app",
-      "needs": {
-        "tools": [
-          {
-            "name": "Rust 1.87.0 or newer",
-            "at": "README.md:108"
-          },
-          {
-            "name": "GnuPG, GPGME development libraries, and libgpg-error",
-            "at": "README.md:109"
-          },
-          {
-            "name": "Platform XCB development libraries",
-            "at": "README.md:110"
-          }
-        ]
-      },
-      "in_daodan": "not measured"
     },
     {
       "kind": "tests",
@@ -419,7 +387,8 @@
           ],
           "declared_in": ".github/workflows/ci.yml:66"
         }
-      ]
+      ],
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -469,7 +438,8 @@
           ],
           "declared_in": ".github/workflows/ci.yml:66"
         }
-      ]
+      ],
+      "scope": "integration"
     },
     {
       "kind": "prepares",
@@ -519,6 +489,22 @@
           }
         ]
       }
+    },
+    {
+      "kind": "starts",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "surface": "tui",
+      "source": "convention",
+      "declared_in": "Cargo.toml:24",
+      "has": "default-run = \"gpg-tui\"",
+      "what": "Builds and runs the gpg-tui terminal interface from source (the crate's default binary).",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

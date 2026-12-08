@@ -8,7 +8,11 @@
       "kind": "prepares",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npm", "clean-install", "--no-fund"],
+      "argv": [
+        "npm",
+        "clean-install",
+        "--no-fund"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/auto-test.yml:104",
@@ -19,8 +23,18 @@
         ".github/workflows/release-nightly.yml:58"
       ],
       "needs": {
-        "files": [{ "name": "package-lock.json", "at": "package-lock.json" }],
-        "tools": [{ "name": "node", "at": ".github/workflows/auto-test.yml:45" }]
+        "files": [
+          {
+            "name": "package-lock.json",
+            "at": "package-lock.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/auto-test.yml:45"
+          }
+        ]
       },
       "what": "Installs pinned npm dependencies from package-lock.json in CI.",
       "in_daodan": "not measured"
@@ -29,18 +43,42 @@
       "kind": "prepares",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npx", "playwright@${{ env.PLAYWRIGHT_VERSION }}", "install", "--with-deps", "chromium"],
+      "argv": [
+        "npx",
+        "playwright@${{ env.PLAYWRIGHT_VERSION }}",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/auto-test.yml:205",
       "has": "npx playwright@${{ env.PLAYWRIGHT_VERSION }} install --with-deps chromium",
       "before": [
-        { "root": ".", "argv": ["npm", "clean-install", "--no-fund"], "declared_in": ".github/workflows/auto-test.yml:181" }
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:181"
+        }
       ],
       "needs": {
-        "env": [{ "name": "PLAYWRIGHT_VERSION", "at": ".github/workflows/auto-test.yml:160" }],
-        "tools": [{ "name": "node", "at": ".github/workflows/auto-test.yml:179" }]
+        "env": [
+          {
+            "name": "PLAYWRIGHT_VERSION",
+            "at": ".github/workflows/auto-test.yml:160"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/auto-test.yml:179"
+          }
+        ]
       },
       "what": "Installs the Playwright Chromium browser binary and OS dependencies for E2E tests in CI.",
       "in_daodan": "not measured"
@@ -49,17 +87,36 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/auto-test.yml:105",
       "has": "- run: npm run build",
-      "also_in": [".github/workflows/auto-test.yml:212"],
+      "also_in": [
+        ".github/workflows/auto-test.yml:212"
+      ],
       "before": [
-        { "root": ".", "argv": ["npm", "clean-install", "--no-fund"], "declared_in": ".github/workflows/auto-test.yml:104" }
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:104"
+        }
       ],
       "needs": {
-        "tools": [{ "name": "node", "at": ".github/workflows/auto-test.yml:45" }]
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/auto-test.yml:45"
+          }
+        ]
       },
       "what": "Builds the Vue 3 Vite production bundle into dist/ in CI.",
       "in_daodan": "not measured"
@@ -68,8 +125,14 @@
       "kind": "tests",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npm", "run", "test-backend"],
-      "env": { "HEADLESS_TEST": "1" },
+      "argv": [
+        "npm",
+        "run",
+        "test-backend"
+      ],
+      "env": {
+        "HEADLESS_TEST": "1"
+      },
       "runner": "node --test",
       "scope": "integration",
       "source": "ci",
@@ -77,19 +140,53 @@
       "declared_in": ".github/workflows/auto-test.yml:125",
       "has": "- run: npm run test-backend",
       "before": [
-        { "root": ".", "argv": ["npm", "clean-install", "--no-fund"], "declared_in": ".github/workflows/auto-test.yml:104" },
-        { "root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/auto-test.yml:105" }
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:104"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:105"
+        }
       ],
       "needs": {
         "env": [
-          { "name": "HEADLESS_TEST", "at": ".github/workflows/auto-test.yml:127" },
-          { "name": "JUST_FOR_TEST", "at": ".github/workflows/auto-test.yml:128" }
+          {
+            "name": "HEADLESS_TEST",
+            "at": ".github/workflows/auto-test.yml:127"
+          },
+          {
+            "name": "JUST_FOR_TEST",
+            "at": ".github/workflows/auto-test.yml:128"
+          }
         ],
         "tools": [
-          { "name": "node", "at": ".github/workflows/auto-test.yml:45" },
-          { "name": "apprise", "at": ".github/workflows/auto-test.yml:57" },
-          { "name": "sipsak", "at": ".github/workflows/auto-test.yml:93" },
-          { "name": "docker", "at": "extra/run-backend-tests.mjs:10" }
+          {
+            "name": "node",
+            "at": ".github/workflows/auto-test.yml:45"
+          },
+          {
+            "name": "apprise",
+            "at": ".github/workflows/auto-test.yml:57"
+          },
+          {
+            "name": "sipsak",
+            "at": ".github/workflows/auto-test.yml:93"
+          },
+          {
+            "name": "docker",
+            "at": "extra/run-backend-tests.mjs:10"
+          }
         ]
       },
       "what": "Runs the backend and frontend unit/integration Node test suites (including testcontainers tests) in CI.",
@@ -101,7 +198,11 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["npm", "run", "test-e2e"],
+      "argv": [
+        "npm",
+        "run",
+        "test-e2e"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "port": 3001,
@@ -112,15 +213,52 @@
       "has": "- run: npm run test-e2e",
       "configured_in": "playwright.config.js:16",
       "before": [
-        { "root": ".", "argv": ["npm", "clean-install", "--no-fund"], "declared_in": ".github/workflows/auto-test.yml:181" },
-        { "root": ".", "argv": ["npx", "playwright@${{ env.PLAYWRIGHT_VERSION }}", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/auto-test.yml:205" },
-        { "root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/auto-test.yml:212" }
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "clean-install",
+            "--no-fund"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:181"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "playwright@${{ env.PLAYWRIGHT_VERSION }}",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:205"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/auto-test.yml:212"
+        }
       ],
       "needs": {
-        "env": [{ "name": "PLAYWRIGHT_VERSION", "at": ".github/workflows/auto-test.yml:160" }],
+        "env": [
+          {
+            "name": "PLAYWRIGHT_VERSION",
+            "at": ".github/workflows/auto-test.yml:160"
+          }
+        ],
         "tools": [
-          { "name": "node", "at": ".github/workflows/auto-test.yml:179" },
-          { "name": "playwright", "at": ".github/workflows/auto-test.yml:205" }
+          {
+            "name": "node",
+            "at": ".github/workflows/auto-test.yml:179"
+          },
+          {
+            "name": "playwright",
+            "at": ".github/workflows/auto-test.yml:205"
+          }
         ]
       },
       "what": "Runs the Playwright browser E2E test suite against the built Uptime Kuma server on port 3001 in CI.",
@@ -130,19 +268,40 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npm", "run", "build-docker-base-slim"],
+      "argv": [
+        "npm",
+        "run",
+        "build-docker-base-slim"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-docker-base.yml:45",
       "has": "run: npm run build-docker-base-slim",
       "needs": {
         "env": [
-          { "name": "DOCKERHUB_USERNAME", "at": ".github/workflows/build-docker-base.yml:29" },
-          { "name": "DOCKERHUB_TOKEN", "at": ".github/workflows/build-docker-base.yml:30" },
-          { "name": "GHCR_USERNAME", "at": ".github/workflows/build-docker-base.yml:36" },
-          { "name": "GHCR_TOKEN", "at": ".github/workflows/build-docker-base.yml:37" }
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/build-docker-base.yml:29"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-docker-base.yml:30"
+          },
+          {
+            "name": "GHCR_USERNAME",
+            "at": ".github/workflows/build-docker-base.yml:36"
+          },
+          {
+            "name": "GHCR_TOKEN",
+            "at": ".github/workflows/build-docker-base.yml:37"
+          }
         ],
-        "tools": [{ "name": "docker", "at": "package.json:40" }]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:40"
+          }
+        ]
       },
       "what": "Builds and pushes the multi-arch slim base Docker image in CI.",
       "in_daodan": "not measured"
@@ -151,19 +310,40 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["npm", "run", "build-docker-base"],
+      "argv": [
+        "npm",
+        "run",
+        "build-docker-base"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-docker-base.yml:48",
       "has": "run: npm run build-docker-base",
       "needs": {
         "env": [
-          { "name": "DOCKERHUB_USERNAME", "at": ".github/workflows/build-docker-base.yml:29" },
-          { "name": "DOCKERHUB_TOKEN", "at": ".github/workflows/build-docker-base.yml:30" },
-          { "name": "GHCR_USERNAME", "at": ".github/workflows/build-docker-base.yml:36" },
-          { "name": "GHCR_TOKEN", "at": ".github/workflows/build-docker-base.yml:37" }
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/build-docker-base.yml:29"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/build-docker-base.yml:30"
+          },
+          {
+            "name": "GHCR_USERNAME",
+            "at": ".github/workflows/build-docker-base.yml:36"
+          },
+          {
+            "name": "GHCR_TOKEN",
+            "at": ".github/workflows/build-docker-base.yml:37"
+          }
         ],
-        "tools": [{ "name": "docker", "at": "package.json:39" }]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:39"
+          }
+        ]
       },
       "what": "Builds and pushes the multi-arch full base Docker image (with MariaDB and Chromium) in CI.",
       "in_daodan": "not measured"
@@ -175,11 +355,25 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["concurrently", "-k", "-r", "wait-on tcp:3000 && node --run start-server-dev ", "node --run start-frontend-dev"],
+      "argv": [
+        "concurrently",
+        "-k",
+        "-r",
+        "wait-on tcp:3000 && node --run start-server-dev ",
+        "node --run start-frontend-dev"
+      ],
       "shell": true,
       "ports": [
-        { "service": "frontend", "port": 3000, "port_in": "vite.config.mjs:13" },
-        { "service": "server", "port": 3001, "port_in": "server/config.js:12" }
+        {
+          "service": "frontend",
+          "port": 3000,
+          "port_in": "vite.config.mjs:13"
+        },
+        {
+          "service": "server",
+          "port": 3001,
+          "port_in": "server/config.js:12"
+        }
       ],
       "source": "project",
       "grade": "dichiarato",
@@ -194,8 +388,15 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["cross-env", "NODE_ENV=development", "vite", "--host"],
-      "env": { "NODE_ENV": "development" },
+      "argv": [
+        "cross-env",
+        "NODE_ENV=development",
+        "vite",
+        "--host"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "port": 3000,
       "port_in": "vite.config.mjs:13",
       "source": "project",
@@ -212,16 +413,29 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--run", "start-server"],
+      "argv": [
+        "node",
+        "--run",
+        "start-server"
+      ],
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:23",
       "has": "\"start\": \"node --run start-server\"",
-      "also_in": ["ecosystem.config.js:6"],
+      "also_in": [
+        "ecosystem.config.js:6"
+      ],
       "before": [
-        { "root": ".", "argv": ["vite", "build"], "declared_in": "package.json:27" }
+        {
+          "root": ".",
+          "argv": [
+            "vite",
+            "build"
+          ],
+          "declared_in": "package.json:27"
+        }
       ],
       "what": "Starts the Uptime Kuma server serving both the API/Socket.io backend and the prebuilt dist/ Vue SPA on port 3001.",
       "in_daodan": "not measured"
@@ -232,7 +446,11 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--import=tsx", "server/server.js"],
+      "argv": [
+        "node",
+        "--import=tsx",
+        "server/server.js"
+      ],
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "project",
@@ -248,8 +466,15 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["cross-env", "NODE_ENV=development", "tsx", "server/server.js"],
-      "env": { "NODE_ENV": "development" },
+      "argv": [
+        "cross-env",
+        "NODE_ENV=development",
+        "tsx",
+        "server/server.js"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "project",
@@ -265,8 +490,16 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["cross-env", "NODE_ENV=development", "tsx", "--watch", "server/server.js"],
-      "env": { "NODE_ENV": "development" },
+      "argv": [
+        "cross-env",
+        "NODE_ENV=development",
+        "tsx",
+        "--watch",
+        "server/server.js"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "project",
@@ -282,14 +515,25 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["vite", "preview", "--host"],
+      "argv": [
+        "vite",
+        "preview",
+        "--host"
+      ],
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:38",
       "has": "\"vite-preview-dist\": \"vite preview --host\"",
       "before": [
-        { "root": ".", "argv": ["vite", "build"], "declared_in": "package.json:27" }
+        {
+          "root": ".",
+          "argv": [
+            "vite",
+            "build"
+          ],
+          "declared_in": "package.json:27"
+        }
       ],
       "what": "Previews the built static frontend dist/ directory with Vite preview.",
       "in_daodan": "not measured"
@@ -300,7 +544,15 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--run", "build", "&&", "node", "--run", "start-server-dev"],
+      "argv": [
+        "node",
+        "--run",
+        "build",
+        "&&",
+        "node",
+        "--run",
+        "start-server-dev"
+      ],
       "shell": true,
       "port": 3001,
       "port_in": "server/config.js:12",
@@ -317,7 +569,10 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "extra/start-clear-server.mjs"],
+      "argv": [
+        "node",
+        "extra/start-clear-server.mjs"
+      ],
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "project",
@@ -334,7 +589,11 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "port": 3001,
       "port_in": "compose.yaml:9",
       "source": "project",
@@ -342,8 +601,18 @@
       "declared_in": "compose.yaml:2",
       "has": "uptime-kuma:",
       "needs": {
-        "files": [{ "name": "compose.yaml", "at": "compose.yaml" }],
-        "tools": [{ "name": "docker", "at": "compose.yaml:3" }]
+        "files": [
+          {
+            "name": "compose.yaml",
+            "at": "compose.yaml"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "compose.yaml:3"
+          }
+        ]
       },
       "what": "Starts Uptime Kuma via the root Docker Compose stack on port 3001 with ./data volume.",
       "in_daodan": "not measured"
@@ -355,18 +624,42 @@
       "interface": "Web application",
       "surface": "web",
       "root": "docker",
-      "argv": ["docker-compose", "-f", "docker-compose-dev.yml", "up", "--force-recreate"],
+      "argv": [
+        "docker-compose",
+        "-f",
+        "docker-compose-dev.yml",
+        "up",
+        "--force-recreate"
+      ],
       "ports": [
-        { "service": "uptime-kuma", "port": 3001, "port_in": "docker/docker-compose-dev.yml:12" },
-        { "service": "mariadb", "port": 3307, "port_in": "docker/docker-compose-dev.yml:13" }
+        {
+          "service": "uptime-kuma",
+          "port": 3001,
+          "port_in": "docker/docker-compose-dev.yml:12"
+        },
+        {
+          "service": "mariadb",
+          "port": 3307,
+          "port_in": "docker/docker-compose-dev.yml:13"
+        }
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:65",
       "has": "docker-compose -f docker-compose-dev.yml up --force-recreate",
       "needs": {
-        "files": [{ "name": "docker/docker-compose-dev.yml", "at": "docker/docker-compose-dev.yml" }],
-        "tools": [{ "name": "docker", "at": "docker/docker-compose-dev.yml:6" }]
+        "files": [
+          {
+            "name": "docker/docker-compose-dev.yml",
+            "at": "docker/docker-compose-dev.yml"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker/docker-compose-dev.yml:6"
+          }
+        ]
       },
       "what": "Starts the nightly development container mounting local server/ and db/ folders.",
       "in_daodan": "not measured"
@@ -377,8 +670,19 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["docker", "run", "--rm", "--env", "NODE_ENV=development", "-p", "3001:3001", "louislam/uptime-kuma:nightly3"],
-      "env": { "NODE_ENV": "development" },
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--env",
+        "NODE_ENV=development",
+        "-p",
+        "3001:3001",
+        "louislam/uptime-kuma:nightly3"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "port": 3001,
       "port_in": "package.json:64",
       "source": "project",
@@ -386,7 +690,12 @@
       "declared_in": "package.json:64",
       "has": "\"quick-run-nightly\": \"docker run",
       "needs": {
-        "tools": [{ "name": "docker", "at": "package.json:64" }]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:64"
+          }
+        ]
       },
       "what": "Runs the nightly Uptime Kuma Docker image ephemerally on port 3001.",
       "in_daodan": "not measured"
@@ -397,7 +706,12 @@
       "interface": "Web application",
       "surface": "web",
       "root": "docker",
-      "argv": ["/usr/bin/dumb-init", "--", "node", "server/server.js"],
+      "argv": [
+        "/usr/bin/dumb-init",
+        "--",
+        "node",
+        "server/server.js"
+      ],
       "port": 3001,
       "port_in": "docker/dockerfile:47",
       "source": "project",
@@ -412,7 +726,10 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["vite", "build"],
+      "argv": [
+        "vite",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:27",
@@ -425,7 +742,10 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["node", "extra/precompile-server.js"],
+      "argv": [
+        "node",
+        "extra/precompile-server.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:28",
@@ -437,13 +757,25 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": "docker",
-      "argv": ["npm", "run", "precompile-server"],
+      "argv": [
+        "npm",
+        "run",
+        "precompile-server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/dockerfile:26",
       "has": "RUN npm run precompile-server",
       "before": [
-        { "root": "docker", "argv": ["npm", "ci", "--omit=dev"], "declared_in": "docker/dockerfile:21" }
+        {
+          "root": "docker",
+          "argv": [
+            "npm",
+            "ci",
+            "--omit=dev"
+          ],
+          "declared_in": "docker/dockerfile:21"
+        }
       ],
       "note": "Image WORKDIR is /app (docker/dockerfile:15); followed by deleting .ts sources and tsx/esbuild.",
       "what": "Precompiles TypeScript server sources inside the Docker build stage.",
@@ -453,7 +785,11 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": "docker",
-      "argv": ["node", "./extra/build-healthcheck.js", "$TARGETPLATFORM"],
+      "argv": [
+        "node",
+        "./extra/build-healthcheck.js",
+        "$TARGETPLATFORM"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -467,14 +803,33 @@
       "kind": "builds",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["node", "--run", "build", "&&", "docker", "build", "-f", "docker/dockerfile", "-t", "louislam/uptime-kuma:nightly3", "--target", "nightly", "."],
+      "argv": [
+        "node",
+        "--run",
+        "build",
+        "&&",
+        "docker",
+        "build",
+        "-f",
+        "docker/dockerfile",
+        "-t",
+        "louislam/uptime-kuma:nightly3",
+        "--target",
+        "nightly",
+        "."
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:42",
       "has": "\"build-docker-nightly-local\":",
       "needs": {
-        "tools": [{ "name": "docker", "at": "package.json:42" }]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:42"
+          }
+        ]
       },
       "what": "Builds the frontend bundle and constructs a local nightly Docker image.",
       "in_daodan": "not measured"
@@ -483,8 +838,14 @@
       "kind": "prepares",
       "unit": "uptime-kuma",
       "root": "docker",
-      "argv": ["npm", "ci", "--omit=dev"],
-      "env": { "PUPPETEER_SKIP_CHROMIUM_DOWNLOAD": "1" },
+      "argv": [
+        "npm",
+        "ci",
+        "--omit=dev"
+      ],
+      "env": {
+        "PUPPETEER_SKIP_CHROMIUM_DOWNLOAD": "1"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker/dockerfile:21",
@@ -497,7 +858,10 @@
       "kind": "prepares",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["node", "extra/download-dist.js"],
+      "argv": [
+        "node",
+        "extra/download-dist.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:47",
@@ -509,7 +873,21 @@
       "kind": "prepares",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["git", "checkout", "2.5.12", "&&", "npm", "ci", "--omit", "dev", "--no-audit", "&&", "npm", "run", "download-dist"],
+      "argv": [
+        "git",
+        "checkout",
+        "2.5.12",
+        "&&",
+        "npm",
+        "ci",
+        "--omit",
+        "dev",
+        "--no-audit",
+        "&&",
+        "npm",
+        "run",
+        "download-dist"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -522,8 +900,18 @@
       "kind": "tests",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["cross-env", "TEST_BACKEND=1", "node", "extra/run-backend-tests.mjs", "--experimental-test-coverage", "--test-coverage-exclude=test/**", "--test-reporter=spec"],
-      "env": { "TEST_BACKEND": "1" },
+      "argv": [
+        "cross-env",
+        "TEST_BACKEND=1",
+        "node",
+        "extra/run-backend-tests.mjs",
+        "--experimental-test-coverage",
+        "--test-coverage-exclude=test/**",
+        "--test-reporter=spec"
+      ],
+      "env": {
+        "TEST_BACKEND": "1"
+      },
       "runner": "node --test",
       "scope": "integration",
       "source": "project",
@@ -531,8 +919,18 @@
       "declared_in": "package.json:31",
       "has": "\"test-backend\": \"cross-env TEST_BACKEND=1",
       "needs": {
-        "env": [{ "name": "TEST_BACKEND", "at": "package.json:31" }],
-        "tools": [{ "name": "docker", "at": "extra/run-backend-tests.mjs:10" }]
+        "env": [
+          {
+            "name": "TEST_BACKEND",
+            "at": "package.json:31"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/run-backend-tests.mjs:10"
+          }
+        ]
       },
       "what": "Runs backend and frontend unit/integration tests via Node built-in test runner with coverage reporting.",
       "in_daodan": "not measured"
@@ -543,7 +941,10 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["playwright", "test"],
+      "argv": [
+        "playwright",
+        "test"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "port": 3001,
@@ -554,7 +955,14 @@
       "has": "\"test-e2e\": \"playwright test\"",
       "configured_in": "playwright.config.js:16",
       "before": [
-        { "root": ".", "argv": ["vite", "build"], "declared_in": "package.json:27" }
+        {
+          "root": ".",
+          "argv": [
+            "vite",
+            "build"
+          ],
+          "declared_in": "package.json:27"
+        }
       ],
       "what": "Runs the Playwright browser E2E test suite against the built Uptime Kuma server on port 3001.",
       "in_daodan": "not measured"
@@ -565,9 +973,21 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["cross-env", "SKIP_TESTCONTAINER=1", "npm", "run", "build", "&&", "npm", "run", "test-e2e"],
+      "argv": [
+        "cross-env",
+        "SKIP_TESTCONTAINER=1",
+        "npm",
+        "run",
+        "build",
+        "&&",
+        "npm",
+        "run",
+        "test-e2e"
+      ],
       "shell": true,
-      "env": { "SKIP_TESTCONTAINER": "1" },
+      "env": {
+        "SKIP_TESTCONTAINER": "1"
+      },
       "runner": "playwright",
       "scope": "ui",
       "port": 3001,
@@ -585,7 +1005,12 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["playwright", "test", "--ui", "--ui-port=51063"],
+      "argv": [
+        "playwright",
+        "test",
+        "--ui",
+        "--ui-port=51063"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "interactive": true,
@@ -605,7 +1030,15 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--run", "test-backend", "&&", "node", "--run", "test-e2e"],
+      "argv": [
+        "node",
+        "--run",
+        "test-backend",
+        "&&",
+        "node",
+        "--run",
+        "test-e2e"
+      ],
       "shell": true,
       "runner": "node --test",
       "scope": "ui",
@@ -625,7 +1058,14 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--run", "build", "&&", "npm", "test"],
+      "argv": [
+        "node",
+        "--run",
+        "build",
+        "&&",
+        "npm",
+        "test"
+      ],
       "shell": true,
       "runner": "node --test",
       "scope": "ui",
@@ -642,7 +1082,10 @@
       "kind": "tests",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["node", "test/test-dashboard-performance.mts"],
+      "argv": [
+        "node",
+        "test/test-dashboard-performance.mts"
+      ],
       "runner": "node",
       "scope": "integration",
       "source": "project",
@@ -656,8 +1099,18 @@
       "kind": "tests",
       "unit": "uptime-kuma",
       "root": ".",
-      "argv": ["cross-env", "TEST_BACKEND=1", "NODE_V8_COVERAGE=private/coverage/raw/backend", "node", "extra/run-backend-tests.mjs", "--test-reporter=spec"],
-      "env": { "TEST_BACKEND": "1", "NODE_V8_COVERAGE": "private/coverage/raw/backend" },
+      "argv": [
+        "cross-env",
+        "TEST_BACKEND=1",
+        "NODE_V8_COVERAGE=private/coverage/raw/backend",
+        "node",
+        "extra/run-backend-tests.mjs",
+        "--test-reporter=spec"
+      ],
+      "env": {
+        "TEST_BACKEND": "1",
+        "NODE_V8_COVERAGE": "private/coverage/raw/backend"
+      },
       "runner": "node --test",
       "scope": "integration",
       "source": "project",
@@ -673,16 +1126,31 @@
       "interface": "Web application",
       "surface": "web",
       "root": ".",
-      "argv": ["node", "--import=tsx", "server/server.js"],
-      "env": { "UPTIME_KUMA_DEBUG_INSPECTOR": "1" },
+      "argv": [
+        "node",
+        "--import=tsx",
+        "server/server.js"
+      ],
+      "env": {
+        "UPTIME_KUMA_DEBUG_INSPECTOR": "1"
+      },
       "port": 3001,
       "port_in": "server/config.js:12",
       "source": "proposal",
       "grade": "proposto",
-      "rests_on": ["package.json:24", "server/server.js:87", "server/server.js:102"],
+      "rests_on": [
+        "package.json:24",
+        "server/server.js:87",
+        "server/server.js:102"
+      ],
       "why": "server/server.js opens the built-in Node.js inspector on port 9229 whenever NODE_ENV=development or UPTIME_KUMA_DEBUG_INSPECTOR=1 is set.",
       "needs": {
-        "env": [{ "name": "UPTIME_KUMA_DEBUG_INSPECTOR", "at": "server/server.js:87" }]
+        "env": [
+          {
+            "name": "UPTIME_KUMA_DEBUG_INSPECTOR",
+            "at": "server/server.js:87"
+          }
+        ]
       },
       "what": "Starts Uptime Kuma with the built-in Node.js V8 inspector listening on port 9229 for DevTools/VSCode attachment.",
       "in_daodan": "not measured"
@@ -691,13 +1159,26 @@
       "kind": "builds",
       "unit": "docker-latest-warning",
       "root": "extra/docker-latest-warning",
-      "argv": ["docker", "build", "-f", "Dockerfile.latest-warning", "-t", "louislam/uptime-kuma:latest-warning-test", "."],
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "Dockerfile.latest-warning",
+        "-t",
+        "louislam/uptime-kuma:latest-warning-test",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/docker-latest-warning/package.json:5",
       "has": "\"build\": \"docker build -f Dockerfile.latest-warning",
       "needs": {
-        "tools": [{ "name": "docker", "at": "extra/docker-latest-warning/package.json:5" }]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "extra/docker-latest-warning/package.json:5"
+          }
+        ]
       },
       "what": "Builds the legacy v1 Docker warning image injecting docker-latest-warning.js into index.html.",
       "in_daodan": "not measured"
@@ -706,7 +1187,10 @@
       "kind": "starts",
       "unit": "extra/push-examples/javascript-fetch",
       "root": "extra/push-examples/javascript-fetch",
-      "argv": ["node", "index.js"],
+      "argv": [
+        "node",
+        "index.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/push-examples/javascript-fetch/package.json:3",
@@ -718,7 +1202,10 @@
       "kind": "starts",
       "unit": "extra/push-examples/typescript-fetch",
       "root": "extra/push-examples/typescript-fetch",
-      "argv": ["ts-node", "index.ts"],
+      "argv": [
+        "ts-node",
+        "index.ts"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/push-examples/typescript-fetch/package.json:3",
@@ -730,7 +1217,12 @@
       "kind": "starts",
       "unit": "extra/push-examples/typescript-fetch",
       "root": "extra/push-examples/typescript-fetch",
-      "argv": ["deno", "run", "--allow-net", "index.ts"],
+      "argv": [
+        "deno",
+        "run",
+        "--allow-net",
+        "index.ts"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/push-examples/typescript-fetch/package.json:4",
@@ -742,7 +1234,10 @@
       "kind": "starts",
       "unit": "extra/push-examples/typescript-fetch",
       "root": "extra/push-examples/typescript-fetch",
-      "argv": ["bun", "index.ts"],
+      "argv": [
+        "bun",
+        "index.ts"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/push-examples/typescript-fetch/package.json:5",
@@ -754,14 +1249,47 @@
       "kind": "builds",
       "unit": "extra/uptime-kuma-push",
       "root": "extra/uptime-kuma-push",
-      "argv": ["npm", "run", "build-win", "&&", "npm", "run", "build-linux-amd64", "&&", "npm", "run", "build-linux-arm64", "&&", "npm", "run", "build-linux-armv7", "&&", "npm", "run", "build-linux-armv6", "&&", "npm", "run", "build-linux-armv5", "&&", "npm", "run", "build-linux-riscv64"],
+      "argv": [
+        "npm",
+        "run",
+        "build-win",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-amd64",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-arm64",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-armv7",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-armv6",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-armv5",
+        "&&",
+        "npm",
+        "run",
+        "build-linux-riscv64"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/uptime-kuma-push/package.json:4",
       "has": "\"build-all\": \"npm run build-win",
       "needs": {
-        "tools": [{ "name": "go", "at": "extra/uptime-kuma-push/package.json:5" }]
+        "tools": [
+          {
+            "name": "go",
+            "at": "extra/uptime-kuma-push/package.json:5"
+          }
+        ]
       },
       "what": "Cross-compiles the standalone Go uptime-kuma-push agent binary for Windows and Linux architectures.",
       "in_daodan": "not measured"
@@ -770,7 +1298,11 @@
       "kind": "builds",
       "unit": "extra/uptime-kuma-push",
       "root": "extra/uptime-kuma-push",
-      "argv": ["node", "build.js", "$TARGETPLATFORM"],
+      "argv": [
+        "node",
+        "build.js",
+        "$TARGETPLATFORM"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -784,7 +1316,9 @@
       "kind": "starts",
       "unit": "extra/uptime-kuma-push",
       "root": "extra/uptime-kuma-push",
-      "argv": ["/home/kuma/uptime-kuma-push"],
+      "argv": [
+        "/home/kuma/uptime-kuma-push"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/uptime-kuma-push/Dockerfile:16",
@@ -798,24 +1332,53 @@
     {
       "name": "NODE_ENV",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "builds", "debug"],
-      "read_in": ["server/server.js:72", "src/auth-client.ts:7", "src/mixins/socket.js:145"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "server/server.js:72",
+        "src/auth-client.ts:7",
+        "src/mixins/socket.js:145"
+      ],
       "required": false,
       "default_in": "server/server.js:73",
       "set_in": [
-        { "where": "dockerfile", "at": "docker/dockerfile:42", "how": "literal" },
-        { "where": "script", "at": "package.json:22", "how": "literal" },
-        { "where": "script", "at": "package.json:25", "how": "literal" }
+        {
+          "where": "dockerfile",
+          "at": "docker/dockerfile:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:25",
+          "how": "literal"
+        }
       ],
       "what": "Runtime environment mode (defaults to production; development enables dev CORS, branch data dir, and Node inspector)."
     },
     {
       "name": "UPTIME_KUMA_PORT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:12", "extra/healthcheck.go:23"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:12",
+        "extra/healthcheck.go:23"
+      ],
       "required": false,
       "default_in": "server/config.js:12",
       "set_in": [],
@@ -824,9 +1387,16 @@
     {
       "name": "PORT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:12", "extra/healthcheck.go:58"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:12",
+        "extra/healthcheck.go:58"
+      ],
       "required": false,
       "default_in": "server/config.js:12",
       "set_in": [],
@@ -835,9 +1405,16 @@
     {
       "name": "UPTIME_KUMA_HOST",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:10", "extra/healthcheck.go:44"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:10",
+        "extra/healthcheck.go:44"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -846,9 +1423,16 @@
     {
       "name": "HOST",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:9", "extra/healthcheck.go:46"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:9",
+        "extra/healthcheck.go:46"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -857,9 +1441,16 @@
     {
       "name": "UPTIME_KUMA_SSL_KEY",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:16", "extra/healthcheck.go:34"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:16",
+        "extra/healthcheck.go:34"
+      ],
       "required": false,
       "feature": "native HTTPS TLS termination",
       "default_in": null,
@@ -869,9 +1460,16 @@
     {
       "name": "SSL_KEY",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:16", "extra/healthcheck.go:36"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:16",
+        "extra/healthcheck.go:36"
+      ],
       "required": false,
       "feature": "native HTTPS TLS termination",
       "default_in": null,
@@ -881,9 +1479,16 @@
     {
       "name": "UPTIME_KUMA_SSL_CERT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:17", "extra/healthcheck.go:39"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:17",
+        "extra/healthcheck.go:39"
+      ],
       "required": false,
       "feature": "native HTTPS TLS termination",
       "default_in": null,
@@ -893,9 +1498,16 @@
     {
       "name": "SSL_CERT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/config.js:17", "extra/healthcheck.go:41"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/config.js:17",
+        "extra/healthcheck.go:41"
+      ],
       "required": false,
       "feature": "native HTTPS TLS termination",
       "default_in": null,
@@ -905,8 +1517,12 @@
     {
       "name": "UPTIME_KUMA_SSL_KEY_PASSPHRASE",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/config.js:20",
       "required": false,
       "feature": "encrypted TLS private key",
@@ -917,8 +1533,12 @@
     {
       "name": "SSL_KEY_PASSPHRASE",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/config.js:21",
       "required": false,
       "feature": "encrypted TLS private key",
@@ -929,9 +1549,17 @@
     {
       "name": "DATA_DIR",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["server/database.js:152", "test/backend-test/test-reset-password-embedded.js:24"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/database.js:152",
+        "test/backend-test/test-reset-password-embedded.js:24"
+      ],
       "required": false,
       "default_in": "server/database.js:152",
       "set_in": [],
@@ -940,8 +1568,12 @@
     {
       "name": "DOCKER_TLS_DIR_PATH",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/database.js:171",
       "required": false,
       "feature": "Docker TCP TLS client certificates",
@@ -952,8 +1584,12 @@
     {
       "name": "UPTIME_KUMA_DB_TYPE",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:98",
       "required": false,
       "feature": "non-interactive database selection",
@@ -964,8 +1600,12 @@
     {
       "name": "UPTIME_KUMA_DB_HOSTNAME",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:102",
       "required": false,
       "feature": "external MariaDB/MySQL database",
@@ -976,8 +1616,12 @@
     {
       "name": "UPTIME_KUMA_DB_PORT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:103",
       "required": false,
       "feature": "external MariaDB/MySQL database",
@@ -988,8 +1632,12 @@
     {
       "name": "UPTIME_KUMA_DB_NAME",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:104",
       "required": false,
       "feature": "external MariaDB/MySQL database",
@@ -1000,8 +1648,12 @@
     {
       "name": "UPTIME_KUMA_DB_USERNAME",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:105",
       "required": false,
       "feature": "external MariaDB/MySQL database",
@@ -1012,8 +1664,12 @@
     {
       "name": "UPTIME_KUMA_DB_PASSWORD",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:106",
       "required": false,
       "feature": "external MariaDB/MySQL database",
@@ -1024,9 +1680,16 @@
     {
       "name": "UPTIME_KUMA_DB_SOCKET",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/setup-database.js:107", "server/setup-database.js:166"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/setup-database.js:107",
+        "server/setup-database.js:166"
+      ],
       "required": false,
       "feature": "MariaDB Unix socket connection",
       "default_in": null,
@@ -1036,8 +1699,12 @@
     {
       "name": "UPTIME_KUMA_DB_SSL",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:108",
       "required": false,
       "feature": "TLS MariaDB/MySQL connection",
@@ -1048,8 +1715,12 @@
     {
       "name": "UPTIME_KUMA_DB_CA",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:109",
       "required": false,
       "feature": "custom CA for MariaDB/MySQL TLS",
@@ -1060,8 +1731,12 @@
     {
       "name": "UPTIME_KUMA_DB_POOL_MAX_CONNECTIONS",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/database.js:275",
       "required": false,
       "default_in": null,
@@ -1071,8 +1746,12 @@
     {
       "name": "UPTIME_KUMA_SQLITE_SINGLE_CONNECTION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/database.js:326",
       "required": false,
       "default_in": null,
@@ -1082,35 +1761,59 @@
     {
       "name": "UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/setup-database.js:127",
       "required": false,
       "feature": "container-embedded MariaDB option",
       "default_in": null,
       "set_in": [
-        { "where": "dockerfile", "at": "docker/debian-base.dockerfile:69", "how": "literal" }
+        {
+          "where": "dockerfile",
+          "at": "docker/debian-base.dockerfile:69",
+          "how": "literal"
+        }
       ],
       "what": "Exposes the Embedded MariaDB option in the setup wizard when set to 1."
     },
     {
       "name": "UPTIME_KUMA_IS_CONTAINER",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["server/server.js:81", "server/monitor-types/real-browser-monitor-type.js:117"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "server/server.js:81",
+        "server/monitor-types/real-browser-monitor-type.js:117"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "dockerfile", "at": "docker/dockerfile:41", "how": "literal" }
+        {
+          "where": "dockerfile",
+          "at": "docker/dockerfile:41",
+          "how": "literal"
+        }
       ],
       "what": "Marks container execution, adjusting inspector bind address, Chromium path, and container UI hints."
     },
     {
       "name": "UPTIME_KUMA_AUTH_SECRET",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/better-auth.ts:261",
       "required": false,
       "default_in": "server/better-auth.ts:267",
@@ -1120,9 +1823,17 @@
     {
       "name": "UK_INITIAL_ADMIN_USERNAME",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["server/initial-admin.ts:11", "test/backend-test/test-initial-admin.ts:22"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/initial-admin.ts:11",
+        "test/backend-test/test-initial-admin.ts:22"
+      ],
       "required": false,
       "feature": "headless initial admin seeding",
       "default_in": null,
@@ -1132,9 +1843,17 @@
     {
       "name": "UK_INITIAL_ADMIN_PASSWORD",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["server/initial-admin.ts:12", "test/backend-test/test-initial-admin.ts:28"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/initial-admin.ts:12",
+        "test/backend-test/test-initial-admin.ts:28"
+      ],
       "required": false,
       "feature": "headless initial admin seeding",
       "default_in": null,
@@ -1144,9 +1863,17 @@
     {
       "name": "UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["server/better-auth.ts:38", "test/backend-test/test-initial-admin.ts:64"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/better-auth.ts:38",
+        "test/backend-test/test-initial-admin.ts:64"
+      ],
       "required": false,
       "default_in": "server/better-auth.ts:39",
       "set_in": [],
@@ -1155,9 +1882,16 @@
     {
       "name": "UPTIME_KUMA_WS_ORIGIN_CHECK",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
-      "read_in": ["server/server.js:76", "server/uptime-kuma-server.ts:180"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/server.js:76",
+        "server/uptime-kuma-server.ts:180"
+      ],
       "required": false,
       "default_in": "server/server.js:77",
       "set_in": [],
@@ -1166,8 +1900,12 @@
     {
       "name": "UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/server.js:161",
       "required": false,
       "default_in": "server/server.js:161",
@@ -1177,8 +1915,12 @@
     {
       "name": "UPTIME_KUMA_CLOUDFLARED_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/server.js:162",
       "required": false,
       "feature": "automatic Cloudflare Tunnel startup",
@@ -1189,8 +1931,13 @@
     {
       "name": "UPTIME_KUMA_DEBUG_INSPECTOR",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["debug", "starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "debug",
+        "starts"
+      ],
       "read_in": "server/server.js:87",
       "required": false,
       "feature": "Node.js V8 debugger inspector on port 9229",
@@ -1201,8 +1948,12 @@
     {
       "name": "UPTIME_KUMA_ALLOW_ALL_CHROME_EXEC",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/monitor-types/real-browser-monitor-type.js:64",
       "required": false,
       "feature": "custom Chromium binary paths",
@@ -1213,9 +1964,17 @@
     {
       "name": "UPTIME_KUMA_HIDE_LOG",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["src/util.ts:221", "test/backend-test/test-domain.js:1"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "src/util.ts:221",
+        "test/backend-test/test-domain.js:1"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1224,8 +1983,12 @@
     {
       "name": "UPTIME_KUMA_LOG_FORMAT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/util.ts:263",
       "required": false,
       "default_in": null,
@@ -1235,8 +1998,13 @@
     {
       "name": "UPTIME_KUMA_LOG_RESPONSE_BODY_MONITOR_ID",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "server/model/monitor.js:738",
       "required": false,
       "default_in": null,
@@ -1246,8 +2014,12 @@
     {
       "name": "NOTIFICATION_PROXY",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/notification-providers/notification-provider.js:176",
       "required": false,
       "feature": "outbound HTTP proxy for notifications",
@@ -1258,8 +2030,13 @@
     {
       "name": "SQL_LOG",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "server/database.js:421",
       "required": false,
       "default_in": null,
@@ -1269,8 +2046,12 @@
     {
       "name": "SET_MIGRATE_AGGREGATE_TABLE_TO_TRUE",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/database.js:926",
       "required": false,
       "default_in": null,
@@ -1280,9 +2061,17 @@
     {
       "name": "TIMELOGGER",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["server/util.ts:403", "src/util.ts:414"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "server/util.ts:403",
+        "src/util.ts:414"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1291,8 +2080,12 @@
     {
       "name": "TZ",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["starts"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "server/uptime-kuma-server.ts:239",
       "required": false,
       "default_in": null,
@@ -1302,8 +2095,13 @@
     {
       "name": "TEST_CHECK_VERSION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["debug", "tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "debug",
+        "tests"
+      ],
       "read_in": "server/check-version.js:27",
       "required": false,
       "default_in": null,
@@ -1313,22 +2111,41 @@
     {
       "name": "TEST_BACKEND",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
-      "read_in": ["server/uptime-calculator.js:125", "server/util.ts:782"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "server/uptime-calculator.js:125",
+        "server/util.ts:782"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "script", "at": "package.json:31", "how": "literal" },
-        { "where": "script", "at": "package.json:70", "how": "literal" }
+        {
+          "where": "script",
+          "at": "package.json:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:70",
+          "how": "literal"
+        }
       ],
       "what": "Signals backend unit/integration test execution to uptime calculator and utility helpers."
     },
     {
       "name": "E2E_TEST",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "server/server.js:311",
       "required": false,
       "feature": "E2E test helper routes (/_e2e/*)",
@@ -1339,8 +2156,12 @@
     {
       "name": "HEADLESS_E2E_TESTS",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "playwright.config.js:13",
       "required": false,
       "default_in": "playwright.config.js:13",
@@ -1350,34 +2171,57 @@
     {
       "name": "HEADLESS_TEST",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/auto-test.yml:127",
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/auto-test.yml:127", "how": "literal" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-test.yml:127",
+          "how": "literal"
+        }
       ],
       "what": "CI test flag passed to npm run test-backend for headless browser monitor tests."
     },
     {
       "name": "SKIP_TESTCONTAINER",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
-      "read_in": ["test/backend-test/monitors/test-postgres.js:12", "test/backend-test/monitors/test-mysql.js:27"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "test/backend-test/monitors/test-postgres.js:12",
+        "test/backend-test/monitors/test-mysql.js:27"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "script", "at": "package.json:34", "how": "literal" }
+        {
+          "where": "script",
+          "at": "package.json:34",
+          "how": "literal"
+        }
       ],
       "what": "Skips Docker-backed testcontainers integration tests when set."
     },
     {
       "name": "TEST_EMBEDDED_MARIADB",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "test/backend-test/test-reset-password-embedded.js:17",
       "required": false,
       "default_in": null,
@@ -1387,61 +2231,111 @@
     {
       "name": "PUPPETEER_SKIP_CHROMIUM_DOWNLOAD",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["prepares", "builds"],
-      "read_in": ["docker/dockerfile:17", "docker/dockerfile:72"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "docker/dockerfile:17",
+        "docker/dockerfile:72"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "dockerfile", "at": "docker/dockerfile:17", "how": "literal" },
-        { "where": "dockerfile", "at": "docker/dockerfile:72", "how": "literal" }
+        {
+          "where": "dockerfile",
+          "at": "docker/dockerfile:17",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/dockerfile:72",
+          "how": "literal"
+        }
       ],
       "what": "Prevents npm install from downloading a redundant Chromium binary inside Docker builds."
     },
     {
       "name": "NODE_V8_COVERAGE",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "package.json:70",
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "script", "at": "package.json:70", "how": "literal" }
+        {
+          "where": "script",
+          "at": "package.json:70",
+          "how": "literal"
+        }
       ],
       "what": "Directory where Node writes raw V8 test coverage files during coverage:backend."
     },
     {
       "name": "PLAYWRIGHT_VERSION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["prepares", "tests"],
-      "read_in": [".github/workflows/auto-test.yml:200", ".github/workflows/auto-test.yml:205"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/auto-test.yml:200",
+        ".github/workflows/auto-test.yml:205"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/auto-test.yml:160", "how": "literal" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-test.yml:160",
+          "how": "literal"
+        }
       ],
       "what": "Pinned Playwright version installed in the CI e2e-test job."
     },
     {
       "name": "JUST_FOR_TEST",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["tests"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/auto-test.yml:128",
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/auto-test.yml:128", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-test.yml:128",
+          "how": "secret"
+        }
       ],
       "what": "CI repository secret passed to npm run test-backend."
     },
     {
       "name": "DOCKERHUB_USERNAME",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["builds", "tests", "release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/auto-test.yml:112",
         ".github/workflows/build-docker-base.yml:29",
@@ -1450,16 +2344,30 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/auto-test.yml:112", "how": "secret" },
-        { "where": "ci", "at": ".github/workflows/build-docker-base.yml:29", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-test.yml:112",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-base.yml:29",
+          "how": "secret"
+        }
       ],
       "what": "Docker Hub registry username used by CI image pulls and pushes."
     },
     {
       "name": "DOCKERHUB_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["builds", "tests", "release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/auto-test.yml:113",
         ".github/workflows/build-docker-base.yml:30",
@@ -1468,16 +2376,29 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/auto-test.yml:113", "how": "secret" },
-        { "where": "ci", "at": ".github/workflows/build-docker-base.yml:30", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-test.yml:113",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-base.yml:30",
+          "how": "secret"
+        }
       ],
       "what": "Docker Hub access token used by CI docker/login-action."
     },
     {
       "name": "GHCR_USERNAME",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build-docker-base.yml:36",
         ".github/workflows/release-3.yml:258",
@@ -1486,15 +2407,24 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/build-docker-base.yml:36", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-base.yml:36",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Container Registry username for CI Docker image publishing."
     },
     {
       "name": "GHCR_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".github/workflows/build-docker-base.yml:37",
         ".github/workflows/release-3.yml:259",
@@ -1503,15 +2433,23 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/build-docker-base.yml:37", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docker-base.yml:37",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Container Registry token for CI Docker image publishing."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/ai-review.yml:49",
         ".github/workflows/close-incorrect-issue.yml:31",
@@ -1520,16 +2458,28 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/ai-review.yml:49", "how": "secret" },
-        { "where": "ci", "at": ".github/workflows/close-incorrect-issue.yml:31", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/close-incorrect-issue.yml:31",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Actions token used by repository automation, PR checks, and wiki sync."
     },
     {
       "name": "RELEASE_PAT",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/release-3.yml:60",
         ".github/workflows/release.yml:56"
@@ -1537,16 +2487,28 @@
       "required": true,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/release-3.yml:60", "how": "secret" },
-        { "where": "ci", "at": ".github/workflows/release.yml:56", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:60",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:56",
+          "how": "secret"
+        }
       ],
       "what": "Personal access token used by release workflows to push tags, merge PRs, create releases, and update the wiki."
     },
     {
       "name": "ATLASCLOUD_API_KEY",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/ai-review.yml:132",
         ".github/workflows/duplicate-issues.yml:34",
@@ -1555,16 +2517,28 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/ai-review.yml:132", "how": "secret" },
-        { "where": "ci", "at": ".github/workflows/release-3.yml:149", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-review.yml:132",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:149",
+          "how": "secret"
+        }
       ],
       "what": "AtlasCloud LLM API key used by AI PR review, duplicate issue triage, and release changelog generation workflows."
     },
     {
       "name": "DRY_RUN",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/release/lib.mjs:12",
       "required": false,
       "default_in": null,
@@ -1574,8 +2548,12 @@
     {
       "name": "RELEASE_DRY_RUN",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/release/lib.mjs:12",
       "required": false,
       "default_in": null,
@@ -1585,9 +2563,16 @@
     {
       "name": "RELEASE_VERSION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/lib.mjs:19", "extra/release/upload-artifacts.mjs:3"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/lib.mjs:19",
+        "extra/release/upload-artifacts.mjs:3"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1596,9 +2581,16 @@
     {
       "name": "RELEASE_BETA_VERSION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/lib.mjs:19", "extra/release/upload-artifacts-beta.mjs:3"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/lib.mjs:19",
+        "extra/release/upload-artifacts-beta.mjs:3"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1607,8 +2599,12 @@
     {
       "name": "RELEASE_IS_BETA",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/release/lib.mjs:27",
       "required": false,
       "default_in": null,
@@ -1618,9 +2614,16 @@
     {
       "name": "RELEASE_PREVIOUS_VERSION",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/create-release.mjs:5", "extra/release/prepare-release.mjs:30"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/create-release.mjs:5",
+        "extra/release/prepare-release.mjs:30"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1629,9 +2632,16 @@
     {
       "name": "RELEASE_GITHUB_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/upload-artifacts.mjs:4", "extra/release/upload-artifacts-beta.mjs:4"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/upload-artifacts.mjs:4",
+        "extra/release/upload-artifacts-beta.mjs:4"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1640,21 +2650,36 @@
     {
       "name": "WIKI_TOKEN",
       "secret": true,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/update-wiki.mjs:96", ".github/workflows/release-3.yml:296"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/update-wiki.mjs:96",
+        ".github/workflows/release-3.yml:296"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/release-3.yml:296", "how": "secret" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:296",
+          "how": "secret"
+        }
       ],
       "what": "Git token used to update the Uptime Kuma GitHub wiki after a release."
     },
     {
       "name": "WIKI_REMOTE",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/release/update-wiki.mjs:92",
       "required": false,
       "default_in": null,
@@ -1664,21 +2689,36 @@
     {
       "name": "MERGE_SHA",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
-      "read_in": ["extra/release/lib.mjs:61", ".github/workflows/release-3.yml:162"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "extra/release/lib.mjs:61",
+        ".github/workflows/release-3.yml:162"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        { "where": "ci", "at": ".github/workflows/release-3.yml:162", "how": "reference" }
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-3.yml:162",
+          "how": "reference"
+        }
       ],
       "what": "Merge commit SHA passed between release workflow jobs."
     },
     {
       "name": "PR_NUMBER",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/release/merge-pr.mjs:34",
       "required": false,
       "default_in": null,
@@ -1688,8 +2728,12 @@
     {
       "name": "UPTIME_KUMA_GH_REPO",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["prepares"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "extra/checkout-pr.mjs:4",
       "required": false,
       "default_in": null,
@@ -1699,8 +2743,12 @@
     {
       "name": "UPTIME_KUMA_DEMO_HOST",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/deploy-demo-server.js:16",
       "required": false,
       "default_in": null,
@@ -1710,8 +2758,12 @@
     {
       "name": "UPTIME_KUMA_DEMO_PORT",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/deploy-demo-server.js:17",
       "required": false,
       "default_in": null,
@@ -1721,8 +2773,12 @@
     {
       "name": "UPTIME_KUMA_DEMO_USERNAME",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/deploy-demo-server.js:18",
       "required": false,
       "default_in": null,
@@ -1732,8 +2788,12 @@
     {
       "name": "UPTIME_KUMA_DEMO_PRIVATE_KEY_PATH",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/deploy-demo-server.js:19",
       "required": false,
       "default_in": null,
@@ -1743,8 +2803,12 @@
     {
       "name": "UPTIME_KUMA_DEMO_CWD",
       "secret": false,
-      "units": ["uptime-kuma"],
-      "used_for": ["release"],
+      "units": [
+        "uptime-kuma"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "extra/deploy-demo-server.js:22",
       "required": false,
       "default_in": null,
@@ -1786,7 +2850,10 @@
       "checked_at": "server/routers/better-auth-router.ts:37",
       "account": {
         "from": "seed",
-        "env": ["UK_INITIAL_ADMIN_USERNAME", "UK_INITIAL_ADMIN_PASSWORD"],
+        "env": [
+          "UK_INITIAL_ADMIN_USERNAME",
+          "UK_INITIAL_ADMIN_PASSWORD"
+        ],
         "at": "server/initial-admin.ts:11"
       },
       "needed_for": [
@@ -1840,7 +2907,10 @@
       "checked_at": "server/auth.ts:182",
       "account": {
         "from": "seed",
-        "env": ["UK_INITIAL_ADMIN_USERNAME", "UK_INITIAL_ADMIN_PASSWORD"],
+        "env": [
+          "UK_INITIAL_ADMIN_USERNAME",
+          "UK_INITIAL_ADMIN_PASSWORD"
+        ],
         "at": "server/initial-admin.ts:11"
       },
       "needed_for": [
@@ -1875,70 +2945,10 @@
       "why": "package.json:38 runs vite preview --host without --port and vite.config.mjs only configures server.port (3000), not preview.port."
     },
     {
-      "class": "no_tests",
-      "unit": "docker-latest-warning",
-      "what": "extra/docker-latest-warning has no test suite",
-      "why": "Contains only a Docker warning script and Dockerfile."
-    },
-    {
-      "class": "not_started",
-      "unit": "docker-latest-warning",
-      "what": "extra/docker-latest-warning is not started directly",
-      "why": "Only builds a Docker overlay image injecting a static warning script."
-    },
-    {
-      "class": "no_debug",
-      "unit": "docker-latest-warning",
-      "what": "No debug configuration for extra/docker-latest-warning",
-      "why": "Static Docker overlay script with no server runtime."
-    },
-    {
       "class": "other_kind",
       "unit": "docker-latest-warning",
       "what": "Release push script multi-build-and-push omitted",
       "why": "extra/docker-latest-warning/package.json:6 is a multi-arch image push command."
-    },
-    {
-      "class": "no_tests",
-      "unit": "kuma-pr",
-      "what": "extra/kuma-pr has no test suite",
-      "why": "Small CLI helper package without test scripts or test files."
-    },
-    {
-      "class": "not_started",
-      "unit": "kuma-pr",
-      "what": "extra/kuma-pr is a one-shot CLI tool, not a started service",
-      "why": "Declares only bin.kuma-pr (extra/kuma-pr/index.mjs) to spawn a PR test container."
-    },
-    {
-      "class": "no_debug",
-      "unit": "kuma-pr",
-      "what": "No debug configuration for extra/kuma-pr",
-      "why": "No launch config or inspect script declared."
-    },
-    {
-      "class": "no_tests",
-      "unit": "extra/push-examples/javascript-fetch",
-      "what": "JavaScript push example has no tests",
-      "why": "Minimal standalone push example script."
-    },
-    {
-      "class": "no_debug",
-      "unit": "extra/push-examples/javascript-fetch",
-      "what": "No debug configuration for extra/push-examples/javascript-fetch",
-      "why": "Minimal example script without debug configuration."
-    },
-    {
-      "class": "no_tests",
-      "unit": "extra/push-examples/typescript-fetch",
-      "what": "TypeScript push example has no tests",
-      "why": "Minimal standalone push example script."
-    },
-    {
-      "class": "no_debug",
-      "unit": "extra/push-examples/typescript-fetch",
-      "what": "No debug configuration for extra/push-examples/typescript-fetch",
-      "why": "Minimal example script without debug configuration."
     },
     {
       "class": "no_tests",

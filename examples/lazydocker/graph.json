@@ -18,7 +18,10 @@
         "gocui",
         "flaggy",
         "goreleaser"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics."
     }
   ],
   "module_edges": [],

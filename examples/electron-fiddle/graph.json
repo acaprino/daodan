@@ -16,7 +16,10 @@
     "yarn",
     "vitest",
     "typescript"
-   ]
+   ],
+   "runnable": false,
+   "type": "workspace",
+   "description": "Yarn workspace root: the scripts, lint and test configuration of the two packages."
   },
   {
    "name": "electron-fiddle",
@@ -34,7 +37,10 @@
     "vite",
     "electron-forge",
     "vitest"
-   ]
+   ],
+   "runnable": true,
+   "type": "webview",
+   "description": "Electron Fiddle, the desktop app to write and run small Electron experiments."
   },
   {
    "name": "@electron/fiddle-core",
@@ -50,7 +56,10 @@
     "node",
     "vitest",
     "@electron/get"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Runs fiddles from anywhere, on any Electron release."
   }
  ],
  "module_edges": [

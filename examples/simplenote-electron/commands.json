@@ -8,8 +8,13 @@
       "kind": "tests",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "test"],
-      "env": {"NODE_ENV": "test"},
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "env": {
+        "NODE_ENV": "test"
+      },
       "runner": "jest",
       "scope": "unit",
       "source": "ci",
@@ -17,11 +22,27 @@
       "declared_in": ".buildkite/pipeline.yml:28",
       "has": "npm test",
       "before": [
-        {"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:26"}
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/commands/install_node_dependencies.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:26"
+        }
       ],
       "needs": {
-        "env": [{"name": "NODE_ENV", "at": ".buildkite/pipeline.yml:22"}],
-        "tools": [{"name": "node", "at": ".nvmrc:1"}]
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": ".buildkite/pipeline.yml:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".nvmrc:1"
+          }
+        ]
       },
       "what": "Runs the Jest unit test suite in Buildkite CI.",
       "in_daodan": "not measured"
@@ -30,7 +51,10 @@
       "kind": "tests",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "test"],
+      "argv": [
+        "npm",
+        "test"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -44,7 +68,10 @@
       "kind": "tests",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "test"],
+      "argv": [
+        "make",
+        "test"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -58,7 +85,11 @@
       "kind": "tests",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npx", "jest", "--config=./jest.config.js"],
+      "argv": [
+        "npx",
+        "jest",
+        "--config=./jest.config.js"
+      ],
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -70,12 +101,13 @@
       "what": "Runs Jest with jsdom across desktop/, lib/, and scripts/.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": [".buildkite/commands/install_node_dependencies.sh"],
+      "argv": [
+        ".buildkite/commands/install_node_dependencies.sh"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:15",
@@ -86,7 +118,20 @@
         ".buildkite/pipeline.yml:92",
         ".buildkite/commands/package_windows.ps1:16"
       ],
-      "needs": {"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}], "tools": [{"name": "node", "at": ".nvmrc:1"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "package-lock.json",
+            "at": ".buildkite/commands/install_node_dependencies.sh:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".nvmrc:1"
+          }
+        ]
+      },
       "what": "Installs pinned Node dependencies in CI with legacy peer dependency resolution.",
       "in_daodan": "not measured"
     },
@@ -94,13 +139,24 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "ci", "--legacy-peer-deps"],
+      "argv": [
+        "npm",
+        "ci",
+        "--legacy-peer-deps"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".buildkite/commands/install_node_dependencies.sh:6",
       "has": "npm ci --legacy-peer-deps",
       "inside": ".buildkite/commands/install_node_dependencies.sh",
-      "needs": {"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "package-lock.json",
+            "at": ".buildkite/commands/install_node_dependencies.sh:6"
+          }
+        ]
+      },
       "what": "Clean-installs Node dependencies from package-lock.json with --legacy-peer-deps.",
       "in_daodan": "not measured"
     },
@@ -108,7 +164,10 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "install"],
+      "argv": [
+        "make",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:167",
@@ -120,12 +179,18 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "install", "--legacy-peer-deps"],
+      "argv": [
+        "npm",
+        "install",
+        "--legacy-peer-deps"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:174",
       "has": "npm install --legacy-peer-deps",
-      "also_in": ["bin/deploy.sh:40"],
+      "also_in": [
+        "bin/deploy.sh:40"
+      ],
       "inside": "Makefile",
       "configured_in": ".npmrc:4",
       "what": "Installs root Node dependencies with --legacy-peer-deps.",
@@ -135,12 +200,22 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "install"],
+      "argv": [
+        "npm",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:6",
       "has": "command: npm install",
-      "needs": {"tools": [{"name": "docker", "at": "docker-compose.yml:5"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:5"
+          }
+        ]
+      },
       "what": "Installs Node dependencies inside the legacy node:8.16.1 compose service.",
       "note": "docker-compose.yml still pins node:8.16.1 whereas .nvmrc pins 24.22.3.",
       "in_daodan": "not measured"
@@ -149,7 +224,13 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["git", "config", "--local", "core.hooksPath", ".githooks"],
+      "argv": [
+        "git",
+        "config",
+        "--local",
+        "core.hooksPath",
+        ".githooks"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:21",
@@ -161,19 +242,41 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "decrypt_conf"],
+      "argv": [
+        "make",
+        "decrypt_conf"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:57",
       "has": "make decrypt_conf",
-      "also_in": [".buildkite/pipeline.yml:94", ".buildkite/commands/package_windows.ps1:20"],
+      "also_in": [
+        ".buildkite/pipeline.yml:94",
+        ".buildkite/commands/package_windows.ps1:20"
+      ],
       "needs": {
         "env": [
-          {"name": "CI", "at": "Makefile:210"},
-          {"name": "SECRETS_ENCRYPTION_KEY", "at": "Makefile:223"}
+          {
+            "name": "CI",
+            "at": "Makefile:210"
+          },
+          {
+            "name": "SECRETS_ENCRYPTION_KEY",
+            "at": "Makefile:223"
+          }
         ],
-        "files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}],
-        "tools": [{"name": "openssl", "at": "Makefile:216"}]
+        "files": [
+          {
+            "name": "resources/secrets/config.json.enc",
+            "at": "Makefile:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "Makefile:216"
+          }
+        ]
       },
       "what": "Decrypts resources/secrets/config.json.enc into config-local.json during CI packaging.",
       "in_daodan": "not measured"
@@ -182,14 +285,27 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "decrypt_conf"],
+      "argv": [
+        "make",
+        "decrypt_conf"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:219",
       "has": "decrypt_conf: _pwd_prompt",
       "needs": {
-        "files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}],
-        "tools": [{"name": "openssl", "at": "Makefile:216"}]
+        "files": [
+          {
+            "name": "resources/secrets/config.json.enc",
+            "at": "Makefile:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "Makefile:216"
+          }
+        ]
       },
       "what": "Decrypts encrypted production Simperium and WPCC credentials into config-local.json (prompts interactively locally; uses SECRETS_ENCRYPTION_KEY in CI).",
       "in_daodan": "not measured"
@@ -198,13 +314,23 @@
       "kind": "prepares",
       "unit": ".",
       "root": ".",
-      "argv": ["bundle", "install"],
+      "argv": [
+        "bundle",
+        "install"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Gemfile:1",
       "has": "frozen_string_literal",
       "configured_in": ".bundle/config:2",
-      "needs": {"tools": [{"name": "ruby", "at": ".ruby-version:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "ruby",
+            "at": ".ruby-version:1"
+          }
+        ]
+      },
       "what": "Installs Ruby gems for Fastlane and RuboCop into vendor/bundle.",
       "in_daodan": "not measured"
     },
@@ -212,22 +338,47 @@
       "kind": "prepares",
       "unit": ".",
       "root": ".",
-      "argv": ["bundle", "exec", "fastlane", "configure_code_signing"],
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "configure_code_signing"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:55",
       "has": "bundle exec fastlane configure_code_signing",
       "configured_in": "fastlane/Fastfile:52",
       "before": [
-        {"root": ".", "argv": ["install_gems"], "declared_in": ".buildkite/pipeline.yml:54"}
+        {
+          "root": ".",
+          "argv": [
+            "install_gems"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:54"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "MATCH_S3_ACCESS_KEY", "at": "fastlane/Fastfile:26"},
-          {"name": "MATCH_S3_SECRET_ACCESS_KEY", "at": "fastlane/Fastfile:27"},
-          {"name": "MATCH_PASSWORD", "at": "fastlane/Fastfile:28"}
+          {
+            "name": "MATCH_S3_ACCESS_KEY",
+            "at": "fastlane/Fastfile:26"
+          },
+          {
+            "name": "MATCH_S3_SECRET_ACCESS_KEY",
+            "at": "fastlane/Fastfile:27"
+          },
+          {
+            "name": "MATCH_PASSWORD",
+            "at": "fastlane/Fastfile:28"
+          }
         ],
-        "tools": [{"name": "ruby", "at": ".ruby-version:1"}]
+        "tools": [
+          {
+            "name": "ruby",
+            "at": ".ruby-version:1"
+          }
+        ]
       },
       "what": "Downloads and configures macOS Developer ID signing certificates from AWS S3 via Fastlane match.",
       "in_daodan": "not measured"
@@ -236,7 +387,10 @@
       "kind": "prepares",
       "unit": "simplenote",
       "root": "vip",
-      "argv": ["npm", "install"],
+      "argv": [
+        "npm",
+        "install"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "vip/package.json:14",
@@ -244,20 +398,38 @@
       "what": "Installs Express and @automattic/vip-go dependencies for the VIP web server.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "build"],
+      "argv": [
+        "make",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:59",
       "has": "make build",
-      "also_in": [".buildkite/pipeline.yml:96", ".buildkite/commands/package_windows.ps1:23"],
+      "also_in": [
+        ".buildkite/pipeline.yml:96",
+        ".buildkite/commands/package_windows.ps1:23"
+      ],
       "before": [
-        {"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"},
-        {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"}
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/commands/install_node_dependencies.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:52"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "decrypt_conf"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:57"
+        }
       ],
       "what": "Builds the production webpack renderer bundle dist/ in Buildkite CI.",
       "in_daodan": "not measured"
@@ -266,7 +438,11 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:19",
@@ -278,13 +454,29 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "build"],
+      "argv": [
+        "make",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:85",
       "has": "build:",
-      "also_in": ["bin/deploy.sh:53"],
-      "needs": {"env": [{"name": "NODE_ENV", "at": "Makefile:34"}, {"name": "SKIP_BUILD", "at": "Makefile:37"}]},
+      "also_in": [
+        "bin/deploy.sh:53"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "Makefile:34"
+          },
+          {
+            "name": "SKIP_BUILD",
+            "at": "Makefile:37"
+          }
+        ]
+      },
       "what": "Compiles the shared web and Electron renderer bundle into dist/.",
       "in_daodan": "not measured"
     },
@@ -292,14 +484,32 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["npx", "webpack", "--mode", "production", "--config", "./webpack.config.js"],
+      "argv": [
+        "npx",
+        "webpack",
+        "--mode",
+        "production",
+        "--config",
+        "./webpack.config.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:101",
       "has": "npx webpack",
       "inside": "Makefile",
       "configured_in": "webpack.config.js:36",
-      "needs": {"env": [{"name": "NODE_ENV", "at": "webpack.config.js:37"}, {"name": "SOURCEMAP", "at": "webpack.config.js:49"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "webpack.config.js:37"
+          },
+          {
+            "name": "SOURCEMAP",
+            "at": "webpack.config.js:49"
+          }
+        ]
+      },
       "what": "Runs webpack to bundle lib/boot.ts, SCSS, Monaco editor assets, and lib/index.ejs into dist/.",
       "in_daodan": "not measured"
     },
@@ -307,24 +517,69 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-osx", "SKIP_BUILD=true"],
+      "argv": [
+        "make",
+        "package-osx",
+        "SKIP_BUILD=true"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:61",
       "has": "make package-osx SKIP_BUILD=true",
       "configured_in": "electron-builder.json:11",
       "before": [
-        {"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"},
-        {"root": ".", "argv": ["bundle", "exec", "fastlane", "configure_code_signing"], "declared_in": ".buildkite/pipeline.yml:55"},
-        {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"},
-        {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:59"}
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/commands/install_node_dependencies.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:52"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bundle",
+            "exec",
+            "fastlane",
+            "configure_code_signing"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "decrypt_conf"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:59"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "APP_STORE_CONNECT_API_KEY_KEY_ID", "at": "after_sign_hook.js:41"},
-          {"name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID", "at": "after_sign_hook.js:46"},
-          {"name": "APP_STORE_CONNECT_API_KEY_KEY", "at": "after_sign_hook.js:51"},
-          {"name": "PUBLISH", "at": "Makefile:58"}
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
+            "at": "after_sign_hook.js:41"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
+            "at": "after_sign_hook.js:46"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY",
+            "at": "after_sign_hook.js:51"
+          },
+          {
+            "name": "PUBLISH",
+            "at": "Makefile:58"
+          }
         ]
       },
       "what": "Packages, signs, and notarizes universal macOS DMG and ZIP releases in Buildkite CI.",
@@ -334,7 +589,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-osx"],
+      "argv": [
+        "make",
+        "package-osx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:157",
@@ -347,23 +605,60 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-win32", "SKIP_BUILD=true"],
+      "argv": [
+        "make",
+        "package-win32",
+        "SKIP_BUILD=true"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/commands/package_windows.ps1:26",
       "has": "make package-win32 SKIP_BUILD=true",
       "configured_in": "electron-builder.json:50",
       "before": [
-        {"root": ".", "argv": ["bash", "./.buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/commands/package_windows.ps1:16"},
-        {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/commands/package_windows.ps1:20"},
-        {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/commands/package_windows.ps1:23"}
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "./.buildkite/commands/install_node_dependencies.sh"
+          ],
+          "declared_in": ".buildkite/commands/package_windows.ps1:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "decrypt_conf"
+          ],
+          "declared_in": ".buildkite/commands/package_windows.ps1:20"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".buildkite/commands/package_windows.ps1:23"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "SIGNTOOL_PATH", "at": "scripts/azure-sign.cjs:13"},
-          {"name": "AZURE_CODE_SIGNING_DLIB", "at": "scripts/azure-sign.cjs:14"},
-          {"name": "AZURE_METADATA_JSON", "at": "scripts/azure-sign.cjs:15"},
-          {"name": "PUBLISH", "at": "Makefile:58"}
+          {
+            "name": "SIGNTOOL_PATH",
+            "at": "scripts/azure-sign.cjs:13"
+          },
+          {
+            "name": "AZURE_CODE_SIGNING_DLIB",
+            "at": "scripts/azure-sign.cjs:14"
+          },
+          {
+            "name": "AZURE_METADATA_JSON",
+            "at": "scripts/azure-sign.cjs:15"
+          },
+          {
+            "name": "PUBLISH",
+            "at": "Makefile:58"
+          }
         ]
       },
       "what": "Packages Azure-signed Windows NSIS .exe installers and unsigned Windows Store AppX packages in CI.",
@@ -373,7 +668,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-win32"],
+      "argv": [
+        "make",
+        "package-win32"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:148",
@@ -386,18 +684,49 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-linux", "SKIP_BUILD=true"],
+      "argv": [
+        "make",
+        "package-linux",
+        "SKIP_BUILD=true"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".buildkite/pipeline.yml:98",
       "has": "make package-linux SKIP_BUILD=true",
       "configured_in": "electron-builder.json:68",
       "before": [
-        {"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:92"},
-        {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:94"},
-        {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:96"}
+        {
+          "root": ".",
+          "argv": [
+            ".buildkite/commands/install_node_dependencies.sh"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:92"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "decrypt_conf"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:94"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".buildkite/pipeline.yml:96"
+        }
       ],
-      "needs": {"env": [{"name": "PUBLISH", "at": "Makefile:58"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "PUBLISH",
+            "at": "Makefile:58"
+          }
+        ]
+      },
       "what": "Packages Linux AppImage, deb, rpm, and tar.gz releases in Buildkite CI.",
       "in_daodan": "not measured"
     },
@@ -405,7 +734,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "package-linux"],
+      "argv": [
+        "make",
+        "package-linux"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:161",
@@ -418,7 +750,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "osx"],
+      "argv": [
+        "make",
+        "osx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:126",
@@ -430,7 +765,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "linux"],
+      "argv": [
+        "make",
+        "linux"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:130",
@@ -442,7 +780,10 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": ".",
-      "argv": ["make", "win32"],
+      "argv": [
+        "make",
+        "win32"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:134",
@@ -454,7 +795,11 @@
       "kind": "builds",
       "unit": "simplenote",
       "root": "vip",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "vip/package.json:8",
@@ -462,14 +807,17 @@
       "what": "No-op build hook required by WordPress VIP because dist/ is prebuilt before branch push.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["npm", "run", "dev"],
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:14",
@@ -487,7 +835,10 @@
       "whole_system": true,
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["make", "dev"],
+      "argv": [
+        "make",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:69",
@@ -503,7 +854,10 @@
       "unit": "simplenote",
       "interface": "Simplenote renderer",
       "root": ".",
-      "argv": ["make", "dev-server"],
+      "argv": [
+        "make",
+        "dev-server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:73",
@@ -511,7 +865,18 @@
       "port": 4000,
       "port_in": "Makefile:43",
       "surface": "web",
-      "needs": {"env": [{"name": "HOST", "at": "Makefile:40"}, {"name": "PORT", "at": "Makefile:43"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "HOST",
+            "at": "Makefile:40"
+          },
+          {
+            "name": "PORT",
+            "at": "Makefile:43"
+          }
+        ]
+      },
       "what": "Builds dist/ and starts webpack-dev-server with hot reload for the web renderer.",
       "in_daodan": "not measured"
     },
@@ -520,7 +885,20 @@
       "unit": "simplenote",
       "interface": "Simplenote renderer",
       "root": ".",
-      "argv": ["npx", "webpack", "serve", "--config", "./webpack.config.js", "--static", "dist", "--host", "$HOST", "--port", "$PORT", "--hot"],
+      "argv": [
+        "npx",
+        "webpack",
+        "serve",
+        "--config",
+        "./webpack.config.js",
+        "--static",
+        "dist",
+        "--host",
+        "$HOST",
+        "--port",
+        "$PORT",
+        "--hot"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -538,7 +916,10 @@
       "unit": "simplenote",
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["npm", "start"],
+      "argv": [
+        "npm",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:15",
@@ -553,14 +934,28 @@
       "unit": "simplenote",
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["make", "start"],
+      "argv": [
+        "make",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:65",
       "has": "start:",
       "port": null,
       "surface": "webview",
-      "needs": {"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "Makefile:66"
+          },
+          {
+            "name": "DEV_SERVER",
+            "at": "Makefile:66"
+          }
+        ]
+      },
       "what": "Runs the Makefile start target to launch Electron against dist/index.html or http://localhost:4000 when DEV_SERVER=true.",
       "in_daodan": "not measured"
     },
@@ -569,7 +964,13 @@
       "unit": "simplenote",
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["npx", "electron", ".", "--inspect", "--watchDir=./desktop"],
+      "argv": [
+        "npx",
+        "electron",
+        ".",
+        "--inspect",
+        "--watchDir=./desktop"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:66",
@@ -577,7 +978,18 @@
       "inside": "Makefile",
       "port": null,
       "surface": "webview",
-      "needs": {"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_ENV",
+            "at": "Makefile:66"
+          },
+          {
+            "name": "DEV_SERVER",
+            "at": "Makefile:66"
+          }
+        ]
+      },
       "what": "Starts the Electron desktop application with inspector enabled.",
       "note": "Loads http://localhost:4000 when NODE_ENV=development and DEV_SERVER=true, otherwise file://dist/index.html.",
       "in_daodan": "not measured"
@@ -587,16 +999,24 @@
       "unit": "simplenote",
       "interface": "Simplenote renderer",
       "root": ".",
-      "argv": ["npm", "start"],
+      "argv": [
+        "npm",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:13",
       "has": "command: npm start",
-      "port": 4000,
-      "port_in": "docker-compose.yml:15",
-      "surface": "web",
-      "needs": {"tools": [{"name": "docker", "at": "docker-compose.yml:12"}]},
-      "what": "Legacy Docker Compose dev service publishing port 4000 using node:8.16.1.",
+      "surface": "webview",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:12"
+          }
+        ]
+      },
+      "what": "Legacy Docker Compose dev service that runs npm start (Electron) in node:8.16.1.",
       "note": "Stale configuration; npm start now launches Electron rather than webpack-dev-server.",
       "in_daodan": "not measured"
     },
@@ -605,7 +1025,10 @@
       "unit": "simplenote",
       "interface": "VIP web server",
       "root": "vip",
-      "argv": ["node", "./webapp/index.js"],
+      "argv": [
+        "node",
+        "./webapp/index.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "vip/package.json:7",
@@ -613,12 +1036,18 @@
       "port": 4000,
       "port_in": "vip/webapp/index.js:5",
       "surface": "web",
-      "needs": {"env": [{"name": "PORT", "at": "vip/webapp/index.js:5"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "vip/webapp/index.js:5"
+          }
+        ]
+      },
       "what": "Starts the WordPress VIP Express server serving static assets from dist/ on PORT (default 4000).",
       "note": "Expects a built dist/ directory beside vip/webapp/index.js (assembled at deploy time by bin/deploy.sh).",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "debug",
       "unit": "simplenote",
@@ -631,7 +1060,9 @@
         "type": "node",
         "request": "launch",
         "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron",
-        "args": ["."]
+        "args": [
+          "."
+        ]
       },
       "source": "project",
       "grade": "dichiarato",
@@ -646,7 +1077,13 @@
       "unit": "simplenote",
       "interface": "Electron desktop shell",
       "root": ".",
-      "argv": ["npx", "electron", ".", "--inspect", "--watchDir=./desktop"],
+      "argv": [
+        "npx",
+        "electron",
+        ".",
+        "--inspect",
+        "--watchDir=./desktop"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:66",
@@ -660,13 +1097,20 @@
       "unit": "simplenote",
       "interface": "VIP web server",
       "root": "vip",
-      "argv": ["node", "--inspect", "./webapp/index.js"],
+      "argv": [
+        "node",
+        "--inspect",
+        "./webapp/index.js"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 4000,
       "port_in": "vip/webapp/index.js:5",
       "surface": "web",
-      "rests_on": ["vip/package.json:7", "vip/webapp/index.js:5"],
+      "rests_on": [
+        "vip/package.json:7",
+        "vip/webapp/index.js:5"
+      ],
       "why": "No debug script is declared for vip/; adding Node's standard --inspect flag to its start script attaches a debugger.",
       "what": "Starts the VIP Express server under the Node inspector.",
       "in_daodan": "not measured"
@@ -676,8 +1120,15 @@
     {
       "name": "NODE_ENV",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["tests", "starts", "builds", "debug"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
       "read_in": [
         "webpack.config.js:37",
         "desktop/env.js:3",
@@ -690,31 +1141,66 @@
       "required": false,
       "default_in": "Makefile:34",
       "set_in": [
-        {"where": "ci", "at": ".buildkite/pipeline.yml:11", "how": "literal"},
-        {"where": "ci", "at": ".buildkite/pipeline.yml:22", "how": "literal"},
-        {"where": "script", "at": "package.json:15", "how": "literal"},
-        {"where": "script", "at": "Makefile:70", "how": "literal"},
-        {"where": "script", "at": "bin/deploy.sh:53", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:15",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:70",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bin/deploy.sh:53",
+          "how": "literal"
+        }
       ],
       "what": "Selects development, test, or production mode for webpack, Electron devtools, logging, and Tracks analytics."
     },
     {
       "name": "DEV_SERVER",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "desktop/app.js:59",
       "required": false,
       "feature": "loading renderer from http://localhost:4000 instead of file://dist/index.html",
       "default_in": "Makefile:48",
-      "set_in": [{"where": "script", "at": "Makefile:70", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:70",
+          "how": "literal"
+        }
+      ],
       "what": "Switches Electron from file://dist/index.html to the webpack dev server when set to 'true' in development."
     },
     {
       "name": "HOST",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "Makefile:76",
       "required": false,
       "default_in": "Makefile:40",
@@ -724,9 +1210,17 @@
     {
       "name": "PORT",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["Makefile:76", "vip/webapp/index.js:5"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "Makefile:76",
+        "vip/webapp/index.js:5"
+      ],
       "required": false,
       "default_in": "vip/webapp/index.js:5",
       "set_in": [],
@@ -735,8 +1229,12 @@
     {
       "name": "SOURCEMAP",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["builds"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "webpack.config.js:49",
       "required": false,
       "feature": "custom webpack source-map mode",
@@ -747,8 +1245,13 @@
     {
       "name": "LOG_LEVEL",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "desktop/logger/index.js:69",
       "required": false,
       "default_in": "desktop/logger/index.js:69",
@@ -758,8 +1261,12 @@
     {
       "name": "APPIMAGE",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "desktop/updater/index.js:13",
       "required": false,
       "feature": "automatic electron-updater on Linux AppImage builds",
@@ -770,35 +1277,67 @@
     {
       "name": "ELECTRON_ENABLE_LOGGING",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "README.md:17",
       "required": false,
       "feature": "printing Electron logs to terminal",
       "default_in": null,
-      "set_in": [{"where": "docs", "at": "README.md:17", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:17",
+          "how": "literal"
+        }
+      ],
       "what": "Enables Electron stdout/stderr logging to the terminal during local development."
     },
     {
       "name": "SKIP_BUILD",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": "Makefile:86",
       "required": false,
       "default_in": "Makefile:37",
       "set_in": [
-        {"where": "ci", "at": ".buildkite/pipeline.yml:61", "how": "literal"},
-        {"where": "ci", "at": ".buildkite/pipeline.yml:98", "how": "literal"},
-        {"where": "ci", "at": ".buildkite/commands/package_windows.ps1:26", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:61",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:98",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".buildkite/commands/package_windows.ps1:26",
+          "how": "literal"
+        }
       ],
       "what": "Skips running webpack inside Makefile packaging targets when dist/ was already built."
     },
     {
       "name": "BUILDKITE_TAG",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "Makefile:57",
       "required": false,
       "feature": "automatic publishing of electron-builder artifacts on Git tags",
@@ -809,9 +1348,19 @@
     {
       "name": "PUBLISH",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["builds", "release"],
-      "read_in": ["Makefile:150", "Makefile:154", "Makefile:158", "Makefile:162"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "Makefile:150",
+        "Makefile:154",
+        "Makefile:158",
+        "Makefile:162"
+      ],
       "required": false,
       "default_in": "Makefile:58",
       "set_in": [],
@@ -820,8 +1369,13 @@
     {
       "name": "SECRETS_ENCRYPTION_KEY",
       "secret": true,
-      "units": ["simplenote"],
-      "used_for": ["prepares", "release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
       "read_in": "Makefile:223",
       "required": true,
       "default_in": null,
@@ -831,75 +1385,157 @@
     {
       "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
       "secret": true,
-      "units": ["simplenote", "."],
-      "used_for": ["release"],
-      "read_in": ["after_sign_hook.js:41", "fastlane/Fastfile:35"],
+      "units": [
+        "simplenote",
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "after_sign_hook.js:41",
+        "fastlane/Fastfile:35"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:4", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:4",
+          "how": "empty"
+        }
+      ],
       "what": "App Store Connect API Key ID used for macOS notarization and non-readonly Fastlane match."
     },
     {
       "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
       "secret": true,
-      "units": ["simplenote", "."],
-      "used_for": ["release"],
-      "read_in": ["after_sign_hook.js:46", "fastlane/Fastfile:36"],
+      "units": [
+        "simplenote",
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "after_sign_hook.js:46",
+        "fastlane/Fastfile:36"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:5", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:5",
+          "how": "empty"
+        }
+      ],
       "what": "App Store Connect API Issuer ID used for macOS notarization and Fastlane."
     },
     {
       "name": "APP_STORE_CONNECT_API_KEY_KEY",
       "secret": true,
-      "units": ["simplenote", "."],
-      "used_for": ["release"],
-      "read_in": ["after_sign_hook.js:7", "fastlane/Fastfile:37"],
+      "units": [
+        "simplenote",
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "after_sign_hook.js:7",
+        "fastlane/Fastfile:37"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:6", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:6",
+          "how": "empty"
+        }
+      ],
       "what": "App Store Connect private .p8 key material written transiently during macOS notarization."
     },
     {
       "name": "MATCH_PASSWORD",
       "secret": true,
-      "units": ["."],
-      "used_for": ["prepares", "release"],
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
       "read_in": "fastlane/Fastfile:28",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:7", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:7",
+          "how": "empty"
+        }
+      ],
       "what": "Passphrase decrypting macOS Developer ID certificates stored by Fastlane match."
     },
     {
       "name": "MATCH_S3_ACCESS_KEY",
       "secret": true,
-      "units": ["."],
-      "used_for": ["prepares", "release"],
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
       "read_in": "fastlane/Fastfile:26",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:8", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:8",
+          "how": "empty"
+        }
+      ],
       "what": "AWS S3 access key for the a8c-fastlane-match certificate bucket."
     },
     {
       "name": "MATCH_S3_SECRET_ACCESS_KEY",
       "secret": true,
-      "units": ["."],
-      "used_for": ["prepares", "release"],
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
       "read_in": "fastlane/Fastfile:27",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "template", "at": "fastlane/example.env:9", "how": "empty"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "fastlane/example.env:9",
+          "how": "empty"
+        }
+      ],
       "what": "AWS S3 secret key for the a8c-fastlane-match certificate bucket."
     },
     {
       "name": "SIGNTOOL_PATH",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
-      "read_in": ["scripts/azure-sign.cjs:13", ".buildkite/commands/package_windows.ps1:8"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "scripts/azure-sign.cjs:13",
+        ".buildkite/commands/package_windows.ps1:8"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -908,8 +1544,12 @@
     {
       "name": "AZURE_CODE_SIGNING_DLIB",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "scripts/azure-sign.cjs:14",
       "required": true,
       "default_in": null,
@@ -919,8 +1559,12 @@
     {
       "name": "AZURE_METADATA_JSON",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "scripts/azure-sign.cjs:15",
       "required": true,
       "default_in": null,
@@ -930,8 +1574,12 @@
     {
       "name": "AZURE_TIMESTAMP_SERVER",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "scripts/azure-sign.cjs:38",
       "required": false,
       "default_in": "scripts/azure-sign.cjs:17",
@@ -941,20 +1589,38 @@
     {
       "name": "FASTLANE_USER",
       "secret": false,
-      "units": ["."],
-      "used_for": ["release"],
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "fastlane/lib/helpers.rb:47",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "script", "at": "fastlane/lib/helpers.rb:47", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "fastlane/lib/helpers.rb:47",
+          "how": "reference"
+        }
+      ],
       "what": "Apple Developer account email assigned to ENV['FASTLANE_USER'] by the unused Fastlane helper prompt_user_for_app_store_connect_credentials."
     },
     {
       "name": "CI",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["prepares", "release"],
-      "read_in": ["Makefile:210", "scripts/azure-sign.cjs:93"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "Makefile:210",
+        "scripts/azure-sign.cjs:93"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -963,8 +1629,12 @@
     {
       "name": "HOME",
       "secret": false,
-      "units": ["simplenote"],
-      "used_for": ["release"],
+      "units": [
+        "simplenote"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "after_sign_hook.js:28",
       "required": false,
       "default_in": null,
@@ -975,29 +1645,53 @@
       "name": "IMAGE_ID",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".buildkite/pipeline.yml:47",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:11", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".buildkite/shared-pipeline-vars:11",
+          "how": "reference"
+        }
+      ],
       "what": "Buildkite macOS Xcode VM image identifier derived from .xcode-version."
     },
     {
       "name": "CI_TOOLKIT_PLUGIN",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".buildkite/pipeline.yml:49", ".buildkite/pipeline.yml:73", ".buildkite/pipeline.yml:89"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".buildkite/pipeline.yml:49",
+        ".buildkite/pipeline.yml:73",
+        ".buildkite/pipeline.yml:89"
+      ],
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:12", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".buildkite/shared-pipeline-vars:12",
+          "how": "reference"
+        }
+      ],
       "what": "Pinned automattic/a8c-ci-toolkit Buildkite plugin reference interpolated into packaging steps."
     },
     {
       "name": "NVM_PLUGIN",
       "secret": false,
       "units": [],
-      "used_for": ["tests", "builds", "release"],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": [
         ".buildkite/pipeline.yml:13",
         ".buildkite/pipeline.yml:24",
@@ -1007,18 +1701,34 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:13", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".buildkite/shared-pipeline-vars:13",
+          "how": "reference"
+        }
+      ],
       "what": "Pinned automattic/nvm Buildkite plugin reference installing Node from .nvmrc across all CI steps."
     },
     {
       "name": "BUILDKITE_PLUGINS_ALWAYS_CLONE_FRESH",
       "secret": false,
       "units": [],
-      "used_for": ["tests", "builds", "release"],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
       "read_in": ".buildkite/pipeline.yml:2",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".buildkite/pipeline.yml:2", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".buildkite/pipeline.yml:2",
+          "how": "literal"
+        }
+      ],
       "what": "Buildkite agent setting forcing fresh clones of CI plugins."
     }
   ],
@@ -1031,7 +1741,11 @@
       "at": "lib/auth/index.tsx:217",
       "has": "className=\"login__form\"",
       "checked_at": "lib/boot-without-auth.tsx:169",
-      "account": {"from": "external", "env": [], "documented_in": "README.md:9"},
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "README.md:9"
+      },
       "needed_for": [
         "Email login code sign-in",
         "Note creation and editing",
@@ -1048,7 +1762,11 @@
       "at": "lib/auth/index.tsx:331",
       "has": "id=\"login__field-password\"",
       "checked_at": "lib/boot-without-auth.tsx:90",
-      "account": {"from": "external", "env": [], "documented_in": "README.md:9"},
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "README.md:9"
+      },
       "needed_for": [
         "Password sign-in",
         "Note creation and editing",
@@ -1064,7 +1782,11 @@
       "at": "lib/auth/index.tsx:403",
       "has": "wpcc-button",
       "checked_at": "lib/auth/index.tsx:566",
-      "account": {"from": "external", "env": [], "documented_in": "README.md:9"},
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "README.md:9"
+      },
       "needed_for": [
         "WordPress.com OAuth sign-in",
         "Note creation and editing"
@@ -1079,7 +1801,11 @@
       "at": "lib/boot.ts:88",
       "has": "cookie?.token && cookie?.email",
       "checked_at": "lib/boot.ts:88",
-      "account": {"from": "external", "env": [], "documented_in": "README.md:9"},
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "README.md:9"
+      },
       "needed_for": [
         "Web session bootstrap from App Engine cookies",
         "Note creation and editing"
@@ -1099,24 +1825,6 @@
       "unit": "simplenote",
       "what": "The vip/ web server module has no tests",
       "why": "vip/ contains only package.json and the 9-line Express static host vip/webapp/index.js."
-    },
-    {
-      "class": "no_tests",
-      "unit": ".",
-      "what": "The root Bundler / Fastlane module has no automated test suite",
-      "why": "Gemfile declares only fastlane, fastlane-plugin-wpmreleasetoolkit, and rubocop, with no RSpec or Minitest files."
-    },
-    {
-      "class": "not_started",
-      "unit": ".",
-      "what": "The root Bundler / Fastlane module is not a long-running service",
-      "why": "fastlane/Fastfile only defines the macOS configure_code_signing release automation lane."
-    },
-    {
-      "class": "no_debug",
-      "unit": ".",
-      "what": "No debug command for the root Bundler / Fastlane module",
-      "why": "Fastlane lanes are invoked directly during release automation and not started as a service."
     },
     {
       "class": "other_kind",

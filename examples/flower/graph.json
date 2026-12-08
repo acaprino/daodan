@@ -104,7 +104,10 @@
         "declared_in": ".github/workflows/build.yml:60",
         "runner": "unittest",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Tornado web application and REST API that monitors and administers Celery clusters in real time."
     }
   ],
   "module_edges": [],

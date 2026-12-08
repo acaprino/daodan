@@ -389,7 +389,8 @@
             "at": "go.mod:3"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -421,7 +422,8 @@
             "at": "devbox.json:21"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -453,7 +455,8 @@
             "at": "devbox.json:22"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -485,7 +488,8 @@
             "at": "devbox.json:22"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "debug",
@@ -1431,12 +1435,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "no_tests",
-      "unit": "docs",
-      "what": "The documentation package has no separate automated test script.",
-      "why": "The Astro build includes its configured broken-link checker."
-    },
     {
       "class": "outside_repository",
       "unit": "github.com/dlvhdr/gh-dash/v4",

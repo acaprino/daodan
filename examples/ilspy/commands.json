@@ -480,7 +480,25 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.Generators",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy",
+        "TestPlugin"
+      ]
     },
     {
       "kind": "builds",
@@ -695,7 +713,15 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests"
+      ]
     },
     {
       "kind": "tests",
@@ -746,7 +772,10 @@
             "at": "README.md:70"
           }
         ]
-      }
+      },
+      "targets": [
+        "ILSpy"
+      ]
     },
     {
       "kind": "tests",
@@ -822,7 +851,10 @@
             "at": "README.md:70"
           }
         ]
-      }
+      },
+      "targets": [
+        "ILSpy"
+      ]
     },
     {
       "kind": "tests",
@@ -895,7 +927,11 @@
           }
         ]
       },
-      "note": "The platform job excludes this test step on macOS."
+      "note": "The platform job excludes this test step on macOS.",
+      "targets": [
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX"
+      ]
     },
     {
       "kind": "tests",
@@ -967,7 +1003,10 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.ILSpyCmd"
+      ]
     },
     {
       "kind": "tests",
@@ -1039,7 +1078,10 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.BamlDecompiler"
+      ]
     },
     {
       "kind": "prepares",
@@ -1332,6 +1374,10 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
+      ],
+      "targets": [
+        "ILSpy.Installer",
+        "ICSharpCode.Decompiler"
       ]
     },
     {
@@ -1378,6 +1424,10 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
+      ],
+      "targets": [
+        "ILSpy.Installer",
+        "ICSharpCode.Decompiler"
       ]
     },
     {
@@ -1821,7 +1871,77 @@
         ".github/workflows/build-ilspy.yml:625",
         ".github/workflows/build-ilspy.yml:638",
         ".github/workflows/build-ilspy.yml:639"
+      ],
+      "targets": [
+        "ICSharpCode.Decompiler"
       ]
+    },
+    {
+      "kind": "starts",
+      "unit": "Generate",
+      "root": "TestFixtures.Resources",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "Generate.csproj"
+      ],
+      "source": "project",
+      "declared_in": "TestFixtures.Resources/Generate.cs:21",
+      "has": "dotnet run --project Generate.csproj",
+      "what": "Runs the generator that rewrites the binary fixture files under fixtures/.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "aotgate/managed/ICSharpCode.Decompiler.AotTest",
+        "aotgate/managed/ICSharpCode.Decompiler.dll",
+        "managed.cs"
+      ],
+      "source": "project",
+      "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:29",
+      "has": "aotgate/managed/ICSharpCode.Decompiler.AotTest aotgate/managed/ICSharpCode.Decompiler.dll managed.cs",
+      "what": "Runs the managed build of the gate program on the decompiler assembly and writes the decompiled C# to managed.cs.",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-p:PublishAot=false",
+            "-p:InvariantGlobalization=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/managed"
+          ],
+          "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:27"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Runs the ilspycmd command line from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1882,28 +2002,22 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "ICSharpCode.Decompiler",
-      "what": "The decompiler library has no standalone app target.",
-      "why": "The Avalonia desktop project, CLI tool and PowerShell module expose the shared libraries."
-    },
-    {
       "class": "no_login",
       "unit": "ILSpy",
       "what": "Browsing a local assembly does not need an account.",
       "why": "The mapped desktop and command-line flows take a local file."
     },
     {
-      "class": "outside_repository",
-      "unit": "ICSharpCode.Decompiler.Tests",
-      "what": "Some tests use separate checkout fixtures.",
-      "why": "The repository references ILSpy-tests by gitlink."
-    },
-    {
       "class": "other_kind",
       "unit": null,
       "what": "Release uploads and signing are workflow operations.",
       "why": "Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ICSharpCode.Decompiler",
+      "what": "Some tests use separate checkout fixtures.",
+      "why": "The repository references ILSpy-tests by gitlink; ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43) to test the decompiler."
     }
   ]
 }

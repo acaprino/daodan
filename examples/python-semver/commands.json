@@ -1,536 +1,1072 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "python-semver",
- "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
- "made": "2026-12-01",
- "commands": [
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "python", "install", "3.10"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:88",
-   "has": "uv python install 3.10",
-   "needs": {"tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:82"}]},
-   "what": "Installs Python 3.10 for the CI checks job.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "sync", "--all-extras", "--group", "gh-action"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:92",
-   "has": "uv sync --all-extras --group gh-action",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:104"}, {"name": "uv.lock", "at": "uv.lock:1"}], "tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:82"}]},
-   "before": [{"root": ".", "argv": ["uv", "python", "install", "3.10"], "declared_in": ".github/workflows/python-testing.yml:88"}],
-   "what": "Installs the project, optional native extra, and gh-action dependency group from uv.lock.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "python", "install", "${{ matrix.python-version }}"],
-   "shell": true,
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:122",
-   "has": "uv python install ${{ matrix.python-version }}",
-   "needs": {"tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:119"}]},
-   "what": "Installs the matrix Python interpreter (3.10 through 3.15) for the CI tests job.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "sync", "--all-extras", "--dev"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:126",
-   "has": "uv sync --all-extras --dev",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:56"}, {"name": "uv.lock", "at": "uv.lock:1"}], "tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:119"}]},
-   "before": [{"root": ".", "argv": ["uv", "python", "install", "${{ matrix.python-version }}"], "declared_in": ".github/workflows/python-testing.yml:122"}],
-   "what": "Syncs the project and optional native extra (passing --dev) for CI testing.",
-   "note": "pyproject.toml defines a devel group (pyproject.toml:95) rather than a dev group, so --dev selects no declared dependency group and the next step installs tox and tox-gh-actions explicitly.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "pip", "install", "tox", "tox-gh-actions"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:127",
-   "has": "uv pip install tox tox-gh-actions",
-   "needs": {"tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:119"}]},
-   "before": [
-    {"root": ".", "argv": ["uv", "python", "install", "${{ matrix.python-version }}"], "declared_in": ".github/workflows/python-testing.yml:122"},
-    {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/python-testing.yml:126"}
-   ],
-   "what": "Installs tox and tox-gh-actions into the CI test environment.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "run", "tox", "run", "-e", "${{ matrix.python-version }}"],
-   "shell": true,
-   "runner": "pytest",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/python-testing.yml:130",
-   "has": "uv run tox run -e ${{ matrix.python-version }}",
-   "configured_in": "tox.ini:21",
-   "needs": {"files": [{"name": "tox.ini", "at": "tox.ini:1"}, {"name": ".pytest.ini", "at": ".pytest.ini:1"}], "tools": [{"name": "uv", "at": ".github/workflows/python-testing.yml:119"}]},
-   "before": [
-    {"root": ".", "argv": ["uv", "python", "install", "${{ matrix.python-version }}"], "declared_in": ".github/workflows/python-testing.yml:122"},
-    {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/python-testing.yml:126"},
-    {"root": ".", "argv": ["uv", "pip", "install", "tox", "tox-gh-actions"], "declared_in": ".github/workflows/python-testing.yml:127"}
-   ],
-   "what": "Runs the tox pytest suite (unit tests, CLI tests, and doctests with coverage) for each matrix Python version.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["pip", "install", "uv"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".readthedocs.yaml:16",
-   "has": "pip install uv",
-   "needs": {"tools": [{"name": "python", "at": ".readthedocs.yaml:12"}]},
-   "what": "Installs uv on the Read the Docs build container.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "export", "--only-group", "docs", "--no-hashes", "--no-color", ">", "requirements-docs.txt"],
-   "shell": true,
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".readthedocs.yaml:17",
-   "has": "uv export --only-group docs --no-hashes --no-color > requirements-docs.txt",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:89"}, {"name": "uv.lock", "at": "uv.lock:1"}], "commands": [{"name": "pip install uv", "at": ".readthedocs.yaml:16"}]},
-   "before": [{"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".readthedocs.yaml:16"}],
-   "what": "Exports the locked docs dependency group from uv.lock to requirements-docs.txt for Read the Docs.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "requirements-docs.txt"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".readthedocs.yaml:19",
-   "has": "pip install -r requirements-docs.txt",
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".readthedocs.yaml:16"},
-    {"root": ".", "argv": ["uv", "export", "--only-group", "docs", "--no-hashes", "--no-color", ">", "requirements-docs.txt"], "declared_in": ".readthedocs.yaml:17"}
-   ],
-   "what": "Installs Sphinx and documentation extensions exported for Read the Docs.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["make", "-C", "docs", "html"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".readthedocs.yaml:21",
-   "has": "make -C docs html",
-   "configured_in": "docs/conf.py:1",
-   "needs": {
-    "env": [{"name": "READTHEDOCS_CANONICAL_URL", "at": "docs/conf.py:218"}],
-    "files": [{"name": "docs/Makefile", "at": "docs/Makefile:1"}, {"name": "docs/conf.py", "at": ".readthedocs.yaml:25"}],
-    "tools": [{"name": "make", "at": ".readthedocs.yaml:21"}]
-   },
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".readthedocs.yaml:16"},
-    {"root": ".", "argv": ["uv", "export", "--only-group", "docs", "--no-hashes", "--no-color", ">", "requirements-docs.txt"], "declared_in": ".readthedocs.yaml:17"},
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements-docs.txt"], "declared_in": ".readthedocs.yaml:19"}
-   ],
-   "what": "Builds the Sphinx HTML documentation in the Read the Docs pre_build step.",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "sync", "--group", "devel"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "release-procedure.md:38",
-   "has": "uv sync --group devel",
-   "configured_in": "pyproject.toml:95",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:95"}, {"name": "uv.lock", "at": "uv.lock:1"}], "tools": [{"name": "uv", "at": "release-procedure.md:34"}]},
-   "what": "Syncs the local virtual environment with all development dependency groups.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["pytest", "{posargs:}"],
-   "runner": "pytest",
-   "scope": "unit",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tox.ini:21",
-   "has": "commands = pytest {posargs:}",
-   "inside": "tox.ini",
-   "configured_in": ".pytest.ini:1",
-   "needs": {"files": [{"name": ".pytest.ini", "at": ".pytest.ini:1"}, {"name": ".coveragerc", "at": ".coveragerc:1"}]},
-   "what": "Runs pytest inside tox across tests/ and docs/ (including doctests and branch coverage).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["pytest"],
-   "runner": "pytest",
-   "scope": "unit",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": ".pytest.ini:1",
-   "has": "[pytest]",
-   "needs": {"files": [{"name": ".pytest.ini", "at": ".pytest.ini:1"}, {"name": ".coveragerc", "at": ".coveragerc:1"}]},
-   "what": "Runs the pytest suite, CLI tests, and doctests directly with the options in .pytest.ini.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["tox"],
-   "runner": "pytest",
-   "scope": "unit",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tox.ini:2",
-   "has": "envlist =",
-   "also_in": ["docs/contribute/run-test-suite.rst:17"],
-   "needs": {"files": [{"name": "tox.ini", "at": "tox.ini:1"}]},
-   "what": "Runs the default tox environments (checks and py310 through py315, skipping missing interpreters).",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["pyproject-build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tox.ini:87",
-   "has": "pyproject-build",
-   "inside": "tox.ini",
-   "configured_in": "pyproject.toml:8",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:8"}, {"name": "MANIFEST.in", "at": "MANIFEST.in:1"}]},
-   "what": "Builds source distribution and wheel artifacts into dist/ using PEP 517 build inside tox prepare-dist.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uvx", "tox", "r", "-e", "prepare-dist"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "release-procedure.md:107",
-   "has": "uvx tox r -e prepare-dist",
-   "configured_in": "tox.ini:79",
-   "needs": {"files": [{"name": "tox.ini", "at": "tox.ini:79"}, {"name": "pyproject.toml", "at": "pyproject.toml:8"}]},
-   "what": "Runs the prepare-dist tox environment to build sdist and wheel and validate them with twine check.",
-   "note": "docs/contribute/release-procedure.rst:97 also documents invoking this as tox -e prepare-dist.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uv", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "docs/build-semver.rst:31",
-   "has": "uv build",
-   "configured_in": "pyproject.toml:8",
-   "needs": {"files": [{"name": "pyproject.toml", "at": "pyproject.toml:8"}], "tools": [{"name": "uv", "at": "docs/build-semver.rst:16"}]},
-   "what": "Builds source tarball and wheel into dist/ using uv.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["uvx", "make", "-C", "docs", "html"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tox.ini:66",
-   "has": "uvx make -C docs html",
-   "inside": "tox.ini",
-   "configured_in": "docs/conf.py:1",
-   "needs": {"files": [{"name": "docs/requirements.txt", "at": "tox.ini:59"}, {"name": "docs/Makefile", "at": "docs/Makefile:1"}]},
-   "what": "Builds the Sphinx HTML documentation inside the tox docs environment.",
-   "note": "Invoked via tox -e docs (docs/contribute/doc-semver.rst:18) or uvx tox r -e docs (release-procedure.md:85). Invokes make via uvx and installs pinned Sphinx packages from docs/requirements.txt (older than pyproject.toml's docs group).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["make", "-C", "docs", "man"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "tox.ini:76",
-   "has": "make -C docs man",
-   "inside": "tox.ini",
-   "configured_in": "docs/conf.py:266",
-   "needs": {"files": [{"name": "docs/Makefile", "at": "docs/Makefile:1"}, {"name": "docs/pysemver.rst", "at": "docs/conf.py:264"}]},
-   "what": "Builds the pysemver Unix manpage with Sphinx inside the tox man environment.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": "docs",
-   "argv": ["$(SPHINXBUILD)", "-M", "$@", "\"$(SOURCEDIR)\"", "\"$(BUILDDIR)\"", "$(SPHINXOPTS)", "$(O)"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "docs/Makefile:26",
-   "has": "$(SPHINXBUILD) -M $@",
-   "inside": "docs/Makefile",
-   "configured_in": "docs/conf.py:1",
-   "needs": {
-    "env": [
-     {"name": "PYTHONPATH", "at": "docs/Makefile:15"},
-     {"name": "SPHINXBUILD", "at": "docs/Makefile:6"},
-     {"name": "SPHINXOPTS", "at": "docs/Makefile:5"},
-     {"name": "O", "at": "docs/Makefile:26"}
-    ]
-   },
-   "what": "Dispatches Sphinx build targets (such as html or man) from docs/Makefile with ../src on PYTHONPATH.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": "docs",
-   "argv": ["%SPHINXBUILD%", "-M", "%1", "%SOURCEDIR%", "%BUILDDIR%", "%SPHINXOPTS%"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "docs/make.bat:29",
-   "has": "%SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS%",
-   "inside": "docs/make.bat",
-   "configured_in": "docs/conf.py:1",
-   "needs": {
-    "env": [
-     {"name": "SPHINXBUILD", "at": "docs/make.bat:7"},
-     {"name": "SPHINXOPTS", "at": "docs/make.bat:29"}
-    ]
-   },
-   "what": "Windows batch wrapper dispatching Sphinx documentation build targets.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["python", "setup.py", "sdist", "bdist_wheel", "--universal"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:2",
-   "has": "python setup.py sdist bdist_wheel --universal",
-   "inside": "Makefile",
-   "what": "Legacy Makefile sdist target attempting to build a source distribution and universal wheel.",
-   "note": "Broken/obsolete: setup.py does not exist in the repository (replaced by pyproject.toml).",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "starts",
-   "unit": "semver",
-   "interface": "pysemver CLI",
-   "root": ".",
-   "argv": ["pysemver"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "pyproject.toml:62",
-   "has": "pysemver = \"semver.cli:main\"",
-   "port": null,
-   "what": "Invokes the installed pysemver console script (one-shot CLI with subcommands bump, check, compare, nextver, and --version).",
-   "note": "One-shot CLI tool that reads argv, prints to stdout/stderr, and exits; listens on no network port and requires a subcommand or flag.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "semver",
-   "interface": "pysemver CLI",
-   "root": ".",
-   "argv": ["python3", "-m", "semver"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "src/semver/__main__.py:5",
-   "has": "python3 -m semver",
-   "port": null,
-   "what": "Invokes the pysemver CLI through the semver package __main__ module.",
-   "note": "One-shot CLI invocation without a network port; also supports running an unpacked or zipped wheel directly (src/semver/__main__.py:9).",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "debug",
-   "unit": "semver",
-   "interface": "pysemver CLI",
-   "root": ".",
-   "argv": ["python3", "-m", "debugpy", "--listen", "5678", "--wait-for-client", "-m", "semver"],
-   "source": "proposal",
-   "grade": "proposto",
-   "rests_on": ["src/semver/__main__.py:5", "src/semver/cli.py:155", "pyproject.toml:62"],
-   "why": "No debug configuration is declared in the repository; debugpy is Python's documented attach convention, using --wait-for-client so the one-shot CLI pauses for a debugger before exiting.",
-   "what": "Launches the pysemver CLI under debugpy waiting for a debugger connection on port 5678.",
-   "note": "debugpy is not declared in pyproject.toml and must be installed separately; append a subcommand such as check 1.2.3 after semver.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "READTHEDOCS_CANONICAL_URL",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": ["docs/conf.py:218", "docs/conf.py:219"],
-   "required": false,
-   "feature": "canonical base URL in rendered Sphinx HTML",
-   "default_in": null,
-   "set_in": [],
-   "what": "Canonical site URL supplied by Read the Docs to populate Sphinx html_baseurl."
-  },
-  {
-   "name": "PIP_DISABLE_PIP_VERSION_CHECK",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["tests", "prepares"],
-   "read_in": "tox.ini:28",
-   "required": false,
-   "default_in": null,
-   "set_in": [{"where": "script", "at": "tox.ini:28", "how": "literal"}],
-   "what": "Disables pip version-check warnings inside tox virtual environments."
-  },
-  {
-   "name": "PYTHONPATH",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": "docs/Makefile:15",
-   "required": false,
-   "default_in": "docs/Makefile:15",
-   "set_in": [{"where": "script", "at": "docs/Makefile:15", "how": "reference"}],
-   "what": "Prepended with ../src by docs/Makefile so Sphinx autodoc imports semver from source."
-  },
-  {
-   "name": "SPHINXBUILD",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": ["docs/Makefile:19", "docs/Makefile:26", "docs/make.bat:7", "docs/make.bat:16", "docs/make.bat:29", "docs/make.bat:33"],
-   "required": false,
-   "default_in": ["docs/Makefile:6", "docs/make.bat:8"],
-   "set_in": [{"where": "script", "at": "docs/Makefile:6", "how": "literal"}, {"where": "script", "at": "docs/make.bat:8", "how": "literal"}],
-   "what": "Executable or Python invocation used by docs/Makefile and docs/make.bat to run Sphinx."
-  },
-  {
-   "name": "SPHINXOPTS",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": ["docs/Makefile:19", "docs/Makefile:26", "docs/make.bat:29", "docs/make.bat:33"],
-   "required": false,
-   "default_in": "docs/Makefile:5",
-   "set_in": [{"where": "script", "at": "docs/Makefile:5", "how": "empty"}],
-   "what": "Optional extra flags forwarded to sphinx-build."
-  },
-  {
-   "name": "O",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": ["docs/Makefile:19", "docs/Makefile:26"],
-   "required": false,
-   "default_in": null,
-   "set_in": [],
-   "what": "Optional Make shortcut variable forwarded as extra options to sphinx-build in docs/Makefile."
-  }
- ],
- "logins": [],
- "gaps": [
-  {
-   "class": "not_started",
-   "unit": "semver",
-   "what": "the semver Python library is not started as a standalone process or service",
-   "why": "semver is imported by Python callers; only its pysemver console script / python3 -m semver CLI runs as a one-shot command, and neither listens on a network port"
-  },
-  {
-   "class": "no_ui_tests",
-   "unit": "semver",
-   "what": "pysemver CLI has no end-to-end subprocess tests invoking the installed console script",
-   "why": "tests/test_pysemver-cli.py tests createparser, cmd_*, main, and __main__.main in-process under pytest rather than spawning the pysemver binary in a shell"
-  },
-  {
-   "class": "no_debug",
-   "unit": "semver",
-   "what": "no declared debug configuration for semver or pysemver CLI, and no standalone process to debug for the library",
-   "why": "no IDE launch config or debug script is declared; only pysemver CLI has a proposed debugpy command (and debugpy is not a declared dependency)"
-  },
-  {
-   "class": "no_login",
-   "unit": null,
-   "what": "the system has no authentication or login flow",
-   "why": "semver is an offline Semantic Versioning library and CLI with no user accounts or credentials"
-  },
-  {
-   "class": "external_account_required",
-   "unit": "semver",
-   "what": "uploading packages to TestPyPI and PyPI via twine upload (release-procedure.md:111, release-procedure.md:126)",
-   "why": "requires maintainer API tokens stored in ~/.pypirc outside the repository (release-procedure.md:8-16)"
-  },
-  {
-   "class": "other_kind",
-   "unit": "semver",
-   "what": "lint, type-check, docstring-check, packaging check, changelog, README preview, and release upload commands: uv run tox run -e checks (.github/workflows/python-testing.yml:96), ruff check (tox.ini:53), mypy {posargs:src} (tox.ini:36), docformatter --check --diff {posargs:src} (tox.ini:44), twine check dist/* (tox.ini:88), towncrier {posargs:build --draft} (tox.ini:98), uvx tox r -e changelog / build (release-procedure.md:75, release-procedure.md:81), uvx restview -b README.rst (release-procedure.md:92), restview --long-description (docs/contribute/release-procedure.rst:78), twine upload to TestPyPI/PyPI (release-procedure.md:111, release-procedure.md:126, docs/contribute/release-procedure.rst:103, docs/contribute/release-procedure.rst:123)",
-   "why": "linting, static analysis, metadata validation, changelog generation, documentation preview, and release upload are outside the five command kinds"
-  },
-  {
-   "class": "not_established",
-   "unit": "semver",
-   "what": "whether Makefile:2 (python setup.py sdist bdist_wheel --universal) or tox.ini:66 (uvx make -C docs html) succeeds",
-   "why": "setup.py does not exist in the repository, and uvx executes Python tools rather than a system make binary; tox.ini:59 also pins older Sphinx packages in docs/requirements.txt than pyproject.toml:89-94"
-  },
-  {
-   "class": "not_established",
-   "unit": "semver",
-   "what": "how tests/conftest.py:9 obtains packaging.version in minimal pytest environments",
-   "why": "packaging is imported by tests/conftest.py for doctests but is not declared directly in pyproject.toml's test group (present only transitively via pytest/tox/build in uv.lock)"
-  }
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "python-semver",
+  "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "python",
+        "install",
+        "3.10"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:88",
+      "has": "uv python install 3.10",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:82"
+          }
+        ]
+      },
+      "what": "Installs Python 3.10 for the CI checks job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--all-extras",
+        "--group",
+        "gh-action"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:92",
+      "has": "uv sync --all-extras --group gh-action",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:104"
+          },
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:82"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "python",
+            "install",
+            "3.10"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:88"
+        }
+      ],
+      "what": "Installs the project, optional native extra, and gh-action dependency group from uv.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "python",
+        "install",
+        "${{ matrix.python-version }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:122",
+      "has": "uv python install ${{ matrix.python-version }}",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:119"
+          }
+        ]
+      },
+      "what": "Installs the matrix Python interpreter (3.10 through 3.15) for the CI tests job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--all-extras",
+        "--dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:126",
+      "has": "uv sync --all-extras --dev",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:56"
+          },
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:119"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "python",
+            "install",
+            "${{ matrix.python-version }}"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:122"
+        }
+      ],
+      "what": "Syncs the project and optional native extra (passing --dev) for CI testing.",
+      "note": "pyproject.toml defines a devel group (pyproject.toml:95) rather than a dev group, so --dev selects no declared dependency group and the next step installs tox and tox-gh-actions explicitly.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "tox",
+        "tox-gh-actions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:127",
+      "has": "uv pip install tox tox-gh-actions",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:119"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "python",
+            "install",
+            "${{ matrix.python-version }}"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:122"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--all-extras",
+            "--dev"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:126"
+        }
+      ],
+      "what": "Installs tox and tox-gh-actions into the CI test environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "tox",
+        "run",
+        "-e",
+        "${{ matrix.python-version }}"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/python-testing.yml:130",
+      "has": "uv run tox run -e ${{ matrix.python-version }}",
+      "configured_in": "tox.ini:21",
+      "needs": {
+        "files": [
+          {
+            "name": "tox.ini",
+            "at": "tox.ini:1"
+          },
+          {
+            "name": ".pytest.ini",
+            "at": ".pytest.ini:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/python-testing.yml:119"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "python",
+            "install",
+            "${{ matrix.python-version }}"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:122"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--all-extras",
+            "--dev"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:126"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "tox",
+            "tox-gh-actions"
+          ],
+          "declared_in": ".github/workflows/python-testing.yml:127"
+        }
+      ],
+      "what": "Runs the tox pytest suite (unit tests, CLI tests, and doctests with coverage) for each matrix Python version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "uv"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:16",
+      "has": "pip install uv",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".readthedocs.yaml:12"
+          }
+        ]
+      },
+      "what": "Installs uv on the Read the Docs build container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--only-group",
+        "docs",
+        "--no-hashes",
+        "--no-color",
+        ">",
+        "requirements-docs.txt"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:17",
+      "has": "uv export --only-group docs --no-hashes --no-color > requirements-docs.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:89"
+          },
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pip install uv",
+            "at": ".readthedocs.yaml:16"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "uv"
+          ],
+          "declared_in": ".readthedocs.yaml:16"
+        }
+      ],
+      "what": "Exports the locked docs dependency group from uv.lock to requirements-docs.txt for Read the Docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements-docs.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:19",
+      "has": "pip install -r requirements-docs.txt",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "uv"
+          ],
+          "declared_in": ".readthedocs.yaml:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "export",
+            "--only-group",
+            "docs",
+            "--no-hashes",
+            "--no-color",
+            ">",
+            "requirements-docs.txt"
+          ],
+          "declared_in": ".readthedocs.yaml:17"
+        }
+      ],
+      "what": "Installs Sphinx and documentation extensions exported for Read the Docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "make",
+        "-C",
+        "docs",
+        "html"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:21",
+      "has": "make -C docs html",
+      "configured_in": "docs/conf.py:1",
+      "needs": {
+        "env": [
+          {
+            "name": "READTHEDOCS_CANONICAL_URL",
+            "at": "docs/conf.py:218"
+          }
+        ],
+        "files": [
+          {
+            "name": "docs/Makefile",
+            "at": "docs/Makefile:1"
+          },
+          {
+            "name": "docs/conf.py",
+            "at": ".readthedocs.yaml:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": ".readthedocs.yaml:21"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "uv"
+          ],
+          "declared_in": ".readthedocs.yaml:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "export",
+            "--only-group",
+            "docs",
+            "--no-hashes",
+            "--no-color",
+            ">",
+            "requirements-docs.txt"
+          ],
+          "declared_in": ".readthedocs.yaml:17"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements-docs.txt"
+          ],
+          "declared_in": ".readthedocs.yaml:19"
+        }
+      ],
+      "what": "Builds the Sphinx HTML documentation in the Read the Docs pre_build step.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--group",
+        "devel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "release-procedure.md:38",
+      "has": "uv sync --group devel",
+      "configured_in": "pyproject.toml:95",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:95"
+          },
+          {
+            "name": "uv.lock",
+            "at": "uv.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": "release-procedure.md:34"
+          }
+        ]
+      },
+      "what": "Syncs the local virtual environment with all development dependency groups.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "pytest",
+        "{posargs:}"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:21",
+      "has": "commands = pytest {posargs:}",
+      "inside": "tox.ini",
+      "configured_in": ".pytest.ini:1",
+      "needs": {
+        "files": [
+          {
+            "name": ".pytest.ini",
+            "at": ".pytest.ini:1"
+          },
+          {
+            "name": ".coveragerc",
+            "at": ".coveragerc:1"
+          }
+        ]
+      },
+      "what": "Runs pytest inside tox across tests/ and docs/ (including doctests and branch coverage).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pytest.ini:1",
+      "has": "[pytest]",
+      "needs": {
+        "files": [
+          {
+            "name": ".pytest.ini",
+            "at": ".pytest.ini:1"
+          },
+          {
+            "name": ".coveragerc",
+            "at": ".coveragerc:1"
+          }
+        ]
+      },
+      "what": "Runs the pytest suite, CLI tests, and doctests directly with the options in .pytest.ini.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "tox"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:2",
+      "has": "envlist =",
+      "also_in": [
+        "docs/contribute/run-test-suite.rst:17"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "tox.ini",
+            "at": "tox.ini:1"
+          }
+        ]
+      },
+      "what": "Runs the default tox environments (checks and py310 through py315, skipping missing interpreters).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "pyproject-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:87",
+      "has": "pyproject-build",
+      "inside": "tox.ini",
+      "configured_in": "pyproject.toml:8",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:8"
+          },
+          {
+            "name": "MANIFEST.in",
+            "at": "MANIFEST.in:1"
+          }
+        ]
+      },
+      "what": "Builds source distribution and wheel artifacts into dist/ using PEP 517 build inside tox prepare-dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uvx",
+        "tox",
+        "r",
+        "-e",
+        "prepare-dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "release-procedure.md:107",
+      "has": "uvx tox r -e prepare-dist",
+      "configured_in": "tox.ini:79",
+      "needs": {
+        "files": [
+          {
+            "name": "tox.ini",
+            "at": "tox.ini:79"
+          },
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      },
+      "what": "Runs the prepare-dist tox environment to build sdist and wheel and validate them with twine check.",
+      "note": "docs/contribute/release-procedure.rst:97 also documents invoking this as tox -e prepare-dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/build-semver.rst:31",
+      "has": "uv build",
+      "configured_in": "pyproject.toml:8",
+      "needs": {
+        "files": [
+          {
+            "name": "pyproject.toml",
+            "at": "pyproject.toml:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": "docs/build-semver.rst:16"
+          }
+        ]
+      },
+      "what": "Builds source tarball and wheel into dist/ using uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "uvx",
+        "make",
+        "-C",
+        "docs",
+        "html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:66",
+      "has": "uvx make -C docs html",
+      "inside": "tox.ini",
+      "configured_in": "docs/conf.py:1",
+      "needs": {
+        "files": [
+          {
+            "name": "docs/requirements.txt",
+            "at": "tox.ini:59"
+          },
+          {
+            "name": "docs/Makefile",
+            "at": "docs/Makefile:1"
+          }
+        ]
+      },
+      "what": "Builds the Sphinx HTML documentation inside the tox docs environment.",
+      "note": "Invoked via tox -e docs (docs/contribute/doc-semver.rst:18) or uvx tox r -e docs (release-procedure.md:85). Invokes make via uvx and installs pinned Sphinx packages from docs/requirements.txt (older than pyproject.toml's docs group).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "make",
+        "-C",
+        "docs",
+        "man"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tox.ini:76",
+      "has": "make -C docs man",
+      "inside": "tox.ini",
+      "configured_in": "docs/conf.py:266",
+      "needs": {
+        "files": [
+          {
+            "name": "docs/Makefile",
+            "at": "docs/Makefile:1"
+          },
+          {
+            "name": "docs/pysemver.rst",
+            "at": "docs/conf.py:264"
+          }
+        ]
+      },
+      "what": "Builds the pysemver Unix manpage with Sphinx inside the tox man environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": "docs",
+      "argv": [
+        "$(SPHINXBUILD)",
+        "-M",
+        "$@",
+        "\"$(SOURCEDIR)\"",
+        "\"$(BUILDDIR)\"",
+        "$(SPHINXOPTS)",
+        "$(O)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:26",
+      "has": "$(SPHINXBUILD) -M $@",
+      "inside": "docs/Makefile",
+      "configured_in": "docs/conf.py:1",
+      "needs": {
+        "env": [
+          {
+            "name": "PYTHONPATH",
+            "at": "docs/Makefile:15"
+          },
+          {
+            "name": "SPHINXBUILD",
+            "at": "docs/Makefile:6"
+          },
+          {
+            "name": "SPHINXOPTS",
+            "at": "docs/Makefile:5"
+          },
+          {
+            "name": "O",
+            "at": "docs/Makefile:26"
+          }
+        ]
+      },
+      "what": "Dispatches Sphinx build targets (such as html or man) from docs/Makefile with ../src on PYTHONPATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": "docs",
+      "argv": [
+        "%SPHINXBUILD%",
+        "-M",
+        "%1",
+        "%SOURCEDIR%",
+        "%BUILDDIR%",
+        "%SPHINXOPTS%"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/make.bat:29",
+      "has": "%SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS%",
+      "inside": "docs/make.bat",
+      "configured_in": "docs/conf.py:1",
+      "needs": {
+        "env": [
+          {
+            "name": "SPHINXBUILD",
+            "at": "docs/make.bat:7"
+          },
+          {
+            "name": "SPHINXOPTS",
+            "at": "docs/make.bat:29"
+          }
+        ]
+      },
+      "what": "Windows batch wrapper dispatching Sphinx documentation build targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "python",
+        "setup.py",
+        "sdist",
+        "bdist_wheel",
+        "--universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:2",
+      "has": "python setup.py sdist bdist_wheel --universal",
+      "inside": "Makefile",
+      "what": "Legacy Makefile sdist target attempting to build a source distribution and universal wheel.",
+      "note": "Broken/obsolete: setup.py does not exist in the repository (replaced by pyproject.toml).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "semver",
+      "interface": "pysemver CLI",
+      "root": ".",
+      "argv": [
+        "pysemver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:62",
+      "has": "pysemver = \"semver.cli:main\"",
+      "port": null,
+      "what": "Invokes the installed pysemver console script (one-shot CLI with subcommands bump, check, compare, nextver, and --version).",
+      "note": "One-shot CLI tool that reads argv, prints to stdout/stderr, and exits; listens on no network port and requires a subcommand or flag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "semver",
+      "interface": "pysemver CLI",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "semver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/semver/__main__.py:5",
+      "has": "python3 -m semver",
+      "port": null,
+      "what": "Invokes the pysemver CLI through the semver package __main__ module.",
+      "note": "One-shot CLI invocation without a network port; also supports running an unpacked or zipped wheel directly (src/semver/__main__.py:9).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "READTHEDOCS_CANONICAL_URL",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docs/conf.py:218",
+        "docs/conf.py:219"
+      ],
+      "required": false,
+      "feature": "canonical base URL in rendered Sphinx HTML",
+      "default_in": null,
+      "set_in": [],
+      "what": "Canonical site URL supplied by Read the Docs to populate Sphinx html_baseurl."
+    },
+    {
+      "name": "PIP_DISABLE_PIP_VERSION_CHECK",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": "tox.ini:28",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tox.ini:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables pip version-check warnings inside tox virtual environments."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docs/Makefile:15",
+      "required": false,
+      "default_in": "docs/Makefile:15",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docs/Makefile:15",
+          "how": "reference"
+        }
+      ],
+      "what": "Prepended with ../src by docs/Makefile so Sphinx autodoc imports semver from source."
+    },
+    {
+      "name": "SPHINXBUILD",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docs/Makefile:19",
+        "docs/Makefile:26",
+        "docs/make.bat:7",
+        "docs/make.bat:16",
+        "docs/make.bat:29",
+        "docs/make.bat:33"
+      ],
+      "required": false,
+      "default_in": [
+        "docs/Makefile:6",
+        "docs/make.bat:8"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docs/Makefile:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docs/make.bat:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Executable or Python invocation used by docs/Makefile and docs/make.bat to run Sphinx."
+    },
+    {
+      "name": "SPHINXOPTS",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docs/Makefile:19",
+        "docs/Makefile:26",
+        "docs/make.bat:29",
+        "docs/make.bat:33"
+      ],
+      "required": false,
+      "default_in": "docs/Makefile:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docs/Makefile:5",
+          "how": "empty"
+        }
+      ],
+      "what": "Optional extra flags forwarded to sphinx-build."
+    },
+    {
+      "name": "O",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docs/Makefile:19",
+        "docs/Makefile:26"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Make shortcut variable forwarded as extra options to sphinx-build in docs/Makefile."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "semver",
+      "what": "pysemver CLI has no end-to-end subprocess tests invoking the installed console script",
+      "why": "tests/test_pysemver-cli.py tests createparser, cmd_*, main, and __main__.main in-process under pytest rather than spawning the pysemver binary in a shell"
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no authentication or login flow",
+      "why": "semver is an offline Semantic Versioning library and CLI with no user accounts or credentials"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "semver",
+      "what": "uploading packages to TestPyPI and PyPI via twine upload (release-procedure.md:111, release-procedure.md:126)",
+      "why": "requires maintainer API tokens stored in ~/.pypirc outside the repository (release-procedure.md:8-16)"
+    },
+    {
+      "class": "other_kind",
+      "unit": "semver",
+      "what": "lint, type-check, docstring-check, packaging check, changelog, README preview, and release upload commands: uv run tox run -e checks (.github/workflows/python-testing.yml:96), ruff check (tox.ini:53), mypy {posargs:src} (tox.ini:36), docformatter --check --diff {posargs:src} (tox.ini:44), twine check dist/* (tox.ini:88), towncrier {posargs:build --draft} (tox.ini:98), uvx tox r -e changelog / build (release-procedure.md:75, release-procedure.md:81), uvx restview -b README.rst (release-procedure.md:92), restview --long-description (docs/contribute/release-procedure.rst:78), twine upload to TestPyPI/PyPI (release-procedure.md:111, release-procedure.md:126, docs/contribute/release-procedure.rst:103, docs/contribute/release-procedure.rst:123)",
+      "why": "linting, static analysis, metadata validation, changelog generation, documentation preview, and release upload are outside the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "semver",
+      "what": "whether Makefile:2 (python setup.py sdist bdist_wheel --universal) or tox.ini:66 (uvx make -C docs html) succeeds",
+      "why": "setup.py does not exist in the repository, and uvx executes Python tools rather than a system make binary; tox.ini:59 also pins older Sphinx packages in docs/requirements.txt than pyproject.toml:89-94"
+    },
+    {
+      "class": "not_established",
+      "unit": "semver",
+      "what": "how tests/conftest.py:9 obtains packaging.version in minimal pytest environments",
+      "why": "packaging is imported by tests/conftest.py for doctests but is not declared directly in pyproject.toml's test group (present only transitively via pytest/tox/build in uv.lock)"
+    },
+    {
+      "class": "no_debug",
+      "unit": "semver",
+      "what": "no declared debug configuration for semver or pysemver CLI, and no standalone process to debug for the library",
+      "why": "no IDE launch config or debug script is declared, and debugpy is not a declared dependency in pyproject.toml"
+    }
+  ]
 }

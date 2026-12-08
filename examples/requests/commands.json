@@ -117,12 +117,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "requests",
-      "what": "No standalone start command.",
-      "why": "A Python application imports Requests and calls its API."
-    },
-    {
       "class": "other_kind",
       "unit": "requests",
       "what": "No declared UV workflow or lockfile at this revision.",

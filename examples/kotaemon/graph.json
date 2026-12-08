@@ -15,7 +15,10 @@
     "python",
     "uv",
     "setuptools"
-   ]
+   ],
+   "runnable": true,
+   "type": "web",
+   "description": "Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package."
   },
   {
    "name": "kotaemon",
@@ -30,7 +33,10 @@
     "python",
     "uv",
     "setuptools"
-   ]
+   ],
+   "runnable": true,
+   "type": "web",
+   "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities."
   },
   {
    "name": "ktem",
@@ -47,7 +53,10 @@
     "setuptools",
     "gradio",
     "sqlalchemy"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches."
   }
  ],
  "module_edges": [

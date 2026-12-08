@@ -224,9 +224,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | . | pip | requirements.txt |  | python, yaml | `[{"tool": "python", "version": "3.10", "declared_in": ".github/workflows/ci.yml:18"}]` | python, reflex, openai, sitemap, uv, pyright, ruff, github-actions | `{"command": "reflex run", "declared_in": "README.md:42", "port": null}` | `{"command": "reflex export", "declared_in": ".github/workflows/ci.yml:58"}` |  |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | web | . | pip | requirements.txt |  | python, yaml | `[{"tool": "python", "version": "3.10", "declared_in": ".github/workflows/ci.yml:18"}]` | python, reflex, openai, sitemap, uv, pyright, ruff, github-actions | `{"command": "reflex run", "declared_in": "README.md:42", "port": null}` | `{"command": "reflex export", "declared_in": ".github/workflows/ci.yml:58"}` |  | yes | A Reflex chat web app in pure Python that streams OpenAI chat completions into conversations kept in server-side state. |
 
 ## 7. Edges between modules
 

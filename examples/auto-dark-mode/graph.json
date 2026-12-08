@@ -45,7 +45,10 @@
     "declared_in": "AutoDarkModeApp/Properties/launchSettings.json:4",
     "surface": "windows"
    },
-   "test": null
+   "test": null,
+   "runnable": true,
+   "type": "windows",
+   "description": "WinUI 3 settings app of Auto Dark Mode, which talks to the service over a named pipe."
   },
   {
    "name": "AutoDarkModeComms",
@@ -75,7 +78,10 @@
     "named-pipes"
    ],
    "start": null,
-   "test": null
+   "test": null,
+   "runnable": false,
+   "type": "library",
+   "description": "Named-pipe client library used to send commands to the Auto Dark Mode service."
   },
   {
    "name": "AutoDarkModeLib",
@@ -106,7 +112,10 @@
     "msbuild-exec-git"
    ],
    "start": null,
-   "test": null
+   "test": null,
+   "runnable": false,
+   "type": "library",
+   "description": "Shared library with the YAML configuration model and helpers used by the app and the service."
   },
   {
    "name": "AutoDarkModeShell",
@@ -141,7 +150,10 @@
     "declared_in": "AutoDarkModeShell/Properties/launchSettings.json:4",
     "surface": "tui"
    },
-   "test": null
+   "test": null,
+   "runnable": true,
+   "type": "cli",
+   "description": "Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt."
   },
   {
    "name": "AutoDarkModeSvc",
@@ -188,7 +200,10 @@
     "declared_in": "AutoDarkModeSvc/Properties/launchSettings.json:4",
     "surface": "windows"
    },
-   "test": null
+   "test": null,
+   "runnable": true,
+   "type": "windows",
+   "description": "WinForms tray service that switches the Windows theme on schedule and answers commands on a named pipe."
   },
   {
    "name": "AutoDarkModeUpdater",
@@ -220,7 +235,10 @@
     "microsoft-win32-registry"
    ],
    "start": null,
-   "test": null
+   "test": null,
+   "runnable": true,
+   "type": "cli",
+   "description": "Legacy .NET updater executable that replaces the installed files, superseded by adm-updater-rs."
   },
   {
    "name": "adm-updater-rs",
@@ -267,7 +285,10 @@
    "test": {
     "command": "cargo test",
     "declared_in": "adm-updater-rs/Cargo.toml:1"
-   }
+   },
+   "runnable": true,
+   "type": "cli",
+   "description": "Rust updater executable that stops the service, replaces the installed files and restarts it."
   },
   {
    "name": "adm-downloader-rs",
@@ -305,7 +326,10 @@
     "command": "adm-downloader-rs /verysilent",
     "declared_in": "adm-downloader-rs/README.md:10"
    },
-   "test": null
+   "test": null,
+   "runnable": true,
+   "type": "cli",
+   "description": "Rust helper that downloads the right Auto Dark Mode installer, verifies its SHA256, runs it and forwards its exit code."
   }
  ],
  "module_edges": [

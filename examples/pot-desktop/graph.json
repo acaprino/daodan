@@ -17,7 +17,10 @@
         "Vite",
         "Tauri webview",
         "Tesseract.js"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "React and Vite front end of Pot, shown in the Tauri window."
     },
     {
       "name": "pot-native",
@@ -32,7 +35,10 @@
         "Tauri",
         "tiny_http",
         "screenshots"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Tauri shell of Pot: the native window, its local HTTP server and screenshots."
     }
   ],
   "module_edges": [

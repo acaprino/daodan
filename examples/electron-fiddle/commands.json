@@ -93,11 +93,14 @@
           "declared_in": ".github/workflows/ci.yml:56"
         }
       ],
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Fiddle desktop app",
       "also_in": [
         "package.json:13",
         "packages/app/package.json:18"
+      ],
+      "targets": [
+        "electron-fiddle"
       ]
     },
     {
@@ -126,7 +129,7 @@
           "declared_in": ".github/workflows/ci.yml:56"
         }
       ],
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Fiddle desktop app",
       "also_in": [
         "packages/app/package.json:19"
@@ -138,7 +141,10 @@
             "at": "packages/app/tools/electron-run.mjs:65"
           }
         ]
-      }
+      },
+      "targets": [
+        "electron-fiddle"
+      ]
     },
     {
       "kind": "builds",
@@ -177,6 +183,9 @@
       "interface": "Fiddle desktop app",
       "also_in": [
         "CONTRIBUTING.md:43"
+      ],
+      "targets": [
+        "electron-fiddle"
       ]
     },
     {
@@ -216,6 +225,9 @@
       "interface": "Fiddle desktop app",
       "also_in": [
         "CONTRIBUTING.md:43"
+      ],
+      "targets": [
+        "electron-fiddle"
       ]
     },
     {
@@ -248,6 +260,10 @@
       "scope": "unit",
       "also_in": [
         "package.json:24"
+      ],
+      "targets": [
+        "electron-fiddle",
+        "@electron/fiddle-core"
       ]
     },
     {
@@ -313,7 +329,7 @@
           "declared_in": ".github/workflows/ci.yml:56"
         }
       ],
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Fiddle desktop app",
       "runner": "vitest",
       "scope": "ui",
@@ -327,7 +343,10 @@
             "at": "packages/app/e2e/driver.ts:448"
           }
         ]
-      }
+      },
+      "targets": [
+        "electron-fiddle"
+      ]
     },
     {
       "kind": "tests",
@@ -359,39 +378,26 @@
       "scope": "unit",
       "also_in": [
         "packages/app/package.json:17"
+      ],
+      "targets": [
+        "electron-fiddle"
       ]
     },
     {
       "kind": "tests",
       "unit": "@electron/fiddle-core",
-      "root": ".",
+      "root": "packages/core",
       "argv": [
         "yarn",
-        "workspace",
-        "@electron/fiddle-core",
         "test"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "package.json:5",
-        "packages/core/package.json:16"
-      ],
-      "why": "Use the Yarn workspace selector to run the declared core package test script.",
-      "what": "Runs the installer library test suite independently of the desktop app.",
       "runner": "vitest",
       "scope": "unit",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "yarn",
-            "install",
-            "--immutable"
-          ],
-          "declared_in": ".github/workflows/ci.yml:56"
-        }
-      ],
+      "source": "project",
+      "declared_in": "packages/core/package.json:16",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the Vitest tests of the package.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -469,12 +475,6 @@
       "unit": "electron-fiddle",
       "what": "No dedicated debugger launch instruction is declared.",
       "why": "The development path is yarn start with Electron Forge and Vite hot reload."
-    },
-    {
-      "class": "not_started",
-      "unit": "@electron/fiddle-core",
-      "what": "The runtime installer package has no independent startup command.",
-      "why": "The app imports the workspace package and invokes it from the main process."
     },
     {
       "class": "outside_repository",

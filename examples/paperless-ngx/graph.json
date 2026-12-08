@@ -74,7 +74,10 @@
       "test": {
         "command": "uv run pytest",
         "declared_in": ".github/workflows/ci-backend.yml"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "The Django back end of Paperless-ngx: REST API, sign-in and admin pages, document consumer, OCR and indexing with Celery workers and scheduler."
     },
     {
       "name": "paperless-ngx-ui",
@@ -132,7 +135,10 @@
       "lint": {
         "command": "ng lint",
         "declared_in": "src-ui/package.json"
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "The Angular web app of Paperless-ngx that browses, edits and manages documents through the back end's API."
     },
     {
       "name": null,
@@ -150,7 +156,10 @@
         "tailwind"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "config",
+      "description": "Tailwind manifest and configuration that produce the committed stylesheet of the mail-to-PDF template."
     }
   ],
   "module_edges": [

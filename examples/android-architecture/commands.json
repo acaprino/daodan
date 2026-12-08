@@ -9,7 +9,11 @@
       "unit": ":app",
       "interface": "Android app",
       "root": ".",
-      "argv": ["./gradlew", ":app:connectedCheck", "--stacktrace"],
+      "argv": [
+        "./gradlew",
+        ":app:connectedCheck",
+        "--stacktrace"
+      ],
       "runner": "AndroidJUnitRunner",
       "scope": "ui",
       "surface": "android",
@@ -20,16 +24,36 @@
       "before": [
         {
           "root": ".",
-          "argv": ["mkdir", "-p", "~/.gradle", ";", "cp", ".github/ci-gradle.properties", "~/.gradle/gradle.properties"],
+          "argv": [
+            "mkdir",
+            "-p",
+            "~/.gradle",
+            ";",
+            "cp",
+            ".github/ci-gradle.properties",
+            "~/.gradle/gradle.properties"
+          ],
           "declared_in": ".github/workflows/build_test.yaml:31"
         }
       ],
       "needs": {
         "tools": [
-          {"name": "java 17 (zulu)", "at": ".github/workflows/build_test.yaml:37"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk", "at": ".github/workflows/build_test.yaml:44"},
-          {"name": "android emulator (api-level 29, x86)", "at": ".github/workflows/build_test.yaml:47"}
+          {
+            "name": "java 17 (zulu)",
+            "at": ".github/workflows/build_test.yaml:37"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk",
+            "at": ".github/workflows/build_test.yaml:44"
+          },
+          {
+            "name": "android emulator (api-level 29, x86)",
+            "at": ".github/workflows/build_test.yaml:47"
+          }
         ]
       },
       "what": "Runs all Android instrumentation and Jetpack Compose UI tests of :app on an API 29 x86 emulator in CI.",
@@ -40,7 +64,10 @@
       "kind": "tests",
       "unit": ":app",
       "root": ".",
-      "argv": ["./gradlew", ":app:testDebugUnitTest"],
+      "argv": [
+        "./gradlew",
+        ":app:testDebugUnitTest"
+      ],
       "runner": "junit4",
       "scope": "unit",
       "source": "convention",
@@ -53,9 +80,18 @@
       ],
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk 35",
+            "at": "gradle/libs.versions.toml:34"
+          }
         ]
       },
       "what": "Runs the 46 local JVM JUnit 4 unit tests of :app (ViewModels, DefaultTaskRepository, and StatisticsUtils) without an emulator.",
@@ -64,9 +100,21 @@
     {
       "kind": "prepares",
       "unit": ":",
-      "targets": [":", ":app", ":shared-test"],
+      "targets": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
       "root": ".",
-      "argv": ["mkdir", "-p", "~/.gradle", ";", "cp", ".github/ci-gradle.properties", "~/.gradle/gradle.properties"],
+      "argv": [
+        "mkdir",
+        "-p",
+        "~/.gradle",
+        ";",
+        "cp",
+        ".github/ci-gradle.properties",
+        "~/.gradle/gradle.properties"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
@@ -74,7 +122,10 @@
       "has": "cp .github/ci-gradle.properties ~/.gradle/gradle.properties",
       "needs": {
         "files": [
-          {"name": ".github/ci-gradle.properties", "at": ".github/workflows/build_test.yaml:31"}
+          {
+            "name": ".github/ci-gradle.properties",
+            "at": ".github/workflows/build_test.yaml:31"
+          }
         ]
       },
       "what": "Copies CI Gradle settings (disabling daemon and Kotlin incremental compilation, capping workers at 2) into ~/.gradle/gradle.properties.",
@@ -84,16 +135,28 @@
       "kind": "builds",
       "unit": ":app",
       "root": ".",
-      "argv": ["./gradlew", ":app:assembleDebug"],
+      "argv": [
+        "./gradlew",
+        ":app:assembleDebug"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "app/build.gradle.kts:46",
       "has": "getByName(\"debug\")",
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk 35",
+            "at": "gradle/libs.versions.toml:34"
+          }
         ]
       },
       "what": "Builds the debug APK of :app with KSP Room and Hilt code generation and HiltTestActivity.",
@@ -103,16 +166,28 @@
       "kind": "builds",
       "unit": ":app",
       "root": ".",
-      "argv": ["./gradlew", ":app:assembleRelease"],
+      "argv": [
+        "./gradlew",
+        ":app:assembleRelease"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "app/build.gradle.kts:53",
       "has": "getByName(\"release\")",
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk 35",
+            "at": "gradle/libs.versions.toml:34"
+          }
         ]
       },
       "what": "Builds the minified and resource-shrunk release APK of :app using app/proguard-rules.pro.",
@@ -122,16 +197,28 @@
       "kind": "builds",
       "unit": ":shared-test",
       "root": ".",
-      "argv": ["./gradlew", ":shared-test:assembleDebug"],
+      "argv": [
+        "./gradlew",
+        ":shared-test:assembleDebug"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "shared-test/build.gradle.kts:17",
       "has": "alias(libs.plugins.android.library)",
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "shared-test/build.gradle.kts:31"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+          {
+            "name": "java 17",
+            "at": "shared-test/build.gradle.kts:31"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk 35",
+            "at": "gradle/libs.versions.toml:34"
+          }
         ]
       },
       "what": "Compiles the :shared-test Android library containing shared test fakes, CustomTestRunner, and Hilt test replacement modules.",
@@ -141,16 +228,28 @@
       "kind": "builds",
       "unit": ":",
       "root": ".",
-      "argv": ["./gradlew", "assemble"],
+      "argv": [
+        "./gradlew",
+        "assemble"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "settings.gradle.kts:32",
       "has": "include(\":app\")",
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
-          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "gradle 8.11.1",
+            "at": "gradle/wrapper/gradle-wrapper.properties:3"
+          },
+          {
+            "name": "android-sdk 35",
+            "at": "gradle/libs.versions.toml:34"
+          }
         ]
       },
       "what": "Builds all Gradle variants across both :app and :shared-test from the workspace root.",
@@ -176,15 +275,27 @@
       "before": [
         {
           "root": ".",
-          "argv": ["./gradlew", ":app:installDebug"],
+          "argv": [
+            "./gradlew",
+            ":app:installDebug"
+          ],
           "declared_in": "app/build.gradle.kts:30"
         }
       ],
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
-          {"name": "android emulator or device", "at": ".github/workflows/build_test.yaml:47"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "android-sdk (adb)",
+            "at": "gradle/libs.versions.toml:34"
+          },
+          {
+            "name": "android emulator or device",
+            "at": ".github/workflows/build_test.yaml:47"
+          }
         ]
       },
       "rests_on": [
@@ -218,15 +329,27 @@
       "before": [
         {
           "root": ".",
-          "argv": ["./gradlew", ":app:installDebug"],
+          "argv": [
+            "./gradlew",
+            ":app:installDebug"
+          ],
           "declared_in": "app/build.gradle.kts:30"
         }
       ],
       "needs": {
         "tools": [
-          {"name": "java 17", "at": "app/build.gradle.kts:86"},
-          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
-          {"name": "android emulator or device", "at": ".github/workflows/build_test.yaml:47"}
+          {
+            "name": "java 17",
+            "at": "app/build.gradle.kts:86"
+          },
+          {
+            "name": "android-sdk (adb)",
+            "at": "gradle/libs.versions.toml:34"
+          },
+          {
+            "name": "android emulator or device",
+            "at": ".github/workflows/build_test.yaml:47"
+          }
         ]
       },
       "rests_on": [
@@ -259,14 +382,23 @@
       "before": [
         {
           "root": ".",
-          "argv": ["./gradlew", ":app:installDebug"],
+          "argv": [
+            "./gradlew",
+            ":app:installDebug"
+          ],
           "declared_in": "app/build.gradle.kts:46"
         }
       ],
       "needs": {
         "tools": [
-          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
-          {"name": "jdwp debugger", "at": "app/build.gradle.kts:46"}
+          {
+            "name": "android-sdk (adb)",
+            "at": "gradle/libs.versions.toml:34"
+          },
+          {
+            "name": "jdwp debugger",
+            "at": "app/build.gradle.kts:46"
+          }
         ]
       },
       "rests_on": [
@@ -283,8 +415,17 @@
     {
       "name": "GRADLE_USER_HOME",
       "secret": false,
-      "units": [":", ":app", ":shared-test"],
-      "used_for": ["tests", "builds", "starts", "debug"],
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
       "read_in": [
         "gradle/wrapper/gradle-wrapper.properties:1",
         "gradle/wrapper/gradle-wrapper.properties:4"
@@ -297,8 +438,17 @@
     {
       "name": "JAVA_HOME",
       "secret": false,
-      "units": [":", ":app", ":shared-test"],
-      "used_for": ["tests", "builds", "starts", "debug"],
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
       "read_in": [
         "gradlew:121",
         "gradlew.bat:40"
@@ -311,8 +461,17 @@
     {
       "name": "JAVA_OPTS",
       "secret": false,
-      "units": [":", ":app", ":shared-test"],
-      "used_for": ["tests", "builds", "starts", "debug"],
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
       "read_in": [
         "gradlew:238",
         "gradlew.bat:75"
@@ -325,8 +484,17 @@
     {
       "name": "GRADLE_OPTS",
       "secret": false,
-      "units": [":", ":app", ":shared-test"],
-      "used_for": ["tests", "builds", "starts", "debug"],
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
       "read_in": [
         "gradlew:238",
         "gradlew.bat:75"
@@ -339,42 +507,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": ":",
-      "what": "Root Gradle project (:) is not started",
-      "why": "build.gradle.kts is a virtual workspace root that only declares plugin versions with apply false."
-    },
-    {
-      "class": "not_started",
-      "unit": ":shared-test",
-      "what": ":shared-test module is not started",
-      "why": "shared-test/build.gradle.kts defines an Android library of test doubles, CustomTestRunner, and Hilt test replacement modules rather than a runnable application."
-    },
-    {
-      "class": "no_tests",
-      "unit": ":",
-      "what": "Root Gradle project (:) has no tests of its own",
-      "why": "All unit and instrumentation tests live under app/src/test and app/src/androidTest."
-    },
-    {
-      "class": "no_tests",
-      "unit": ":shared-test",
-      "what": ":shared-test has no test classes of its own",
-      "why": "shared-test/src/main/java provides shared fakes and Hilt test modules consumed by :app tests; there is no shared-test/src/test or shared-test/src/androidTest."
-    },
-    {
-      "class": "no_debug",
-      "unit": ":",
-      "what": "No debug command for root project (:)",
-      "why": "Virtual Gradle root is not started."
-    },
-    {
-      "class": "no_debug",
-      "unit": ":shared-test",
-      "what": "No debug command for :shared-test",
-      "why": "Test helper Android library is not started on its own."
-    },
     {
       "class": "no_login",
       "unit": ":app",

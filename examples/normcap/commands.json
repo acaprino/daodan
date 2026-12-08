@@ -126,38 +126,8 @@
           "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
         }
       ],
-      "note": "CI installs Tesseract and language data before executing the suite."
-    },
-    {
-      "unit": "normcap",
-      "kind": "tests",
-      "argv": [
-        "uv",
-        "run",
-        "poe",
-        "quick-test"
-      ],
-      "what": "Runs the declared quick-test task with GUI-marked tests excluded.",
-      "source": "proposal",
-      "root": ".",
-      "grade": "proposto",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "pyproject.toml:113",
-        ".github/workflows/cicd.yaml:111"
-      ],
-      "why": "The Poethepoet task is declared, and the workflow establishes the uv run poe entry point.",
-      "runner": "pytest",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync"
-          ],
-          "declared_in": "README.md:170"
-        }
-      ]
+      "note": "CI installs Tesseract and language data before executing the suite.",
+      "scope": "integration"
     },
     {
       "unit": "normcap",
@@ -255,6 +225,35 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "quick-test"
+      ],
+      "what": "Runs the declared quick-test task with GUI-marked tests excluded.",
+      "source": "project",
+      "root": ".",
+      "declared_in": "pyproject.toml:113",
+      "has": "quick-test = [ { cmd = \"pytest -m 'not gui'\" }",
+      "runner": "pytest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -292,11 +291,13 @@
   "gaps": [
     {
       "class": "outside_repository",
+      "unit": "normcap",
       "what": "Native desktop session and screen recording permissions",
       "why": "Backend selection depends on the platform and permissions."
     },
     {
       "class": "no_login",
+      "unit": "normcap",
       "what": "Account setup",
       "why": "Capture and recognition occur locally without an account workflow."
     }

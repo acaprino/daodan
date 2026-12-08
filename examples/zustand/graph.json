@@ -16,7 +16,10 @@
         "Rollup",
         "Vitest",
         "pnpm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "State management library for React, with a vanilla store and optional middleware such as persistence."
     },
     {
       "name": "zustand-demo",
@@ -31,7 +34,10 @@
       "technologies": [
         "React",
         "Vite"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets."
     },
     {
       "name": "zustand-starter",
@@ -46,7 +52,10 @@
       "technologies": [
         "React",
         "Vite"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Vite and React starter example: a counter kept in a Zustand store."
     }
   ],
   "module_edges": [],

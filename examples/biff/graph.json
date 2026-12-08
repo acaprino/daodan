@@ -46,7 +46,10 @@
         "declared_in": ".github/workflows/code-quality.yml:26",
         "runner": "kaocha",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "workspace",
+      "description": "Monorepo root whose deps.edn :run alias gathers every Biff library's dev and test paths for the repository's maintenance tasks."
     },
     {
       "name": null,
@@ -95,7 +98,10 @@
         "cheshire",
         "encore",
         "refactor-nrepl"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Shared dependency version catalog (deps.edn only) synced into the libraries' manifests."
     },
     {
       "name": "com.biffweb/admin",
@@ -127,7 +133,10 @@
         "declared_in": "libs/admin/deps.edn:13",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Admin dashboard routes and module for Biff applications."
     },
     {
       "name": "com.biffweb/authenticate",
@@ -167,7 +176,10 @@
         "declared_in": "libs/authenticate/deps.edn:11",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Reitit routes providing sign-in via a 6-digit email code, with a default sign-in page and pluggable captcha and email delivery."
     },
     {
       "name": "com.biffweb/background",
@@ -190,7 +202,10 @@
         "declared_in": "libs/background/deps.edn:7",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Convenience functions for in-memory scheduled tasks and queues."
     },
     {
       "name": "com.biffweb/config",
@@ -213,7 +228,10 @@
         "declared_in": "libs/config/deps.edn:4",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Light Biff wrapper around Aero for loading application configuration."
     },
     {
       "name": "com.biffweb/core",
@@ -244,7 +262,10 @@
         "declared_in": "libs/core/deps.edn:6",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Interfaces and code that connect the other Biff libraries into modules of an application."
     },
     {
       "name": "com.biffweb/datastar",
@@ -281,7 +302,10 @@
         "declared_in": "libs/datastar/deps.edn:12",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Helpers for writing server-side-rendered web apps with Clojure and Datastar over SSE."
     },
     {
       "name": "com.biffweb/defaults",
@@ -296,7 +320,10 @@
       "technologies": [
         "clojure",
         "tools.deps"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Manifest with no source that aggregates the default set of Biff libraries as dependencies."
     },
     {
       "name": "com.biffweb/fx",
@@ -325,7 +352,10 @@
         "declared_in": "libs/fx/deps.edn:4",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Turns functions into pure state machines with an effect pipeline."
     },
     {
       "name": "com.biffweb/graph",
@@ -349,7 +379,10 @@
         "declared_in": "libs/graph/deps.edn:5",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Structures an application's data model as a queryable EQL graph."
     },
     {
       "name": "com.biffweb/ring",
@@ -379,7 +412,10 @@
         "declared_in": "libs/ring/deps.edn:10",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Convenience helpers for Ring, Reitit and Jetty."
     },
     {
       "name": "com.biffweb/run",
@@ -400,7 +436,10 @@
         "declared_in": "libs/run/deps.edn:2",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Lightweight clj-based task runner that dispatches clj -M:run <task> to project task functions."
     },
     {
       "name": null,
@@ -414,7 +453,10 @@
       "toolchains": [],
       "technologies": [
         "clojure"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Minimal demo project showing biff.run dispatching two sample tasks."
     },
     {
       "name": "com.biffweb/sqlite",
@@ -447,7 +489,10 @@
         "declared_in": "libs/sqlite/deps.edn:17",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Convenience wrapper for using SQLite in Biff applications, with sqldef migrations and Litestream replication."
     },
     {
       "name": "com.biffweb/stuff",
@@ -468,7 +513,10 @@
         "declared_in": "libs/stuff/deps.edn:2",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Shared utility namespaces used by the other Biff libraries."
     },
     {
       "name": "com.biffweb/tasks",
@@ -512,7 +560,10 @@
         "declared_in": "libs/tasks/deps.edn:21",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Compilation of CLI tasks (format, lint, test, dev, nREPL, CSS, deploy) for Clojure projects, run through biff.run."
     },
     {
       "name": null,
@@ -542,7 +593,10 @@
         "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:134",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "test",
+      "description": "Fixture application that the biff.tasks end-to-end test initializes, builds, tests and deploys."
     },
     {
       "name": "com.biffweb/xtdb",
@@ -570,7 +624,10 @@
         "declared_in": "libs/xtdb/deps.edn:14",
         "runner": "kaocha",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Convenience wrapper for using XTDB v2 in Biff applications."
     }
   ],
   "module_edges": [

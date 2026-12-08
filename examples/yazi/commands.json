@@ -975,40 +975,6 @@
     },
     {
       "kind": "starts",
-      "unit": "yazi-fm",
-      "interface": "Terminal file manager",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--bin",
-        "yazi"
-      ],
-      "interactive": true,
-      "port": null,
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:4",
-        "yazi-fm/Cargo.toml:2",
-        "yazi-fm/src/main.rs:12"
-      ],
-      "why": "No manifest or script declares a local dev start command; yazi-fm is a default workspace member compiling the yazi binary.",
-      "needs": {
-        "tools": [
-          {
-            "name": "cargo",
-            "at": "Cargo.toml:1"
-          }
-        ]
-      },
-      "what": "Compiles and launches the Yazi TUI file manager from the local Cargo workspace.",
-      "note": "Requires an interactive TTY; listens on no TCP/UDP port (uses local DDS Unix socket).",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "yazi-cli",
       "interface": "Companion CLI",
       "root": ".",
@@ -1022,86 +988,6 @@
       "has": "command: ya",
       "what": "Starts the installed ya companion CLI (subcommands: emit, emit-to, exec, pkg, pub, pub-to, sub, cache, env, cmp).",
       "note": "Short-lived CLI utility listening on no network port; connects to the Yazi DDS Unix socket for IPC subcommands.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "yazi-cli",
-      "interface": "Companion CLI",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--bin",
-        "ya",
-        "--",
-        "--help"
-      ],
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:4",
-        "yazi-cli/Cargo.toml:2",
-        "yazi-cli/src/main.rs:10",
-        "yazi-cli/src/args.rs:22"
-      ],
-      "why": "No project file declares a local dev run command for ya; yazi-cli is a default workspace member compiling the ya binary and requires a subcommand or --help.",
-      "needs": {
-        "tools": [
-          {
-            "name": "cargo",
-            "at": "Cargo.toml:1"
-          }
-        ]
-      },
-      "what": "Compiles and runs the ya CLI from the local Cargo workspace to print available subcommands.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Terminal file manager",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
-        "--bin",
-        "yazi"
-      ],
-      "interactive": true,
-      "port": null,
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cargo",
-            "build",
-            "--verbose"
-          ],
-          "declared_in": ".github/workflows/test.yml:35"
-        }
-      ],
-      "rests_on": [
-        "Cargo.toml:4",
-        "yazi-fm/src/main.rs:47",
-        "yazi-fm/src/main.rs:49",
-        "yazi-fm/src/main.rs:51"
-      ],
-      "why": "Yazi runs as a single process embedding its own Lua 5.5 plugin runtime, task scheduler, VFS engine, and auto-elected DDS IPC server, while ya is invoked on demand.",
-      "needs": {
-        "tools": [
-          {
-            "name": "cargo",
-            "at": "Cargo.toml:1"
-          }
-        ]
-      },
-      "what": "Builds both default workspace binaries (yazi and ya) and starts the interactive Yazi TUI with embedded DDS server and Lua runtime.",
       "in_daodan": "not measured"
     },
     {
@@ -1143,6 +1029,41 @@
         ]
       },
       "what": "Runs the Yazi TUI with debug-level tracing written to $XDG_STATE_HOME/yazi/yazi.log.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yazi-fm",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "yazi"
+      ],
+      "surface": "tui",
+      "source": "convention",
+      "declared_in": "yazi-fm/Cargo.toml:68",
+      "has": "name = \"yazi\"",
+      "what": "Runs the yazi file manager from source in the terminal.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yazi-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "ya"
+      ],
+      "source": "convention",
+      "declared_in": "yazi-cli/Cargo.toml:43",
+      "has": "name = \"ya\"",
+      "what": "Runs the ya command line from source.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -2176,12 +2097,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "yazi-build",
-      "what": "yazi-build has no unit or integration tests",
-      "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-build/."
-    },
-    {
-      "class": "no_tests",
       "unit": "yazi-cli",
       "what": "yazi-cli has no unit or integration tests",
       "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-cli/."
@@ -2227,12 +2142,6 @@
       "unit": "yazi-macro",
       "what": "yazi-macro has no unit or integration tests",
       "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-macro/."
-    },
-    {
-      "class": "no_tests",
-      "unit": "yazi-packing",
-      "what": "yazi-packing has no unit or integration tests",
-      "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-packing/."
     },
     {
       "class": "no_tests",
@@ -2299,186 +2208,6 @@
       "unit": "yazi-widgets",
       "what": "yazi-widgets has no unit or integration tests",
       "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-widgets/."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-actor",
-      "what": "yazi-actor is not started as a standalone runtime process",
-      "why": "yazi-actor is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-adapter",
-      "what": "yazi-adapter is not started as a standalone runtime process",
-      "why": "yazi-adapter is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-binding",
-      "what": "yazi-binding is not started as a standalone runtime process",
-      "why": "yazi-binding is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-boot",
-      "what": "yazi-boot is not started as a standalone runtime process",
-      "why": "yazi-boot is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-build",
-      "what": "yazi-build is not started as a standalone runtime process",
-      "why": "yazi-build is a Cargo xtask build/dist/install CLI runner rather than a runtime application."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-codegen",
-      "what": "yazi-codegen is not started as a standalone runtime process",
-      "why": "yazi-codegen is a proc-macro library crate executed at compile time."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-config",
-      "what": "yazi-config is not started as a standalone runtime process",
-      "why": "yazi-config is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-core",
-      "what": "yazi-core is not started as a standalone runtime process",
-      "why": "yazi-core is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-dds",
-      "what": "yazi-dds is not started as a standalone runtime process",
-      "why": "yazi-dds is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-emulator",
-      "what": "yazi-emulator is not started as a standalone runtime process",
-      "why": "yazi-emulator is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-ffi",
-      "what": "yazi-ffi is not started as a standalone runtime process",
-      "why": "yazi-ffi is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-fs",
-      "what": "yazi-fs is not started as a standalone runtime process",
-      "why": "yazi-fs is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-headless",
-      "what": "yazi-headless is not started as a standalone runtime process",
-      "why": "yazi-headless is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-macro",
-      "what": "yazi-macro is not started as a standalone runtime process",
-      "why": "yazi-macro is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-packing",
-      "what": "yazi-packing is not started as a standalone runtime process",
-      "why": "yazi-packing is an empty metadata crate used only by cargo-deb packaging."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-parser",
-      "what": "yazi-parser is not started as a standalone runtime process",
-      "why": "yazi-parser is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-plugin",
-      "what": "yazi-plugin is not started as a standalone runtime process",
-      "why": "yazi-plugin is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-proxy",
-      "what": "yazi-proxy is not started as a standalone runtime process",
-      "why": "yazi-proxy is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-runner",
-      "what": "yazi-runner is not started as a standalone runtime process",
-      "why": "yazi-runner is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-scheduler",
-      "what": "yazi-scheduler is not started as a standalone runtime process",
-      "why": "yazi-scheduler is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-sftp",
-      "what": "yazi-sftp is not started as a standalone runtime process",
-      "why": "yazi-sftp is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-shared",
-      "what": "yazi-shared is not started as a standalone runtime process",
-      "why": "yazi-shared is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-shim",
-      "what": "yazi-shim is not started as a standalone runtime process",
-      "why": "yazi-shim is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-term",
-      "what": "yazi-term is not started as a standalone runtime process",
-      "why": "yazi-term is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-tty",
-      "what": "yazi-tty is not started as a standalone runtime process",
-      "why": "yazi-tty is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-tui",
-      "what": "yazi-tui is not started as a standalone runtime process",
-      "why": "yazi-tui is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-version",
-      "what": "yazi-version is not started as a standalone runtime process",
-      "why": "yazi-version is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-vfs",
-      "what": "yazi-vfs is not started as a standalone runtime process",
-      "why": "yazi-vfs is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-watcher",
-      "what": "yazi-watcher is not started as a standalone runtime process",
-      "why": "yazi-watcher is an internal Rust library crate linked into yazi and/or ya."
-    },
-    {
-      "class": "not_started",
-      "unit": "yazi-widgets",
-      "what": "yazi-widgets is not started as a standalone runtime process",
-      "why": "yazi-widgets is an internal Rust library crate linked into yazi and/or ya."
     }
   ]
 }

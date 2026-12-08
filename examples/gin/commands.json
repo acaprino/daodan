@@ -400,12 +400,6 @@
  "gaps": [
   {
    "class": "not_started",
-   "unit": "github.com/gin-gonic/gin",
-   "what": "github.com/gin-gonic/gin is a library and is not started",
-   "why": "no package of the module defines func main; Engine.Run (gin.go:566) is called by a program that imports Gin"
-  },
-  {
-   "class": "not_started",
    "unit": null,
    "what": "no whole-system start exists",
    "why": "the repository holds no program; examples/README.md:3 says the examples moved to the gin-gonic/examples repository"

@@ -19,7 +19,10 @@
         "ipywidgets",
         "Matplotlib",
         "Tkinter"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Fast, extensible progress meter: a Python library with the tqdm console command that reports the progress of a pipe."
     }
   ],
   "module_edges": [],

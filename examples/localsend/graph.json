@@ -1,389 +1,3225 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "localsend",
- "modules": [
-  {"name": "_localsend_workspace", "root": ".", "tool": "pub", "manifest": "pubspec.yaml", "lockfile": "pubspec.lock", "workspace_members": ["app", "packages/localsend_isolates", "packages/typed_isolates"], "languages": [], "toolchains": [{"tool": "dart", "version": "^3.11.0", "declared_in": "pubspec.yaml"}, {"tool": "flutter", "version": "3.41.9", "declared_in": ".fvmrc"}], "technologies": ["pub", "fvm"], "start": null, "test": null},
-  {"name": null, "root": ".", "tool": "cargo", "manifest": "Cargo.toml", "lockfile": "Cargo.lock", "workspace_members": ["cli", "packages/core", "packages/localsend_isolates/rust", "server"], "languages": [], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}], "technologies": ["cargo", "rust"], "start": null, "test": null},
-  {"name": "localsend_app", "root": "app", "tool": "pub", "manifest": "app/pubspec.yaml", "lockfile": "pubspec.lock", "languages": ["dart"], "toolchains": [{"tool": "flutter", "version": "^3.41.0", "declared_in": "app/pubspec.yaml"}, {"tool": "dart", "version": "^3.11.0", "declared_in": "app/pubspec.yaml"}, {"tool": "flutter", "version": "3.41.9", "declared_in": ".fvmrc"}, {"tool": "flutter", "version": "3.41.9", "declared_in": ".github/workflows/ci.yml"}], "technologies": ["dart", "pub", "fvm", "flutter", "flutter-test", "dart-test", "refena", "dart-mappable", "routerino", "slang", "freezed", "mockito", "flutter_gen", "build_runner", "shared_preferences", "in_app_purchase", "flutter_lints", "window_manager", "tray_manager", "win32_registry", "yaru"], "start": {"command": "flutter run", "declared_in": "README.md", "port": 53317}, "test": {"command": "flutter test", "declared_in": ".github/workflows/ci.yml"}, "lint": {"command": "flutter analyze", "declared_in": ".github/workflows/ci.yml"}},
-  {"name": "localsend_isolates", "root": "packages/localsend_isolates", "tool": "pub", "manifest": "packages/localsend_isolates/pubspec.yaml", "lockfile": "pubspec.lock", "languages": ["dart"], "toolchains": [{"tool": "flutter", "version": "^3.41.0", "declared_in": "packages/localsend_isolates/pubspec.yaml"}, {"tool": "dart", "version": "^3.11.0", "declared_in": "packages/localsend_isolates/pubspec.yaml"}], "technologies": ["dart", "pub", "flutter", "flutter-test", "refena", "dart-mappable", "flutter-rust-bridge", "freezed", "build_runner", "flutter_lints", "flutter_foreground_task", "gal"], "start": null, "test": {"command": "flutter test", "declared_in": ".github/workflows/ci.yml"}},
-  {"name": "typed_isolates", "root": "packages/typed_isolates", "tool": "pub", "manifest": "packages/typed_isolates/pubspec.yaml", "lockfile": "pubspec.lock", "languages": ["dart"], "toolchains": [{"tool": "dart", "version": "^3.5.0", "declared_in": "packages/typed_isolates/pubspec.yaml"}], "technologies": ["dart", "pub", "lints"], "start": null, "test": null},
-  {"name": null, "declared_name": "rust_lib_localsend_app", "root": "packages/localsend_isolates/rust_builder", "tool": "pub", "manifest": "packages/localsend_isolates/rust_builder/pubspec.yaml", "lockfile": null, "languages": ["ruby", "cmake", "c"], "toolchains": [{"tool": "dart", "version": ">=3.3.0 <4.0.0", "declared_in": "packages/localsend_isolates/rust_builder/pubspec.yaml"}, {"tool": "flutter", "version": ">=3.3.0", "declared_in": "packages/localsend_isolates/rust_builder/pubspec.yaml"}], "technologies": ["dart", "pub", "flutter", "flutter-test", "cargokit", "ffi", "ffigen", "cocoapods", "cmake", "flutter_lints"], "start": null, "test": null},
-  {"name": "build_tool", "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool", "tool": "pub", "manifest": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.yaml", "lockfile": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.lock", "languages": ["dart"], "toolchains": [{"tool": "dart", "version": ">=3.0.0 <4.0.0", "declared_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.yaml"}], "technologies": ["dart", "pub", "cargokit", "dart-test", "lints"], "vendored": "copy of Cargokit", "start": null, "test": null},
-  {"name": "localsend", "root": "packages/core", "tool": "cargo", "manifest": "packages/core/Cargo.toml", "lockfile": "Cargo.lock", "languages": ["rust", "html", "javascript", "css"], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}], "technologies": ["rust", "cargo", "tokio", "hyper", "serde", "reqwest", "rustls", "rcgen", "x509-parser", "ed25519-dalek", "rsa", "sha2", "socket2", "webrtc", "tokio-tungstenite", "tracing"], "start": null, "test": {"command": "cargo test --features full", "declared_in": ".github/workflows/ci.yml"}, "lint": {"command": "cargo clippy --features full --all-targets", "declared_in": ".github/workflows/ci.yml"}},
-  {"name": null, "declared_name": "rust_lib_localsend_app", "root": "packages/localsend_isolates/rust", "tool": "cargo", "manifest": "packages/localsend_isolates/rust/Cargo.toml", "lockfile": "Cargo.lock", "languages": ["rust"], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.97.1", "declared_in": "packages/localsend_isolates/rust-toolchain.toml"}], "technologies": ["rust", "cargo", "flutter-rust-bridge", "tokio", "tracing"], "start": null, "test": null},
-  {"name": "server", "root": "server", "tool": "cargo", "manifest": "server/Cargo.toml", "lockfile": "Cargo.lock", "languages": ["rust"], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}, {"tool": "rust", "version": "1.97", "declared_in": "server/Dockerfile"}], "technologies": ["rust", "cargo", "axum", "tokio", "serde", "tokio-cron-scheduler", "tracing", "docker"], "start": {"command": "/server", "declared_in": "server/Dockerfile", "port": 3000}, "test": {"command": "cargo test --package server", "declared_in": ".github/workflows/ci.yml"}},
-  {"name": "localsend-cli", "root": "cli", "tool": "cargo", "manifest": "cli/Cargo.toml", "lockfile": "Cargo.lock", "languages": ["rust"], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}], "technologies": ["rust", "cargo", "tokio", "clap", "ratatui", "serde", "crossterm", "rcgen", "toml"], "start": {"command": "cargo run --package localsend-cli", "declared_in": "cli/Cargo.toml", "port": 53317}, "test": {"command": "cargo test --package localsend-cli", "declared_in": "cli/Cargo.toml"}},
-  {"name": null, "root": "app/android", "tool": "gradle", "manifest": "app/android/settings.gradle", "lockfile": null, "aggregates": [":app"], "languages": ["groovy"], "toolchains": [{"tool": "gradle", "version": "8.13", "declared_in": "app/android/gradle/wrapper/gradle-wrapper.properties"}], "technologies": ["gradle", "flutter"], "start": null, "test": null},
-  {"name": ":app", "root": "app/android/app", "tool": "gradle", "manifest": "app/android/app/build.gradle", "lockfile": null, "languages": ["kotlin"], "toolchains": [{"tool": "gradle", "version": "8.13", "declared_in": "app/android/gradle/wrapper/gradle-wrapper.properties"}, {"tool": "android-gradle-plugin", "version": "8.12.1", "declared_in": "app/android/settings.gradle"}, {"tool": "kotlin", "version": "2.2.0", "declared_in": "app/android/settings.gradle"}, {"tool": "java", "version": "17", "declared_in": "app/android/app/build.gradle"}], "technologies": ["android", "gradle", "flutter", "kotlin"], "start": null, "test": null},
-  {"name": null, "declared_name": "rust_lib_localsend_app", "root": "packages/localsend_isolates/rust_builder/android", "tool": "gradle", "manifest": "packages/localsend_isolates/rust_builder/android/build.gradle", "lockfile": null, "languages": ["groovy"], "toolchains": [{"tool": "android-gradle-plugin", "version": "7.3.0", "declared_in": "packages/localsend_isolates/rust_builder/android/build.gradle"}, {"tool": "java", "version": "1.8", "declared_in": "packages/localsend_isolates/rust_builder/android/build.gradle"}], "technologies": ["android", "gradle", "cargokit"], "start": null, "test": null},
-  {"name": null, "root": "app/ios", "tool": "xcode", "manifest": "app/ios/Runner.xcodeproj/project.pbxproj", "lockfile": "app/ios/Podfile.lock", "languages": ["swift"], "toolchains": [{"tool": "ios", "version": "13.0", "declared_in": "app/ios/Podfile"}, {"tool": "swift", "version": "5.0", "declared_in": "app/ios/Runner.xcodeproj/project.pbxproj"}], "technologies": ["swift", "xcode", "flutter", "cocoapods"], "start": null, "test": null},
-  {"name": null, "root": "app/macos", "tool": "xcode", "manifest": "app/macos/Runner.xcodeproj/project.pbxproj", "lockfile": "app/macos/Podfile.lock", "languages": ["swift"], "toolchains": [{"tool": "macos", "version": "11.0", "declared_in": "app/macos/Podfile"}], "technologies": ["swift", "xcode", "flutter", "cocoapods", "swiftpm"], "start": null, "test": null},
-  {"name": null, "declared_name": "runner", "root": "app/linux", "tool": "cmake", "manifest": "app/linux/CMakeLists.txt", "lockfile": null, "languages": ["cpp"], "toolchains": [{"tool": "cmake", "version": "3.10", "declared_in": "app/linux/CMakeLists.txt"}], "technologies": ["flutter", "gtk", "cmake"], "start": null, "test": null},
-  {"name": null, "declared_name": "localsend_app", "root": "app/windows", "tool": "cmake", "manifest": "app/windows/CMakeLists.txt", "lockfile": null, "languages": ["cpp"], "toolchains": [{"tool": "cmake", "version": "3.14", "declared_in": "app/windows/CMakeLists.txt"}], "technologies": ["flutter", "cmake", "win32", "winrt", "msix"], "start": null, "test": null}
- ],
- "module_edges": [
-  {"from": "localsend_app", "to": "localsend_isolates", "kind": "pub path dependency", "at": "app/pubspec.yaml:38"},
-  {"from": "localsend_isolates", "to": "packages/localsend_isolates/rust_builder", "kind": "pub path dependency", "at": "packages/localsend_isolates/pubspec.yaml:26"},
-  {"from": "localsend_isolates", "to": "typed_isolates", "kind": "pub path dependency", "at": "packages/localsend_isolates/pubspec.yaml:28"},
-  {"from": "localsend_isolates", "to": "packages/localsend_isolates/rust", "kind": "generated binding (flutter_rust_bridge)", "at": "packages/localsend_isolates/lib/util/rust_init.dart:19", "declared_in": ["packages/localsend_isolates/flutter_rust_bridge.yaml:2"]},
-  {"from": "packages/localsend_isolates/rust", "to": "localsend", "kind": "cargo path dependency", "at": "packages/localsend_isolates/rust/Cargo.toml:16"},
-  {"from": "server", "to": "localsend", "kind": "cargo path dependency", "at": "server/Cargo.toml:11"},
-  {"from": "localsend-cli", "to": "localsend", "kind": "cargo path dependency", "at": "cli/Cargo.toml:11"},
-  {"from": "packages/localsend_isolates/rust_builder", "to": "packages/localsend_isolates/rust", "kind": "native build (Cargokit)", "at": "packages/localsend_isolates/rust_builder/linux/CMakeLists.txt:11"},
-  {"from": "packages/localsend_isolates/rust_builder/android", "to": "packages/localsend_isolates/rust", "kind": "native build (Cargokit)", "at": "packages/localsend_isolates/rust_builder/android/build.gradle:54"},
-  {"from": "packages/localsend_isolates/rust_builder", "to": "build_tool", "kind": "build script", "at": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:15"},
-  {"from": "packages/localsend_isolates/rust_builder/android", "to": "build_tool", "kind": "build script", "at": "packages/localsend_isolates/rust_builder/android/build.gradle:52"},
-  {"from": "packages/localsend_isolates/rust_builder", "to": "packages/localsend_isolates/rust_builder/android", "kind": "Flutter plugin platform", "at": "packages/localsend_isolates/rust_builder/pubspec.yaml:25"},
-  {"from": "app/android", "to": ":app", "kind": "gradle include", "at": "app/android/settings.gradle:25"},
-  {"from": ":app", "to": "localsend_app", "kind": "flutter source", "at": "app/android/app/build.gradle:87"},
-  {"from": "localsend_app", "to": "server", "kind": "websocket", "at": "app/lib/provider/network/webrtc/signaling_provider.dart:90", "via": "wss://public.localsend.org/v1/ws, a deployment of this crate; not reached in this version (webRTCEnabled is false)", "declared_in": ["app/lib/provider/network/webrtc/signaling_provider.dart:22"]}
- ],
- "externals": [
-  {"registry": "app-store", "type": "servizio o API", "declared_in": ["app/pubspec.yaml:35"], "used_by": ["app/lib/provider/purchase_provider.dart::PurchaseAction", "app/lib/provider/purchase_provider.dart::FetchPricesAction", "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"]},
-  {"name": "Google Play Billing", "type": "servizio o API", "declared_in": ["app/pubspec.yaml:35"], "used_by": ["app/lib/provider/purchase_provider.dart::PurchaseAction", "app/lib/provider/purchase_provider.dart::FetchPricesAction", "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"]},
-  {"name": "STUN", "type": "servizio o API", "url": "stun:stun.localsend.org:3478", "declared_in": ["app/lib/provider/network/webrtc/signaling_provider.dart:54"], "used_by": ["packages/core/src/webrtc/webrtc.rs::create_peer_connection"], "reached": false},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows"], "used_by": []},
-  {"registry": "github", "type": "servizio o API", "declared_in": [".github/workflows/release.yml:90", ".github/workflows/winget.yml:4"], "used_by": []},
-  {"registry": "azure", "name": "Azure Trusted Signing", "type": "servizio o API", "declared_in": [".github/workflows/build_windows_exe.yml:62", ".github/workflows/build_windows_exe.yml:88", ".github/workflows/build_windows_cli_exe.yml:61", ".github/workflows/build_windows_zip_x64.yml:69", ".github/workflows/build_windows_zip_arm64.yml:89"], "used_by": []},
-  {"registry": "apple", "name": "Apple notary service", "type": "servizio o API", "declared_in": ["support/scripts/compile_mac_dmg.sh:54", "support/scripts/compile_mac_cli.sh:33"], "used_by": []},
-  {"name": "WinGet", "type": "servizio o API", "declared_in": [".github/workflows/winget.yml:17", ".github/workflows/winget.yml:24"], "used_by": []},
-  {"name": "store.rg-adguard.net", "type": "servizio o API", "url": "https://store.rg-adguard.net/api/GetFiles", "declared_in": ["support/scripts/msix/msix_downloader.ps1:52"], "used_by": ["support/scripts/msix/msix_downloader.ps1:57"]}
- ],
- "entry_points": {
-  "route": [
-   {"module": "localsend", "method": "GET", "path": "/", "handler": "packages/core/src/http/server/web.rs::index", "at": "packages/core/src/http/server/mod.rs:629"},
-   {"module": "localsend", "method": "GET", "path": "/i18n.json", "handler": "packages/core/src/http/server/web.rs::i18n", "at": "packages/core/src/http/server/mod.rs:630"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-download", "handler": "packages/core/src/http/server/web.rs::prepare_download", "at": "packages/core/src/http/server/mod.rs:631"},
-   {"module": "localsend", "method": "GET", "path": "/api/localsend/v2/download", "handler": "packages/core/src/http/server/web.rs::download", "at": "packages/core/src/http/server/mod.rs:634"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/register", "handler": "packages/core/src/http/server/v2.rs::register", "at": "packages/core/src/http/server/mod.rs:637"},
-   {"module": "localsend", "method": "GET", "path": "/api/localsend/v1/info", "handler": "packages/core/src/http/server/v2.rs::info", "at": "packages/core/src/http/server/mod.rs:647"},
-   {"module": "localsend", "method": "GET", "path": "/api/localsend/v2/info", "handler": "packages/core/src/http/server/v2.rs::info", "at": "packages/core/src/http/server/mod.rs:647"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-upload", "handler": "packages/core/src/http/server/v2.rs::prepare_upload", "at": "packages/core/src/http/server/mod.rs:654"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/upload", "handler": "packages/core/src/http/server/v2.rs::upload", "at": "packages/core/src/http/server/mod.rs:661"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/cancel", "handler": "packages/core/src/http/server/v2.rs::cancel", "at": "packages/core/src/http/server/mod.rs:668"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v2/show", "handler": "packages/core/src/http/server/internal.rs::show", "at": "packages/core/src/http/server/mod.rs:676"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v3/nonce", "handler": "packages/core/src/http/server/v3.rs::nonce_exchange", "at": "packages/core/src/http/server/mod.rs:677"},
-   {"module": "localsend", "method": "POST", "path": "/api/localsend/v3/register", "handler": "packages/core/src/http/server/v3.rs::register", "at": "packages/core/src/http/server/mod.rs:682"},
-   {"module": "server", "method": "GET", "path": "/v1/ws", "handler": "server/src/controller/ws_controller.rs::ws_handler", "at": "server/src/main.rs:32", "upgrade": "websocket"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "localsend",
+  "modules": [
+    {
+      "name": "_localsend_workspace",
+      "root": ".",
+      "tool": "pub",
+      "manifest": "pubspec.yaml",
+      "lockfile": "pubspec.lock",
+      "workspace_members": [
+        "app",
+        "packages/localsend_isolates",
+        "packages/typed_isolates"
+      ],
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "dart",
+          "version": "^3.11.0",
+          "declared_in": "pubspec.yaml"
+        },
+        {
+          "tool": "flutter",
+          "version": "3.41.9",
+          "declared_in": ".fvmrc"
+        }
+      ],
+      "technologies": [
+        "pub",
+        "fvm"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root of the pub workspace that groups the Flutter app and its two Dart packages."
+    },
+    {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "workspace_members": [
+        "cli",
+        "packages/core",
+        "packages/localsend_isolates/rust",
+        "server"
+      ],
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "rust"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root of the Cargo workspace that groups the core crate, the CLI, the signaling server and the Rust library of the app."
+    },
+    {
+      "name": "localsend_app",
+      "root": "app",
+      "tool": "pub",
+      "manifest": "app/pubspec.yaml",
+      "lockfile": "pubspec.lock",
+      "languages": [
+        "dart"
+      ],
+      "toolchains": [
+        {
+          "tool": "flutter",
+          "version": "^3.41.0",
+          "declared_in": "app/pubspec.yaml"
+        },
+        {
+          "tool": "dart",
+          "version": "^3.11.0",
+          "declared_in": "app/pubspec.yaml"
+        },
+        {
+          "tool": "flutter",
+          "version": "3.41.9",
+          "declared_in": ".fvmrc"
+        },
+        {
+          "tool": "flutter",
+          "version": "3.41.9",
+          "declared_in": ".github/workflows/ci.yml"
+        }
+      ],
+      "technologies": [
+        "dart",
+        "pub",
+        "fvm",
+        "flutter",
+        "flutter-test",
+        "dart-test",
+        "refena",
+        "dart-mappable",
+        "routerino",
+        "slang",
+        "freezed",
+        "mockito",
+        "flutter_gen",
+        "build_runner",
+        "shared_preferences",
+        "in_app_purchase",
+        "flutter_lints",
+        "window_manager",
+        "tray_manager",
+        "win32_registry",
+        "yaru"
+      ],
+      "start": {
+        "command": "flutter run",
+        "declared_in": "README.md",
+        "port": 53317
+      },
+      "test": {
+        "command": "flutter test",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "lint": {
+        "command": "flutter analyze",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "runnable": true,
+      "type": "android",
+      "description": "LocalSend, a Flutter app that shares files and messages with nearby devices over the local network on mobile and desktop."
+    },
+    {
+      "name": "localsend_isolates",
+      "root": "packages/localsend_isolates",
+      "tool": "pub",
+      "manifest": "packages/localsend_isolates/pubspec.yaml",
+      "lockfile": "pubspec.lock",
+      "languages": [
+        "dart"
+      ],
+      "toolchains": [
+        {
+          "tool": "flutter",
+          "version": "^3.41.0",
+          "declared_in": "packages/localsend_isolates/pubspec.yaml"
+        },
+        {
+          "tool": "dart",
+          "version": "^3.11.0",
+          "declared_in": "packages/localsend_isolates/pubspec.yaml"
+        }
+      ],
+      "technologies": [
+        "dart",
+        "pub",
+        "flutter",
+        "flutter-test",
+        "refena",
+        "dart-mappable",
+        "flutter-rust-bridge",
+        "freezed",
+        "build_runner",
+        "flutter_lints",
+        "flutter_foreground_task",
+        "gal"
+      ],
+      "start": null,
+      "test": {
+        "command": "flutter test",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Dart package that runs the networking work of the app in isolates and binds the Rust library through flutter_rust_bridge."
+    },
+    {
+      "name": "typed_isolates",
+      "root": "packages/typed_isolates",
+      "tool": "pub",
+      "manifest": "packages/typed_isolates/pubspec.yaml",
+      "lockfile": "pubspec.lock",
+      "languages": [
+        "dart"
+      ],
+      "toolchains": [
+        {
+          "tool": "dart",
+          "version": "^3.5.0",
+          "declared_in": "packages/typed_isolates/pubspec.yaml"
+        }
+      ],
+      "technologies": [
+        "dart",
+        "pub",
+        "lints"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Small Dart package that gives typed messaging between isolates."
+    },
+    {
+      "name": null,
+      "declared_name": "rust_lib_localsend_app",
+      "root": "packages/localsend_isolates/rust_builder",
+      "tool": "pub",
+      "manifest": "packages/localsend_isolates/rust_builder/pubspec.yaml",
+      "lockfile": null,
+      "languages": [
+        "ruby",
+        "cmake",
+        "c"
+      ],
+      "toolchains": [
+        {
+          "tool": "dart",
+          "version": ">=3.3.0 <4.0.0",
+          "declared_in": "packages/localsend_isolates/rust_builder/pubspec.yaml"
+        },
+        {
+          "tool": "flutter",
+          "version": ">=3.3.0",
+          "declared_in": "packages/localsend_isolates/rust_builder/pubspec.yaml"
+        }
+      ],
+      "technologies": [
+        "dart",
+        "pub",
+        "flutter",
+        "flutter-test",
+        "cargokit",
+        "ffi",
+        "ffigen",
+        "cocoapods",
+        "cmake",
+        "flutter_lints"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "tooling",
+      "description": "Flutter FFI plugin package with no code of its own that builds and bundles the Rust library through Cargokit on each platform."
+    },
+    {
+      "name": "build_tool",
+      "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+      "tool": "pub",
+      "manifest": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.yaml",
+      "lockfile": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.lock",
+      "languages": [
+        "dart"
+      ],
+      "toolchains": [
+        {
+          "tool": "dart",
+          "version": ">=3.0.0 <4.0.0",
+          "declared_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/pubspec.yaml"
+        }
+      ],
+      "technologies": [
+        "dart",
+        "pub",
+        "cargokit",
+        "dart-test",
+        "lints"
+      ],
+      "vendored": "copy of Cargokit",
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "tooling",
+      "description": "Vendored Cargokit Dart tool that the native builds call to compile the Rust library."
+    },
+    {
+      "name": "localsend",
+      "root": "packages/core",
+      "tool": "cargo",
+      "manifest": "packages/core/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "html",
+        "javascript",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "hyper",
+        "serde",
+        "reqwest",
+        "rustls",
+        "rcgen",
+        "x509-parser",
+        "ed25519-dalek",
+        "rsa",
+        "sha2",
+        "socket2",
+        "webrtc",
+        "tokio-tungstenite",
+        "tracing"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test --features full",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "lint": {
+        "command": "cargo clippy --features full --all-targets",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Rust core of the LocalSend protocol: discovery, HTTP and WebRTC transfer, certificates and the web share pages."
+    },
+    {
+      "name": null,
+      "declared_name": "rust_lib_localsend_app",
+      "root": "packages/localsend_isolates/rust",
+      "tool": "cargo",
+      "manifest": "packages/localsend_isolates/rust/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "rust-toolchain.toml"
+        },
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "packages/localsend_isolates/rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "flutter-rust-bridge",
+        "tokio",
+        "tracing"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Rust library of the app that exposes the core crate to Dart through flutter_rust_bridge."
+    },
+    {
+      "name": "server",
+      "root": "server",
+      "tool": "cargo",
+      "manifest": "server/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "rust-toolchain.toml"
+        },
+        {
+          "tool": "rust",
+          "version": "1.97",
+          "declared_in": "server/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "axum",
+        "tokio",
+        "serde",
+        "tokio-cron-scheduler",
+        "tracing",
+        "docker"
+      ],
+      "start": {
+        "command": "/server",
+        "declared_in": "server/Dockerfile",
+        "port": 3000
+      },
+      "test": {
+        "command": "cargo test --package server",
+        "declared_in": ".github/workflows/ci.yml"
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Axum signaling server that relays WebRTC signaling between LocalSend peers."
+    },
+    {
+      "name": "localsend-cli",
+      "root": "cli",
+      "tool": "cargo",
+      "manifest": "cli/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.97.1",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "clap",
+        "ratatui",
+        "serde",
+        "crossterm",
+        "rcgen",
+        "toml"
+      ],
+      "start": {
+        "command": "cargo run --package localsend-cli",
+        "declared_in": "cli/Cargo.toml",
+        "port": 53317
+      },
+      "test": {
+        "command": "cargo test --package localsend-cli",
+        "declared_in": "cli/Cargo.toml"
+      },
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal client of LocalSend with a Ratatui interface that sends and receives files."
+    },
+    {
+      "name": null,
+      "root": "app/android",
+      "tool": "gradle",
+      "manifest": "app/android/settings.gradle",
+      "lockfile": null,
+      "aggregates": [
+        ":app"
+      ],
+      "languages": [
+        "groovy"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "8.13",
+          "declared_in": "app/android/gradle/wrapper/gradle-wrapper.properties"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "flutter"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root of the Android Gradle build that includes the :app host project."
+    },
+    {
+      "name": ":app",
+      "root": "app/android/app",
+      "tool": "gradle",
+      "manifest": "app/android/app/build.gradle",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "8.13",
+          "declared_in": "app/android/gradle/wrapper/gradle-wrapper.properties"
+        },
+        {
+          "tool": "android-gradle-plugin",
+          "version": "8.12.1",
+          "declared_in": "app/android/settings.gradle"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.2.0",
+          "declared_in": "app/android/settings.gradle"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "app/android/app/build.gradle"
+        }
+      ],
+      "technologies": [
+        "android",
+        "gradle",
+        "flutter",
+        "kotlin"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "android",
+      "description": "Android host application of LocalSend: the Flutter activity, the quick tile service, the file helpers and the Gradle build."
+    },
+    {
+      "name": null,
+      "declared_name": "rust_lib_localsend_app",
+      "root": "packages/localsend_isolates/rust_builder/android",
+      "tool": "gradle",
+      "manifest": "packages/localsend_isolates/rust_builder/android/build.gradle",
+      "lockfile": null,
+      "languages": [
+        "groovy"
+      ],
+      "toolchains": [
+        {
+          "tool": "android-gradle-plugin",
+          "version": "7.3.0",
+          "declared_in": "packages/localsend_isolates/rust_builder/android/build.gradle"
+        },
+        {
+          "tool": "java",
+          "version": "1.8",
+          "declared_in": "packages/localsend_isolates/rust_builder/android/build.gradle"
+        }
+      ],
+      "technologies": [
+        "android",
+        "gradle",
+        "cargokit"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "tooling",
+      "description": "Gradle build of the Rust plugin for Android that applies Cargokit to compile the Rust library, with no code of its own."
+    },
+    {
+      "name": null,
+      "root": "app/ios",
+      "tool": "xcode",
+      "manifest": "app/ios/Runner.xcodeproj/project.pbxproj",
+      "lockfile": "app/ios/Podfile.lock",
+      "languages": [
+        "swift"
+      ],
+      "toolchains": [
+        {
+          "tool": "ios",
+          "version": "13.0",
+          "declared_in": "app/ios/Podfile"
+        },
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "app/ios/Runner.xcodeproj/project.pbxproj"
+        }
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "flutter",
+        "cocoapods"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "ios",
+      "description": "iOS host Xcode project that runs LocalSend on iPhone and iPad."
+    },
+    {
+      "name": null,
+      "root": "app/macos",
+      "tool": "xcode",
+      "manifest": "app/macos/Runner.xcodeproj/project.pbxproj",
+      "lockfile": "app/macos/Podfile.lock",
+      "languages": [
+        "swift"
+      ],
+      "toolchains": [
+        {
+          "tool": "macos",
+          "version": "11.0",
+          "declared_in": "app/macos/Podfile"
+        }
+      ],
+      "technologies": [
+        "swift",
+        "xcode",
+        "flutter",
+        "cocoapods",
+        "swiftpm"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "macOS host Xcode project that runs LocalSend in a native window."
+    },
+    {
+      "name": null,
+      "declared_name": "runner",
+      "root": "app/linux",
+      "tool": "cmake",
+      "manifest": "app/linux/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "cpp"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.10",
+          "declared_in": "app/linux/CMakeLists.txt"
+        }
+      ],
+      "technologies": [
+        "flutter",
+        "gtk",
+        "cmake"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "GTK host runner, built with CMake, that runs LocalSend on Linux."
+    },
+    {
+      "name": null,
+      "declared_name": "localsend_app",
+      "root": "app/windows",
+      "tool": "cmake",
+      "manifest": "app/windows/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "cpp"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.14",
+          "declared_in": "app/windows/CMakeLists.txt"
+        }
+      ],
+      "technologies": [
+        "flutter",
+        "cmake",
+        "win32",
+        "winrt",
+        "msix"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "windows",
+      "description": "Win32 host runner, built with CMake, that runs LocalSend on Windows."
+    }
   ],
-  "page": [
-   {"module": "localsend_app", "template": "app/lib/pages/home_page.dart", "title": null, "rendered_by": "app/lib/main.dart:98", "at": "app/lib/pages/home_page.dart:39", "holds": ["Receive", "Send", "Settings"]},
-   {"module": "localsend_app", "template": "app/lib/pages/tabs/receive_tab.dart", "title": "Receive", "rendered_by": "app/lib/pages/home_page.dart:146", "at": "app/lib/pages/tabs/receive_tab.dart:24"},
-   {"module": "localsend_app", "template": "app/lib/pages/tabs/send_tab.dart", "title": "Send", "rendered_by": "app/lib/pages/home_page.dart:147", "at": "app/lib/pages/tabs/send_tab.dart:41"},
-   {"module": "localsend_app", "template": "app/lib/pages/tabs/settings_tab.dart", "title": "Settings", "rendered_by": "app/lib/pages/home_page.dart:148", "at": "app/lib/pages/tabs/settings_tab.dart:37"},
-   {"module": "localsend_app", "template": "app/lib/pages/receive_page.dart", "title": null, "rendered_by": "app/lib/provider/network/server/controller/receive_controller.dart:234", "at": "app/lib/pages/receive_page.dart:54", "also": "a message of the history (receive_history_page.dart:162); the WebRTC receiver, not reached"},
-   {"module": "localsend_app", "template": "app/lib/pages/receive_options_page.dart", "title": "Options", "rendered_by": "app/lib/pages/receive_page.dart:184", "at": "app/lib/pages/receive_options_page.dart:17"},
-   {"module": "localsend_app", "template": "app/lib/pages/send_page.dart", "title": null, "rendered_by": "app/lib/provider/network/send_provider.dart:159", "at": "app/lib/pages/send_page.dart:25", "also": "the Send tab in the multiple mode (send_tab_vm.dart:174)"},
-   {"module": "localsend_app", "template": "app/lib/pages/progress_page.dart", "title": null, "rendered_by": "app/lib/provider/network/send_provider.dart:425", "at": "app/lib/pages/progress_page.dart:38", "also": "the acceptance of a request (receive_controller.dart:146 and 212) and the Send tab (send_tab_vm.dart:186)"},
-   {"module": "localsend_app", "template": "app/lib/pages/web_share_page.dart", "title": "Share via link / Receive via link", "rendered_by": "app/lib/pages/tabs/send_tab_vm.dart:136", "at": "app/lib/pages/web_share_page.dart:30", "also": "the Receive tab (receive_tab.dart:110)"},
-   {"module": "localsend_app", "template": "app/lib/pages/receive_history_page.dart", "title": "History", "rendered_by": "app/lib/pages/tabs/receive_tab.dart:164", "at": "app/lib/pages/receive_history_page.dart:45"},
-   {"module": "localsend_app", "template": "app/lib/pages/selected_files_page.dart", "title": "Selection", "rendered_by": "app/lib/pages/tabs/send_tab.dart:133", "at": "app/lib/pages/selected_files_page.dart:16"},
-   {"module": "localsend_app", "template": "app/lib/pages/apk_picker_page.dart", "title": "Apps (APK)", "rendered_by": "app/lib/util/native/file_picker.dart:373", "at": "app/lib/pages/apk_picker_page.dart:16"},
-   {"module": "localsend_app", "template": "app/lib/pages/device_details_page.dart", "title": "Device Details", "rendered_by": "app/lib/pages/tabs/send_tab.dart:227", "at": "app/lib/pages/device_details_page.dart:21"},
-   {"module": "localsend_app", "template": "app/lib/pages/verify_page.dart", "title": "Verify", "rendered_by": "app/lib/pages/receive_page.dart:168", "at": "app/lib/pages/verify_page.dart:36", "also": "send_page.dart:150 and device_details_page.dart:91"},
-   {"module": "localsend_app", "template": "app/lib/pages/troubleshoot_page.dart", "title": "Troubleshoot", "rendered_by": "app/lib/pages/tabs/send_tab.dart:237", "at": "app/lib/pages/troubleshoot_page.dart:15"},
-   {"module": "localsend_app", "template": "app/lib/pages/settings/network_interfaces_page.dart", "title": "Network Interfaces", "rendered_by": "app/lib/pages/tabs/settings_tab.dart:462", "at": "app/lib/pages/settings/network_interfaces_page.dart:14"},
-   {"module": "localsend_app", "template": "app/lib/pages/language_page.dart", "title": "Language", "rendered_by": "app/lib/pages/tabs/settings_tab_controller.dart:102", "at": "app/lib/pages/language_page.dart:8"},
-   {"module": "localsend_app", "template": "app/lib/pages/about/about_page.dart", "title": "About LocalSend", "rendered_by": "app/lib/pages/tabs/settings_tab.dart:538", "at": "app/lib/pages/about/about_page.dart:20"},
-   {"module": "localsend_app", "template": "app/lib/pages/donation/donation_page.dart", "title": "Donate", "rendered_by": "app/lib/pages/tabs/settings_tab.dart:545", "at": "app/lib/pages/donation/donation_page.dart:12"},
-   {"module": "localsend_app", "template": "app/lib/pages/changelog_page.dart", "title": "Changelog", "rendered_by": "app/lib/pages/tabs/settings_tab.dart:608", "at": "app/lib/pages/changelog_page.dart:8"},
-   {"module": "localsend_app", "template": "app/lib/pages/whats_new_page.dart", "title": "What's new in {version}", "rendered_by": "app/lib/config/init.dart:316", "at": "app/lib/pages/whats_new_page.dart:7"},
-   {"module": "localsend_app", "template": "app/lib/pages/debug/debug_page.dart", "title": "Debugging", "rendered_by": "app/lib/pages/about/about_page.dart:170", "at": "app/lib/pages/debug/debug_page.dart:16"},
-   {"module": "localsend_app", "template": "app/lib/pages/debug/security_debug_page.dart", "title": "Security Debugging", "rendered_by": "app/lib/pages/debug/debug_page.dart:69", "at": "app/lib/pages/debug/security_debug_page.dart:7"},
-   {"module": "localsend_app", "template": "app/lib/pages/debug/discovery_debug_page.dart", "title": "Discovery Debugging", "rendered_by": "app/lib/pages/debug/debug_page.dart:73", "at": "app/lib/pages/debug/discovery_debug_page.dart:13"},
-   {"module": "localsend_app", "template": "app/lib/pages/debug/http_logs_page.dart", "title": "HTTP Logs", "rendered_by": "app/lib/pages/debug/debug_page.dart:77", "at": "app/lib/pages/debug/http_logs_page.dart:12"},
-   {"module": "localsend", "template": "packages/core/assets/web/download.html", "title": "download page", "rendered_by": "packages/core/src/http/server/web.rs:288", "at": "packages/core/src/http/server/web.rs:68", "route": "/", "when": "files are shared via link"},
-   {"module": "localsend", "template": "packages/core/assets/web/upload.html", "title": "upload page", "rendered_by": "packages/core/src/http/server/web.rs:293", "at": "packages/core/src/http/server/web.rs:69", "route": "/", "when": "receiving via link"},
-   {"module": "localsend", "template": "packages/core/assets/web/error-403.html", "title": "error page", "rendered_by": "packages/core/src/http/server/web.rs::error_403_page", "at": "packages/core/src/http/server/web.rs:70", "route": "/", "when": "no link is active"}
+  "module_edges": [
+    {
+      "from": "localsend_app",
+      "to": "localsend_isolates",
+      "kind": "pub path dependency",
+      "at": "app/pubspec.yaml:38"
+    },
+    {
+      "from": "localsend_isolates",
+      "to": "packages/localsend_isolates/rust_builder",
+      "kind": "pub path dependency",
+      "at": "packages/localsend_isolates/pubspec.yaml:26"
+    },
+    {
+      "from": "localsend_isolates",
+      "to": "typed_isolates",
+      "kind": "pub path dependency",
+      "at": "packages/localsend_isolates/pubspec.yaml:28"
+    },
+    {
+      "from": "localsend_isolates",
+      "to": "packages/localsend_isolates/rust",
+      "kind": "generated binding (flutter_rust_bridge)",
+      "at": "packages/localsend_isolates/lib/util/rust_init.dart:19",
+      "declared_in": [
+        "packages/localsend_isolates/flutter_rust_bridge.yaml:2"
+      ]
+    },
+    {
+      "from": "packages/localsend_isolates/rust",
+      "to": "localsend",
+      "kind": "cargo path dependency",
+      "at": "packages/localsend_isolates/rust/Cargo.toml:16"
+    },
+    {
+      "from": "server",
+      "to": "localsend",
+      "kind": "cargo path dependency",
+      "at": "server/Cargo.toml:11"
+    },
+    {
+      "from": "localsend-cli",
+      "to": "localsend",
+      "kind": "cargo path dependency",
+      "at": "cli/Cargo.toml:11"
+    },
+    {
+      "from": "packages/localsend_isolates/rust_builder",
+      "to": "packages/localsend_isolates/rust",
+      "kind": "native build (Cargokit)",
+      "at": "packages/localsend_isolates/rust_builder/linux/CMakeLists.txt:11"
+    },
+    {
+      "from": "packages/localsend_isolates/rust_builder/android",
+      "to": "packages/localsend_isolates/rust",
+      "kind": "native build (Cargokit)",
+      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:54"
+    },
+    {
+      "from": "packages/localsend_isolates/rust_builder",
+      "to": "build_tool",
+      "kind": "build script",
+      "at": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:15"
+    },
+    {
+      "from": "packages/localsend_isolates/rust_builder/android",
+      "to": "build_tool",
+      "kind": "build script",
+      "at": "packages/localsend_isolates/rust_builder/android/build.gradle:52"
+    },
+    {
+      "from": "packages/localsend_isolates/rust_builder",
+      "to": "packages/localsend_isolates/rust_builder/android",
+      "kind": "Flutter plugin platform",
+      "at": "packages/localsend_isolates/rust_builder/pubspec.yaml:25"
+    },
+    {
+      "from": "app/android",
+      "to": ":app",
+      "kind": "gradle include",
+      "at": "app/android/settings.gradle:25"
+    },
+    {
+      "from": ":app",
+      "to": "localsend_app",
+      "kind": "flutter source",
+      "at": "app/android/app/build.gradle:87"
+    },
+    {
+      "from": "localsend_app",
+      "to": "server",
+      "kind": "websocket",
+      "at": "app/lib/provider/network/webrtc/signaling_provider.dart:90",
+      "via": "wss://public.localsend.org/v1/ws, a deployment of this crate; not reached in this version (webRTCEnabled is false)",
+      "declared_in": [
+        "app/lib/provider/network/webrtc/signaling_provider.dart:22"
+      ]
+    }
   ],
-  "action": [
-   {"module": "localsend_app", "label": "Navigation (Receive, Send, Settings)", "in": "app/lib/pages/home_page.dart", "at": "app/lib/pages/home_page.dart:114", "does": "changes the tab", "also": "the bottom bar, home_page.dart:175"},
-   {"module": "localsend_app", "label": "Dropped files and folders", "in": "app/lib/pages/home_page.dart", "at": "app/lib/pages/home_page.dart:85", "does": "adds them to the selection and shows the Send tab"},
-   {"module": "localsend_app", "label": "Receive via link", "in": "app/lib/pages/tabs/receive_tab.dart", "at": "app/lib/pages/tabs/receive_tab.dart:109", "does": "opens the link page in receive mode"},
-   {"module": "localsend_app", "label": "History", "in": "app/lib/pages/tabs/receive_tab.dart", "at": "app/lib/pages/tabs/receive_tab.dart:163", "does": "opens the history"},
-   {"module": "localsend_app", "label": "Picker button (file, folder, text, clipboard, media, app)", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:75", "does": "PickFileAction"},
-   {"module": "localsend_app", "label": "Clear selection", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:100", "does": "ClearSelectionAction"},
-   {"module": "localsend_app", "label": "Edit selection", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:132", "does": "opens the selection"},
-   {"module": "localsend_app", "label": "Scan", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:339", "does": "StartSmartScan", "handler": "app/lib/provider/network/scan_facade.dart::StartSmartScan"},
-   {"module": "localsend_app", "label": "Scan of one subnet", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:351", "does": "StartLegacySubnetScan", "handler": "app/lib/provider/network/scan_facade.dart::StartLegacySubnetScan"},
-   {"module": "localsend_app", "label": "Enter address", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:186", "does": "dialog of the address, then a send session"},
-   {"module": "localsend_app", "label": "Favorites", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:193", "does": "dialog of the favorites, then a send session"},
-   {"module": "localsend_app", "label": "Send mode (single, multiple, link)", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:198", "does": "stores the mode, or opens the link page"},
-   {"module": "localsend_app", "label": "Device", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:228", "does": "starts a send session", "handler": "app/lib/provider/network/send_provider.dart::SendNotifier.startSession"},
-   {"module": "localsend_app", "label": "Device (multiple mode)", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:558", "does": "starts a background send session, or opens the running one"},
-   {"module": "localsend_app", "label": "Device details", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:227", "does": "opens the device details"},
-   {"module": "localsend_app", "label": "Troubleshoot", "in": "app/lib/pages/tabs/send_tab.dart", "at": "app/lib/pages/tabs/send_tab.dart:236", "does": "opens the troubleshooting page"},
-   {"module": "localsend_app", "label": "Submit address", "in": "app/lib/widget/dialogs/address_input_dialog.dart", "at": "app/lib/widget/dialogs/address_input_dialog.dart:247", "does": "registers with each candidate address"},
-   {"module": "localsend_app", "label": "Favorite in the list", "in": "app/lib/widget/dialogs/favorite_dialog.dart", "at": "app/lib/widget/dialogs/favorite_dialog.dart:103", "does": "registers with the stored address of the favorite"},
-   {"module": "localsend_app", "label": "Add or edit a favorite", "in": "app/lib/widget/dialogs/favorite_dialog.dart", "at": "app/lib/widget/dialogs/favorite_dialog.dart:152", "does": "opens the favorite form"},
-   {"module": "localsend_app", "label": "Confirm favorite", "in": "app/lib/widget/dialogs/favorite_edit_dialog.dart", "at": "app/lib/widget/dialogs/favorite_edit_dialog.dart:152", "does": "registers with the typed address and stores the favorite, or updates it"},
-   {"module": "localsend_app", "label": "Delete favorite", "in": "app/lib/widget/dialogs/favorite_edit_dialog.dart", "at": "app/lib/widget/dialogs/favorite_edit_dialog.dart:102", "does": "RemoveFavoriteAction"},
-   {"module": "localsend_app", "label": "Favorite of the device", "in": "app/lib/pages/device_details_page.dart", "at": "app/lib/pages/device_details_page.dart:83", "does": "removes the favorite or opens the favorite form"},
-   {"module": "localsend_app", "label": "Accept", "in": "app/lib/pages/receive_page.dart", "at": "app/lib/pages/receive_page.dart:379", "does": "accepts the selected files", "handler": "app/lib/provider/network/server/controller/receive_controller.dart::ReceiveController.acceptFileRequest"},
-   {"module": "localsend_app", "label": "Decline", "in": "app/lib/pages/receive_page.dart", "at": "app/lib/pages/receive_page.dart:369", "does": "declines the request", "handler": "app/lib/provider/network/server/controller/receive_controller.dart::ReceiveController.declineFileRequest"},
-   {"module": "localsend_app", "label": "Options", "in": "app/lib/pages/receive_page.dart", "at": "app/lib/pages/receive_page.dart:183", "does": "opens the options of the request"},
-   {"module": "localsend_app", "label": "Copy message", "in": "app/lib/pages/receive_page.dart", "at": "app/lib/pages/receive_page.dart:229", "does": "copies the text and closes the request"},
-   {"module": "localsend_app", "label": "Open message", "in": "app/lib/pages/receive_page.dart", "at": "app/lib/pages/receive_page.dart:248", "does": "opens the link of the message"},
-   {"module": "localsend_app", "label": "Destination of the request", "in": "app/lib/pages/receive_options_page.dart", "at": "app/lib/pages/receive_options_page.dart:53", "does": "changes the destination of the session"},
-   {"module": "localsend_app", "label": "Cancel or close", "in": "app/lib/pages/send_page.dart", "at": "app/lib/pages/send_page.dart:242", "does": "cancels the waiting session"},
-   {"module": "localsend_app", "label": "Cancel or done", "in": "app/lib/pages/progress_page.dart", "at": "app/lib/pages/progress_page.dart:538", "does": "cancels the running transfer or closes the page"},
-   {"module": "localsend_app", "label": "Retry", "in": "app/lib/pages/progress_page.dart", "at": "app/lib/pages/progress_page.dart:446", "does": "sends the failed file again", "handler": "app/lib/provider/network/send_provider.dart::SendNotifier.sendFile"},
-   {"module": "localsend_app", "label": "Accept browser", "in": "app/lib/pages/web_share_page.dart", "at": "app/lib/pages/web_share_page.dart:307", "does": "accepts the download request", "handler": "app/lib/provider/network/server/controller/send_controller.dart::SendController.acceptRequest"},
-   {"module": "localsend_app", "label": "Decline browser", "in": "app/lib/pages/web_share_page.dart", "at": "app/lib/pages/web_share_page.dart:297", "does": "declines the download request", "handler": "app/lib/provider/network/server/controller/send_controller.dart::SendController.declineRequest"},
-   {"module": "localsend_app", "label": "PIN of the link", "in": "app/lib/pages/web_share_page.dart", "at": "app/lib/pages/web_share_page.dart:388", "does": "restarts the server with the PIN", "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.setWebPin"},
-   {"module": "localsend_app", "label": "Delete history", "in": "app/lib/pages/receive_history_page.dart", "at": "app/lib/pages/receive_history_page.dart:109", "does": "RemoveAllHistoryEntriesAction"},
-   {"module": "localsend_app", "label": "Delete history entry", "in": "app/lib/pages/receive_history_page.dart", "at": "app/lib/pages/receive_history_page.dart:223", "does": "RemoveHistoryEntryAction"},
-   {"module": "localsend_app", "label": "Start server", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:341", "does": "starts the server from the settings", "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.startServerFromSettings"},
-   {"module": "localsend_app", "label": "Restart server", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:350", "does": "restarts the server and the discovery", "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.restartServer"},
-   {"module": "localsend_app", "label": "Stop server", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:358", "does": "stops the server", "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.stopServer"},
-   {"module": "localsend_app", "label": "Start at login", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:126", "does": "writes or removes the start at login entry", "handler": "app/lib/util/native/autostart_helper.dart::enableAutoStart"},
-   {"module": "localsend_app", "label": "Show in context menu", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:147", "does": "writes or removes the Send to shortcut", "handler": "app/lib/util/native/context_menu_helper.dart::enableContextMenu"},
-   {"module": "localsend_app", "label": "Require PIN", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:194", "does": "stores or removes the receive PIN"},
-   {"module": "localsend_app", "label": "Encryption", "in": "app/lib/pages/tabs/settings_tab.dart", "at": "app/lib/pages/tabs/settings_tab.dart:483", "does": "stores the encryption choice"},
-   {"module": "localsend_app", "label": "Donate", "in": "app/lib/pages/donation/donation_page.dart", "at": "app/lib/pages/donation/donation_page.dart:82", "does": "PurchaseAction", "handler": "app/lib/provider/purchase_provider.dart::PurchaseAction"},
-   {"module": "localsend_app", "label": "Restore purchases", "in": "app/lib/pages/donation/donation_page.dart", "at": "app/lib/pages/donation/donation_page.dart:90", "does": "PurchaseRestoreAction", "handler": "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"},
-   {"module": "localsend_app", "label": "Reset certificate", "in": "app/lib/pages/debug/security_debug_page.dart", "at": "app/lib/pages/debug/security_debug_page.dart:24", "does": "ResetSecurityContextAction", "handler": "app/lib/provider/security_provider.dart::ResetSecurityContextAction"},
-   {"module": "localsend_app", "label": "Clear settings", "in": "app/lib/pages/debug/debug_page.dart", "at": "app/lib/pages/debug/debug_page.dart:86", "does": "clears the stored settings"},
-   {"module": "localsend_app", "label": "Control+V or Command+V", "in": "app/lib/widget/watcher/shortcut_watcher.dart", "at": "app/lib/widget/watcher/shortcut_watcher.dart:43", "does": "adds the clipboard to the selection"},
-   {"module": "localsend_app", "label": "Control+Q (Linux)", "in": "app/lib/widget/watcher/shortcut_watcher.dart", "at": "app/lib/widget/watcher/shortcut_watcher.dart:40", "does": "quits the app"},
-   {"module": "localsend_app", "label": "Command+comma (macOS)", "in": "app/lib/widget/watcher/shortcut_watcher.dart", "at": "app/lib/widget/watcher/shortcut_watcher.dart:52", "does": "shows the Settings tab"},
-   {"module": "localsend_app", "label": "Tray menu (open, close)", "in": "app/lib/widget/watcher/tray_watcher.dart", "at": "app/lib/widget/watcher/tray_watcher.dart:51", "does": "shows the window or quits the app"},
-   {"module": "localsend", "label": "File of the download page", "in": "packages/core/assets/web/download.html", "at": "packages/core/assets/web/download.html:234", "does": "GET /api/localsend/v2/download"},
-   {"module": "localsend", "label": "Files chosen or dropped in the upload page", "in": "packages/core/assets/web/upload.html", "at": "packages/core/assets/web/upload.html:205", "does": "POST /api/localsend/v2/prepare-upload, then POST /api/localsend/v2/upload per file"}
+  "externals": [
+    {
+      "registry": "app-store",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/pubspec.yaml:35"
+      ],
+      "used_by": [
+        "app/lib/provider/purchase_provider.dart::PurchaseAction",
+        "app/lib/provider/purchase_provider.dart::FetchPricesAction",
+        "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"
+      ]
+    },
+    {
+      "name": "Google Play Billing",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/pubspec.yaml:35"
+      ],
+      "used_by": [
+        "app/lib/provider/purchase_provider.dart::PurchaseAction",
+        "app/lib/provider/purchase_provider.dart::FetchPricesAction",
+        "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"
+      ]
+    },
+    {
+      "name": "STUN",
+      "type": "servizio o API",
+      "url": "stun:stun.localsend.org:3478",
+      "declared_in": [
+        "app/lib/provider/network/webrtc/signaling_provider.dart:54"
+      ],
+      "used_by": [
+        "packages/core/src/webrtc/webrtc.rs::create_peer_connection"
+      ],
+      "reached": false
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:90",
+        ".github/workflows/winget.yml:4"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "azure",
+      "name": "Azure Trusted Signing",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:62",
+        ".github/workflows/build_windows_exe.yml:88",
+        ".github/workflows/build_windows_cli_exe.yml:61",
+        ".github/workflows/build_windows_zip_x64.yml:69",
+        ".github/workflows/build_windows_zip_arm64.yml:89"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "apple",
+      "name": "Apple notary service",
+      "type": "servizio o API",
+      "declared_in": [
+        "support/scripts/compile_mac_dmg.sh:54",
+        "support/scripts/compile_mac_cli.sh:33"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/winget.yml:17",
+        ".github/workflows/winget.yml:24"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "store.rg-adguard.net",
+      "type": "servizio o API",
+      "url": "https://store.rg-adguard.net/api/GetFiles",
+      "declared_in": [
+        "support/scripts/msix/msix_downloader.ps1:52"
+      ],
+      "used_by": [
+        "support/scripts/msix/msix_downloader.ps1:57"
+      ]
+    }
   ],
-  "command": [
-   {"module": "localsend-cli", "command": "localsend-cli", "does": "interactive mode", "handler": "cli/src/app/mod.rs::run_interactive", "at": "cli/src/app/mod.rs:289"},
-   {"module": "localsend-cli", "command": "localsend-cli send [--to TARGET] [--text TEXT] PATH...", "does": "sends files or a text; with --to it runs without a keyboard", "handler": "cli/src/app/headless.rs::run", "at": "cli/src/main.rs:18"},
-   {"module": "localsend-cli", "command": "hotkey W+S", "does": "toggles sharing via link", "handler": "cli/src/app/web_link.rs::toggle_web_share", "at": "cli/src/app/keys.rs:60"},
-   {"module": "localsend-cli", "command": "hotkey W+R", "does": "toggles receiving via link", "handler": "cli/src/app/web_link.rs::toggle_web_receive", "at": "cli/src/app/keys.rs:61"},
-   {"module": "localsend-cli", "command": "hotkey D", "does": "opens the device list", "handler": "cli/src/app/devices.rs::open_device_list", "at": "cli/src/app/keys.rs:69"},
-   {"module": "localsend-cli", "command": "hotkeys 1-9", "does": "picks files for the device with that number", "handler": "cli/src/app/sending.rs::start_picking", "at": "cli/src/app/keys.rs:70"},
-   {"module": "localsend-cli", "command": "hotkeys Y, N, P", "does": "answers the pending request", "handler": "cli/src/app/receive.rs::answer_pending", "at": "cli/src/app/mod.rs:456"},
-   {"module": "localsend-cli", "command": "Ctrl+C", "does": "cancels the running activity or quits", "handler": "cli/src/app/mod.rs::handle_ctrl_c", "at": "cli/src/app/mod.rs:443"},
-   {"module": "localsend", "command": "cargo run --release --example stress_send --features full -- [host] [port] [pin]", "does": "stress test that sends many files", "handler": "packages/core/examples/stress_send.rs::main", "at": "packages/core/examples/stress_send.rs:21"}
+  "entry_points": {
+    "route": [
+      {
+        "module": "localsend",
+        "method": "GET",
+        "path": "/",
+        "handler": "packages/core/src/http/server/web.rs::index",
+        "at": "packages/core/src/http/server/mod.rs:629"
+      },
+      {
+        "module": "localsend",
+        "method": "GET",
+        "path": "/i18n.json",
+        "handler": "packages/core/src/http/server/web.rs::i18n",
+        "at": "packages/core/src/http/server/mod.rs:630"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/prepare-download",
+        "handler": "packages/core/src/http/server/web.rs::prepare_download",
+        "at": "packages/core/src/http/server/mod.rs:631"
+      },
+      {
+        "module": "localsend",
+        "method": "GET",
+        "path": "/api/localsend/v2/download",
+        "handler": "packages/core/src/http/server/web.rs::download",
+        "at": "packages/core/src/http/server/mod.rs:634"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/register",
+        "handler": "packages/core/src/http/server/v2.rs::register",
+        "at": "packages/core/src/http/server/mod.rs:637"
+      },
+      {
+        "module": "localsend",
+        "method": "GET",
+        "path": "/api/localsend/v1/info",
+        "handler": "packages/core/src/http/server/v2.rs::info",
+        "at": "packages/core/src/http/server/mod.rs:647"
+      },
+      {
+        "module": "localsend",
+        "method": "GET",
+        "path": "/api/localsend/v2/info",
+        "handler": "packages/core/src/http/server/v2.rs::info",
+        "at": "packages/core/src/http/server/mod.rs:647"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/prepare-upload",
+        "handler": "packages/core/src/http/server/v2.rs::prepare_upload",
+        "at": "packages/core/src/http/server/mod.rs:654"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/upload",
+        "handler": "packages/core/src/http/server/v2.rs::upload",
+        "at": "packages/core/src/http/server/mod.rs:661"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/cancel",
+        "handler": "packages/core/src/http/server/v2.rs::cancel",
+        "at": "packages/core/src/http/server/mod.rs:668"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v2/show",
+        "handler": "packages/core/src/http/server/internal.rs::show",
+        "at": "packages/core/src/http/server/mod.rs:676"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v3/nonce",
+        "handler": "packages/core/src/http/server/v3.rs::nonce_exchange",
+        "at": "packages/core/src/http/server/mod.rs:677"
+      },
+      {
+        "module": "localsend",
+        "method": "POST",
+        "path": "/api/localsend/v3/register",
+        "handler": "packages/core/src/http/server/v3.rs::register",
+        "at": "packages/core/src/http/server/mod.rs:682"
+      },
+      {
+        "module": "server",
+        "method": "GET",
+        "path": "/v1/ws",
+        "handler": "server/src/controller/ws_controller.rs::ws_handler",
+        "at": "server/src/main.rs:32",
+        "upgrade": "websocket"
+      }
+    ],
+    "page": [
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/home_page.dart",
+        "title": null,
+        "rendered_by": "app/lib/main.dart:98",
+        "at": "app/lib/pages/home_page.dart:39",
+        "holds": [
+          "Receive",
+          "Send",
+          "Settings"
+        ]
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/tabs/receive_tab.dart",
+        "title": "Receive",
+        "rendered_by": "app/lib/pages/home_page.dart:146",
+        "at": "app/lib/pages/tabs/receive_tab.dart:24"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/tabs/send_tab.dart",
+        "title": "Send",
+        "rendered_by": "app/lib/pages/home_page.dart:147",
+        "at": "app/lib/pages/tabs/send_tab.dart:41"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/tabs/settings_tab.dart",
+        "title": "Settings",
+        "rendered_by": "app/lib/pages/home_page.dart:148",
+        "at": "app/lib/pages/tabs/settings_tab.dart:37"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/receive_page.dart",
+        "title": null,
+        "rendered_by": "app/lib/provider/network/server/controller/receive_controller.dart:234",
+        "at": "app/lib/pages/receive_page.dart:54",
+        "also": "a message of the history (receive_history_page.dart:162); the WebRTC receiver, not reached"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/receive_options_page.dart",
+        "title": "Options",
+        "rendered_by": "app/lib/pages/receive_page.dart:184",
+        "at": "app/lib/pages/receive_options_page.dart:17"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/send_page.dart",
+        "title": null,
+        "rendered_by": "app/lib/provider/network/send_provider.dart:159",
+        "at": "app/lib/pages/send_page.dart:25",
+        "also": "the Send tab in the multiple mode (send_tab_vm.dart:174)"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/progress_page.dart",
+        "title": null,
+        "rendered_by": "app/lib/provider/network/send_provider.dart:425",
+        "at": "app/lib/pages/progress_page.dart:38",
+        "also": "the acceptance of a request (receive_controller.dart:146 and 212) and the Send tab (send_tab_vm.dart:186)"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/web_share_page.dart",
+        "title": "Share via link / Receive via link",
+        "rendered_by": "app/lib/pages/tabs/send_tab_vm.dart:136",
+        "at": "app/lib/pages/web_share_page.dart:30",
+        "also": "the Receive tab (receive_tab.dart:110)"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/receive_history_page.dart",
+        "title": "History",
+        "rendered_by": "app/lib/pages/tabs/receive_tab.dart:164",
+        "at": "app/lib/pages/receive_history_page.dart:45"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/selected_files_page.dart",
+        "title": "Selection",
+        "rendered_by": "app/lib/pages/tabs/send_tab.dart:133",
+        "at": "app/lib/pages/selected_files_page.dart:16"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/apk_picker_page.dart",
+        "title": "Apps (APK)",
+        "rendered_by": "app/lib/util/native/file_picker.dart:373",
+        "at": "app/lib/pages/apk_picker_page.dart:16"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/device_details_page.dart",
+        "title": "Device Details",
+        "rendered_by": "app/lib/pages/tabs/send_tab.dart:227",
+        "at": "app/lib/pages/device_details_page.dart:21"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/verify_page.dart",
+        "title": "Verify",
+        "rendered_by": "app/lib/pages/receive_page.dart:168",
+        "at": "app/lib/pages/verify_page.dart:36",
+        "also": "send_page.dart:150 and device_details_page.dart:91"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/troubleshoot_page.dart",
+        "title": "Troubleshoot",
+        "rendered_by": "app/lib/pages/tabs/send_tab.dart:237",
+        "at": "app/lib/pages/troubleshoot_page.dart:15"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/settings/network_interfaces_page.dart",
+        "title": "Network Interfaces",
+        "rendered_by": "app/lib/pages/tabs/settings_tab.dart:462",
+        "at": "app/lib/pages/settings/network_interfaces_page.dart:14"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/language_page.dart",
+        "title": "Language",
+        "rendered_by": "app/lib/pages/tabs/settings_tab_controller.dart:102",
+        "at": "app/lib/pages/language_page.dart:8"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/about/about_page.dart",
+        "title": "About LocalSend",
+        "rendered_by": "app/lib/pages/tabs/settings_tab.dart:538",
+        "at": "app/lib/pages/about/about_page.dart:20"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/donation/donation_page.dart",
+        "title": "Donate",
+        "rendered_by": "app/lib/pages/tabs/settings_tab.dart:545",
+        "at": "app/lib/pages/donation/donation_page.dart:12"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/changelog_page.dart",
+        "title": "Changelog",
+        "rendered_by": "app/lib/pages/tabs/settings_tab.dart:608",
+        "at": "app/lib/pages/changelog_page.dart:8"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/whats_new_page.dart",
+        "title": "What's new in {version}",
+        "rendered_by": "app/lib/config/init.dart:316",
+        "at": "app/lib/pages/whats_new_page.dart:7"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/debug/debug_page.dart",
+        "title": "Debugging",
+        "rendered_by": "app/lib/pages/about/about_page.dart:170",
+        "at": "app/lib/pages/debug/debug_page.dart:16"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/debug/security_debug_page.dart",
+        "title": "Security Debugging",
+        "rendered_by": "app/lib/pages/debug/debug_page.dart:69",
+        "at": "app/lib/pages/debug/security_debug_page.dart:7"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/debug/discovery_debug_page.dart",
+        "title": "Discovery Debugging",
+        "rendered_by": "app/lib/pages/debug/debug_page.dart:73",
+        "at": "app/lib/pages/debug/discovery_debug_page.dart:13"
+      },
+      {
+        "module": "localsend_app",
+        "template": "app/lib/pages/debug/http_logs_page.dart",
+        "title": "HTTP Logs",
+        "rendered_by": "app/lib/pages/debug/debug_page.dart:77",
+        "at": "app/lib/pages/debug/http_logs_page.dart:12"
+      },
+      {
+        "module": "localsend",
+        "template": "packages/core/assets/web/download.html",
+        "title": "download page",
+        "rendered_by": "packages/core/src/http/server/web.rs:288",
+        "at": "packages/core/src/http/server/web.rs:68",
+        "route": "/",
+        "when": "files are shared via link"
+      },
+      {
+        "module": "localsend",
+        "template": "packages/core/assets/web/upload.html",
+        "title": "upload page",
+        "rendered_by": "packages/core/src/http/server/web.rs:293",
+        "at": "packages/core/src/http/server/web.rs:69",
+        "route": "/",
+        "when": "receiving via link"
+      },
+      {
+        "module": "localsend",
+        "template": "packages/core/assets/web/error-403.html",
+        "title": "error page",
+        "rendered_by": "packages/core/src/http/server/web.rs::error_403_page",
+        "at": "packages/core/src/http/server/web.rs:70",
+        "route": "/",
+        "when": "no link is active"
+      }
+    ],
+    "action": [
+      {
+        "module": "localsend_app",
+        "label": "Navigation (Receive, Send, Settings)",
+        "in": "app/lib/pages/home_page.dart",
+        "at": "app/lib/pages/home_page.dart:114",
+        "does": "changes the tab",
+        "also": "the bottom bar, home_page.dart:175"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Dropped files and folders",
+        "in": "app/lib/pages/home_page.dart",
+        "at": "app/lib/pages/home_page.dart:85",
+        "does": "adds them to the selection and shows the Send tab"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Receive via link",
+        "in": "app/lib/pages/tabs/receive_tab.dart",
+        "at": "app/lib/pages/tabs/receive_tab.dart:109",
+        "does": "opens the link page in receive mode"
+      },
+      {
+        "module": "localsend_app",
+        "label": "History",
+        "in": "app/lib/pages/tabs/receive_tab.dart",
+        "at": "app/lib/pages/tabs/receive_tab.dart:163",
+        "does": "opens the history"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Picker button (file, folder, text, clipboard, media, app)",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:75",
+        "does": "PickFileAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Clear selection",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:100",
+        "does": "ClearSelectionAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Edit selection",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:132",
+        "does": "opens the selection"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Scan",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:339",
+        "does": "StartSmartScan",
+        "handler": "app/lib/provider/network/scan_facade.dart::StartSmartScan"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Scan of one subnet",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:351",
+        "does": "StartLegacySubnetScan",
+        "handler": "app/lib/provider/network/scan_facade.dart::StartLegacySubnetScan"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Enter address",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:186",
+        "does": "dialog of the address, then a send session"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Favorites",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:193",
+        "does": "dialog of the favorites, then a send session"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Send mode (single, multiple, link)",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:198",
+        "does": "stores the mode, or opens the link page"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Device",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:228",
+        "does": "starts a send session",
+        "handler": "app/lib/provider/network/send_provider.dart::SendNotifier.startSession"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Device (multiple mode)",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:558",
+        "does": "starts a background send session, or opens the running one"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Device details",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:227",
+        "does": "opens the device details"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Troubleshoot",
+        "in": "app/lib/pages/tabs/send_tab.dart",
+        "at": "app/lib/pages/tabs/send_tab.dart:236",
+        "does": "opens the troubleshooting page"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Submit address",
+        "in": "app/lib/widget/dialogs/address_input_dialog.dart",
+        "at": "app/lib/widget/dialogs/address_input_dialog.dart:247",
+        "does": "registers with each candidate address"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Favorite in the list",
+        "in": "app/lib/widget/dialogs/favorite_dialog.dart",
+        "at": "app/lib/widget/dialogs/favorite_dialog.dart:103",
+        "does": "registers with the stored address of the favorite"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Add or edit a favorite",
+        "in": "app/lib/widget/dialogs/favorite_dialog.dart",
+        "at": "app/lib/widget/dialogs/favorite_dialog.dart:152",
+        "does": "opens the favorite form"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Confirm favorite",
+        "in": "app/lib/widget/dialogs/favorite_edit_dialog.dart",
+        "at": "app/lib/widget/dialogs/favorite_edit_dialog.dart:152",
+        "does": "registers with the typed address and stores the favorite, or updates it"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Delete favorite",
+        "in": "app/lib/widget/dialogs/favorite_edit_dialog.dart",
+        "at": "app/lib/widget/dialogs/favorite_edit_dialog.dart:102",
+        "does": "RemoveFavoriteAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Favorite of the device",
+        "in": "app/lib/pages/device_details_page.dart",
+        "at": "app/lib/pages/device_details_page.dart:83",
+        "does": "removes the favorite or opens the favorite form"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Accept",
+        "in": "app/lib/pages/receive_page.dart",
+        "at": "app/lib/pages/receive_page.dart:379",
+        "does": "accepts the selected files",
+        "handler": "app/lib/provider/network/server/controller/receive_controller.dart::ReceiveController.acceptFileRequest"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Decline",
+        "in": "app/lib/pages/receive_page.dart",
+        "at": "app/lib/pages/receive_page.dart:369",
+        "does": "declines the request",
+        "handler": "app/lib/provider/network/server/controller/receive_controller.dart::ReceiveController.declineFileRequest"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Options",
+        "in": "app/lib/pages/receive_page.dart",
+        "at": "app/lib/pages/receive_page.dart:183",
+        "does": "opens the options of the request"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Copy message",
+        "in": "app/lib/pages/receive_page.dart",
+        "at": "app/lib/pages/receive_page.dart:229",
+        "does": "copies the text and closes the request"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Open message",
+        "in": "app/lib/pages/receive_page.dart",
+        "at": "app/lib/pages/receive_page.dart:248",
+        "does": "opens the link of the message"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Destination of the request",
+        "in": "app/lib/pages/receive_options_page.dart",
+        "at": "app/lib/pages/receive_options_page.dart:53",
+        "does": "changes the destination of the session"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Cancel or close",
+        "in": "app/lib/pages/send_page.dart",
+        "at": "app/lib/pages/send_page.dart:242",
+        "does": "cancels the waiting session"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Cancel or done",
+        "in": "app/lib/pages/progress_page.dart",
+        "at": "app/lib/pages/progress_page.dart:538",
+        "does": "cancels the running transfer or closes the page"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Retry",
+        "in": "app/lib/pages/progress_page.dart",
+        "at": "app/lib/pages/progress_page.dart:446",
+        "does": "sends the failed file again",
+        "handler": "app/lib/provider/network/send_provider.dart::SendNotifier.sendFile"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Accept browser",
+        "in": "app/lib/pages/web_share_page.dart",
+        "at": "app/lib/pages/web_share_page.dart:307",
+        "does": "accepts the download request",
+        "handler": "app/lib/provider/network/server/controller/send_controller.dart::SendController.acceptRequest"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Decline browser",
+        "in": "app/lib/pages/web_share_page.dart",
+        "at": "app/lib/pages/web_share_page.dart:297",
+        "does": "declines the download request",
+        "handler": "app/lib/provider/network/server/controller/send_controller.dart::SendController.declineRequest"
+      },
+      {
+        "module": "localsend_app",
+        "label": "PIN of the link",
+        "in": "app/lib/pages/web_share_page.dart",
+        "at": "app/lib/pages/web_share_page.dart:388",
+        "does": "restarts the server with the PIN",
+        "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.setWebPin"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Delete history",
+        "in": "app/lib/pages/receive_history_page.dart",
+        "at": "app/lib/pages/receive_history_page.dart:109",
+        "does": "RemoveAllHistoryEntriesAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Delete history entry",
+        "in": "app/lib/pages/receive_history_page.dart",
+        "at": "app/lib/pages/receive_history_page.dart:223",
+        "does": "RemoveHistoryEntryAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Start server",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:341",
+        "does": "starts the server from the settings",
+        "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.startServerFromSettings"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Restart server",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:350",
+        "does": "restarts the server and the discovery",
+        "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.restartServer"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Stop server",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:358",
+        "does": "stops the server",
+        "handler": "app/lib/provider/network/server/server_provider.dart::ServerService.stopServer"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Start at login",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:126",
+        "does": "writes or removes the start at login entry",
+        "handler": "app/lib/util/native/autostart_helper.dart::enableAutoStart"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Show in context menu",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:147",
+        "does": "writes or removes the Send to shortcut",
+        "handler": "app/lib/util/native/context_menu_helper.dart::enableContextMenu"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Require PIN",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:194",
+        "does": "stores or removes the receive PIN"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Encryption",
+        "in": "app/lib/pages/tabs/settings_tab.dart",
+        "at": "app/lib/pages/tabs/settings_tab.dart:483",
+        "does": "stores the encryption choice"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Donate",
+        "in": "app/lib/pages/donation/donation_page.dart",
+        "at": "app/lib/pages/donation/donation_page.dart:82",
+        "does": "PurchaseAction",
+        "handler": "app/lib/provider/purchase_provider.dart::PurchaseAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Restore purchases",
+        "in": "app/lib/pages/donation/donation_page.dart",
+        "at": "app/lib/pages/donation/donation_page.dart:90",
+        "does": "PurchaseRestoreAction",
+        "handler": "app/lib/provider/purchase_provider.dart::PurchaseRestoreAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Reset certificate",
+        "in": "app/lib/pages/debug/security_debug_page.dart",
+        "at": "app/lib/pages/debug/security_debug_page.dart:24",
+        "does": "ResetSecurityContextAction",
+        "handler": "app/lib/provider/security_provider.dart::ResetSecurityContextAction"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Clear settings",
+        "in": "app/lib/pages/debug/debug_page.dart",
+        "at": "app/lib/pages/debug/debug_page.dart:86",
+        "does": "clears the stored settings"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Control+V or Command+V",
+        "in": "app/lib/widget/watcher/shortcut_watcher.dart",
+        "at": "app/lib/widget/watcher/shortcut_watcher.dart:43",
+        "does": "adds the clipboard to the selection"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Control+Q (Linux)",
+        "in": "app/lib/widget/watcher/shortcut_watcher.dart",
+        "at": "app/lib/widget/watcher/shortcut_watcher.dart:40",
+        "does": "quits the app"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Command+comma (macOS)",
+        "in": "app/lib/widget/watcher/shortcut_watcher.dart",
+        "at": "app/lib/widget/watcher/shortcut_watcher.dart:52",
+        "does": "shows the Settings tab"
+      },
+      {
+        "module": "localsend_app",
+        "label": "Tray menu (open, close)",
+        "in": "app/lib/widget/watcher/tray_watcher.dart",
+        "at": "app/lib/widget/watcher/tray_watcher.dart:51",
+        "does": "shows the window or quits the app"
+      },
+      {
+        "module": "localsend",
+        "label": "File of the download page",
+        "in": "packages/core/assets/web/download.html",
+        "at": "packages/core/assets/web/download.html:234",
+        "does": "GET /api/localsend/v2/download"
+      },
+      {
+        "module": "localsend",
+        "label": "Files chosen or dropped in the upload page",
+        "in": "packages/core/assets/web/upload.html",
+        "at": "packages/core/assets/web/upload.html:205",
+        "does": "POST /api/localsend/v2/prepare-upload, then POST /api/localsend/v2/upload per file"
+      }
+    ],
+    "command": [
+      {
+        "module": "localsend-cli",
+        "command": "localsend-cli",
+        "does": "interactive mode",
+        "handler": "cli/src/app/mod.rs::run_interactive",
+        "at": "cli/src/app/mod.rs:289"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "localsend-cli send [--to TARGET] [--text TEXT] PATH...",
+        "does": "sends files or a text; with --to it runs without a keyboard",
+        "handler": "cli/src/app/headless.rs::run",
+        "at": "cli/src/main.rs:18"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "hotkey W+S",
+        "does": "toggles sharing via link",
+        "handler": "cli/src/app/web_link.rs::toggle_web_share",
+        "at": "cli/src/app/keys.rs:60"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "hotkey W+R",
+        "does": "toggles receiving via link",
+        "handler": "cli/src/app/web_link.rs::toggle_web_receive",
+        "at": "cli/src/app/keys.rs:61"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "hotkey D",
+        "does": "opens the device list",
+        "handler": "cli/src/app/devices.rs::open_device_list",
+        "at": "cli/src/app/keys.rs:69"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "hotkeys 1-9",
+        "does": "picks files for the device with that number",
+        "handler": "cli/src/app/sending.rs::start_picking",
+        "at": "cli/src/app/keys.rs:70"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "hotkeys Y, N, P",
+        "does": "answers the pending request",
+        "handler": "cli/src/app/receive.rs::answer_pending",
+        "at": "cli/src/app/mod.rs:456"
+      },
+      {
+        "module": "localsend-cli",
+        "command": "Ctrl+C",
+        "does": "cancels the running activity or quits",
+        "handler": "cli/src/app/mod.rs::handle_ctrl_c",
+        "at": "cli/src/app/mod.rs:443"
+      },
+      {
+        "module": "localsend",
+        "command": "cargo run --release --example stress_send --features full -- [host] [port] [pin]",
+        "does": "stress test that sends many files",
+        "handler": "packages/core/examples/stress_send.rs::main",
+        "at": "packages/core/examples/stress_send.rs:21"
+      }
+    ],
+    "main": [
+      {
+        "module": "localsend_app",
+        "symbol": "app/lib/main.dart::main",
+        "how": "flutter run; arguments: --hidden, -v, --verbose, paths of files to send"
+      },
+      {
+        "module": ":app",
+        "symbol": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::MainActivity",
+        "how": "launcher activity of Android and Android TV"
+      },
+      {
+        "module": "app/ios",
+        "symbol": "app/ios/Runner/AppDelegate.swift::AppDelegate",
+        "how": "iOS application delegate"
+      },
+      {
+        "module": "app/macos",
+        "symbol": "app/macos/Runner/AppDelegate.swift::AppDelegate",
+        "how": "macOS application delegate"
+      },
+      {
+        "module": "app/linux",
+        "symbol": "app/linux/main.cc::main",
+        "how": "GTK application"
+      },
+      {
+        "module": "app/windows",
+        "symbol": "app/windows/runner/main.cpp::wWinMain",
+        "how": "Win32 application"
+      },
+      {
+        "module": "localsend_isolates",
+        "symbol": "packages/localsend_isolates/lib/src/isolate/child/discovery_isolate.dart::setupDiscoveryIsolate",
+        "how": "isolate started by IsolateSetupAction"
+      },
+      {
+        "module": "localsend_isolates",
+        "symbol": "packages/localsend_isolates/lib/src/isolate/child/upload_isolate.dart::setupHttpUploadIsolate",
+        "how": "isolate started by IsolateSetupAction"
+      },
+      {
+        "module": "localsend_isolates",
+        "symbol": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart::setupHttpServerIsolate",
+        "how": "isolate started by IsolateSetupAction"
+      },
+      {
+        "module": "localsend-cli",
+        "symbol": "cli/src/main.rs::main",
+        "how": "cargo run --package localsend-cli"
+      },
+      {
+        "module": "server",
+        "symbol": "server/src/main.rs::main",
+        "how": "/server of the image; cargo run --package server"
+      },
+      {
+        "module": "localsend",
+        "symbol": "packages/core/examples/stress_send.rs::main",
+        "how": "cargo example"
+      },
+      {
+        "module": "build_tool",
+        "symbol": "packages/localsend_isolates/rust_builder/cargokit/build_tool/bin/build_tool.dart::main",
+        "how": "started by run_build_tool.sh through a generated package that calls the same library"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "server",
+        "what": "clears the request counters per address",
+        "symbol": "server/src/config/scheduler.rs::configure_scheduling",
+        "at": "server/src/config/scheduler.rs:11",
+        "every": "hour, at minute 0 (0 0 * * * *)",
+        "started_at": "server/src/config/init.rs:15"
+      },
+      {
+        "module": "localsend-cli",
+        "what": "redraw of the status line and of the overlay",
+        "symbol": "cli/src/app/mod.rs::tick",
+        "at": "cli/src/app/mod.rs:359",
+        "every": "250 milliseconds"
+      }
+    ],
+    "event": [
+      {
+        "module": "localsend",
+        "what": "UDP multicast announcement of a device",
+        "at": "packages/core/src/multicast/mod.rs:342",
+        "handler": "packages/core/src/discovery/mod.rs::answer_announcement"
+      },
+      {
+        "module": "localsend_app",
+        "what": "events of the HTTP server (register, prepare upload, file upload, progress, result, session end, abort, cancel, show, prepare download, file download, listener failed)",
+        "at": "app/lib/provider/network/server/server_provider.dart:338",
+        "handler": "app/lib/provider/network/server/server_provider.dart::ServerService._handleEvent"
+      },
+      {
+        "module": "localsend-cli",
+        "what": "events of the HTTP server in the interactive mode",
+        "at": "cli/src/app/receive.rs:117",
+        "handler": "cli/src/app/receive.rs::handle_server_event"
+      },
+      {
+        "module": "localsend-cli",
+        "what": "events of the HTTP server in the headless mode",
+        "at": "cli/src/app/headless.rs:137",
+        "handler": "cli/src/app/headless.rs::handle_server_event"
+      },
+      {
+        "module": "localsend-cli",
+        "what": "events of the browser pages",
+        "at": "cli/src/app/web_link.rs:227",
+        "handler": "cli/src/app/web_link.rs::handle_web_event"
+      },
+      {
+        "module": "localsend_app",
+        "what": "app resumed or detached",
+        "at": "app/lib/main.dart:62",
+        "handler": "app/lib/widget/watcher/life_cycle_watcher.dart::LifeCycleWatcher"
+      },
+      {
+        "module": "localsend_app",
+        "what": "media shared by another app (Android, iOS)",
+        "at": "app/lib/config/init.dart:291",
+        "handler": "app/lib/config/init.dart::_HandleShareIntentAction"
+      },
+      {
+        "module": ":app",
+        "what": "SEND and SEND_MULTIPLE intents",
+        "at": "app/android/app/src/main/AndroidManifest.xml:65",
+        "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::onNewIntent"
+      },
+      {
+        "module": ":app",
+        "what": "quick settings tile",
+        "at": "app/android/app/src/main/AndroidManifest.xml:87",
+        "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/QuickTileService.kt::onClick"
+      },
+      {
+        "module": ":app",
+        "what": "method channel org.localsend.localsend_app/localsend, 14 methods",
+        "at": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt:81",
+        "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::configureFlutterEngine"
+      },
+      {
+        "module": "app/macos",
+        "what": "method channel main-delegate-channel",
+        "at": "app/macos/Runner/AppDelegate.swift:32",
+        "handler": "app/macos/Runner/AppDelegate.swift::handleFlutterCall"
+      },
+      {
+        "module": "app/macos",
+        "what": "files opened with the app or dropped on its icon",
+        "at": "app/macos/Runner/AppDelegate.swift:285",
+        "handler": "app/macos/Runner/AppDelegate.swift::application"
+      },
+      {
+        "module": "app/macos",
+        "what": "share extension",
+        "at": "app/macos/ShareExtension/ShareController.swift:5",
+        "handler": "app/macos/ShareExtension/ShareController.swift::ShareController"
+      },
+      {
+        "module": "app/ios",
+        "what": "method channel ios-delegate-channel",
+        "at": "app/ios/Runner/AppDelegate.swift:14",
+        "handler": "app/ios/Runner/AppDelegate.swift::didInitializeImplicitFlutterEngine"
+      },
+      {
+        "module": "app/ios",
+        "what": "share extension",
+        "at": "app/ios/ShareExtension/ShareViewController.swift:3",
+        "handler": "app/ios/ShareExtension/ShareViewController.swift::ShareViewController"
+      },
+      {
+        "module": "localsend_app",
+        "what": "window closed",
+        "at": "app/lib/widget/watcher/window_watcher.dart:91",
+        "handler": "app/lib/widget/watcher/window_watcher.dart::onWindowClose"
+      },
+      {
+        "module": "server",
+        "what": "messages of a connected peer (UPDATE, OFFER, ANSWER)",
+        "at": "server/src/controller/ws_controller.rs:204",
+        "handler": "server/src/controller/ws_controller.rs::handle_socket"
+      },
+      {
+        "what": "CI, on a push or a pull request on main",
+        "at": ".github/workflows/ci.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Release Draft, started by hand",
+        "at": ".github/workflows/release.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build Android APK, started by hand or by Release Draft",
+        "at": ".github/workflows/build_android_apk.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux arm64 AppImage, started by hand",
+        "at": ".github/workflows/build_linux_appimage_arm64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux x64 AppImage, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_appimage_x64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux CLI, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_cli.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux arm64 deb, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_deb_arm64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux x64 deb, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_deb_x64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux x64 rpm, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_rpm_x64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux arm64 tar, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_tar_arm64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build linux x64 tar, started by hand or by Release Draft",
+        "at": ".github/workflows/build_linux_tar_x64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build windows CLI exe, started by hand or by Release Draft",
+        "at": ".github/workflows/build_windows_cli_exe.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build windows exe, started by hand or by Release Draft",
+        "at": ".github/workflows/build_windows_exe.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build windows exe (unsigned), started by hand",
+        "at": ".github/workflows/build_windows_exe_unsigned.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build windows arm64 zip, started by hand or by Release Draft",
+        "at": ".github/workflows/build_windows_zip_arm64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build windows zip, started by hand or by Release Draft",
+        "at": ".github/workflows/build_windows_zip_x64.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Publish to WinGet, on a published release or by hand",
+        "at": ".github/workflows/winget.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Clear workflows, started by hand",
+        "at": ".github/workflows/clear_workflows.yml:3",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "test": [
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/i18n_test.dart:6",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/model/device_test.dart:5",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/favorites_provider_test.dart:16",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/last_devices_provider_test.dart:7",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/network_info_provider_test.dart:5",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/receive_history_provider_test.dart:23",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/selected_receiving_files_provider_test.dart:6",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/provider/window_dimensions_provider_test.dart:74",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/api_route_builder_test.dart:6",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/file_path_helper_test.dart:5",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/file_speed_helper_he_test.dart:25",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/file_speed_helper_test.dart:6",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/fingerprint_alphabet_test.dart:7",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/native/cache_helper_test.dart:8",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/native/content_uri_helper_test.dart:5",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/network_interfaces_test.dart:5",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/shared_preferences/shared_preferences_portable_test.dart:6",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/unit/util/system_date_time_formatter_test.dart:15",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/widget/favorite_dialog_test.dart:49",
+        "runner": "flutter_test",
+        "kind": "widget"
+      },
+      {
+        "module": "localsend_app",
+        "at": "app/test/widget/favorite_edit_dialog_test.dart:53",
+        "runner": "flutter_test",
+        "kind": "widget"
+      },
+      {
+        "module": "localsend_isolates",
+        "at": "packages/localsend_isolates/test/task/server/cancel_session_repro_test.dart:36",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_isolates",
+        "at": "packages/localsend_isolates/test/task/server/file_saver_test.dart:34",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_isolates",
+        "at": "packages/localsend_isolates/test/task/server/file_saver_traversal_test.dart:56",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend_isolates",
+        "at": "packages/localsend_isolates/test/util/show_instance_test.dart:109",
+        "runner": "flutter_test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/accept_resilience.rs:60",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/connections.rs:57",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/discovery.rs:180",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/event_backpressure.rs:80",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/hash.rs:10",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/internal_server.rs:64",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/multicast.rs:115",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/v2_server.rs:250",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/v2_tls_pinning.rs:234",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/tests/v2_web_download.rs:237",
+        "runner": "cargo test",
+        "kind": "integration"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/crypto/cert.rs:157",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/crypto/token.rs:230",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/discovery/store.rs:291",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/client/scoped_host.rs:57",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/client/server_cert_verifier.rs:186",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/client/url.rs:56",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/dto_v2.rs:172",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/server/common/query.rs:18",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/server/connection_limit.rs:109",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/http/server/peer_ip.rs:46",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/model/discovery.rs:147",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/model/transfer.rs:225",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/multicast/mod.rs:400",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/util/error.rs:43",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/util/filename.rs:240",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/util/interface.rs:194",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/webrtc/signaling.rs:421",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend",
+        "at": "packages/core/src/webrtc/webrtc.rs:1376",
+        "runner": "cargo test"
+      },
+      {
+        "module": "server",
+        "at": "server/src/util/ip.rs:25",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/main.rs:78",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/app/keys.rs:86",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/app/sending.rs:483",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/app/target.rs:104",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/banner.rs:91",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/device_list.rs:273",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/sanitize.rs:38",
+        "runner": "cargo test"
+      },
+      {
+        "module": "localsend-cli",
+        "at": "cli/src/storage/paired.rs:214",
+        "runner": "cargo test"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "packages/core/src/http/client/v2.rs:93",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/register",
+      "handler": "packages/core/src/http/server/v2.rs::register",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/register",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/discovery/mod.rs:165",
+        "packages/core/src/discovery/mod.rs:540",
+        "packages/core/src/http/client/mod.rs:93",
+        "packages/localsend_isolates/rust/src/api/http.rs:53",
+        "app/lib/widget/dialogs/address_input_dialog.dart:79",
+        "app/lib/widget/dialogs/favorite_dialog.dart:48",
+        "app/lib/widget/dialogs/favorite_edit_dialog.dart:202"
+      ]
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:335",
+      "module": "localsend",
+      "method": "GET",
+      "path": "/api/localsend/v2/info",
+      "handler": "packages/core/src/http/server/v2.rs::info",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/info",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": []
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:175",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/prepare-upload",
+      "handler": "packages/core/src/http/server/v2.rs::prepare_upload",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/prepare-upload?pin=",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/http/client/mod.rs:117",
+        "packages/localsend_isolates/rust/src/api/http.rs:75",
+        "app/lib/provider/network/send_provider.dart:261",
+        "cli/src/send_task.rs:123"
+      ]
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:260",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/upload",
+      "handler": "packages/core/src/http/server/v2.rs::upload",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/upload?sessionId=&fileId=&token=",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/http/client/mod.rs:146",
+        "packages/localsend_isolates/rust/src/api/http.rs:136",
+        "packages/localsend_isolates/lib/src/task/upload/http_upload.dart:35",
+        "cli/src/send_task.rs:230"
+      ]
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:301",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/cancel",
+      "handler": "packages/core/src/http/server/v2.rs::cancel",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/cancel?sessionId=",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/http/client/mod.rs:169",
+        "packages/localsend_isolates/rust/src/api/http.rs:168",
+        "app/lib/provider/network/send_provider.dart:731",
+        "app/lib/provider/network/server/controller/receive_controller.dart:670",
+        "cli/src/send_task.rs:257",
+        "cli/src/send_task.rs:275",
+        "cli/src/app/receive.rs:421"
+      ]
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:393",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/prepare-download",
+      "handler": "packages/core/src/http/server/web.rs::prepare_download",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/prepare-download",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": []
+    },
+    {
+      "caller": "packages/core/src/http/client/v2.rs:437",
+      "module": "localsend",
+      "method": "GET",
+      "path": "/api/localsend/v2/download",
+      "handler": "packages/core/src/http/server/web.rs::download",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v2/download?sessionId=&fileId=",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/http/client/v2.rs:468"
+      ]
+    },
+    {
+      "caller": "packages/core/assets/web/download.html:198",
+      "module": "localsend",
+      "method": "GET",
+      "path": "/i18n.json",
+      "handler": "packages/core/src/http/server/web.rs::i18n",
+      "from": "localsend"
+    },
+    {
+      "caller": "packages/core/assets/web/upload.html:111",
+      "module": "localsend",
+      "method": "GET",
+      "path": "/i18n.json",
+      "handler": "packages/core/src/http/server/web.rs::i18n",
+      "from": "localsend"
+    },
+    {
+      "caller": "packages/core/assets/web/download.html:129",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/prepare-download",
+      "handler": "packages/core/src/http/server/web.rs::prepare_download",
+      "from": "localsend"
+    },
+    {
+      "caller": "packages/core/assets/web/download.html:161",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/prepare-download",
+      "handler": "packages/core/src/http/server/web.rs::prepare_download",
+      "from": "localsend",
+      "why": "after a PIN was asked"
+    },
+    {
+      "caller": "packages/core/assets/web/download.html:234",
+      "module": "localsend",
+      "method": "GET",
+      "path": "/api/localsend/v2/download",
+      "handler": "packages/core/src/http/server/web.rs::download",
+      "from": "localsend",
+      "why": "link of a file"
+    },
+    {
+      "caller": "packages/core/assets/web/upload.html:247",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/prepare-upload",
+      "handler": "packages/core/src/http/server/v2.rs::prepare_upload",
+      "from": "localsend"
+    },
+    {
+      "caller": "packages/core/assets/web/upload.html:309",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/upload",
+      "handler": "packages/core/src/http/server/v2.rs::upload",
+      "from": "localsend"
+    },
+    {
+      "caller": "packages/localsend_isolates/lib/util/show_instance.dart:48",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v2/show",
+      "handler": "packages/core/src/http/server/internal.rs::show",
+      "from": "localsend_isolates",
+      "address": "{http|https}://127.0.0.1:{port}/api/localsend/v2/show?token=",
+      "built_at": "packages/localsend_isolates/lib/util/show_instance.dart:38",
+      "reached_from": [
+        "app/lib/config/init.dart:105"
+      ]
+    },
+    {
+      "caller": "packages/core/src/http/client/v3.rs:57",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v3/nonce",
+      "handler": "packages/core/src/http/server/v3.rs::nonce_exchange",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v3/nonce",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": []
+    },
+    {
+      "caller": "packages/core/src/http/client/v3.rs:111",
+      "module": "localsend",
+      "method": "POST",
+      "path": "/api/localsend/v3/register",
+      "handler": "packages/core/src/http/server/v3.rs::register",
+      "from": "localsend",
+      "address": "{protocol}://{ip}:{port}/api/localsend/v3/register",
+      "built_at": "packages/core/src/http/client/url.rs:22",
+      "reached_from": [
+        "packages/core/src/http/client/mod.rs:100"
+      ]
+    },
+    {
+      "caller": "packages/core/src/webrtc/signaling.rs:199",
+      "module": "server",
+      "method": "GET",
+      "path": "/v1/ws",
+      "handler": "server/src/controller/ws_controller.rs::ws_handler",
+      "from": "localsend",
+      "address": "{uri}?d={client information}",
+      "built_at": "packages/core/src/webrtc/signaling.rs:195",
+      "reached_from": [
+        "packages/localsend_isolates/rust/src/api/webrtc.rs:55",
+        "app/lib/provider/network/webrtc/signaling_provider.dart:89"
+      ],
+      "why": "not reached in this version: webRTCEnabled is false"
+    }
   ],
-  "main": [
-   {"module": "localsend_app", "symbol": "app/lib/main.dart::main", "how": "flutter run; arguments: --hidden, -v, --verbose, paths of files to send"},
-   {"module": ":app", "symbol": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::MainActivity", "how": "launcher activity of Android and Android TV"},
-   {"module": "app/ios", "symbol": "app/ios/Runner/AppDelegate.swift::AppDelegate", "how": "iOS application delegate"},
-   {"module": "app/macos", "symbol": "app/macos/Runner/AppDelegate.swift::AppDelegate", "how": "macOS application delegate"},
-   {"module": "app/linux", "symbol": "app/linux/main.cc::main", "how": "GTK application"},
-   {"module": "app/windows", "symbol": "app/windows/runner/main.cpp::wWinMain", "how": "Win32 application"},
-   {"module": "localsend_isolates", "symbol": "packages/localsend_isolates/lib/src/isolate/child/discovery_isolate.dart::setupDiscoveryIsolate", "how": "isolate started by IsolateSetupAction"},
-   {"module": "localsend_isolates", "symbol": "packages/localsend_isolates/lib/src/isolate/child/upload_isolate.dart::setupHttpUploadIsolate", "how": "isolate started by IsolateSetupAction"},
-   {"module": "localsend_isolates", "symbol": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart::setupHttpServerIsolate", "how": "isolate started by IsolateSetupAction"},
-   {"module": "localsend-cli", "symbol": "cli/src/main.rs::main", "how": "cargo run --package localsend-cli"},
-   {"module": "server", "symbol": "server/src/main.rs::main", "how": "/server of the image; cargo run --package server"},
-   {"module": "localsend", "symbol": "packages/core/examples/stress_send.rs::main", "how": "cargo example"},
-   {"module": "build_tool", "symbol": "packages/localsend_isolates/rust_builder/cargokit/build_tool/bin/build_tool.dart::main", "how": "started by run_build_tool.sh through a generated package that calls the same library"}
+  "external_calls": [
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:28",
+      "to": "App Store, Google Play Billing",
+      "what": "stream of the purchase states"
+    },
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:66",
+      "to": "App Store, Google Play Billing",
+      "what": "prices of the products"
+    },
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:111",
+      "to": "App Store, Google Play Billing",
+      "what": "completion of a purchase"
+    },
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:153",
+      "to": "App Store, Google Play Billing",
+      "what": "restore of the purchases"
+    },
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:178",
+      "to": "App Store, Google Play Billing",
+      "what": "details of one product"
+    },
+    {
+      "caller": "app/lib/provider/purchase_provider.dart:185",
+      "to": "App Store, Google Play Billing",
+      "what": "purchase of a donation"
+    },
+    {
+      "caller": "packages/core/src/webrtc/webrtc.rs:1080",
+      "to": "STUN",
+      "what": "address of the peer for a WebRTC connection; not reached in this version"
+    },
+    {
+      "caller": "packages/core/src/multicast/mod.rs:200",
+      "to": "multicast group of the local network",
+      "what": "UDP announcement to 224.0.0.167 and to the IPv6 group, port 53317"
+    },
+    {
+      "caller": "support/scripts/msix/msix_downloader.ps1:57",
+      "to": "store.rg-adguard.net",
+      "method": "POST",
+      "path": "/api/GetFiles",
+      "what": "download links of a Microsoft Store package"
+    }
   ],
-  "scheduled": [
-   {"module": "server", "what": "clears the request counters per address", "symbol": "server/src/config/scheduler.rs::configure_scheduling", "at": "server/src/config/scheduler.rs:11", "every": "hour, at minute 0 (0 0 * * * *)", "started_at": "server/src/config/init.rs:15"},
-   {"module": "localsend-cli", "what": "redraw of the status line and of the overlay", "symbol": "cli/src/app/mod.rs::tick", "at": "cli/src/app/mod.rs:359", "every": "250 milliseconds"}
+  "stores": {
+    "app-settings/ls_security_context": {
+      "node_type": "entità",
+      "kind": "preference, JSON in a string",
+      "holds": "private key, public key, certificate and certificate hash of the device",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:49"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart:177",
+        "app/lib/provider/persistence_provider.dart::PersistenceService.setSecurityContext"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getSecurityContext"
+      ],
+      "through": {
+        "writes": [
+          "app/lib/provider/security_provider.dart::ResetSecurityContextAction"
+        ],
+        "reads": [
+          "app/lib/provider/security_provider.dart::SecurityService",
+          "app/lib/config/init.dart:106",
+          "app/lib/config/init.dart:173"
+        ]
+      }
+    },
+    "app-settings/ls_receive_history": {
+      "node_type": "entità",
+      "kind": "preference, list of JSON strings",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:56",
+        "app/lib/model/persistence/receive_history_entry.dart"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.setReceiveHistory"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getReceiveHistory"
+      ],
+      "through": {
+        "writes": [
+          "app/lib/provider/receive_history_provider.dart::AddHistoryEntryAction",
+          "app/lib/provider/receive_history_provider.dart::RemoveHistoryEntryAction",
+          "app/lib/provider/receive_history_provider.dart::RemoveAllHistoryEntriesAction"
+        ],
+        "reads": [
+          "app/lib/provider/receive_history_provider.dart::ReceiveHistoryService"
+        ]
+      }
+    },
+    "app-settings/ls_favorites": {
+      "node_type": "entità",
+      "kind": "preference, list of JSON strings",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:59",
+        "app/lib/model/persistence/favorite_device.dart"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.setFavorites"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getFavorites"
+      ],
+      "through": {
+        "writes": [
+          "app/lib/provider/favorites_provider.dart::AddFavoriteAction",
+          "app/lib/provider/favorites_provider.dart::UpdateFavoriteAction",
+          "app/lib/provider/favorites_provider.dart::RemoveFavoriteAction"
+        ],
+        "reads": [
+          "app/lib/provider/favorites_provider.dart::FavoritesService"
+        ]
+      }
+    },
+    "app-settings/ls_show_token": {
+      "node_type": "entità",
+      "kind": "preference, random token created at the first start",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:70"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart:169"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getShowToken"
+      ],
+      "through": {
+        "reads": [
+          "app/lib/config/init.dart:109",
+          "app/lib/provider/network/server/server_provider.dart:181"
+        ]
+      }
+    },
+    "app-settings/ls_signaling_servers": {
+      "node_type": "entità",
+      "kind": "preference, JSON list",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:52"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.setSignalingServers"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getSignalingServers"
+      ],
+      "through": {
+        "reads": [
+          "app/lib/provider/network/webrtc/signaling_provider.dart:53"
+        ]
+      }
+    },
+    "app-settings/ls_stun_servers": {
+      "node_type": "entità",
+      "kind": "preference, JSON list",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:53"
+      ],
+      "writes": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.setStunServers"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart::PersistenceService.getStunServers"
+      ],
+      "through": {
+        "reads": [
+          "app/lib/provider/network/webrtc/signaling_provider.dart:54"
+        ]
+      }
+    },
+    "app-settings/settings": {
+      "node_type": "entità",
+      "kind": "preferences, one key per choice (ls_alias, ls_port, ls_https, ls_receive_pin, ls_destination, ls_quick_save and the others)",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:71",
+        "app/lib/model/state/settings_state.dart"
+      ],
+      "writes": [
+        "app/lib/provider/settings_provider.dart::SettingsService"
+      ],
+      "reads": [
+        "app/lib/provider/settings_provider.dart::SettingsService"
+      ]
+    },
+    "app-settings/window": {
+      "node_type": "entità",
+      "kind": "preferences with position and size of the window",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:62"
+      ],
+      "writes": [
+        "app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"
+      ],
+      "reads": [
+        "app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"
+      ]
+    },
+    "files/app-settings": {
+      "node_type": "filesystem",
+      "kind": "settings.json in APPDATA (Windows) or next to the program (portable mode); the platform's preferences elsewhere",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:37",
+        "app/lib/util/shared_preferences/shared_preferences_portable.dart:49"
+      ],
+      "writes": [
+        "app/lib/util/shared_preferences/shared_preferences_file.dart::SharedPreferencesFile"
+      ],
+      "reads": [
+        "app/lib/util/shared_preferences/shared_preferences_file.dart::SharedPreferencesFile"
+      ]
+    },
+    "files/received": {
+      "node_type": "filesystem",
+      "kind": "destination folder, or a document of the Android storage framework",
+      "declared_in": [
+        "app/lib/util/native/directories.dart:7",
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:43"
+      ],
+      "writes": [
+        "packages/core/src/http/server/common/save.rs:131",
+        "packages/core/src/http/server/common/save.rs:154"
+      ],
+      "reads": []
+    },
+    "files/gallery": {
+      "node_type": "filesystem",
+      "kind": "gallery of the phone",
+      "declared_in": [
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:134"
+      ],
+      "writes": [
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart::saveCachedFileToGallery"
+      ],
+      "reads": []
+    },
+    "files/app-cache": {
+      "node_type": "filesystem",
+      "kind": "temporary folder",
+      "declared_in": [
+        "app/lib/util/native/directories.dart::getCacheDirectory"
+      ],
+      "writes": [
+        "app/lib/provider/network/server/controller/send_controller.dart:50",
+        "packages/core/src/http/server/common/save.rs:131"
+      ],
+      "reads": [],
+      "deletes": [
+        "app/lib/util/native/cache_helper.dart::ClearCacheAction"
+      ]
+    },
+    "files/custom-web-pages": {
+      "node_type": "filesystem",
+      "kind": "optional folder web next to the program",
+      "declared_in": [
+        "app/lib/util/native/web_pages_loader.dart:20"
+      ],
+      "writes": [],
+      "reads": [
+        "app/lib/util/native/web_pages_loader.dart::loadCustomWebPages"
+      ]
+    },
+    "files/autostart": {
+      "node_type": "filesystem",
+      "kind": "desktop entry (Linux), Run key of the registry (Windows), login item (macOS)",
+      "declared_in": [
+        "app/lib/util/native/autostart_helper.dart:129",
+        "app/lib/util/native/autostart_helper.dart:119"
+      ],
+      "writes": [
+        "app/lib/util/native/autostart_helper.dart::enableAutoStart",
+        "app/lib/util/native/autostart_helper.dart::disableAutoStart"
+      ],
+      "reads": [
+        "app/lib/util/native/autostart_helper.dart::isAutoStartEnabled",
+        "app/lib/util/native/autostart_helper.dart::isAutoStartHidden"
+      ]
+    },
+    "files/send-to": {
+      "node_type": "filesystem",
+      "kind": "shortcut of the Windows Send to menu",
+      "declared_in": [
+        "app/lib/util/native/context_menu_helper.dart:64"
+      ],
+      "writes": [
+        "app/lib/util/native/context_menu_helper.dart::enableContextMenu",
+        "app/lib/util/native/context_menu_helper.dart::disableContextMenu"
+      ],
+      "reads": [
+        "app/lib/util/native/context_menu_helper.dart::isContextMenuEnabled"
+      ]
+    },
+    "files/cli-config": {
+      "node_type": "filesystem",
+      "kind": "config.toml",
+      "declared_in": [
+        "cli/src/storage/config.rs:65"
+      ],
+      "writes": [
+        "cli/src/storage/config.rs:71"
+      ],
+      "reads": [
+        "cli/src/storage/config.rs:66"
+      ]
+    },
+    "files/cli-identity": {
+      "node_type": "filesystem",
+      "kind": "identity.pem, certificate and private key",
+      "declared_in": [
+        "cli/src/storage/identity.rs:29"
+      ],
+      "writes": [
+        "cli/src/storage/identity.rs::save"
+      ],
+      "reads": [
+        "cli/src/storage/identity.rs:30"
+      ]
+    },
+    "files/cli-paired": {
+      "node_type": "filesystem",
+      "kind": "paired-v2.json",
+      "declared_in": [
+        "cli/src/storage/paired.rs:83"
+      ],
+      "writes": [
+        "cli/src/storage/paired.rs::save"
+      ],
+      "reads": [
+        "cli/src/storage/paired.rs:84"
+      ],
+      "through": {
+        "writes": [
+          "cli/src/app/receive.rs:463",
+          "cli/src/app/devices.rs:117",
+          "cli/src/app/devices.rs:142",
+          "cli/src/app/discovery.rs:85"
+        ],
+        "reads": [
+          "cli/src/app/receive.rs:155",
+          "cli/src/app/devices.rs:33"
+        ]
+      }
+    },
+    "files/cli-received": {
+      "node_type": "filesystem",
+      "kind": "destination folder of the terminal client",
+      "declared_in": [
+        "cli/src/storage/config.rs:58"
+      ],
+      "writes": [
+        "packages/core/src/http/server/common/save.rs:131"
+      ],
+      "reads": [
+        "cli/src/util.rs::unique_path"
+      ]
+    },
+    "browser/sessionId": {
+      "node_type": "entità",
+      "kind": "session storage of the browser",
+      "declared_in": [
+        "packages/core/assets/web/download.html:103"
+      ],
+      "writes": [
+        "packages/core/assets/web/download.html:221"
+      ],
+      "reads": [
+        "packages/core/assets/web/download.html:103"
+      ]
+    },
+    "browser/fingerprint": {
+      "node_type": "entità",
+      "kind": "session storage of the browser",
+      "declared_in": [
+        "packages/core/assets/web/upload.html:324"
+      ],
+      "writes": [
+        "packages/core/assets/web/upload.html:330"
+      ],
+      "reads": [
+        "packages/core/assets/web/upload.html:324"
+      ]
+    },
+    "memory/upload-session": {
+      "node_type": "entità",
+      "kind": "in memory, one per server",
+      "declared_in": [
+        "packages/core/src/http/server/common/session.rs:30"
+      ],
+      "writes": [
+        "packages/core/src/http/server/v2.rs::prepare_upload",
+        "packages/core/src/http/server/v2.rs::upload",
+        "packages/core/src/http/server/v2.rs::cancel",
+        "packages/core/src/http/server/mod.rs::cancel_v2_session"
+      ],
+      "reads": [
+        "packages/core/src/http/server/v2.rs::upload",
+        "packages/core/src/http/server/v2.rs::cancel"
+      ]
+    },
+    "memory/web-download-sessions": {
+      "node_type": "entità",
+      "kind": "in memory, one per browser address",
+      "declared_in": [
+        "packages/core/src/http/server/web.rs:199"
+      ],
+      "writes": [
+        "packages/core/src/http/server/web.rs::prepare_download"
+      ],
+      "reads": [
+        "packages/core/src/http/server/web.rs::prepare_download",
+        "packages/core/src/http/server/web.rs::download"
+      ]
+    },
+    "memory/discovered-devices": {
+      "node_type": "entità",
+      "kind": "in memory",
+      "declared_in": [
+        "packages/core/src/discovery/store.rs:177"
+      ],
+      "writes": [
+        "packages/core/src/discovery/mod.rs:191"
+      ],
+      "reads": [
+        "packages/core/src/discovery/mod.rs::devices",
+        "packages/core/src/discovery/mod.rs::device_by_fingerprint"
+      ]
+    },
+    "memory/signaling-peers": {
+      "node_type": "entità",
+      "kind": "in memory, by address group and peer",
+      "declared_in": [
+        "server/src/config/state.rs:8"
+      ],
+      "writes": [
+        "server/src/controller/ws_controller.rs:141",
+        "server/src/controller/ws_controller.rs:262",
+        "server/src/controller/ws_controller.rs:295"
+      ],
+      "reads": [
+        "server/src/controller/ws_controller.rs:136",
+        "server/src/controller/ws_controller.rs:333"
+      ]
+    },
+    "memory/request-counts": {
+      "node_type": "entità",
+      "kind": "in memory, by address group",
+      "declared_in": [
+        "server/src/config/state.rs:15"
+      ],
+      "writes": [
+        "server/src/controller/ws_controller.rs::protect_ddos_request_count",
+        "server/src/config/scheduler.rs:15"
+      ],
+      "reads": [
+        "server/src/controller/ws_controller.rs::protect_ddos_request_count"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "SERVER_IP",
+      "declared_in": [
+        "server/src/main.rs:18"
+      ],
+      "reads": [
+        "server/src/main.rs:18"
+      ],
+      "default": "0.0.0.0"
+    },
+    {
+      "key": "SERVER_PORT",
+      "declared_in": [
+        "server/src/main.rs:19"
+      ],
+      "reads": [
+        "server/src/main.rs:19"
+      ],
+      "default": "3000"
+    },
+    {
+      "key": "MAX_CONNECTIONS_PER_IP",
+      "declared_in": [
+        "server/src/controller/ws_controller.rs:26"
+      ],
+      "reads": [
+        "server/src/controller/ws_controller.rs:26"
+      ],
+      "default": "10"
+    },
+    {
+      "key": "MAX_REQUESTS_PER_IP_PER_HOUR",
+      "declared_in": [
+        "server/src/controller/ws_controller.rs:33"
+      ],
+      "reads": [
+        "server/src/controller/ws_controller.rs:33"
+      ],
+      "default": "1000"
+    },
+    {
+      "key": "LOCALSEND_ALIAS",
+      "declared_in": [
+        "cli/src/main.rs:38"
+      ],
+      "reads": [
+        "cli/src/storage/config.rs:50"
+      ]
+    },
+    {
+      "key": "LOCALSEND_PORT",
+      "declared_in": [
+        "cli/src/main.rs:42"
+      ],
+      "reads": [
+        "cli/src/storage/config.rs:55"
+      ],
+      "default": "53317"
+    },
+    {
+      "key": "LOCALSEND_DESTINATION",
+      "declared_in": [
+        "cli/src/main.rs:46"
+      ],
+      "reads": [
+        "cli/src/storage/config.rs:56"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "cli/src/storage/mod.rs:67"
+      ],
+      "reads": [
+        "cli/src/storage/mod.rs:67",
+        "app/lib/util/native/autostart_helper.dart:127"
+      ]
+    },
+    {
+      "key": "alias, port, destination (config.toml)",
+      "kind": "key of a configuration file",
+      "declared_in": [
+        "cli/src/storage/config.rs:14"
+      ],
+      "reads": [
+        "cli/src/storage/config.rs:48"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "declared_in": [
+        "app/lib/provider/persistence_provider.dart:36"
+      ],
+      "reads": [
+        "app/lib/provider/persistence_provider.dart:36",
+        "app/lib/provider/persistence_provider.dart:41",
+        "app/lib/util/native/context_menu_helper.dart:63"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [
+        "app/lib/util/native/directories.dart:25"
+      ],
+      "reads": [
+        "app/lib/util/native/directories.dart:25",
+        "app/lib/util/native/directories.dart:27",
+        "app/lib/util/native/autostart_helper.dart:128",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122"
+      ]
+    },
+    {
+      "key": "HOMEPATH",
+      "declared_in": [
+        "app/lib/util/native/directories.dart:20"
+      ],
+      "reads": [
+        "app/lib/util/native/directories.dart:20",
+        "app/lib/util/native/directories.dart:22"
+      ]
+    },
+    {
+      "key": "XDG_SESSION_TYPE",
+      "declared_in": [
+        "app/lib/util/native/platform_check.dart:6"
+      ],
+      "reads": [
+        "app/lib/util/native/platform_check.dart:6"
+      ]
+    },
+    {
+      "key": "SNAP",
+      "declared_in": [
+        "app/lib/util/native/tray_helper.dart:36"
+      ],
+      "reads": [
+        "app/lib/util/native/tray_helper.dart:36"
+      ]
+    },
+    {
+      "key": "GTK_CSD",
+      "declared_in": [
+        "app/linux/my_application.cc:56"
+      ],
+      "reads": [
+        "app/linux/my_application.cc:56"
+      ]
+    },
+    {
+      "key": "webRTCEnabled",
+      "kind": "literal constant, not an environment key",
+      "declared_in": [
+        "app/lib/provider/network/webrtc/signaling_provider.dart:22"
+      ],
+      "reads": [
+        "app/lib/config/init.dart:238"
+      ]
+    },
+    {
+      "key": "defaultPort",
+      "kind": "literal constant, not an environment key",
+      "declared_in": [
+        "packages/localsend_isolates/lib/constants.dart:14",
+        "packages/core/src/multicast/mod.rs:39",
+        "cli/src/storage/config.rs:34"
+      ],
+      "reads": [
+        "app/lib/provider/network/server/server_provider.dart:132",
+        "cli/src/app/mod.rs:155",
+        "cli/src/app/target.rs:28"
+      ]
+    },
+    {
+      "key": "flutter.sdk",
+      "kind": "property of local.properties (not tracked)",
+      "declared_in": [
+        "app/android/settings.gradle:5"
+      ],
+      "reads": [
+        "app/android/settings.gradle:5"
+      ]
+    },
+    {
+      "key": "keystore properties file",
+      "kind": "file of secrets, not tracked",
+      "declared_in": [
+        "app/android/app/build.gradle:56"
+      ],
+      "reads": [
+        "app/android/app/build.gradle:56"
+      ]
+    },
+    {
+      "key": "rust_input, rust_root, dart_output",
+      "kind": "configuration of the binding generator",
+      "declared_in": [
+        "packages/localsend_isolates/flutter_rust_bridge.yaml:1"
+      ],
+      "reads": [
+        "packages/localsend_isolates/flutter_rust_bridge.yaml"
+      ]
+    },
+    {
+      "key": "renameMethods",
+      "kind": "configuration of the Dart code generators",
+      "declared_in": [
+        "app/build.yaml:19",
+        "packages/localsend_isolates/build.yaml:6"
+      ],
+      "reads": [
+        "app/build.yaml",
+        "packages/localsend_isolates/build.yaml"
+      ]
+    }
   ],
-  "event": [
-   {"module": "localsend", "what": "UDP multicast announcement of a device", "at": "packages/core/src/multicast/mod.rs:342", "handler": "packages/core/src/discovery/mod.rs::answer_announcement"},
-   {"module": "localsend_app", "what": "events of the HTTP server (register, prepare upload, file upload, progress, result, session end, abort, cancel, show, prepare download, file download, listener failed)", "at": "app/lib/provider/network/server/server_provider.dart:338", "handler": "app/lib/provider/network/server/server_provider.dart::ServerService._handleEvent"},
-   {"module": "localsend-cli", "what": "events of the HTTP server in the interactive mode", "at": "cli/src/app/receive.rs:117", "handler": "cli/src/app/receive.rs::handle_server_event"},
-   {"module": "localsend-cli", "what": "events of the HTTP server in the headless mode", "at": "cli/src/app/headless.rs:137", "handler": "cli/src/app/headless.rs::handle_server_event"},
-   {"module": "localsend-cli", "what": "events of the browser pages", "at": "cli/src/app/web_link.rs:227", "handler": "cli/src/app/web_link.rs::handle_web_event"},
-   {"module": "localsend_app", "what": "app resumed or detached", "at": "app/lib/main.dart:62", "handler": "app/lib/widget/watcher/life_cycle_watcher.dart::LifeCycleWatcher"},
-   {"module": "localsend_app", "what": "media shared by another app (Android, iOS)", "at": "app/lib/config/init.dart:291", "handler": "app/lib/config/init.dart::_HandleShareIntentAction"},
-   {"module": ":app", "what": "SEND and SEND_MULTIPLE intents", "at": "app/android/app/src/main/AndroidManifest.xml:65", "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::onNewIntent"},
-   {"module": ":app", "what": "quick settings tile", "at": "app/android/app/src/main/AndroidManifest.xml:87", "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/QuickTileService.kt::onClick"},
-   {"module": ":app", "what": "method channel org.localsend.localsend_app/localsend, 14 methods", "at": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt:81", "handler": "app/android/app/src/main/kotlin/org/localsend/localsend_app/MainActivity.kt::configureFlutterEngine"},
-   {"module": "app/macos", "what": "method channel main-delegate-channel", "at": "app/macos/Runner/AppDelegate.swift:32", "handler": "app/macos/Runner/AppDelegate.swift::handleFlutterCall"},
-   {"module": "app/macos", "what": "files opened with the app or dropped on its icon", "at": "app/macos/Runner/AppDelegate.swift:285", "handler": "app/macos/Runner/AppDelegate.swift::application"},
-   {"module": "app/macos", "what": "share extension", "at": "app/macos/ShareExtension/ShareController.swift:5", "handler": "app/macos/ShareExtension/ShareController.swift::ShareController"},
-   {"module": "app/ios", "what": "method channel ios-delegate-channel", "at": "app/ios/Runner/AppDelegate.swift:14", "handler": "app/ios/Runner/AppDelegate.swift::didInitializeImplicitFlutterEngine"},
-   {"module": "app/ios", "what": "share extension", "at": "app/ios/ShareExtension/ShareViewController.swift:3", "handler": "app/ios/ShareExtension/ShareViewController.swift::ShareViewController"},
-   {"module": "localsend_app", "what": "window closed", "at": "app/lib/widget/watcher/window_watcher.dart:91", "handler": "app/lib/widget/watcher/window_watcher.dart::onWindowClose"},
-   {"module": "server", "what": "messages of a connected peer (UPDATE, OFFER, ANSWER)", "at": "server/src/controller/ws_controller.rs:204", "handler": "server/src/controller/ws_controller.rs::handle_socket"},
-   {"what": "CI, on a push or a pull request on main", "at": ".github/workflows/ci.yml:4", "runs_in": "Github Actions"},
-   {"what": "Release Draft, started by hand", "at": ".github/workflows/release.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build Android APK, started by hand or by Release Draft", "at": ".github/workflows/build_android_apk.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux arm64 AppImage, started by hand", "at": ".github/workflows/build_linux_appimage_arm64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux x64 AppImage, started by hand or by Release Draft", "at": ".github/workflows/build_linux_appimage_x64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux CLI, started by hand or by Release Draft", "at": ".github/workflows/build_linux_cli.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux arm64 deb, started by hand or by Release Draft", "at": ".github/workflows/build_linux_deb_arm64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux x64 deb, started by hand or by Release Draft", "at": ".github/workflows/build_linux_deb_x64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux x64 rpm, started by hand or by Release Draft", "at": ".github/workflows/build_linux_rpm_x64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux arm64 tar, started by hand or by Release Draft", "at": ".github/workflows/build_linux_tar_arm64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build linux x64 tar, started by hand or by Release Draft", "at": ".github/workflows/build_linux_tar_x64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build windows CLI exe, started by hand or by Release Draft", "at": ".github/workflows/build_windows_cli_exe.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build windows exe, started by hand or by Release Draft", "at": ".github/workflows/build_windows_exe.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build windows exe (unsigned), started by hand", "at": ".github/workflows/build_windows_exe_unsigned.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build windows arm64 zip, started by hand or by Release Draft", "at": ".github/workflows/build_windows_zip_arm64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Build windows zip, started by hand or by Release Draft", "at": ".github/workflows/build_windows_zip_x64.yml:4", "runs_in": "Github Actions"},
-   {"what": "Publish to WinGet, on a published release or by hand", "at": ".github/workflows/winget.yml:3", "runs_in": "Github Actions"},
-   {"what": "Clear workflows, started by hand", "at": ".github/workflows/clear_workflows.yml:3", "runs_in": "Github Actions"}
-  ],
-  "test": [
-   {"module": "localsend_app", "at": "app/test/unit/i18n_test.dart:6", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/model/device_test.dart:5", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/favorites_provider_test.dart:16", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/last_devices_provider_test.dart:7", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/network_info_provider_test.dart:5", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/receive_history_provider_test.dart:23", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/selected_receiving_files_provider_test.dart:6", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/provider/window_dimensions_provider_test.dart:74", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/api_route_builder_test.dart:6", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/file_path_helper_test.dart:5", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/file_speed_helper_he_test.dart:25", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/file_speed_helper_test.dart:6", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/fingerprint_alphabet_test.dart:7", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/native/cache_helper_test.dart:8", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/native/content_uri_helper_test.dart:5", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/network_interfaces_test.dart:5", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/shared_preferences/shared_preferences_portable_test.dart:6", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/unit/util/system_date_time_formatter_test.dart:15", "runner": "flutter_test"},
-   {"module": "localsend_app", "at": "app/test/widget/favorite_dialog_test.dart:49", "runner": "flutter_test", "kind": "widget"},
-   {"module": "localsend_app", "at": "app/test/widget/favorite_edit_dialog_test.dart:53", "runner": "flutter_test", "kind": "widget"},
-   {"module": "localsend_isolates", "at": "packages/localsend_isolates/test/task/server/cancel_session_repro_test.dart:36", "runner": "flutter_test"},
-   {"module": "localsend_isolates", "at": "packages/localsend_isolates/test/task/server/file_saver_test.dart:34", "runner": "flutter_test"},
-   {"module": "localsend_isolates", "at": "packages/localsend_isolates/test/task/server/file_saver_traversal_test.dart:56", "runner": "flutter_test"},
-   {"module": "localsend_isolates", "at": "packages/localsend_isolates/test/util/show_instance_test.dart:109", "runner": "flutter_test"},
-   {"module": "localsend", "at": "packages/core/tests/accept_resilience.rs:60", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/connections.rs:57", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/discovery.rs:180", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/event_backpressure.rs:80", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/hash.rs:10", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/internal_server.rs:64", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/multicast.rs:115", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/v2_server.rs:250", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/v2_tls_pinning.rs:234", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/tests/v2_web_download.rs:237", "runner": "cargo test", "kind": "integration"},
-   {"module": "localsend", "at": "packages/core/src/crypto/cert.rs:157", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/crypto/token.rs:230", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/discovery/store.rs:291", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/client/scoped_host.rs:57", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/client/server_cert_verifier.rs:186", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/client/url.rs:56", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/dto_v2.rs:172", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/server/common/query.rs:18", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/server/connection_limit.rs:109", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/http/server/peer_ip.rs:46", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/model/discovery.rs:147", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/model/transfer.rs:225", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/multicast/mod.rs:400", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/util/error.rs:43", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/util/filename.rs:240", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/util/interface.rs:194", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/webrtc/signaling.rs:421", "runner": "cargo test"},
-   {"module": "localsend", "at": "packages/core/src/webrtc/webrtc.rs:1376", "runner": "cargo test"},
-   {"module": "server", "at": "server/src/util/ip.rs:25", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/main.rs:78", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/app/keys.rs:86", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/app/sending.rs:483", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/app/target.rs:104", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/banner.rs:91", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/device_list.rs:273", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/sanitize.rs:38", "runner": "cargo test"},
-   {"module": "localsend-cli", "at": "cli/src/storage/paired.rs:214", "runner": "cargo test"}
+  "gaps": [
+    {
+      "what": "the name rust_lib_localsend_app is declared by three modules (the pub package in rust_builder, the crate in rust, the Gradle build in rust_builder/android) and localsend_app by two (the pub package and the CMake project of Windows): here the colliding ones have name null, declared_name, and are named by their root",
+      "class": "same_name_several_modules"
+    },
+    {
+      "what": "two workspaces share the root: the pub workspace _localsend_workspace and the Cargo workspace, which declares no name and is named by its root",
+      "class": "two_workspaces_one_root"
+    },
+    {
+      "what": "the calls of the app cross a generated bridge: Dart (app and localsend_isolates) calls packages/localsend_isolates/lib/rust, generated by flutter_rust_bridge, which reaches the functions of packages/localsend_isolates/rust/src/api (58 public functions in 10 files) through 8,235 lines of generated Rust; the route is joined at the Rust HTTP client and reached_from lists the way up by hand",
+      "class": "generated_bridge"
+    },
+    {
+      "what": "the host of every protocol call is a peer found at run time: caller and route are joined by method and path alone, and both ends are the same crate on two devices",
+      "class": "address_at_run_time"
+    },
+    {
+      "what": "the routes are the arms of one match on method and path in packages/core/src/http/server/mod.rs, no router declares them; /api/localsend/v1/info and /api/localsend/v2/info share one arm",
+      "class": "hand_written_router"
+    },
+    {
+      "what": "GET /api/localsend/v1/info has no caller: it answers clients of other versions",
+      "class": "route_without_caller"
+    },
+    {
+      "what": "GET / has no caller in code: a person opens the address shown by app/lib/pages/web_share_page.dart or by the terminal client",
+      "class": "route_without_caller"
+    },
+    {
+      "what": "the version 3 client calls POST /api/localsend/v3/prepare-upload, /v3/upload and /v3/cancel (packages/core/src/http/client/v3.rs, lines 157, 221 and 263), which no server of this repository serves",
+      "class": "caller_without_route"
+    },
+    {
+      "what": "the version 3 client is built by no caller of the app or of the terminal client: both ask for version 2",
+      "class": "unreached_code"
+    },
+    {
+      "what": "the signaling connection, the WebRTC reception and the STUN server are behind webRTCEnabled, a constant that is false",
+      "class": "unreached_code"
+    },
+    {
+      "what": "the 10 integration tests of packages/core, the tests of localsend_isolates and the stress_send example (packages/core/examples/stress_send.rs:6) call the routes too; their calls are not listed as callers",
+      "class": "test_callers_not_listed"
+    },
+    {
+      "what": "215 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page",
+      "class": "actions_not_enumerated"
+    },
+    {
+      "what": "the dialogs of app/lib/widget/dialogs are not pages: none has a route and each is opened by a page of the list",
+      "class": "dialogs_not_pages"
+    },
+    {
+      "what": "the pages are pushed by code (Routerino and the navigator key): no line declares a path for them",
+      "class": "navigation_without_paths"
+    },
+    {
+      "what": "about 30 preferences of the settings are grouped in one store, app-settings/settings; PersistenceService has one getter and one setter for each",
+      "class": "stores_grouped"
+    },
+    {
+      "what": "the platform preferences on Android, iOS, macOS and Linux are written by the shared_preferences plugin, a dependency",
+      "class": "store_in_dependency"
+    },
+    {
+      "what": "app/lib/gen (61 files), the .mapper.dart files, packages/localsend_isolates/lib/rust and rust/src/frb_generated.rs are generated and tracked",
+      "class": "generated_code"
+    },
+    {
+      "what": "support/submodules/flutter is a git submodule that is not in the checkout",
+      "class": "submodule_absent"
+    },
+    {
+      "what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module, whose 19 Dart files were not read beyond the variables they read",
+      "class": "vendored_code"
+    },
+    {
+      "what": "the plugin rust_builder has one native build per platform (CMake on Linux and Windows, a podspec on iOS and macOS, Gradle on Android): only the Gradle one is a module",
+      "class": "native_builds_of_a_plugin"
+    }
   ]
- },
- "routes": [
-  {"caller": "packages/core/src/http/client/v2.rs:93", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/register", "handler": "packages/core/src/http/server/v2.rs::register", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/register", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/discovery/mod.rs:165", "packages/core/src/discovery/mod.rs:540", "packages/core/src/http/client/mod.rs:93", "packages/localsend_isolates/rust/src/api/http.rs:53", "app/lib/widget/dialogs/address_input_dialog.dart:79", "app/lib/widget/dialogs/favorite_dialog.dart:48", "app/lib/widget/dialogs/favorite_edit_dialog.dart:202"]},
-  {"caller": "packages/core/src/http/client/v2.rs:335", "module": "localsend", "method": "GET", "path": "/api/localsend/v2/info", "handler": "packages/core/src/http/server/v2.rs::info", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/info", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": []},
-  {"caller": "packages/core/src/http/client/v2.rs:175", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-upload", "handler": "packages/core/src/http/server/v2.rs::prepare_upload", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/prepare-upload?pin=", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/http/client/mod.rs:117", "packages/localsend_isolates/rust/src/api/http.rs:75", "app/lib/provider/network/send_provider.dart:261", "cli/src/send_task.rs:123"]},
-  {"caller": "packages/core/src/http/client/v2.rs:260", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/upload", "handler": "packages/core/src/http/server/v2.rs::upload", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/upload?sessionId=&fileId=&token=", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/http/client/mod.rs:146", "packages/localsend_isolates/rust/src/api/http.rs:136", "packages/localsend_isolates/lib/src/task/upload/http_upload.dart:35", "cli/src/send_task.rs:230"]},
-  {"caller": "packages/core/src/http/client/v2.rs:301", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/cancel", "handler": "packages/core/src/http/server/v2.rs::cancel", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/cancel?sessionId=", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/http/client/mod.rs:169", "packages/localsend_isolates/rust/src/api/http.rs:168", "app/lib/provider/network/send_provider.dart:731", "app/lib/provider/network/server/controller/receive_controller.dart:670", "cli/src/send_task.rs:257", "cli/src/send_task.rs:275", "cli/src/app/receive.rs:421"]},
-  {"caller": "packages/core/src/http/client/v2.rs:393", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-download", "handler": "packages/core/src/http/server/web.rs::prepare_download", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/prepare-download", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": []},
-  {"caller": "packages/core/src/http/client/v2.rs:437", "module": "localsend", "method": "GET", "path": "/api/localsend/v2/download", "handler": "packages/core/src/http/server/web.rs::download", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v2/download?sessionId=&fileId=", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/http/client/v2.rs:468"]},
-  {"caller": "packages/core/assets/web/download.html:198", "module": "localsend", "method": "GET", "path": "/i18n.json", "handler": "packages/core/src/http/server/web.rs::i18n", "from": "localsend"},
-  {"caller": "packages/core/assets/web/upload.html:111", "module": "localsend", "method": "GET", "path": "/i18n.json", "handler": "packages/core/src/http/server/web.rs::i18n", "from": "localsend"},
-  {"caller": "packages/core/assets/web/download.html:129", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-download", "handler": "packages/core/src/http/server/web.rs::prepare_download", "from": "localsend"},
-  {"caller": "packages/core/assets/web/download.html:161", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-download", "handler": "packages/core/src/http/server/web.rs::prepare_download", "from": "localsend", "why": "after a PIN was asked"},
-  {"caller": "packages/core/assets/web/download.html:234", "module": "localsend", "method": "GET", "path": "/api/localsend/v2/download", "handler": "packages/core/src/http/server/web.rs::download", "from": "localsend", "why": "link of a file"},
-  {"caller": "packages/core/assets/web/upload.html:247", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/prepare-upload", "handler": "packages/core/src/http/server/v2.rs::prepare_upload", "from": "localsend"},
-  {"caller": "packages/core/assets/web/upload.html:309", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/upload", "handler": "packages/core/src/http/server/v2.rs::upload", "from": "localsend"},
-  {"caller": "packages/localsend_isolates/lib/util/show_instance.dart:48", "module": "localsend", "method": "POST", "path": "/api/localsend/v2/show", "handler": "packages/core/src/http/server/internal.rs::show", "from": "localsend_isolates", "address": "{http|https}://127.0.0.1:{port}/api/localsend/v2/show?token=", "built_at": "packages/localsend_isolates/lib/util/show_instance.dart:38", "reached_from": ["app/lib/config/init.dart:105"]},
-  {"caller": "packages/core/src/http/client/v3.rs:57", "module": "localsend", "method": "POST", "path": "/api/localsend/v3/nonce", "handler": "packages/core/src/http/server/v3.rs::nonce_exchange", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v3/nonce", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": []},
-  {"caller": "packages/core/src/http/client/v3.rs:111", "module": "localsend", "method": "POST", "path": "/api/localsend/v3/register", "handler": "packages/core/src/http/server/v3.rs::register", "from": "localsend", "address": "{protocol}://{ip}:{port}/api/localsend/v3/register", "built_at": "packages/core/src/http/client/url.rs:22", "reached_from": ["packages/core/src/http/client/mod.rs:100"]},
-  {"caller": "packages/core/src/webrtc/signaling.rs:199", "module": "server", "method": "GET", "path": "/v1/ws", "handler": "server/src/controller/ws_controller.rs::ws_handler", "from": "localsend", "address": "{uri}?d={client information}", "built_at": "packages/core/src/webrtc/signaling.rs:195", "reached_from": ["packages/localsend_isolates/rust/src/api/webrtc.rs:55", "app/lib/provider/network/webrtc/signaling_provider.dart:89"], "why": "not reached in this version: webRTCEnabled is false"}
- ],
- "external_calls": [
-  {"caller": "app/lib/provider/purchase_provider.dart:28", "to": "App Store, Google Play Billing", "what": "stream of the purchase states"},
-  {"caller": "app/lib/provider/purchase_provider.dart:66", "to": "App Store, Google Play Billing", "what": "prices of the products"},
-  {"caller": "app/lib/provider/purchase_provider.dart:111", "to": "App Store, Google Play Billing", "what": "completion of a purchase"},
-  {"caller": "app/lib/provider/purchase_provider.dart:153", "to": "App Store, Google Play Billing", "what": "restore of the purchases"},
-  {"caller": "app/lib/provider/purchase_provider.dart:178", "to": "App Store, Google Play Billing", "what": "details of one product"},
-  {"caller": "app/lib/provider/purchase_provider.dart:185", "to": "App Store, Google Play Billing", "what": "purchase of a donation"},
-  {"caller": "packages/core/src/webrtc/webrtc.rs:1080", "to": "STUN", "what": "address of the peer for a WebRTC connection; not reached in this version"},
-  {"caller": "packages/core/src/multicast/mod.rs:200", "to": "multicast group of the local network", "what": "UDP announcement to 224.0.0.167 and to the IPv6 group, port 53317"},
-  {"caller": "support/scripts/msix/msix_downloader.ps1:57", "to": "store.rg-adguard.net", "method": "POST", "path": "/api/GetFiles", "what": "download links of a Microsoft Store package"}
- ],
- "stores": {
-  "app-settings/ls_security_context": {"node_type": "entità", "kind": "preference, JSON in a string", "holds": "private key, public key, certificate and certificate hash of the device", "declared_in": ["app/lib/provider/persistence_provider.dart:49"], "writes": ["app/lib/provider/persistence_provider.dart:177", "app/lib/provider/persistence_provider.dart::PersistenceService.setSecurityContext"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getSecurityContext"], "through": {"writes": ["app/lib/provider/security_provider.dart::ResetSecurityContextAction"], "reads": ["app/lib/provider/security_provider.dart::SecurityService", "app/lib/config/init.dart:106", "app/lib/config/init.dart:173"]}},
-  "app-settings/ls_receive_history": {"node_type": "entità", "kind": "preference, list of JSON strings", "declared_in": ["app/lib/provider/persistence_provider.dart:56", "app/lib/model/persistence/receive_history_entry.dart"], "writes": ["app/lib/provider/persistence_provider.dart::PersistenceService.setReceiveHistory"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getReceiveHistory"], "through": {"writes": ["app/lib/provider/receive_history_provider.dart::AddHistoryEntryAction", "app/lib/provider/receive_history_provider.dart::RemoveHistoryEntryAction", "app/lib/provider/receive_history_provider.dart::RemoveAllHistoryEntriesAction"], "reads": ["app/lib/provider/receive_history_provider.dart::ReceiveHistoryService"]}},
-  "app-settings/ls_favorites": {"node_type": "entità", "kind": "preference, list of JSON strings", "declared_in": ["app/lib/provider/persistence_provider.dart:59", "app/lib/model/persistence/favorite_device.dart"], "writes": ["app/lib/provider/persistence_provider.dart::PersistenceService.setFavorites"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getFavorites"], "through": {"writes": ["app/lib/provider/favorites_provider.dart::AddFavoriteAction", "app/lib/provider/favorites_provider.dart::UpdateFavoriteAction", "app/lib/provider/favorites_provider.dart::RemoveFavoriteAction"], "reads": ["app/lib/provider/favorites_provider.dart::FavoritesService"]}},
-  "app-settings/ls_show_token": {"node_type": "entità", "kind": "preference, random token created at the first start", "declared_in": ["app/lib/provider/persistence_provider.dart:70"], "writes": ["app/lib/provider/persistence_provider.dart:169"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getShowToken"], "through": {"reads": ["app/lib/config/init.dart:109", "app/lib/provider/network/server/server_provider.dart:181"]}},
-  "app-settings/ls_signaling_servers": {"node_type": "entità", "kind": "preference, JSON list", "declared_in": ["app/lib/provider/persistence_provider.dart:52"], "writes": ["app/lib/provider/persistence_provider.dart::PersistenceService.setSignalingServers"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getSignalingServers"], "through": {"reads": ["app/lib/provider/network/webrtc/signaling_provider.dart:53"]}},
-  "app-settings/ls_stun_servers": {"node_type": "entità", "kind": "preference, JSON list", "declared_in": ["app/lib/provider/persistence_provider.dart:53"], "writes": ["app/lib/provider/persistence_provider.dart::PersistenceService.setStunServers"], "reads": ["app/lib/provider/persistence_provider.dart::PersistenceService.getStunServers"], "through": {"reads": ["app/lib/provider/network/webrtc/signaling_provider.dart:54"]}},
-  "app-settings/settings": {"node_type": "entità", "kind": "preferences, one key per choice (ls_alias, ls_port, ls_https, ls_receive_pin, ls_destination, ls_quick_save and the others)", "declared_in": ["app/lib/provider/persistence_provider.dart:71", "app/lib/model/state/settings_state.dart"], "writes": ["app/lib/provider/settings_provider.dart::SettingsService"], "reads": ["app/lib/provider/settings_provider.dart::SettingsService"]},
-  "app-settings/window": {"node_type": "entità", "kind": "preferences with position and size of the window", "declared_in": ["app/lib/provider/persistence_provider.dart:62"], "writes": ["app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"], "reads": ["app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"]},
-  "files/app-settings": {"node_type": "filesystem", "kind": "settings.json in APPDATA (Windows) or next to the program (portable mode); the platform's preferences elsewhere", "declared_in": ["app/lib/provider/persistence_provider.dart:37", "app/lib/util/shared_preferences/shared_preferences_portable.dart:49"], "writes": ["app/lib/util/shared_preferences/shared_preferences_file.dart::SharedPreferencesFile"], "reads": ["app/lib/util/shared_preferences/shared_preferences_file.dart::SharedPreferencesFile"]},
-  "files/received": {"node_type": "filesystem", "kind": "destination folder, or a document of the Android storage framework", "declared_in": ["app/lib/util/native/directories.dart:7", "packages/localsend_isolates/lib/src/task/server/file_saver.dart:43"], "writes": ["packages/core/src/http/server/common/save.rs:131", "packages/core/src/http/server/common/save.rs:154"], "reads": []},
-  "files/gallery": {"node_type": "filesystem", "kind": "gallery of the phone", "declared_in": ["packages/localsend_isolates/lib/src/task/server/file_saver.dart:134"], "writes": ["packages/localsend_isolates/lib/src/task/server/file_saver.dart::saveCachedFileToGallery"], "reads": []},
-  "files/app-cache": {"node_type": "filesystem", "kind": "temporary folder", "declared_in": ["app/lib/util/native/directories.dart::getCacheDirectory"], "writes": ["app/lib/provider/network/server/controller/send_controller.dart:50", "packages/core/src/http/server/common/save.rs:131"], "reads": [], "deletes": ["app/lib/util/native/cache_helper.dart::ClearCacheAction"]},
-  "files/custom-web-pages": {"node_type": "filesystem", "kind": "optional folder web next to the program", "declared_in": ["app/lib/util/native/web_pages_loader.dart:20"], "writes": [], "reads": ["app/lib/util/native/web_pages_loader.dart::loadCustomWebPages"]},
-  "files/autostart": {"node_type": "filesystem", "kind": "desktop entry (Linux), Run key of the registry (Windows), login item (macOS)", "declared_in": ["app/lib/util/native/autostart_helper.dart:129", "app/lib/util/native/autostart_helper.dart:119"], "writes": ["app/lib/util/native/autostart_helper.dart::enableAutoStart", "app/lib/util/native/autostart_helper.dart::disableAutoStart"], "reads": ["app/lib/util/native/autostart_helper.dart::isAutoStartEnabled", "app/lib/util/native/autostart_helper.dart::isAutoStartHidden"]},
-  "files/send-to": {"node_type": "filesystem", "kind": "shortcut of the Windows Send to menu", "declared_in": ["app/lib/util/native/context_menu_helper.dart:64"], "writes": ["app/lib/util/native/context_menu_helper.dart::enableContextMenu", "app/lib/util/native/context_menu_helper.dart::disableContextMenu"], "reads": ["app/lib/util/native/context_menu_helper.dart::isContextMenuEnabled"]},
-  "files/cli-config": {"node_type": "filesystem", "kind": "config.toml", "declared_in": ["cli/src/storage/config.rs:65"], "writes": ["cli/src/storage/config.rs:71"], "reads": ["cli/src/storage/config.rs:66"]},
-  "files/cli-identity": {"node_type": "filesystem", "kind": "identity.pem, certificate and private key", "declared_in": ["cli/src/storage/identity.rs:29"], "writes": ["cli/src/storage/identity.rs::save"], "reads": ["cli/src/storage/identity.rs:30"]},
-  "files/cli-paired": {"node_type": "filesystem", "kind": "paired-v2.json", "declared_in": ["cli/src/storage/paired.rs:83"], "writes": ["cli/src/storage/paired.rs::save"], "reads": ["cli/src/storage/paired.rs:84"], "through": {"writes": ["cli/src/app/receive.rs:463", "cli/src/app/devices.rs:117", "cli/src/app/devices.rs:142", "cli/src/app/discovery.rs:85"], "reads": ["cli/src/app/receive.rs:155", "cli/src/app/devices.rs:33"]}},
-  "files/cli-received": {"node_type": "filesystem", "kind": "destination folder of the terminal client", "declared_in": ["cli/src/storage/config.rs:58"], "writes": ["packages/core/src/http/server/common/save.rs:131"], "reads": ["cli/src/util.rs::unique_path"]},
-  "browser/sessionId": {"node_type": "entità", "kind": "session storage of the browser", "declared_in": ["packages/core/assets/web/download.html:103"], "writes": ["packages/core/assets/web/download.html:221"], "reads": ["packages/core/assets/web/download.html:103"]},
-  "browser/fingerprint": {"node_type": "entità", "kind": "session storage of the browser", "declared_in": ["packages/core/assets/web/upload.html:324"], "writes": ["packages/core/assets/web/upload.html:330"], "reads": ["packages/core/assets/web/upload.html:324"]},
-  "memory/upload-session": {"node_type": "entità", "kind": "in memory, one per server", "declared_in": ["packages/core/src/http/server/common/session.rs:30"], "writes": ["packages/core/src/http/server/v2.rs::prepare_upload", "packages/core/src/http/server/v2.rs::upload", "packages/core/src/http/server/v2.rs::cancel", "packages/core/src/http/server/mod.rs::cancel_v2_session"], "reads": ["packages/core/src/http/server/v2.rs::upload", "packages/core/src/http/server/v2.rs::cancel"]},
-  "memory/web-download-sessions": {"node_type": "entità", "kind": "in memory, one per browser address", "declared_in": ["packages/core/src/http/server/web.rs:199"], "writes": ["packages/core/src/http/server/web.rs::prepare_download"], "reads": ["packages/core/src/http/server/web.rs::prepare_download", "packages/core/src/http/server/web.rs::download"]},
-  "memory/discovered-devices": {"node_type": "entità", "kind": "in memory", "declared_in": ["packages/core/src/discovery/store.rs:177"], "writes": ["packages/core/src/discovery/mod.rs:191"], "reads": ["packages/core/src/discovery/mod.rs::devices", "packages/core/src/discovery/mod.rs::device_by_fingerprint"]},
-  "memory/signaling-peers": {"node_type": "entità", "kind": "in memory, by address group and peer", "declared_in": ["server/src/config/state.rs:8"], "writes": ["server/src/controller/ws_controller.rs:141", "server/src/controller/ws_controller.rs:262", "server/src/controller/ws_controller.rs:295"], "reads": ["server/src/controller/ws_controller.rs:136", "server/src/controller/ws_controller.rs:333"]},
-  "memory/request-counts": {"node_type": "entità", "kind": "in memory, by address group", "declared_in": ["server/src/config/state.rs:15"], "writes": ["server/src/controller/ws_controller.rs::protect_ddos_request_count", "server/src/config/scheduler.rs:15"], "reads": ["server/src/controller/ws_controller.rs::protect_ddos_request_count"]}
- },
- "config": [
-  {"key": "SERVER_IP", "declared_in": ["server/src/main.rs:18"], "reads": ["server/src/main.rs:18"], "default": "0.0.0.0"},
-  {"key": "SERVER_PORT", "declared_in": ["server/src/main.rs:19"], "reads": ["server/src/main.rs:19"], "default": "3000"},
-  {"key": "MAX_CONNECTIONS_PER_IP", "declared_in": ["server/src/controller/ws_controller.rs:26"], "reads": ["server/src/controller/ws_controller.rs:26"], "default": "10"},
-  {"key": "MAX_REQUESTS_PER_IP_PER_HOUR", "declared_in": ["server/src/controller/ws_controller.rs:33"], "reads": ["server/src/controller/ws_controller.rs:33"], "default": "1000"},
-  {"key": "LOCALSEND_ALIAS", "declared_in": ["cli/src/main.rs:38"], "reads": ["cli/src/storage/config.rs:50"]},
-  {"key": "LOCALSEND_PORT", "declared_in": ["cli/src/main.rs:42"], "reads": ["cli/src/storage/config.rs:55"], "default": "53317"},
-  {"key": "LOCALSEND_DESTINATION", "declared_in": ["cli/src/main.rs:46"], "reads": ["cli/src/storage/config.rs:56"]},
-  {"key": "XDG_CONFIG_HOME", "declared_in": ["cli/src/storage/mod.rs:67"], "reads": ["cli/src/storage/mod.rs:67", "app/lib/util/native/autostart_helper.dart:127"]},
-  {"key": "alias, port, destination (config.toml)", "kind": "key of a configuration file", "declared_in": ["cli/src/storage/config.rs:14"], "reads": ["cli/src/storage/config.rs:48"]},
-  {"key": "APPDATA", "declared_in": ["app/lib/provider/persistence_provider.dart:36"], "reads": ["app/lib/provider/persistence_provider.dart:36", "app/lib/provider/persistence_provider.dart:41", "app/lib/util/native/context_menu_helper.dart:63"]},
-  {"key": "HOME", "declared_in": ["app/lib/util/native/directories.dart:25"], "reads": ["app/lib/util/native/directories.dart:25", "app/lib/util/native/directories.dart:27", "app/lib/util/native/autostart_helper.dart:128", "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122"]},
-  {"key": "HOMEPATH", "declared_in": ["app/lib/util/native/directories.dart:20"], "reads": ["app/lib/util/native/directories.dart:20", "app/lib/util/native/directories.dart:22"]},
-  {"key": "XDG_SESSION_TYPE", "declared_in": ["app/lib/util/native/platform_check.dart:6"], "reads": ["app/lib/util/native/platform_check.dart:6"]},
-  {"key": "SNAP", "declared_in": ["app/lib/util/native/tray_helper.dart:36"], "reads": ["app/lib/util/native/tray_helper.dart:36"]},
-  {"key": "GTK_CSD", "declared_in": ["app/linux/my_application.cc:56"], "reads": ["app/linux/my_application.cc:56"]},
-  {"key": "webRTCEnabled", "kind": "literal constant, not an environment key", "declared_in": ["app/lib/provider/network/webrtc/signaling_provider.dart:22"], "reads": ["app/lib/config/init.dart:238"]},
-  {"key": "defaultPort", "kind": "literal constant, not an environment key", "declared_in": ["packages/localsend_isolates/lib/constants.dart:14", "packages/core/src/multicast/mod.rs:39", "cli/src/storage/config.rs:34"], "reads": ["app/lib/provider/network/server/server_provider.dart:132", "cli/src/app/mod.rs:155", "cli/src/app/target.rs:28"]},
-  {"key": "flutter.sdk", "kind": "property of local.properties (not tracked)", "declared_in": ["app/android/settings.gradle:5"], "reads": ["app/android/settings.gradle:5"]},
-  {"key": "keystore properties file", "kind": "file of secrets, not tracked", "declared_in": ["app/android/app/build.gradle:56"], "reads": ["app/android/app/build.gradle:56"]},
-  {"key": "rust_input, rust_root, dart_output", "kind": "configuration of the binding generator", "declared_in": ["packages/localsend_isolates/flutter_rust_bridge.yaml:1"], "reads": ["packages/localsend_isolates/flutter_rust_bridge.yaml"]},
-  {"key": "renameMethods", "kind": "configuration of the Dart code generators", "declared_in": ["app/build.yaml:19","packages/localsend_isolates/build.yaml:6"], "reads": ["app/build.yaml", "packages/localsend_isolates/build.yaml"]}
- ],
- "gaps": [
-  {"what": "the name rust_lib_localsend_app is declared by three modules (the pub package in rust_builder, the crate in rust, the Gradle build in rust_builder/android) and localsend_app by two (the pub package and the CMake project of Windows): here the colliding ones have name null, declared_name, and are named by their root", "class": "same_name_several_modules"},
-  {"what": "two workspaces share the root: the pub workspace _localsend_workspace and the Cargo workspace, which declares no name and is named by its root", "class": "two_workspaces_one_root"},
-  {"what": "the calls of the app cross a generated bridge: Dart (app and localsend_isolates) calls packages/localsend_isolates/lib/rust, generated by flutter_rust_bridge, which reaches the functions of packages/localsend_isolates/rust/src/api (58 public functions in 10 files) through 8,235 lines of generated Rust; the route is joined at the Rust HTTP client and reached_from lists the way up by hand", "class": "generated_bridge"},
-  {"what": "the host of every protocol call is a peer found at run time: caller and route are joined by method and path alone, and both ends are the same crate on two devices", "class": "address_at_run_time"},
-  {"what": "the routes are the arms of one match on method and path in packages/core/src/http/server/mod.rs, no router declares them; /api/localsend/v1/info and /api/localsend/v2/info share one arm", "class": "hand_written_router"},
-  {"what": "GET /api/localsend/v1/info has no caller: it answers clients of other versions", "class": "route_without_caller"},
-  {"what": "GET / has no caller in code: a person opens the address shown by app/lib/pages/web_share_page.dart or by the terminal client", "class": "route_without_caller"},
-  {"what": "the version 3 client calls POST /api/localsend/v3/prepare-upload, /v3/upload and /v3/cancel (packages/core/src/http/client/v3.rs, lines 157, 221 and 263), which no server of this repository serves", "class": "caller_without_route"},
-  {"what": "the version 3 client is built by no caller of the app or of the terminal client: both ask for version 2", "class": "unreached_code"},
-  {"what": "the signaling connection, the WebRTC reception and the STUN server are behind webRTCEnabled, a constant that is false", "class": "unreached_code"},
-  {"what": "the 10 integration tests of packages/core, the tests of localsend_isolates and the stress_send example (packages/core/examples/stress_send.rs:6) call the routes too; their calls are not listed as callers", "class": "test_callers_not_listed"},
-  {"what": "215 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page", "class": "actions_not_enumerated"},
-  {"what": "the dialogs of app/lib/widget/dialogs are not pages: none has a route and each is opened by a page of the list", "class": "dialogs_not_pages"},
-  {"what": "the pages are pushed by code (Routerino and the navigator key): no line declares a path for them", "class": "navigation_without_paths"},
-  {"what": "about 30 preferences of the settings are grouped in one store, app-settings/settings; PersistenceService has one getter and one setter for each", "class": "stores_grouped"},
-  {"what": "the platform preferences on Android, iOS, macOS and Linux are written by the shared_preferences plugin, a dependency", "class": "store_in_dependency"},
-  {"what": "app/lib/gen (61 files), the .mapper.dart files, packages/localsend_isolates/lib/rust and rust/src/frb_generated.rs are generated and tracked", "class": "generated_code"},
-  {"what": "support/submodules/flutter is a git submodule that is not in the checkout", "class": "submodule_absent"},
-  {"what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module, whose 19 Dart files were not read beyond the variables they read", "class": "vendored_code"},
-  {"what": "the plugin rust_builder has one native build per platform (CMake on Linux and Windows, a podspec on iOS and macOS, Gradle on Android): only the Gradle one is a module", "class": "native_builds_of_a_plugin"}
- ]
 }

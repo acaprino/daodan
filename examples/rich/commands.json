@@ -454,21 +454,18 @@
   {
    "kind": "builds",
    "unit": "rich",
-   "root": ".",
+   "root": "docs",
    "argv": [
-    "cd",
-    "docs;",
     "make",
     "html"
    ],
-   "shell": true,
    "declared_in": "Makefile:15",
    "has": "cd docs; make html",
    "inside": "Makefile",
    "configured_in": "docs/source/conf.py:40",
    "source": "project",
    "grade": "dichiarato",
-   "what": "Changes to docs/ and runs the html target of the Sphinx Makefile.",
+   "what": "Runs the html target of the Sphinx Makefile in docs/.",
    "in_daodan": "not measured"
   },
   {
@@ -1110,18 +1107,6 @@
  ],
  "logins": [],
  "gaps": [
-  {
-   "class": "not_started",
-   "unit": "rich",
-   "what": "the rich library is not started",
-   "why": "rich is imported by Python programs; only its demos (python -m rich and module demos) and the example scripts run, as one-shot programs."
-  },
-  {
-   "class": "not_started",
-   "unit": null,
-   "what": "nothing starts the whole system together",
-   "why": "Rich is one library with demos and examples; there is no set of parts that run together."
-  },
   {
    "class": "no_ui_tests",
    "unit": "rich",

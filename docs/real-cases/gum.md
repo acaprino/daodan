@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 1 |
 | stores | 0 |
-| declared commands | 5 |
-| proposed commands | 3 |
+| declared commands | 8 |
+| proposed commands | 0 |
 | environment variables | 3 |
 | of which secret | 0 |
 | logins | 0 |
@@ -176,9 +176,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/gum/v2 | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.7", "declared_in": "go.mod:3"}]` | Go, Kong, Bubble Tea, Bubbles, Glamour, Lip Gloss |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/gum/v2 | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.7", "declared_in": "go.mod:3"}]` | Go, Kong, Bubble Tea, Bubbles, Glamour, Lip Gloss | yes | Command-line tool of interactive prompts, pickers, spinners and text formatting for shell scripts, built on Bubble Tea and Lip Gloss. |
 
 ## 7. Edges between modules
 
@@ -238,21 +238,20 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | charm.land/gum/v2 | . | go, install, charm.land/gum/v2@latest | project | dichiarato | README.md:140 | go install charm.land/gum/v2@latest | Installs the latest published CLI, which may differ from the pinned checkout. | not measured | yes |  |  |  |
-| starts | charm.land/gum/v2 | . | gum, input | project | dichiarato | README.md:188 | gum input | Prompts for input and prints the submitted line. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |
-| starts | charm.land/gum/v2 | . | gum, choose, fix, feat, docs, style, refactor, test, chore, revert | project | dichiarato | README.md:31 | gum choose | Prompts the caller to select a commit type. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |
-| starts | charm.land/gum/v2 | . | gum, spin, --spinner, dot, --title, Buying Bubble Gum..., --, sleep, 5 | project | dichiarato | README.md:293 | gum spin --spinner dot | Shows a spinner while the documented sleep example runs. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |
-| starts | charm.land/gum/v2 | . | gum, format, --, # Gum Formats, - Markdown, - Code, - Template, - Emoji | project | dichiarato | README.md:351 | gum format -- | Formats the supplied short Markdown document. | not measured | yes |  |  | This documented example assumes an installed Gum binary on PATH. |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | surface | interactive | note | runner | scope | evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | charm.land/gum/v2 | . | go, install, charm.land/gum/v2@latest | project | dichiarato | README.md:140 | go install charm.land/gum/v2@latest | Installs the latest published CLI, which may differ from the pinned checkout. | not measured | yes |  |  |  |  |  |  |
+| starts | charm.land/gum/v2 | . | gum, input | project | dichiarato | README.md:188 | gum input | Prompts for input and prints the submitted line. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |  |  |  |
+| starts | charm.land/gum/v2 | . | gum, choose, fix, feat, docs, style, refactor, test, chore, revert | project | dichiarato | README.md:31 | gum choose | Prompts the caller to select a commit type. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |  |  |  |
+| starts | charm.land/gum/v2 | . | gum, spin, --spinner, dot, --title, Buying Bubble Gum..., --, sleep, 5 | project | dichiarato | README.md:293 | gum spin --spinner dot | Shows a spinner while the documented sleep example runs. | not measured | yes | tui | yes | This documented example assumes an installed Gum binary on PATH. |  |  |  |
+| starts | charm.land/gum/v2 | . | gum, format, --, # Gum Formats, - Markdown, - Code, - Template, - Emoji | project | dichiarato | README.md:351 | gum format -- | Formats the supplied short Markdown document. | not measured | yes |  |  | This documented example assumes an installed Gum binary on PATH. |  |  |  |
+| starts | charm.land/gum/v2 | . | go, run, ., input | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Runs the pinned input command directly. | not measured |  | tui | yes |  |  |  |  |
+| tests | charm.land/gum/v2 | . | go, test, ./... | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Runs the Go unit tests of the module (the filter package). | not measured |  |  |  |  | go test | unit | filter/filter_test.go:10 |
+| builds | charm.land/gum/v2 | . | go, build, ./... | convention | dichiarato | go.mod:1 | module charm.land/gum/v2 | Compiles every package of the module, including the gum binary. | not measured |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan | surface | interactive | runner | scope |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | charm.land/gum/v2 | . | go, run, ., input | proposal | proposto | Runs the pinned input command directly. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | main.go:32, input/command.go:19, README.md:188 | not measured | tui | yes |  |  |
-| builds | charm.land/gum/v2 | . | go, build, -o, gum, . | proposal | proposto | Builds the local terminal CLI executable. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | go.mod:1, main.go:32, Dockerfile:2 | not measured |  |  |  |  |
-| tests | charm.land/gum/v2 | . | go, test, ./... | proposal | proposto | Runs Go tests for the pinned module. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | go.mod:1, filter/filter_test.go:10 | not measured |  |  | go test | unit |
+None.
 
 ## 16. Environment variables and credentials
 

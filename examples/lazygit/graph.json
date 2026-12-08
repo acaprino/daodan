@@ -29,7 +29,10 @@
         "tcell",
         "Git",
         "just"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing."
     }
   ],
   "module_edges": [],

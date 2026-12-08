@@ -130,19 +130,12 @@
    "root": ".",
    "argv": [
     "pnpm",
-    "run",
-    "cli:build",
-    "&&",
-    "cross-env",
-    "PAKE_CREATE_APP=1",
-    "node",
-    "tests/index.js"
+    "test"
    ],
    "source": "project",
    "grade": "dichiarato",
    "declared_in": "package.json:50",
    "has": "\"test\": \"pnpm run cli:build && cross-env PAKE_CREATE_APP=1 node tests/index.js\"",
-   "shell": true,
    "runner": "node",
    "scope": "integration",
    "needs": {
@@ -266,12 +259,15 @@
    "declared_in": "scripts/risk-tier.mjs:74",
    "has": "node tests/integration/ipc-security.mjs",
    "interface": "App window",
-   "surface": "desktop",
+   "surface": "webview",
    "runner": "node",
    "scope": "ui",
    "note": "named as a gate of the ipc-permission tier in scripts/risk-tier.mjs; run by hand on macOS, no workflow runs it",
    "what": "Checks on a real macOS WebView that only the packaged origins reach the IPC commands and what a download discloses.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",
@@ -310,7 +306,10 @@
    },
    "note": "only the file's header comment writes the command; the other tests/browser/*.mjs files are run the same way",
    "what": "Runs the injected style helper in a Playwright browser.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",
@@ -326,7 +325,7 @@
    "has": "node tests/blocking/run.mjs",
    "from_docs": true,
    "interface": "App window",
-   "surface": "desktop",
+   "surface": "webview",
    "runner": "node",
    "scope": "ui",
    "needs": {
@@ -339,7 +338,10 @@
    },
    "note": "written in the file's header comment; macOS only (tests/blocking/run.mjs:64)",
    "what": "Loads each page of tests/blocking/sites.txt in an offscreen WKWebView with and without the built-in blocking and fails a page that loses its content.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "tests",
@@ -577,7 +579,10 @@
    },
    "note": "a wrapper of the crate in src-tauri; the CLI builds with tauri build --config src-tauri/.pake/tauri.conf.json --features cli-build instead (bin/builders/BaseBuilder.ts:522)",
    "what": "Builds the template app (src-tauri with its own pake.json) into installers.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "builds",
@@ -593,7 +598,10 @@
    "declared_in": "package.json:43",
    "has": "\"build:debug\": \"tauri build --debug\"",
    "what": "Builds the template app with a debug profile.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "builds",
@@ -632,7 +640,10 @@
     }
    ],
    "what": "Builds a universal macOS app of the template.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "builds",
@@ -862,7 +873,7 @@
    "declared_in": "package.json:47",
    "has": "\"cli\": \"cross-env NODE_ENV=development rollup -c -w\"",
    "interface": "App window",
-   "surface": "desktop",
+   "surface": "webview",
    "port": null,
    "interactive": true,
    "also_in": [
@@ -895,7 +906,7 @@
    "declared_in": "package.json:41",
    "has": "\"dev\": \"pnpm run tauri dev\"",
    "interface": "App window",
-   "surface": "desktop",
+   "surface": "webview",
    "port": null,
    "also_in": [
     "package.json:40"
@@ -910,7 +921,10 @@
    },
    "note": "tauri dev compiles and runs the crate pake in src-tauri (the shell); no dev server: frontendDist is ../dist (src-tauri/tauri.conf.json:18) and the window loads the URL of src-tauri/pake.json:4; start (package.json:40) runs pnpm run dev",
    "what": "Starts the template app (src-tauri with its own pake.json) in development mode.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "targets": [
+    "pake"
+   ]
   },
   {
    "kind": "starts",

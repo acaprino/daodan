@@ -539,67 +539,6 @@
       }
     },
     {
-      "kind": "builds",
-      "unit": ":app",
-      "root": "android",
-      "argv": [
-        "./gradlew",
-        ":app:assembleDebug"
-      ],
-      "rests_on": [
-        "android/app/build.gradle:1",
-        "android/settings.gradle:1",
-        "android/gradlew",
-        "capacitor.config.json:6"
-      ],
-      "why": "The Android application plugin supplies a debug assembly task, and the Gradle wrapper is checked in.",
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Build the Android debug app with the synchronized web bundle.",
-      "in_daodan": "not measured",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "ci"
-          ],
-          "declared_in": ".github/workflows/CI.yml:27"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "run",
-            "build"
-          ],
-          "declared_in": ".github/workflows/capacitor-sync.yml:36"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npx",
-            "cap",
-            "sync",
-            "android"
-          ],
-          "declared_in": ".github/workflows/capacitor-sync.yml:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "JDK 21",
-            "at": "android/app/capacitor.build.gradle:5"
-          },
-          {
-            "name": "Android SDK 36",
-            "at": "android/variables.gradle:3"
-          }
-        ]
-      }
-    },
-    {
       "kind": "starts",
       "unit": ":app",
       "root": "android",
@@ -792,69 +731,6 @@
       "root": "android",
       "argv": [
         "./gradlew",
-        ":app:testDebugUnitTest"
-      ],
-      "rests_on": [
-        "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java",
-        "android/app/build.gradle:39",
-        "android/gradlew",
-        "capacitor.config.json:6"
-      ],
-      "why": "The Android application plugin and sample JUnit source set provide the debug unit-test task.",
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Run the generated Android JVM sample test.",
-      "in_daodan": "not measured",
-      "runner": "JUnit",
-      "scope": "unit",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "ci"
-          ],
-          "declared_in": ".github/workflows/CI.yml:27"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npm",
-            "run",
-            "build"
-          ],
-          "declared_in": ".github/workflows/capacitor-sync.yml:36"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npx",
-            "cap",
-            "sync",
-            "android"
-          ],
-          "declared_in": ".github/workflows/capacitor-sync.yml:38"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "JDK 21",
-            "at": "android/app/capacitor.build.gradle:5"
-          },
-          {
-            "name": "Android SDK 36",
-            "at": "android/variables.gradle:3"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "tests",
-      "unit": ":app",
-      "root": "android",
-      "argv": [
-        "./gradlew",
         ":app:connectedDebugAndroidTest"
       ],
       "rests_on": [
@@ -918,6 +794,121 @@
         ]
       },
       "note": "The inherited sample asserts com.getcapacitor.app, but the configured application ID is io.ionic.conference.react. That assertion is expected to fail at this pin."
+    },
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        ":app:test"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "android/settings.gradle:1",
+      "has": "include ':app'",
+      "evidence": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:14",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync",
+            "android"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 21",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "Android SDK 36",
+            "at": "android/variables.gradle:3"
+          }
+        ]
+      },
+      "what": "Unit tests of the Android shell.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": "android",
+      "argv": [
+        "./gradlew",
+        ":app:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "android/settings.gradle:1",
+      "has": "include ':app'",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/CI.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "cap",
+            "sync",
+            "android"
+          ],
+          "declared_in": ".github/workflows/capacitor-sync.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 21",
+            "at": "android/app/capacitor.build.gradle:5"
+          },
+          {
+            "name": "Android SDK 36",
+            "at": "android/variables.gradle:3"
+          }
+        ]
+      },
+      "what": "Builds the Android shell with the synchronized web bundle.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

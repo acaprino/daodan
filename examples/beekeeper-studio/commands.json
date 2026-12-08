@@ -126,7 +126,7 @@
       ],
       "port": 3003,
       "port_in": "apps/studio/vite.config.mjs:67",
-      "surface": "desktop",
+      "surface": "webview",
       "before": [
         {
           "root": ".",
@@ -292,7 +292,7 @@
       ],
       "port": 3003,
       "port_in": "apps/studio/vite.config.mjs:67",
-      "surface": "desktop",
+      "surface": "webview",
       "what": "Starts the full desktop application (UI Kit build, esbuild main/utility watch, Vite renderer on 3003, and Electron).",
       "in_daodan": "not measured",
       "before": [
@@ -310,6 +310,9 @@
           },
           "declared_in": ".github/workflows/studio-test.yml:59"
         }
+      ],
+      "targets": [
+        "beekeeper-studio"
       ]
     },
     {
@@ -405,6 +408,9 @@
       "also_in": [
         "package.json:14",
         "CLAUDE.md:48"
+      ],
+      "targets": [
+        "beekeeper-studio"
       ]
     },
     {
@@ -478,7 +484,7 @@
     },
     {
       "kind": "tests",
-      "unit": null,
+      "unit": "bks-root",
       "root": ".",
       "argv": [
         "pnpm",
@@ -490,7 +496,7 @@
       "has": "\"test:unit\": \"pnpm -F beekeeper-studio test:unit && pnpm -F ui-kit test\"",
       "what": "Runs Studio and UI Kit unit test scripts from the workspace root.",
       "in_daodan": "not measured",
-      "whole_system": true,
+      "whole_system": false,
       "runner": "vitest",
       "scope": "unit",
       "before": [
@@ -511,6 +517,10 @@
       ],
       "also_in": [
         "CLAUDE.md:54"
+      ],
+      "targets": [
+        "beekeeper-studio",
+        "@beekeeperstudio/ui-kit"
       ]
     },
     {
@@ -670,7 +680,7 @@
       ],
       "runner": "playwright",
       "scope": "ui",
-      "surface": "desktop",
+      "surface": "webview",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:23",
@@ -705,7 +715,7 @@
       ],
       "runner": "playwright",
       "scope": "ui",
-      "surface": "desktop",
+      "surface": "webview",
       "env": {
         "ELECTRON_ENABLE_LOGGING": "1",
         "ELECTRON_DISABLE_SANDBOX": "1",
@@ -764,7 +774,7 @@
       ],
       "runner": "playwright",
       "scope": "ui",
-      "surface": "desktop",
+      "surface": "webview",
       "env": {
         "ELECTRON_ENABLE_LOGGING": "1",
         "ELECTRON_DISABLE_SANDBOX": "1",
@@ -1428,24 +1438,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "bks-root",
-      "what": "bks-root has no runtime of its own",
-      "why": "Private pnpm workspace root; its bks:dev and electron:serve scripts delegate to apps/studio."
-    },
-    {
-      "class": "no_tests",
-      "unit": "html",
-      "what": "apps/ui-kit/examples/html has no test suite",
-      "why": "Standalone Vite HTML demo with dev, build, and preview scripts only."
-    },
-    {
-      "class": "no_tests",
-      "unit": "react",
-      "what": "apps/ui-kit/examples/react has no test suite",
-      "why": "Standalone Vite React demo with dev, build, lint, and preview scripts only."
-    },
     {
       "class": "no_debug",
       "unit": "@beekeeperstudio/ui-kit",

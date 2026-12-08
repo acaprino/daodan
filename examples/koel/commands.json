@@ -740,24 +740,16 @@
       "unit": "koel/koel",
       "root": ".",
       "argv": [
-        "cd",
-        "$KOEL_ROOT",
-        "&&",
         "php",
         "artisan",
-        "schedule:run",
-        ">>",
-        "/dev/null",
-        "2>&1"
+        "schedule:run"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "app/Console/Commands/InstallSchedulerCommand.php:34",
       "has": "php artisan schedule:run",
       "port": null,
       "what": "The cron line, every minute, that runs the daily jobs.",
-      "note": "The line builds the folder with base_path(); $KOEL_ROOT stands for it.",
       "in_daodan": "not measured"
     },
     {
@@ -765,14 +757,10 @@
       "unit": "koel",
       "root": ".",
       "argv": [
-        "vp",
-        "build",
-        "&&",
         "pnpm",
         "run",
-        "build:sw"
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:24",

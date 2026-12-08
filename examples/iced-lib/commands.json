@@ -432,7 +432,19 @@
             "at": ".github/workflows/test.yml:23"
           }
         ]
-      }
+      },
+      "targets": [
+        "iced",
+        "iced_core",
+        "iced_futures",
+        "iced_graphics",
+        "iced_highlighter",
+        "iced_runtime",
+        "iced_vello_cpu",
+        "iced_wgpu",
+        "iced_widget",
+        "iced_winit"
+      ]
     },
     {
       "kind": "tests",
@@ -506,6 +518,111 @@
           }
         ]
       }
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_beacon",
+      "root": "beacon",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "beacon/Cargo.toml:2",
+      "has": "name = \"iced_beacon\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_debug",
+      "root": "debug",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "debug/Cargo.toml:2",
+      "has": "name = \"iced_debug\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_devtools",
+      "root": "devtools",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "devtools/Cargo.toml:2",
+      "has": "name = \"iced_devtools\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_program",
+      "root": "program",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "program/Cargo.toml:2",
+      "has": "name = \"iced_program\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_renderer",
+      "root": "renderer",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "renderer/Cargo.toml:2",
+      "has": "name = \"iced_renderer\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_selector",
+      "root": "selector",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "selector/Cargo.toml:2",
+      "has": "name = \"iced_selector\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "iced_tester",
+      "root": "tester",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "tester/Cargo.toml:2",
+      "has": "name = \"iced_tester\"",
+      "what": "Compiles the crate, which has no test of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -560,12 +677,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "iced",
-      "what": "The root library has no executable startup.",
-      "why": "Run a workspace example package or a downstream application to exercise the library."
-    },
     {
       "class": "no_debug",
       "unit": "iced",

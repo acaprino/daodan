@@ -150,11 +150,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| zustand | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm |
-| zustand-demo | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite |
-| zustand-starter | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zustand | library | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm | no | State management library for React, with a vanilla store and optional middleware such as persistence. |
+| zustand-demo | example | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite | no | Vite and React demo page of Zustand, with a 3D scene and the code snippets. |
+| zustand-starter | example | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite | no | Vite and React starter example: a counter kept in a Zustand store. |
 
 ## 7. Edges between modules
 
@@ -203,19 +203,19 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | before | runner | surface | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | zustand |  | . | npm, install, zustand | project | dichiarato | README.md:24 | npm install zustand | Installs the published package from a separate consumer app. | not measured | yes |  |  |  |  |
-| prepares | zustand |  | . | pnpm, install | ci | dichiarato | .github/workflows/test.yml:24 | pnpm install | Installs the root development dependencies. | not measured |  |  |  |  |  |
-| builds | zustand |  | . | pnpm, run, build | ci | dichiarato | .github/workflows/test.yml:29 | pnpm run build | Builds root package entry points and emits the distributions. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` |  |  |  |
-| builds | zustand |  | . | pnpm, run, build-watch | project | dichiarato | CONTRIBUTING.md:61 | pnpm run build-watch | Watches changes and rebuilds the library Rollup targets. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` |  |  |  |
-| tests | zustand |  | . | pnpm, run, test | project | dichiarato | CONTRIBUTING.md:62 | pnpm run test | Runs the contributor's combined checks and Vitest suite. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` | Vitest |  |  |
-| tests | zustand |  | . | pnpm, run, test:spec | ci | dichiarato | .github/workflows/test.yml:28 | pnpm run test:spec | Runs the isolated Vitest suite. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` | Vitest |  |  |
-| prepares | zustand-starter |  | examples/starter | pnpm, install | project | dichiarato | examples/starter/README.md:12 | pnpm install | Installs the starter's own dependencies; its Zustand comes from the registry. | not measured | yes |  |  |  |  |
-| starts | zustand-starter | Vite starter | examples/starter | pnpm, dev | project | dichiarato | examples/starter/README.md:15 | pnpm dev | Starts the starter Vite development server. | not measured | yes | `[{"root": "examples/starter", "argv": ["pnpm", "install"], "declared_in": "examples/starter/README.md:12"}]` |  | web |  |
-| builds | zustand-starter |  | examples/starter | pnpm, run, build | project | dichiarato | examples/starter/package.json:8 | tsc && vite build | Type-checks and builds the starter browser application. | not measured |  |  |  |  |  |
-| starts | zustand-demo | Vite demo | examples/demo | pnpm, run, dev | project | dichiarato | examples/demo/package.json:7 | vite | Starts the independent Vite demo app. | not measured |  |  |  | web | Install the example's own dependencies first. |
-| builds | zustand-demo |  | examples/demo | pnpm, run, build | project | dichiarato | examples/demo/package.json:8 | vite build | Builds the full browser demo. | not measured |  |  |  |  |  |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | before | runner | scope | surface | note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | zustand |  | . | npm, install, zustand | project | dichiarato | README.md:24 | npm install zustand | Installs the published package from a separate consumer app. | not measured | yes |  |  |  |  |  |
+| prepares | zustand |  | . | pnpm, install | ci | dichiarato | .github/workflows/test.yml:24 | pnpm install | Installs the root development dependencies. | not measured |  |  |  |  |  |  |
+| builds | zustand |  | . | pnpm, run, build | ci | dichiarato | .github/workflows/test.yml:29 | pnpm run build | Builds root package entry points and emits the distributions. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` |  |  |  |  |
+| builds | zustand |  | . | pnpm, run, build-watch | project | dichiarato | CONTRIBUTING.md:61 | pnpm run build-watch | Watches changes and rebuilds the library Rollup targets. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` |  |  |  |  |
+| tests | zustand |  | . | pnpm, run, test | project | dichiarato | CONTRIBUTING.md:62 | pnpm run test | Runs the contributor's combined checks and Vitest suite. | not measured | yes | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` | vitest | unit |  |  |
+| tests | zustand |  | . | pnpm, run, test:spec | ci | dichiarato | .github/workflows/test.yml:28 | pnpm run test:spec | Runs the isolated Vitest suite. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` | vitest | unit |  |  |
+| prepares | zustand-starter |  | examples/starter | pnpm, install | project | dichiarato | examples/starter/README.md:12 | pnpm install | Installs the starter's own dependencies; its Zustand comes from the registry. | not measured | yes |  |  |  |  |  |
+| starts | zustand-starter | Vite starter | examples/starter | pnpm, dev | project | dichiarato | examples/starter/README.md:15 | pnpm dev | Starts the starter Vite development server. | not measured | yes | `[{"root": "examples/starter", "argv": ["pnpm", "install"], "declared_in": "examples/starter/README.md:12"}]` |  |  | web |  |
+| builds | zustand-starter |  | examples/starter | pnpm, run, build | project | dichiarato | examples/starter/package.json:8 | tsc && vite build | Type-checks and builds the starter browser application. | not measured |  |  |  |  |  |  |
+| starts | zustand-demo | Vite demo | examples/demo | pnpm, run, dev | project | dichiarato | examples/demo/package.json:7 | vite | Starts the independent Vite demo app. | not measured |  |  |  |  | web | Install the example's own dependencies first. |
+| builds | zustand-demo |  | examples/demo | pnpm, run, build | project | dichiarato | examples/demo/package.json:8 | vite build | Builds the full browser demo. | not measured |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -247,5 +247,4 @@ None.
 
 | what | why | class |
 | --- | --- | --- |
-| Standalone launch of the root library | The package is imported into applications. The two Vite packages can be started independently. | not_started |
 | Local documentation server | CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository. | outside_repository |

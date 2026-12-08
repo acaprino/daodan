@@ -601,7 +601,40 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/demos",
+        "@docs/styles-api",
+        "@mantine-tests/core",
+        "@mantine-tests/dates",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract",
+        "@mantinex/colors-generator",
+        "@mantinex/demo",
+        "@mantinex/dev-icons",
+        "@mantinex/mantine-header",
+        "@mantinex/mantine-logo",
+        "@mantinex/mantine-meta"
+      ]
     },
     {
       "kind": "builds",
@@ -712,7 +745,10 @@
       "surface": "web",
       "interface": "Mantine documentation",
       "port": 7545,
-      "port_in": "apps/mantine.dev/package.json:11"
+      "port_in": "apps/mantine.dev/package.json:11",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "starts",
@@ -780,7 +816,10 @@
       "surface": "web",
       "interface": "Mantine documentation",
       "port": 7545,
-      "port_in": "apps/mantine.dev/package.json:11"
+      "port_in": "apps/mantine.dev/package.json:11",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "starts",
@@ -848,7 +887,10 @@
       "surface": "web",
       "interface": "Mantine help centre",
       "port": 4817,
-      "port_in": "apps/help.mantine.dev/package.json:7"
+      "port_in": "apps/help.mantine.dev/package.json:7",
+      "targets": [
+        "help.mantine.dev"
+      ]
     },
     {
       "kind": "starts",
@@ -1375,7 +1417,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1436,7 +1481,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1497,7 +1545,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1558,7 +1609,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1619,7 +1673,10 @@
           }
         ]
       },
-      "interface": "Mantine help centre"
+      "interface": "Mantine help centre",
+      "targets": [
+        "help.mantine.dev"
+      ]
     },
     {
       "kind": "tests",
@@ -1687,7 +1744,7 @@
         "apps/mantine.dev/src/pages/contribute.mdx:23",
         ".github/workflows/publish.yml:79"
       ],
-      "runner": "npm script (Oxfmt, Syncpack, TypeScript, Oxlint, Stylelint, and Jest)",
+      "runner": "jest",
       "needs": {
         "tools": [
           {
@@ -1703,7 +1760,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1745,7 +1803,27 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/styles-api",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/tiptap"
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1787,7 +1865,27 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/styles-api",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/tiptap"
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1832,7 +1930,7 @@
           "root": "."
         }
       ],
-      "runner": "Mantine package export checks",
+      "runner": "tsx",
       "needs": {
         "tools": [
           {
@@ -1848,7 +1946,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -1893,7 +1992,7 @@
           "root": "."
         }
       ],
-      "runner": "Mantine entry-point checks",
+      "runner": "tsx",
       "needs": {
         "tools": [
           {
@@ -1912,7 +2011,8 @@
       },
       "also_in": [
         ".github/workflows/npm_test.yml:33"
-      ]
+      ],
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -1957,7 +2057,7 @@
           "root": "."
         }
       ],
-      "runner": "Mantine package conflict checks",
+      "runner": "tsx",
       "needs": {
         "tools": [
           {
@@ -1973,7 +2073,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -2018,7 +2119,7 @@
           "root": "."
         }
       ],
-      "runner": "Mantine manifest checks",
+      "runner": "tsx",
       "needs": {
         "tools": [
           {
@@ -2034,7 +2135,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -2079,7 +2181,7 @@
           "root": "."
         }
       ],
-      "runner": "Mantine package file checks",
+      "runner": "tsx",
       "needs": {
         "tools": [
           {
@@ -2095,7 +2197,8 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "scope": "integration"
     },
     {
       "kind": "tests",
@@ -2139,7 +2242,11 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@mantine/charts"
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -2209,12 +2316,13 @@
       "unit": "@mantine/mcp-server",
       "root": "packages/@mantine/mcp-server",
       "argv": [
-        "mcp-server"
+        "node",
+        "bin/mcp-server.cjs"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
-      "declared_in": "packages/@mantine/mcp-server/bin/mcp-server.cjs:6",
-      "has": "Usage: mcp-server",
+      "declared_in": "packages/@mantine/mcp-server/package.json:44",
+      "has": "\"bin\": \"./bin/mcp-server.cjs\"",
       "what": "Installed package entry point for a local MCP client over stdio. Default data source is the hosted documentation JSON.",
       "in_daodan": "not measured",
       "needs": {
@@ -2238,7 +2346,20 @@
             "at": "packages/@mantine/mcp-server/src/server.ts:9"
           }
         ]
-      }
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "exec",
+            "tsx",
+            "scripts/build",
+            "mcp-server"
+          ],
+          "declared_in": "scripts/llm/mcp-local-smoke.ts:63"
+        }
+      ]
     },
     {
       "kind": "debug",
@@ -2427,18 +2548,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "@mantine/core",
-      "what": "Standalone library application",
-      "why": "A consuming React app or the workspace's Storybook supplies a running UI."
-    },
-    {
-      "class": "no_login",
-      "unit": "docs",
-      "what": "Local catalogue or documentation login",
-      "why": "The mapped Storybook, docs and MCP surfaces are available without application sign-in."
-    },
-    {
       "class": "other_kind",
       "unit": "mantine-a91763c0e2",
       "what": "Package release and deployment",
@@ -2450,9 +2559,10 @@
       "why": "Root package.json:56 runs these checks alongside Jest in the composite npm test workflow."
     },
     {
-      "class": "not_started",
-      "what": "Production launch of the two Next.js static exports via npm run start.",
-      "why": "The docs and help manifests declare next start, while both Next configurations emit a static export. The build outputs are served as static files."
+      "class": "no_login",
+      "unit": null,
+      "what": "Local catalogue or documentation login",
+      "why": "The mapped Storybook, docs and MCP surfaces are available without application sign-in."
     }
   ]
 }

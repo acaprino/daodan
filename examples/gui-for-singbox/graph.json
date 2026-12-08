@@ -24,7 +24,10 @@
           "version": "1.27.3",
           "declared_in": "go.mod:3"
         }
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview."
     },
     {
       "name": "frontend",
@@ -45,7 +48,10 @@
         "vue-router",
         "vue-i18n",
         "wails"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview."
     }
   ],
   "module_edges": [

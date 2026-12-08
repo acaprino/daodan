@@ -1,118 +1,2052 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "heroui",
- "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
- "made": "2026-12-02",
- "commands": [
-  {"kind": "prepares", "unit": "heroui", "root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/common-actions/install/action.yml:31", "has": "run: pnpm install --frozen-lockfile", "needs": {"tools": [{"name": "pnpm", "at": ".github/common-actions/install/action.yml:8"}, {"name": "node from .nvmrc", "at": ".github/common-actions/install/action.yml:16"}]}, "what": "Installs all workspace dependencies from pnpm-lock.yaml; triggers root prepare (husky), root postinstall (typegen:docs), and @heroui/docs postinstall (fumadocs-mdx).", "note": "Every job of QA.yaml and release.yml runs it through the ./.github/common-actions/install composite action.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "root": ".", "argv": ["pnpm", "i", "--hoist"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "CONTRIBUTING.md:136", "has": "pnpm i --hoist", "also_in": ["AGENTS.md:52"], "what": "Documented local dependency installation for the pnpm workspace.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "targets": ["@heroui/testing", "@heroui/react"], "root": ".", "argv": ["pnpm", "--filter", "@heroui/testing", "exec", "playwright", "install", "--with-deps", "chromium"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/QA.yaml:56", "has": "run: pnpm --filter @heroui/testing exec playwright install --with-deps chromium", "also_in": [".github/workflows/release.yml:40"], "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}], "what": "Installs Playwright Chromium and its OS dependencies for @heroui/react's react-browser Vitest project.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "targets": ["@heroui/testing", "@heroui/react"], "root": ".", "argv": ["pnpm", "--filter", "@heroui/testing", "exec", "playwright", "install", "chromium"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "CONTRIBUTING.md:196", "has": "pnpm --filter @heroui/testing exec playwright install chromium", "also_in": ["AGENTS.md:84"], "what": "Documented one-time local Playwright Chromium install before running browser suites or pnpm test.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "root": ".", "argv": ["husky"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:45", "has": "\"prepare\": \"husky\"", "what": "Installs the Husky Git hooks; runs automatically on pnpm install.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "targets": ["@heroui/docs"], "root": ".", "argv": ["pnpm", "typegen:docs"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:46", "has": "\"postinstall\": \"pnpm typegen:docs\"", "what": "Runs Next.js route type generation in @heroui/docs automatically after pnpm install.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "heroui", "targets": ["@heroui/docs"], "root": ".", "argv": ["dotenv", "--", "pnpm", "--filter", "@heroui/docs", "typegen"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:39", "has": "\"typegen:docs\": \"dotenv -- pnpm --filter @heroui/docs typegen\"", "inside": "package.json:46", "what": "Loads .env and runs next typegen in @heroui/docs.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["node", "scripts/build-skills.mjs", "&&", "node", "scripts/build-theme-presets.mjs"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:7", "has": "\"predev\": \"node scripts/build-skills.mjs && node scripts/build-theme-presets.mjs\"", "also_in": ["apps/docs/package.json:9"], "what": "Packs each agent skill into apps/docs/public/skills/*.tar.gz and regenerates apps/docs/src/styles/theme-presets.css before dev and build.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["next", "typegen"], "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:16", "has": "\"typegen\": \"next typegen\"", "what": "Generates Next.js typed route definitions for @heroui/docs.", "in_daodan": "not measured"},
-  {"kind": "prepares", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["fumadocs-mdx"], "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:17", "has": "\"postinstall\": \"fumadocs-mdx\"", "what": "Compiles apps/docs/content MDX files into the generated apps/docs/.source modules after install.", "in_daodan": "not measured"},
-
-  {"kind": "builds", "unit": "heroui", "root": ".", "argv": ["pnpm", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/QA.yaml:27", "has": "run: pnpm build", "also_in": [".github/workflows/QA.yaml:92", ".github/workflows/release.yml:46"], "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}], "what": "Builds @heroui/styles and @heroui/react through Turborepo in CI.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "heroui", "root": ".", "argv": ["turbo", "build", "--filter=@heroui/styles", "--filter=@heroui/react"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:18", "has": "\"build\": \"turbo build --filter=@heroui/styles --filter=@heroui/react\"", "what": "Builds the published @heroui/styles and @heroui/react library packages.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "heroui", "interface": "Documentation site", "root": ".", "argv": ["dotenv", "--", "turbo", "build", "--filter=@heroui/docs"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:19", "has": "\"build:docs\": \"dotenv -- turbo build --filter=@heroui/docs\"", "needs": {"env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Loads .env and builds the @heroui/docs Next.js site through Turborepo (apps/docs/turbo.json overrides build.dependsOn to [] because docs imports @heroui/react and @heroui/styles from source).", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "heroui", "root": ".", "argv": ["turbo", "build", "--filter=@heroui/react"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:20", "has": "\"build:react\": \"turbo build --filter=@heroui/react\"", "what": "Builds @heroui/react and its dependency @heroui/styles through Turborepo.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "heroui", "interface": "Storybook", "root": ".", "argv": ["dotenv", "--", "turbo", "build", "--filter=@heroui/storybook"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:21", "has": "\"build:storybook\": \"dotenv -- turbo build --filter=@heroui/storybook\"", "what": "Loads .env and builds the static Storybook site through Turborepo.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "heroui", "interface": "Storybook", "root": ".", "argv": ["dotenv", "--", "pnpm", "build:storybook"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:22", "has": "\"build:sb\": \"dotenv -- pnpm build:storybook\"", "what": "Shorthand alias for build:storybook.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/react", "root": "packages/react", "argv": ["node", "scripts/build.mjs", "--tsc"], "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:49", "has": "\"build\": \"node scripts/build.mjs --tsc\"", "what": "Bundles @heroui/react with Rollup, adds use-client directives, copies styles.css, emits TypeScript declarations, and writes bundle sizes.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/react", "root": "packages/react", "argv": ["node", "scripts/build.mjs"], "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:50", "has": "\"build:fast\": \"node scripts/build.mjs\"", "what": "Bundles @heroui/react with Rollup without emitting TypeScript declarations.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/react", "root": "packages/react", "argv": ["rollup", "-c", "rollup.config.mjs", "--watch"], "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:48", "has": "\"dev\": \"rollup -c rollup.config.mjs --watch\"", "what": "Rebuilds @heroui/react on file changes in watch mode; does not exit.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/react", "root": "packages/react", "argv": ["node", "scripts/build-docs.mjs"], "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:51", "has": "\"build:agent-docs\": \"node scripts/build-docs.mjs\"", "what": "Generates packages/react/docs Markdown documentation for coding agents from apps/docs MDX and demos.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/styles", "root": "packages/styles", "argv": ["node", "scripts/build.mjs", "--tsc"], "source": "project", "grade": "dichiarato", "declared_in": "packages/styles/package.json:51", "has": "\"build\": \"node scripts/build.mjs --tsc\"", "what": "Bundles @heroui/styles recipes with Rollup, emits declarations, copies CSS layers into dist, and builds minified dist/heroui.min.css.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/styles", "root": "packages/styles", "argv": ["rollup", "-c", "rollup.config.mjs", "--watch"], "source": "project", "grade": "dichiarato", "declared_in": "packages/styles/package.json:52", "has": "\"dev\": \"rollup -c rollup.config.mjs --watch\"", "what": "Rebuilds @heroui/styles variant recipes on file changes in watch mode; does not exit.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/storybook", "interface": "Storybook", "root": "packages/storybook", "argv": ["storybook", "build"], "source": "project", "grade": "dichiarato", "declared_in": "packages/storybook/package.json:8", "has": "\"build\": \"storybook build\"", "what": "Builds the static Storybook output into storybook-static.", "in_daodan": "not measured"},
-  {"kind": "builds", "unit": "@heroui/docs", "interface": "Documentation site", "root": "apps/docs", "argv": ["next", "build"], "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:10", "has": "\"build\": \"next build\"", "before": [{"root": "apps/docs", "argv": ["node", "scripts/build-skills.mjs", "&&", "node", "scripts/build-theme-presets.mjs"], "declared_in": "apps/docs/package.json:9"}], "needs": {"commands": [{"name": "fumadocs-mdx (apps/docs postinstall)", "at": "apps/docs/package.json:17"}], "env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Builds the Next.js documentation site into .next; run via pnpm build so prebuild packs skill tarballs and updates theme-presets.css.", "note": "apps/docs/next.config.ts:145 sets typescript.ignoreBuildErrors: true.", "in_daodan": "not measured"},
-
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["pnpm", "test:browser"], "runner": "vitest", "scope": "ui", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/QA.yaml:59", "has": "run: pnpm test:browser", "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}, {"root": ".", "argv": ["pnpm", "--filter", "@heroui/testing", "exec", "playwright", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/QA.yaml:56"}], "what": "Runs @heroui/react's Playwright Chromium component tests in the PR QA workflow.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["pnpm", "test:coverage"], "runner": "vitest", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/QA.yaml:62", "has": "run: pnpm test:coverage", "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}], "what": "Runs @heroui/react's jsdom test suites with v8 coverage thresholds in the PR QA workflow.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["pnpm", "test"], "runner": "vitest", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:43", "has": "run: pnpm test", "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}, {"root": ".", "argv": ["pnpm", "--filter", "@heroui/testing", "exec", "playwright", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/release.yml:40"}], "what": "Runs every workspace member's test script (@heroui/react jsdom + Playwright browser suites and @heroui/docs Vitest suites) in the release workflow.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["turbo", "test"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "package.json:36", "has": "\"test\": \"turbo test\"", "needs": {"commands": [{"name": "pnpm --filter @heroui/testing exec playwright install chromium", "at": "CONTRIBUTING.md:196"}]}, "what": "Runs the test script of @heroui/react (jsdom + Playwright Chromium) and @heroui/docs through Turborepo after building dependencies.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["turbo", "test:browser", "--filter=@heroui/react"], "runner": "vitest", "scope": "ui", "source": "project", "grade": "dichiarato", "declared_in": "package.json:37", "has": "\"test:browser\": \"turbo test:browser --filter=@heroui/react\"", "needs": {"commands": [{"name": "pnpm --filter @heroui/testing exec playwright install chromium", "at": "CONTRIBUTING.md:196"}]}, "what": "Runs @heroui/react's Playwright Chromium component tests through Turborepo.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "heroui", "root": ".", "argv": ["turbo", "test:coverage", "--filter=@heroui/react"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "package.json:38", "has": "\"test:coverage\": \"turbo test:coverage --filter=@heroui/react\"", "what": "Runs @heroui/react's jsdom test suites with v8 coverage through Turborepo.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest", "run"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:55", "has": "\"test\": \"vitest run\"", "configured_in": "packages/react/vitest.config.ts:14", "needs": {"commands": [{"name": "pnpm --filter @heroui/testing exec playwright install chromium", "at": "CONTRIBUTING.md:196"}]}, "what": "Runs both Vitest projects of @heroui/react: react-jsdom (117 unit/SSR files) and react-browser (33 Playwright Chromium files).", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest"], "runner": "vitest", "scope": "unit", "interactive": true, "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:56", "has": "\"test:watch\": \"vitest\"", "configured_in": "packages/react/vitest.config.ts:14", "what": "Runs @heroui/react Vitest suites in interactive watch mode.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest", "run", "--project", "react-jsdom"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:57", "has": "\"test:jsdom\": \"vitest run --project react-jsdom\"", "configured_in": "packages/react/vitest.config.ts:58", "what": "Runs the 117 jsdom and SSR component test files of @heroui/react without a real browser.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest", "run", "--project", "react-browser"], "runner": "vitest", "scope": "ui", "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:58", "has": "\"test:browser\": \"vitest run --project react-browser\"", "configured_in": "packages/react/vitest.config.ts:77", "needs": {"commands": [{"name": "pnpm --filter @heroui/testing exec playwright install chromium", "at": "CONTRIBUTING.md:196"}]}, "what": "Runs the 33 Playwright Chromium browser component tests of @heroui/react against the real compiled Tailwind stylesheet.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest", "run", "--coverage", "--project", "react-jsdom"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:59", "has": "\"test:coverage\": \"vitest run --coverage --project react-jsdom\"", "configured_in": "packages/react/vitest.config.ts:22", "what": "Runs the react-jsdom tests with v8 coverage and enforces the CI threshold ratchet.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/react", "root": "packages/react", "argv": ["vitest", "related", "--changed", "--project", "react-jsdom"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "packages/react/package.json:60", "has": "\"test:changed\": \"vitest related --changed --project react-jsdom\"", "configured_in": "packages/react/vitest.config.ts:58", "what": "Runs react-jsdom tests related to files changed in git.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["vitest", "run"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:12", "has": "\"test\": \"vitest run\"", "configured_in": "apps/docs/vitest.config.ts:5", "needs": {"commands": [{"name": "fumadocs-mdx (generates apps/docs/.source imported via @/.source)", "at": "apps/docs/vitest.config.ts:13"}]}, "what": "Runs the 10 Vitest suites in apps/docs/tests in the node environment (vitest.config.ts supplies NEXT_PUBLIC_CDN_URL, NEXT_PUBLIC_APP_ENV, and NODE_ENV).", "note": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts is outside the tests/**/*.test.{ts,tsx} include glob and is not run.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["node", "test_skills_scripts.mjs"], "runner": "node", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:18", "has": "\"test:skills\": \"node test_skills_scripts.mjs\"", "what": "Exercises the heroui-react skill scripts against the production HeroUI MCP API (https://mcp-api.heroui.com).", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["node", "test_skills_scripts.mjs", "--env", "dev"], "runner": "node", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:19", "has": "\"test:skills:dev\": \"node test_skills_scripts.mjs --env dev\"", "needs": {"services": [{"name": "local HeroUI MCP API on http://localhost:8787", "at": "apps/docs/test_skills_scripts.mjs:39"}]}, "what": "Exercises the heroui-react skill scripts against a local HeroUI MCP API server on port 8787.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["node", "test_skills_scripts.mjs", "--env", "staging"], "runner": "node", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:20", "has": "\"test:skills:staging\": \"node test_skills_scripts.mjs --env staging\"", "what": "Exercises the heroui-react skill scripts against https://staging-mcp-api.heroui.com.", "in_daodan": "not measured"},
-  {"kind": "tests", "unit": "@heroui/docs", "root": "apps/docs", "argv": ["node", "test_skills_scripts.mjs", "--env", "production"], "runner": "node", "scope": "integration", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:21", "has": "\"test:skills:prod\": \"node test_skills_scripts.mjs --env production\"", "what": "Exercises the heroui-react skill scripts against https://mcp-api.heroui.com.", "in_daodan": "not measured"},
-
-  {"kind": "starts", "unit": "heroui", "interface": "Storybook", "root": ".", "argv": ["dotenv", "--", "turbo", "dev", "--filter=@heroui/storybook"], "port": 6006, "port_in": "packages/storybook/package.json:7", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "package.json:16", "has": "\"dev\": \"dotenv -- turbo dev --filter=@heroui/storybook\"", "what": "Loads .env and starts Storybook in development mode through Turborepo on port 6006.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "heroui", "interface": "Documentation site", "root": ".", "argv": ["dotenv", "--", "turbo", "dev", "--filter=@heroui/docs"], "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "package.json:17", "has": "\"dev:docs\": \"dotenv -- turbo dev --filter=@heroui/docs\"", "needs": {"env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Loads .env and starts the Next.js documentation site in development mode through Turborepo on port 3000.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "heroui", "interface": "Documentation site", "root": ".", "argv": ["dotenv", "--", "turbo", "start", "--filter=@heroui/docs"], "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "package.json:23", "has": "\"start:docs\": \"dotenv -- turbo start --filter=@heroui/docs\"", "needs": {"commands": [{"name": "pnpm build:docs", "at": "package.json:19"}], "env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Loads .env and serves the built Next.js documentation site through Turborepo on port 3000.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "heroui", "interface": "Storybook", "root": ".", "argv": ["dotenv", "--", "turbo", "start", "--filter=@heroui/storybook"], "port": null, "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "package.json:24", "has": "\"start:storybook\": \"dotenv -- turbo start --filter=@heroui/storybook\"", "what": "Forwards to @heroui/storybook's start script through Turborepo.", "note": "Broken at this commit: @heroui/storybook's start script runs storybook start, which Storybook 10 CLI does not provide.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "@heroui/storybook", "interface": "Storybook", "root": "packages/storybook", "argv": ["storybook", "dev", "--host", "127.0.0.1", "--port", "6006", "--no-open"], "port": 6006, "port_in": "packages/storybook/package.json:7", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "packages/storybook/package.json:7", "has": "\"dev\": \"storybook dev --host 127.0.0.1 --port 6006 --no-open\"", "what": "Starts Storybook with Vite on http://127.0.0.1:6006 for the component stories.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "@heroui/storybook", "interface": "Storybook", "root": "packages/storybook", "argv": ["storybook", "start"], "port": null, "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "packages/storybook/package.json:9", "has": "\"start\": \"storybook start\"", "what": "Declared start script for Storybook.", "note": "Broken at this commit: Storybook 10 CLI has no start subcommand; use storybook dev or serve storybook-static after storybook build.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "@heroui/docs", "interface": "Documentation site", "root": "apps/docs", "argv": ["next", "dev"], "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:8", "has": "\"dev\": \"next dev\"", "before": [{"root": "apps/docs", "argv": ["node", "scripts/build-skills.mjs", "&&", "node", "scripts/build-theme-presets.mjs"], "declared_in": "apps/docs/package.json:7"}], "needs": {"commands": [{"name": "fumadocs-mdx (apps/docs postinstall)", "at": "apps/docs/package.json:17"}], "env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Starts the Next.js documentation site in development mode; run via pnpm dev so predev packs skill tarballs and builds theme-presets.css.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": "@heroui/docs", "interface": "Documentation site", "root": "apps/docs", "argv": ["next", "start"], "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10", "surface": "web", "source": "project", "grade": "dichiarato", "declared_in": "apps/docs/package.json:11", "has": "\"start\": \"next start\"", "needs": {"commands": [{"name": "next build in apps/docs", "at": "apps/docs/package.json:10"}], "env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Serves the built Next.js documentation site on port 3000.", "in_daodan": "not measured"},
-  {"kind": "starts", "unit": null, "whole_system": true, "root": ".", "argv": ["dotenv", "--", "turbo", "dev", "--filter=@heroui/storybook", "--filter=@heroui/docs"], "ports": [{"service": "@heroui/storybook", "port": 6006, "port_in": "packages/storybook/package.json:7"}, {"service": "@heroui/docs", "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10"}], "surface": "web", "source": "proposal", "grade": "proposto", "rests_on": ["package.json:16", "package.json:17", "package.json:18", "turbo.json:19", "CONTRIBUTING.md:149", "CONTRIBUTING.md:164"], "why": "No script starts both Storybook and the documentation site together; Turborepo's persistent dev task accepts multiple --filter flags to run both web interfaces concurrently after installing dependencies and building the library packages.", "before": [{"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/common-actions/install/action.yml:31"}, {"root": ".", "argv": ["pnpm", "build"], "declared_in": ".github/workflows/QA.yaml:27"}], "needs": {"env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Installs dependencies, builds @heroui/styles and @heroui/react, and starts both Storybook (6006) and the documentation site (3000) together.", "in_daodan": "not measured"},
-
-  {"kind": "debug", "unit": "@heroui/docs", "interface": "Documentation site", "root": "apps/docs", "argv": ["next", "dev"], "env": {"NODE_OPTIONS": "--inspect"}, "port": 3000, "port_in": "apps/docs/src/utils/env.ts:10", "surface": "web", "source": "proposal", "grade": "proposto", "rests_on": ["apps/docs/package.json:8"], "why": "Next.js documents server-side debugging by running next dev with NODE_OPTIONS=--inspect; the start script is next dev.", "before": [{"root": "apps/docs", "argv": ["node", "scripts/build-skills.mjs", "&&", "node", "scripts/build-theme-presets.mjs"], "declared_in": "apps/docs/package.json:7"}], "needs": {"commands": [{"name": "fumadocs-mdx (apps/docs postinstall)", "at": "apps/docs/package.json:17"}], "env": [{"name": "NEXT_PUBLIC_CDN_URL", "at": "apps/docs/env.ts:7"}]}, "what": "Starts the Next.js documentation site with the Node.js inspector enabled.", "in_daodan": "not measured"}
- ],
- "environment": [
-  {"name": "NEXT_PUBLIC_CDN_URL", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds", "tests", "debug"], "read_in": ["apps/docs/env.ts:7", "apps/docs/env.ts:25", "apps/docs/src/utils/env.ts:26"], "required": true, "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:2", "how": "empty"}, {"where": "script", "at": "apps/docs/vitest.config.ts:32", "how": "literal"}], "what": "Base CDN URL validated as a required URL by apps/docs/env.ts for starting and building the docs site (apps/docs/vitest.config.ts:32 supplies http://localhost:3000 for Vitest only)."},
-  {"name": "NEXT_PUBLIC_APP_ENV", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds", "tests"], "read_in": ["apps/docs/env.ts:6", "apps/docs/next.config.ts:17", "apps/docs/src/utils/env.ts:4", "apps/docs/src/libs/posthog.ts:22"], "required": false, "default_in": "apps/docs/env.ts:6", "set_in": [{"where": "template", "at": "apps/docs/.env.example:1", "how": "empty"}, {"where": "script", "at": "apps/docs/vitest.config.ts:31", "how": "literal"}], "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture."},
-  {"name": "NEXT_PUBLIC_HEROUI_AGENT_ID", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:8", "apps/docs/src/lib/heroui-agent.ts:4"], "required": false, "default_in": "apps/docs/src/lib/heroui-agent.ts:1", "set_in": [{"where": "template", "at": "apps/docs/.env.example:12", "how": "empty"}], "what": "UUID of the HeroUI Docs Agent; falls back to DEFAULT_HEROUI_DOCS_AGENT_ID."},
-  {"name": "NEXT_PUBLIC_POSTHOG_HOST", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:9", "apps/docs/src/libs/posthog.ts:13"], "required": false, "feature": "PostHog skill-installation analytics", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:10", "how": "empty"}], "what": "PostHog ingest host used for server-side skill installation tracking in production."},
-  {"name": "NEXT_PUBLIC_POSTHOG_KEY", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:10", "apps/docs/src/libs/posthog.ts:6"], "required": false, "feature": "PostHog skill-installation analytics", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:11", "how": "empty"}], "what": "Public PostHog project key; without it skill-installation event tracking is disabled."},
-  {"name": "NEXT_PUBLIC_PRO_API_URL", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:11", "apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:28"], "required": false, "feature": "HeroUI Pro banner discount prices", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:7", "how": "empty"}], "what": "HeroUI Pro API base URL fetched from the browser to show banner discount pricing."},
-  {"name": "NEXT_PUBLIC_PRO_URL", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:12", "apps/docs/src/lib/pro-components.ts:34", "apps/docs/src/app/[lang]/(home)/components/pro-constants.ts:5", "apps/docs/src/app/[lang]/themes/constants.ts:42"], "required": false, "default_in": "apps/docs/src/lib/pro-components.ts:34", "set_in": [{"where": "template", "at": "apps/docs/.env.example:8", "how": "empty"}], "what": "Base URL of HeroUI Pro for catalog fetches and links; defaults to https://heroui.pro."},
-  {"name": "NEXT_PUBLIC_SHOW_PRE_SALE_BANNER", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:13", "apps/docs/src/app/[lang]/(home)/components/pro-constants.ts:3"], "required": false, "default_in": "apps/docs/env.ts:15", "set_in": [{"where": "template", "at": "apps/docs/.env.example:9", "how": "literal"}], "what": "Shows the HeroUI Pro pre-sale banner when set to true; defaults to false."},
-  {"name": "NODE_ENV", "secret": false, "units": ["@heroui/docs", "@heroui/react", "@heroui/storybook"], "used_for": ["starts", "builds", "tests"], "read_in": ["apps/docs/env.ts:32", "apps/docs/src/components/native/qr-preview-popover/qr-preview-popover.tsx:76", "packages/react/src/components/color-slider/color-slider.tsx:70", "packages/react/src/utils/collection-prop-injection.tsx:14", "packages/react/src/utils/dom.tsx:43", "packages/storybook/.storybook/utils/css-variable-reader.ts:52"], "required": false, "default_in": "apps/docs/env.ts:40", "set_in": [{"where": "script", "at": "apps/docs/vitest.config.ts:33", "how": "literal"}], "what": "Node environment (development or production); toggles dev-only warnings in @heroui/react, Storybook helpers, and the docs QR popover."},
-  {"name": "LOOPS_API_ENDPOINT", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:38", "apps/docs/src/app/api/newsletter/route.ts:14", "turbo.json:13"], "required": false, "default_in": "apps/docs/src/app/api/newsletter/route.ts:14", "set_in": [{"where": "template", "at": "apps/docs/.env.example:3", "how": "empty"}], "what": "Loops API base URL for POST /api/newsletter; defaults to https://app.loops.so/api/v1."},
-  {"name": "LOOPS_API_KEY", "secret": true, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:39", "apps/docs/src/app/api/newsletter/route.ts:13", "turbo.json:14"], "required": false, "feature": "newsletter subscription via Loops", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:4", "how": "empty"}], "what": "Loops bearer API key used by POST /api/newsletter; without it the route responds 500."},
-  {"name": "FEATUREBASE_API_ENDPOINT", "secret": false, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:35", "apps/docs/src/app/api/changelog/route.ts:14", "turbo.json:15"], "required": false, "default_in": "apps/docs/src/app/api/changelog/route.ts:14", "set_in": [{"where": "template", "at": "apps/docs/.env.example:5", "how": "empty"}], "what": "Featurebase API base URL for POST /api/changelog; defaults to https://do.featurebase.app/v2."},
-  {"name": "FEATUREBASE_API_KEY", "secret": true, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:36", "apps/docs/src/app/api/changelog/route.ts:13", "turbo.json:16"], "required": false, "feature": "changelog subscription via Featurebase", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:6", "how": "empty"}], "what": "Featurebase API key sent as X-API-Key by POST /api/changelog; without it the route responds 500."},
-  {"name": "HEROUI_AGENT_API_KEY", "secret": true, "units": ["@heroui/docs"], "used_for": ["starts", "builds"], "read_in": ["apps/docs/env.ts:37", "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:23"], "required": false, "feature": "HeroUI Docs Agent AI sidebar", "default_in": null, "set_in": [{"where": "template", "at": "apps/docs/.env.example:13", "how": "empty"}], "what": "Server-side HeroUI Agent API key used by POST /api/heroui-agent/auth-token; without it the route responds 503."},
-  {"name": "VERCEL_ENV", "secret": false, "units": ["heroui"], "used_for": ["builds"], "read_in": "turbo.json:11", "required": false, "default_in": null, "set_in": [], "what": "Listed in Turborepo globalEnv to isolate build caches across Vercel deployment environments."},
-  {"name": "STORYBOOK_READY_ONLY", "secret": false, "units": ["@heroui/storybook", "heroui"], "used_for": ["starts", "builds"], "read_in": ["packages/storybook/.storybook/main.ts:16", "turbo.json:12"], "required": false, "default_in": "packages/storybook/.storybook/main.ts:16", "set_in": [], "what": "When set to true, restricts Storybook to stories whose title starts with Components."},
-  {"name": "PLAYWRIGHT_BROWSERS_PATH", "secret": false, "units": ["heroui", "@heroui/react"], "used_for": ["tests"], "read_in": ["turbo.json:50", "turbo.json:56"], "required": false, "default_in": null, "set_in": [], "what": "Passed through by Turborepo test and test:browser tasks to locate custom Playwright browser binaries."},
-  {"name": "HEROUI_API_BASE", "secret": false, "units": ["@heroui/docs"], "used_for": ["tests"], "read_in": ["skills/heroui-react/scripts/get_component_docs.mjs:20", "skills/heroui-react/scripts/get_docs.mjs:22", "skills/heroui-react/scripts/get_source.mjs:13", "skills/heroui-react/scripts/get_styles.mjs:13", "skills/heroui-react/scripts/get_theme.mjs:12", "skills/heroui-react/scripts/list_components.mjs:12"], "required": false, "default_in": "skills/heroui-react/scripts/get_component_docs.mjs:20", "set_in": [{"where": "script", "at": "apps/docs/test_skills_scripts.mjs:117", "how": "variable"}], "what": "Base URL of the HeroUI React MCP API for the heroui-react skill scripts; defaults to https://mcp-api.heroui.com."},
-  {"name": "HEROUI_NATIVE_API_BASE", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["skills/heroui-native/scripts/get_component_docs.mjs:13", "skills/heroui-native/scripts/get_docs.mjs:15", "skills/heroui-native/scripts/get_theme.mjs:12", "skills/heroui-native/scripts/list_components.mjs:12"], "required": false, "default_in": "skills/heroui-native/scripts/get_component_docs.mjs:13", "set_in": [], "what": "Base URL of the HeroUI Native MCP API for the heroui-native skill scripts; defaults to https://native-mcp-api.heroui.com."},
-  {"name": "HEROUI_DOCS_SOURCE", "secret": false, "units": [], "used_for": ["starts"], "read_in": "skills/heroui-react/scripts/_local_docs.mjs:48", "required": false, "default_in": null, "set_in": [], "what": "Set to remote to bypass local node_modules/@heroui/react/docs lookups in the heroui-react skill scripts."},
-  {"name": "HEROUI_MIGRATION_DOCS_BASE", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["skills/heroui-migration/scripts/get_migration_guide.mjs:15", "skills/heroui-migration/scripts/get_component_migration_guides.mjs:14", "skills/heroui-migration/scripts/get_hooks_migration_guide.mjs:13", "skills/heroui-migration/scripts/get_styling_migration_guide.mjs:13"], "required": false, "default_in": "skills/heroui-migration/scripts/get_migration_guide.mjs:15", "set_in": [], "what": "Base URL of the migration MDX deployment read by the heroui-migration skill scripts."},
-  {"name": "HEROUI_STYLES_DIR", "secret": false, "units": [], "used_for": ["starts"], "read_in": "skills/heroui-theming/scripts/_styles_dir.mjs:60", "required": false, "default_in": null, "set_in": [], "what": "Explicit path to a local @heroui/styles directory for the heroui-theming skill scripts."},
-  {"name": "BASE_URL", "secret": false, "units": ["@heroui/docs"], "used_for": ["prepares"], "read_in": "apps/docs/skills/install.sh:20", "required": false, "default_in": "apps/docs/skills/install.sh:20", "set_in": [], "what": "Base URL used by install.sh to download skill tarballs; GET /install fills in the default host placeholder."},
-  {"name": "HEROUI_SKILL_SCOPE", "secret": false, "units": ["@heroui/docs"], "used_for": ["prepares"], "read_in": "apps/docs/skills/install.sh:16", "required": false, "default_in": "apps/docs/skills/install.sh:16", "set_in": [], "what": "Install scope (global or project) for install.sh when unpacking agent skills; defaults to global."},
-  {"name": "CODEX_HOME", "secret": false, "units": ["@heroui/docs"], "used_for": ["prepares"], "read_in": "apps/docs/skills/install.sh:24", "required": false, "default_in": "apps/docs/skills/install.sh:24", "set_in": [], "what": "Codex CLI configuration home directory used by install.sh; defaults to $HOME/.codex."},
-  {"name": "GITHUB_TOKEN", "secret": true, "units": ["heroui"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:65", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:65", "how": "secret"}], "what": "GitHub Actions token passed to changelogithub to create the GitHub Release during release.yml."},
-  {"name": "MCP_DISPATCH_TOKEN", "secret": true, "units": ["heroui"], "used_for": ["release"], "read_in": [".github/workflows/trigger-mcp-extraction.yml:20", ".github/workflows/trigger-mcp-extraction.yml:39"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/trigger-mcp-extraction.yml:20", "how": "secret"}, {"where": "ci", "at": ".github/workflows/trigger-mcp-extraction.yml:39", "how": "secret"}], "what": "GitHub token used by trigger-mcp-extraction.yml to dispatch docs-deployed events to heroui-inc/heroui-mcp."}
- ],
- "logins": [],
- "gaps": [
-  {"class": "no_login", "unit": null, "what": "Storybook and Documentation site have no user login", "why": "All documentation pages, search, public agent APIs, and Storybook are unauthenticated (apps/docs/src/app/.well-known/oauth-authorization-server/route.ts:14); the docs agent issues anonymous tokens."},
-  {"class": "external_account_required", "unit": "@heroui/docs", "what": "HeroUI Docs Agent sidebar, newsletter route, changelog route, and PostHog analytics", "why": "Each optional integration requires a real third-party API key (HEROUI_AGENT_API_KEY, LOOPS_API_KEY, FEATUREBASE_API_KEY, NEXT_PUBLIC_POSTHOG_KEY); core docs browsing, search, theme builder, and public agent APIs work without them."},
-  {"class": "not_started", "unit": "@heroui/react", "what": "the React component library", "why": "A library imported by consumer apps; Storybook and Documentation site render it."},
-  {"class": "not_started", "unit": "@heroui/styles", "what": "the Tailwind CSS v4 styles and recipes package", "why": "A stylesheet and variant-recipe library imported by @heroui/react, Storybook, and Documentation site."},
-  {"class": "not_started", "unit": "@heroui/testing", "what": "the shared Vitest test harness", "why": "A private library of Vitest configs and helpers imported by @heroui/react's tests."},
-  {"class": "not_started", "unit": "@heroui/standard", "what": "the shared ESLint, Prettier, and TypeScript config package", "why": "A private configuration package imported by workspace configs; has no runnable entry point."},
-  {"class": "no_tests", "unit": "@heroui/styles", "what": "no test suite", "why": "No test files or test script in packages/styles."},
-  {"class": "no_tests", "unit": "@heroui/storybook", "what": "no test suite", "why": "No test files or Storybook test-runner script in packages/storybook."},
-  {"class": "no_tests", "unit": "@heroui/testing", "what": "no test suite", "why": "No test files or test script in packages/testing."},
-  {"class": "no_tests", "unit": "@heroui/standard", "what": "no test suite", "why": "No test files or scripts in packages/standard."},
-  {"class": "no_ui_tests", "unit": "@heroui/storybook", "what": "Storybook interface", "why": "No Storybook test runner or Playwright/Cypress suite drives the Storybook app; @heroui/react's Playwright tests mount components directly via vitest-browser-react."},
-  {"class": "no_ui_tests", "unit": "@heroui/docs", "what": "Documentation site interface", "why": "apps/docs/vitest.config.ts runs 10 tests in the node environment and test_skills_scripts.mjs tests Node skill scripts; no browser test suite drives the Next.js site."},
-  {"class": "no_debug", "unit": "@heroui/storybook", "what": "Storybook", "why": "No debug configuration (.vscode has no launch.json); stories run in the browser."},
-  {"class": "port_not_declared", "unit": "@heroui/storybook", "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)", "why": "The start script names no port (and invokes a subcommand Storybook 10 does not implement)."},
-  {"class": "other_kind", "unit": "heroui", "what": "lint, lint:fix, lint:docs, lint:react, lint:storybook (package.json:25-29; CI QA.yaml:40, release.yml:34), format, format:fix (package.json:30-31), typecheck, typecheck:docs, typecheck:react, typecheck:storybook (package.json:32-35; CI QA.yaml:43, release.yml:37), version:bump, release (package.json:40-41; CI release.yml:63-84, QA.yaml:95 pkg-pr-new), clean, clean:cache, upli (package.json:42-44), and Husky Git hooks (.husky/pre-commit, .husky/commit-msg, .husky/post-merge, .husky/post-rebase)", "why": "Lint, format, type check, release, cleanup, dependency-upgrade, and Git-hook commands are outside the five command kinds."},
-  {"class": "other_kind", "unit": "@heroui/react", "what": "add:component (packages/react/package.json:52), lint (:53), typecheck (:54), prepack (:61), postpack (:62)", "why": "Component scaffolding, lint, type check, and release packaging are outside the five command kinds."},
-  {"class": "other_kind", "unit": "@heroui/styles", "what": "measure-size (packages/styles/package.json:53), clean (:54), lint (:55), prepack (:56), postpack (:57), typecheck (:58)", "why": "Bundle-size measurement, cleanup, lint, release packaging, and type check are outside the five command kinds."},
-  {"class": "other_kind", "unit": "@heroui/storybook", "what": "lint (packages/storybook/package.json:10), typecheck (:11)", "why": "Lint and type check are outside the five command kinds."},
-  {"class": "other_kind", "unit": "@heroui/testing", "what": "typecheck (packages/testing/package.json:19)", "why": "Type check is outside the five command kinds."},
-  {"class": "other_kind", "unit": "@heroui/docs", "what": "lint (apps/docs/package.json:13), lint:fix (:14), typecheck (:15)", "why": "Lint and type check are outside the five command kinds."},
-  {"class": "outside_repository", "unit": "@heroui/docs", "what": "test:skills:dev (local MCP API at http://localhost:8787), trigger-mcp-extraction.yml dispatch to heroui-inc/heroui-mcp, and the heroui.com multi-zone Website app", "why": "The HeroUI MCP API server (heroui-inc/heroui-mcp) and the heroui.com website app (heroui-inc/heroui-pro) live outside this repository."},
-  {"class": "not_established", "unit": "@heroui/storybook", "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)", "why": "Broken at this commit: Storybook 10 CLI does not provide a start subcommand; no static server command is declared for storybook-static."},
-  {"class": "not_established", "unit": "@heroui/docs", "what": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts", "why": "This test file sits outside apps/docs/vitest.config.ts:36 include glob (tests/**/*.test.{ts,tsx}) and is not executed by any declared test command."}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "heroui",
+  "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/common-actions/install/action.yml:31",
+      "has": "run: pnpm install --frozen-lockfile",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/common-actions/install/action.yml:8"
+          },
+          {
+            "name": "node from .nvmrc",
+            "at": ".github/common-actions/install/action.yml:16"
+          }
+        ]
+      },
+      "what": "Installs all workspace dependencies from pnpm-lock.yaml; triggers root prepare (husky), root postinstall (typegen:docs), and @heroui/docs postinstall (fumadocs-mdx).",
+      "note": "Every job of QA.yaml and release.yml runs it through the ./.github/common-actions/install composite action.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "i",
+        "--hoist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:136",
+      "has": "pnpm i --hoist",
+      "also_in": [
+        "AGENTS.md:52"
+      ],
+      "what": "Documented local dependency installation for the pnpm workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "targets": [
+        "@heroui/testing",
+        "@heroui/react"
+      ],
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@heroui/testing",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/QA.yaml:56",
+      "has": "run: pnpm --filter @heroui/testing exec playwright install --with-deps chromium",
+      "also_in": [
+        ".github/workflows/release.yml:40"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        }
+      ],
+      "what": "Installs Playwright Chromium and its OS dependencies for @heroui/react's react-browser Vitest project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "targets": [
+        "@heroui/testing",
+        "@heroui/react"
+      ],
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@heroui/testing",
+        "exec",
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:196",
+      "has": "pnpm --filter @heroui/testing exec playwright install chromium",
+      "also_in": [
+        "AGENTS.md:84"
+      ],
+      "what": "Documented one-time local Playwright Chromium install before running browser suites or pnpm test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Installs the Husky Git hooks; runs automatically on pnpm install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "targets": [
+        "@heroui/docs"
+      ],
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "typegen:docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "\"postinstall\": \"pnpm typegen:docs\"",
+      "what": "Runs Next.js route type generation in @heroui/docs automatically after pnpm install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "heroui",
+      "targets": [
+        "@heroui/docs"
+      ],
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "pnpm",
+        "--filter",
+        "@heroui/docs",
+        "typegen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "\"typegen:docs\": \"dotenv -- pnpm --filter @heroui/docs typegen\"",
+      "inside": "package.json:46",
+      "what": "Loads .env and runs next typegen in @heroui/docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "node",
+        "scripts/build-skills.mjs",
+        "&&",
+        "node",
+        "scripts/build-theme-presets.mjs"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:7",
+      "has": "\"predev\": \"node scripts/build-skills.mjs && node scripts/build-theme-presets.mjs\"",
+      "also_in": [
+        "apps/docs/package.json:9"
+      ],
+      "what": "Packs each agent skill into apps/docs/public/skills/*.tar.gz and regenerates apps/docs/src/styles/theme-presets.css before dev and build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "next",
+        "typegen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:16",
+      "has": "\"typegen\": \"next typegen\"",
+      "what": "Generates Next.js typed route definitions for @heroui/docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "fumadocs-mdx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:17",
+      "has": "\"postinstall\": \"fumadocs-mdx\"",
+      "what": "Compiles apps/docs/content MDX files into the generated apps/docs/.source modules after install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/QA.yaml:27",
+      "has": "run: pnpm build",
+      "also_in": [
+        ".github/workflows/QA.yaml:92",
+        ".github/workflows/release.yml:46"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        }
+      ],
+      "what": "Builds @heroui/styles and @heroui/react through Turborepo in CI.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/styles",
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "build",
+        "--filter=@heroui/styles",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"build\": \"turbo build --filter=@heroui/styles --filter=@heroui/react\"",
+      "what": "Builds the published @heroui/styles and @heroui/react library packages.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/styles",
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "build",
+        "--filter=@heroui/docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"build:docs\": \"dotenv -- turbo build --filter=@heroui/docs\"",
+      "needs": {
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Loads .env and builds the @heroui/docs Next.js site through Turborepo (apps/docs/turbo.json overrides build.dependsOn to [] because docs imports @heroui/react and @heroui/styles from source).",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/docs"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "build",
+        "--filter=@heroui/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"build:react\": \"turbo build --filter=@heroui/react\"",
+      "what": "Builds @heroui/react and its dependency @heroui/styles through Turborepo.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "build",
+        "--filter=@heroui/storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"build:storybook\": \"dotenv -- turbo build --filter=@heroui/storybook\"",
+      "what": "Loads .env and builds the static Storybook site through Turborepo.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/storybook"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "heroui",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "pnpm",
+        "build:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"build:sb\": \"dotenv -- pnpm build:storybook\"",
+      "what": "Shorthand alias for build:storybook.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/storybook"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/build.mjs",
+        "--tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:49",
+      "has": "\"build\": \"node scripts/build.mjs --tsc\"",
+      "what": "Bundles @heroui/react with Rollup, adds use-client directives, copies styles.css, emits TypeScript declarations, and writes bundle sizes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/build.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:50",
+      "has": "\"build:fast\": \"node scripts/build.mjs\"",
+      "what": "Bundles @heroui/react with Rollup without emitting TypeScript declarations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "rollup",
+        "-c",
+        "rollup.config.mjs",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:48",
+      "has": "\"dev\": \"rollup -c rollup.config.mjs --watch\"",
+      "what": "Rebuilds @heroui/react on file changes in watch mode; does not exit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "node",
+        "scripts/build-docs.mjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:51",
+      "has": "\"build:agent-docs\": \"node scripts/build-docs.mjs\"",
+      "what": "Generates packages/react/docs Markdown documentation for coding agents from apps/docs MDX and demos.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "node",
+        "scripts/build.mjs",
+        "--tsc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:51",
+      "has": "\"build\": \"node scripts/build.mjs --tsc\"",
+      "what": "Bundles @heroui/styles recipes with Rollup, emits declarations, copies CSS layers into dist, and builds minified dist/heroui.min.css.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/styles",
+      "root": "packages/styles",
+      "argv": [
+        "rollup",
+        "-c",
+        "rollup.config.mjs",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styles/package.json:52",
+      "has": "\"dev\": \"rollup -c rollup.config.mjs --watch\"",
+      "what": "Rebuilds @heroui/styles variant recipes on file changes in watch mode; does not exit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/storybook",
+      "interface": "Storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "storybook",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:8",
+      "has": "\"build\": \"storybook build\"",
+      "what": "Builds the static Storybook output into storybook-static.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@heroui/docs",
+      "interface": "Documentation site",
+      "root": "apps/docs",
+      "argv": [
+        "next",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:10",
+      "has": "\"build\": \"next build\"",
+      "before": [
+        {
+          "root": "apps/docs",
+          "argv": [
+            "node",
+            "scripts/build-skills.mjs",
+            "&&",
+            "node",
+            "scripts/build-theme-presets.mjs"
+          ],
+          "declared_in": "apps/docs/package.json:9"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "fumadocs-mdx (apps/docs postinstall)",
+            "at": "apps/docs/package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Builds the Next.js documentation site into .next; run via pnpm build so prebuild packs skill tarballs and updates theme-presets.css.",
+      "note": "apps/docs/next.config.ts:145 sets typescript.ignoreBuildErrors: true.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:browser"
+      ],
+      "runner": "vitest",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/QA.yaml:59",
+      "has": "run: pnpm test:browser",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@heroui/testing",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/QA.yaml:56"
+        }
+      ],
+      "what": "Runs @heroui/react's Playwright Chromium component tests in the PR QA workflow.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:coverage"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/QA.yaml:62",
+      "has": "run: pnpm test:coverage",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        }
+      ],
+      "what": "Runs @heroui/react's jsdom test suites with v8 coverage thresholds in the PR QA workflow.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:43",
+      "has": "run: pnpm test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@heroui/testing",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/release.yml:40"
+        }
+      ],
+      "what": "Runs every workspace member's test script (@heroui/react jsdom + Playwright browser suites and @heroui/docs Vitest suites) in the release workflow.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react",
+        "@heroui/docs"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "\"test\": \"turbo test\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm --filter @heroui/testing exec playwright install chromium",
+            "at": "CONTRIBUTING.md:196"
+          }
+        ]
+      },
+      "what": "Runs the test script of @heroui/react (jsdom + Playwright Chromium) and @heroui/docs through Turborepo after building dependencies.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react",
+        "@heroui/docs"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "test:browser",
+        "--filter=@heroui/react"
+      ],
+      "runner": "vitest",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"test:browser\": \"turbo test:browser --filter=@heroui/react\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm --filter @heroui/testing exec playwright install chromium",
+            "at": "CONTRIBUTING.md:196"
+          }
+        ]
+      },
+      "what": "Runs @heroui/react's Playwright Chromium component tests through Turborepo.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "heroui",
+      "root": ".",
+      "argv": [
+        "turbo",
+        "test:coverage",
+        "--filter=@heroui/react"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:38",
+      "has": "\"test:coverage\": \"turbo test:coverage --filter=@heroui/react\"",
+      "what": "Runs @heroui/react's jsdom test suites with v8 coverage through Turborepo.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/react"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:55",
+      "has": "\"test\": \"vitest run\"",
+      "configured_in": "packages/react/vitest.config.ts:14",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm --filter @heroui/testing exec playwright install chromium",
+            "at": "CONTRIBUTING.md:196"
+          }
+        ]
+      },
+      "what": "Runs both Vitest projects of @heroui/react: react-jsdom (117 unit/SSR files) and react-browser (33 Playwright Chromium files).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:56",
+      "has": "\"test:watch\": \"vitest\"",
+      "configured_in": "packages/react/vitest.config.ts:14",
+      "what": "Runs @heroui/react Vitest suites in interactive watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest",
+        "run",
+        "--project",
+        "react-jsdom"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:57",
+      "has": "\"test:jsdom\": \"vitest run --project react-jsdom\"",
+      "configured_in": "packages/react/vitest.config.ts:58",
+      "what": "Runs the 117 jsdom and SSR component test files of @heroui/react without a real browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest",
+        "run",
+        "--project",
+        "react-browser"
+      ],
+      "runner": "vitest",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:58",
+      "has": "\"test:browser\": \"vitest run --project react-browser\"",
+      "configured_in": "packages/react/vitest.config.ts:77",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm --filter @heroui/testing exec playwright install chromium",
+            "at": "CONTRIBUTING.md:196"
+          }
+        ]
+      },
+      "what": "Runs the 33 Playwright Chromium browser component tests of @heroui/react against the real compiled Tailwind stylesheet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest",
+        "run",
+        "--coverage",
+        "--project",
+        "react-jsdom"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:59",
+      "has": "\"test:coverage\": \"vitest run --coverage --project react-jsdom\"",
+      "configured_in": "packages/react/vitest.config.ts:22",
+      "what": "Runs the react-jsdom tests with v8 coverage and enforces the CI threshold ratchet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/react",
+      "root": "packages/react",
+      "argv": [
+        "vitest",
+        "related",
+        "--changed",
+        "--project",
+        "react-jsdom"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:60",
+      "has": "\"test:changed\": \"vitest related --changed --project react-jsdom\"",
+      "configured_in": "packages/react/vitest.config.ts:58",
+      "what": "Runs react-jsdom tests related to files changed in git.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:12",
+      "has": "\"test\": \"vitest run\"",
+      "configured_in": "apps/docs/vitest.config.ts:5",
+      "needs": {
+        "commands": [
+          {
+            "name": "fumadocs-mdx (generates apps/docs/.source imported via @/.source)",
+            "at": "apps/docs/vitest.config.ts:13"
+          }
+        ]
+      },
+      "what": "Runs the 10 Vitest suites in apps/docs/tests in the node environment (vitest.config.ts supplies NEXT_PUBLIC_CDN_URL, NEXT_PUBLIC_APP_ENV, and NODE_ENV).",
+      "note": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts is outside the tests/**/*.test.{ts,tsx} include glob and is not run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "node",
+        "test_skills_scripts.mjs"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:18",
+      "has": "\"test:skills\": \"node test_skills_scripts.mjs\"",
+      "what": "Exercises the heroui-react skill scripts against the production HeroUI MCP API (https://mcp-api.heroui.com).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "node",
+        "test_skills_scripts.mjs",
+        "--env",
+        "dev"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:19",
+      "has": "\"test:skills:dev\": \"node test_skills_scripts.mjs --env dev\"",
+      "needs": {
+        "services": [
+          {
+            "name": "local HeroUI MCP API on http://localhost:8787",
+            "at": "apps/docs/test_skills_scripts.mjs:39"
+          }
+        ]
+      },
+      "what": "Exercises the heroui-react skill scripts against a local HeroUI MCP API server on port 8787.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "node",
+        "test_skills_scripts.mjs",
+        "--env",
+        "staging"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:20",
+      "has": "\"test:skills:staging\": \"node test_skills_scripts.mjs --env staging\"",
+      "what": "Exercises the heroui-react skill scripts against https://staging-mcp-api.heroui.com.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@heroui/docs",
+      "root": "apps/docs",
+      "argv": [
+        "node",
+        "test_skills_scripts.mjs",
+        "--env",
+        "production"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:21",
+      "has": "\"test:skills:prod\": \"node test_skills_scripts.mjs --env production\"",
+      "what": "Exercises the heroui-react skill scripts against https://mcp-api.heroui.com.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "heroui",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "dev",
+        "--filter=@heroui/storybook"
+      ],
+      "port": 6006,
+      "port_in": "packages/storybook/package.json:7",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"dev\": \"dotenv -- turbo dev --filter=@heroui/storybook\"",
+      "what": "Loads .env and starts Storybook in development mode through Turborepo on port 6006.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/storybook"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "heroui",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "dev",
+        "--filter=@heroui/docs"
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/src/utils/env.ts:10",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "\"dev:docs\": \"dotenv -- turbo dev --filter=@heroui/docs\"",
+      "needs": {
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Loads .env and starts the Next.js documentation site in development mode through Turborepo on port 3000.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/docs"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "heroui",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "start",
+        "--filter=@heroui/docs"
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/src/utils/env.ts:10",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"start:docs\": \"dotenv -- turbo start --filter=@heroui/docs\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm build:docs",
+            "at": "package.json:19"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Loads .env and serves the built Next.js documentation site through Turborepo on port 3000.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/docs"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "heroui",
+      "interface": "Storybook",
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "start",
+        "--filter=@heroui/storybook"
+      ],
+      "port": null,
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"start:storybook\": \"dotenv -- turbo start --filter=@heroui/storybook\"",
+      "what": "Forwards to @heroui/storybook's start script through Turborepo.",
+      "note": "Broken at this commit: @heroui/storybook's start script runs storybook start, which Storybook 10 CLI does not provide.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@heroui/storybook"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@heroui/storybook",
+      "interface": "Storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "storybook",
+        "dev",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "6006",
+        "--no-open"
+      ],
+      "port": 6006,
+      "port_in": "packages/storybook/package.json:7",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:7",
+      "has": "\"dev\": \"storybook dev --host 127.0.0.1 --port 6006 --no-open\"",
+      "what": "Starts Storybook with Vite on http://127.0.0.1:6006 for the component stories.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@heroui/storybook",
+      "interface": "Storybook",
+      "root": "packages/storybook",
+      "argv": [
+        "storybook",
+        "start"
+      ],
+      "port": null,
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/storybook/package.json:9",
+      "has": "\"start\": \"storybook start\"",
+      "what": "Declared start script for Storybook.",
+      "note": "Broken at this commit: Storybook 10 CLI has no start subcommand; use storybook dev or serve storybook-static after storybook build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@heroui/docs",
+      "interface": "Documentation site",
+      "root": "apps/docs",
+      "argv": [
+        "next",
+        "dev"
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/src/utils/env.ts:10",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:8",
+      "has": "\"dev\": \"next dev\"",
+      "before": [
+        {
+          "root": "apps/docs",
+          "argv": [
+            "node",
+            "scripts/build-skills.mjs",
+            "&&",
+            "node",
+            "scripts/build-theme-presets.mjs"
+          ],
+          "declared_in": "apps/docs/package.json:7"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "fumadocs-mdx (apps/docs postinstall)",
+            "at": "apps/docs/package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Starts the Next.js documentation site in development mode; run via pnpm dev so predev packs skill tarballs and builds theme-presets.css.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@heroui/docs",
+      "interface": "Documentation site",
+      "root": "apps/docs",
+      "argv": [
+        "next",
+        "start"
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/src/utils/env.ts:10",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/package.json:11",
+      "has": "\"start\": \"next start\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "next build in apps/docs",
+            "at": "apps/docs/package.json:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Serves the built Next.js documentation site on port 3000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotenv",
+        "--",
+        "turbo",
+        "dev",
+        "--filter=@heroui/storybook",
+        "--filter=@heroui/docs"
+      ],
+      "ports": [
+        {
+          "service": "@heroui/storybook",
+          "port": 6006,
+          "port_in": "packages/storybook/package.json:7"
+        },
+        {
+          "service": "@heroui/docs",
+          "port": 3000,
+          "port_in": "apps/docs/src/utils/env.ts:10"
+        }
+      ],
+      "surface": "web",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "package.json:16",
+        "package.json:17",
+        "package.json:18",
+        "turbo.json:19",
+        "CONTRIBUTING.md:149",
+        "CONTRIBUTING.md:164"
+      ],
+      "why": "No script starts both Storybook and the documentation site together; Turborepo's persistent dev task accepts multiple --filter flags to run both web interfaces concurrently after installing dependencies and building the library packages.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/common-actions/install/action.yml:31"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/QA.yaml:27"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Installs dependencies, builds @heroui/styles and @heroui/react, and starts both Storybook (6006) and the documentation site (3000) together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "@heroui/docs",
+      "interface": "Documentation site",
+      "root": "apps/docs",
+      "argv": [
+        "next",
+        "dev"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--inspect"
+      },
+      "port": 3000,
+      "port_in": "apps/docs/src/utils/env.ts:10",
+      "surface": "web",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "apps/docs/package.json:8"
+      ],
+      "why": "Next.js documents server-side debugging by running next dev with NODE_OPTIONS=--inspect; the start script is next dev.",
+      "before": [
+        {
+          "root": "apps/docs",
+          "argv": [
+            "node",
+            "scripts/build-skills.mjs",
+            "&&",
+            "node",
+            "scripts/build-theme-presets.mjs"
+          ],
+          "declared_in": "apps/docs/package.json:7"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "fumadocs-mdx (apps/docs postinstall)",
+            "at": "apps/docs/package.json:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_CDN_URL",
+            "at": "apps/docs/env.ts:7"
+          }
+        ]
+      },
+      "what": "Starts the Next.js documentation site with the Node.js inspector enabled.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "NEXT_PUBLIC_CDN_URL",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:7",
+        "apps/docs/env.ts:25",
+        "apps/docs/src/utils/env.ts:26"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:2",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "apps/docs/vitest.config.ts:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Base CDN URL validated as a required URL by apps/docs/env.ts for starting and building the docs site (apps/docs/vitest.config.ts:32 supplies http://localhost:3000 for Vitest only)."
+    },
+    {
+      "name": "NEXT_PUBLIC_APP_ENV",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:6",
+        "apps/docs/next.config.ts:17",
+        "apps/docs/src/utils/env.ts:4",
+        "apps/docs/src/libs/posthog.ts:22"
+      ],
+      "required": false,
+      "default_in": "apps/docs/env.ts:6",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:1",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "apps/docs/vitest.config.ts:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Deployment environment (production, preview, or development); controls canonical base URL, indexing headers, and PostHog capture."
+    },
+    {
+      "name": "NEXT_PUBLIC_HEROUI_AGENT_ID",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:8",
+        "apps/docs/src/lib/heroui-agent.ts:4"
+      ],
+      "required": false,
+      "default_in": "apps/docs/src/lib/heroui-agent.ts:1",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:12",
+          "how": "empty"
+        }
+      ],
+      "what": "UUID of the HeroUI Docs Agent; falls back to DEFAULT_HEROUI_DOCS_AGENT_ID."
+    },
+    {
+      "name": "NEXT_PUBLIC_POSTHOG_HOST",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:9",
+        "apps/docs/src/libs/posthog.ts:13"
+      ],
+      "required": false,
+      "feature": "PostHog skill-installation analytics",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:10",
+          "how": "empty"
+        }
+      ],
+      "what": "PostHog ingest host used for server-side skill installation tracking in production."
+    },
+    {
+      "name": "NEXT_PUBLIC_POSTHOG_KEY",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:10",
+        "apps/docs/src/libs/posthog.ts:6"
+      ],
+      "required": false,
+      "feature": "PostHog skill-installation analytics",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:11",
+          "how": "empty"
+        }
+      ],
+      "what": "Public PostHog project key; without it skill-installation event tracking is disabled."
+    },
+    {
+      "name": "NEXT_PUBLIC_PRO_API_URL",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:11",
+        "apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:28"
+      ],
+      "required": false,
+      "feature": "HeroUI Pro banner discount prices",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:7",
+          "how": "empty"
+        }
+      ],
+      "what": "HeroUI Pro API base URL fetched from the browser to show banner discount pricing."
+    },
+    {
+      "name": "NEXT_PUBLIC_PRO_URL",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:12",
+        "apps/docs/src/lib/pro-components.ts:34",
+        "apps/docs/src/app/[lang]/(home)/components/pro-constants.ts:5",
+        "apps/docs/src/app/[lang]/themes/constants.ts:42"
+      ],
+      "required": false,
+      "default_in": "apps/docs/src/lib/pro-components.ts:34",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:8",
+          "how": "empty"
+        }
+      ],
+      "what": "Base URL of HeroUI Pro for catalog fetches and links; defaults to https://heroui.pro."
+    },
+    {
+      "name": "NEXT_PUBLIC_SHOW_PRE_SALE_BANNER",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:13",
+        "apps/docs/src/app/[lang]/(home)/components/pro-constants.ts:3"
+      ],
+      "required": false,
+      "default_in": "apps/docs/env.ts:15",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Shows the HeroUI Pro pre-sale banner when set to true; defaults to false."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "@heroui/docs",
+        "@heroui/react",
+        "@heroui/storybook"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:32",
+        "apps/docs/src/components/native/qr-preview-popover/qr-preview-popover.tsx:76",
+        "packages/react/src/components/color-slider/color-slider.tsx:70",
+        "packages/react/src/utils/collection-prop-injection.tsx:14",
+        "packages/react/src/utils/dom.tsx:43",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:52"
+      ],
+      "required": false,
+      "default_in": "apps/docs/env.ts:40",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/docs/vitest.config.ts:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Node environment (development or production); toggles dev-only warnings in @heroui/react, Storybook helpers, and the docs QR popover."
+    },
+    {
+      "name": "LOOPS_API_ENDPOINT",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:38",
+        "apps/docs/src/app/api/newsletter/route.ts:14",
+        "turbo.json:13"
+      ],
+      "required": false,
+      "default_in": "apps/docs/src/app/api/newsletter/route.ts:14",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:3",
+          "how": "empty"
+        }
+      ],
+      "what": "Loops API base URL for POST /api/newsletter; defaults to https://app.loops.so/api/v1."
+    },
+    {
+      "name": "LOOPS_API_KEY",
+      "secret": true,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:39",
+        "apps/docs/src/app/api/newsletter/route.ts:13",
+        "turbo.json:14"
+      ],
+      "required": false,
+      "feature": "newsletter subscription via Loops",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:4",
+          "how": "empty"
+        }
+      ],
+      "what": "Loops bearer API key used by POST /api/newsletter; without it the route responds 500."
+    },
+    {
+      "name": "FEATUREBASE_API_ENDPOINT",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:35",
+        "apps/docs/src/app/api/changelog/route.ts:14",
+        "turbo.json:15"
+      ],
+      "required": false,
+      "default_in": "apps/docs/src/app/api/changelog/route.ts:14",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:5",
+          "how": "empty"
+        }
+      ],
+      "what": "Featurebase API base URL for POST /api/changelog; defaults to https://do.featurebase.app/v2."
+    },
+    {
+      "name": "FEATUREBASE_API_KEY",
+      "secret": true,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:36",
+        "apps/docs/src/app/api/changelog/route.ts:13",
+        "turbo.json:16"
+      ],
+      "required": false,
+      "feature": "changelog subscription via Featurebase",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:6",
+          "how": "empty"
+        }
+      ],
+      "what": "Featurebase API key sent as X-API-Key by POST /api/changelog; without it the route responds 500."
+    },
+    {
+      "name": "HEROUI_AGENT_API_KEY",
+      "secret": true,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "apps/docs/env.ts:37",
+        "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:23"
+      ],
+      "required": false,
+      "feature": "HeroUI Docs Agent AI sidebar",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "apps/docs/.env.example:13",
+          "how": "empty"
+        }
+      ],
+      "what": "Server-side HeroUI Agent API key used by POST /api/heroui-agent/auth-token; without it the route responds 503."
+    },
+    {
+      "name": "VERCEL_ENV",
+      "secret": false,
+      "units": [
+        "heroui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "turbo.json:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Listed in Turborepo globalEnv to isolate build caches across Vercel deployment environments."
+    },
+    {
+      "name": "STORYBOOK_READY_ONLY",
+      "secret": false,
+      "units": [
+        "@heroui/storybook",
+        "heroui"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "packages/storybook/.storybook/main.ts:16",
+        "turbo.json:12"
+      ],
+      "required": false,
+      "default_in": "packages/storybook/.storybook/main.ts:16",
+      "set_in": [],
+      "what": "When set to true, restricts Storybook to stories whose title starts with Components."
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "secret": false,
+      "units": [
+        "heroui",
+        "@heroui/react"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "turbo.json:50",
+        "turbo.json:56"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Passed through by Turborepo test and test:browser tasks to locate custom Playwright browser binaries."
+    },
+    {
+      "name": "HEROUI_API_BASE",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "skills/heroui-react/scripts/get_component_docs.mjs:20",
+        "skills/heroui-react/scripts/get_docs.mjs:22",
+        "skills/heroui-react/scripts/get_source.mjs:13",
+        "skills/heroui-react/scripts/get_styles.mjs:13",
+        "skills/heroui-react/scripts/get_theme.mjs:12",
+        "skills/heroui-react/scripts/list_components.mjs:12"
+      ],
+      "required": false,
+      "default_in": "skills/heroui-react/scripts/get_component_docs.mjs:20",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/docs/test_skills_scripts.mjs:117",
+          "how": "variable"
+        }
+      ],
+      "what": "Base URL of the HeroUI React MCP API for the heroui-react skill scripts; defaults to https://mcp-api.heroui.com."
+    },
+    {
+      "name": "HEROUI_NATIVE_API_BASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "skills/heroui-native/scripts/get_component_docs.mjs:13",
+        "skills/heroui-native/scripts/get_docs.mjs:15",
+        "skills/heroui-native/scripts/get_theme.mjs:12",
+        "skills/heroui-native/scripts/list_components.mjs:12"
+      ],
+      "required": false,
+      "default_in": "skills/heroui-native/scripts/get_component_docs.mjs:13",
+      "set_in": [],
+      "what": "Base URL of the HeroUI Native MCP API for the heroui-native skill scripts; defaults to https://native-mcp-api.heroui.com."
+    },
+    {
+      "name": "HEROUI_DOCS_SOURCE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "skills/heroui-react/scripts/_local_docs.mjs:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to remote to bypass local node_modules/@heroui/react/docs lookups in the heroui-react skill scripts."
+    },
+    {
+      "name": "HEROUI_MIGRATION_DOCS_BASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "skills/heroui-migration/scripts/get_migration_guide.mjs:15",
+        "skills/heroui-migration/scripts/get_component_migration_guides.mjs:14",
+        "skills/heroui-migration/scripts/get_hooks_migration_guide.mjs:13",
+        "skills/heroui-migration/scripts/get_styling_migration_guide.mjs:13"
+      ],
+      "required": false,
+      "default_in": "skills/heroui-migration/scripts/get_migration_guide.mjs:15",
+      "set_in": [],
+      "what": "Base URL of the migration MDX deployment read by the heroui-migration skill scripts."
+    },
+    {
+      "name": "HEROUI_STYLES_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "skills/heroui-theming/scripts/_styles_dir.mjs:60",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Explicit path to a local @heroui/styles directory for the heroui-theming skill scripts."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "apps/docs/skills/install.sh:20",
+      "required": false,
+      "default_in": "apps/docs/skills/install.sh:20",
+      "set_in": [],
+      "what": "Base URL used by install.sh to download skill tarballs; GET /install fills in the default host placeholder."
+    },
+    {
+      "name": "HEROUI_SKILL_SCOPE",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "apps/docs/skills/install.sh:16",
+      "required": false,
+      "default_in": "apps/docs/skills/install.sh:16",
+      "set_in": [],
+      "what": "Install scope (global or project) for install.sh when unpacking agent skills; defaults to global."
+    },
+    {
+      "name": "CODEX_HOME",
+      "secret": false,
+      "units": [
+        "@heroui/docs"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "apps/docs/skills/install.sh:24",
+      "required": false,
+      "default_in": "apps/docs/skills/install.sh:24",
+      "set_in": [],
+      "what": "Codex CLI configuration home directory used by install.sh; defaults to $HOME/.codex."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "heroui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:65",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:65",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token passed to changelogithub to create the GitHub Release during release.yml."
+    },
+    {
+      "name": "MCP_DISPATCH_TOKEN",
+      "secret": true,
+      "units": [
+        "heroui"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/trigger-mcp-extraction.yml:20",
+        ".github/workflows/trigger-mcp-extraction.yml:39"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/trigger-mcp-extraction.yml:20",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/trigger-mcp-extraction.yml:39",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token used by trigger-mcp-extraction.yml to dispatch docs-deployed events to heroui-inc/heroui-mcp."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Storybook and Documentation site have no user login",
+      "why": "All documentation pages, search, public agent APIs, and Storybook are unauthenticated (apps/docs/src/app/.well-known/oauth-authorization-server/route.ts:14); the docs agent issues anonymous tokens."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "@heroui/docs",
+      "what": "HeroUI Docs Agent sidebar, newsletter route, changelog route, and PostHog analytics",
+      "why": "Each optional integration requires a real third-party API key (HEROUI_AGENT_API_KEY, LOOPS_API_KEY, FEATUREBASE_API_KEY, NEXT_PUBLIC_POSTHOG_KEY); core docs browsing, search, theme builder, and public agent APIs work without them."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@heroui/styles",
+      "what": "no test suite",
+      "why": "No test files or test script in packages/styles."
+    },
+    {
+      "class": "no_debug",
+      "unit": "@heroui/storybook",
+      "what": "Storybook",
+      "why": "No debug configuration (.vscode has no launch.json); stories run in the browser."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "@heroui/storybook",
+      "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)",
+      "why": "The start script names no port (and invokes a subcommand Storybook 10 does not implement)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "heroui",
+      "what": "lint, lint:fix, lint:docs, lint:react, lint:storybook (package.json:25-29; CI QA.yaml:40, release.yml:34), format, format:fix (package.json:30-31), typecheck, typecheck:docs, typecheck:react, typecheck:storybook (package.json:32-35; CI QA.yaml:43, release.yml:37), version:bump, release (package.json:40-41; CI release.yml:63-84, QA.yaml:95 pkg-pr-new), clean, clean:cache, upli (package.json:42-44), and Husky Git hooks (.husky/pre-commit, .husky/commit-msg, .husky/post-merge, .husky/post-rebase)",
+      "why": "Lint, format, type check, release, cleanup, dependency-upgrade, and Git-hook commands are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@heroui/react",
+      "what": "add:component (packages/react/package.json:52), lint (:53), typecheck (:54), prepack (:61), postpack (:62)",
+      "why": "Component scaffolding, lint, type check, and release packaging are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@heroui/styles",
+      "what": "measure-size (packages/styles/package.json:53), clean (:54), lint (:55), prepack (:56), postpack (:57), typecheck (:58)",
+      "why": "Bundle-size measurement, cleanup, lint, release packaging, and type check are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@heroui/storybook",
+      "what": "lint (packages/storybook/package.json:10), typecheck (:11)",
+      "why": "Lint and type check are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@heroui/testing",
+      "what": "typecheck (packages/testing/package.json:19)",
+      "why": "Type check is outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@heroui/docs",
+      "what": "lint (apps/docs/package.json:13), lint:fix (:14), typecheck (:15)",
+      "why": "Lint and type check are outside the five command kinds."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@heroui/docs",
+      "what": "test:skills:dev (local MCP API at http://localhost:8787), trigger-mcp-extraction.yml dispatch to heroui-inc/heroui-mcp, and the heroui.com multi-zone Website app",
+      "why": "The HeroUI MCP API server (heroui-inc/heroui-mcp) and the heroui.com website app (heroui-inc/heroui-pro) live outside this repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "@heroui/storybook",
+      "what": "storybook start (packages/storybook/package.json:9) and root start:storybook (package.json:24)",
+      "why": "Broken at this commit: Storybook 10 CLI does not provide a start subcommand; no static server command is declared for storybook-static."
+    },
+    {
+      "class": "not_established",
+      "unit": "@heroui/docs",
+      "what": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts",
+      "why": "This test file sits outside apps/docs/vitest.config.ts:36 include glob (tests/**/*.test.{ts,tsx}) and is not executed by any declared test command."
+    }
+  ]
 }

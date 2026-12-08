@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 19 |
 | stores | 21 |
 | declared commands | 32 |
-| proposed commands | 1 |
+| proposed commands | 0 |
 | environment variables | 28 |
 | of which secret | 6 |
 | logins | 3 |
@@ -848,14 +848,14 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| halloy | . | cargo | Cargo.toml | Cargo.lock | rust, shell, inno-setup, toml, yaml | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/build.yml:38"}, {"tool": "rust", "version": "stable minus 3 releases", "declared_in": ".github/workflows/build.yml:74"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml:38"}]` | rust, cargo, iced, tokio, reqwest, rustls, fern, notify-rust, rodio, rfd, open, signal-hook, netwatcher, mundy, zbus, objc2, embed-resource, windows-exe-info, inno-setup, flatpak, github-actions, cargo-nextest, clippy, rustfmt, typos, cargo-audit | `{"command": "cargo run --release", "declared_in": "docs/installation.md:86", "port": null}` | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` |
-| data | data | cargo | data/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, iced, rusqlite, sqlite, fts5, reqwest, serde, toml, serde-json, keyring-core, apple-native-keyring-store, zbus-secret-service-keyring-store, windows-native-keyring-store, nom, fancy-regex, image, gif, flate2, jiff, icu4x, nucleo-matcher, display-info, xdg, dirs |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` |
-| ipc | ipc | cargo | ipc/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, interprocess |  |  |
-| irc | irc | cargo | irc/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, tokio-util, tokio-rustls, rustls-platform-verifier, tokio-tungstenite, async-http-proxy, fast-socks5, arti-client, serde |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` |
-| irc_proto | irc/proto | cargo | irc/proto/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, nom, ecow, itertools, thiserror |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` |
-|  | docs | bun | docs/package.json | docs/bun.lock | typescript, css, markdown, json | `[{"tool": "bun", "version": "latest", "declared_in": ".github/workflows/docs.yml:35"}, {"tool": "bun", "version": "latest", "declared_in": ".github/workflows/pages.yml:42"}]` | bun, vitepress, typescript, markdown-it-footnote, minisearch, lychee, github-pages | `{"command": "bun run docs:dev", "declared_in": "docs/package.json:9", "port": null}` |  |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| halloy | desktop | . | cargo | Cargo.toml | Cargo.lock | rust, shell, inno-setup, toml, yaml | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/build.yml:38"}, {"tool": "rust", "version": "stable minus 3 releases", "declared_in": ".github/workflows/build.yml:74"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml:38"}]` | rust, cargo, iced, tokio, reqwest, rustls, fern, notify-rust, rodio, rfd, open, signal-hook, netwatcher, mundy, zbus, objc2, embed-resource, windows-exe-info, inno-setup, flatpak, github-actions, cargo-nextest, clippy, rustfmt, typos, cargo-audit | `{"command": "cargo run --release", "declared_in": "docs/installation.md:86", "port": null}` | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` | yes | The Halloy IRC client, a native desktop application built with iced. |
+| data | library | data | cargo | data/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, iced, rusqlite, sqlite, fts5, reqwest, serde, toml, serde-json, keyring-core, apple-native-keyring-store, zbus-secret-service-keyring-store, windows-native-keyring-store, nom, fancy-regex, image, gif, flate2, jiff, icu4x, nucleo-matcher, display-info, xdg, dirs |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` | no | Client state and storage of Halloy: configuration, buffers, SQLite history with full-text search, previews, keyring and file uploads. |
+| ipc | library | ipc | cargo | ipc/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, interprocess |  |  | no | Local inter-process channel that passes URLs from a second Halloy launch to the running instance. |
+| irc | library | irc | cargo | irc/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, tokio, tokio-util, tokio-rustls, rustls-platform-verifier, tokio-tungstenite, async-http-proxy, fast-socks5, arti-client, serde |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` | no | Async IRC connection layer: TLS, WebSocket, proxies and Tor transports with message codec. |
+| irc_proto | library | irc/proto | cargo | irc/proto/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "edition 2024", "declared_in": "Cargo.toml:22"}]` | rust, cargo, nom, ecow, itertools, thiserror |  | `{"command": "cargo nextest run --locked --profile ci --workspace --all-targets", "declared_in": ".github/workflows/build.yml:97", "runner": "cargo-nextest", "source": "ci"}` | no | IRC protocol messages, commands and their parser. |
+|  | docs | docs | bun | docs/package.json | docs/bun.lock | typescript, css, markdown, json | `[{"tool": "bun", "version": "latest", "declared_in": ".github/workflows/docs.yml:35"}, {"tool": "bun", "version": "latest", "declared_in": ".github/workflows/pages.yml:42"}]` | bun, vitepress, typescript, markdown-it-footnote, minisearch, lychee, github-pages | `{"command": "bun run docs:dev", "declared_in": "docs/package.json:9", "port": null}` |  | no | The VitePress documentation site of Halloy. |
 
 ## 7. Edges between modules
 
@@ -1086,9 +1086,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | whole_system | port | surface | before | rests_on | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts |  | Desktop client | . | cargo, run | proposal | proposto | Starts the VitePress documentation site and the Halloy desktop client together. | All five Rust workspace crates compile into the single halloy binary; no root script launches both the desktop client and the VitePress docs server together, so installing/starting docs:dev in docs/ alongside cargo run in the workspace root starts both parts locally. | yes |  | desktop | `[{"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"}, {"root": "docs", "argv": ["bun", "run", "docs:dev"], "declared_in": "docs/package.json:9"}]` | Cargo.toml:2, src/main.rs:59, docs/package.json:9 | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -1158,20 +1156,8 @@ None.
 | unit | what | why | class |
 | --- | --- | --- | --- |
 | ipc | ipc crate has no unit or integration tests | ipc/src contains only client.rs, lib.rs, and server.rs with no #[test] functions or tests/ directory | no_tests |
-| docs | docs VitePress package has no unit tests | docs/package.json defines only docs:dev, docs:build, and docs:preview; CI runs Lychee link checks and docs:build | no_tests |
 | halloy | Desktop client has no automated UI/GUI tests | all 20 tests in src/ are unit tests for input parsing, /exec line parsing, and reaction rows | no_ui_tests |
-| docs | Documentation site has no browser UI tests | no Playwright, Cypress, or browser test runner is configured in docs/ | no_ui_tests |
-| data | data crate is not started standalone | library crate compiled into the halloy desktop binary | not_started |
-| ipc | ipc crate is not started standalone | library crate compiled into the halloy desktop binary | not_started |
-| irc | irc crate is not started standalone | library crate compiled into the halloy desktop binary | not_started |
-| irc_proto | irc_proto crate is not started standalone | library crate compiled into the halloy desktop binary | not_started |
 | halloy | no debug launcher declared or standard runtime attach flag | no .vscode/launch.json exists and Rust native binaries have no built-in attach flag; Cargo.toml:129 only enables iced's dev-dependency debug devtools feature | no_debug |
-| data | data crate has no debug command | library crate not started on its own | no_debug |
-| ipc | ipc crate has no debug command | library crate not started on its own | no_debug |
-| irc | irc crate has no debug command | library crate not started on its own | no_debug |
-| irc_proto | irc_proto crate has no debug command | library crate not started on its own | no_debug |
-| docs | docs package has no debug command | static VitePress documentation site with no debug configuration declared | no_debug |
-| docs | port of bun run docs:dev and bun run docs:preview | neither docs/package.json nor docs/.vitepress/config.mts declares a port; VitePress uses its own default | port_not_declared |
 | halloy | IRC SASL/NickServ, IRCv3 filehost, SignPath, and Apple notarization accounts | authenticated IRC/filehost flows require user-owned external IRC credentials or certificates in config.toml/OS keyring, and CI release signing requires external SignPath and Apple Developer secrets | external_account_required |
 | halloy | cargo +nightly fmt --all (--check) (.github/workflows/build.yml:41, scripts/format.sh:3), cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings (.github/workflows/build.yml:88,91), typos (.github/workflows/spell-check.yml:17), rustsec/audit-check (.github/workflows/security.yml:34), changelog check (.github/workflows/changelog.yml:16), scripts/sign-macos.sh, scripts/release.sh, scripts/generate-{linux-icons,macos-icns,windows-ico}.sh, gh release upload (.github/workflows/release.yml:249, .github/workflows/nightly.yml:193), and checksum.yml | formatting, linting, security auditing, icon asset generation, signing, and release publishing are outside the five command kinds | other_kind |
 | docs | lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49) and GitHub Pages deployment (.github/workflows/pages.yml:69) | link verification and static site deployment are outside the five command kinds | other_kind |

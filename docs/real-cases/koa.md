@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 1 |
 | stores | 0 |
-| declared commands | 6 |
+| declared commands | 5 |
 | proposed commands | 0 |
 | environment variables | 0 |
 | of which secret | 0 |
@@ -180,9 +180,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| koa | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| koa | library | . | npm | package.json | package-lock.json | javascript | `[{"tool": "node", "version": ">=18", "declared_in": "package.json:69"}]` | Node.js, Koa, koa-compose, gen-esm-wrapper, node:test, c8 | no | Koa web app framework: an HTTP middleware library for Node.js that builds a context per request and runs an async middleware chain. |
 
 ## 7. Edges between modules
 
@@ -241,14 +241,13 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | from_docs | before | also_in | runner |
+| kind | unit | root | argv | source | grade | declared_in | has | what | in_daodan | before | also_in | runner | scope |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | prepares | koa | . | npm, ci | ci | dichiarato | .github/workflows/node.js.yml:28 | npm ci | Installs the locked project dependencies and runs the prepare lifecycle. | not measured |  |  |  |  |
-| prepares | koa | . | npm, install, koa | project | dichiarato | Readme.md:23 | npm install koa | Installs the published package into a consumer application, independently of the pinned checkout. | not measured | yes |  |  |  |
-| builds | koa | . | npm, run, build | project | dichiarato | package.json:25 | gen-esm-wrapper . ./dist/koa.mjs | Rebuilds the package root's ESM wrapper. | not measured |  | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:26 |  |
-| tests | koa | . | npm, test | ci | dichiarato | .github/workflows/node.js.yml:33 | run: npm test | Runs the Node test-runner suite in ordinary CI legs. | not measured |  | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:19 | node:test |
-| tests | koa | . | npm, run, test:coverage | ci | dichiarato | .github/workflows/node.js.yml:38 | npm run test:coverage | Runs Node tests with LCOV and text summary on the Node 26 CI leg. | not measured |  | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:20 | node:test with c8 |
-| tests | koa | . | npm, run, bench, --, --smoke | ci | dichiarato | .github/workflows/node.js.yml:31 | npm run bench -- --smoke | Smoke-checks the declared benchmark fixtures on the Node 26 CI leg. | not measured |  | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` |  | Node benchmark harness |
+| builds | koa | . | npm, run, build | project | dichiarato | package.json:25 | gen-esm-wrapper . ./dist/koa.mjs | Rebuilds the package root's ESM wrapper. | not measured | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:26 |  |  |
+| tests | koa | . | npm, test | ci | dichiarato | .github/workflows/node.js.yml:33 | run: npm test | Runs the Node test-runner suite in ordinary CI legs. | not measured | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:19 | node:test | unit |
+| tests | koa | . | npm, run, test:coverage | ci | dichiarato | .github/workflows/node.js.yml:38 | npm run test:coverage | Runs Node tests with LCOV and text summary on the Node 26 CI leg. | not measured | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` | package.json:20 | node:test with c8 | unit |
+| tests | koa | . | npm, run, bench, --, --smoke | ci | dichiarato | .github/workflows/node.js.yml:31 | npm run bench -- --smoke | Smoke-checks the declared benchmark fixtures on the Node 26 CI leg. | not measured | `[{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/node.js.yml:28"}]` |  | Node benchmark harness |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -280,6 +279,5 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| koa | No server executable is declared for the framework itself. | A consuming application imports Koa and sets its own listen options, as shown in Readme.md. | not_started |
 | koa | No standalone debugger launcher is defined. | The repository exposes npm test scripts and a library API. | no_debug |
 | koa | Full performance comparisons, linting and publishing use separate CI steps. | The benchmark workflow fetches comparison baselines; publishing needs registry authorization. | other_kind |

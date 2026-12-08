@@ -28,7 +28,10 @@
         "serde_json",
         "termcolor",
         "tikv-jemallocator"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules."
     },
     {
       "name": "grep-cli",
@@ -50,7 +53,10 @@
         "cargo",
         "rust",
         "termcolor"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling)."
     },
     {
       "name": "globset",
@@ -75,7 +81,10 @@
         "regex-syntax",
         "rust",
         "serde"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Cross-platform glob matching that matches a path against many globs at once."
     },
     {
       "name": "grep",
@@ -97,7 +106,10 @@
         "cargo",
         "pcre2",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli)."
     },
     {
       "name": "ignore",
@@ -121,7 +133,10 @@
         "regex-automata",
         "rust",
         "walkdir"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Fast recursive directory iterator that respects gitignore, ignore files and file type filters."
     },
     {
       "name": "grep-matcher",
@@ -143,7 +158,10 @@
         "cargo",
         "memchr",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Trait interface for regular expression matchers used by the search libraries."
     },
     {
       "name": "grep-pcre2",
@@ -165,7 +183,10 @@
         "cargo",
         "pcre2",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "PCRE2 implementation of the grep-matcher interface."
     },
     {
       "name": "grep-printer",
@@ -189,7 +210,10 @@
         "serde",
         "serde_json",
         "termcolor"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Printers of search results in standard grep-like, summary and JSON formats."
     },
     {
       "name": "grep-regex",
@@ -212,7 +236,10 @@
         "regex-automata",
         "regex-syntax",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Rust regex-based implementation of the grep-matcher interface."
     },
     {
       "name": "grep-searcher",
@@ -236,7 +263,10 @@
         "memchr",
         "memmap2",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink."
     },
     {
       "name": "fuzz",
@@ -253,7 +283,10 @@
         "cargo-fuzz",
         "libfuzzer-sys",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching."
     }
   ],
   "module_edges": [

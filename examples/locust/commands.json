@@ -637,13 +637,9 @@
       ],
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "install"
+        "webui:install"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:5",
@@ -821,38 +817,36 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "yarn",
-        "webui:install",
-        "&&",
-        "yarn",
-        "webui:build"
+        "make",
+        "frontend_build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:22",
       "has": "yarn webui:install && yarn webui:build",
       "what": "Installs and builds the Web UI bundle via Makefile frontend_build target.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "build"
+        "webui:build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:8",
       "has": "\"webui:build\": \"cd locust/webui && yarn build\"",
       "what": "Root package.json wrapper building the Web UI SPA and HTML report bundles.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -875,26 +869,28 @@
         ]
       },
       "what": "Builds the Web UI SPA and HTML report bundles in the Dockerfile webui-builder stage.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "build:lib"
+        "webui:build:lib"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:9",
       "has": "\"webui:build:lib\": \"cd locust/webui && yarn build:lib\"",
       "what": "Root package.json wrapper building the locust-ui ES library bundle.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -1085,13 +1081,9 @@
       "unit": "locust",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "test"
+        "webui:test"
       ],
-      "shell": true,
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -1100,7 +1092,10 @@
       "has": "\"webui:test\": \"cd locust/webui && yarn test\"",
       "configured_in": "locust/webui/vitest.config.ts:5",
       "what": "Root package.json wrapper invoking the Web UI Vitest suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "starts",
@@ -1188,42 +1183,14 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Web UI",
-      "surface": "web",
-      "root": "examples/docker-compose",
-      "argv": [
-        "docker",
-        "compose",
-        "up"
-      ],
-      "port": 8089,
-      "port_in": "examples/docker-compose/docker-compose.yml:7",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "examples/docker-compose/docker-compose.yml:4",
-        "examples/docker-compose/docker-compose.yml:12"
-      ],
-      "why": "examples/docker-compose/docker-compose.yml defines both master (with Web UI on 8089) and worker services together.",
-      "what": "Starts the complete distributed Locust master+worker stack via Docker Compose.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "locust",
       "interface": "Web UI",
       "surface": "web",
       "root": ".",
       "argv": [
-        "cd",
-        "locust/webui",
-        "&&",
         "yarn",
-        "dev"
+        "webui:dev"
       ],
-      "shell": true,
       "port": 4000,
       "port_in": "locust/webui/vite.config.ts:21",
       "source": "project",
@@ -1231,7 +1198,10 @@
       "declared_in": "package.json:7",
       "has": "\"webui:dev\": \"cd locust/webui && yarn dev\"",
       "what": "Root package.json wrapper starting the Vite Web UI development server on port 4000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "starts",
@@ -1455,14 +1425,8 @@
       "root": "locust/webui",
       "argv": [
         "yarn",
-        "clean",
-        "&&",
-        "npm-run-all",
-        "--parallel",
-        "build:ui",
-        "build:report"
+        "build"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "locust/webui/package.json:25",
@@ -1624,6 +1588,28 @@
       ],
       "why": "locust-ui declares no debug script; attaching Node.js inspector via NODE_OPTIONS=--inspect on yarn dev is the standard runtime convention.",
       "what": "Starts the Vite Web UI dev server with the Node.js inspector enabled for debugging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "examples/docker-compose",
+      "argv": [
+        "docker-compose",
+        "up",
+        "--scale",
+        "worker=4"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "docs/running-in-docker.rst:27",
+      "has": "docker-compose up --scale worker=4",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "examples/docker-compose/docker-compose.yml:7",
+      "what": "Starts a Locust master and four workers with Docker Compose.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -3063,42 +3049,6 @@
       "unit": "locust-ui",
       "what": "Non-lifecycle scripts declared in locust/webui/package.json and package.json",
       "why": "Clean, lint, format, type-check, and version scripts (rimraf dist, eslint, prettier, tsc, yarn version) are outside the five command kinds."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples/azure",
-      "what": "examples/azure has no test suite",
-      "why": "Contains only Azure Load Testing YAML templates and a requirements.txt."
-    },
-    {
-      "class": "not_started",
-      "unit": "examples/azure",
-      "what": "examples/azure is not a locally started service",
-      "why": "Contains cloud deployment YAML configs for Azure Load Testing."
-    },
-    {
-      "class": "no_debug",
-      "unit": "examples/azure",
-      "what": "examples/azure has no debug configuration",
-      "why": "Configuration-only Azure Load Testing example."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws has no tests",
-      "why": "Sample Terraform module for provisioning distributed Locust on AWS."
-    },
-    {
-      "class": "not_started",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws is infrastructure code, not a local service",
-      "why": "Terraform manifests provision remote AWS instances."
-    },
-    {
-      "class": "no_debug",
-      "unit": "examples/terraform/aws",
-      "what": "examples/terraform/aws has no debug configuration",
-      "why": "Infrastructure-as-code Terraform example."
     },
     {
       "class": "secret_in_source",

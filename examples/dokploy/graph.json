@@ -44,7 +44,10 @@
         "docker",
         "github-actions",
         "bash"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "pnpm workspace root: the scripts that filter to the apps and the server package, Biome and the Dockerfiles."
     },
     {
       "name": "dokploy",
@@ -113,7 +116,10 @@
         "railpack",
         "buildpacks",
         "rclone"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "The Dokploy web application: a Next.js interface on a custom HTTP and WebSocket server with the tRPC and OpenAPI API."
     },
     {
       "name": "@dokploy/api",
@@ -147,7 +153,10 @@
         "redis",
         "tsx",
         "docker"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Hono API of the cloud deployment queue, which runs the deployments as Inngest functions."
     },
     {
       "name": "@dokploy/schedules",
@@ -184,7 +193,10 @@
         "dotenv",
         "tsx",
         "docker"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Hono API and BullMQ worker that schedule and run backups and other recurring jobs."
     },
     {
       "name": "@dokploy/server",
@@ -235,7 +247,10 @@
         "toml",
         "rclone",
         "vector"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared server library of Dokploy: database schema, services, Docker, Traefik and provider utilities used by the apps."
     },
     {
       "name": "emails",
@@ -253,7 +268,10 @@
         "react",
         "react-email",
         "tailwindcss"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React Email templates of Dokploy's notifications, rendered by the server package when it sends them, with the React Email preview and export scripts."
     },
     {
       "name": "github.com/mauriciogm/dokploy/apps/monitoring",
@@ -285,7 +303,10 @@
         "gopsutil",
         "godotenv",
         "docker-cli"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Go Fiber monitoring agent that collects server and container metrics into SQLite and serves them over HTTP."
     }
   ],
   "module_edges": [

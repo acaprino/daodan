@@ -1,292 +1,2728 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "nowinandroid",
- "modules": [
-  {"name": ":", "root": ".", "tool": "gradle", "manifest": "build.gradle.kts", "lockfile": null, "languages": ["kotlin", "toml", "properties", "yaml", "shell"],
-   "toolchains": [{"tool": "gradle", "version": "9.7.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"}, {"tool": "java", "version": "17 or later", "declared_in": "settings.gradle.kts:85"}, {"tool": "java", "version": "21 (zulu)", "declared_in": ".github/workflows/Build.yaml:37"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/Release.yml:34"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/NightlyBaselineProfiles.yaml:37"}, {"tool": "java", "version": "openjdk-17", "declared_in": "kokoro/build.sh:40"}],
-   "technologies": ["gradle", "gradle-version-catalog", "android-gradle-plugin", "kotlin-gradle-plugin", "ksp", "hilt", "room", "spotless", "dependency-guard", "roborazzi", "baseline-profile", "firebase", "oss-licenses", "github-actions", "kokoro", "renovate", "develocity"]},
-  {"name": ":app", "root": "app", "tool": "gradle", "manifest": "app/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"],
-   "toolchains": [{"tool": "android-sdk", "version": "compileSdk 37, targetSdk 36, minSdk 24", "declared_in": "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:38"}],
-   "technologies": ["android", "kotlin", "jetpack-compose", "material3", "material3-adaptive", "navigation3", "hilt", "ksp", "coil", "kotlinx-serialization", "kotlinx-coroutines", "splashscreen", "profileinstaller", "baseline-profile", "jankstats", "firebase-analytics", "firebase-crashlytics", "firebase-performance", "oss-licenses", "dependency-guard", "jacoco", "robolectric", "roborazzi", "espresso", "compose-ui-test", "junit4", "r8"]},
-  {"name": ":app-nia-catalog", "root": "app-nia-catalog", "tool": "gradle", "manifest": "app-nia-catalog/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "activity-compose", "dependency-guard"]},
-  {"name": ":benchmarks", "root": "benchmarks", "tool": "gradle", "manifest": "benchmarks/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "macrobenchmark", "baseline-profile", "uiautomator", "androidx-test", "espresso", "gradle-managed-devices"]},
-  {"name": ":core", "root": "core", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":core:analytics", "root": "core/analytics", "tool": "gradle", "manifest": "core/analytics/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "firebase-analytics"]},
-  {"name": ":core:common", "root": "core/common", "tool": "gradle", "manifest": "core/common/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["kotlin-jvm", "kotlinx-coroutines", "hilt", "junit4", "turbine", "kotlinx-coroutines-test"]},
-  {"name": ":core:data", "root": "core/data", "tool": "gradle", "manifest": "core/data/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "hilt", "kotlinx-serialization", "kotlinx-datetime", "kotlinx-coroutines", "jacoco", "junit4"]},
-  {"name": ":core:data-test", "root": "core/data-test", "tool": "gradle", "manifest": "core/data-test/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "hilt-testing"]},
-  {"name": ":core:database", "root": "core/database", "tool": "gradle", "manifest": "core/database/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml", "json"], "toolchains": [], "technologies": ["android", "kotlin", "room", "sqlite", "fts4", "ksp", "hilt", "kotlinx-datetime", "jacoco", "androidx-test"]},
-  {"name": ":core:datastore", "root": "core/datastore", "tool": "gradle", "manifest": "core/datastore/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "datastore", "protobuf-kotlin-lite", "hilt", "jacoco", "junit4"]},
-  {"name": ":core:datastore-proto", "root": "core/datastore-proto", "tool": "gradle", "manifest": "core/datastore-proto/build.gradle.kts", "lockfile": null, "languages": ["protobuf", "kotlin"], "toolchains": [], "technologies": ["protobuf", "protoc", "protobuf-kotlin-lite", "kotlin-jvm"]},
-  {"name": ":core:datastore-test", "root": "core/datastore-test", "tool": "gradle", "manifest": "core/datastore-test/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "datastore", "hilt-testing"]},
-  {"name": ":core:designsystem", "root": "core/designsystem", "tool": "gradle", "manifest": "core/designsystem/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "material3", "coil", "roborazzi", "robolectric", "jacoco", "android-lint", "material3-adaptive", "compose-ui-test", "hilt-testing"]},
-  {"name": ":core:domain", "root": "core/domain", "tool": "gradle", "manifest": "core/domain/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "javax-inject", "kotlinx-coroutines", "jacoco", "junit4"]},
-  {"name": ":core:model", "root": "core/model", "tool": "gradle", "manifest": "core/model/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["kotlin-jvm", "kotlinx-datetime"]},
-  {"name": ":core:navigation", "root": "core/navigation", "tool": "gradle", "manifest": "core/navigation/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["android", "kotlin", "navigation3", "jetpack-compose", "kotlinx-serialization", "hilt", "junit4", "lifecycle-viewmodel", "savedstate", "truth"]},
-  {"name": ":core:network", "root": "core/network", "tool": "gradle", "manifest": "core/network/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml", "json"], "toolchains": [], "technologies": ["android", "kotlin", "retrofit", "okhttp", "kotlinx-serialization", "kotlinx-datetime", "coil", "hilt", "jacoco", "junit4"]},
-  {"name": ":core:notifications", "root": "core/notifications", "tool": "gradle", "manifest": "core/notifications/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "androidx-core", "hilt"]},
-  {"name": ":core:screenshot-testing", "root": "core/screenshot-testing", "tool": "gradle", "manifest": "core/screenshot-testing/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "roborazzi", "robolectric", "compose-ui-test", "activity-compose", "roborazzi-accessibility-check"]},
-  {"name": ":core:testing", "root": "core/testing", "tool": "gradle", "manifest": "core/testing/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "hilt-testing", "kotlinx-coroutines-test", "junit4", "androidx-test"]},
-  {"name": ":core:ui", "root": "core/ui", "tool": "gradle", "manifest": "core/ui/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "coil", "androidx-browser", "jankstats", "jacoco", "compose-ui-test"]},
-  {"name": ":feature", "root": "feature", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:foryou", "root": "feature/foryou", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:foryou:api", "root": "feature/foryou/api", "tool": "gradle", "manifest": "feature/foryou/api/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "navigation3", "kotlinx-serialization"]},
-  {"name": ":feature:foryou:impl", "root": "feature/foryou/impl", "tool": "gradle", "manifest": "feature/foryou/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "lifecycle-viewmodel", "navigation3", "accompanist-permissions", "roborazzi", "robolectric", "compose-ui-test", "junit4", "activity-compose", "hilt-testing"]},
-  {"name": ":feature:interests", "root": "feature/interests", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:interests:api", "root": "feature/interests/api", "tool": "gradle", "manifest": "feature/interests/api/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "navigation3", "kotlinx-serialization"]},
-  {"name": ":feature:interests:impl", "root": "feature/interests/impl", "tool": "gradle", "manifest": "feature/interests/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "material3-adaptive", "hilt", "lifecycle-viewmodel", "navigation3", "robolectric", "compose-ui-test", "jacoco", "junit4", "espresso", "hilt-testing", "navigation-testing"]},
-  {"name": ":feature:bookmarks", "root": "feature/bookmarks", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:bookmarks:api", "root": "feature/bookmarks/api", "tool": "gradle", "manifest": "feature/bookmarks/api/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "navigation3", "kotlinx-serialization"]},
-  {"name": ":feature:bookmarks:impl", "root": "feature/bookmarks/impl", "tool": "gradle", "manifest": "feature/bookmarks/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "lifecycle-viewmodel", "navigation3", "compose-ui-test", "junit4"]},
-  {"name": ":feature:topic", "root": "feature/topic", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:topic:api", "root": "feature/topic/api", "tool": "gradle", "manifest": "feature/topic/api/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "navigation3", "kotlinx-serialization"]},
-  {"name": ":feature:topic:impl", "root": "feature/topic/impl", "tool": "gradle", "manifest": "feature/topic/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "lifecycle-viewmodel", "navigation3", "compose-ui-test", "jacoco", "junit4"]},
-  {"name": ":feature:search", "root": "feature/search", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:search:api", "root": "feature/search/api", "tool": "gradle", "manifest": "feature/search/api/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "navigation3", "kotlinx-serialization"]},
-  {"name": ":feature:search:impl", "root": "feature/search/impl", "tool": "gradle", "manifest": "feature/search/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "lifecycle-viewmodel", "navigation3", "compose-ui-test", "jacoco", "junit4"]},
-  {"name": ":feature:settings", "root": "feature/settings", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":feature:settings:impl", "root": "feature/settings/impl", "tool": "gradle", "manifest": "feature/settings/impl/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "jetpack-compose", "hilt", "lifecycle-viewmodel", "oss-licenses", "compose-ui-test", "jacoco", "junit4", "appcompat"]},
-  {"name": ":lint", "root": "lint", "tool": "gradle", "manifest": "lint/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "lint/build.gradle.kts:26"}], "technologies": ["kotlin-jvm", "android-lint-api", "lint-tests", "junit4"]},
-  {"name": ":sync", "root": "sync", "tool": "gradle", "manifest": null, "lockfile": null, "languages": [], "toolchains": [], "technologies": []},
-  {"name": ":sync:work", "root": "sync/work", "tool": "gradle", "manifest": "sync/work/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "workmanager", "hilt-work", "hilt", "firebase-cloud-messaging", "kotlinx-coroutines", "jacoco", "work-testing", "hilt-testing"]},
-  {"name": ":sync:sync-test", "root": "sync/sync-test", "tool": "gradle", "manifest": "sync/sync-test/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "hilt-testing"]},
-  {"name": ":ui-test-hilt-manifest", "root": "ui-test-hilt-manifest", "tool": "gradle", "manifest": "ui-test-hilt-manifest/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "xml"], "toolchains": [], "technologies": ["android", "kotlin", "hilt"]},
-  {"name": ":build-logic", "root": "build-logic", "tool": "gradle", "manifest": null, "lockfile": null, "languages": ["kotlin"], "toolchains": [], "technologies": ["gradle", "gradle-version-catalog"]},
-  {"name": ":build-logic:convention", "root": "build-logic/convention", "tool": "gradle", "manifest": "build-logic/convention/build.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "build-logic/convention/build.gradle.kts:29"}], "technologies": ["gradle-kotlin-dsl", "gradle-plugin-development", "android-gradle-plugin", "kotlin-gradle-plugin", "compose-compiler-gradle-plugin", "ksp", "room-gradle-plugin", "firebase-crashlytics-gradle", "firebase-perf-plugin", "spotless", "jacoco", "gradle-managed-devices", "android-lint", "truth"]}
- ],
- "module_edges": [
-  {"from": ":", "to": ":build-logic", "kind": "included-build", "at": "settings.gradle.kts:18"},
-  {"from": ":app", "to": ":feature:interests:api", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:69"},
-  {"from": ":app", "to": ":feature:interests:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:70"},
-  {"from": ":app", "to": ":feature:foryou:api", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:71"},
-  {"from": ":app", "to": ":feature:foryou:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:72"},
-  {"from": ":app", "to": ":feature:bookmarks:api", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:73"},
-  {"from": ":app", "to": ":feature:bookmarks:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:74"},
-  {"from": ":app", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:75"},
-  {"from": ":app", "to": ":feature:topic:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:76"},
-  {"from": ":app", "to": ":feature:search:api", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:77"},
-  {"from": ":app", "to": ":feature:search:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:78"},
-  {"from": ":app", "to": ":feature:settings:impl", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:79"},
-  {"from": ":app", "to": ":core:common", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:81"},
-  {"from": ":app", "to": ":core:ui", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:82"},
-  {"from": ":app", "to": ":core:designsystem", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:83"},
-  {"from": ":app", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:84"},
-  {"from": ":app", "to": ":core:model", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:85"},
-  {"from": ":app", "to": ":core:analytics", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:86"},
-  {"from": ":app", "to": ":core:notifications", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:87"},
-  {"from": ":app", "to": ":sync:work", "kind": "project-dependency", "scope": "implementation", "at": "app/build.gradle.kts:88"},
-  {"from": ":app", "to": ":ui-test-hilt-manifest", "kind": "project-dependency", "scope": "debugImplementation", "at": "app/build.gradle.kts:113"},
-  {"from": ":app", "to": ":core:data-test", "kind": "test-dependency", "scope": "testImplementation", "at": "app/build.gradle.kts:117"},
-  {"from": ":app", "to": ":core:datastore-test", "kind": "test-dependency", "scope": "testImplementation", "at": "app/build.gradle.kts:118"},
-  {"from": ":app", "to": ":sync:sync-test", "kind": "test-dependency", "scope": "testImplementation", "at": "app/build.gradle.kts:120"},
-  {"from": ":app", "to": ":core:screenshot-testing", "kind": "test-dependency", "scope": "testDemoImplementation", "at": "app/build.gradle.kts:126"},
-  {"from": ":app", "to": ":core:testing", "kind": "test-dependency", "scope": "testDemoImplementation", "at": "app/build.gradle.kts:127"},
-  {"from": ":app", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "app/build.gradle.kts:129"},
-  {"from": ":app", "to": ":core:data-test", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "app/build.gradle.kts:130"},
-  {"from": ":app", "to": ":core:datastore-test", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "app/build.gradle.kts:131"},
-  {"from": ":app", "to": ":benchmarks", "kind": "baseline-profile-producer", "scope": "baselineProfile", "at": "app/build.gradle.kts:137"},
-  {"from": ":app-nia-catalog", "to": ":core:designsystem", "kind": "project-dependency", "scope": "implementation", "at": "app-nia-catalog/build.gradle.kts:70"},
-  {"from": ":app-nia-catalog", "to": ":core:ui", "kind": "project-dependency", "scope": "implementation", "at": "app-nia-catalog/build.gradle.kts:71"},
-  {"from": ":benchmarks", "to": ":app", "kind": "test-target", "scope": "targetProjectPath", "at": "benchmarks/build.gradle.kts:56"},
-  {"from": ":core:data", "to": ":core:common", "kind": "project-dependency", "scope": "api", "at": "core/data/build.gradle.kts:29"},
-  {"from": ":core:data", "to": ":core:database", "kind": "project-dependency", "scope": "api", "at": "core/data/build.gradle.kts:30"},
-  {"from": ":core:data", "to": ":core:datastore", "kind": "project-dependency", "scope": "api", "at": "core/data/build.gradle.kts:31"},
-  {"from": ":core:data", "to": ":core:network", "kind": "project-dependency", "scope": "api", "at": "core/data/build.gradle.kts:32"},
-  {"from": ":core:data", "to": ":core:analytics", "kind": "project-dependency", "scope": "implementation", "at": "core/data/build.gradle.kts:34"},
-  {"from": ":core:data", "to": ":core:notifications", "kind": "project-dependency", "scope": "implementation", "at": "core/data/build.gradle.kts:35"},
-  {"from": ":core:data", "to": ":core:datastore-test", "kind": "test-dependency", "scope": "testImplementation", "at": "core/data/build.gradle.kts:39"},
-  {"from": ":core:data", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "core/data/build.gradle.kts:40"},
-  {"from": ":core:data-test", "to": ":core:data", "kind": "project-dependency", "scope": "api", "at": "core/data-test/build.gradle.kts:26"},
-  {"from": ":core:database", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/database/build.gradle.kts:29"},
-  {"from": ":core:datastore", "to": ":core:datastore-proto", "kind": "project-dependency", "scope": "api", "at": "core/datastore/build.gradle.kts:32"},
-  {"from": ":core:datastore", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/datastore/build.gradle.kts:33"},
-  {"from": ":core:datastore", "to": ":core:common", "kind": "project-dependency", "scope": "implementation", "at": "core/datastore/build.gradle.kts:35"},
-  {"from": ":core:datastore", "to": ":core:datastore-test", "kind": "test-dependency", "scope": "testImplementation", "at": "core/datastore/build.gradle.kts:37"},
-  {"from": ":core:datastore-test", "to": ":core:common", "kind": "project-dependency", "scope": "implementation", "at": "core/datastore-test/build.gradle.kts:27"},
-  {"from": ":core:datastore-test", "to": ":core:datastore", "kind": "project-dependency", "scope": "implementation", "at": "core/datastore-test/build.gradle.kts:28"},
-  {"from": ":core:designsystem", "to": ":lint", "kind": "lint-publish", "scope": "lintPublish", "at": "core/designsystem/build.gradle.kts:29"},
-  {"from": ":core:designsystem", "to": ":core:screenshot-testing", "kind": "test-dependency", "scope": "testImplementation", "at": "core/designsystem/build.gradle.kts:47"},
-  {"from": ":core:domain", "to": ":core:data", "kind": "project-dependency", "scope": "api", "at": "core/domain/build.gradle.kts:27"},
-  {"from": ":core:domain", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/domain/build.gradle.kts:28"},
-  {"from": ":core:domain", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "core/domain/build.gradle.kts:32"},
-  {"from": ":core:network", "to": ":core:common", "kind": "project-dependency", "scope": "api", "at": "core/network/build.gradle.kts:38"},
-  {"from": ":core:network", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/network/build.gradle.kts:39"},
-  {"from": ":core:notifications", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/notifications/build.gradle.kts:26"},
-  {"from": ":core:notifications", "to": ":core:common", "kind": "project-dependency", "scope": "implementation", "at": "core/notifications/build.gradle.kts:28"},
-  {"from": ":core:screenshot-testing", "to": ":core:designsystem", "kind": "project-dependency", "scope": "implementation", "at": "core/screenshot-testing/build.gradle.kts:33"},
-  {"from": ":core:testing", "to": ":core:analytics", "kind": "project-dependency", "scope": "api", "at": "core/testing/build.gradle.kts:27"},
-  {"from": ":core:testing", "to": ":core:common", "kind": "project-dependency", "scope": "api", "at": "core/testing/build.gradle.kts:28"},
-  {"from": ":core:testing", "to": ":core:data", "kind": "project-dependency", "scope": "api", "at": "core/testing/build.gradle.kts:29"},
-  {"from": ":core:testing", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/testing/build.gradle.kts:30"},
-  {"from": ":core:testing", "to": ":core:notifications", "kind": "project-dependency", "scope": "api", "at": "core/testing/build.gradle.kts:31"},
-  {"from": ":core:ui", "to": ":core:analytics", "kind": "project-dependency", "scope": "api", "at": "core/ui/build.gradle.kts:28"},
-  {"from": ":core:ui", "to": ":core:designsystem", "kind": "project-dependency", "scope": "api", "at": "core/ui/build.gradle.kts:29"},
-  {"from": ":core:ui", "to": ":core:model", "kind": "project-dependency", "scope": "api", "at": "core/ui/build.gradle.kts:30"},
-  {"from": ":core:ui", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "core/ui/build.gradle.kts:37"},
-  {"from": ":feature:foryou:api", "to": ":core:navigation", "kind": "project-dependency", "scope": "api", "at": "feature/foryou/api/build.gradle.kts:26"},
-  {"from": ":feature:interests:api", "to": ":core:navigation", "kind": "convention-dependency", "scope": "api", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"},
-  {"from": ":feature:bookmarks:api", "to": ":core:navigation", "kind": "convention-dependency", "scope": "api", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"},
-  {"from": ":feature:topic:api", "to": ":core:navigation", "kind": "convention-dependency", "scope": "api", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"},
-  {"from": ":feature:search:api", "to": ":core:navigation", "kind": "convention-dependency", "scope": "api", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"},
-  {"from": ":feature:search:api", "to": ":core:domain", "kind": "project-dependency", "scope": "implementation", "at": "feature/search/api/build.gradle.kts:26"},
-  {"from": ":feature:topic:api", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:topic:api", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:bookmarks:impl", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "feature/bookmarks/impl/build.gradle.kts:27"},
-  {"from": ":feature:bookmarks:impl", "to": ":feature:bookmarks:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/bookmarks/impl/build.gradle.kts:28"},
-  {"from": ":feature:bookmarks:impl", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/bookmarks/impl/build.gradle.kts:29"},
-  {"from": ":feature:bookmarks:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/bookmarks/impl/build.gradle.kts:31"},
-  {"from": ":feature:bookmarks:impl", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "feature/bookmarks/impl/build.gradle.kts:34"},
-  {"from": ":feature:bookmarks:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:bookmarks:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:foryou:impl", "to": ":core:domain", "kind": "project-dependency", "scope": "implementation", "at": "feature/foryou/impl/build.gradle.kts:30"},
-  {"from": ":feature:foryou:impl", "to": ":core:notifications", "kind": "project-dependency", "scope": "implementation", "at": "feature/foryou/impl/build.gradle.kts:31"},
-  {"from": ":feature:foryou:impl", "to": ":feature:foryou:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/foryou/impl/build.gradle.kts:32"},
-  {"from": ":feature:foryou:impl", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/foryou/impl/build.gradle.kts:33"},
-  {"from": ":feature:foryou:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/foryou/impl/build.gradle.kts:38"},
-  {"from": ":feature:foryou:impl", "to": ":core:screenshot-testing", "kind": "test-dependency", "scope": "testDemoImplementation", "at": "feature/foryou/impl/build.gradle.kts:39"},
-  {"from": ":feature:foryou:impl", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "feature/foryou/impl/build.gradle.kts:42"},
-  {"from": ":feature:foryou:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:foryou:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:interests:impl", "to": ":core:domain", "kind": "project-dependency", "scope": "implementation", "at": "feature/interests/impl/build.gradle.kts:28"},
-  {"from": ":feature:interests:impl", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/interests/impl/build.gradle.kts:29"},
-  {"from": ":feature:interests:impl", "to": ":feature:interests:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/interests/impl/build.gradle.kts:30"},
-  {"from": ":feature:interests:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/interests/impl/build.gradle.kts:37"},
-  {"from": ":feature:interests:impl", "to": ":core:data-test", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/interests/impl/build.gradle.kts:38"},
-  {"from": ":feature:interests:impl", "to": ":ui-test-hilt-manifest", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/interests/impl/build.gradle.kts:43"},
-  {"from": ":feature:interests:impl", "to": ":feature:topic:impl", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/interests/impl/build.gradle.kts:44"},
-  {"from": ":feature:interests:impl", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "feature/interests/impl/build.gradle.kts:48"},
-  {"from": ":feature:interests:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:interests:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:search:impl", "to": ":core:domain", "kind": "project-dependency", "scope": "implementation", "at": "feature/search/impl/build.gradle.kts:28"},
-  {"from": ":feature:search:impl", "to": ":feature:interests:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/search/impl/build.gradle.kts:29"},
-  {"from": ":feature:search:impl", "to": ":feature:search:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/search/impl/build.gradle.kts:30"},
-  {"from": ":feature:search:impl", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/search/impl/build.gradle.kts:31"},
-  {"from": ":feature:search:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/search/impl/build.gradle.kts:33"},
-  {"from": ":feature:search:impl", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "feature/search/impl/build.gradle.kts:36"},
-  {"from": ":feature:search:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:search:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:settings:impl", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "feature/settings/impl/build.gradle.kts:30"},
-  {"from": ":feature:settings:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/settings/impl/build.gradle.kts:32"},
-  {"from": ":feature:settings:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:settings:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":feature:topic:impl", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "feature/topic/impl/build.gradle.kts:28"},
-  {"from": ":feature:topic:impl", "to": ":feature:topic:api", "kind": "project-dependency", "scope": "implementation", "at": "feature/topic/impl/build.gradle.kts:29"},
-  {"from": ":feature:topic:impl", "to": ":core:testing", "kind": "test-dependency", "scope": "testImplementation", "at": "feature/topic/impl/build.gradle.kts:33"},
-  {"from": ":feature:topic:impl", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "feature/topic/impl/build.gradle.kts:37"},
-  {"from": ":feature:topic:impl", "to": ":core:ui", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"},
-  {"from": ":feature:topic:impl", "to": ":core:designsystem", "kind": "convention-dependency", "scope": "implementation", "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"},
-  {"from": ":sync:sync-test", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "sync/sync-test/build.gradle.kts:27"},
-  {"from": ":sync:sync-test", "to": ":sync:work", "kind": "project-dependency", "scope": "implementation", "at": "sync/sync-test/build.gradle.kts:28"},
-  {"from": ":sync:work", "to": ":core:analytics", "kind": "project-dependency", "scope": "implementation", "at": "sync/work/build.gradle.kts:35"},
-  {"from": ":sync:work", "to": ":core:data", "kind": "project-dependency", "scope": "implementation", "at": "sync/work/build.gradle.kts:36"},
-  {"from": ":sync:work", "to": ":core:notifications", "kind": "project-dependency", "scope": "implementation", "at": "sync/work/build.gradle.kts:37"},
-  {"from": ":sync:work", "to": ":core:testing", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "sync/work/build.gradle.kts:45"}
- ],
- "externals": [
-  {"name": "Now in Android backend", "type": "servizio o API", "url": "BACKEND_URL of local.properties, default http://example.com", "declared_in": ["core/network/build.gradle.kts:56", "core/network/build.gradle.kts:57"], "used_by": ["core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt::RetrofitNiaNetwork"]},
-  {"registry": "sqlite", "type": "database", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt:36"], "used_by": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt::providesNiaDatabase"]},
-  {"registry": "firebase.analytics", "type": "servizio o API", "declared_in": ["core/analytics/build.gradle.kts:30", "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:37"], "used_by": ["core/analytics/src/prod/kotlin/com/google/samples/apps/nowinandroid/core/analytics/FirebaseAnalyticsHelper.kt::FirebaseAnalyticsHelper"]},
-  {"registry": "firebase.messaging", "type": "servizio o API", "declared_in": ["sync/work/build.gradle.kts:39", "sync/work/src/prod/AndroidManifest.xml:24"], "used_by": ["sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/status/FirebaseSyncSubscriber.kt::FirebaseSyncSubscriber", "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt::SyncNotificationsService"]},
-  {"registry": "firebase", "name": "Firebase Crashlytics", "type": "servizio o API", "declared_in": ["build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:32", "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:48"], "used_by": ["app/build.gradle.kts:23"]},
-  {"registry": "firebase", "name": "Firebase Performance Monitoring", "type": "servizio o API", "declared_in": ["build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:31", "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:38"], "used_by": ["app/build.gradle.kts:23"]},
-  {"registry": "firebase", "name": "Firebase Test Lab", "type": "servizio o API", "declared_in": ["kokoro/build.sh:66"], "used_by": ["kokoro/build.sh:89"]},
-  {"name": "Content websites", "type": "servizio o API", "url": "the url and headerImageUrl of each news resource", "declared_in": ["core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:102", "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/di/NetworkModule.kt:82"], "used_by": ["core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt::launchCustomChromeTab", "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/di/NetworkModule.kt::imageLoader"]},
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/Build.yaml:1", ".github/workflows/NightlyBaselineProfiles.yaml:1", ".github/workflows/Release.yml:1"], "used_by": [".github/workflows"]},
-  {"registry": "github", "type": "servizio o API", "declared_in": [".github/workflows/Release.yml:65", ".github/workflows/Build.yaml:73"], "used_by": [".github/workflows/Release.yml", ".github/workflows/Build.yaml"]},
-  {"registry": "github.codeql", "type": "servizio o API", "declared_in": [".github/workflows/Build.yaml:171"], "used_by": [".github/workflows/Build.yaml"]},
-  {"registry": "develocity", "type": "servizio o API", "declared_in": [".github/workflows/Build.yaml:43"], "used_by": [".github/workflows/Build.yaml"]},
-  {"registry": "renovate", "type": "servizio o API", "declared_in": [".github/renovate.json:4"], "used_by": [".github/renovate.json"]},
-  {"name": "Kokoro", "type": "servizio o API", "declared_in": ["kokoro/presubmit.cfg:2", "kokoro/continuous.cfg:2", "kokoro/nightly.cfg:2"], "used_by": ["kokoro/build.sh", "kokoro/nightly.sh"]}
- ],
- "entry_points": {
-  "route": [],
-  "main": [
-   {"module": ":app", "symbol": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt::NiaApplication", "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt:34", "declared_in": "app/src/main/AndroidManifest.xml:32", "how": "Hilt Application that starts the sync work and the image loader"},
-   {"module": ":app", "symbol": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt::MainActivity", "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt:66", "declared_in": "app/src/main/AndroidManifest.xml:44", "how": "MAIN/LAUNCHER activity, also the target of the https deep links"},
-   {"module": ":app-nia-catalog", "symbol": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt::NiaCatalogActivity", "at": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt:25", "declared_in": "app-nia-catalog/src/main/AndroidManifest.xml:26", "how": "launcher activity of the catalog"},
-   {"module": ":ui-test-hilt-manifest", "symbol": "ui-test-hilt-manifest/src/main/kotlin/com/google/samples/apps/nowinandroid/uitesthiltmanifest/HiltComponentActivity.kt::HiltComponentActivity", "at": "ui-test-hilt-manifest/src/main/kotlin/com/google/samples/apps/nowinandroid/uitesthiltmanifest/HiltComponentActivity.kt:27", "declared_in": "ui-test-hilt-manifest/src/main/AndroidManifest.xml:24", "how": "empty Hilt activity hosting Compose UI tests"},
-   {"module": ":core:testing", "symbol": "core/testing/src/main/kotlin/com/google/samples/apps/nowinandroid/core/testing/NiaTestRunner.kt::NiaTestRunner", "at": "core/testing/src/main/kotlin/com/google/samples/apps/nowinandroid/core/testing/NiaTestRunner.kt:27", "declared_in": "app/build.gradle.kts:38", "how": "instrumentation runner that boots HiltTestApplication"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "nowinandroid",
+  "modules": [
+    {
+      "name": ":",
+      "root": ".",
+      "tool": "gradle",
+      "manifest": "build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "toml",
+        "properties",
+        "yaml",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "9.7.1",
+          "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"
+        },
+        {
+          "tool": "java",
+          "version": "17 or later",
+          "declared_in": "settings.gradle.kts:85"
+        },
+        {
+          "tool": "java",
+          "version": "21 (zulu)",
+          "declared_in": ".github/workflows/Build.yaml:37"
+        },
+        {
+          "tool": "java",
+          "version": "17 (zulu)",
+          "declared_in": ".github/workflows/Release.yml:34"
+        },
+        {
+          "tool": "java",
+          "version": "17 (zulu)",
+          "declared_in": ".github/workflows/NightlyBaselineProfiles.yaml:37"
+        },
+        {
+          "tool": "java",
+          "version": "openjdk-17",
+          "declared_in": "kokoro/build.sh:40"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "gradle-version-catalog",
+        "android-gradle-plugin",
+        "kotlin-gradle-plugin",
+        "ksp",
+        "hilt",
+        "room",
+        "spotless",
+        "dependency-guard",
+        "roborazzi",
+        "baseline-profile",
+        "firebase",
+        "oss-licenses",
+        "github-actions",
+        "kokoro",
+        "renovate",
+        "develocity"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Gradle root of Now in Android: applies the root convention plugin, declares the plugins of the subprojects and includes the build-logic build; no product code of its own."
+    },
+    {
+      "name": ":app",
+      "root": "app",
+      "tool": "gradle",
+      "manifest": "app/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [
+        {
+          "tool": "android-sdk",
+          "version": "compileSdk 37, targetSdk 36, minSdk 24",
+          "declared_in": "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:38"
+        }
+      ],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "material3",
+        "material3-adaptive",
+        "navigation3",
+        "hilt",
+        "ksp",
+        "coil",
+        "kotlinx-serialization",
+        "kotlinx-coroutines",
+        "splashscreen",
+        "profileinstaller",
+        "baseline-profile",
+        "jankstats",
+        "firebase-analytics",
+        "firebase-crashlytics",
+        "firebase-performance",
+        "oss-licenses",
+        "dependency-guard",
+        "jacoco",
+        "robolectric",
+        "roborazzi",
+        "espresso",
+        "compose-ui-test",
+        "junit4",
+        "r8"
+      ],
+      "runnable": true,
+      "type": "android",
+      "description": "The Now in Android app: a Jetpack Compose news reader for Android with For You, Interests, Bookmarks, Search and Settings screens, in demo and prod flavors."
+    },
+    {
+      "name": ":app-nia-catalog",
+      "root": "app-nia-catalog",
+      "tool": "gradle",
+      "manifest": "app-nia-catalog/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "activity-compose",
+        "dependency-guard"
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Catalog app that shows the components of the Now in Android design system on a device."
+    },
+    {
+      "name": ":benchmarks",
+      "root": "benchmarks",
+      "tool": "gradle",
+      "manifest": "benchmarks/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "macrobenchmark",
+        "baseline-profile",
+        "uiautomator",
+        "androidx-test",
+        "espresso",
+        "gradle-managed-devices"
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "Macrobenchmarks and baseline profile generators run against :app on a managed device."
+    },
+    {
+      "name": ":core",
+      "root": "core",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder that groups the core subprojects; no build file of its own."
+    },
+    {
+      "name": ":core:analytics",
+      "root": "core/analytics",
+      "tool": "gradle",
+      "manifest": "core/analytics/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "firebase-analytics"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Analytics helper interface with a Firebase Analytics implementation in prod and a logging stub in demo."
+    },
+    {
+      "name": ":core:common",
+      "root": "core/common",
+      "tool": "gradle",
+      "manifest": "core/common/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "kotlin-jvm",
+        "kotlinx-coroutines",
+        "hilt",
+        "junit4",
+        "turbine",
+        "kotlinx-coroutines-test"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Kotlin code: coroutine dispatchers and scopes, the Result wrapper and their Hilt modules."
+    },
+    {
+      "name": ":core:data",
+      "root": "core/data",
+      "tool": "gradle",
+      "manifest": "core/data/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "hilt",
+        "kotlinx-serialization",
+        "kotlinx-datetime",
+        "kotlinx-coroutines",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Repositories that sync news, topics and user data between the network, the Room database and the DataStore."
+    },
+    {
+      "name": ":core:data-test",
+      "root": "core/data-test",
+      "tool": "gradle",
+      "manifest": "core/data-test/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Fake repositories and a Hilt test module that replace :core:data in tests."
+    },
+    {
+      "name": ":core:database",
+      "root": "core/database",
+      "tool": "gradle",
+      "manifest": "core/database/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml",
+        "json"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "room",
+        "sqlite",
+        "fts4",
+        "ksp",
+        "hilt",
+        "kotlinx-datetime",
+        "jacoco",
+        "androidx-test"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Room database of news resources and topics with its DAOs, full-text search tables and migrations."
+    },
+    {
+      "name": ":core:datastore",
+      "root": "core/datastore",
+      "tool": "gradle",
+      "manifest": "core/datastore/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "datastore",
+        "protobuf-kotlin-lite",
+        "hilt",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Proto DataStore of the user preferences, with its serializer and data source."
+    },
+    {
+      "name": ":core:datastore-proto",
+      "root": "core/datastore-proto",
+      "tool": "gradle",
+      "manifest": "core/datastore-proto/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "protobuf",
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "protobuf",
+        "protoc",
+        "protobuf-kotlin-lite",
+        "kotlin-jvm"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Protocol Buffers schema of the user preferences, compiled to Kotlin lite classes."
+    },
+    {
+      "name": ":core:datastore-test",
+      "root": "core/datastore-test",
+      "tool": "gradle",
+      "manifest": "core/datastore-test/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "datastore",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "In-memory DataStore and Hilt test module that replace :core:datastore in tests."
+    },
+    {
+      "name": ":core:designsystem",
+      "root": "core/designsystem",
+      "tool": "gradle",
+      "manifest": "core/designsystem/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "material3",
+        "coil",
+        "roborazzi",
+        "robolectric",
+        "jacoco",
+        "android-lint",
+        "material3-adaptive",
+        "compose-ui-test",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Now in Android design system: Compose theme, colors, typography, icons and components."
+    },
+    {
+      "name": ":core:domain",
+      "root": "core/domain",
+      "tool": "gradle",
+      "manifest": "core/domain/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "javax-inject",
+        "kotlinx-coroutines",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Use cases that combine repositories: followable topics, user news resources, search contents and recent searches."
+    },
+    {
+      "name": ":core:model",
+      "root": "core/model",
+      "tool": "gradle",
+      "manifest": "core/model/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "kotlin-jvm",
+        "kotlinx-datetime"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Kotlin data classes of the domain model: news resources, topics, user data and preferences."
+    },
+    {
+      "name": ":core:navigation",
+      "root": "core/navigation",
+      "tool": "gradle",
+      "manifest": "core/navigation/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "navigation3",
+        "jetpack-compose",
+        "kotlinx-serialization",
+        "hilt",
+        "junit4",
+        "lifecycle-viewmodel",
+        "savedstate",
+        "truth"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation 3 state and navigator shared by the app and the feature modules."
+    },
+    {
+      "name": ":core:network",
+      "root": "core/network",
+      "tool": "gradle",
+      "manifest": "core/network/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml",
+        "json"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "retrofit",
+        "okhttp",
+        "kotlinx-serialization",
+        "kotlinx-datetime",
+        "coil",
+        "hilt",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Network data source of news and topics: a Retrofit client in prod and a demo source reading bundled JSON."
+    },
+    {
+      "name": ":core:notifications",
+      "root": "core/notifications",
+      "tool": "gradle",
+      "manifest": "core/notifications/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "androidx-core",
+        "hilt"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Notifier that posts news notifications to the system tray, with a no-op variant in demo."
+    },
+    {
+      "name": ":core:screenshot-testing",
+      "root": "core/screenshot-testing",
+      "tool": "gradle",
+      "manifest": "core/screenshot-testing/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "roborazzi",
+        "robolectric",
+        "compose-ui-test",
+        "activity-compose",
+        "roborazzi-accessibility-check"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Helpers for Roborazzi screenshot tests across themes, devices and font scales."
+    },
+    {
+      "name": ":core:testing",
+      "root": "core/testing",
+      "tool": "gradle",
+      "manifest": "core/testing/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "hilt-testing",
+        "kotlinx-coroutines-test",
+        "junit4",
+        "androidx-test"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Test support shared by the modules: test dispatchers, rules, the Hilt test runner and test data."
+    },
+    {
+      "name": ":core:ui",
+      "root": "core/ui",
+      "tool": "gradle",
+      "manifest": "core/ui/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "coil",
+        "androidx-browser",
+        "jankstats",
+        "jacoco",
+        "compose-ui-test"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Compose UI shared by the features: news resource cards, feeds, analytics and JankStats helpers."
+    },
+    {
+      "name": ":feature",
+      "root": "feature",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder that groups the feature subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:foryou",
+      "root": "feature/foryou",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the For You feature's api and impl subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:foryou:api",
+      "root": "feature/foryou/api",
+      "tool": "gradle",
+      "manifest": "feature/foryou/api/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "navigation3",
+        "kotlinx-serialization"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation key of the For You screen."
+    },
+    {
+      "name": ":feature:foryou:impl",
+      "root": "feature/foryou/impl",
+      "tool": "gradle",
+      "manifest": "feature/foryou/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "lifecycle-viewmodel",
+        "navigation3",
+        "accompanist-permissions",
+        "roborazzi",
+        "robolectric",
+        "compose-ui-test",
+        "junit4",
+        "activity-compose",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The For You screen: onboarding with topic selection and the personalised news feed, with its view model."
+    },
+    {
+      "name": ":feature:interests",
+      "root": "feature/interests",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the Interests feature's api and impl subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:interests:api",
+      "root": "feature/interests/api",
+      "tool": "gradle",
+      "manifest": "feature/interests/api/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "navigation3",
+        "kotlinx-serialization"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation key of the Interests screen."
+    },
+    {
+      "name": ":feature:interests:impl",
+      "root": "feature/interests/impl",
+      "tool": "gradle",
+      "manifest": "feature/interests/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "material3-adaptive",
+        "hilt",
+        "lifecycle-viewmodel",
+        "navigation3",
+        "robolectric",
+        "compose-ui-test",
+        "jacoco",
+        "junit4",
+        "espresso",
+        "hilt-testing",
+        "navigation-testing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Interests screen that lists topics to follow, with its view model and adaptive list-detail layout."
+    },
+    {
+      "name": ":feature:bookmarks",
+      "root": "feature/bookmarks",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the Bookmarks feature's api and impl subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:bookmarks:api",
+      "root": "feature/bookmarks/api",
+      "tool": "gradle",
+      "manifest": "feature/bookmarks/api/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "navigation3",
+        "kotlinx-serialization"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation key of the Bookmarks screen."
+    },
+    {
+      "name": ":feature:bookmarks:impl",
+      "root": "feature/bookmarks/impl",
+      "tool": "gradle",
+      "manifest": "feature/bookmarks/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "lifecycle-viewmodel",
+        "navigation3",
+        "compose-ui-test",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Bookmarks screen of saved news resources, with its view model."
+    },
+    {
+      "name": ":feature:topic",
+      "root": "feature/topic",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the Topic feature's api and impl subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:topic:api",
+      "root": "feature/topic/api",
+      "tool": "gradle",
+      "manifest": "feature/topic/api/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "navigation3",
+        "kotlinx-serialization"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation key and entry of the Topic screen."
+    },
+    {
+      "name": ":feature:topic:impl",
+      "root": "feature/topic/impl",
+      "tool": "gradle",
+      "manifest": "feature/topic/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "lifecycle-viewmodel",
+        "navigation3",
+        "compose-ui-test",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Topic screen with a topic's details and news, with its view model."
+    },
+    {
+      "name": ":feature:search",
+      "root": "feature/search",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the Search feature's api and impl subprojects; no build file of its own."
+    },
+    {
+      "name": ":feature:search:api",
+      "root": "feature/search/api",
+      "tool": "gradle",
+      "manifest": "feature/search/api/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "navigation3",
+        "kotlinx-serialization"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Navigation key of the Search screen."
+    },
+    {
+      "name": ":feature:search:impl",
+      "root": "feature/search/impl",
+      "tool": "gradle",
+      "manifest": "feature/search/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "lifecycle-viewmodel",
+        "navigation3",
+        "compose-ui-test",
+        "jacoco",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Search screen over news and topics with recent queries, with its view model."
+    },
+    {
+      "name": ":feature:settings",
+      "root": "feature/settings",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder of the Settings feature subproject; no build file of its own."
+    },
+    {
+      "name": ":feature:settings:impl",
+      "root": "feature/settings/impl",
+      "tool": "gradle",
+      "manifest": "feature/settings/impl/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "jetpack-compose",
+        "hilt",
+        "lifecycle-viewmodel",
+        "oss-licenses",
+        "compose-ui-test",
+        "jacoco",
+        "junit4",
+        "appcompat"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The Settings dialog for theme, dynamic color and dark mode, with links to licenses and policies."
+    },
+    {
+      "name": ":lint",
+      "root": "lint",
+      "tool": "gradle",
+      "manifest": "lint/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "lint/build.gradle.kts:26"
+        }
+      ],
+      "technologies": [
+        "kotlin-jvm",
+        "android-lint-api",
+        "lint-tests",
+        "junit4"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Custom Android Lint rules of the project (design system usage, test method names) with their issue registry."
+    },
+    {
+      "name": ":sync",
+      "root": "sync",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Folder that groups the sync subprojects; no build file of its own."
+    },
+    {
+      "name": ":sync:work",
+      "root": "sync/work",
+      "tool": "gradle",
+      "manifest": "sync/work/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "workmanager",
+        "hilt-work",
+        "hilt",
+        "firebase-cloud-messaging",
+        "kotlinx-coroutines",
+        "jacoco",
+        "work-testing",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "WorkManager sync: the worker that syncs repositories, its initializer and the Firebase Cloud Messaging subscriber in prod."
+    },
+    {
+      "name": ":sync:sync-test",
+      "root": "sync/sync-test",
+      "tool": "gradle",
+      "manifest": "sync/sync-test/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "hilt-testing"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Hilt test module with a sync manager that never syncs, for tests."
+    },
+    {
+      "name": ":ui-test-hilt-manifest",
+      "root": "ui-test-hilt-manifest",
+      "tool": "gradle",
+      "manifest": "ui-test-hilt-manifest/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "android",
+        "kotlin",
+        "hilt"
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Android manifest with a Hilt component activity used by Compose UI tests."
+    },
+    {
+      "name": ":build-logic",
+      "root": "build-logic",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "gradle",
+        "gradle-version-catalog"
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "The included build that holds the convention plugins; settings and properties only."
+    },
+    {
+      "name": ":build-logic:convention",
+      "root": "build-logic/convention",
+      "tool": "gradle",
+      "manifest": "build-logic/convention/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": "build-logic/convention/build.gradle.kts:29"
+        }
+      ],
+      "technologies": [
+        "gradle-kotlin-dsl",
+        "gradle-plugin-development",
+        "android-gradle-plugin",
+        "kotlin-gradle-plugin",
+        "compose-compiler-gradle-plugin",
+        "ksp",
+        "room-gradle-plugin",
+        "firebase-crashlytics-gradle",
+        "firebase-perf-plugin",
+        "spotless",
+        "jacoco",
+        "gradle-managed-devices",
+        "android-lint",
+        "truth"
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Gradle convention plugins that configure the Android applications, libraries, features, Compose, Hilt, Room, Jacoco and lint for the subprojects."
+    }
   ],
-  "page": [
-   {"module": ":feature:foryou:impl", "title": "For you", "navigation_route": "ForYouNavKey", "rendered_by": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreen.kt::ForYouScreen", "at": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/navigation/ForYouEntryProvider.kt:29", "view_model": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt::ForYouViewModel"},
-   {"module": ":feature:bookmarks:impl", "title": "Saved", "navigation_route": "BookmarksNavKey", "rendered_by": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/BookmarksScreen.kt::BookmarksScreen", "at": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/navigation/BookmarksEntryProvider.kt:31", "view_model": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/BookmarksViewModel.kt::BookmarksViewModel"},
-   {"module": ":feature:interests:impl", "title": "Interests", "navigation_route": "InterestsNavKey", "rendered_by": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/InterestsScreen.kt::InterestsScreen", "at": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/navigation/InterestsEntryProvider.kt:33", "view_model": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/InterestsViewModel.kt::InterestsViewModel"},
-   {"module": ":feature:topic:impl", "title": "Topic (the topic's name)", "navigation_route": "TopicNavKey(id)", "rendered_by": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicScreen.kt::TopicScreen", "at": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/navigation/TopicEntryProvider.kt:33", "view_model": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicViewModel.kt::TopicViewModel"},
-   {"module": ":feature:search:impl", "title": "Search", "navigation_route": "SearchNavKey", "rendered_by": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchScreen.kt::SearchScreen", "at": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/navigation/SearchEntryProvider.kt:28", "view_model": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchViewModel.kt::SearchViewModel"},
-   {"module": ":feature:settings:impl", "title": "Settings", "navigation_route": "dialog shown by NiaApp, not a navigation key", "rendered_by": "feature/settings/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsDialog.kt::SettingsDialog", "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/ui/NiaApp.kt:154", "view_model": "feature/settings/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsViewModel.kt::SettingsViewModel"},
-   {"module": ":app-nia-catalog", "title": "NiA Catalog", "rendered_by": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/ui/Catalog.kt::NiaCatalog", "at": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt:31"}
+  "module_edges": [
+    {
+      "from": ":",
+      "to": ":build-logic",
+      "kind": "included-build",
+      "at": "settings.gradle.kts:18"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:interests:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:69"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:interests:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:70"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:foryou:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:71"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:foryou:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:72"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:bookmarks:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:73"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:bookmarks:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:74"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:75"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:topic:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:76"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:search:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:77"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:search:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:78"
+    },
+    {
+      "from": ":app",
+      "to": ":feature:settings:impl",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:79"
+    },
+    {
+      "from": ":app",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:81"
+    },
+    {
+      "from": ":app",
+      "to": ":core:ui",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:82"
+    },
+    {
+      "from": ":app",
+      "to": ":core:designsystem",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:83"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:84"
+    },
+    {
+      "from": ":app",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:85"
+    },
+    {
+      "from": ":app",
+      "to": ":core:analytics",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:86"
+    },
+    {
+      "from": ":app",
+      "to": ":core:notifications",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:87"
+    },
+    {
+      "from": ":app",
+      "to": ":sync:work",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app/build.gradle.kts:88"
+    },
+    {
+      "from": ":app",
+      "to": ":ui-test-hilt-manifest",
+      "kind": "project-dependency",
+      "scope": "debugImplementation",
+      "at": "app/build.gradle.kts:113"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "app/build.gradle.kts:117"
+    },
+    {
+      "from": ":app",
+      "to": ":core:datastore-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "app/build.gradle.kts:118"
+    },
+    {
+      "from": ":app",
+      "to": ":sync:sync-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "app/build.gradle.kts:120"
+    },
+    {
+      "from": ":app",
+      "to": ":core:screenshot-testing",
+      "kind": "test-dependency",
+      "scope": "testDemoImplementation",
+      "at": "app/build.gradle.kts:126"
+    },
+    {
+      "from": ":app",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testDemoImplementation",
+      "at": "app/build.gradle.kts:127"
+    },
+    {
+      "from": ":app",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "app/build.gradle.kts:129"
+    },
+    {
+      "from": ":app",
+      "to": ":core:data-test",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "app/build.gradle.kts:130"
+    },
+    {
+      "from": ":app",
+      "to": ":core:datastore-test",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "app/build.gradle.kts:131"
+    },
+    {
+      "from": ":app",
+      "to": ":benchmarks",
+      "kind": "baseline-profile-producer",
+      "scope": "baselineProfile",
+      "at": "app/build.gradle.kts:137"
+    },
+    {
+      "from": ":app-nia-catalog",
+      "to": ":core:designsystem",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app-nia-catalog/build.gradle.kts:70"
+    },
+    {
+      "from": ":app-nia-catalog",
+      "to": ":core:ui",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "app-nia-catalog/build.gradle.kts:71"
+    },
+    {
+      "from": ":benchmarks",
+      "to": ":app",
+      "kind": "test-target",
+      "scope": "targetProjectPath",
+      "at": "benchmarks/build.gradle.kts:56"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/data/build.gradle.kts:29"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:database",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/data/build.gradle.kts:30"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:datastore",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/data/build.gradle.kts:31"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:network",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/data/build.gradle.kts:32"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:analytics",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/data/build.gradle.kts:34"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:notifications",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/data/build.gradle.kts:35"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:datastore-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "core/data/build.gradle.kts:39"
+    },
+    {
+      "from": ":core:data",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "core/data/build.gradle.kts:40"
+    },
+    {
+      "from": ":core:data-test",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/data-test/build.gradle.kts:26"
+    },
+    {
+      "from": ":core:database",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/database/build.gradle.kts:29"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:datastore-proto",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/datastore/build.gradle.kts:32"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/datastore/build.gradle.kts:33"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/datastore/build.gradle.kts:35"
+    },
+    {
+      "from": ":core:datastore",
+      "to": ":core:datastore-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "core/datastore/build.gradle.kts:37"
+    },
+    {
+      "from": ":core:datastore-test",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/datastore-test/build.gradle.kts:27"
+    },
+    {
+      "from": ":core:datastore-test",
+      "to": ":core:datastore",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/datastore-test/build.gradle.kts:28"
+    },
+    {
+      "from": ":core:designsystem",
+      "to": ":lint",
+      "kind": "lint-publish",
+      "scope": "lintPublish",
+      "at": "core/designsystem/build.gradle.kts:29"
+    },
+    {
+      "from": ":core:designsystem",
+      "to": ":core:screenshot-testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "core/designsystem/build.gradle.kts:47"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/domain/build.gradle.kts:27"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/domain/build.gradle.kts:28"
+    },
+    {
+      "from": ":core:domain",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "core/domain/build.gradle.kts:32"
+    },
+    {
+      "from": ":core:network",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/network/build.gradle.kts:38"
+    },
+    {
+      "from": ":core:network",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/network/build.gradle.kts:39"
+    },
+    {
+      "from": ":core:notifications",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/notifications/build.gradle.kts:26"
+    },
+    {
+      "from": ":core:notifications",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/notifications/build.gradle.kts:28"
+    },
+    {
+      "from": ":core:screenshot-testing",
+      "to": ":core:designsystem",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "core/screenshot-testing/build.gradle.kts:33"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:analytics",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/testing/build.gradle.kts:27"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:common",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/testing/build.gradle.kts:28"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/testing/build.gradle.kts:29"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/testing/build.gradle.kts:30"
+    },
+    {
+      "from": ":core:testing",
+      "to": ":core:notifications",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/testing/build.gradle.kts:31"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:analytics",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/ui/build.gradle.kts:28"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:designsystem",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/ui/build.gradle.kts:29"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:model",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "core/ui/build.gradle.kts:30"
+    },
+    {
+      "from": ":core:ui",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "core/ui/build.gradle.kts:37"
+    },
+    {
+      "from": ":feature:foryou:api",
+      "to": ":core:navigation",
+      "kind": "project-dependency",
+      "scope": "api",
+      "at": "feature/foryou/api/build.gradle.kts:26"
+    },
+    {
+      "from": ":feature:interests:api",
+      "to": ":core:navigation",
+      "kind": "convention-dependency",
+      "scope": "api",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+    },
+    {
+      "from": ":feature:bookmarks:api",
+      "to": ":core:navigation",
+      "kind": "convention-dependency",
+      "scope": "api",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:navigation",
+      "kind": "convention-dependency",
+      "scope": "api",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+    },
+    {
+      "from": ":feature:search:api",
+      "to": ":core:navigation",
+      "kind": "convention-dependency",
+      "scope": "api",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+    },
+    {
+      "from": ":feature:search:api",
+      "to": ":core:domain",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/search/api/build.gradle.kts:26"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:topic:api",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/bookmarks/impl/build.gradle.kts:27"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":feature:bookmarks:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/bookmarks/impl/build.gradle.kts:28"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/bookmarks/impl/build.gradle.kts:29"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/bookmarks/impl/build.gradle.kts:31"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "feature/bookmarks/impl/build.gradle.kts:34"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:bookmarks:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:domain",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/foryou/impl/build.gradle.kts:30"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:notifications",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/foryou/impl/build.gradle.kts:31"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":feature:foryou:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/foryou/impl/build.gradle.kts:32"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/foryou/impl/build.gradle.kts:33"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/foryou/impl/build.gradle.kts:38"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:screenshot-testing",
+      "kind": "test-dependency",
+      "scope": "testDemoImplementation",
+      "at": "feature/foryou/impl/build.gradle.kts:39"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "feature/foryou/impl/build.gradle.kts:42"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:foryou:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:domain",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/interests/impl/build.gradle.kts:28"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/interests/impl/build.gradle.kts:29"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:interests:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/interests/impl/build.gradle.kts:30"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/interests/impl/build.gradle.kts:37"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:data-test",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/interests/impl/build.gradle.kts:38"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":ui-test-hilt-manifest",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/interests/impl/build.gradle.kts:43"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":feature:topic:impl",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/interests/impl/build.gradle.kts:44"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "feature/interests/impl/build.gradle.kts:48"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:interests:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:domain",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/search/impl/build.gradle.kts:28"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:interests:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/search/impl/build.gradle.kts:29"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:search:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/search/impl/build.gradle.kts:30"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/search/impl/build.gradle.kts:31"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/search/impl/build.gradle.kts:33"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "feature/search/impl/build.gradle.kts:36"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:search:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/settings/impl/build.gradle.kts:30"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/settings/impl/build.gradle.kts:32"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:settings:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/topic/impl/build.gradle.kts:28"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":feature:topic:api",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "feature/topic/impl/build.gradle.kts:29"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:testing",
+      "kind": "test-dependency",
+      "scope": "testImplementation",
+      "at": "feature/topic/impl/build.gradle.kts:33"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "feature/topic/impl/build.gradle.kts:37"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:ui",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+    },
+    {
+      "from": ":feature:topic:impl",
+      "to": ":core:designsystem",
+      "kind": "convention-dependency",
+      "scope": "implementation",
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+    },
+    {
+      "from": ":sync:sync-test",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "sync/sync-test/build.gradle.kts:27"
+    },
+    {
+      "from": ":sync:sync-test",
+      "to": ":sync:work",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "sync/sync-test/build.gradle.kts:28"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:analytics",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "sync/work/build.gradle.kts:35"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:data",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "sync/work/build.gradle.kts:36"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:notifications",
+      "kind": "project-dependency",
+      "scope": "implementation",
+      "at": "sync/work/build.gradle.kts:37"
+    },
+    {
+      "from": ":sync:work",
+      "to": ":core:testing",
+      "kind": "android-test-dependency",
+      "scope": "androidTestImplementation",
+      "at": "sync/work/build.gradle.kts:45"
+    }
   ],
-  "event": [
-   {"module": ":app", "what": "https deep link https://www.nowinandroid.apps.samples.google.com/foryou/{linkedNewsResourceId}, opened by the news notifications", "handler": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt::MainActivity", "at": "app/src/main/AndroidManifest.xml:58", "declared_in": "core/notifications/src/main/kotlin/com/google/samples/apps/nowinandroid/core/notifications/SystemTrayNotifier.kt:50"},
-   {"module": ":sync:work", "what": "Firebase Cloud Messaging message from /topics/sync (prod flavor)", "handler": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt::SyncNotificationsService", "at": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt:33", "declared_in": "sync/work/src/prod/AndroidManifest.xml:21"}
+  "externals": [
+    {
+      "name": "Now in Android backend",
+      "type": "servizio o API",
+      "url": "BACKEND_URL of local.properties, default http://example.com",
+      "declared_in": [
+        "core/network/build.gradle.kts:56",
+        "core/network/build.gradle.kts:57"
+      ],
+      "used_by": [
+        "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt::RetrofitNiaNetwork"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt:36"
+      ],
+      "used_by": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt::providesNiaDatabase"
+      ]
+    },
+    {
+      "registry": "firebase.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "core/analytics/build.gradle.kts:30",
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:37"
+      ],
+      "used_by": [
+        "core/analytics/src/prod/kotlin/com/google/samples/apps/nowinandroid/core/analytics/FirebaseAnalyticsHelper.kt::FirebaseAnalyticsHelper"
+      ]
+    },
+    {
+      "registry": "firebase.messaging",
+      "type": "servizio o API",
+      "declared_in": [
+        "sync/work/build.gradle.kts:39",
+        "sync/work/src/prod/AndroidManifest.xml:24"
+      ],
+      "used_by": [
+        "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/status/FirebaseSyncSubscriber.kt::FirebaseSyncSubscriber",
+        "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt::SyncNotificationsService"
+      ]
+    },
+    {
+      "registry": "firebase",
+      "name": "Firebase Crashlytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:32",
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:48"
+      ],
+      "used_by": [
+        "app/build.gradle.kts:23"
+      ]
+    },
+    {
+      "registry": "firebase",
+      "name": "Firebase Performance Monitoring",
+      "type": "servizio o API",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:31",
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:38"
+      ],
+      "used_by": [
+        "app/build.gradle.kts:23"
+      ]
+    },
+    {
+      "registry": "firebase",
+      "name": "Firebase Test Lab",
+      "type": "servizio o API",
+      "declared_in": [
+        "kokoro/build.sh:66"
+      ],
+      "used_by": [
+        "kokoro/build.sh:89"
+      ]
+    },
+    {
+      "name": "Content websites",
+      "type": "servizio o API",
+      "url": "the url and headerImageUrl of each news resource",
+      "declared_in": [
+        "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:102",
+        "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/di/NetworkModule.kt:82"
+      ],
+      "used_by": [
+        "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt::launchCustomChromeTab",
+        "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/di/NetworkModule.kt::imageLoader"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Build.yaml:1",
+        ".github/workflows/NightlyBaselineProfiles.yaml:1",
+        ".github/workflows/Release.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Release.yml:65",
+        ".github/workflows/Build.yaml:73"
+      ],
+      "used_by": [
+        ".github/workflows/Release.yml",
+        ".github/workflows/Build.yaml"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Build.yaml:171"
+      ],
+      "used_by": [
+        ".github/workflows/Build.yaml"
+      ]
+    },
+    {
+      "registry": "develocity",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Build.yaml:43"
+      ],
+      "used_by": [
+        ".github/workflows/Build.yaml"
+      ]
+    },
+    {
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/renovate.json:4"
+      ],
+      "used_by": [
+        ".github/renovate.json"
+      ]
+    },
+    {
+      "name": "Kokoro",
+      "type": "servizio o API",
+      "declared_in": [
+        "kokoro/presubmit.cfg:2",
+        "kokoro/continuous.cfg:2",
+        "kokoro/nightly.cfg:2"
+      ],
+      "used_by": [
+        "kokoro/build.sh",
+        "kokoro/nightly.sh"
+      ]
+    }
   ],
-  "job": [
-   {"module": ":sync:work", "what": "WorkManager unique work SyncWorkName (expedited, needs a network), enqueued at app start and on a sync request", "handler": "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt::SyncWorker", "at": "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:30", "declared_in": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt:47"}
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": ":app",
+        "symbol": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt::NiaApplication",
+        "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt:34",
+        "declared_in": "app/src/main/AndroidManifest.xml:32",
+        "how": "Hilt Application that starts the sync work and the image loader"
+      },
+      {
+        "module": ":app",
+        "symbol": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt::MainActivity",
+        "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt:66",
+        "declared_in": "app/src/main/AndroidManifest.xml:44",
+        "how": "MAIN/LAUNCHER activity, also the target of the https deep links"
+      },
+      {
+        "module": ":app-nia-catalog",
+        "symbol": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt::NiaCatalogActivity",
+        "at": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt:25",
+        "declared_in": "app-nia-catalog/src/main/AndroidManifest.xml:26",
+        "how": "launcher activity of the catalog"
+      },
+      {
+        "module": ":ui-test-hilt-manifest",
+        "symbol": "ui-test-hilt-manifest/src/main/kotlin/com/google/samples/apps/nowinandroid/uitesthiltmanifest/HiltComponentActivity.kt::HiltComponentActivity",
+        "at": "ui-test-hilt-manifest/src/main/kotlin/com/google/samples/apps/nowinandroid/uitesthiltmanifest/HiltComponentActivity.kt:27",
+        "declared_in": "ui-test-hilt-manifest/src/main/AndroidManifest.xml:24",
+        "how": "empty Hilt activity hosting Compose UI tests"
+      },
+      {
+        "module": ":core:testing",
+        "symbol": "core/testing/src/main/kotlin/com/google/samples/apps/nowinandroid/core/testing/NiaTestRunner.kt::NiaTestRunner",
+        "at": "core/testing/src/main/kotlin/com/google/samples/apps/nowinandroid/core/testing/NiaTestRunner.kt:27",
+        "declared_in": "app/build.gradle.kts:38",
+        "how": "instrumentation runner that boots HiltTestApplication"
+      }
+    ],
+    "page": [
+      {
+        "module": ":feature:foryou:impl",
+        "title": "For you",
+        "navigation_route": "ForYouNavKey",
+        "rendered_by": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreen.kt::ForYouScreen",
+        "at": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/navigation/ForYouEntryProvider.kt:29",
+        "view_model": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt::ForYouViewModel"
+      },
+      {
+        "module": ":feature:bookmarks:impl",
+        "title": "Saved",
+        "navigation_route": "BookmarksNavKey",
+        "rendered_by": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/BookmarksScreen.kt::BookmarksScreen",
+        "at": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/navigation/BookmarksEntryProvider.kt:31",
+        "view_model": "feature/bookmarks/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/bookmarks/impl/BookmarksViewModel.kt::BookmarksViewModel"
+      },
+      {
+        "module": ":feature:interests:impl",
+        "title": "Interests",
+        "navigation_route": "InterestsNavKey",
+        "rendered_by": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/InterestsScreen.kt::InterestsScreen",
+        "at": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/navigation/InterestsEntryProvider.kt:33",
+        "view_model": "feature/interests/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/interests/impl/InterestsViewModel.kt::InterestsViewModel"
+      },
+      {
+        "module": ":feature:topic:impl",
+        "title": "Topic (the topic's name)",
+        "navigation_route": "TopicNavKey(id)",
+        "rendered_by": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicScreen.kt::TopicScreen",
+        "at": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/navigation/TopicEntryProvider.kt:33",
+        "view_model": "feature/topic/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/topic/impl/TopicViewModel.kt::TopicViewModel"
+      },
+      {
+        "module": ":feature:search:impl",
+        "title": "Search",
+        "navigation_route": "SearchNavKey",
+        "rendered_by": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchScreen.kt::SearchScreen",
+        "at": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/navigation/SearchEntryProvider.kt:28",
+        "view_model": "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchViewModel.kt::SearchViewModel"
+      },
+      {
+        "module": ":feature:settings:impl",
+        "title": "Settings",
+        "navigation_route": "dialog shown by NiaApp, not a navigation key",
+        "rendered_by": "feature/settings/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsDialog.kt::SettingsDialog",
+        "at": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/ui/NiaApp.kt:154",
+        "view_model": "feature/settings/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsViewModel.kt::SettingsViewModel"
+      },
+      {
+        "module": ":app-nia-catalog",
+        "title": "NiA Catalog",
+        "rendered_by": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/ui/Catalog.kt::NiaCatalog",
+        "at": "app-nia-catalog/src/main/kotlin/com/google/samples/apps/niacatalog/NiaCatalogActivity.kt:31"
+      }
+    ],
+    "event": [
+      {
+        "module": ":app",
+        "what": "https deep link https://www.nowinandroid.apps.samples.google.com/foryou/{linkedNewsResourceId}, opened by the news notifications",
+        "handler": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt::MainActivity",
+        "at": "app/src/main/AndroidManifest.xml:58",
+        "declared_in": "core/notifications/src/main/kotlin/com/google/samples/apps/nowinandroid/core/notifications/SystemTrayNotifier.kt:50"
+      },
+      {
+        "module": ":sync:work",
+        "what": "Firebase Cloud Messaging message from /topics/sync (prod flavor)",
+        "handler": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt::SyncNotificationsService",
+        "at": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/services/SyncNotificationsService.kt:33",
+        "declared_in": "sync/work/src/prod/AndroidManifest.xml:21"
+      }
+    ],
+    "job": [
+      {
+        "module": ":sync:work",
+        "what": "WorkManager unique work SyncWorkName (expedited, needs a network), enqueued at app start and on a sync request",
+        "handler": "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt::SyncWorker",
+        "at": "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:30",
+        "declared_in": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaApplication.kt:47"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": ":",
+        "what": "GitHub Actions nightly baseline profile generation, cron 42 4 * * *",
+        "at": ".github/workflows/NightlyBaselineProfiles.yaml:6"
+      }
+    ],
+    "plugin": [
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationComposeConventionPlugin.kt::AndroidApplicationComposeConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:62",
+        "what": "nowinandroid.android.application.compose"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt::AndroidApplicationConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:66",
+        "what": "nowinandroid.android.application"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationJacocoConventionPlugin.kt::AndroidApplicationJacocoConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:70",
+        "what": "nowinandroid.android.application.jacoco"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryComposeConventionPlugin.kt::AndroidLibraryComposeConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:74",
+        "what": "nowinandroid.android.library.compose"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt::AndroidLibraryConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:78",
+        "what": "nowinandroid.android.library"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt::AndroidFeatureImplConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:82",
+        "what": "nowinandroid.android.feature.impl"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt::AndroidFeatureApiConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:86",
+        "what": "nowinandroid.android.feature.api"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryJacocoConventionPlugin.kt::AndroidLibraryJacocoConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:90",
+        "what": "nowinandroid.android.library.jacoco"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidTestConventionPlugin.kt::AndroidTestConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:94",
+        "what": "nowinandroid.android.test"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/HiltConventionPlugin.kt::HiltConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:98",
+        "what": "nowinandroid.hilt"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidRoomConventionPlugin.kt::AndroidRoomConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:102",
+        "what": "nowinandroid.android.room"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt::AndroidApplicationFirebaseConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:106",
+        "what": "nowinandroid.android.application.firebase"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationFlavorsConventionPlugin.kt::AndroidApplicationFlavorsConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:110",
+        "what": "nowinandroid.android.application.flavors"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/AndroidLintConventionPlugin.kt::AndroidLintConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:114",
+        "what": "nowinandroid.android.lint"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/JvmLibraryConventionPlugin.kt::JvmLibraryConventionPlugin",
+        "at": "build-logic/convention/build.gradle.kts:118",
+        "what": "nowinandroid.jvm.library"
+      },
+      {
+        "module": ":build-logic:convention",
+        "symbol": "build-logic/convention/src/main/kotlin/RootPlugin.kt::RootPlugin",
+        "at": "build-logic/convention/build.gradle.kts:122",
+        "what": "nowinandroid.root"
+      },
+      {
+        "module": ":lint",
+        "symbol": "lint/src/main/kotlin/com/google/samples/apps/nowinandroid/lint/NiaIssueRegistry.kt::NiaIssueRegistry",
+        "at": "lint/src/main/resources/META-INF/services/com.android.tools.lint.client.api.IssueRegistry:17",
+        "what": "Android Lint issue registry loaded by the lint runner"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:40",
+      "to": "Now in Android backend",
+      "method": "GET",
+      "path": "/topics",
+      "what": "topics, optionally filtered by id",
+      "used_by": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:60"
+      ]
+    },
+    {
+      "caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:45",
+      "to": "Now in Android backend",
+      "method": "GET",
+      "path": "/newsresources",
+      "what": "news resources by id, in batches of 40",
+      "used_by": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:104"
+      ]
+    },
+    {
+      "caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:50",
+      "to": "Now in Android backend",
+      "method": "GET",
+      "path": "/changelists/topics",
+      "what": "topic change list after a version",
+      "used_by": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:53"
+      ]
+    },
+    {
+      "caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:55",
+      "to": "Now in Android backend",
+      "method": "GET",
+      "path": "/changelists/newsresources",
+      "what": "news change list after a version",
+      "used_by": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:72"
+      ]
+    },
+    {
+      "caller": "core/analytics/src/prod/kotlin/com/google/samples/apps/nowinandroid/core/analytics/FirebaseAnalyticsHelper.kt:31",
+      "to": "firebase.analytics",
+      "what": "analytics event with parameters truncated to 40 and 100 characters",
+      "used_by": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:42",
+        "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchViewModel.kt:109",
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:68"
+      ]
+    },
+    {
+      "caller": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/status/FirebaseSyncSubscriber.kt:32",
+      "to": "firebase.messaging",
+      "what": "subscription to the topic sync",
+      "used_by": [
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:70"
+      ]
+    },
+    {
+      "caller": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:102",
+      "to": "Content websites",
+      "what": "article URL opened in a Chrome Custom Tab",
+      "used_by": [
+        "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:74",
+        "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsResourceCardList.kt:60",
+        "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreen.kt:473"
+      ]
+    },
+    {
+      "caller": "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt:36",
+      "to": "sqlite",
+      "what": "opens or creates the Room database nia-database on the device"
+    },
+    {
+      "caller": "kokoro/build.sh:66",
+      "to": "Firebase Test Lab",
+      "what": "instrumentation run of the demo debug APK with one test APK",
+      "used_by": [
+        "kokoro/build.sh:89"
+      ]
+    }
   ],
-  "scheduled": [
-   {"module": ":", "what": "GitHub Actions nightly baseline profile generation, cron 42 4 * * *", "at": ".github/workflows/NightlyBaselineProfiles.yaml:6"}
+  "stores": {
+    "nia-database/news_resources": {
+      "node_type": "entità",
+      "kind": "Room SQLite table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceEntity.kt:29",
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/NiaDatabase.kt:38"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:114",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:77"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:58",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:84",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:71",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:50"
+      ]
+    },
+    "nia-database/news_resources_topics": {
+      "node_type": "entità",
+      "kind": "Room SQLite cross-reference table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceTopicCrossRef.kt:28"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:119"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:58"
+      ]
+    },
+    "nia-database/topics": {
+      "node_type": "entità",
+      "kind": "Room SQLite table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/TopicEntity.kt:29"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:61",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:58",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:108"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:43",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:47",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:76",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:57"
+      ]
+    },
+    "nia-database/newsResourcesFts": {
+      "node_type": "entità",
+      "kind": "Room FTS4 table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceFtsEntity.kt:26"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:49"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:64",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:87"
+      ]
+    },
+    "nia-database/topicsFts": {
+      "node_type": "entità",
+      "kind": "Room FTS4 table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/TopicFtsEntity.kt:26"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:57"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:65",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:88"
+      ]
+    },
+    "nia-database/recentSearchQueries": {
+      "node_type": "entità",
+      "kind": "Room SQLite table",
+      "declared_in": [
+        "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/RecentSearchQueryEntity.kt:28"
+      ],
+      "writes": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:32",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:45"
+      ],
+      "reads": [
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:41"
+      ]
+    },
+    "user_preferences.pb/UserPreferences": {
+      "node_type": "entità",
+      "kind": "Proto DataStore file in the app's files directory",
+      "declared_in": [
+        "core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/di/DataStoreModule.kt:57",
+        "core/datastore-proto/src/main/proto/com/google/samples/apps/nowinandroid/data/user_preferences.proto"
+      ],
+      "writes": [
+        "core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:64",
+        "core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:169",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:41",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:46",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:54",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:57",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:72",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:99",
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:94"
+      ],
+      "reads": [
+        "core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:32",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:34",
+        "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:79",
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:90"
+      ]
+    },
+    "WorkManager/SyncWorkName": {
+      "node_type": "coda",
+      "kind": "WorkManager unique one-time work, policy KEEP",
+      "declared_in": [
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:40"
+      ],
+      "writes": [
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:30",
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/status/WorkManagerSyncManager.kt:47"
+      ],
+      "reads": [
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/status/WorkManagerSyncManager.kt:40",
+        "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:66"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "BACKEND_URL",
+      "kind": "key of the untracked local.properties at the root, turned into BuildConfig.BACKEND_URL",
+      "declared_in": [
+        "core/network/build.gradle.kts:56"
+      ],
+      "reads": [
+        "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:61"
+      ],
+      "value": "http://example.com when local.properties or the key is missing"
+    },
+    {
+      "key": "minifyWithR8",
+      "kind": "Gradle property",
+      "declared_in": [
+        "app/build.gradle.kts:46"
+      ],
+      "reads": [
+        "app/build.gradle.kts:47"
+      ],
+      "value": true,
+      "note": "CI passes -PminifyWithR8=false"
+    },
+    {
+      "key": "warningsAsErrors",
+      "kind": "Gradle property",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:80"
+      ],
+      "reads": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:89"
+      ],
+      "value": false
+    },
+    {
+      "key": "enableComposeCompilerMetrics",
+      "kind": "Gradle property",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:55"
+      ],
+      "reads": []
+    },
+    {
+      "key": "enableComposeCompilerReports",
+      "kind": "Gradle property",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:59"
+      ],
+      "reads": []
+    },
+    {
+      "key": "graph.ignoredProjects",
+      "kind": "Gradle property of the module-graph task",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Graph.kt:57"
+      ],
+      "reads": []
+    },
+    {
+      "key": "graph.supportedConfigurations",
+      "kind": "Gradle property of the module-graph task",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Graph.kt:61"
+      ],
+      "reads": []
+    },
+    {
+      "key": "roborazzi.test.verify",
+      "kind": "Gradle property read by the Roborazzi plugin",
+      "declared_in": [
+        "gradle.properties:60"
+      ],
+      "reads": [],
+      "value": true
+    },
+    {
+      "key": "compose_compiler_config.conf",
+      "kind": "file of Compose stability rules",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:65"
+      ],
+      "reads": []
+    },
+    {
+      "key": "contentType flavors demo and prod",
+      "kind": "product flavors of every Android module",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaFlavor.kt:35",
+        "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaFlavor.kt:36"
+      ],
+      "reads": [
+        "build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt:44"
+      ]
+    },
+    {
+      "key": "app/google-services.json",
+      "kind": "Firebase configuration read by the google-services Gradle plugin; committed with api_key values that were not read",
+      "declared_in": [
+        "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:30"
+      ],
+      "reads": []
+    }
   ],
-  "plugin": [
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationComposeConventionPlugin.kt::AndroidApplicationComposeConventionPlugin", "at": "build-logic/convention/build.gradle.kts:62", "what": "nowinandroid.android.application.compose"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt::AndroidApplicationConventionPlugin", "at": "build-logic/convention/build.gradle.kts:66", "what": "nowinandroid.android.application"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationJacocoConventionPlugin.kt::AndroidApplicationJacocoConventionPlugin", "at": "build-logic/convention/build.gradle.kts:70", "what": "nowinandroid.android.application.jacoco"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryComposeConventionPlugin.kt::AndroidLibraryComposeConventionPlugin", "at": "build-logic/convention/build.gradle.kts:74", "what": "nowinandroid.android.library.compose"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt::AndroidLibraryConventionPlugin", "at": "build-logic/convention/build.gradle.kts:78", "what": "nowinandroid.android.library"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt::AndroidFeatureImplConventionPlugin", "at": "build-logic/convention/build.gradle.kts:82", "what": "nowinandroid.android.feature.impl"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt::AndroidFeatureApiConventionPlugin", "at": "build-logic/convention/build.gradle.kts:86", "what": "nowinandroid.android.feature.api"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidLibraryJacocoConventionPlugin.kt::AndroidLibraryJacocoConventionPlugin", "at": "build-logic/convention/build.gradle.kts:90", "what": "nowinandroid.android.library.jacoco"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidTestConventionPlugin.kt::AndroidTestConventionPlugin", "at": "build-logic/convention/build.gradle.kts:94", "what": "nowinandroid.android.test"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/HiltConventionPlugin.kt::HiltConventionPlugin", "at": "build-logic/convention/build.gradle.kts:98", "what": "nowinandroid.hilt"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidRoomConventionPlugin.kt::AndroidRoomConventionPlugin", "at": "build-logic/convention/build.gradle.kts:102", "what": "nowinandroid.android.room"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt::AndroidApplicationFirebaseConventionPlugin", "at": "build-logic/convention/build.gradle.kts:106", "what": "nowinandroid.android.application.firebase"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidApplicationFlavorsConventionPlugin.kt::AndroidApplicationFlavorsConventionPlugin", "at": "build-logic/convention/build.gradle.kts:110", "what": "nowinandroid.android.application.flavors"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/AndroidLintConventionPlugin.kt::AndroidLintConventionPlugin", "at": "build-logic/convention/build.gradle.kts:114", "what": "nowinandroid.android.lint"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/JvmLibraryConventionPlugin.kt::JvmLibraryConventionPlugin", "at": "build-logic/convention/build.gradle.kts:118", "what": "nowinandroid.jvm.library"},
-   {"module": ":build-logic:convention", "symbol": "build-logic/convention/src/main/kotlin/RootPlugin.kt::RootPlugin", "at": "build-logic/convention/build.gradle.kts:122", "what": "nowinandroid.root"},
-   {"module": ":lint", "symbol": "lint/src/main/kotlin/com/google/samples/apps/nowinandroid/lint/NiaIssueRegistry.kt::NiaIssueRegistry", "at": "lint/src/main/resources/META-INF/services/com.android.tools.lint.client.api.IssueRegistry:17", "what": "Android Lint issue registry loaded by the lint runner"}
+  "gaps": [
+    {
+      "what": "the Hilt bindings of the network, analytics, notifier and sync subscriber change with the flavor source sets (demo and prod); the graph cites both, but which runs depends on the variant built",
+      "class": "build_variant"
+    },
+    {
+      "what": "the four GET routes of the backend have no provider in the repository: they are external calls, not routes",
+      "class": "no_provider_in_repository"
+    },
+    {
+      "what": "every Android module gets its compileSdk 37, minSdk 24, Java 11 target, flavors, managed devices and dependencies (Hilt, desugaring, junit, kotlin-test, tracing) from the convention plugins; only :app carries the SDK toolchain here",
+      "class": "computed_by_build_logic"
+    },
+    {
+      "what": "the unit and instrumented test classes (about 60 files under src/test, src/testDemo and src/androidTest) are not listed as entry points",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the benchmark and baseline profile tests of :benchmarks (11 classes) are not listed as entry points",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "Coil loads header images and topic icons from URLs carried by the content data; the hosts are not named in the repository",
+      "class": "dynamic_url"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:40", "to": "Now in Android backend", "method": "GET", "path": "/topics", "what": "topics, optionally filtered by id", "used_by": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:60"]},
-  {"caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:45", "to": "Now in Android backend", "method": "GET", "path": "/newsresources", "what": "news resources by id, in batches of 40", "used_by": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:104"]},
-  {"caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:50", "to": "Now in Android backend", "method": "GET", "path": "/changelists/topics", "what": "topic change list after a version", "used_by": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:53"]},
-  {"caller": "core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:55", "to": "Now in Android backend", "method": "GET", "path": "/changelists/newsresources", "what": "news change list after a version", "used_by": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:72"]},
-  {"caller": "core/analytics/src/prod/kotlin/com/google/samples/apps/nowinandroid/core/analytics/FirebaseAnalyticsHelper.kt:31", "to": "firebase.analytics", "what": "analytics event with parameters truncated to 40 and 100 characters", "used_by": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:42", "feature/search/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/search/impl/SearchViewModel.kt:109", "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:68"]},
-  {"caller": "sync/work/src/prod/kotlin/com/google/samples/apps/nowinandroid/sync/status/FirebaseSyncSubscriber.kt:32", "to": "firebase.messaging", "what": "subscription to the topic sync", "used_by": ["sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:70"]},
-  {"caller": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:102", "to": "Content websites", "what": "article URL opened in a Chrome Custom Tab", "used_by": ["core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:74", "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsResourceCardList.kt:60", "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreen.kt:473"]},
-  {"caller": "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/di/DatabaseModule.kt:36", "to": "sqlite", "what": "opens or creates the Room database nia-database on the device"},
-  {"caller": "kokoro/build.sh:66", "to": "Firebase Test Lab", "what": "instrumentation run of the demo debug APK with one test APK", "used_by": ["kokoro/build.sh:89"]}
- ],
- "stores": {
-  "nia-database/news_resources": {"node_type": "entità", "kind": "Room SQLite table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceEntity.kt:29", "core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/NiaDatabase.kt:38"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:114", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:77"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:58", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:84", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:71", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:50"]},
-  "nia-database/news_resources_topics": {"node_type": "entità", "kind": "Room SQLite cross-reference table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceTopicCrossRef.kt:28"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:119"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:58"]},
-  "nia-database/topics": {"node_type": "entità", "kind": "Room SQLite table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/TopicEntity.kt:29"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:61", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:58", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:108"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:43", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstTopicsRepository.kt:47", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:76", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:57"]},
-  "nia-database/newsResourcesFts": {"node_type": "entità", "kind": "Room FTS4 table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/NewsResourceFtsEntity.kt:26"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:49"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:64", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:87"]},
-  "nia-database/topicsFts": {"node_type": "entità", "kind": "Room FTS4 table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/TopicFtsEntity.kt:26"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:57"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:65", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultSearchContentsRepository.kt:88"]},
-  "nia-database/recentSearchQueries": {"node_type": "entità", "kind": "Room SQLite table", "declared_in": ["core/database/src/main/kotlin/com/google/samples/apps/nowinandroid/core/database/model/RecentSearchQueryEntity.kt:28"], "writes": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:32", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:45"], "reads": ["core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/DefaultRecentSearchRepository.kt:41"]},
-  "user_preferences.pb/UserPreferences": {"node_type": "entità", "kind": "Proto DataStore file in the app's files directory", "declared_in": ["core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/di/DataStoreModule.kt:57", "core/datastore-proto/src/main/proto/com/google/samples/apps/nowinandroid/data/user_preferences.proto"], "writes": ["core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:64", "core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:169", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:41", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:46", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:54", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:57", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:72", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:99", "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:94"], "reads": ["core/datastore/src/main/kotlin/com/google/samples/apps/nowinandroid/core/datastore/NiaPreferencesDataSource.kt:32", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:34", "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstNewsRepository.kt:79", "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:90"]},
-  "WorkManager/SyncWorkName": {"node_type": "coda", "kind": "WorkManager unique one-time work, policy KEEP", "declared_in": ["sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:40"], "writes": ["sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/initializers/SyncInitializer.kt:30", "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/status/WorkManagerSyncManager.kt:47"], "reads": ["sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/status/WorkManagerSyncManager.kt:40", "sync/work/src/main/kotlin/com/google/samples/apps/nowinandroid/sync/workers/SyncWorker.kt:66"]}
- },
- "config": [
-  {"key": "BACKEND_URL", "kind": "key of the untracked local.properties at the root, turned into BuildConfig.BACKEND_URL", "declared_in": ["core/network/build.gradle.kts:56"], "reads": ["core/network/src/main/kotlin/com/google/samples/apps/nowinandroid/core/network/retrofit/RetrofitNiaNetwork.kt:61"], "value": "http://example.com when local.properties or the key is missing"},
-  {"key": "minifyWithR8", "kind": "Gradle property", "declared_in": ["app/build.gradle.kts:46"], "reads": ["app/build.gradle.kts:47"], "value": true, "note": "CI passes -PminifyWithR8=false"},
-  {"key": "warningsAsErrors", "kind": "Gradle property", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:80"], "reads": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:89"], "value": false},
-  {"key": "enableComposeCompilerMetrics", "kind": "Gradle property", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:55"], "reads": []},
-  {"key": "enableComposeCompilerReports", "kind": "Gradle property", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:59"], "reads": []},
-  {"key": "graph.ignoredProjects", "kind": "Gradle property of the module-graph task", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Graph.kt:57"], "reads": []},
-  {"key": "graph.supportedConfigurations", "kind": "Gradle property of the module-graph task", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Graph.kt:61"], "reads": []},
-  {"key": "roborazzi.test.verify", "kind": "Gradle property read by the Roborazzi plugin", "declared_in": ["gradle.properties:60"], "reads": [], "value": true},
-  {"key": "compose_compiler_config.conf", "kind": "file of Compose stability rules", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/AndroidCompose.kt:65"], "reads": []},
-  {"key": "contentType flavors demo and prod", "kind": "product flavors of every Android module", "declared_in": ["build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaFlavor.kt:35", "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/NiaFlavor.kt:36"], "reads": ["build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt:44"]},
-  {"key": "app/google-services.json", "kind": "Firebase configuration read by the google-services Gradle plugin; committed with api_key values that were not read", "declared_in": ["build-logic/convention/src/main/kotlin/AndroidApplicationFirebaseConventionPlugin.kt:30"], "reads": []}
- ],
- "gaps": [
-  {"what": "the Hilt bindings of the network, analytics, notifier and sync subscriber change with the flavor source sets (demo and prod); the graph cites both, but which runs depends on the variant built", "class": "build_variant"},
-  {"what": "the four GET routes of the backend have no provider in the repository: they are external calls, not routes", "class": "no_provider_in_repository"},
-  {"what": "every Android module gets its compileSdk 37, minSdk 24, Java 11 target, flavors, managed devices and dependencies (Hilt, desugaring, junit, kotlin-test, tracing) from the convention plugins; only :app carries the SDK toolchain here", "class": "computed_by_build_logic"},
-  {"what": "the unit and instrumented test classes (about 60 files under src/test, src/testDemo and src/androidTest) are not listed as entry points", "class": "not_enumerated"},
-  {"what": "the benchmark and baseline profile tests of :benchmarks (11 classes) are not listed as entry points", "class": "not_enumerated"},
-  {"what": "Coil loads header images and topic icons from URLs carried by the content data; the hosts are not named in the repository", "class": "dynamic_url"}
- ]
 }

@@ -8,9 +8,21 @@
       "kind": "tests",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "test", "--no-fail-fast", "--locked", "${{ matrix.features }}", "--target=${{ matrix.info.target }}", "--", "--nocapture", "--quiet"],
+      "argv": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "--locked",
+        "${{ matrix.features }}",
+        "--target=${{ matrix.info.target }}",
+        "--",
+        "--nocapture",
+        "--quiet"
+      ],
       "shell": true,
-      "env": {"RUST_BACKTRACE": "full"},
+      "env": {
+        "RUST_BACKTRACE": "full"
+      },
       "runner": "cargo test",
       "scope": "unit",
       "source": "ci",
@@ -19,7 +31,10 @@
       "has": "--no-fail-fast --locked ${{ matrix.features }} --target=${{ matrix.info.target }}",
       "needs": {
         "tools": [
-          {"name": "Rust toolchain (1.100.1 in CI, rust-version 1.95.0 in Cargo.toml)", "at": ".github/ci/rust_version.txt:1"}
+          {
+            "name": "Rust toolchain (1.100.1 in CI, rust-version 1.95.0 in Cargo.toml)",
+            "at": ".github/ci/rust_version.txt:1"
+          }
         ]
       },
       "what": "Runs bottom's unit and integration test suites across Linux, macOS, and Windows with --all-features and --no-default-features.",
@@ -30,9 +45,22 @@
       "kind": "tests",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "test", "--no-fail-fast", "--locked", "--target=${{ matrix.info.target }}", "--features", "generate_schema", "--", "--nocapture", "--quiet"],
+      "argv": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "--locked",
+        "--target=${{ matrix.info.target }}",
+        "--features",
+        "generate_schema",
+        "--",
+        "--nocapture",
+        "--quiet"
+      ],
       "shell": true,
-      "env": {"RUST_BACKTRACE": "full"},
+      "env": {
+        "RUST_BACKTRACE": "full"
+      },
       "runner": "cargo test",
       "scope": "unit",
       "source": "ci",
@@ -46,7 +74,17 @@
       "kind": "tests",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "test", "--no-fail-fast", "--locked", "--features", "generate_schema", "--", "--nocapture", "--quiet"],
+      "argv": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "--locked",
+        "--features",
+        "generate_schema",
+        "--",
+        "--nocapture",
+        "--quiet"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "ci",
@@ -61,7 +99,18 @@
       "kind": "tests",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "test", "--no-fail-fast", "--locked", "--no-default-features", "--", "--nocapture", "--quiet", "--skip", "test_data_collection"],
+      "argv": [
+        "cargo",
+        "test",
+        "--no-fail-fast",
+        "--locked",
+        "--no-default-features",
+        "--",
+        "--nocapture",
+        "--quiet",
+        "--skip",
+        "test_data_collection"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "ci",
@@ -76,7 +125,17 @@
       "kind": "tests",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "llvm-cov", "--all-features", "--workspace", "--lcov", "--output-path", "lcov.info", "--locked", "--target=${{ matrix.info.target }}"],
+      "argv": [
+        "cargo",
+        "llvm-cov",
+        "--all-features",
+        "--workspace",
+        "--lcov",
+        "--output-path",
+        "lcov.info",
+        "--locked",
+        "--target=${{ matrix.info.target }}"
+      ],
       "shell": true,
       "runner": "cargo llvm-cov",
       "scope": "unit",
@@ -85,7 +144,18 @@
       "declared_in": ".github/workflows/coverage.yml:81",
       "has": "cargo llvm-cov --all-features --workspace --lcov --output-path lcov.info",
       "before": [
-        {"root": ".", "argv": ["cargo", "install", "cargo-llvm-cov", "--version", "0.8.6", "--locked"], "declared_in": ".github/workflows/coverage.yml:78"}
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-llvm-cov",
+            "--version",
+            "0.8.6",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:78"
+        }
       ],
       "what": "Runs all tests with LLVM source-based code coverage and writes lcov.info for Codecov.",
       "in_daodan": "not measured"
@@ -96,7 +166,12 @@
       "interface": "Terminal UI",
       "surface": "tui",
       "root": ".",
-      "argv": ["cargo", "test", "--test", "integration"],
+      "argv": [
+        "cargo",
+        "test",
+        "--test",
+        "integration"
+      ],
       "runner": "cargo test",
       "scope": "ui",
       "source": "convention",
@@ -106,7 +181,10 @@
       "evidence": "tests/integration/valid_config_tests/linux_general.rs:12",
       "needs": {
         "tools": [
-          {"name": "Rust toolchain with Cargo (rust-version 1.95.0)", "at": "Cargo.toml:43"}
+          {
+            "name": "Rust toolchain with Cargo (rust-version 1.95.0)",
+            "at": "Cargo.toml:43"
+          }
         ]
       },
       "what": "Runs the integration test binary, including portable-pty tests that spawn the btm TUI inside a pseudoterminal on x86_64 Linux and macOS.",
@@ -116,7 +194,14 @@
       "kind": "tests",
       "unit": "scripts/schema",
       "root": ".",
-      "argv": ["python3", "scripts/schema/validator.py", "-s", "./schema/nightly/bottom.json", "-f", "./sample_configs/default_config.toml"],
+      "argv": [
+        "python3",
+        "scripts/schema/validator.py",
+        "-s",
+        "./schema/nightly/bottom.json",
+        "-f",
+        "./sample_configs/default_config.toml"
+      ],
       "runner": "python3",
       "scope": "integration",
       "source": "ci",
@@ -124,35 +209,54 @@
       "declared_in": ".github/workflows/validate_schema.yml:58",
       "has": "python3 scripts/schema/validator.py -s ./schema/nightly/bottom.json -f ./sample_configs/default_config.toml",
       "before": [
-        {"root": ".", "argv": ["pip", "install", "-r", "scripts/schema/requirements.txt"], "declared_in": ".github/workflows/validate_schema.yml:54"}
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "scripts/schema/requirements.txt"
+          ],
+          "declared_in": ".github/workflows/validate_schema.yml:54"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "Python 3.12", "at": ".github/workflows/validate_schema.yml:51"}
+          {
+            "name": "Python 3.12",
+            "at": ".github/workflows/validate_schema.yml:51"
+          }
         ]
       },
       "what": "Validates sample_configs/default_config.toml against schema/nightly/bottom.json using jsonschema-rs.",
       "note": "validate_schema.yml:59-64 also validate the uncommented default_config.toml, sample_configs/demo_config.toml, and scripts/schema/bad_file.toml with --should_fail.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "bottom",
       "interface": "Terminal UI",
       "surface": "tui",
       "root": ".",
-      "argv": ["btm"],
+      "argv": [
+        "btm"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "desktop/bottom.desktop:6",
       "has": "Exec=btm",
       "needs": {
         "files": [
-          {"name": "installed btm binary in PATH", "at": "Cargo.toml:60"}
+          {
+            "name": "installed btm binary in PATH",
+            "at": "Cargo.toml:60"
+          }
         ],
         "tools": [
-          {"name": "interactive terminal emulator", "at": "desktop/bottom.desktop:7"}
+          {
+            "name": "interactive terminal emulator",
+            "at": "desktop/bottom.desktop:7"
+          }
         ]
       },
       "what": "Launches the installed btm TUI system monitor from the desktop entry.",
@@ -160,39 +264,30 @@
     },
     {
       "kind": "starts",
-      "unit": "bottom",
-      "interface": "Terminal UI",
-      "surface": "tui",
-      "root": ".",
-      "argv": ["cargo", "run", "--bin", "btm"],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": ["Cargo.toml:60", "src/bin/main.rs:5", "src/lib.rs:332"],
-      "why": "No project script launches btm directly from a source checkout (desktop/bottom.desktop runs an installed binary); Cargo.toml defines the btm binary at src/bin/main.rs calling start_bottom.",
-      "needs": {
-        "tools": [
-          {"name": "Rust toolchain with Cargo (rust-version 1.95.0)", "at": "Cargo.toml:43"},
-          {"name": "interactive terminal emulator", "at": "src/lib.rs:125"}
-        ]
-      },
-      "what": "Builds and launches the btm TUI system monitor from the repository root.",
-      "note": "Interactive TUI program: listens on no network port. Automatically creates bottom.toml if absent.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
       "unit": "schema_gen",
       "root": ".",
-      "argv": ["cargo", "run", "--manifest-path", "scripts/schema_gen/Cargo.toml"],
-      "env": {"CARGO_TARGET_DIR": "./target"},
+      "argv": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "scripts/schema_gen/Cargo.toml"
+      ],
+      "env": {
+        "CARGO_TARGET_DIR": "./target"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/schema/nightly.sh:8",
       "has": "CARGO_TARGET_DIR=\"./target\" cargo run --manifest-path scripts/schema_gen/Cargo.toml",
-      "also_in": ["scripts/schema/generate.sh:9"],
+      "also_in": [
+        "scripts/schema/generate.sh:9"
+      ],
       "needs": {
         "tools": [
-          {"name": "Rust toolchain with Cargo", "at": "scripts/schema_gen/Cargo.toml:4"}
+          {
+            "name": "Rust toolchain with Cargo",
+            "at": "scripts/schema_gen/Cargo.toml:4"
+          }
         ]
       },
       "what": "Builds and runs schema_gen to emit the JSON Schema for bottom.toml to stdout (redirected by nightly.sh and generate.sh into schema/).",
@@ -205,7 +300,10 @@
       "surface": "web",
       "port": null,
       "root": "docs",
-      "argv": ["$VENV_PATH/bin/mkdocs", "serve"],
+      "argv": [
+        "$VENV_PATH/bin/mkdocs",
+        "serve"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -214,38 +312,74 @@
       "inside": "docs/serve.sh:1",
       "configured_in": "docs/mkdocs.yml:2",
       "before": [
-        {"root": "docs", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "docs/serve.sh:13"}
+        {
+          "root": "docs",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "docs/serve.sh:13"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "Python 3 with venv and pip", "at": "docs/serve.sh:10"}
+          {
+            "name": "Python 3 with venv and pip",
+            "at": "docs/serve.sh:10"
+          }
         ]
       },
       "what": "Starts the local MkDocs live-reloading documentation server.",
       "note": "docs/serve.sh creates .venv, installs requirements.txt, and runs mkdocs serve; docs/mike.sh:17 runs $VENV_PATH/bin/mike serve for versioned previews.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "build", "--release", "--locked", "--features", "deploy", "--target", "${{ matrix.info.target }}"],
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--features",
+        "deploy",
+        "--target",
+        "${{ matrix.info.target }}"
+      ],
       "shell": true,
-      "env": {"BTM_GENERATE": "true"},
+      "env": {
+        "BTM_GENERATE": "true"
+      },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:490",
       "has": "args: --release --locked --features deploy --target ${{ matrix.info.target }}",
-      "also_in": [".github/workflows/build_releases.yml:605"],
+      "also_in": [
+        ".github/workflows/build_releases.yml:605"
+      ],
       "needs": {
         "env": [
-          {"name": "COMPLETION_DIR", "at": ".github/workflows/build_releases.yml:29"},
-          {"name": "MANPAGE_DIR", "at": ".github/workflows/build_releases.yml:30"},
-          {"name": "BTM_BUILD_RELEASE_CALLER", "at": ".github/workflows/build_releases.yml:487"}
+          {
+            "name": "COMPLETION_DIR",
+            "at": ".github/workflows/build_releases.yml:29"
+          },
+          {
+            "name": "MANPAGE_DIR",
+            "at": ".github/workflows/build_releases.yml:30"
+          },
+          {
+            "name": "BTM_BUILD_RELEASE_CALLER",
+            "at": ".github/workflows/build_releases.yml:487"
+          }
         ],
         "tools": [
-          {"name": "Rust toolchain (1.100.1 in CI)", "at": ".github/ci/rust_version.txt:1"}
+          {
+            "name": "Rust toolchain (1.100.1 in CI)",
+            "at": ".github/ci/rust_version.txt:1"
+          }
         ]
       },
       "what": "Builds the release btm binary with deploy features and triggers build.rs generation of shell completions and btm.1 manpage.",
@@ -256,18 +390,63 @@
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "wix", "--toolset", "modern", "--target", "${{ matrix.info.target }}", "--nocapture"],
+      "argv": [
+        "cargo",
+        "wix",
+        "--toolset",
+        "modern",
+        "--target",
+        "${{ matrix.info.target }}",
+        "--nocapture"
+      ],
       "shell": true,
-      "env": {"BTM_GENERATE": "true"},
+      "env": {
+        "BTM_GENERATE": "true"
+      },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:405",
       "has": "cargo wix --toolset modern --target ${{ matrix.info.target }} --nocapture",
       "configured_in": "wix/main.wxs:40",
       "before": [
-        {"root": ".", "argv": ["dotnet", "tool", "install", "--global", "wix", "--version", "4.0.6"], "declared_in": ".github/workflows/build_releases.yml:377"},
-        {"root": ".", "argv": ["wix", "extension", "add", "--global", "WixToolset.UI.wixext/4.0.6"], "declared_in": ".github/workflows/build_releases.yml:379"},
-        {"root": ".", "argv": ["cargo", "install", "cargo-wix", "--git", "https://github.com/volks73/cargo-wix", "--rev", "9a8ed9486637e1fb839f209730eda6c95fd12d88", "--locked"], "declared_in": ".github/workflows/build_releases.yml:398"}
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "wix",
+            "--version",
+            "4.0.6"
+          ],
+          "declared_in": ".github/workflows/build_releases.yml:377"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wix",
+            "extension",
+            "add",
+            "--global",
+            "WixToolset.UI.wixext/4.0.6"
+          ],
+          "declared_in": ".github/workflows/build_releases.yml:379"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-wix",
+            "--git",
+            "https://github.com/volks73/cargo-wix",
+            "--rev",
+            "9a8ed9486637e1fb839f209730eda6c95fd12d88",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/build_releases.yml:398"
+        }
       ],
       "what": "Builds the Windows MSI installer from wix/main.wxs using WiX 4 and cargo-wix.",
       "in_daodan": "not measured"
@@ -276,16 +455,35 @@
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "deb", "--no-build", "--target", "${{ matrix.info.target }}"],
+      "argv": [
+        "cargo",
+        "deb",
+        "--no-build",
+        "--target",
+        "${{ matrix.info.target }}"
+      ],
       "shell": true,
-      "env": {"BTM_GENERATE": "true"},
+      "env": {
+        "BTM_GENERATE": "true"
+      },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:510",
       "has": "cargo deb --no-build --target ${{ matrix.info.target }}",
       "configured_in": "Cargo.toml:180",
       "before": [
-        {"root": ".", "argv": ["cargo", "install", "cargo-deb", "--version", "3.5.0", "--locked"], "declared_in": ".github/workflows/build_releases.yml:509"}
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-deb",
+            "--version",
+            "3.5.0",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/build_releases.yml:509"
+        }
       ],
       "what": "Packages the prebuilt Linux btm binary, manpage, completions, desktop entry, and icon into a .deb package.",
       "in_daodan": "not measured"
@@ -294,16 +492,34 @@
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "generate-rpm", "--target", "${{ matrix.info.target }}"],
+      "argv": [
+        "cargo",
+        "generate-rpm",
+        "--target",
+        "${{ matrix.info.target }}"
+      ],
       "shell": true,
-      "env": {"BTM_GENERATE": "true"},
+      "env": {
+        "BTM_GENERATE": "true"
+      },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:623",
       "has": "cargo generate-rpm --target ${{ matrix.info.target }}",
       "configured_in": "Cargo.toml:242",
       "before": [
-        {"root": ".", "argv": ["cargo", "install", "cargo-generate-rpm", "--version", "0.20.0", "--locked"], "declared_in": ".github/workflows/build_releases.yml:622"}
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-generate-rpm",
+            "--version",
+            "0.20.0",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/build_releases.yml:622"
+        }
       ],
       "what": "Packages the prebuilt Linux btm binary and assets into an .rpm package.",
       "in_daodan": "not measured"
@@ -312,7 +528,13 @@
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "install", "--path", ".", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        ".",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:715",
@@ -325,7 +547,17 @@
       "kind": "builds",
       "unit": "bottom",
       "root": ".",
-      "argv": ["python", "./scripts/windows/choco/choco_packager.py", "./release/bottom_x86_64-pc-windows-msvc.zip", "${RELEASE_VERSION}", "./scripts/windows/choco/bottom.nuspec.template", "./scripts/windows/choco/chocolateyinstall.ps1.template", "bottom.nuspec", "tools/chocolateyinstall.ps1", "tools/"],
+      "argv": [
+        "python",
+        "./scripts/windows/choco/choco_packager.py",
+        "./release/bottom_x86_64-pc-windows-msvc.zip",
+        "${RELEASE_VERSION}",
+        "./scripts/windows/choco/bottom.nuspec.template",
+        "./scripts/windows/choco/chocolateyinstall.ps1.template",
+        "bottom.nuspec",
+        "tools/chocolateyinstall.ps1",
+        "tools/"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
@@ -338,29 +570,44 @@
       "kind": "builds",
       "unit": "docs",
       "root": "docs",
-      "argv": ["mkdocs", "build"],
+      "argv": [
+        "mkdocs",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test_docs.yml:50",
       "has": "mkdocs build",
       "configured_in": "docs/mkdocs.yml:2",
       "before": [
-        {"root": ".", "argv": ["pip", "install", "-r", "docs/requirements.txt"], "declared_in": ".github/workflows/test_docs.yml:45"}
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "docs/requirements.txt"
+          ],
+          "declared_in": ".github/workflows/test_docs.yml:45"
+        }
       ],
       "what": "Builds the static MkDocs Material documentation site and runs the nightly_banner and nightly_redirect hooks.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["./scripts/ci/setup_windows_gnullvm.ps1"],
+      "argv": [
+        "./scripts/ci/setup_windows_gnullvm.ps1"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:187",
       "has": "run: ./scripts/ci/setup_windows_gnullvm.ps1",
-      "also_in": [".github/workflows/build_releases.yml:372"],
+      "also_in": [
+        ".github/workflows/build_releases.yml:372"
+      ],
       "what": "Installs the MSYS2 CLANGARM64 toolchain needed for aarch64-pc-windows-gnullvm builds.",
       "in_daodan": "not measured"
     },
@@ -368,7 +615,15 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["dotnet", "tool", "install", "--global", "wix", "--version", "4.0.6"],
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "wix",
+        "--version",
+        "4.0.6"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:377",
@@ -380,7 +635,13 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["wix", "extension", "add", "--global", "WixToolset.UI.wixext/4.0.6"],
+      "argv": [
+        "wix",
+        "extension",
+        "add",
+        "--global",
+        "WixToolset.UI.wixext/4.0.6"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:379",
@@ -392,7 +653,16 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "install", "cargo-wix", "--git", "https://github.com/volks73/cargo-wix", "--rev", "9a8ed9486637e1fb839f209730eda6c95fd12d88", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-wix",
+        "--git",
+        "https://github.com/volks73/cargo-wix",
+        "--rev",
+        "9a8ed9486637e1fb839f209730eda6c95fd12d88",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:398",
@@ -404,7 +674,14 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "install", "cargo-deb", "--version", "3.5.0", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-deb",
+        "--version",
+        "3.5.0",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:509",
@@ -416,7 +693,14 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "install", "cargo-generate-rpm", "--version", "0.20.0", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-generate-rpm",
+        "--version",
+        "0.20.0",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_releases.yml:622",
@@ -428,7 +712,14 @@
       "kind": "prepares",
       "unit": "bottom",
       "root": ".",
-      "argv": ["cargo", "install", "cargo-llvm-cov", "--version", "0.8.6", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-llvm-cov",
+        "--version",
+        "0.8.6",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/coverage.yml:78",
@@ -440,12 +731,19 @@
       "kind": "prepares",
       "unit": "docs",
       "root": ".",
-      "argv": ["pip", "install", "-r", "docs/requirements.txt"],
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "docs/requirements.txt"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test_docs.yml:45",
       "has": "run: pip install -r docs/requirements.txt",
-      "also_in": [".github/workflows/docs.yml:50"],
+      "also_in": [
+        ".github/workflows/docs.yml:50"
+      ],
       "what": "Installs MkDocs, Material for MkDocs, mike, and documentation plugins in CI.",
       "in_daodan": "not measured"
     },
@@ -453,12 +751,19 @@
       "kind": "prepares",
       "unit": "docs",
       "root": "docs",
-      "argv": ["pip", "install", "-r", "requirements.txt"],
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/serve.sh:13",
       "has": "pip install -r requirements.txt;",
-      "also_in": ["docs/mike.sh:16"],
+      "also_in": [
+        "docs/mike.sh:16"
+      ],
       "inside": "docs/serve.sh:1",
       "what": "Installs MkDocs Python dependencies inside docs/.venv before serving docs locally.",
       "in_daodan": "not measured"
@@ -467,12 +772,33 @@
       "kind": "prepares",
       "unit": "scripts/schema",
       "root": ".",
-      "argv": ["pip", "install", "-r", "scripts/schema/requirements.txt"],
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "scripts/schema/requirements.txt"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/validate_schema.yml:54",
       "has": "run: pip install -r scripts/schema/requirements.txt",
       "what": "Installs jsonschema-rs for validating bottom.toml configs against JSON Schemas.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bottom",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "surface": "tui",
+      "source": "convention",
+      "declared_in": "Cargo.toml:60",
+      "has": "name = \"btm\"",
+      "what": "Builds and runs the btm terminal monitor from source.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -480,14 +806,29 @@
     {
       "name": "BTM_GENERATE",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["builds"],
-      "read_in": ["build.rs:42", "Cross.toml:2"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:42",
+        "Cross.toml:2"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:232", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:403", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:232",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:403",
+          "how": "literal"
+        }
       ],
       "feature": "build-time generation of shell completions and btm.1 manpage",
       "what": "When non-empty during cargo build, instructs build.rs to emit shell completion scripts and the btm.1 manpage."
@@ -495,14 +836,26 @@
     {
       "name": "COMPLETION_DIR",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["builds"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "build.rs:45",
       "required": false,
       "default_in": "build.rs:45",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:26", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:29", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:29",
+          "how": "literal"
+        }
       ],
       "feature": "custom output directory for generated shell completions",
       "what": "Compile-time output directory where build.rs writes generated shell completions (defaults to ./target/tmp/bottom/completion/)."
@@ -510,14 +863,26 @@
     {
       "name": "MANPAGE_DIR",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["builds"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "build.rs:46",
       "required": false,
       "default_in": "build.rs:46",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:27", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:30", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:30",
+          "how": "literal"
+        }
       ],
       "feature": "custom output directory for generated manpage",
       "what": "Compile-time output directory where build.rs writes btm.1 (defaults to ./target/tmp/bottom/manpage/)."
@@ -525,15 +890,32 @@
     {
       "name": "BTM_BUILD_RELEASE_CALLER",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": "build.rs:90",
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:233", "how": "variable"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:487", "how": "variable"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:600", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:233",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:487",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:600",
+          "how": "variable"
+        }
       ],
       "feature": "nightly version string embedding in CI release builds",
       "what": "When set to \"ci\", build.rs sets cargo:rustc-env=NIGHTLY_VERSION using GITHUB_SHA or git rev-parse."
@@ -541,13 +923,22 @@
     {
       "name": "NIGHTLY_VERSION",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["builds", "starts"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
       "read_in": "src/options/args.rs:27",
       "required": false,
       "default_in": "src/options/args.rs:29",
       "set_in": [
-        {"where": "script", "at": "build.rs:84", "how": "reference"}
+        {
+          "where": "script",
+          "at": "build.rs:84",
+          "how": "reference"
+        }
       ],
       "feature": "nightly version banner in btm --version",
       "what": "Compile-time version string emitted by build.rs to override CARGO_PKG_VERSION in nightly builds."
@@ -555,8 +946,12 @@
     {
       "name": "XDG_CONFIG_HOME",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["starts"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/options.rs:185",
       "required": false,
       "default_in": null,
@@ -567,8 +962,12 @@
     {
       "name": "CROSS_RUNNER",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "tests/integration/util.rs:55",
       "required": false,
       "default_in": null,
@@ -579,8 +978,13 @@
     {
       "name": "MIKE_DOCS_VERSION",
       "secret": false,
-      "units": ["docs"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": "docs/hooks/nightly_banner.py:12",
       "required": false,
       "default_in": null,
@@ -591,8 +995,12 @@
     {
       "name": "MKDOCS_NIGHTLY_RELEASE_OVERRIDE",
       "secret": false,
-      "units": ["docs"],
-      "used_for": ["builds"],
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "docs/hooks/nightly_redirect.py:16",
       "required": false,
       "default_in": null,
@@ -603,14 +1011,30 @@
     {
       "name": "CARGO_TARGET_DIR",
       "secret": false,
-      "units": ["schema_gen"],
-      "used_for": ["starts", "builds"],
-      "read_in": ["scripts/schema/nightly.sh:8", "scripts/schema/generate.sh:9"],
+      "units": [
+        "schema_gen"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "scripts/schema/nightly.sh:8",
+        "scripts/schema/generate.sh:9"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "scripts/schema/nightly.sh:8", "how": "literal"},
-        {"where": "script", "at": "scripts/schema/generate.sh:9", "how": "literal"}
+        {
+          "where": "script",
+          "at": "scripts/schema/nightly.sh:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/schema/generate.sh:9",
+          "how": "literal"
+        }
       ],
       "feature": "sharing the root Cargo target directory when building schema_gen",
       "what": "Points scripts/schema_gen builds to the repository root ./target directory."
@@ -618,15 +1042,36 @@
     {
       "name": "RUST_BACKTRACE",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".github/workflows/ci.yml:22", ".github/workflows/build_releases.yml:25", "Cross.toml:2"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:22",
+        ".github/workflows/build_releases.yml:25",
+        "Cross.toml:2"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:22", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/ci.yml:116", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:25", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:116",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:25",
+          "how": "literal"
+        }
       ],
       "feature": "Rust panic backtraces in CI logs",
       "what": "Enables backtraces on panics during CI test and release runs."
@@ -634,13 +1079,26 @@
     {
       "name": "CARGO_INCREMENTAL",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".github/workflows/ci.yml:23", ".github/workflows/coverage.yml:18", ".github/workflows/build_releases.yml:26"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:23",
+        ".github/workflows/coverage.yml:18",
+        ".github/workflows/build_releases.yml:26"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:23", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:23",
+          "how": "literal"
+        }
       ],
       "feature": "disabling incremental compilation in CI",
       "what": "Set to 0 in CI workflows to disable Cargo incremental compilation."
@@ -648,13 +1106,25 @@
     {
       "name": "CARGO_PROFILE_DEV_DEBUG",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".github/workflows/ci.yml:24", ".github/workflows/build_releases.yml:27"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:24",
+        ".github/workflows/build_releases.yml:27"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:24", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:24",
+          "how": "literal"
+        }
       ],
       "feature": "disabling debug info in CI dev builds for faster compilation",
       "what": "Set to 0 in CI workflows to omit debug symbols from dev profile test builds."
@@ -662,13 +1132,26 @@
     {
       "name": "CARGO_HUSKY_DONT_INSTALL_HOOKS",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".github/workflows/ci.yml:25", ".github/workflows/coverage.yml:19", ".github/workflows/build_releases.yml:28"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:25",
+        ".github/workflows/coverage.yml:19",
+        ".github/workflows/build_releases.yml:28"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:25", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:25",
+          "how": "literal"
+        }
       ],
       "feature": "skipping git hook installation in CI",
       "what": "Disables cargo-husky git hook installation on CI runners."
@@ -676,14 +1159,30 @@
     {
       "name": "CROSS_VERSION",
       "secret": false,
-      "units": ["bottom"],
-      "used_for": ["tests", "builds"],
-      "read_in": [".github/workflows/ci.yml:28", ".github/workflows/build_releases.yml:31"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:28",
+        ".github/workflows/build_releases.yml:31"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/ci.yml:28", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/build_releases.yml:31", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:28",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_releases.yml:31",
+          "how": "literal"
+        }
       ],
       "feature": "pinned cross revision for cross-compilation jobs",
       "what": "Pins the git revision of cross-rs/cross used by ClementTsang/cargo-action."
@@ -692,26 +1191,47 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/deployment.yml:142", ".github/workflows/nightly.yml:143"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deployment.yml:142",
+        ".github/workflows/nightly.yml:143"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/deployment.yml:142", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/nightly.yml:143", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/deployment.yml:142",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:143",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Actions token authenticating gh release create/edit/delete in stable and nightly release workflows."
     },
     {
       "name": "CARGO_REGISTRY_TOKEN",
       "secret": true,
-      "units": ["bottom"],
-      "used_for": ["release"],
+      "units": [
+        "bottom"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/post_release.yml:100",
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/post_release.yml:100", "how": "reference"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/post_release.yml:100",
+          "how": "reference"
+        }
       ],
       "what": "Short-lived crates.io OIDC publishing token from rust-lang/crates-io-auth-action (steps.auth.outputs.token) passed to cargo publish in post_release.yml."
     }
@@ -725,52 +1245,10 @@
       "why": "btm is a local terminal system monitor and docs/ is a public static documentation site; credentials exist only in CI release/coverage/signing workflows."
     },
     {
-      "class": "no_tests",
-      "unit": "schema_gen",
-      "what": "schema_gen has no tests of its own",
-      "why": "scripts/schema_gen/src/main.rs contains no #[test] functions or tests/ directory; generated schemas are validated instead by scripts/schema/validator.py."
-    },
-    {
-      "class": "no_tests",
-      "unit": "docs",
-      "what": "docs has no automated test suite",
-      "why": "docs/ contains MkDocs content and two small hooks with no pytest/unittest files; CI checks only mkdocs build (.github/workflows/test_docs.yml:50)."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "docs",
-      "what": "MkDocs site has no browser UI tests",
-      "why": "No Playwright, Cypress, or Selenium tests exist for the static documentation site."
-    },
-    {
-      "class": "not_started",
-      "unit": "scripts/schema",
-      "what": "scripts/schema is not started as a persistent service",
-      "why": "scripts/schema/validator.py is a one-shot CLI validation script invoked by CI (.github/workflows/validate_schema.yml:58)."
-    },
-    {
       "class": "no_debug",
       "unit": "bottom",
       "what": "no debug launcher or attach command declared for bottom",
       "why": "No .vscode/launch.json or debugger script is committed, and Rust has no runtime attach flag convention like node --inspect (the logging Cargo feature writes debug.log for diagnostics)."
-    },
-    {
-      "class": "no_debug",
-      "unit": "schema_gen",
-      "what": "no debug command for schema_gen",
-      "why": "One-shot Rust CLI code generator with no debugger configuration."
-    },
-    {
-      "class": "no_debug",
-      "unit": "docs",
-      "what": "no debug command for docs",
-      "why": "Static MkDocs site with no debugger configuration."
-    },
-    {
-      "class": "no_debug",
-      "unit": "scripts/schema",
-      "what": "no debug command for scripts/schema",
-      "why": "One-shot validation script with no debugger configuration."
     },
     {
       "class": "port_not_declared",

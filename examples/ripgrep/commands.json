@@ -298,7 +298,18 @@
       "declared_in": ".github/workflows/ci.yml:186",
       "has": "test --verbose --workspace --features pcre2",
       "what": "Run all unit and integration tests across the workspace with both default regex and PCRE2 engines.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
     },
     {
       "kind": "tests",
@@ -321,7 +332,18 @@
       "declared_in": ".github/workflows/ci.yml:194",
       "has": "test --verbose --workspace",
       "what": "Run all unit and integration tests across the workspace without PCRE2 (used in cross-compilation CI builds).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
     },
     {
       "kind": "tests",
@@ -341,7 +363,18 @@
       "declared_in": "README.md:513",
       "has": "cargo test --all",
       "what": "Run the documented full workspace test suite locally.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "ripgrep",
+        "grep-cli",
+        "globset",
+        "ignore",
+        "grep-matcher",
+        "grep-pcre2",
+        "grep-printer",
+        "grep-regex",
+        "grep-searcher"
+      ]
     },
     {
       "kind": "tests",
@@ -612,7 +645,10 @@
         }
       ],
       "what": "Run the globset libFuzzer target (fuzz_glob, declared with test = false in fuzz/Cargo.toml) for a bounded 5-second fuzzing pass.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "globset"
+      ]
     },
     {
       "kind": "starts",
@@ -645,23 +681,31 @@
     {
       "kind": "starts",
       "unit": "ripgrep",
-      "interface": "rg CLI",
       "root": ".",
       "argv": [
         "cargo",
-        "run",
-        "--",
-        "--help"
+        "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:28",
-        "Cargo.toml:31",
-        "crates/core/main.rs:43"
+      "source": "convention",
+      "declared_in": "Cargo.toml:31",
+      "has": "name = \"rg\"",
+      "what": "Runs the rg binary from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "grep",
+      "root": "crates/grep",
+      "argv": [
+        "cargo",
+        "build"
       ],
-      "why": "Cargo.toml defines [[bin]] name = 'rg' at crates/core/main.rs; cargo run executes the CLI directly in development without pre-building a release artifact.",
-      "what": "Compile and invoke the rg CLI via Cargo during local development.",
+      "source": "convention",
+      "declared_in": "crates/grep/Cargo.toml:2",
+      "has": "name = \"grep\"",
+      "what": "Compiles the grep facade crate.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -1192,66 +1236,6 @@
       "unit": "grep",
       "what": "No unit or integration tests in crates/grep",
       "why": "crates/grep is a thin facade crate that only re-exports grep-cli, grep-matcher, grep-pcre2, grep-printer, grep-regex, and grep-searcher plus one example binary (crates/grep/examples/simplegrep.rs)."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-cli",
-      "what": "grep-cli is a library crate and is not started directly",
-      "why": "crates/cli/Cargo.toml defines only a Rust library target consumed by grep and ripgrep."
-    },
-    {
-      "class": "not_started",
-      "unit": "globset",
-      "what": "globset is a library crate and is not started directly",
-      "why": "crates/globset/Cargo.toml defines only a Rust library target (plus a criterion/test benchmark in benches/bench.rs)."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep",
-      "what": "grep is a library crate and is not started directly",
-      "why": "crates/grep/Cargo.toml defines only a Rust facade library target (plus example simplegrep.rs)."
-    },
-    {
-      "class": "not_started",
-      "unit": "ignore",
-      "what": "ignore is a library crate and is not started directly",
-      "why": "crates/ignore/Cargo.toml defines only a Rust library target (plus example walk.rs and benchmark workloads.rs)."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-matcher",
-      "what": "grep-matcher is a library crate and is not started directly",
-      "why": "crates/matcher/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-pcre2",
-      "what": "grep-pcre2 is a library crate and is not started directly",
-      "why": "crates/pcre2/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-printer",
-      "what": "grep-printer is a library crate and is not started directly",
-      "why": "crates/printer/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-regex",
-      "what": "grep-regex is a library crate and is not started directly",
-      "why": "crates/regex/Cargo.toml defines only a Rust library target."
-    },
-    {
-      "class": "not_started",
-      "unit": "grep-searcher",
-      "what": "grep-searcher is a library crate and is not started directly",
-      "why": "crates/searcher/Cargo.toml defines only a Rust library target (plus example search-stdin.rs)."
-    },
-    {
-      "class": "not_started",
-      "unit": "fuzz",
-      "what": "fuzz is a cargo-fuzz harness and is not started as an application",
-      "why": "fuzz/Cargo.toml defines libFuzzer target fuzz_glob (test = false, doc = false) invoked via cargo fuzz run rather than as a user-facing service or CLI."
     },
     {
       "class": "no_debug",

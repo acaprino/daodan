@@ -687,7 +687,10 @@
       },
       "what": "Compiles and starts the server on a SQLite file, which also serves the web interface.",
       "note": "Run from the root, assets_path ./app is the source folder: index.html then loads Bootstrap from the CDNs. The server starts without app/pkg, and the interface does not.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "lldap_app"
+      ]
     },
     {
       "kind": "starts",
@@ -812,7 +815,10 @@
       },
       "what": "Compiles and starts the server with the container's configuration template.",
       "note": "The template has no jwt_secret and no ldap_user_pass (both commented), and its database is in /data.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "lldap_app"
+      ]
     },
     {
       "kind": "starts",
@@ -5030,12 +5036,6 @@
   "gaps": [
     {
       "class": "no_tests",
-      "unit": ".",
-      "what": "the workspace has no tests of its own",
-      "why": "it is a virtual manifest; its entries run the tests of the members"
-    },
-    {
-      "class": "no_tests",
       "unit": "lldap_migration_tool",
       "what": "no tests",
       "why": "no file of migration-tool has a test attribute"
@@ -5077,100 +5077,10 @@
       "why": "the crate only has a mock under cfg(test)"
     },
     {
-      "class": "no_tests",
-      "unit": "lldap_test_utils",
-      "what": "no tests",
-      "why": "the crate is the mocks and helpers of the others' tests"
-    },
-    {
       "class": "no_ui_tests",
       "unit": "lldap_app",
       "what": "no test drives the web interface (its screens included), the GraphQL Playground or GraphiQL",
       "why": "CONTRIBUTING.md says frontend changes have no test infrastructure; the only test of the crate is a unit test"
-    },
-    {
-      "class": "not_started",
-      "unit": ".",
-      "what": "the workspace is not started",
-      "why": "it is a virtual manifest; default-members makes cargo run start the server"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_app",
-      "what": "the interface has no start of its own",
-      "why": "it is a WebAssembly library with no dev server: the server serves it, as the entries of lldap with the interface say. Its screens are parts of it and have no entry of their own"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_access_control",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_auth",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_domain",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_domain_handlers",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_domain_model",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_frontend_options",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_graphql_server",
-      "what": "not started",
-      "why": "library, part of the server's binary"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_ldap",
-      "what": "not started",
-      "why": "library, part of the server's binary"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_opaque_handler",
-      "what": "not started",
-      "why": "library"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_sql_backend_handler",
-      "what": "not started",
-      "why": "library, part of the server's binary"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_test_utils",
-      "what": "not started",
-      "why": "library of the tests"
-    },
-    {
-      "class": "not_started",
-      "unit": "lldap_validation",
-      "what": "not started",
-      "why": "library"
     },
     {
       "class": "no_debug",

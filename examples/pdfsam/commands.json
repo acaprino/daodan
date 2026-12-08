@@ -7,30 +7,59 @@
     {
       "kind": "prepares",
       "unit": "org.pdfsam:pdfsam-parent",
-      "targets": ["org.pdfsam:pdfsam-i18n"],
+      "targets": [
+        "org.pdfsam:pdfsam-i18n"
+      ],
       "root": ".",
-      "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "gettext"],
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "gettext"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:31",
       "has": "sudo apt-get update && sudo apt-get install -y gettext",
-      "also_in": [".github/workflows/release.yml:47"],
+      "also_in": [
+        ".github/workflows/release.yml:47"
+      ],
       "what": "Installs GNU gettext (msgfmt) on Ubuntu so pdfsam-i18n can compile .po translation catalogs.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
       "unit": "org.pdfsam:pdfsam-parent",
-      "targets": ["org.pdfsam:pdfsam-i18n"],
+      "targets": [
+        "org.pdfsam:pdfsam-i18n"
+      ],
       "root": ".",
-      "argv": ["scoop", "install", "gettext"],
+      "argv": [
+        "scoop",
+        "install",
+        "gettext"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:47",
       "has": "scoop install gettext",
-      "also_in": [".github/workflows/release.yml:55"],
-      "needs": {"tools": [{"name": "scoop", "at": ".github/workflows/build.yml:43"}]},
+      "also_in": [
+        ".github/workflows/release.yml:55"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "scoop",
+            "at": ".github/workflows/build.yml:43"
+          }
+        ]
+      },
       "what": "Installs GNU gettext on Windows via Scoop before compiling pdfsam-i18n translations.",
       "in_daodan": "not measured"
     },
@@ -38,12 +67,32 @@
       "kind": "prepares",
       "unit": "org.pdfsam:pdfsam-i18n",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-i18n", "generate-resources"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-i18n",
+        "generate-resources"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-i18n/pom.xml:42",
       "has": "<phase>generate-resources</phase>",
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-i18n/pom.xml:1"}, {"name": "gettext", "at": ".github/workflows/build.yml:31"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-i18n/pom.xml:1"
+          },
+          {
+            "name": "gettext",
+            "at": ".github/workflows/build.yml:31"
+          }
+        ]
+      },
       "what": "Compiles the 54 gettext .po translation files into Java properties bundles via gettext-maven-plugin.",
       "note": "During process-resources, maven-antrun-plugin also renames Messages_iw.properties to Messages_he.properties (pdfsam-i18n/pom.xml:61).",
       "in_daodan": "not measured"
@@ -51,26 +100,53 @@
     {
       "kind": "prepares",
       "unit": "org.pdfsam:pdfsam-parent",
-      "targets": ["org.pdfsam:pdfsam-basic"],
+      "targets": [
+        "org.pdfsam:pdfsam-basic"
+      ],
       "root": ".",
-      "argv": ["nuget", "install", "$pkg", "-Version", "$version", "-OutputDirectory", "$env:RUNNER_TEMP\\nuget", "-NonInteractive"],
+      "argv": [
+        "nuget",
+        "install",
+        "$pkg",
+        "-Version",
+        "$version",
+        "-OutputDirectory",
+        "$env:RUNNER_TEMP\\nuget",
+        "-NonInteractive"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:72",
       "has": "nuget install $pkg -Version $version",
-      "needs": {"tools": [{"name": "nuget", "at": ".github/workflows/release.yml:72"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "nuget",
+            "at": ".github/workflows/release.yml:72"
+          }
+        ]
+      },
       "what": "Downloads Microsoft.Trusted.Signing.Client 1.0.60 on Windows runners to provide Azure.CodeSigning.Dlib.dll for release signing.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "tests",
       "unit": null,
       "whole_system": true,
       "interface": "Desktop application",
       "root": ".",
-      "argv": ["xvfb-run", "mvn", "-Djava.awt.headless=true", "-Dtestfx.robot=glass", "-Dtestfx.headless=true", "-Dprism.order=sw", "--batch-mode", "--update-snapshots", "verify"],
+      "argv": [
+        "xvfb-run",
+        "mvn",
+        "-Djava.awt.headless=true",
+        "-Dtestfx.robot=glass",
+        "-Dtestfx.headless=true",
+        "-Dprism.order=sw",
+        "--batch-mode",
+        "--update-snapshots",
+        "verify"
+      ],
       "runner": "maven-surefire (junit5+testfx+archunit)",
       "scope": "ui",
       "surface": "desktop",
@@ -78,14 +154,47 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:35",
       "has": "xvfb-run mvn -Djava.awt.headless=true",
-      "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "gettext"], "declared_in": ".github/workflows/build.yml:31"}],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "gettext"
+          ],
+          "declared_in": ".github/workflows/build.yml:31"
+        }
+      ],
       "needs": {
-        "env": [{"name": "CI", "at": "pom.xml:42"}],
+        "env": [
+          {
+            "name": "CI",
+            "at": "pom.xml:42"
+          }
+        ],
         "tools": [
-          {"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"},
-          {"name": "maven", "at": ".github/workflows/build.yml:35"},
-          {"name": "gettext", "at": ".github/workflows/build.yml:31"},
-          {"name": "xvfb", "at": ".github/workflows/build.yml:35"}
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/build.yml:35"
+          },
+          {
+            "name": "gettext",
+            "at": ".github/workflows/build.yml:31"
+          },
+          {
+            "name": "xvfb",
+            "at": ".github/workflows/build.yml:35"
+          }
         ]
       },
       "what": "Builds and verifies all Maven modules on Ubuntu headless using Xvfb, Monocle software rendering, and excluding @Tag(\"NoHeadless\") tests when CI=true.",
@@ -97,7 +206,12 @@
       "whole_system": true,
       "interface": "Desktop application",
       "root": ".",
-      "argv": ["mvn", "--batch-mode", "--update-snapshots", "verify"],
+      "argv": [
+        "mvn",
+        "--batch-mode",
+        "--update-snapshots",
+        "verify"
+      ],
       "runner": "maven-surefire (junit5+testfx+archunit)",
       "scope": "ui",
       "surface": "desktop",
@@ -105,13 +219,37 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:51",
       "has": "mvn --batch-mode --update-snapshots verify",
-      "before": [{"root": ".", "argv": ["scoop", "install", "gettext"], "declared_in": ".github/workflows/build.yml:47"}],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "install",
+            "gettext"
+          ],
+          "declared_in": ".github/workflows/build.yml:47"
+        }
+      ],
       "needs": {
-        "env": [{"name": "CI", "at": "pom.xml:42"}],
+        "env": [
+          {
+            "name": "CI",
+            "at": "pom.xml:42"
+          }
+        ],
         "tools": [
-          {"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"},
-          {"name": "maven", "at": ".github/workflows/build.yml:51"},
-          {"name": "gettext", "at": ".github/workflows/build.yml:47"}
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/build.yml:51"
+          },
+          {
+            "name": "gettext",
+            "at": ".github/workflows/build.yml:47"
+          }
         ]
       },
       "what": "Builds and runs all unit, ArchUnit, and TestFX UI tests across all Maven modules on macOS (arm64) and Windows CI runners.",
@@ -121,15 +259,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-basic", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-basic",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:13",
       "has": "<artifactId>pdfsam-basic</artifactId>",
-      "evidence": ["pdfsam-basic/src/test/java/org/pdfsam/basic/PdfsamBasicTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-basic/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-basic/src/test/java/org/pdfsam/basic/PdfsamBasicTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-basic/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the JUnit 5 test of pdfsam-basic (PdfsamBasicTest).",
       "in_daodan": "not measured"
     },
@@ -137,15 +293,34 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-core",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-core", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-core",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-core/pom.xml:12",
       "has": "<artifactId>pdfsam-core</artifactId>",
-      "evidence": ["pdfsam-core/src/test/java/org/pdfsam/core/context/ApplicationContextTest.java", "pdfsam-core/src/test/java/org/pdfsam/TestCycles.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-core/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-core/src/test/java/org/pdfsam/core/context/ApplicationContextTest.java",
+        "pdfsam-core/src/test/java/org/pdfsam/TestCycles.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-core/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 23 JUnit 5 and ArchUnit tests of pdfsam-core.",
       "in_daodan": "not measured"
     },
@@ -153,15 +328,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-fonts",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-fonts", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-fonts",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-fonts/pom.xml:13",
       "has": "<artifactId>pdfsam-fonts</artifactId>",
-      "evidence": ["pdfsam-fonts/src/test/java/org/pdfsam/fonts/UnicodeType0FontTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-fonts/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-fonts/src/test/java/org/pdfsam/fonts/UnicodeType0FontTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-fonts/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the JUnit 5 font resource test of pdfsam-fonts.",
       "in_daodan": "not measured"
     },
@@ -170,7 +363,12 @@
       "unit": "org.pdfsam:pdfsam-gui",
       "interface": "Desktop application",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-gui", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-gui",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -178,8 +376,22 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-gui/pom.xml:12",
       "has": "<artifactId>pdfsam-gui</artifactId>",
-      "evidence": ["pdfsam-gui/src/test/java/org/pdfsam/gui/components/content/about/AboutPaneTest.java", "pdfsam-gui/src/test/java/org/pdfsam/gui/TestCycles.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-gui/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-gui/src/test/java/org/pdfsam/gui/components/content/about/AboutPaneTest.java",
+        "pdfsam-gui/src/test/java/org/pdfsam/gui/TestCycles.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-gui/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 56 JUnit 5, ArchUnit, and TestFX JavaFX UI tests of pdfsam-gui (34 TestFX tests, 20 files tagged NoHeadless).",
       "in_daodan": "not measured"
     },
@@ -187,15 +399,37 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-i18n",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-i18n", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-i18n",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-i18n/pom.xml:12",
       "has": "<artifactId>pdfsam-i18n</artifactId>",
-      "evidence": ["pdfsam-i18n/src/test/java/org/pdfsam/i18n/I18NContextTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-i18n/pom.xml:1"}, {"name": "gettext", "at": ".github/workflows/build.yml:31"}]},
+      "evidence": [
+        "pdfsam-i18n/src/test/java/org/pdfsam/i18n/I18NContextTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-i18n/pom.xml:1"
+          },
+          {
+            "name": "gettext",
+            "at": ".github/workflows/build.yml:31"
+          }
+        ]
+      },
       "what": "Runs the 3 JUnit 5 and ArchUnit tests of pdfsam-i18n after compiling gettext bundles.",
       "in_daodan": "not measured"
     },
@@ -203,15 +437,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-model",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-model", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-model",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-model/pom.xml:12",
       "has": "<artifactId>pdfsam-model</artifactId>",
-      "evidence": ["pdfsam-model/src/test/java/org/pdfsam/model/io/NativeOpenFileRequestTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-model/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-model/src/test/java/org/pdfsam/model/io/NativeOpenFileRequestTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-model/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 33 JUnit 5 and ArchUnit tests of pdfsam-model.",
       "in_daodan": "not measured"
     },
@@ -219,15 +471,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-persistence",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-persistence", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-persistence",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-persistence/pom.xml:12",
       "has": "<artifactId>pdfsam-persistence</artifactId>",
-      "evidence": ["pdfsam-persistence/src/test/java/org/pdfsam/persistence/PreferencesRepositoryTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-persistence/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-persistence/src/test/java/org/pdfsam/persistence/PreferencesRepositoryTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-persistence/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 3 JUnit 5 and ArchUnit tests of pdfsam-persistence.",
       "in_daodan": "not measured"
     },
@@ -235,15 +505,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-service",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-service", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-service",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-service/pom.xml:12",
       "has": "<artifactId>pdfsam-service</artifactId>",
-      "evidence": ["pdfsam-service/src/test/java/org/pdfsam/service/news/DefaultNewsServiceTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-service/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-service/src/test/java/org/pdfsam/service/news/DefaultNewsServiceTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-service/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 21 JUnit 5 and ArchUnit tests of pdfsam-service.",
       "in_daodan": "not measured"
     },
@@ -252,7 +540,12 @@
       "unit": "org.pdfsam:pdfsam-ui-components",
       "interface": "Desktop application",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-ui-components", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-ui-components",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -260,8 +553,22 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-ui-components/pom.xml:12",
       "has": "<artifactId>pdfsam-ui-components</artifactId>",
-      "evidence": ["pdfsam-ui-components/src/test/java/org/pdfsam/ui/components/tool/RunButtonTest.java", "pdfsam-ui-components/src/test/java/org/pdfsam/ui/components/commons/UrlButtonTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-ui-components/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-ui-components/src/test/java/org/pdfsam/ui/components/tool/RunButtonTest.java",
+        "pdfsam-ui-components/src/test/java/org/pdfsam/ui/components/commons/UrlButtonTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-ui-components/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 56 JUnit 5, ArchUnit, and TestFX JavaFX UI component tests of pdfsam-ui-components (24 TestFX tests).",
       "in_daodan": "not measured"
     },
@@ -270,7 +577,12 @@
       "unit": "org.pdfsam:pdfsam-merge",
       "interface": "Merge",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-merge", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-merge",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -278,8 +590,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:13",
       "has": "<artifactId>pdfsam-merge</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-merge/src/test/java/org/pdfsam/tools/merge/MergeOptionsPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-merge/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-merge/src/test/java/org/pdfsam/tools/merge/MergeOptionsPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-merge/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 JUnit 5, ArchUnit, and TestFX tests of pdfsam-merge.",
       "in_daodan": "not measured"
     },
@@ -288,7 +613,12 @@
       "unit": "org.pdfsam:pdfsam-simple-split",
       "interface": "Split",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-simple-split", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-simple-split",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -296,8 +626,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:13",
       "has": "<artifactId>pdfsam-simple-split</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-simple-split/src/test/java/org/pdfsam/tools/split/SplitAfterRadioButtonTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-simple-split/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-simple-split/src/test/java/org/pdfsam/tools/split/SplitAfterRadioButtonTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-simple-split/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 JUnit 5, ArchUnit, and TestFX tests of pdfsam-simple-split.",
       "in_daodan": "not measured"
     },
@@ -306,7 +649,12 @@
       "unit": "org.pdfsam:pdfsam-split-by-size",
       "interface": "Split by size",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-split-by-size", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-split-by-size",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -314,8 +662,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:13",
       "has": "<artifactId>pdfsam-split-by-size</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-split-by-size/src/test/java/org/pdfsam/tools/splitbysize/SplitOptionsPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-split-by-size/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-split-by-size/src/test/java/org/pdfsam/tools/splitbysize/SplitOptionsPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-split-by-size/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 5 JUnit 5, ArchUnit, and TestFX tests of pdfsam-split-by-size.",
       "in_daodan": "not measured"
     },
@@ -324,7 +685,12 @@
       "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
       "interface": "Split by bookmarks",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-split-by-bookmarks", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-split-by-bookmarks",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -332,8 +698,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:13",
       "has": "<artifactId>pdfsam-split-by-bookmarks</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-split-by-bookmarks/src/test/java/org/pdfsam/tools/splitbybookmarks/SplitOptionsPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-split-by-bookmarks/src/test/java/org/pdfsam/tools/splitbybookmarks/SplitOptionsPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 JUnit 5, ArchUnit, and TestFX tests of pdfsam-split-by-bookmarks.",
       "in_daodan": "not measured"
     },
@@ -341,15 +720,33 @@
       "kind": "tests",
       "unit": "org.pdfsam:pdfsam-alternate-mix",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-alternate-mix", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-alternate-mix",
+        "test"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:12",
       "has": "<artifactId>pdfsam-alternate-mix</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-alternate-mix/src/test/java/org/pdfsam/tools/alternatemix/AlternateMixParametersBuilderTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-alternate-mix/src/test/java/org/pdfsam/tools/alternatemix/AlternateMixParametersBuilderTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 3 JUnit 5 and ArchUnit tests of pdfsam-alternate-mix.",
       "in_daodan": "not measured"
     },
@@ -358,7 +755,12 @@
       "unit": "org.pdfsam:pdfsam-rotate",
       "interface": "Rotate",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-rotate", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-rotate",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -366,8 +768,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:13",
       "has": "<artifactId>pdfsam-rotate</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-rotate/src/test/java/org/pdfsam/tools/rotate/RotateOptionsPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-rotate/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-rotate/src/test/java/org/pdfsam/tools/rotate/RotateOptionsPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-rotate/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 JUnit 5, ArchUnit, and TestFX tests of pdfsam-rotate.",
       "in_daodan": "not measured"
     },
@@ -376,7 +791,12 @@
       "unit": "org.pdfsam:pdfsam-extract",
       "interface": "Extract",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-extract", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-extract",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -384,8 +804,21 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:13",
       "has": "<artifactId>pdfsam-extract</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-extract/src/test/java/org/pdfsam/tools/extract/ExtractOptionsPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-extract/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-extract/src/test/java/org/pdfsam/tools/extract/ExtractOptionsPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-extract/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 JUnit 5, ArchUnit, and TestFX tests of pdfsam-extract.",
       "in_daodan": "not measured"
     },
@@ -394,7 +827,12 @@
       "unit": "org.pdfsam:pdfsam-backpages",
       "interface": "Insert pages multiple times",
       "root": ".",
-      "argv": ["mvn", "-pl", "pdfsam-tools/pdfsam-backpages", "test"],
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-tools/pdfsam-backpages",
+        "test"
+      ],
       "runner": "junit5+testfx",
       "scope": "ui",
       "surface": "desktop",
@@ -402,23 +840,52 @@
       "grade": "dichiarato",
       "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:13",
       "has": "<artifactId>pdfsam-backpages</artifactId>",
-      "evidence": ["pdfsam-tools/pdfsam-backpages/src/test/java/org/pdfsam/tools/backpages/AddBackpagesPaneTest.java"],
-      "needs": {"tools": [{"name": "java", "at": "pom.xml:239"}, {"name": "maven", "at": "pdfsam-tools/pdfsam-backpages/pom.xml:1"}]},
+      "evidence": [
+        "pdfsam-tools/pdfsam-backpages/src/test/java/org/pdfsam/tools/backpages/AddBackpagesPaneTest.java"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pdfsam-tools/pdfsam-backpages/pom.xml:1"
+          }
+        ]
+      },
       "what": "Runs the 3 JUnit 5, ArchUnit, and TestFX tests of pdfsam-backpages.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["mvn", "--batch-mode", "--update-snapshots", "-DskipTests", "verify"],
+      "argv": [
+        "mvn",
+        "--batch-mode",
+        "--update-snapshots",
+        "-DskipTests",
+        "verify"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:39",
       "has": "mvn --batch-mode --update-snapshots -DskipTests verify",
-      "needs": {"tools": [{"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"}, {"name": "maven", "at": ".github/workflows/build.yml:39"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/build.yml:39"
+          }
+        ]
+      },
       "what": "Compiles and packages all 21 Maven modules without running tests on macOS Intel CI runners.",
       "in_daodan": "not measured"
     },
@@ -427,28 +894,74 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["mvn", "clean", "install", "-DskipTests", "-Drelease", "--batch-mode"],
+      "argv": [
+        "mvn",
+        "clean",
+        "install",
+        "-DskipTests",
+        "-Drelease",
+        "--batch-mode"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:93",
       "has": "mvn clean install -DskipTests -Drelease --batch-mode",
       "needs": {
         "env": [
-          {"name": "PDFSAM_GPG_FINGERPRINT", "at": ".github/workflows/release.yml:89"},
-          {"name": "APPLEID", "at": ".github/workflows/release.yml:86"},
-          {"name": "APPLEIDPASS", "at": ".github/workflows/release.yml:87"},
-          {"name": "TEAMID", "at": ".github/workflows/release.yml:88"},
-          {"name": "AZURE_CLIENT_ID", "at": ".github/workflows/release.yml:90"},
-          {"name": "AZURE_TENANT_ID", "at": ".github/workflows/release.yml:91"},
-          {"name": "AZURE_CLIENT_SECRET", "at": ".github/workflows/release.yml:92"},
-          {"name": "AZURE_CODESIGNING_DLIB", "at": ".github/workflows/release.yml:75"},
-          {"name": "AZURE_SIGNING_METADATA", "at": ".github/workflows/release.yml:82"}
+          {
+            "name": "PDFSAM_GPG_FINGERPRINT",
+            "at": ".github/workflows/release.yml:89"
+          },
+          {
+            "name": "APPLEID",
+            "at": ".github/workflows/release.yml:86"
+          },
+          {
+            "name": "APPLEIDPASS",
+            "at": ".github/workflows/release.yml:87"
+          },
+          {
+            "name": "TEAMID",
+            "at": ".github/workflows/release.yml:88"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/release.yml:90"
+          },
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/release.yml:91"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/release.yml:92"
+          },
+          {
+            "name": "AZURE_CODESIGNING_DLIB",
+            "at": ".github/workflows/release.yml:75"
+          },
+          {
+            "name": "AZURE_SIGNING_METADATA",
+            "at": ".github/workflows/release.yml:82"
+          }
         ],
         "tools": [
-          {"name": "liberica jdk 25+fx", "at": ".github/workflows/release.yml:40"},
-          {"name": "maven", "at": ".github/workflows/release.yml:93"},
-          {"name": "gettext", "at": ".github/workflows/release.yml:47"},
-          {"name": "gpg", "at": ".github/workflows/release.yml:25"}
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/release.yml:40"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/release.yml:93"
+          },
+          {
+            "name": "gettext",
+            "at": ".github/workflows/release.yml:47"
+          },
+          {
+            "name": "gpg",
+            "at": ".github/workflows/release.yml:25"
+          }
         ]
       },
       "what": "Builds signed and notarized OS-specific release packages (jlinked runtime, MSI, MSIX, DMG, DEB, portable ZIP/tar.gz) and GPG-signed local Maven artifacts.",
@@ -458,12 +971,31 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-parent",
       "root": ".",
-      "argv": ["mvn", "install", "-DskipTests"],
+      "argv": [
+        "mvn",
+        "install",
+        "-DskipTests"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pom.xml:5",
       "has": "<artifactId>pdfsam-parent</artifactId>",
-      "needs": {"tools": [{"name": "java 25", "at": "pom.xml:239"}, {"name": "maven", "at": "pom.xml:1"}, {"name": "gettext", "at": "pdfsam-i18n/pom.xml:31"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "pom.xml:239"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:1"
+          },
+          {
+            "name": "gettext",
+            "at": "pdfsam-i18n/pom.xml:31"
+          }
+        ]
+      },
       "what": "Compiles and installs all 21 Maven modules locally without triggering release signing or installers.",
       "in_daodan": "not measured"
     },
@@ -471,13 +1003,33 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": "pdfsam-basic",
-      "argv": ["jlink", "--add-modules", "java.base,java.logging,java.naming,java.sql,java.desktop,java.xml,java.management,jdk.unsupported,java.prefs,jdk.localedata,javafx.controls,javafx.base,javafx.graphics,javafx.media", "--include-locales=en-*,af,ar,bg,bs,ca,co,cs,da,de,el,es,eu,fi,fr,he,hi,hu,hr,ko,jp,it,lo,lt,lv,ms,nl,nb,oc,pt-*,pl,pt,ro,ru,sk,sl,sr,sv,tr,th,zh-*,uk", "--output", "${project.build.directory}/assembled/runtime", "--compress", "zip-6", "--no-header-files", "--no-man-pages", "--strip-debug", "--vm=server"],
+      "argv": [
+        "jlink",
+        "--add-modules",
+        "java.base,java.logging,java.naming,java.sql,java.desktop,java.xml,java.management,jdk.unsupported,java.prefs,jdk.localedata,javafx.controls,javafx.base,javafx.graphics,javafx.media",
+        "--include-locales=en-*,af,ar,bg,bs,ca,co,cs,da,de,el,es,eu,fi,fr,he,hi,hu,hr,ko,jp,it,lo,lt,lv,ms,nl,nb,oc,pt-*,pl,pt,ro,ru,sk,sl,sr,sv,tr,th,zh-*,uk",
+        "--output",
+        "${project.build.directory}/assembled/runtime",
+        "--compress",
+        "zip-6",
+        "--no-header-files",
+        "--no-man-pages",
+        "--strip-debug",
+        "--vm=server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:81",
       "has": "<executable>jlink</executable>",
       "inside": "pdfsam-basic/pom.xml",
-      "needs": {"tools": [{"name": "liberica jdk 25+fx", "at": ".github/workflows/release.yml:40"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/release.yml:40"
+          }
+        ]
+      },
       "what": "Builds the trimmed custom JRE with bundled JavaFX modules for self-contained PDFsam Basic distributions.",
       "in_daodan": "not measured"
     },
@@ -485,13 +1037,48 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": "pdfsam-basic",
-      "argv": ["jpackage", "-t", "app-image", "-d", "\"./image\"", "--runtime-image", "\"./assembled/runtime\"", "-m", "org.pdfsam.basic/org.pdfsam.basic.App", "--app-version", "${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}", "-n", "pdfsam", "--description", "\"Open source desktop application to split, merge, rotate, extract pages and mix PDF files\"", "--copyright", "\"Copyright 2026, Sober Lemur S.r.l.\"", "--vendor", "\"Sober Lemur S.r.l.\"", "--icon", "\"${basedir}/src/assembly/resources/pdfsam.ico\"", "--app-content", "\"./assembled/doc,./assembled/bin/pdfsam.bat,./assembled/LICENSE.txt,./assembled/splash.png\"", "--java-options", "\"--enable-preview -Dprism.lcdtext=false -splash:$APPDIR\\..\\splash.png -Djava.library.path=$APPDIR\\..\\runtime\\bin\"", "--module-path", "\"./assembled/lib\""],
+      "argv": [
+        "jpackage",
+        "-t",
+        "app-image",
+        "-d",
+        "\"./image\"",
+        "--runtime-image",
+        "\"./assembled/runtime\"",
+        "-m",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "--app-version",
+        "${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}",
+        "-n",
+        "pdfsam",
+        "--description",
+        "\"Open source desktop application to split, merge, rotate, extract pages and mix PDF files\"",
+        "--copyright",
+        "\"Copyright 2026, Sober Lemur S.r.l.\"",
+        "--vendor",
+        "\"Sober Lemur S.r.l.\"",
+        "--icon",
+        "\"${basedir}/src/assembly/resources/pdfsam.ico\"",
+        "--app-content",
+        "\"./assembled/doc,./assembled/bin/pdfsam.bat,./assembled/LICENSE.txt,./assembled/splash.png\"",
+        "--java-options",
+        "\"--enable-preview -Dprism.lcdtext=false -splash:$APPDIR\\..\\splash.png -Djava.library.path=$APPDIR\\..\\runtime\\bin\"",
+        "--module-path",
+        "\"./assembled/lib\""
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:282",
       "has": "<executable>jpackage</executable>",
       "inside": "pdfsam-basic/pom.xml",
-      "needs": {"tools": [{"name": "jpackage", "at": "pdfsam-basic/pom.xml:282"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "jpackage",
+            "at": "pdfsam-basic/pom.xml:282"
+          }
+        ]
+      },
       "what": "Packages the Windows native app-image using jpackage during the win release profile (workingDirectory ${project.build.directory}).",
       "in_daodan": "not measured"
     },
@@ -499,13 +1086,55 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": "pdfsam-basic",
-      "argv": ["jpackage", "-d", ".", "--runtime-image", "./assembled/runtime", "-m", "org.pdfsam.basic/org.pdfsam.basic.App", "--app-version", "${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}", "-n", "PDFsam Basic", "--description", "Open source desktop application to split, merge, rotate, extract pages and mix PDF files", "--copyright", "Copyright 2026, Sober Lemur S.r.l.", "--vendor", "Sober Lemur S.r.l.", "--icon", "./dmg/Icon.icns", "--mac-signing-key-user-name", "Andrea Vacondio", "--mac-package-identifier", "org.pdfsam.basic", "--java-options", "--enable-preview -Dprism.lcdtext=false", "--module-path", "./assembled/lib", "--mac-sign", "--mac-package-name", "PDFsam Basic", "--license-file", "./assembled/LICENSE.txt", "--resource-dir", "./dmg/resources"],
+      "argv": [
+        "jpackage",
+        "-d",
+        ".",
+        "--runtime-image",
+        "./assembled/runtime",
+        "-m",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "--app-version",
+        "${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}",
+        "-n",
+        "PDFsam Basic",
+        "--description",
+        "Open source desktop application to split, merge, rotate, extract pages and mix PDF files",
+        "--copyright",
+        "Copyright 2026, Sober Lemur S.r.l.",
+        "--vendor",
+        "Sober Lemur S.r.l.",
+        "--icon",
+        "./dmg/Icon.icns",
+        "--mac-signing-key-user-name",
+        "Andrea Vacondio",
+        "--mac-package-identifier",
+        "org.pdfsam.basic",
+        "--java-options",
+        "--enable-preview -Dprism.lcdtext=false",
+        "--module-path",
+        "./assembled/lib",
+        "--mac-sign",
+        "--mac-package-name",
+        "PDFsam Basic",
+        "--license-file",
+        "./assembled/LICENSE.txt",
+        "--resource-dir",
+        "./dmg/resources"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:572",
       "has": "<executable>jpackage</executable>",
       "inside": "pdfsam-basic/pom.xml",
-      "needs": {"tools": [{"name": "jpackage", "at": "pdfsam-basic/pom.xml:572"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "jpackage",
+            "at": "pdfsam-basic/pom.xml:572"
+          }
+        ]
+      },
       "what": "Packages and signs the macOS DMG installer using jpackage during the mac release profile (workingDirectory ${project.build.directory}).",
       "in_daodan": "not measured"
     },
@@ -513,17 +1142,34 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": "pdfsam-basic",
-      "argv": ["${project.build.directory}/msi/Build.cmd"],
+      "argv": [
+        "${project.build.directory}/msi/Build.cmd"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:337",
       "has": "${project.build.directory}/msi/Build.cmd",
       "needs": {
         "env": [
-          {"name": "AZURE_CODESIGNING_DLIB", "at": "pdfsam-basic/src/msi/Build.cmd:38"},
-          {"name": "AZURE_SIGNING_METADATA", "at": "pdfsam-basic/src/msi/Build.cmd:38"}
+          {
+            "name": "AZURE_CODESIGNING_DLIB",
+            "at": "pdfsam-basic/src/msi/Build.cmd:38"
+          },
+          {
+            "name": "AZURE_SIGNING_METADATA",
+            "at": "pdfsam-basic/src/msi/Build.cmd:38"
+          }
         ],
-        "tools": [{"name": "wix toolset (heat, candle, light)", "at": "pdfsam-basic/src/msi/Build.cmd:15"}, {"name": "signtool", "at": "pdfsam-basic/src/msi/Build.cmd:38"}]
+        "tools": [
+          {
+            "name": "wix toolset (heat, candle, light)",
+            "at": "pdfsam-basic/src/msi/Build.cmd:15"
+          },
+          {
+            "name": "signtool",
+            "at": "pdfsam-basic/src/msi/Build.cmd:38"
+          }
+        ]
       },
       "what": "Harvests jpackage image files, compiles WiX sources into the Windows MSI installer, and signs it via Azure Trusted Signing.",
       "in_daodan": "not measured"
@@ -532,12 +1178,21 @@
       "kind": "builds",
       "unit": "org.pdfsam:pdfsam-basic",
       "root": "pdfsam-basic",
-      "argv": ["${project.build.directory}/msix/BuildMsix.cmd"],
+      "argv": [
+        "${project.build.directory}/msix/BuildMsix.cmd"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/pom.xml:349",
       "has": "${project.build.directory}/msix/BuildMsix.cmd",
-      "needs": {"tools": [{"name": "MakeAppx.exe", "at": "pdfsam-basic/src/msix/BuildMsix.cmd:19"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "MakeAppx.exe",
+            "at": "pdfsam-basic/src/msix/BuildMsix.cmd:19"
+          }
+        ]
+      },
       "what": "Copies AppxManifest.xml and Store assets, appends -Dorg.pdfsam.disable.updates=true to app/pdfsam.cfg, and packs the Windows MSIX package.",
       "in_daodan": "not measured"
     },
@@ -545,29 +1200,65 @@
       "kind": "builds",
       "unit": "AddLine",
       "root": "pdfsam-basic/src/msi/CA/AddLine/AddLine",
-      "argv": ["msbuild", "AddLine.csproj", "/p:Configuration=Release", "/p:Platform=x86"],
+      "argv": [
+        "msbuild",
+        "AddLine.csproj",
+        "/p:Configuration=Release",
+        "/p:Platform=x86"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:2",
       "has": "DefaultTargets=\"Build\"",
       "needs": {
         "env": [
-          {"name": "WIX", "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:73"},
-          {"name": "SIGN_CERT_FINGERPRINT", "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:72"}
+          {
+            "name": "WIX",
+            "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:73"
+          },
+          {
+            "name": "SIGN_CERT_FINGERPRINT",
+            "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:72"
+          }
         ],
-        "tools": [{"name": "msbuild", "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:2"}, {"name": "wix 3.6 sdk", "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:55"}]
+        "tools": [
+          {
+            "name": "msbuild",
+            "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:2"
+          },
+          {
+            "name": "wix 3.6 sdk",
+            "at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:55"
+          }
+        ]
       },
       "what": "Builds the .NET Framework 3.5 C# WiX custom action DLL (AddLine.CA.dll) for the Windows MSI installer.",
       "note": "PostBuildEvent hardcodes C:\\repos\\pdfsam\\... paths and invokes signtool.exe and MakeSfxCA.exe (AddLine.csproj:71-75).",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "org.pdfsam:pdfsam-basic",
       "interface": "Desktop application",
       "root": "pdfsam-basic/src/assembly/resources/bin",
-      "argv": ["exec", "\"$JAVACMD\"", "--enable-preview", "--module-path", "\"$MODULEPATH\"", "--module", "org.pdfsam.basic/org.pdfsam.basic.App", "$JAVA_OPTS", "-Xmx512M", "-splash:$BASEDIR/splash.png", "-Dapp.name=\"pdfsam-basic\"", "-Dapp.pid=\"$$\"", "-Dapp.home=\"$BASEDIR\"", "-Dbasedir=\"$BASEDIR\"", "-Dprism.lcdtext=false", "\"$@\""],
+      "argv": [
+        "exec",
+        "\"$JAVACMD\"",
+        "--enable-preview",
+        "--module-path",
+        "\"$MODULEPATH\"",
+        "--module",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "$JAVA_OPTS",
+        "-Xmx512M",
+        "-splash:$BASEDIR/splash.png",
+        "-Dapp.name=\"pdfsam-basic\"",
+        "-Dapp.pid=\"$$\"",
+        "-Dapp.home=\"$BASEDIR\"",
+        "-Dbasedir=\"$BASEDIR\"",
+        "-Dprism.lcdtext=false",
+        "\"$@\""
+      ],
       "shell": true,
       "port": null,
       "surface": "desktop",
@@ -578,13 +1269,33 @@
       "inside": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh",
       "needs": {
         "env": [
-          {"name": "PDFSAM_JAVA_PATH", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:37"},
-          {"name": "JAVA_HOME", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:58"},
-          {"name": "JAVA_VERSION", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:53"},
-          {"name": "JAVACMD", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:80"},
-          {"name": "JAVA_OPTS", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105"}
+          {
+            "name": "PDFSAM_JAVA_PATH",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:37"
+          },
+          {
+            "name": "JAVA_HOME",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:58"
+          },
+          {
+            "name": "JAVA_VERSION",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:53"
+          },
+          {
+            "name": "JAVACMD",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:80"
+          },
+          {
+            "name": "JAVA_OPTS",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105"
+          }
         ],
-        "tools": [{"name": "java 25+fx", "at": "pom.xml:239"}]
+        "tools": [
+          {
+            "name": "java 25+fx",
+            "at": "pom.xml:239"
+          }
+        ]
       },
       "what": "Starts the packaged PDFsam Basic JavaFX desktop GUI on Linux and macOS from the assembled distribution.",
       "in_daodan": "not measured"
@@ -594,7 +1305,22 @@
       "unit": "org.pdfsam:pdfsam-basic",
       "interface": "Desktop application",
       "root": "pdfsam-basic/src/assembly/resources/bin",
-      "argv": ["\"%JAVACMD%\"", "--enable-preview", "--module-path", "\"%MODULEPATH%\"", "--module", "org.pdfsam.basic/org.pdfsam.basic.App", "%JAVA_OPTS%", "-Xmx512M", "-splash:%BASEDIR%\\pdfsam\\splash.png", "-Dapp.name=\"pdfsam-basic\"", "-Dprism.lcdtext=false", "-Dapp.home=\"%BASEDIR%\"", "-Dbasedir=\"%BASEDIR%\"", "%CMD_LINE_ARGS%"],
+      "argv": [
+        "\"%JAVACMD%\"",
+        "--enable-preview",
+        "--module-path",
+        "\"%MODULEPATH%\"",
+        "--module",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "%JAVA_OPTS%",
+        "-Xmx512M",
+        "-splash:%BASEDIR%\\pdfsam\\splash.png",
+        "-Dapp.name=\"pdfsam-basic\"",
+        "-Dprism.lcdtext=false",
+        "-Dapp.home=\"%BASEDIR%\"",
+        "-Dbasedir=\"%BASEDIR%\"",
+        "%CMD_LINE_ARGS%"
+      ],
       "shell": true,
       "port": null,
       "surface": "desktop",
@@ -605,12 +1331,29 @@
       "inside": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat",
       "needs": {
         "env": [
-          {"name": "PDFSAM_JAVA_PATH", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:69"},
-          {"name": "JAVACMD", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:77"},
-          {"name": "JAVA_OPTS", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:82"},
-          {"name": "FORCE_EXIT_ON_ERROR", "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:106"}
+          {
+            "name": "PDFSAM_JAVA_PATH",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:69"
+          },
+          {
+            "name": "JAVACMD",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:77"
+          },
+          {
+            "name": "JAVA_OPTS",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:82"
+          },
+          {
+            "name": "FORCE_EXIT_ON_ERROR",
+            "at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:106"
+          }
         ],
-        "tools": [{"name": "java 25+fx", "at": "pom.xml:239"}]
+        "tools": [
+          {
+            "name": "java 25+fx",
+            "at": "pom.xml:239"
+          }
+        ]
       },
       "what": "Starts the packaged PDFsam Basic JavaFX desktop GUI on Windows from the assembled distribution.",
       "in_daodan": "not measured"
@@ -620,7 +1363,10 @@
       "unit": "org.pdfsam:pdfsam-basic",
       "interface": "Desktop application",
       "root": ".",
-      "argv": ["/opt/pdfsam-basic/bin/pdfsam-basic", "%F"],
+      "argv": [
+        "/opt/pdfsam-basic/bin/pdfsam-basic",
+        "%F"
+      ],
       "port": null,
       "surface": "desktop",
       "source": "project",
@@ -635,16 +1381,52 @@
       "unit": "org.pdfsam:pdfsam-basic",
       "interface": "Desktop application",
       "root": "pdfsam-basic",
-      "argv": ["java", "--enable-preview", "--module-path", "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar", "--module", "org.pdfsam.basic/org.pdfsam.basic.App", "-Dprism.lcdtext=false"],
+      "argv": [
+        "java",
+        "--enable-preview",
+        "--module-path",
+        "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar",
+        "--module",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "-Dprism.lcdtext=false"
+      ],
       "port": null,
       "surface": "desktop",
       "source": "proposal",
       "grade": "proposto",
       "before": [
-        {"root": ".", "argv": ["mvn", "install", "-DskipTests"], "declared_in": "pom.xml:5"},
-        {"root": "pdfsam-basic", "argv": ["mvn", "dependency:copy-dependencies", "-DincludeScope=runtime", "-DoutputDirectory=target/assembled/lib"], "declared_in": "pdfsam-basic/pom.xml:109"}
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install",
+            "-DskipTests"
+          ],
+          "declared_in": "pom.xml:5"
+        },
+        {
+          "root": "pdfsam-basic",
+          "argv": [
+            "mvn",
+            "dependency:copy-dependencies",
+            "-DincludeScope=runtime",
+            "-DoutputDirectory=target/assembled/lib"
+          ],
+          "declared_in": "pdfsam-basic/pom.xml:109"
+        }
       ],
-      "needs": {"tools": [{"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"}, {"name": "maven", "at": "pom.xml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:1"
+          }
+        ]
+      },
       "rests_on": [
         "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java:43",
         "pdfsam-basic/src/main/java/module-info.java:19",
@@ -663,16 +1445,52 @@
       "whole_system": true,
       "interface": "Desktop application",
       "root": "pdfsam-basic",
-      "argv": ["java", "--enable-preview", "--module-path", "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar", "--module", "org.pdfsam.basic/org.pdfsam.basic.App", "-Dprism.lcdtext=false"],
+      "argv": [
+        "java",
+        "--enable-preview",
+        "--module-path",
+        "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar",
+        "--module",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "-Dprism.lcdtext=false"
+      ],
       "port": null,
       "surface": "desktop",
       "source": "proposal",
       "grade": "proposto",
       "before": [
-        {"root": ".", "argv": ["mvn", "install", "-DskipTests"], "declared_in": "pom.xml:5"},
-        {"root": "pdfsam-basic", "argv": ["mvn", "dependency:copy-dependencies", "-DincludeScope=runtime", "-DoutputDirectory=target/assembled/lib"], "declared_in": "pdfsam-basic/pom.xml:109"}
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install",
+            "-DskipTests"
+          ],
+          "declared_in": "pom.xml:5"
+        },
+        {
+          "root": "pdfsam-basic",
+          "argv": [
+            "mvn",
+            "dependency:copy-dependencies",
+            "-DincludeScope=runtime",
+            "-DoutputDirectory=target/assembled/lib"
+          ],
+          "declared_in": "pdfsam-basic/pom.xml:109"
+        }
       ],
-      "needs": {"tools": [{"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"}, {"name": "maven", "at": "pom.xml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:1"
+          }
+        ]
+      },
       "rests_on": [
         "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java:43",
         "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105",
@@ -682,22 +1500,54 @@
       "what": "Starts the entire PDFsam Basic desktop application from a local build.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "debug",
       "unit": "org.pdfsam:pdfsam-basic",
       "interface": "Desktop application",
       "root": "pdfsam-basic",
-      "argv": ["java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", "--enable-preview", "--module-path", "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar", "--module", "org.pdfsam.basic/org.pdfsam.basic.App", "-Dprism.lcdtext=false"],
+      "argv": [
+        "java",
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005",
+        "--enable-preview",
+        "--module-path",
+        "target/assembled/lib:target/pdfsam-basic-6.0.12-SNAPSHOT.jar",
+        "--module",
+        "org.pdfsam.basic/org.pdfsam.basic.App",
+        "-Dprism.lcdtext=false"
+      ],
       "port": 5005,
       "surface": "desktop",
       "source": "proposal",
       "grade": "proposto",
       "before": [
-        {"root": ".", "argv": ["mvn", "install", "-DskipTests"], "declared_in": "pom.xml:5"},
-        {"root": "pdfsam-basic", "argv": ["mvn", "dependency:copy-dependencies", "-DincludeScope=runtime", "-DoutputDirectory=target/assembled/lib"], "declared_in": "pdfsam-basic/pom.xml:109"}
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "install",
+            "-DskipTests"
+          ],
+          "declared_in": "pom.xml:5"
+        },
+        {
+          "root": "pdfsam-basic",
+          "argv": [
+            "mvn",
+            "dependency:copy-dependencies",
+            "-DincludeScope=runtime",
+            "-DoutputDirectory=target/assembled/lib"
+          ],
+          "declared_in": "pdfsam-basic/pom.xml:109"
+        }
       ],
-      "needs": {"tools": [{"name": "liberica jdk 25+fx", "at": ".github/workflows/build.yml:24"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "liberica jdk 25+fx",
+            "at": ".github/workflows/build.yml:24"
+          }
+        ]
+      },
       "rests_on": [
         "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java:43",
         "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105",
@@ -706,16 +1556,40 @@
       "why": "No debug launcher is declared in the repository; JDWP (-agentlib:jdwp) is the standard JVM remote debugging convention added to the local start command.",
       "what": "Starts PDFsam Basic with a JDWP debug agent listening on port 5005.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "org.pdfsam:pdfsam-themes",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-pl",
+        "pdfsam-themes",
+        "package"
+      ],
+      "source": "convention",
+      "declared_in": "pom.xml:211",
+      "has": "<module>pdfsam-themes</module>",
+      "what": "Compiles and packages the themes jar; it has no test classes.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
-
   "environment": [
     {
       "name": "CI",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-parent"],
-      "used_for": ["tests", "builds"],
-      "read_in": ["pom.xml:42", "pom.xml:166"],
+      "units": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "pom.xml:42",
+        "pom.xml:166"
+      ],
       "required": false,
       "feature": "headless CI TestFX Monocle profile and provided JavaFX dependencies",
       "default_in": null,
@@ -725,9 +1599,16 @@
     {
       "name": "PDFSAM_JAVA_PATH",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
-      "read_in": ["pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:37", "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:69"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:37",
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:69"
+      ],
       "required": false,
       "feature": "custom JDK/JRE override in portable launcher scripts",
       "default_in": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:40",
@@ -737,9 +1618,16 @@
     {
       "name": "JAVA_HOME",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
-      "read_in": ["pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:58", "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:81"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:58",
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:81"
+      ],
       "required": false,
       "feature": "fallback JDK home when bundled runtime is absent",
       "default_in": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:40",
@@ -749,8 +1637,12 @@
     {
       "name": "JAVA_VERSION",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:53",
       "required": false,
       "feature": "macOS legacy JDK version selector",
@@ -761,9 +1653,16 @@
     {
       "name": "JAVACMD",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
-      "read_in": ["pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:80", "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:77"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:80",
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:77"
+      ],
       "required": false,
       "feature": "explicit java executable override",
       "default_in": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:86",
@@ -773,9 +1672,16 @@
     {
       "name": "JAVA_OPTS",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
-      "read_in": ["pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105", "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:82"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105",
+        "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:82"
+      ],
       "required": false,
       "feature": "extra JVM flags (including -Dorg.pdfsam.* properties)",
       "default_in": null,
@@ -785,8 +1691,12 @@
     {
       "name": "FORCE_EXIT_ON_ERROR",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["starts"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:106",
       "required": false,
       "feature": "immediate process exit on non-zero return code in Windows batch launcher",
@@ -797,85 +1707,159 @@
     {
       "name": "PDFSAM_GPG_FINGERPRINT",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-parent"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "pom.xml:145",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:89", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:89",
+          "how": "secret"
+        }
+      ],
       "what": "GPG key fingerprint passed to maven-gpg-plugin during -Drelease builds."
     },
     {
       "name": "APPLEID",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "pdfsam-basic/src/dmg/notarize_dmg.sh:26",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:86", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:86",
+          "how": "secret"
+        }
+      ],
       "what": "Apple Developer account email submitted to xcrun notarytool during macOS DMG release builds."
     },
     {
       "name": "APPLEIDPASS",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "pdfsam-basic/src/dmg/notarize_dmg.sh:26",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:87", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:87",
+          "how": "secret"
+        }
+      ],
       "what": "Apple app-specific notarization password submitted to xcrun notarytool during macOS DMG release builds."
     },
     {
       "name": "TEAMID",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "pdfsam-basic/src/dmg/notarize_dmg.sh:26",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:88", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:88",
+          "how": "secret"
+        }
+      ],
       "what": "Apple Developer Team ID submitted to xcrun notarytool during macOS DMG release builds."
     },
     {
       "name": "AZURE_CLIENT_ID",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release.yml:90",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:90", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:90",
+          "how": "secret"
+        }
+      ],
       "what": "Azure service principal client ID consumed by Azure.CodeSigning.Dlib.dll during Windows release signing."
     },
     {
       "name": "AZURE_TENANT_ID",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release.yml:91",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:91", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:91",
+          "how": "secret"
+        }
+      ],
       "what": "Azure tenant ID consumed by Azure.CodeSigning.Dlib.dll during Windows release signing."
     },
     {
       "name": "AZURE_CLIENT_SECRET",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release.yml:92",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:92", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:92",
+          "how": "secret"
+        }
+      ],
       "what": "Azure service principal client secret consumed by Azure.CodeSigning.Dlib.dll during Windows release signing."
     },
     {
       "name": "AZURE_CODESIGNING_DLIB",
       "secret": false,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         "pdfsam-basic/src/msi/SignExe.cmd:15",
         "pdfsam-basic/src/msi/Build.cmd:38",
@@ -883,14 +1867,24 @@
       ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:75", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:75",
+          "how": "reference"
+        }
+      ],
       "what": "Path to Azure.CodeSigning.Dlib.dll passed to signtool.exe /dlib."
     },
     {
       "name": "AZURE_SIGNING_METADATA",
       "secret": true,
-      "units": ["org.pdfsam:pdfsam-basic"],
-      "used_for": ["release"],
+      "units": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         "pdfsam-basic/src/msi/SignExe.cmd:15",
         "pdfsam-basic/src/msi/Build.cmd:38",
@@ -898,14 +1892,24 @@
       ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:82", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:82",
+          "how": "secret"
+        }
+      ],
       "what": "Path to signing-metadata.json generated from secrets.AZURE_SIGNING_METADATA_JSON and passed to signtool.exe /dmdf."
     },
     {
       "name": "WIX",
       "secret": false,
-      "units": ["AddLine"],
-      "used_for": ["builds"],
+      "units": [
+        "AddLine"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:73",
       "required": true,
       "default_in": null,
@@ -915,8 +1919,13 @@
     {
       "name": "SIGN_CERT_FINGERPRINT",
       "secret": true,
-      "units": ["AddLine"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "AddLine"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:72",
         "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj:74"
@@ -927,9 +1936,7 @@
       "what": "SHA-1 code signing certificate fingerprint unconditionally invoked by AddLine.csproj PostBuildEvent via signtool.exe."
     }
   ],
-
   "logins": [],
-
   "gaps": [
     {
       "class": "no_login",
@@ -939,51 +1946,15 @@
     },
     {
       "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "Aggregator root POM has no test files of its own",
-      "why": "pom.xml has packaging pom and delegates test execution to its 20 child modules."
-    },
-    {
-      "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-docs",
-      "what": "pdfsam-docs has no tests",
-      "why": "Documentation, IDE style configs, graphics, and HTML news template module with no Java code."
-    },
-    {
-      "class": "no_tests",
-      "unit": "org.pdfsam:pdfsam-test",
-      "what": "pdfsam-test has no tests of its own",
-      "why": "Shared JUnit 5/JavaFX test helper library consumed as a test dependency by other modules."
-    },
-    {
-      "class": "no_tests",
       "unit": "org.pdfsam:pdfsam-themes",
       "what": "pdfsam-themes has no tests",
       "why": "pdfsam-themes/src/test contains only resources/tinylog-test.properties and no Java test classes."
-    },
-    {
-      "class": "no_tests",
-      "unit": "AddLine",
-      "what": "AddLine C# WiX custom action has no tests",
-      "why": "No test project or test files exist under pdfsam-basic/src/msi/CA/AddLine/."
     },
     {
       "class": "no_ui_tests",
       "unit": "org.pdfsam:pdfsam-alternate-mix",
       "what": "Alternate Mix tool module has no TestFX UI tests",
       "why": "Unlike the other seven tool modules, pdfsam-tools/pdfsam-alternate-mix/pom.xml declares no TestFX dependencies and its 3 tests are non-TestFX JUnit/ArchUnit tests."
-    },
-    {
-      "class": "not_started",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "All 21 modules other than org.pdfsam:pdfsam-basic are not started directly",
-      "why": "org.pdfsam:pdfsam-parent and pdfsam-docs are POM modules, AddLine is an MSI custom-action DLL, and the remaining 18 Maven JAR modules are libraries/SPI plugins loaded into the org.pdfsam:pdfsam-basic desktop process."
-    },
-    {
-      "class": "no_debug",
-      "unit": "org.pdfsam:pdfsam-parent",
-      "what": "No standalone debug command for the 21 non-started library, aggregator, and installer modules",
-      "why": "Library and tool modules execute inside the org.pdfsam:pdfsam-basic JVM (debugged via its proposed JDWP start) or under Maven Surefire tests."
     },
     {
       "class": "secret_in_source",

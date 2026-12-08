@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 7 |
 | stores | 7 |
-| declared commands | 12 |
+| declared commands | 13 |
 | proposed commands | 2 |
 | environment variables | 9 |
 | of which secret | 3 |
@@ -348,9 +348,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| bandwhich | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20"}, {"tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13"}]` | rust, cargo, cargo-features, build-script, ratatui, crossterm, clap, clap-verbosity-flag, clap_complete, clap_mangen, tokio, hickory-resolver, pnet, procfs, lsof, netstat2, sysinfo, ctrlc, chrono, simplelog, log, eyre, thiserror, itertools, once_cell, derive_more, strum, unicode-width, regex, http_req, zip, insta, rstest, packet-builder, cargo-test, cross, github-actions |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bandwhich | tui | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20"}, {"tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13"}]` | rust, cargo, cargo-features, build-script, ratatui, crossterm, clap, clap-verbosity-flag, clap_complete, clap_mangen, tokio, hickory-resolver, pnet, procfs, lsof, netstat2, sysinfo, ctrlc, chrono, simplelog, log, eyre, thiserror, itertools, once_cell, derive_more, strum, unicode-width, regex, http_req, zip, insta, rstest, packet-builder, cargo-test, cross, github-actions | yes | Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode. |
 
 ## 7. Edges between modules
 
@@ -472,9 +472,10 @@ None.
 | builds | bandwhich |  | . | ${{ matrix.cargo }}, build, --verbose, --release, --target, ${{ matrix.target }} | ci | dichiarato | .github/workflows/release.yaml:128 | build --verbose --release --target | Builds the stripped release binary and generates shell completions and bandwhich.1 into BANDWHICH_GEN_DIR for release packaging. | yes | `{"RUSTFLAGS": "-C strip=symbols"}` |  |  | `[{"root": ".", "argv": ["mkdir", "-p", "\"$BANDWHICH_GEN_DIR\""], "declared_in": ".github/workflows/release.yaml:127"}]` | `{"env": [{"name": "BANDWHICH_GEN_DIR", "at": ".github/workflows/release.yaml:50"}, {"name": "RUST_BACKTRACE", "at": ".github/workflows/release.yaml:49"}], "tools": [{"name": "Rust stable toolchain", "at": ".github/workflows/release.yaml:104"}, {"name": "cross (for Android and Linux aarch64/armv7 targets)", "at": ".github/workflows/release.yaml:116"}]}` |  | not measured |  |  |  |  |  |
 | builds | bandwhich |  | . | cargo, build, --release | project | dichiarato | README.md:99 | cargo build --release | Builds the optimized release binary target/release/bandwhich(.exe) and runs build.rs. |  |  |  |  |  | `{"tools": [{"name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20"}]}` |  | not measured | yes | Cargo.toml:81 |  |  |  |
 | builds | bandwhich |  | . | cross, build, --release, --target, aarch64-linux-android | project | dichiarato | README.md:119 | cross build --release --target aarch64-linux-android | Cross-compiles the release binary for aarch64 Android using cross. |  |  |  |  | `[{"root": ".", "argv": ["cargo", "install", "--git", "https://github.com/cross-rs/cross.git", "cross"], "declared_in": "README.md:118"}]` | `{"tools": [{"name": "cross", "at": "README.md:118"}]}` |  | not measured | yes | Cross.toml:1 |  |  |  |
-| prepares | bandwhich |  | . | Invoke-WebRequest, -Uri, "$env:NPCAP_OEM_URL", -OutFile, "$env:TEMP/npcap-oem.exe", ;, &, "$env:TEMP/npcap-oem.exe", /S | ci | dichiarato | .github/workflows/ci.yaml:168 | Invoke-WebRequest -Uri | Downloads and silently installs Npcap OEM on Windows CI runners before running cargo test. | yes |  |  |  |  | `{"env": [{"name": "NPCAP_OEM_URL", "at": ".github/workflows/ci.yaml:166"}]}` | The silent install line is .github/workflows/ci.yaml:171; skipped on forked pull requests that lack the repository secret. | not measured |  |  |  |  |  |
+| prepares | bandwhich |  | . | Invoke-WebRequest, -Uri, $env:NPCAP_OEM_URL, -OutFile, $env:TEMP/npcap-oem.exe | ci | dichiarato | .github/workflows/ci.yaml:168 | Invoke-WebRequest -Uri | Downloads the Npcap OEM installer on Windows CI runners. |  |  |  |  |  | `{"env": [{"name": "NPCAP_OEM_URL", "at": ".github/workflows/ci.yaml:166"}]}` | The silent install line is .github/workflows/ci.yaml:171; skipped on forked pull requests that lack the repository secret. | not measured |  |  |  |  |  |
 | prepares | bandwhich |  | . | cargo, install, --git, https://github.com/cross-rs/cross.git, cross | project | dichiarato | README.md:118 | cargo install --git https://github.com/cross-rs/cross.git cross | Installs cross from git HEAD for cross-compiling targets such as aarch64-linux-android. |  |  |  |  |  | `{"tools": [{"name": "Rust toolchain with Cargo", "at": "Cargo.toml:20"}]}` |  | not measured | yes |  |  |  |  |
 | prepares | bandwhich |  | . | sudo, setcap, cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep, $(command -v bandwhich) | project | dichiarato | README.md:136 | sudo setcap cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep | Assigns Linux capabilities to the installed bandwhich binary so unprivileged users can sniff packets and read /proc sockets. | yes |  |  |  |  | `{"commands": [{"name": "cargo build --release", "at": "README.md:99"}], "tools": [{"name": "setcap and sudo on Linux", "at": "README.md:136"}]}` |  | not measured | yes |  |  |  |  |
+| prepares | bandwhich |  | . | $env:TEMP/npcap-oem.exe, /S | ci | dichiarato | .github/workflows/ci.yaml:171 | npcap-oem.exe" /S | Silently installs Npcap OEM on Windows CI runners. |  |  |  |  | `[{"root": ".", "argv": ["Invoke-WebRequest", "-Uri", "$env:NPCAP_OEM_URL", "-OutFile", "$env:TEMP/npcap-oem.exe"], "declared_in": ".github/workflows/ci.yaml:168"}]` |  |  | not measured |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 

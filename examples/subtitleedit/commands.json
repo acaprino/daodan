@@ -104,44 +104,6 @@
       "unit": "UI",
       "root": ".",
       "argv": [
-        "dotnet",
-        "run",
-        "--project",
-        "src/ui/UI.csproj"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Run the editor from source on a supported desktop.",
-      "in_daodan": "not measured",
-      "rests_on": [
-        "src/ui/UI.csproj:3",
-        "src/ui/UI.csproj:4",
-        "src/ui/Program.cs:55",
-        "src/ui/Program.cs:337"
-      ],
-      "why": "The app is an executable Avalonia project with a defined entry point. This maps that source launch to dotnet run.",
-      "needs": {
-        "tools": [
-          {
-            "name": ".NET 10 SDK",
-            "at": ".github/workflows/tests.yml:67"
-          }
-        ],
-        "devices": [
-          {
-            "name": "Interactive desktop session",
-            "at": "src/ui/Program.cs:337"
-          }
-        ]
-      },
-      "surface": "desktop",
-      "interface": "Avalonia subtitle editor"
-    },
-    {
-      "kind": "starts",
-      "unit": "UI",
-      "root": ".",
-      "argv": [
         "flatpak",
         "run",
         "dk.nikse.subtitleedit"
@@ -264,7 +226,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "LibSE"
+      ]
     },
     {
       "kind": "tests",
@@ -316,7 +281,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "LibUiLogic"
+      ]
     },
     {
       "kind": "tests",
@@ -368,7 +336,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "SeConv"
+      ]
     },
     {
       "kind": "tests",
@@ -423,7 +394,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "UI"
+      ]
     },
     {
       "kind": "tests",
@@ -478,7 +452,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "UI"
+      ]
     },
     {
       "kind": "tests",
@@ -533,7 +510,10 @@
             "at": ".github/workflows/tests.yml:67"
           }
         ]
-      }
+      },
+      "targets": [
+        "UI"
+      ]
     },
     {
       "kind": "builds",
@@ -860,6 +840,52 @@
           }
         ]
       }
+    },
+    {
+      "kind": "starts",
+      "unit": "UI",
+      "root": "src/ui",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "src/ui/UI.csproj:3",
+      "has": "<OutputType>WinExe</OutputType>",
+      "what": "Run the editor from source on a supported desktop.",
+      "surface": "desktop",
+      "interface": "Avalonia subtitle editor",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive desktop session",
+            "at": "src/ui/Program.cs:337"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": "src/seconv",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "src/seconv/SeConv.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Run the seconv command-line converter from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -974,6 +1000,7 @@
     },
     {
       "class": "no_debug",
+      "unit": "UI",
       "what": "Standalone debugger CLI command",
       "why": "The app enables developer tools in DEBUG builds. The pinned project does not declare a separate debugger launch command."
     }

@@ -40,7 +40,7 @@
       "surface": "web",
       "interface": "Playground web app",
       "port": 3000,
-      "port_in": "apps/playground/playwright.config.ts:15",
+      "port_in": ".github/CONTRIBUTING.md:107",
       "before": [
         {
           "root": ".",
@@ -241,6 +241,9 @@
           ],
           "declared_in": ".github/workflows/ci.yml:81"
         }
+      ],
+      "targets": [
+        "@radix-ui/themes"
       ]
     },
     {
@@ -295,7 +298,10 @@
       ],
       "runner": "playwright",
       "scope": "ui",
-      "interactive": true
+      "interactive": true,
+      "targets": [
+        "@radix-ui/themes"
+      ]
     },
     {
       "unit": "@radix-ui/themes",
@@ -322,11 +328,6 @@
       "class": "other_kind",
       "what": "Lint and formatting checks",
       "why": "The workspace defines separate lint and format checks. These are not visual regression tests."
-    },
-    {
-      "class": "not_started",
-      "what": "Radix Themes package as an app",
-      "why": "Its development scripts watch emitted files. The playground is a separate app."
     }
   ]
 }

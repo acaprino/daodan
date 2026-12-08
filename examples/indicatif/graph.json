@@ -25,7 +25,10 @@
         "Tokio",
         "Rayon",
         "vt100"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Rust library of terminal progress bars and spinners, with grouped bars, iterator and async stream wrappers and runnable Cargo examples."
     }
   ],
   "module_edges": [],

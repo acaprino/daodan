@@ -13,7 +13,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing an advanced implementation of Ratatui widgets."
     },
     {
       "name": "async-github",
@@ -26,7 +29,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui."
     },
     {
       "name": "canvas",
@@ -39,7 +45,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the Ratatui canvas widget."
     },
     {
       "name": "chart",
@@ -52,7 +61,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the Ratatui chart widget."
     },
     {
       "name": "color-explorer",
@@ -65,7 +77,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app that demonstrates how to handle colors in Ratatui."
     },
     {
       "name": "colors-rgb",
@@ -78,7 +93,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing the full range of RGB colors the terminal can display."
     },
     {
       "name": "constraint-explorer",
@@ -91,7 +109,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app for exploring Ratatui layout constraints interactively."
     },
     {
       "name": "constraints",
@@ -104,7 +125,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating Ratatui layout constraints."
     },
     {
       "name": "custom-widget",
@@ -117,7 +141,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing how to write a custom Ratatui widget."
     },
     {
       "name": "demo",
@@ -130,7 +157,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "The original Ratatui demo terminal app showing many widgets."
     },
     {
       "name": "demo2",
@@ -143,7 +173,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Second Ratatui demo terminal app showcasing widgets and styling."
     },
     {
       "name": "flex",
@@ -156,7 +189,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating Ratatui flex layouts."
     },
     {
       "name": "gauge",
@@ -169,7 +205,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the Ratatui gauge widget."
     },
     {
       "name": "hello-world",
@@ -182,7 +221,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Minimal hello world terminal app built with Ratatui."
     },
     {
       "name": "hyperlink",
@@ -195,7 +237,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing hyperlinks in Ratatui."
     },
     {
       "name": "inline",
@@ -208,7 +253,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the inline viewport."
     },
     {
       "name": "inline-resizable",
@@ -221,7 +269,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the resizable inline viewport."
     },
     {
       "name": "input-form",
@@ -234,7 +285,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app that demonstrates input form focus handling."
     },
     {
       "name": "minimal",
@@ -247,7 +301,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "A minimal example of a Ratatui application."
     },
     {
       "name": "modifiers",
@@ -260,7 +317,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating text style modifiers."
     },
     {
       "name": "mouse-drawing",
@@ -273,7 +333,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app that draws with mouse events."
     },
     {
       "name": "panic",
@@ -286,7 +349,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing how to restore the terminal on panic."
     },
     {
       "name": "popup",
@@ -299,7 +365,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app that demonstrates how to handle popups."
     },
     {
       "name": "release-header",
@@ -312,7 +381,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Release helper that renders the terminal banner used in Ratatui's README, docs and release materials."
     },
     {
       "name": "scrollbar",
@@ -325,7 +397,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the Ratatui scrollbar widget."
     },
     {
       "name": "table",
@@ -338,7 +413,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating the Ratatui table widget."
     },
     {
       "name": "table-detail-tea",
@@ -351,7 +429,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing the Elm architecture with a table and a detail view."
     },
     {
       "name": "todo-list",
@@ -364,7 +445,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app implementing a todo list with Ratatui."
     },
     {
       "name": "tracing",
@@ -377,7 +461,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app showing how to use tracing with Ratatui."
     },
     {
       "name": "user-input",
@@ -390,7 +477,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating text user input."
     },
     {
       "name": "volatility-surface",
@@ -403,7 +493,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app demonstrating 3D perspective projection in the terminal."
     },
     {
       "name": "weather",
@@ -416,7 +509,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example terminal app rendering weather data with the BarChart widget."
     },
     {
       "name": "widget-ref-container",
@@ -429,7 +525,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example showing how to store heterogeneous widgets in a container with WidgetRef."
     },
     {
       "name": "ratatui-state-examples",
@@ -442,7 +541,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Examples of state management patterns in Ratatui applications."
     },
     {
       "name": "ratatui",
@@ -462,7 +564,10 @@
           "version": "1.88.0",
           "declared_in": "Cargo.toml:29"
         }
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Library for building terminal user interfaces in Rust."
     },
     {
       "name": "ratatui-calendar",
@@ -475,7 +580,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "A calendar widget for Ratatui terminal user interfaces."
     },
     {
       "name": "ratatui-core",
@@ -488,7 +596,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core types and traits of Ratatui shared by widget and backend crates."
     },
     {
       "name": "ratatui-crossterm",
@@ -501,7 +612,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Crossterm backend for the Ratatui terminal UI library."
     },
     {
       "name": "ratatui-macros",
@@ -514,7 +628,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Macros that simplify building Ratatui layouts and text."
     },
     {
       "name": "ratatui-termina",
@@ -527,7 +644,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Termina backend for the Ratatui terminal UI library."
     },
     {
       "name": "ratatui-termion",
@@ -540,7 +660,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Termion backend for the Ratatui terminal UI library."
     },
     {
       "name": "ratatui-termwiz",
@@ -553,7 +676,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Termwiz backend for the Ratatui terminal UI library."
     },
     {
       "name": "ratatui-widgets",
@@ -566,7 +692,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "The built-in widgets of Ratatui."
     },
     {
       "name": "xtask",
@@ -579,7 +708,10 @@
       ],
       "technologies": [
         "Rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Development task runner of the repository for CI, linting, testing and docs."
     }
   ],
   "module_edges": [

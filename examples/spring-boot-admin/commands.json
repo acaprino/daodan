@@ -9,18 +9,33 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["./mvnw", "-B", "--no-transfer-progress", "install", "-P", "coverage"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "--no-transfer-progress",
+        "install",
+        "-P",
+        "coverage"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-feature.yml:52",
       "has": "./mvnw -B --no-transfer-progress install -P coverage",
-      "also_in": [".github/workflows/build-main.yml:39"],
+      "also_in": [
+        ".github/workflows/build-main.yml:39"
+      ],
       "needs": {
         "tools": [
-          {"name": "java", "at": ".github/workflows/build-feature.yml:40"},
-          {"name": "node", "at": ".github/workflows/build-feature.yml:47"}
+          {
+            "name": "java",
+            "at": ".github/workflows/build-feature.yml:40"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/build-feature.yml:47"
+          }
         ]
       },
       "what": "Builds all Maven modules and runs JUnit 5, Vitest (via frontend-maven-plugin), Checkstyle, and JaCoCo coverage across the whole repository.",
@@ -30,18 +45,39 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
-      "argv": ["./mvnw", "-B", "--no-transfer-progress", "package", "-DskipTests"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "--no-transfer-progress",
+        "package",
+        "-DskipTests"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/deploy-documentation.yml:53",
       "has": "./mvnw -B --no-transfer-progress package -DskipTests",
       "before": [
-        {"root": ".", "argv": ["./mvnw", "versions:set", "-DnewVersion=${{ github.event.inputs.releaseversion }}", "--no-transfer-progress"], "declared_in": ".github/workflows/deploy-documentation.yml:50"}
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "versions:set",
+            "-DnewVersion=${{ github.event.inputs.releaseversion }}",
+            "--no-transfer-progress"
+          ],
+          "declared_in": ".github/workflows/deploy-documentation.yml:50"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": ".github/workflows/deploy-documentation.yml:38"},
-          {"name": "node", "at": ".github/workflows/deploy-documentation.yml:45"}
+          {
+            "name": "java",
+            "at": ".github/workflows/deploy-documentation.yml:38"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/deploy-documentation.yml:45"
+          }
         ]
       },
       "what": "Packages all Maven modules without executing unit tests prior to documentation generation.",
@@ -51,18 +87,39 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
-      "argv": ["./mvnw", "-B", "--no-transfer-progress", "site"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "--no-transfer-progress",
+        "site"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-main.yml:99",
       "has": "./mvnw -B --no-transfer-progress site",
       "before": [
-        {"root": ".", "argv": ["./mvnw", "-B", "deploy", "--no-transfer-progress", "-DskipTests"], "declared_in": ".github/workflows/build-main.yml:87"}
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "-B",
+            "deploy",
+            "--no-transfer-progress",
+            "-DskipTests"
+          ],
+          "declared_in": ".github/workflows/build-main.yml:87"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java", "at": ".github/workflows/build-main.yml:75"},
-          {"name": "node", "at": ".github/workflows/build-main.yml:82"}
+          {
+            "name": "java",
+            "at": ".github/workflows/build-main.yml:75"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/build-main.yml:82"
+          }
         ]
       },
       "what": "Builds the Maven site lifecycle including configuration property docs and the Docusaurus static site.",
@@ -72,16 +129,33 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
-      "argv": ["./mvnw", "-B", "deploy", "--no-transfer-progress", "-DskipTests"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "deploy",
+        "--no-transfer-progress",
+        "-DskipTests"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-main.yml:87",
       "has": "./mvnw -B deploy --no-transfer-progress -DskipTests",
       "needs": {
-        "env": [{"name": "GITHUB_TOKEN", "at": ".github/workflows/build-main.yml:89"}],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-main.yml:89"
+          }
+        ],
         "tools": [
-          {"name": "java", "at": ".github/workflows/build-main.yml:75"},
-          {"name": "node", "at": ".github/workflows/build-main.yml:82"}
+          {
+            "name": "java",
+            "at": ".github/workflows/build-main.yml:75"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/build-main.yml:82"
+          }
         ]
       },
       "what": "Builds and deploys SNAPSHOT Maven artifacts to GitHub Packages.",
@@ -91,23 +165,65 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin",
       "root": ".",
-      "argv": ["./mvnw", "-B", "deploy", "--no-transfer-progress", "-P", "central-deploy", "-DskipTests", "--settings", ".settings.xml", "-Dmaven.repository.credentialScope=strict"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "deploy",
+        "--no-transfer-progress",
+        "-P",
+        "central-deploy",
+        "-DskipTests",
+        "--settings",
+        ".settings.xml",
+        "-Dmaven.repository.credentialScope=strict"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release-to-maven-central.yml:71",
       "has": "./mvnw -B deploy --no-transfer-progress -P central-deploy -DskipTests --settings .settings.xml",
       "before": [
-        {"root": ".", "argv": ["./mvnw", "versions:set", "-DnewVersion=${{ github.event.inputs.releaseversion }}", "--no-transfer-progress"], "declared_in": ".github/workflows/release-to-maven-central.yml:68"}
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "versions:set",
+            "-DnewVersion=${{ github.event.inputs.releaseversion }}",
+            "--no-transfer-progress"
+          ],
+          "declared_in": ".github/workflows/release-to-maven-central.yml:68"
+        }
       ],
       "needs": {
-        "files": [{"name": ".settings.xml", "at": ".settings.xml:1"}],
-        "env": [
-          {"name": "JDK_JAVA_OPTIONS", "at": ".github/workflows/release-to-maven-central.yml:74"},
-          {"name": "MAVEN_USERNAME", "at": ".github/workflows/release-to-maven-central.yml:75"},
-          {"name": "MAVEN_PASSWORD", "at": ".github/workflows/release-to-maven-central.yml:76"},
-          {"name": "MAVEN_GPG_PASSPHRASE", "at": ".github/workflows/release-to-maven-central.yml:77"}
+        "files": [
+          {
+            "name": ".settings.xml",
+            "at": ".settings.xml:1"
+          }
         ],
-        "tools": [{"name": "java", "at": ".github/workflows/release-to-maven-central.yml:50"}]
+        "env": [
+          {
+            "name": "JDK_JAVA_OPTIONS",
+            "at": ".github/workflows/release-to-maven-central.yml:74"
+          },
+          {
+            "name": "MAVEN_USERNAME",
+            "at": ".github/workflows/release-to-maven-central.yml:75"
+          },
+          {
+            "name": "MAVEN_PASSWORD",
+            "at": ".github/workflows/release-to-maven-central.yml:76"
+          },
+          {
+            "name": "MAVEN_GPG_PASSPHRASE",
+            "at": ".github/workflows/release-to-maven-central.yml:77"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/release-to-maven-central.yml:50"
+          }
+        ]
       },
       "what": "Builds, GPG-signs, and publishes release artifacts to Maven Central via Sonatype Central Publishing.",
       "in_daodan": "not measured"
@@ -116,15 +232,30 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin-sample-servlet",
       "root": ".",
-      "argv": ["./mvnw", "-B", "--no-transfer-progress", "install", "-DskipTests", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet", "-am"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "--no-transfer-progress",
+        "install",
+        "-DskipTests",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+        "-am"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/e2e.yml:43",
       "has": "./mvnw -B --no-transfer-progress install -DskipTests -pl spring-boot-admin-samples/spring-boot-admin-sample-servlet -am",
       "needs": {
         "tools": [
-          {"name": "java", "at": ".github/workflows/e2e.yml:31"},
-          {"name": "node", "at": ".github/workflows/e2e.yml:38"}
+          {
+            "name": "java",
+            "at": ".github/workflows/e2e.yml:31"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/e2e.yml:38"
+          }
         ]
       },
       "what": "Builds the executable servlet sample JAR and all upstream modules it depends on.",
@@ -134,21 +265,60 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin-docs",
       "root": ".",
-      "argv": ["./mvnw", "-B", "--no-transfer-progress", "-pl", "spring-boot-admin-docs", "site"],
+      "argv": [
+        "./mvnw",
+        "-B",
+        "--no-transfer-progress",
+        "-pl",
+        "spring-boot-admin-docs",
+        "site"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/deploy-documentation.yml:56",
       "has": "./mvnw -B --no-transfer-progress  -pl spring-boot-admin-docs site",
-      "also_in": [".github/workflows/release-to-maven-central.yml:80"],
+      "also_in": [
+        ".github/workflows/release-to-maven-central.yml:80"
+      ],
       "before": [
-        {"root": ".", "argv": ["./mvnw", "versions:set", "-DnewVersion=${{ github.event.inputs.releaseversion }}", "--no-transfer-progress"], "declared_in": ".github/workflows/deploy-documentation.yml:50"},
-        {"root": ".", "argv": ["./mvnw", "-B", "--no-transfer-progress", "package", "-DskipTests"], "declared_in": ".github/workflows/deploy-documentation.yml:53"}
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "versions:set",
+            "-DnewVersion=${{ github.event.inputs.releaseversion }}",
+            "--no-transfer-progress"
+          ],
+          "declared_in": ".github/workflows/deploy-documentation.yml:50"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "-B",
+            "--no-transfer-progress",
+            "package",
+            "-DskipTests"
+          ],
+          "declared_in": ".github/workflows/deploy-documentation.yml:53"
+        }
       ],
       "needs": {
-        "env": [{"name": "VERSION", "at": ".github/workflows/deploy-documentation.yml:17"}],
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/deploy-documentation.yml:17"
+          }
+        ],
         "tools": [
-          {"name": "java", "at": ".github/workflows/deploy-documentation.yml:38"},
-          {"name": "node", "at": ".github/workflows/deploy-documentation.yml:45"}
+          {
+            "name": "java",
+            "at": ".github/workflows/deploy-documentation.yml:38"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/deploy-documentation.yml:45"
+          }
         ]
       },
       "what": "Generates AsciiDoc property references and builds the Docusaurus site via Maven.",
@@ -158,14 +328,27 @@
       "kind": "prepares",
       "unit": "spring-boot-admin-e2e",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "ci"],
+      "argv": [
+        "npm",
+        "ci"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/e2e.yml:47",
       "has": "run: npm ci",
       "needs": {
-        "files": [{"name": "spring-boot-admin-e2e/package-lock.json", "at": "spring-boot-admin-e2e/package-lock.json"}],
-        "tools": [{"name": "node", "at": ".github/workflows/e2e.yml:38"}]
+        "files": [
+          {
+            "name": "spring-boot-admin-e2e/package-lock.json",
+            "at": "spring-boot-admin-e2e/package-lock.json"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/e2e.yml:38"
+          }
+        ]
       },
       "what": "Installs Playwright E2E dependencies cleanly from the lockfile in CI.",
       "in_daodan": "not measured"
@@ -174,13 +357,26 @@
       "kind": "prepares",
       "unit": "spring-boot-admin-e2e",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npx", "playwright", "install", "--with-deps", "chromium"],
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/e2e.yml:57",
       "has": "run: npx playwright install --with-deps chromium",
       "before": [
-        {"root": "spring-boot-admin-e2e", "argv": ["npm", "ci"], "declared_in": ".github/workflows/e2e.yml:47"}
+        {
+          "root": "spring-boot-admin-e2e",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:47"
+        }
       ],
       "what": "Downloads the Chromium browser binary and OS dependencies for Playwright E2E runs in CI.",
       "in_daodan": "not measured"
@@ -189,7 +385,11 @@
       "kind": "prepares",
       "unit": "spring-boot-admin-e2e",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "run", "install:browsers"],
+      "argv": [
+        "npm",
+        "run",
+        "install:browsers"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-e2e/package.json:15",
@@ -203,7 +403,10 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "test"],
+      "argv": [
+        "npm",
+        "test"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "source": "ci",
@@ -214,22 +417,69 @@
       "port": 18765,
       "port_in": "spring-boot-admin-e2e/playwright.config.ts:28",
       "before": [
-        {"root": ".", "argv": ["./mvnw", "-B", "--no-transfer-progress", "install", "-DskipTests", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet", "-am"], "declared_in": ".github/workflows/e2e.yml:43"},
-        {"root": "spring-boot-admin-e2e", "argv": ["npm", "ci"], "declared_in": ".github/workflows/e2e.yml:47"},
-        {"root": "spring-boot-admin-e2e", "argv": ["npx", "playwright", "install", "--with-deps", "chromium"], "declared_in": ".github/workflows/e2e.yml:57"}
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "-B",
+            "--no-transfer-progress",
+            "install",
+            "-DskipTests",
+            "-pl",
+            "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+            "-am"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:43"
+        },
+        {
+          "root": "spring-boot-admin-e2e",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:47"
+        },
+        {
+          "root": "spring-boot-admin-e2e",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/e2e.yml:57"
+        }
       ],
       "needs": {
         "env": [
-          {"name": "SBA_SAMPLE_JAR", "at": "spring-boot-admin-e2e/playwright.config.ts:10"},
-          {"name": "CI", "at": "spring-boot-admin-e2e/playwright.config.ts:96"}
+          {
+            "name": "SBA_SAMPLE_JAR",
+            "at": "spring-boot-admin-e2e/playwright.config.ts:10"
+          },
+          {
+            "name": "CI",
+            "at": "spring-boot-admin-e2e/playwright.config.ts:96"
+          }
         ],
         "tools": [
-          {"name": "java", "at": ".github/workflows/e2e.yml:31"},
-          {"name": "node", "at": ".github/workflows/e2e.yml:38"}
+          {
+            "name": "java",
+            "at": ".github/workflows/e2e.yml:31"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/e2e.yml:38"
+          }
         ]
       },
       "what": "Runs Playwright Chromium smoke tests in CI against insecure (18765) and secure /admin (18766) instances of the servlet sample.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "de.codecentric:spring-boot-admin-server",
+        "de.codecentric:spring-boot-admin-server-ui",
+        "spring-boot-admin-server-ui"
+      ]
     },
     {
       "kind": "tests",
@@ -237,7 +487,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "run", "test"],
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "source": "project",
@@ -248,10 +502,20 @@
       "port": 18765,
       "port_in": "spring-boot-admin-e2e/playwright.config.ts:28",
       "needs": {
-        "env": [{"name": "SBA_SAMPLE_JAR", "at": "spring-boot-admin-e2e/playwright.config.ts:10"}]
+        "env": [
+          {
+            "name": "SBA_SAMPLE_JAR",
+            "at": "spring-boot-admin-e2e/playwright.config.ts:10"
+          }
+        ]
       },
       "what": "Runs the Playwright E2E smoke test suite locally against the built servlet sample JAR.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "de.codecentric:spring-boot-admin-server",
+        "de.codecentric:spring-boot-admin-server-ui",
+        "spring-boot-admin-server-ui"
+      ]
     },
     {
       "kind": "tests",
@@ -259,7 +523,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "run", "test:ui"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ui"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "interactive": true,
@@ -279,7 +547,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-e2e",
-      "argv": ["npm", "run", "test:headed"],
+      "argv": [
+        "npm",
+        "run",
+        "test:headed"
+      ],
       "runner": "playwright",
       "scope": "ui",
       "source": "project",
@@ -296,14 +568,31 @@
       "kind": "prepares",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "ci", "--prefer-offline", "--no-progress", "--no-audit", "--silent"],
+      "argv": [
+        "npm",
+        "ci",
+        "--prefer-offline",
+        "--no-progress",
+        "--no-audit",
+        "--silent"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/pom.xml:37",
       "has": "<npm.install.args>ci --prefer-offline --no-progress --no-audit --silent</npm.install.args>",
       "needs": {
-        "files": [{"name": "spring-boot-admin-server-ui/package-lock.json", "at": "spring-boot-admin-server-ui/package-lock.json"}],
-        "env": [{"name": "NPM_CONFIG_REGISTRY", "at": "spring-boot-admin-server-ui/pom.xml:163"}]
+        "files": [
+          {
+            "name": "spring-boot-admin-server-ui/package-lock.json",
+            "at": "spring-boot-admin-server-ui/package-lock.json"
+          }
+        ],
+        "env": [
+          {
+            "name": "NPM_CONFIG_REGISTRY",
+            "at": "spring-boot-admin-server-ui/pom.xml:163"
+          }
+        ]
       },
       "what": "Installs pinned Vue 3 frontend dependencies from package-lock.json as invoked by Maven.",
       "in_daodan": "not measured"
@@ -312,7 +601,11 @@
       "kind": "builds",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:6",
@@ -320,8 +613,14 @@
       "configured_in": "spring-boot-admin-server-ui/vite.config.mts:13",
       "needs": {
         "env": [
-          {"name": "PROJECT_VERSION", "at": "spring-boot-admin-server-ui/vite.config.mts:24"},
-          {"name": "NODE_ENV", "at": "spring-boot-admin-server-ui/vite.config.mts:16"}
+          {
+            "name": "PROJECT_VERSION",
+            "at": "spring-boot-admin-server-ui/vite.config.mts:24"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "spring-boot-admin-server-ui/vite.config.mts:16"
+          }
         ]
       },
       "what": "Builds the production Vue 3 SPA and login bundles into target/dist with Vite.",
@@ -331,7 +630,11 @@
       "kind": "builds",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "build:dev"],
+      "argv": [
+        "npm",
+        "run",
+        "build:dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:7",
@@ -343,7 +646,11 @@
       "kind": "builds",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "build:watch"],
+      "argv": [
+        "npm",
+        "run",
+        "build:watch"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:8",
@@ -355,7 +662,11 @@
       "kind": "builds",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "build-storybook"],
+      "argv": [
+        "npm",
+        "run",
+        "build-storybook"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:13",
@@ -369,7 +680,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "dev"],
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:9",
@@ -386,7 +701,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "storybook"],
+      "argv": [
+        "npm",
+        "run",
+        "storybook"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/package.json:12",
@@ -400,7 +719,11 @@
       "kind": "tests",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "test"],
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -409,7 +732,12 @@
       "has": "\"test\": \"vitest run --silent\"",
       "configured_in": "spring-boot-admin-server-ui/vite.config.mts:57",
       "needs": {
-        "env": [{"name": "TEST", "at": "spring-boot-admin-server-ui/vite.config.mts:17"}]
+        "env": [
+          {
+            "name": "TEST",
+            "at": "spring-boot-admin-server-ui/vite.config.mts:17"
+          }
+        ]
       },
       "what": "Runs the Vitest unit and component test suite in jsdom.",
       "in_daodan": "not measured"
@@ -418,7 +746,11 @@
       "kind": "tests",
       "unit": "spring-boot-admin-server-ui",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["npm", "run", "test:watch"],
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -436,7 +768,11 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": "spring-boot-admin-server-ui",
-      "argv": ["node", "--inspect", "./node_modules/vite/bin/vite.js"],
+      "argv": [
+        "node",
+        "--inspect",
+        "./node_modules/vite/bin/vite.js"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
@@ -451,13 +787,25 @@
       "kind": "prepares",
       "unit": "site",
       "root": "spring-boot-admin-docs/src/site",
-      "argv": ["npm", "ci", "--prefer-offline", "--no-progress", "--no-audit", "--silent"],
+      "argv": [
+        "npm",
+        "ci",
+        "--prefer-offline",
+        "--no-progress",
+        "--no-audit",
+        "--silent"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-docs/pom.xml:67",
       "has": "<arguments>ci --prefer-offline --no-progress --no-audit --silent</arguments>",
       "needs": {
-        "files": [{"name": "spring-boot-admin-docs/src/site/package-lock.json", "at": "spring-boot-admin-docs/src/site/package-lock.json"}]
+        "files": [
+          {
+            "name": "spring-boot-admin-docs/src/site/package-lock.json",
+            "at": "spring-boot-admin-docs/src/site/package-lock.json"
+          }
+        ]
       },
       "what": "Installs Docusaurus documentation dependencies from package-lock.json.",
       "in_daodan": "not measured"
@@ -468,7 +816,11 @@
       "interface": "Documentation Site",
       "surface": "web",
       "root": "spring-boot-admin-docs/src/site",
-      "argv": ["npm", "run", "start"],
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-docs/src/site/package.json:7",
@@ -483,13 +835,22 @@
       "kind": "builds",
       "unit": "site",
       "root": "spring-boot-admin-docs/src/site",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-docs/src/site/package.json:10",
       "has": "\"build\": \"docusaurus build\"",
       "needs": {
-        "env": [{"name": "VERSION", "at": "spring-boot-admin-docs/src/site/docusaurus.config.ts:8"}]
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "spring-boot-admin-docs/src/site/docusaurus.config.ts:8"
+          }
+        ]
       },
       "what": "Builds the static Docusaurus documentation site into build/.",
       "in_daodan": "not measured"
@@ -498,7 +859,11 @@
       "kind": "builds",
       "unit": "site",
       "root": "spring-boot-admin-docs/src/site",
-      "argv": ["npm", "run", "build:prod"],
+      "argv": [
+        "npm",
+        "run",
+        "build:prod"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -506,8 +871,14 @@
       "has": "\"build:prod\": \"npm run build && npm run build:current-version-redirect && rsync -a --delete-before ./build ../../target/generated-docs\"",
       "needs": {
         "env": [
-          {"name": "VERSION", "at": "spring-boot-admin-docs/src/site/package.json:9"},
-          {"name": "NODE_ENV", "at": "spring-boot-admin-docs/pom.xml:44"}
+          {
+            "name": "VERSION",
+            "at": "spring-boot-admin-docs/src/site/package.json:9"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "spring-boot-admin-docs/pom.xml:44"
+          }
         ]
       },
       "what": "Builds Docusaurus, renders version redirect templates, and copies output to target/generated-docs.",
@@ -517,13 +888,25 @@
       "kind": "prepares",
       "unit": "spring-boot-admin-sample-custom-ui",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
-      "argv": ["npm", "ci", "--prefer-offline", "--no-progress", "--no-audit", "--silent"],
+      "argv": [
+        "npm",
+        "ci",
+        "--prefer-offline",
+        "--no-progress",
+        "--no-audit",
+        "--silent"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:59",
       "has": "<arguments>ci --prefer-offline --no-progress --no-audit --silent</arguments>",
       "needs": {
-        "files": [{"name": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json", "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json"}]
+        "files": [
+          {
+            "name": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json"
+          }
+        ]
       },
       "what": "Installs npm dependencies for the sample custom UI Vue extension.",
       "in_daodan": "not measured"
@@ -532,7 +915,11 @@
       "kind": "builds",
       "unit": "spring-boot-admin-sample-custom-ui",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
-      "argv": ["npm", "run", "build"],
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:7",
@@ -545,8 +932,14 @@
       "kind": "builds",
       "unit": "spring-boot-admin-sample-custom-ui",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
-      "argv": ["npm", "run", "build:dev"],
-      "env": {"NODE_ENV": "development"},
+      "argv": [
+        "npm",
+        "run",
+        "build:dev"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:8",
@@ -558,8 +951,14 @@
       "kind": "builds",
       "unit": "spring-boot-admin-sample-custom-ui",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
-      "argv": ["npm", "run", "build:watch"],
-      "env": {"NODE_ENV": "development"},
+      "argv": [
+        "npm",
+        "run",
+        "build:watch"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:9",
@@ -573,7 +972,11 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
-      "argv": ["npm", "run", "preview"],
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:10",
@@ -588,7 +991,19 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": "spring-boot-admin-e2e",
-      "argv": ["java", "-jar", "$SBA_SAMPLE_JAR", "--server.port=18765", "--spring.boot.admin.client.url=http://localhost:18765", "--spring.boot.admin.client.instance.service-base-url=http://localhost:18765", "--spring.boot.admin.client.instance.metadata.service-url=http://localhost:18765", "--spring.boot.admin.discovery.enabled=false", "--spring.cloud.config.enabled=false", "--logging.file.name=target/logs/insecure.log", "--spring.profiles.active=insecure"],
+      "argv": [
+        "java",
+        "-jar",
+        "$SBA_SAMPLE_JAR",
+        "--server.port=18765",
+        "--spring.boot.admin.client.url=http://localhost:18765",
+        "--spring.boot.admin.client.instance.service-base-url=http://localhost:18765",
+        "--spring.boot.admin.client.instance.metadata.service-url=http://localhost:18765",
+        "--spring.boot.admin.discovery.enabled=false",
+        "--spring.cloud.config.enabled=false",
+        "--logging.file.name=target/logs/insecure.log",
+        "--spring.profiles.active=insecure"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-e2e/playwright.config.ts:54",
@@ -596,8 +1011,18 @@
       "port": 18765,
       "port_in": "spring-boot-admin-e2e/playwright.config.ts:28",
       "needs": {
-        "env": [{"name": "SBA_SAMPLE_JAR", "at": "spring-boot-admin-e2e/playwright.config.ts:10"}],
-        "commands": [{"name": "./mvnw -B --no-transfer-progress install -DskipTests -pl spring-boot-admin-samples/spring-boot-admin-sample-servlet -am", "at": ".github/workflows/e2e.yml:43"}]
+        "env": [
+          {
+            "name": "SBA_SAMPLE_JAR",
+            "at": "spring-boot-admin-e2e/playwright.config.ts:10"
+          }
+        ],
+        "commands": [
+          {
+            "name": "./mvnw -B --no-transfer-progress install -DskipTests -pl spring-boot-admin-samples/spring-boot-admin-sample-servlet -am",
+            "at": ".github/workflows/e2e.yml:43"
+          }
+        ]
       },
       "what": "Starts the packaged servlet sample JAR as Playwright's webServer (insecure profile on port 18765; secure /admin runs on 18766).",
       "in_daodan": "not measured"
@@ -608,7 +1033,12 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -628,7 +1058,13 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
@@ -645,7 +1081,12 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-reactive"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-reactive"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -664,7 +1105,13 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-reactive", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
+        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
@@ -681,7 +1128,12 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-war"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-war"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -700,7 +1152,12 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -719,7 +1176,12 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-mcp"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-mcp"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -738,7 +1200,11 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/docker",
-      "argv": ["java", "-jar", "/app.jar"],
+      "argv": [
+        "java",
+        "-jar",
+        "/app.jar"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/docker/Dockerfile:6",
@@ -746,11 +1212,25 @@
       "port": 8080,
       "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/docker/Dockerfile:5",
       "needs": {
-        "services": [{"name": "eureka", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:5"}],
+        "services": [
+          {
+            "name": "eureka",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:5"
+          }
+        ],
         "env": [
-          {"name": "EUREKA_SERVICE_URL", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:27"},
-          {"name": "EUREKA_INSTANCE_PREFER_IP_ADDRESS", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28"},
-          {"name": "LOGGING_FILE", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29"}
+          {
+            "name": "EUREKA_SERVICE_URL",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:27"
+          },
+          {
+            "name": "EUREKA_INSTANCE_PREFER_IP_ADDRESS",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28"
+          },
+          {
+            "name": "LOGGING_FILE",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29"
+          }
         ]
       },
       "what": "Runs the packaged Eureka Admin Server JAR inside its Docker container on port 8080.",
@@ -763,16 +1243,44 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "ports": [
-        {"service": "admin", "port": 8080, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:23"},
-        {"service": "eureka", "port": 8761, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:9"},
-        {"service": "config", "port": 8888, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:37"},
-        {"service": "customersui", "port": 80, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:80"},
-        {"service": "mongodb", "port": 27017, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:94"},
-        {"service": "rabbit", "port": 5672, "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:104"}
+        {
+          "service": "admin",
+          "port": 8080,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:23"
+        },
+        {
+          "service": "eureka",
+          "port": 8761,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:9"
+        },
+        {
+          "service": "config",
+          "port": 8888,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:37"
+        },
+        {
+          "service": "customersui",
+          "port": 80,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:80"
+        },
+        {
+          "service": "mongodb",
+          "port": 27017,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:94"
+        },
+        {
+          "service": "rabbit",
+          "port": 5672,
+          "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:104"
+        }
       ],
       "rests_on": [
         "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:4",
@@ -788,15 +1296,34 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-consul"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-consul"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "before": [
-        {"root": "spring-boot-admin-samples/spring-boot-admin-sample-consul", "argv": ["docker", "compose", "up", "-d"], "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:2"}
+        {
+          "root": "spring-boot-admin-samples/spring-boot-admin-sample-consul",
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d"
+          ],
+          "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:2"
+        }
       ],
       "needs": {
-        "services": [{"name": "consul", "at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:2"}]
+        "services": [
+          {
+            "name": "consul",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:2"
+          }
+        ]
       },
       "rests_on": [
         "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:63",
@@ -812,15 +1339,34 @@
       "interface": "Reactive and Clustered Sample Servers",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "before": [
-        {"root": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper", "argv": ["docker", "compose", "up", "-d"], "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:2"}
+        {
+          "root": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper",
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d"
+          ],
+          "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:2"
+        }
       ],
       "needs": {
-        "services": [{"name": "zookeeper", "at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:2"}]
+        "services": [
+          {
+            "name": "zookeeper",
+            "at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:2"
+          }
+        ]
       },
       "rests_on": [
         "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:66",
@@ -834,7 +1380,11 @@
       "kind": "builds",
       "unit": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm",
-      "argv": ["../../mvnw", "-Pnative", "native:compile"],
+      "argv": [
+        "../../mvnw",
+        "-Pnative",
+        "native:compile"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "rests_on": [
@@ -851,7 +1401,10 @@
       "interface": "Servlet Sample Server",
       "surface": "web",
       "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm",
-      "argv": ["../../mvnw", "spring-boot:run"],
+      "argv": [
+        "../../mvnw",
+        "spring-boot:run"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
@@ -871,14 +1424,36 @@
       "interface": "Admin Web UI",
       "surface": "web",
       "root": ".",
-      "argv": ["./mvnw", "spring-boot:run", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet", "-Dspring-boot.run.profiles=dev,insecure"],
+      "argv": [
+        "./mvnw",
+        "spring-boot:run",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+        "-Dspring-boot.run.profiles=dev,insecure"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
       "port_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/resources/application.yml:56",
       "before": [
-        {"root": "spring-boot-admin-server-ui", "argv": ["npm", "run", "build"], "declared_in": "spring-boot-admin-server-ui/package.json:6"},
-        {"root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui", "argv": ["npm", "run", "build"], "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:7"}
+        {
+          "root": "spring-boot-admin-server-ui",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "spring-boot-admin-server-ui/package.json:6"
+        },
+        {
+          "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:7"
+        }
       ],
       "rests_on": [
         "spring-boot-admin-server-ui/README.md:22",
@@ -893,14 +1468,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-server",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-server"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-server"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-server</artifactId>",
-      "evidence": ["spring-boot-admin-server/src/test/java/de/codecentric/boot/admin/server/AdminApplicationHazelcastTest.java"],
+      "evidence": [
+        "spring-boot-admin-server/src/test/java/de/codecentric/boot/admin/server/AdminApplicationHazelcastTest.java"
+      ],
       "what": "Runs JUnit 5 unit and Spring Boot integration tests for spring-boot-admin-server.",
       "in_daodan": "not measured"
     },
@@ -908,14 +1490,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-server-ui",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-server-ui"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-server-ui"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-ui/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-server-ui</artifactId>",
-      "evidence": ["spring-boot-admin-server-ui/src/test/java/de/codecentric/boot/admin/server/ui/AdminUiReactiveApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-server-ui/src/test/java/de/codecentric/boot/admin/server/ui/AdminUiReactiveApplicationTest.java"
+      ],
       "what": "Runs JUnit 5 tests for UI controller/extensions and Vitest via frontend-maven-plugin unless -PnoNpm is active.",
       "in_daodan": "not measured"
     },
@@ -923,14 +1512,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-server-cloud",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-server-cloud"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-server-cloud"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-cloud/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-server-cloud</artifactId>",
-      "evidence": ["spring-boot-admin-server-cloud/src/test/java/de/codecentric/boot/admin/server/cloud/AdminApplicationDiscoveryTest.java"],
+      "evidence": [
+        "spring-boot-admin-server-cloud/src/test/java/de/codecentric/boot/admin/server/cloud/AdminApplicationDiscoveryTest.java"
+      ],
       "what": "Runs JUnit 5 tests for Spring Cloud service discovery integration.",
       "in_daodan": "not measured"
     },
@@ -938,14 +1534,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-server-mcp",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-server-mcp"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-server-mcp"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-server-mcp/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-server-mcp</artifactId>",
-      "evidence": ["spring-boot-admin-server-mcp/src/test/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfigurationTest.java"],
+      "evidence": [
+        "spring-boot-admin-server-mcp/src/test/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfigurationTest.java"
+      ],
       "what": "Runs JUnit 5 and WireMock tests for MCP server tools and auto-configuration.",
       "in_daodan": "not measured"
     },
@@ -953,14 +1556,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-client",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-client"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-client"
+      ],
       "runner": "junit5",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-client/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-client</artifactId>",
-      "evidence": ["spring-boot-admin-client/src/test/java/de/codecentric/boot/admin/client/ClientReactiveApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-client/src/test/java/de/codecentric/boot/admin/client/ClientReactiveApplicationTest.java"
+      ],
       "what": "Runs JUnit 5 and WireMock tests for the registration client library.",
       "in_daodan": "not measured"
     },
@@ -968,14 +1578,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-servlet",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-servlet"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-sample-servlet</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the servlet sample.",
       "in_daodan": "not measured"
     },
@@ -983,14 +1600,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-reactive",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-reactive"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-reactive"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-sample-reactive</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the reactive sample.",
       "in_daodan": "not measured"
     },
@@ -998,14 +1622,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-hazelcast",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-sample-hazelcast</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the Hazelcast sample.",
       "in_daodan": "not measured"
     },
@@ -1013,14 +1644,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-eureka",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-eureka"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-sample-eureka</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/test/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/test/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the Eureka sample.",
       "in_daodan": "not measured"
     },
@@ -1028,14 +1666,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-consul",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-consul"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-consul"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:22",
       "has": "<artifactId>spring-boot-admin-sample-consul</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-consul/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-consul/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the Consul sample.",
       "in_daodan": "not measured"
     },
@@ -1043,14 +1688,21 @@
       "kind": "tests",
       "unit": "de.codecentric:spring-boot-admin-sample-zookeeper",
       "root": ".",
-      "argv": ["./mvnw", "test", "-pl", "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper"],
+      "argv": [
+        "./mvnw",
+        "test",
+        "-pl",
+        "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper"
+      ],
       "runner": "junit5",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:21",
       "has": "<artifactId>spring-boot-admin-sample-zookeeper</artifactId>",
-      "evidence": ["spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplicationTest.java"],
+      "evidence": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplicationTest.java"
+      ],
       "what": "Runs the Spring Boot smoke test for the ZooKeeper sample.",
       "in_daodan": "not measured"
     }
@@ -1059,14 +1711,30 @@
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/build-main.yml:89", ".github/workflows/release-to-maven-central.yml:120", ".github/milestones.sh:53"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-main.yml:89",
+        ".github/workflows/release-to-maven-central.yml:120",
+        ".github/milestones.sh:53"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/build-main.yml:89", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:120", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-main.yml:89",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:120",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Actions token authenticating Maven snapshot deploys to GitHub Packages and GitHub release creation."
     },
@@ -1074,112 +1742,217 @@
       "name": "GH_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/issue-metrics.yml:49",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/issue-metrics.yml:49", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-metrics.yml:49",
+          "how": "secret"
+        }
+      ],
       "what": "GitHub token read by the scheduled issue-metrics workflow."
     },
     {
       "name": "SEARCH_QUERY",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/issue-metrics.yml:50",
       "required": false,
       "default_in": ".github/workflows/issue-metrics.yml:50",
-      "set_in": [{"where": "ci", "at": ".github/workflows/issue-metrics.yml:50", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-metrics.yml:50",
+          "how": "literal"
+        }
+      ],
       "what": "GitHub search filter used by the monthly issue-metrics workflow."
     },
     {
       "name": "SEMGREP_RULES",
       "secret": false,
       "units": [],
-      "used_for": ["tests"],
+      "used_for": [
+        "tests"
+      ],
       "read_in": ".github/workflows/vulnerability-scan.yml:25",
       "required": false,
       "default_in": ".github/workflows/vulnerability-scan.yml:25",
-      "set_in": [{"where": "ci", "at": ".github/workflows/vulnerability-scan.yml:25", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/vulnerability-scan.yml:25",
+          "how": "literal"
+        }
+      ],
       "what": "Semgrep rule pack executed by the manual vulnerability scan workflow."
     },
     {
       "name": "MAVEN_USERNAME",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
-      "read_in": [".settings.xml:8", ".github/workflows/release-to-maven-central.yml:75"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".settings.xml:8",
+        ".github/workflows/release-to-maven-central.yml:75"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:75", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:75",
+          "how": "secret"
+        }
+      ],
       "what": "Sonatype Central Portal publishing username injected into .settings.xml during releases."
     },
     {
       "name": "MAVEN_PASSWORD",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
-      "read_in": [".settings.xml:9", ".github/workflows/release-to-maven-central.yml:76"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".settings.xml:9",
+        ".github/workflows/release-to-maven-central.yml:76"
+      ],
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:76", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:76",
+          "how": "secret"
+        }
+      ],
       "what": "Sonatype Central Portal publishing token injected into .settings.xml during releases."
     },
     {
       "name": "MAVEN_GPG_PRIVATE_KEY",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release-to-maven-central.yml:51",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:51", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:51",
+          "how": "secret"
+        }
+      ],
       "what": "Armored GPG private key imported by setup-java to sign Maven Central release artifacts."
     },
     {
       "name": "MAVEN_GPG_PASSPHRASE",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
-      "read_in": [".settings.xml:16", ".github/workflows/release-to-maven-central.yml:55", ".github/workflows/release-to-maven-central.yml:77"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".settings.xml:16",
+        ".github/workflows/release-to-maven-central.yml:55",
+        ".github/workflows/release-to-maven-central.yml:77"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:55", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:77", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:55",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:77",
+          "how": "secret"
+        }
       ],
       "what": "Passphrase unlocking the GPG signing key for Maven Central artifact signing."
     },
     {
       "name": "JDK_JAVA_OPTIONS",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["release"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release-to-maven-central.yml:74",
       "required": false,
       "default_in": ".github/workflows/release-to-maven-central.yml:74",
-      "set_in": [{"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:74", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:74",
+          "how": "literal"
+        }
+      ],
       "what": "JVM --add-opens flags supplied during the Maven Central release deploy step."
     },
     {
       "name": "PROJECT_VERSION",
       "secret": false,
-      "units": ["spring-boot-admin-server-ui", "spring-boot-admin-sample-custom-ui"],
-      "used_for": ["builds"],
+      "units": [
+        "spring-boot-admin-server-ui",
+        "spring-boot-admin-sample-custom-ui"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "spring-boot-admin-server-ui/vite.config.mts:24",
       "required": false,
       "default_in": "spring-boot-admin-server-ui/vite.config.mts:24",
       "set_in": [
-        {"where": "script", "at": "spring-boot-admin-server-ui/pom.xml:253", "how": "reference"},
-        {"where": "script", "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:70", "how": "reference"}
+        {
+          "where": "script",
+          "at": "spring-boot-admin-server-ui/pom.xml:253",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:70",
+          "how": "reference"
+        }
       ],
       "what": "Project version string embedded into the Vite frontend bundle (__PROJECT_VERSION__)."
     },
     {
       "name": "NODE_ENV",
       "secret": false,
-      "units": ["spring-boot-admin-server-ui", "spring-boot-admin-sample-custom-ui", "site"],
-      "used_for": ["builds"],
+      "units": [
+        "spring-boot-admin-server-ui",
+        "spring-boot-admin-sample-custom-ui",
+        "site"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": [
         "spring-boot-admin-server-ui/vite.config.mts:16",
         "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/vite.config.js:30"
@@ -1187,16 +1960,28 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "spring-boot-admin-docs/pom.xml:44", "how": "literal"},
-        {"where": "script", "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:8", "how": "literal"}
+        {
+          "where": "script",
+          "at": "spring-boot-admin-docs/pom.xml:44",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:8",
+          "how": "literal"
+        }
       ],
       "what": "Controls Vue devtools enablement and production build mode in Vite and Docusaurus."
     },
     {
       "name": "TEST",
       "secret": false,
-      "units": ["spring-boot-admin-server-ui"],
-      "used_for": ["tests"],
+      "units": [
+        "spring-boot-admin-server-ui"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "spring-boot-admin-server-ui/vite.config.mts:17",
       "required": false,
       "default_in": null,
@@ -1206,19 +1991,35 @@
     {
       "name": "NPM_CONFIG_REGISTRY",
       "secret": false,
-      "units": ["spring-boot-admin-server-ui"],
-      "used_for": ["prepares"],
+      "units": [
+        "spring-boot-admin-server-ui"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "spring-boot-admin-server-ui/pom.xml:163",
       "required": false,
       "default_in": "spring-boot-admin-server-ui/pom.xml:42",
-      "set_in": [{"where": "script", "at": "spring-boot-admin-server-ui/pom.xml:163", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "spring-boot-admin-server-ui/pom.xml:163",
+          "how": "reference"
+        }
+      ],
       "what": "Overrides the npm registry URL when building spring-boot-admin-server-ui with -PlocalNpm."
     },
     {
       "name": "VERSION",
       "secret": false,
-      "units": ["site", "de.codecentric:spring-boot-admin-docs"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "site",
+        "de.codecentric:spring-boot-admin-docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         "spring-boot-admin-docs/src/site/docusaurus.config.ts:8",
         "spring-boot-admin-docs/src/site/package.json:9"
@@ -1227,28 +2028,56 @@
       "feature": "versioned documentation baseUrl and /current redirect",
       "default_in": "spring-boot-admin-docs/src/site/docusaurus.config.ts:15",
       "set_in": [
-        {"where": "script", "at": "spring-boot-admin-docs/pom.xml:45", "how": "reference"},
-        {"where": "ci", "at": ".github/workflows/deploy-documentation.yml:17", "how": "reference"},
-        {"where": "ci", "at": ".github/workflows/release-to-maven-central.yml:16", "how": "reference"}
+        {
+          "where": "script",
+          "at": "spring-boot-admin-docs/pom.xml:45",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-documentation.yml:17",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-to-maven-central.yml:16",
+          "how": "reference"
+        }
       ],
       "what": "Documentation version path segment used by Docusaurus baseUrl and current redirect templates."
     },
     {
       "name": "SBA_SAMPLE_JAR",
       "secret": false,
-      "units": ["spring-boot-admin-e2e", "de.codecentric:spring-boot-admin-sample-servlet"],
-      "used_for": ["tests", "starts"],
+      "units": [
+        "spring-boot-admin-e2e",
+        "de.codecentric:spring-boot-admin-sample-servlet"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
       "read_in": "spring-boot-admin-e2e/playwright.config.ts:10",
       "required": false,
       "default_in": "spring-boot-admin-e2e/playwright.config.ts:11",
-      "set_in": [{"where": "docs", "at": "spring-boot-admin-e2e/README.md:65", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "spring-boot-admin-e2e/README.md:65",
+          "how": "literal"
+        }
+      ],
       "what": "Path to the packaged servlet sample JAR launched by Playwright webServer."
     },
     {
       "name": "CI",
       "secret": false,
-      "units": ["spring-boot-admin-e2e"],
-      "used_for": ["tests"],
+      "units": [
+        "spring-boot-admin-e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "spring-boot-admin-e2e/playwright.config.ts:96",
       "required": false,
       "default_in": null,
@@ -1258,52 +2087,96 @@
     {
       "name": "EUREKA_SERVICE_URL",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin-sample-eureka"],
-      "used_for": ["starts"],
+      "units": [
+        "de.codecentric:spring-boot-admin-sample-eureka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/resources/application.yml:19",
       "required": false,
       "default_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/resources/application.yml:19",
-      "set_in": [{"where": "compose", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:27", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:27",
+          "how": "literal"
+        }
+      ],
       "what": "Base URL of the Eureka discovery server used by the Eureka sample."
     },
     {
       "name": "EUREKA_INSTANCE_PREFER_IP_ADDRESS",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin-sample-eureka"],
-      "used_for": ["starts"],
+      "units": [
+        "de.codecentric:spring-boot-admin-sample-eureka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:28",
+          "how": "literal"
+        }
+      ],
       "what": "Configures Eureka sample services in Docker Compose to register by container IP."
     },
     {
       "name": "LOGGING_FILE",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin-sample-eureka"],
-      "used_for": ["starts"],
+      "units": [
+        "de.codecentric:spring-boot-admin-sample-eureka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:29",
+          "how": "literal"
+        }
+      ],
       "what": "Log file path inside the Eureka sample admin container."
     },
     {
       "name": "AUTH",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:98",
+          "how": "literal"
+        }
+      ],
       "what": "Boolean authentication toggle (no) passed to the demo MongoDB container in the Eureka sample compose stack."
     },
     {
       "name": "VCAP_APPLICATION",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin-client", "de.codecentric:spring-boot-admin-server"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "de.codecentric:spring-boot-admin-client",
+        "de.codecentric:spring-boot-admin-server"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": [
         "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26",
         "spring-boot-admin-server/src/test/java/de/codecentric/boot/admin/server/config/AdminServerCloudFoundryAutoConfigurationTest.java:52"
@@ -1317,8 +2190,13 @@
     {
       "name": "TRAVIS",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin-samples"],
-      "used_for": ["builds", "tests"],
+      "units": [
+        "de.codecentric:spring-boot-admin-samples"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
       "read_in": "spring-boot-admin-samples/pom.xml:113",
       "required": false,
       "default_in": null,
@@ -1328,8 +2206,14 @@
     {
       "name": "MAVEN_USER_HOME",
       "secret": false,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["prepares", "builds", "tests"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
       "read_in": "mvnw:145",
       "required": false,
       "default_in": "mvnw:145",
@@ -1339,8 +2223,12 @@
     {
       "name": "MVNW_USERNAME",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["prepares"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "mvnw:209",
       "required": false,
       "feature": "authenticated Maven Wrapper download",
@@ -1351,8 +2239,12 @@
     {
       "name": "MVNW_PASSWORD",
       "secret": true,
-      "units": ["de.codecentric:spring-boot-admin"],
-      "used_for": ["prepares"],
+      "units": [
+        "de.codecentric:spring-boot-admin"
+      ],
+      "used_for": [
+        "prepares"
+      ],
       "read_in": "mvnw:189",
       "required": false,
       "feature": "authenticated Maven Wrapper download",
@@ -1422,30 +2314,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "de.codecentric:spring-boot-admin",
-      "what": "Root Maven aggregator, build parent, BOM, core libraries, starters, and sample parent POMs are not standalone runnable processes",
-      "why": "de.codecentric:spring-boot-admin, spring-boot-admin-build, spring-boot-admin-dependencies, spring-boot-admin-server, spring-boot-admin-server-ui (Maven), spring-boot-admin-server-cloud, spring-boot-admin-server-mcp, spring-boot-admin-client, starter-server, starter-server-mcp, starter-client, spring-boot-admin-docs (Maven), spring-boot-admin-samples (parent), and spring-boot-admin-sample-custom-ui (Maven) are libraries, starters, or build aggregators."
-    },
-    {
-      "class": "no_tests",
-      "unit": "de.codecentric:spring-boot-admin-sample-war",
-      "what": "Modules without test suites: sample-war, sample-mcp, sample-servlet-graalvm, sample-custom-ui (Maven/npm), site (Docusaurus), starters, build, dependencies, and aggregator POMs",
-      "why": "No src/test directory or test script is declared in these modules."
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "spring-boot-admin-e2e",
-      "what": "spring-boot-admin-e2e contains only browser-driven Playwright UI smoke tests",
-      "why": "All specs in spring-boot-admin-e2e/tests/ drive Chromium against the packaged servlet sample."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "site",
-      "what": "Documentation Site and non-servlet sample servers have no browser UI test suite",
-      "why": "Playwright E2E tests in spring-boot-admin-e2e target only spring-boot-admin-sample-servlet."
-    },
     {
       "class": "no_debug",
       "unit": "de.codecentric:spring-boot-admin",

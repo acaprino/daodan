@@ -141,7 +141,7 @@
       "has": "pnpm run dev",
       "what": "Starts the Vite frontend watcher used by Wails development. A bare browser does not have the full native bridge.",
       "in_daodan": "not measured",
-      "surface": "web",
+      "surface": "webview",
       "interface": "Vue desktop webview",
       "before": [
         {
@@ -330,17 +330,10 @@
         "wails",
         "dev"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "wails.json:5",
-        "wails.json:7",
-        "wails.json:8",
-        "main.go:40"
-      ],
-      "why": "The checked-in Wails config defines frontend install and watcher hooks for an auto-detected dev server.",
+      "source": "convention",
+      "grade": "dichiarato",
       "what": "Starts the native desktop development window together with the frontend watcher.",
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Vue desktop webview",
       "before": [
         {
@@ -373,7 +366,13 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ],
+      "declared_in": "wails.json:2",
+      "has": "wails.io/schemas/config.v2.json"
     },
     {
       "kind": "debug",
@@ -393,7 +392,7 @@
       ],
       "why": "The native Wails debug options enable the webview inspector at startup.",
       "what": "Opens the desktop development build with the webview inspector.",
-      "surface": "desktop",
+      "surface": "webview",
       "interface": "Vue desktop webview",
       "before": [
         {
@@ -426,7 +425,11 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "guiforcores",
+        "frontend"
+      ]
     },
     {
       "kind": "builds",
@@ -682,18 +685,6 @@
   "logins": [],
   "gaps": [
     {
-      "class": "no_tests",
-      "unit": null,
-      "what": "No separate test suite or test workflow is declared.",
-      "why": "The frontend type-check script is a build check. The checked-in CI workflows build or publish release artifacts."
-    },
-    {
-      "class": "no_debug",
-      "unit": null,
-      "what": "No independent debugger task is declared.",
-      "why": "The main native application configures the Wails webview inspector. Wails dev above is an inferred development launch."
-    },
-    {
       "class": "no_login",
       "unit": null,
       "what": "The local desktop app shell needs no sign-in.",
@@ -704,6 +695,18 @@
       "unit": null,
       "what": "External core operation is outside the mapped desktop lifecycle.",
       "why": "The referenced commands build and launch the app shell. Core installations and their runtime behavior depend on local setup."
+    },
+    {
+      "class": "no_tests",
+      "unit": "guiforcores",
+      "what": "Tests of the Go application",
+      "why": "No _test.go file in the repository and no test step in the workflows, which only build release artifacts."
+    },
+    {
+      "class": "no_tests",
+      "unit": "frontend",
+      "what": "Tests of the Vue interface",
+      "why": "No test file under frontend and no test script in frontend/package.json; type-check and lint are not tests."
     }
   ]
 }

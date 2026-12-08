@@ -9,14 +9,28 @@
       "unit": "lapce",
       "interface": "Desktop editor",
       "root": ".",
-      "argv": ["cargo", "run", "--profile", "fastdev", "--bin", "lapce"],
+      "argv": [
+        "cargo",
+        "run",
+        "--profile",
+        "fastdev",
+        "--bin",
+        "lapce"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Cargo.toml:144",
       "has": "cargo run --profile fastdev --bin lapce",
       "port": null,
       "surface": "desktop",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Builds Lapce's own crates in dev mode and its dependencies optimised, then launches the desktop editor.",
       "note": "Written in a comment of the root manifest above [profile.fastdev] (Cargo.toml:148). A local workspace runs the proxy in a thread of the editor (lapce-app/src/proxy.rs:80); the editor listens on no TCP port, only on the single-instance local socket (lapce-core/src/directory.rs:146).",
       "in_daodan": "not measured"
@@ -26,14 +40,24 @@
       "unit": "lapce",
       "interface": "Desktop editor",
       "root": ".",
-      "argv": ["cargo", "run"],
+      "argv": [
+        "cargo",
+        "run"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Cargo.toml:2",
       "has": "= \"lapce\"",
       "port": null,
       "surface": "desktop",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Builds and launches the desktop editor, the root package's default-run binary lapce.",
       "note": "default-run = \"lapce\" at Cargo.toml:8 picks the editor among the root package's two binaries (Cargo.toml:19 and Cargo.toml:23).",
       "in_daodan": "not measured"
@@ -43,14 +67,26 @@
       "unit": "lapce-app",
       "interface": "Desktop editor",
       "root": ".",
-      "argv": ["cargo", "run", "-p", "lapce-app"],
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "lapce-app"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "lapce-app/Cargo.toml:2",
       "has": "= \"lapce-app\"",
       "port": null,
       "surface": "desktop",
-      "needs": {"tools": [{"name": "cargo", "at": "lapce-app/Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-app/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Builds and launches the editor from the lapce-app member, whose only binary is the auto-discovered src/bin/lapce.rs.",
       "note": "The same file lapce-app/src/bin/lapce.rs is also the [[bin]] lapce of the root package (Cargo.toml:19).",
       "in_daodan": "not measured"
@@ -61,23 +97,39 @@
       "whole_system": true,
       "interface": "Desktop editor",
       "root": ".",
-      "argv": ["cargo", "run", "--bin", "lapce"],
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "lapce"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "surface": "desktop",
-      "rests_on": ["Cargo.toml:8", "Cargo.toml:19", "lapce-app/src/proxy.rs:80", "lapce-app/src/proxy.rs:82"],
+      "rests_on": [
+        "Cargo.toml:8",
+        "Cargo.toml:19",
+        "lapce-app/src/proxy.rs:80",
+        "lapce-app/src/proxy.rs:82"
+      ],
       "why": "For a local workspace the editor creates the proxy's Dispatcher and runs its mainloop in its own process, so starting the editor starts the whole system; only SSH and WSL workspaces start a separate lapce-proxy --proxy.",
       "what": "Starts the desktop editor together with its in-process proxy.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "tests",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cargo", "test", "--profile", "ci", "--doc", "--workspace"],
+      "argv": [
+        "cargo",
+        "test",
+        "--profile",
+        "ci",
+        "--doc",
+        "--workspace"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "ci",
@@ -86,11 +138,50 @@
       "has": "cargo test --profile ci --doc --workspace",
       "configured_in": ".cargo/config.toml:5",
       "before": [
-        {"root": ".", "argv": ["sudo", "make", "ubuntu-deps"], "declared_in": ".github/workflows/ci.yml:43"},
-        {"root": ".", "argv": ["cargo", "fetch", "--locked"], "declared_in": ".github/workflows/ci.yml:53"},
-        {"root": ".", "argv": ["cargo", "build", "--profile", "ci", "--frozen"], "declared_in": ".github/workflows/ci.yml:56"}
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "make",
+            "ubuntu-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/ci.yml:53"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--profile",
+            "ci",
+            "--frozen"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
       ],
-      "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:47"}], "files": [{"name": "Cargo.lock", "at": ".github/workflows/ci.yml:53"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:47"
+          }
+        ],
+        "files": [
+          {
+            "name": "Cargo.lock",
+            "at": ".github/workflows/ci.yml:53"
+          }
+        ]
+      },
       "what": "Runs only the documentation tests of the four workspace members on Ubuntu, macOS and Windows.",
       "note": "--doc skips the 46 #[test] functions; CI runs no unit test. The ci profile is declared in .cargo/config.toml:5 (inherits dev, opt-level 0). The make ubuntu-deps step runs only on Ubuntu (ci.yml:42).",
       "in_daodan": "not measured"
@@ -99,15 +190,31 @@
       "kind": "tests",
       "unit": "lapce-app",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "lapce-app"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lapce-app"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "lapce-app/Cargo.toml:2",
       "has": "= \"lapce-app\"",
-      "evidence": ["lapce-app/src/config/icon_theme.rs:60", "lapce-app/src/snippet.rs:284", "lapce-app/src/keypress/condition.rs:79"],
-      "needs": {"tools": [{"name": "cargo", "at": "lapce-app/Cargo.toml:1"}]},
+      "evidence": [
+        "lapce-app/src/config/icon_theme.rs:60",
+        "lapce-app/src/snippet.rs:284",
+        "lapce-app/src/keypress/condition.rs:79"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-app/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 18 unit tests of the editor crate (themes, icon themes, debug, key conditions, keymap loader, snippets).",
       "in_daodan": "not measured"
     },
@@ -115,15 +222,31 @@
       "kind": "tests",
       "unit": "lapce-core",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "lapce-core"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lapce-core"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "lapce-core/Cargo.toml:2",
       "has": "= \"lapce-core\"",
-      "evidence": ["lapce-core/src/language.rs:2106", "lapce-core/src/encoding.rs:99", "lapce-core/src/syntax/mod.rs:1245"],
-      "needs": {"tools": [{"name": "cargo", "at": "lapce-core/Cargo.toml:1"}]},
+      "evidence": [
+        "lapce-core/src/language.rs:2106",
+        "lapce-core/src/encoding.rs:99",
+        "lapce-core/src/syntax/mod.rs:1245"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-core/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 13 unit tests of the core library (encoding, languages, lens, syntax).",
       "in_daodan": "not measured"
     },
@@ -131,15 +254,30 @@
       "kind": "tests",
       "unit": "lapce-proxy",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "lapce-proxy"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lapce-proxy"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "lapce-proxy/Cargo.toml:2",
       "has": "= \"lapce-proxy\"",
-      "evidence": ["lapce-proxy/src/cli.rs:94", "lapce-proxy/src/plugin/wasi.rs:2"],
-      "needs": {"tools": [{"name": "cargo", "at": "lapce-proxy/Cargo.toml:1"}]},
+      "evidence": [
+        "lapce-proxy/src/cli.rs:94",
+        "lapce-proxy/src/plugin/wasi.rs:2"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-proxy/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 12 unit tests of the proxy (command-line path parsing and WASI plugin helpers).",
       "in_daodan": "not measured"
     },
@@ -147,34 +285,76 @@
       "kind": "tests",
       "unit": "lapce-rpc",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "lapce-rpc"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lapce-rpc"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "lapce-rpc/Cargo.toml:2",
       "has": "= \"lapce-rpc\"",
-      "evidence": ["lapce-rpc/src/plugin.rs:144"],
-      "needs": {"tools": [{"name": "cargo", "at": "lapce-rpc/Cargo.toml:1"}]},
+      "evidence": [
+        "lapce-rpc/src/plugin.rs:144"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-rpc/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 3 unit tests of the RPC data formats crate.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "ci", "--frozen"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "ci",
+        "--frozen"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:56",
       "has": "cargo build --profile ci --frozen",
       "configured_in": ".cargo/config.toml:5",
       "before": [
-        {"root": ".", "argv": ["sudo", "make", "ubuntu-deps"], "declared_in": ".github/workflows/ci.yml:43"},
-        {"root": ".", "argv": ["cargo", "fetch", "--locked"], "declared_in": ".github/workflows/ci.yml:53"}
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "make",
+            "ubuntu-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/ci.yml:53"
+        }
       ],
-      "needs": {"files": [{"name": "Cargo.lock", "at": ".github/workflows/ci.yml:53"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "Cargo.lock",
+            "at": ".github/workflows/ci.yml:53"
+          }
+        ]
+      },
       "what": "Builds the root package's lapce and lapce-proxy binaries with the ci profile on Ubuntu, macOS and Windows and uploads target/ci/lapce*.",
       "in_daodan": "not measured"
     },
@@ -182,7 +362,15 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "ci", "--frozen", "--features", "lapce-app/portable"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "ci",
+        "--frozen",
+        "--features",
+        "lapce-app/portable"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:67",
@@ -194,12 +382,25 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--frozen", "--profile", "release-lto"],
+      "argv": [
+        "cargo",
+        "build",
+        "--frozen",
+        "--profile",
+        "release-lto"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:73",
       "has": "cargo build --frozen --profile release-lto",
-      "needs": {"env": [{"name": "RELEASE_TAG_NAME", "at": ".github/workflows/release.yml:57"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:57"
+          }
+        ]
+      },
       "what": "Builds the Windows release binaries with link-time optimisation in the release workflow.",
       "in_daodan": "not measured"
     },
@@ -207,13 +408,37 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["candle.exe", "-arch", "\"x64\"", "-ext", "WixUIExtension", "-ext", "WixUtilExtension", "-out", "\"./lapce.wixobj\"", "\"extra/windows/wix/lapce.wxs\""],
+      "argv": [
+        "candle.exe",
+        "-arch",
+        "\"x64\"",
+        "-ext",
+        "WixUIExtension",
+        "-ext",
+        "WixUtilExtension",
+        "-out",
+        "\"./lapce.wixobj\"",
+        "\"extra/windows/wix/lapce.wxs\""
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:77",
       "has": "candle.exe -arch \"x64\"",
-      "needs": {"files": [{"name": "extra/windows/wix/lapce.wxs", "at": ".github/workflows/release.yml:78"}], "tools": [{"name": "WiX Toolset", "at": ".github/workflows/release.yml:77"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "extra/windows/wix/lapce.wxs",
+            "at": ".github/workflows/release.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "WiX Toolset",
+            "at": ".github/workflows/release.yml:77"
+          }
+        ]
+      },
       "what": "Compiles the WiX installer source into lapce.wixobj.",
       "in_daodan": "not measured"
     },
@@ -221,7 +446,18 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["light.exe", "-ext", "WixUIExtension", "-ext", "WixUtilExtension", "-out", "\"./Lapce-windows.msi\"", "-sice:ICE61", "-sice:ICE91", "\"./lapce.wixobj\""],
+      "argv": [
+        "light.exe",
+        "-ext",
+        "WixUIExtension",
+        "-ext",
+        "WixUtilExtension",
+        "-out",
+        "\"./Lapce-windows.msi\"",
+        "-sice:ICE61",
+        "-sice:ICE91",
+        "\"./lapce.wixobj\""
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
@@ -234,7 +470,14 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "release-lto", "--features", "lapce-app/portable"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "release-lto",
+        "--features",
+        "lapce-app/portable"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:87",
@@ -246,13 +489,50 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["docker", "buildx", "bake", "--pull", "ubuntu-focal-binary"],
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--pull",
+        "ubuntu-focal-binary"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:121",
       "has": "docker buildx bake --pull ubuntu-focal-binary",
-      "before": [{"root": ".", "argv": ["docker", "buildx", "create", "--driver=docker-container", "--use"], "declared_in": ".github/workflows/release.yml:120"}],
-      "needs": {"tools": [{"name": "docker buildx", "at": ".github/workflows/release.yml:120"}], "files": [{"name": "docker-bake.hcl", "at": "docker-bake.hcl:42"}], "env": [{"name": "RELEASE_TAG_NAME", "at": "docker-bake.hcl:13"}]},
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--driver=docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/release.yml:120"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker-bake.hcl",
+            "at": "docker-bake.hcl:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
       "what": "Builds the generic Linux lapce binaries (amd64 and arm64) in the Ubuntu builder container and packs them as tarballs.",
       "in_daodan": "not measured"
     },
@@ -260,14 +540,39 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["docker", "buildx", "bake", "--pull", "${{", "matrix.os-name", "}}-${{", "matrix.os-version", "}}-package"],
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--pull",
+        "${{",
+        "matrix.os-name",
+        "}}-${{",
+        "matrix.os-version",
+        "}}-package"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:180",
       "has": "}}-package",
-      "also_in": [".github/workflows/release.yml:211"],
-      "needs": {"files": [{"name": "docker-bake.hcl", "at": "docker-bake.hcl:61"}], "env": [{"name": "RELEASE_TAG_NAME", "at": ".github/workflows/release.yml:156"}]},
+      "also_in": [
+        ".github/workflows/release.yml:211"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docker-bake.hcl",
+            "at": "docker-bake.hcl:61"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:156"
+          }
+        ]
+      },
       "what": "Builds the .deb packages for Debian bookworm and bullseye and Ubuntu jammy, noble and plucky (release.yml:164, targeting lapce-app), and the .rpm packages for Fedora 42 and 43 (release.yml:201, targeting root bin lapce).",
       "in_daodan": "not measured"
     },
@@ -275,13 +580,36 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["docker", "buildx", "bake", "--pull", "${{", "matrix.os-name", "}}-${{", "matrix.os-version", "}}"],
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--pull",
+        "${{",
+        "matrix.os-name",
+        "}}-${{",
+        "matrix.os-version",
+        "}}"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:242",
       "has": "docker buildx bake --pull",
-      "needs": {"files": [{"name": "docker-bake.hcl", "at": "docker-bake.hcl:214"}], "env": [{"name": "RELEASE_TAG_NAME", "at": ".github/workflows/release.yml:224"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "docker-bake.hcl",
+            "at": "docker-bake.hcl:214"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:224"
+          }
+        ]
+      },
       "what": "Builds the statically linked lapce-proxy for Linux in the Alpine container (matrix at release.yml:231).",
       "in_daodan": "not measured"
     },
@@ -289,12 +617,26 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "dmg-universal"],
+      "argv": [
+        "make",
+        "dmg-universal"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:282",
       "has": "make dmg-universal",
-      "needs": {"env": [{"name": "MACOS_CERTIFICATE", "at": ".github/workflows/release.yml:275"}, {"name": "MACOS_CERTIFICATE_PWD", "at": ".github/workflows/release.yml:276"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "MACOS_CERTIFICATE",
+            "at": ".github/workflows/release.yml:275"
+          },
+          {
+            "name": "MACOS_CERTIFICATE_PWD",
+            "at": ".github/workflows/release.yml:276"
+          }
+        ]
+      },
       "what": "Builds, signs and packs the universal macOS Lapce.dmg in the release workflow.",
       "note": "The signing certificate is imported by Apple-Actions/import-codesign-certs (release.yml:273) before the Makefile signs with its own CODESIGN_IDENTITY (Makefile:48).",
       "in_daodan": "not measured"
@@ -303,12 +645,24 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "fastdev"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "fastdev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Cargo.toml:143",
       "has": "cargo build --profile fastdev",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Builds Lapce's own crates in dev mode and its dependencies optimised using the fastdev profile.",
       "note": "Written in a comment of the root manifest above [profile.fastdev] (Cargo.toml:148).",
       "in_daodan": "not measured"
@@ -317,12 +671,22 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "binary"],
+      "argv": [
+        "make",
+        "binary"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:39",
       "has": "binary: $(TARGET)-native",
-      "needs": {"tools": [{"name": "lipo", "at": "Makefile:43"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "lipo",
+            "at": "Makefile:43"
+          }
+        ]
+      },
       "what": "Builds a native macOS release binary of lapce.",
       "in_daodan": "not measured"
     },
@@ -330,8 +694,15 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "release-lto"],
-      "env": {"MACOSX_DEPLOYMENT_TARGET": "10.11"},
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "release-lto"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.11"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:42",
@@ -344,12 +715,26 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "binary-universal"],
+      "argv": [
+        "make",
+        "binary-universal"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:40",
       "has": "binary-universal: $(TARGET)-universal",
-      "needs": {"tools": [{"name": "lipo", "at": "Makefile:47"}, {"name": "codesign", "at": "Makefile:48"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "lipo",
+            "at": "Makefile:47"
+          },
+          {
+            "name": "codesign",
+            "at": "Makefile:48"
+          }
+        ]
+      },
       "what": "Builds x86_64 and aarch64 macOS binaries, joins them with lipo and signs the result.",
       "in_daodan": "not measured"
     },
@@ -357,8 +742,16 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "release-lto", "--target=x86_64-apple-darwin"],
-      "env": {"MACOSX_DEPLOYMENT_TARGET": "10.11"},
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "release-lto",
+        "--target=x86_64-apple-darwin"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.11"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:45",
@@ -371,8 +764,16 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "release-lto", "--target=aarch64-apple-darwin"],
-      "env": {"MACOSX_DEPLOYMENT_TARGET": "10.11"},
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "release-lto",
+        "--target=aarch64-apple-darwin"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.11"
+      },
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:46",
@@ -385,7 +786,10 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "app"],
+      "argv": [
+        "make",
+        "app"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:50",
@@ -397,7 +801,10 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "app-universal"],
+      "argv": [
+        "make",
+        "app-universal"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:51",
@@ -409,7 +816,10 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "dmg"],
+      "argv": [
+        "make",
+        "dmg"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:63",
@@ -421,7 +831,10 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "dmg-universal"],
+      "argv": [
+        "make",
+        "dmg-universal"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:64",
@@ -433,7 +846,20 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["hdiutil", "create", "$(DMG_DIR)/$(DMG_NAME)", "-volname", "\"Lapce\"", "-fs", "HFS+", "-srcfolder", "$(APP_DIR)", "-ov", "-format", "UDZO"],
+      "argv": [
+        "hdiutil",
+        "create",
+        "$(DMG_DIR)/$(DMG_NAME)",
+        "-volname",
+        "\"Lapce\"",
+        "-fs",
+        "HFS+",
+        "-srcfolder",
+        "$(APP_DIR)",
+        "-ov",
+        "-format",
+        "UDZO"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -447,13 +873,29 @@
       "kind": "builds",
       "unit": "lapce-app",
       "root": "extra/linux/docker/ubuntu",
-      "argv": ["xx-cargo", "build", "--frozen", "--package", "lapce-app", "--profile", "release-lto", "--no-default-features"],
+      "argv": [
+        "xx-cargo",
+        "build",
+        "--frozen",
+        "--package",
+        "lapce-app",
+        "--profile",
+        "release-lto",
+        "--no-default-features"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/ubuntu/Dockerfile:125",
       "has": "xx-cargo build",
       "inside": "extra/linux/docker/ubuntu/Dockerfile",
-      "needs": {"env": [{"name": "RELEASE_TAG_NAME", "at": "docker-bake.hcl:21"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:21"
+          }
+        ]
+      },
       "what": "Cross-compiles the editor binary of lapce-app without the updater and vendored fonts in the Ubuntu builder image.",
       "note": "Runs with image WORKDIR /source (Dockerfile:53) on build context '.' (docker-bake.hcl:16).",
       "in_daodan": "not measured"
@@ -462,7 +904,16 @@
       "kind": "builds",
       "unit": "lapce-app",
       "root": "extra/linux/docker/debian",
-      "argv": ["xx-cargo", "build", "--frozen", "--package", "lapce-app", "--profile", "release-lto", "--no-default-features"],
+      "argv": [
+        "xx-cargo",
+        "build",
+        "--frozen",
+        "--package",
+        "lapce-app",
+        "--profile",
+        "release-lto",
+        "--no-default-features"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/debian/Dockerfile:100",
@@ -476,7 +927,15 @@
       "kind": "builds",
       "unit": "lapce",
       "root": "extra/linux/docker/fedora",
-      "argv": ["xx-cargo", "build", "--profile", "release-lto", "--bin", "lapce", "--frozen"],
+      "argv": [
+        "xx-cargo",
+        "build",
+        "--profile",
+        "release-lto",
+        "--bin",
+        "lapce",
+        "--frozen"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/fedora/Dockerfile:143",
@@ -490,7 +949,17 @@
       "kind": "builds",
       "unit": "lapce",
       "root": "extra/linux/docker/alpine",
-      "argv": ["xx-cargo", "build", "--verbose", "--frozen", "--bin", "lapce-proxy", "--profile", "release-lto", "--no-default-features"],
+      "argv": [
+        "xx-cargo",
+        "build",
+        "--verbose",
+        "--frozen",
+        "--bin",
+        "lapce-proxy",
+        "--profile",
+        "release-lto",
+        "--no-default-features"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/alpine/Dockerfile:104",
@@ -504,13 +973,21 @@
       "kind": "builds",
       "unit": "lapce-app",
       "root": "extra/linux/docker/ubuntu",
-      "argv": ["dpkg-deb", "--root-owner-group", "--build", ".", "\"${OUTPUT_DIR}\"/\"${PACKAGE_NAME}.${ID}.${VERSION_CODENAME}.${_PACKAGE_ARCHITECTURE}.deb\""],
+      "argv": [
+        "dpkg-deb",
+        "--root-owner-group",
+        "--build",
+        ".",
+        "\"${OUTPUT_DIR}\"/\"${PACKAGE_NAME}.${ID}.${VERSION_CODENAME}.${_PACKAGE_ARCHITECTURE}.deb\""
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/ubuntu/Dockerfile:206",
       "has": "dpkg-deb --root-owner-group --build .",
-      "also_in": ["extra/linux/docker/debian/Dockerfile:170"],
+      "also_in": [
+        "extra/linux/docker/debian/Dockerfile:170"
+      ],
       "inside": "extra/linux/docker/ubuntu/Dockerfile",
       "what": "Packs the built editor, desktop file, metainfo and icon into a .deb package.",
       "note": "Runs in the package-prepare / build stage with image WORKDIR /output (ubuntu/Dockerfile:149, debian/Dockerfile:114).",
@@ -520,7 +997,18 @@
       "kind": "builds",
       "unit": "lapce",
       "root": "extra/linux/docker/fedora",
-      "argv": ["/usr/bin/rpmbuild", "--build-in-place", "--noclean", "--noprep", "-bb", "--rmspec", "lapce.spec", "--verbose", "-D", "'debug_package %{nil}'"],
+      "argv": [
+        "/usr/bin/rpmbuild",
+        "--build-in-place",
+        "--noclean",
+        "--noprep",
+        "-bb",
+        "--rmspec",
+        "lapce.spec",
+        "--verbose",
+        "-D",
+        "'debug_package %{nil}'"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -535,7 +1023,15 @@
       "kind": "builds",
       "unit": "lapce-app",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "release-lto", "--package", "lapce-app", "--frozen"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "release-lto",
+        "--package",
+        "lapce-app",
+        "--frozen"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "lapce.spec:22",
@@ -549,7 +1045,17 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "install", "--path", ".", "--bin", "lapce", "--profile", "release-lto", "--locked"],
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        ".",
+        "--bin",
+        "lapce",
+        "--profile",
+        "release-lto",
+        "--locked"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -562,8 +1068,15 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["docker", "buildx", "bake", "ubuntu"],
-      "env": {"RELEASE_TAG_NAME": "nightly"},
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "ubuntu"
+      ],
+      "env": {
+        "RELEASE_TAG_NAME": "nightly"
+      },
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -577,8 +1090,15 @@
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
-      "argv": ["docker", "buildx", "bake", "ubuntu-focal"],
-      "env": {"RELEASE_TAG_NAME": "nightly"},
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "ubuntu-focal"
+      ],
+      "env": {
+        "RELEASE_TAG_NAME": "nightly"
+      },
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -588,17 +1108,22 @@
       "what": "Builds only the Ubuntu Focal package in a container.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["sudo", "make", "ubuntu-deps"],
+      "argv": [
+        "sudo",
+        "make",
+        "ubuntu-deps"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:43",
       "has": "sudo make ubuntu-deps",
-      "also_in": [".github/workflows/ci.yml:110"],
+      "also_in": [
+        ".github/workflows/ci.yml:110"
+      ],
       "what": "Installs the native Linux build libraries on the Ubuntu CI runners.",
       "in_daodan": "not measured"
     },
@@ -606,7 +1131,10 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["make", "ubuntu-deps"],
+      "argv": [
+        "make",
+        "ubuntu-deps"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:35",
@@ -618,13 +1146,36 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["apt-get", "install", "-y", "clang", "libxkbcommon-x11-dev", "pkg-config", "libvulkan-dev", "libgtk-3-dev", "libwayland-dev", "xorg-dev", "libxcb-shape0-dev", "libxcb-xfixes0-dev"],
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "clang",
+        "libxkbcommon-x11-dev",
+        "pkg-config",
+        "libvulkan-dev",
+        "libgtk-3-dev",
+        "libwayland-dev",
+        "xorg-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:37",
       "has": "apt-get install -y clang libxkbcommon-x11-dev",
       "inside": "Makefile",
-      "before": [{"root": ".", "argv": ["apt-get", "update", "-y"], "declared_in": "Makefile:36"}],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update",
+            "-y"
+          ],
+          "declared_in": "Makefile:36"
+        }
+      ],
       "what": "Installs the native libraries the editor links against on Ubuntu.",
       "in_daodan": "not measured"
     },
@@ -632,12 +1183,21 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "fetch", "--locked"],
+      "argv": [
+        "cargo",
+        "fetch",
+        "--locked"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:53",
       "has": "cargo fetch --locked",
-      "also_in": [".github/workflows/ci.yml:116", ".github/workflows/release.yml:70", ".github/workflows/release.yml:136", ".github/workflows/release.yml:279"],
+      "also_in": [
+        ".github/workflows/ci.yml:116",
+        ".github/workflows/release.yml:70",
+        ".github/workflows/release.yml:136",
+        ".github/workflows/release.yml:279"
+      ],
       "what": "Downloads every locked crate and git dependency before the frozen builds.",
       "in_daodan": "not measured"
     },
@@ -645,12 +1205,19 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": "extra/linux/docker/ubuntu",
-      "argv": ["cargo", "fetch", "--locked"],
+      "argv": [
+        "cargo",
+        "fetch",
+        "--locked"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/ubuntu/Dockerfile:68",
       "has": "cargo fetch --locked",
-      "also_in": ["extra/linux/docker/debian/Dockerfile:43", "extra/linux/docker/fedora/Dockerfile:58"],
+      "also_in": [
+        "extra/linux/docker/debian/Dockerfile:43",
+        "extra/linux/docker/fedora/Dockerfile:58"
+      ],
       "inside": "extra/linux/docker/ubuntu/Dockerfile",
       "what": "Downloads the locked crates in the build-prep stage of the Linux builder images.",
       "note": "Runs with image WORKDIR /source (ubuntu/Dockerfile:53, debian/Dockerfile:28, fedora/Dockerfile:40) on build context '.' (docker-bake.hcl:16).",
@@ -660,7 +1227,11 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "fetch", "--locked"],
+      "argv": [
+        "cargo",
+        "fetch",
+        "--locked"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "lapce.spec:19",
@@ -673,7 +1244,11 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": "extra/linux/docker/alpine",
-      "argv": ["xx-cargo", "fetch", "--locked"],
+      "argv": [
+        "xx-cargo",
+        "fetch",
+        "--locked"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extra/linux/docker/alpine/Dockerfile:44",
@@ -687,13 +1262,29 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["cargo", "vendor", "--frozen", ">", "./vendor-config.toml"],
+      "argv": [
+        "cargo",
+        "vendor",
+        "--frozen",
+        ">",
+        "./vendor-config.toml"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:140",
       "has": "cargo vendor --frozen > ./vendor-config.toml",
-      "before": [{"root": ".", "argv": ["cargo", "fetch", "--locked"], "declared_in": ".github/workflows/release.yml:136"}],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/release.yml:136"
+        }
+      ],
       "what": "Vendors every dependency into ./vendor and packs it as vendor.tar.gz for offline builds of the release.",
       "in_daodan": "not measured"
     },
@@ -701,7 +1292,19 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["sudo", "apt", "install", "clang", "libxkbcommon-x11-dev", "pkg-config", "libvulkan-dev", "libwayland-dev", "xorg-dev", "libxcb-shape0-dev", "libxcb-xfixes0-dev"],
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "clang",
+        "libxkbcommon-x11-dev",
+        "pkg-config",
+        "libvulkan-dev",
+        "libwayland-dev",
+        "xorg-dev",
+        "libxcb-shape0-dev",
+        "libxcb-xfixes0-dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -714,7 +1317,18 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["sudo", "dnf", "install", "clang", "libxkbcommon-x11-devel", "libxcb-devel", "vulkan-loader-devel", "wayland-devel", "openssl-devel", "pkgconf"],
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "clang",
+        "libxkbcommon-x11-devel",
+        "libxcb-devel",
+        "vulkan-loader-devel",
+        "wayland-devel",
+        "openssl-devel",
+        "pkgconf"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -727,7 +1341,16 @@
       "kind": "prepares",
       "unit": "lapce",
       "root": ".",
-      "argv": ["sudo", "xbps-install", "-S", "base-devel", "clang", "libxkbcommon-devel", "vulkan-loader", "wayland-devel"],
+      "argv": [
+        "sudo",
+        "xbps-install",
+        "-S",
+        "base-devel",
+        "clang",
+        "libxkbcommon-devel",
+        "vulkan-loader",
+        "wayland-devel"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -738,45 +1361,645 @@
     }
   ],
   "environment": [
-    {"name": "LAPCE_LOG", "secret": false, "units": ["lapce-app"], "used_for": ["starts"], "read_in": "lapce-app/src/app/logging.rs:36", "required": false, "feature": "console log filter", "default_in": null, "set_in": [], "what": "Tracing target filter for console output; the editor sets it on the child it spawns at lapce-app/src/app.rs:3866."},
-    {"name": "LAPCE_DEBUG", "secret": false, "units": ["lapce-app"], "used_for": ["starts"], "read_in": "lapce-app/src/proxy/ssh.rs:61", "required": false, "feature": "verbose ssh output", "default_in": null, "set_in": [], "what": "When not empty, adds -v to the ssh commands of remote workspaces."},
-    {"name": "SHELL", "secret": false, "units": ["lapce-app"], "used_for": ["starts"], "read_in": "lapce-app/src/app.rs:4116", "required": false, "feature": "loading the login shell environment", "default_in": null, "set_in": [], "what": "Shell whose environment the editor loads on non-Windows systems; without it the error is logged and start-up goes on."},
-    {"name": "WSL_DISTRO_NAME", "secret": false, "units": ["lapce-app"], "used_for": ["starts"], "read_in": "lapce-app/src/app.rs:332", "required": false, "default_in": null, "set_in": [], "what": "On Windows, a non-empty value makes a workspace path a WSL remote workspace."},
-    {"name": "WSL_INTEROP", "secret": false, "units": ["lapce-app"], "used_for": ["starts"], "read_in": "lapce-app/src/app.rs:335", "required": false, "default_in": null, "set_in": [], "what": "On Windows, a non-empty value also marks the workspace as a WSL remote workspace."},
-    {"name": "https_proxy", "secret": false, "units": ["lapce-proxy"], "used_for": ["starts"], "read_in": "lapce-proxy/src/lib.rs:193", "required": false, "feature": "HTTP proxy for downloads", "default_in": null, "set_in": [], "what": "Proxy used by get_url for updates, grammars, plugins and proxy downloads."},
-    {"name": "PATH", "secret": false, "units": ["lapce-proxy"], "used_for": ["starts"], "read_in": "lapce-proxy/src/lib.rs:145", "required": false, "feature": "registering the lapce binary folder on PATH", "default_in": null, "set_in": [], "what": "Search path that the proxy extends with its own executable's folder (lib.rs:156) so the lapce command is found; if unset, register_lapce_path logs the error (lib.rs:132-134) and mainloop goes on."},
-    {"name": "RELEASE_TAG_NAME", "secret": false, "units": ["lapce-core"], "used_for": ["builds", "release"], "read_in": ["lapce-core/build.rs:52", "docker-bake.hcl:21"], "required": false, "feature": "release name and version baked into the binary", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:57", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:113", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:156", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:193", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:224", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:260", "how": "reference"}, {"where": "docs", "at": "docs/building-from-source.md:43", "how": "literal"}], "what": "Release tag read by the core build script; a plain cargo build goes on with an empty value, while the docs call it required for the Docker Bake builds."},
-    {"name": "CARGO_FEATURE_DISTRIBUTION", "secret": false, "units": ["lapce-core"], "used_for": ["builds"], "read_in": "lapce-core/build.rs:44", "required": false, "feature": "distribution build metadata", "default_in": null, "set_in": [], "what": "Set by Cargo when lapce-core's distribution feature (lapce-core/Cargo.toml:37) is on."},
-    {"name": "CARGO_CFG_TARGET_OS", "secret": false, "units": ["lapce"], "used_for": ["builds"], "read_in": "build.rs:5", "required": false, "default_in": null, "set_in": [], "what": "Set by Cargo for build scripts; on windows the root build script embeds the icon with winresource."},
-    {"name": "OUT_DIR", "secret": false, "units": ["lapce-core"], "used_for": ["builds"], "read_in": "lapce-core/build.rs:23", "required": true, "default_in": null, "set_in": [], "what": "Set by Cargo; the core build script writes its generated metadata there."},
-    {"name": "CARGO_MANIFEST_DIR", "secret": false, "units": ["lapce-core", "lapce-app"], "used_for": ["builds"], "read_in": ["lapce-core/build.rs:83", "lapce-app/src/app.rs:3805"], "required": false, "default_in": null, "set_in": [], "what": "Set by Cargo; lapce-core/build.rs uses it to discover the git repository and lapce-app uses it to embed fonts and icons."},
-    {"name": "CARGO_PKG_VERSION", "secret": false, "units": ["lapce-core", "lapce-app"], "used_for": ["builds"], "read_in": ["lapce-core/build.rs:41", "lapce-app/src/update.rs:42"], "required": true, "default_in": null, "set_in": [], "what": "Set by Cargo from package.version; baked into build metadata and nightly release version strings."},
-    {"name": "CARGO_TERM_COLOR", "secret": false, "units": ["lapce"], "used_for": ["builds", "tests", "prepares", "release"], "read_in": [".github/workflows/ci.yml:21", ".github/workflows/release.yml:25"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:21", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:25", "how": "literal"}], "what": "Forces coloured Cargo output in the CI and release workflows."},
-    {"name": "CARGO_REGISTRIES_CRATES_IO_PROTOCOL", "secret": false, "units": ["lapce"], "used_for": ["prepares", "builds", "tests"], "read_in": [".github/workflows/ci.yml:22", "extra/linux/docker/alpine/Dockerfile:34", "extra/linux/docker/debian/Dockerfile:33", "extra/linux/docker/fedora/Dockerfile:44"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:22", "how": "literal"}, {"where": "dockerfile", "at": "extra/linux/docker/alpine/Dockerfile:34", "how": "literal"}, {"where": "dockerfile", "at": "extra/linux/docker/debian/Dockerfile:33", "how": "literal"}, {"where": "dockerfile", "at": "extra/linux/docker/fedora/Dockerfile:44", "how": "literal"}], "what": "Selects the sparse crates.io index protocol for Cargo in CI and Linux Docker builds."},
-    {"name": "MACOSX_DEPLOYMENT_TARGET", "secret": false, "units": ["lapce"], "used_for": ["builds"], "read_in": ["Makefile:42", "Makefile:45", "Makefile:46"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "Makefile:42", "how": "literal"}, {"where": "script", "at": "Makefile:45", "how": "literal"}, {"where": "script", "at": "Makefile:46", "how": "literal"}], "what": "Minimum macOS deployment target (10.11) passed to Cargo release-lto builds in the Makefile."},
-    {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:24", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:24", "how": "secret"}], "what": "Workflow-level GitHub token of the release workflow."},
-    {"name": "GH_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:373", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:327", "how": "secret"}], "what": "Token the gh command uses to delete the old nightly and create the GitHub release."},
-    {"name": "GH_REPO", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:373", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:326", "how": "reference"}], "what": "Repository the gh command publishes the release to."},
-    {"name": "TAG_NAME", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:51", ".github/workflows/release.yml:373"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:40", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:43", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:48", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:338", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release.yml:341", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:346", "how": "reference"}], "what": "Tag of the published release: the dispatch input, pushed tag, or nightly on the schedule."},
-    {"name": "PRERELEASE", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:373", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:352", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:365", "how": "empty"}], "what": "Passes --prerelease to gh release create for nightly builds and empty for stable releases."},
-    {"name": "DEBUG", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:373", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:371", "how": "literal"}], "what": "Enables GitHub CLI API debug logging (DEBUG=api) during gh release create."},
-    {"name": "NOTARIZE_USERNAME", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:297", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:262", "how": "secret"}], "what": "Apple account name for notarizing the macOS disk image."},
-    {"name": "NOTARIZE_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:298", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:263", "how": "secret"}], "what": "Apple app-specific password for notarizing the macOS disk image."},
-    {"name": "MACOS_CERTIFICATE", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:275", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:275", "how": "secret"}], "what": "Base64 PKCS#12 signing certificate imported into the macOS keychain before make dmg-universal."},
-    {"name": "MACOS_CERTIFICATE_PWD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release.yml:276", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:276", "how": "secret"}], "what": "Password of the macOS signing certificate."}
+    {
+      "name": "LAPCE_LOG",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/app/logging.rs:36",
+      "required": false,
+      "feature": "console log filter",
+      "default_in": null,
+      "set_in": [],
+      "what": "Tracing target filter for console output; the editor sets it on the child it spawns at lapce-app/src/app.rs:3866."
+    },
+    {
+      "name": "LAPCE_DEBUG",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/proxy/ssh.rs:61",
+      "required": false,
+      "feature": "verbose ssh output",
+      "default_in": null,
+      "set_in": [],
+      "what": "When not empty, adds -v to the ssh commands of remote workspaces."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/app.rs:4116",
+      "required": false,
+      "feature": "loading the login shell environment",
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell whose environment the editor loads on non-Windows systems; without it the error is logged and start-up goes on."
+    },
+    {
+      "name": "WSL_DISTRO_NAME",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/app.rs:332",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, a non-empty value makes a workspace path a WSL remote workspace."
+    },
+    {
+      "name": "WSL_INTEROP",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/app.rs:335",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, a non-empty value also marks the workspace as a WSL remote workspace."
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-proxy/src/lib.rs:193",
+      "required": false,
+      "feature": "HTTP proxy for downloads",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy used by get_url for updates, grammars, plugins and proxy downloads."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "lapce-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-proxy/src/lib.rs:145",
+      "required": false,
+      "feature": "registering the lapce binary folder on PATH",
+      "default_in": null,
+      "set_in": [],
+      "what": "Search path that the proxy extends with its own executable's folder (lib.rs:156) so the lapce command is found; if unset, register_lapce_path logs the error (lib.rs:132-134) and mainloop goes on."
+    },
+    {
+      "name": "RELEASE_TAG_NAME",
+      "secret": false,
+      "units": [
+        "lapce-core"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "lapce-core/build.rs:52",
+        "docker-bake.hcl:21"
+      ],
+      "required": false,
+      "feature": "release name and version baked into the binary",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:57",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:113",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:156",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:193",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:224",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:260",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/building-from-source.md:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Release tag read by the core build script; a plain cargo build goes on with an empty value, while the docs call it required for the Docker Bake builds."
+    },
+    {
+      "name": "CARGO_FEATURE_DISTRIBUTION",
+      "secret": false,
+      "units": [
+        "lapce-core"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "lapce-core/build.rs:44",
+      "required": false,
+      "feature": "distribution build metadata",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Cargo when lapce-core's distribution feature (lapce-core/Cargo.toml:37) is on."
+    },
+    {
+      "name": "CARGO_CFG_TARGET_OS",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "build.rs:5",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Cargo for build scripts; on windows the root build script embeds the icon with winresource."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "lapce-core"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "lapce-core/build.rs:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Cargo; the core build script writes its generated metadata there."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "lapce-core",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "lapce-core/build.rs:83",
+        "lapce-app/src/app.rs:3805"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Cargo; lapce-core/build.rs uses it to discover the git repository and lapce-app uses it to embed fonts and icons."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "lapce-core",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "lapce-core/build.rs:41",
+        "lapce-app/src/update.rs:42"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Cargo from package.version; baked into build metadata and nightly release version strings."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/release.yml:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:21",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces coloured Cargo output in the CI and release workflows."
+    },
+    {
+      "name": "CARGO_REGISTRIES_CRATES_IO_PROTOCOL",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:22",
+        "extra/linux/docker/alpine/Dockerfile:34",
+        "extra/linux/docker/debian/Dockerfile:33",
+        "extra/linux/docker/fedora/Dockerfile:44"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:34",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:33",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the sparse crates.io index protocol for Cargo in CI and Linux Docker builds."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:42",
+        "Makefile:45",
+        "Makefile:46"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:45",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Minimum macOS deployment target (10.11) passed to Cargo release-lto builds in the Makefile."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:24",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:24",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow-level GitHub token of the release workflow."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:373",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:327",
+          "how": "secret"
+        }
+      ],
+      "what": "Token the gh command uses to delete the old nightly and create the GitHub release."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:373",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:326",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository the gh command publishes the release to."
+    },
+    {
+      "name": "TAG_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:373"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:40",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:43",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:48",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:338",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:341",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:346",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the published release: the dispatch input, pushed tag, or nightly on the schedule."
+    },
+    {
+      "name": "PRERELEASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:373",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:352",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:365",
+          "how": "empty"
+        }
+      ],
+      "what": "Passes --prerelease to gh release create for nightly builds and empty for stable releases."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:373",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:371",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables GitHub CLI API debug logging (DEBUG=api) during gh release create."
+    },
+    {
+      "name": "NOTARIZE_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:297",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:262",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple account name for notarizing the macOS disk image."
+    },
+    {
+      "name": "NOTARIZE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:298",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:263",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple app-specific password for notarizing the macOS disk image."
+    },
+    {
+      "name": "MACOS_CERTIFICATE",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:275",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:275",
+          "how": "secret"
+        }
+      ],
+      "what": "Base64 PKCS#12 signing certificate imported into the macOS keychain before make dmg-universal."
+    },
+    {
+      "name": "MACOS_CERTIFICATE_PWD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:276",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:276",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the macOS signing certificate."
+    }
   ],
   "logins": [],
   "gaps": [
-    {"class": "no_login", "unit": null, "what": "The editor has no login of its own", "why": "Remote workspaces authenticate through the system ssh client (lapce-app/src/proxy/ssh.rs:52) and the plugin registry is read anonymously (lapce-app/src/plugin.rs:298); no form, token or key is checked by Lapce."},
-    {"class": "no_tests", "unit": "lapce", "what": "The root package has no tests of its own", "why": "Its two binaries are files of the members (Cargo.toml:19 and :23) with no #[test]; tests live in the four member crates."},
-    {"class": "no_ui_tests", "unit": "lapce-app", "what": "The desktop editor has no automated UI tests", "why": "The 18 tests of lapce-app are unit tests of themes, key handling, debug and snippets; no UI driver is declared."},
-    {"class": "not_started", "unit": "lapce-proxy", "what": "The proxy is not started by a person for local use", "why": "The editor runs it in-process for local workspaces (lapce-app/src/proxy.rs:80) and starts lapce-proxy --proxy over SSH or WSL (lapce-app/src/proxy/remote.rs:151)."},
-    {"class": "not_started", "unit": "lapce-rpc", "what": "lapce-rpc is not started", "why": "Library of the message types shared by the editor and the proxy."},
-    {"class": "not_started", "unit": "lapce-core", "what": "lapce-core is not started", "why": "Library compiled into the editor and the proxy."},
-    {"class": "no_debug", "unit": "lapce", "what": "No debug command or configuration", "why": "No .vscode, launch configuration or debugger script is tracked; the fastdev profile comment (Cargo.toml:137-144) is the only debugging advice."},
-    {"class": "no_debug", "unit": "lapce-app", "what": "No debug command or configuration", "why": "As for the root package: no debugger configuration is tracked."},
-    {"class": "other_kind", "unit": "lapce", "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make install (Makefile:76), gzip of the macOS proxies (release.yml:290), notarization (release.yml:294), stapling (release.yml:304) and gh release create (release.yml:373)", "why": "Lint, format, spelling, cleaning, mounting and release steps are none of the five kinds."},
-    {"class": "other_kind", "unit": "lapce-app", "what": "Criterion bench visual_line (lapce-app/Cargo.toml:83, lapce-app/benches/visual_line.rs:278)", "why": "A benchmark is none of the five kinds; no file declares a cargo bench command."},
-    {"class": "not_established", "unit": null, "what": "How many documentation tests the CI doc-test step runs", "why": "Code blocks in doc comments exist in lapce-proxy/src/plugin/wasi.rs and lapce-rpc/src/file.rs; which of them compile as tests is known only by running them."}
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The editor has no login of its own",
+      "why": "Remote workspaces authenticate through the system ssh client (lapce-app/src/proxy/ssh.rs:52) and the plugin registry is read anonymously (lapce-app/src/plugin.rs:298); no form, token or key is checked by Lapce."
+    },
+    {
+      "class": "no_tests",
+      "unit": "lapce",
+      "what": "The root package has no tests of its own",
+      "why": "Its two binaries are files of the members (Cargo.toml:19 and :23) with no #[test]; tests live in the four member crates."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "lapce-app",
+      "what": "The desktop editor has no automated UI tests",
+      "why": "The 18 tests of lapce-app are unit tests of themes, key handling, debug and snippets; no UI driver is declared."
+    },
+    {
+      "class": "not_started",
+      "unit": "lapce-proxy",
+      "what": "The proxy is not started by a person for local use",
+      "why": "The editor runs it in-process for local workspaces (lapce-app/src/proxy.rs:80) and starts lapce-proxy --proxy over SSH or WSL (lapce-app/src/proxy/remote.rs:151)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "lapce",
+      "what": "No debug command or configuration",
+      "why": "No .vscode, launch configuration or debugger script is tracked; the fastdev profile comment (Cargo.toml:137-144) is the only debugging advice."
+    },
+    {
+      "class": "no_debug",
+      "unit": "lapce-app",
+      "what": "No debug command or configuration",
+      "why": "As for the root package: no debugger configuration is tracked."
+    },
+    {
+      "class": "other_kind",
+      "unit": "lapce",
+      "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make install (Makefile:76), gzip of the macOS proxies (release.yml:290), notarization (release.yml:294), stapling (release.yml:304) and gh release create (release.yml:373)",
+      "why": "Lint, format, spelling, cleaning, mounting and release steps are none of the five kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "lapce-app",
+      "what": "Criterion bench visual_line (lapce-app/Cargo.toml:83, lapce-app/benches/visual_line.rs:278)",
+      "why": "A benchmark is none of the five kinds; no file declares a cargo bench command."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "How many documentation tests the CI doc-test step runs",
+      "why": "Code blocks in doc comments exist in lapce-proxy/src/plugin/wasi.rs and lapce-rpc/src/file.rs; which of them compile as tests is known only by running them."
+    }
   ]
 }

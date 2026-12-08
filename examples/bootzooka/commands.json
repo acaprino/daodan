@@ -7,18 +7,32 @@
     {
       "kind": "prepares",
       "unit": "backend",
-      "targets": ["backend", "bootzooka-ui"],
+      "targets": [
+        "backend",
+        "bootzooka-ui"
+      ],
       "root": ".",
-      "argv": ["sbt", "backend/generateOpenAPIDescription"],
+      "argv": [
+        "sbt",
+        "backend/generateOpenAPIDescription"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/bootzooka-ci.yml:44",
       "has": "sbt \"backend/generateOpenAPIDescription\"",
-      "also_in": [".github/workflows/bootzooka-ci.yml:80"],
+      "also_in": [
+        ".github/workflows/bootzooka-ci.yml:80"
+      ],
       "needs": {
         "tools": [
-          {"name": "java 21", "at": ".github/workflows/bootzooka-ci.yml:32"},
-          {"name": "sbt", "at": ".github/workflows/bootzooka-ci.yml:35"}
+          {
+            "name": "java 21",
+            "at": ".github/workflows/bootzooka-ci.yml:32"
+          },
+          {
+            "name": "sbt",
+            "at": ".github/workflows/bootzooka-ci.yml:35"
+          }
         ]
       },
       "what": "Generates backend/target/openapi.yaml from Tapir endpoint descriptions for frontend code generation in CI.",
@@ -27,18 +41,32 @@
     {
       "kind": "prepares",
       "unit": "backend",
-      "targets": ["backend", "bootzooka-ui"],
+      "targets": [
+        "backend",
+        "bootzooka-ui"
+      ],
       "root": ".",
-      "argv": ["sbt", "backend/generateOpenAPIDescription"],
+      "argv": [
+        "sbt",
+        "backend/generateOpenAPIDescription"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "build.sbt:149",
       "has": "generateOpenAPIDescription :=",
-      "also_in": ["ui/README.md:17"],
+      "also_in": [
+        "ui/README.md:17"
+      ],
       "needs": {
         "tools": [
-          {"name": "sbt", "at": "project/build.properties:1"},
-          {"name": "java 21", "at": "build.sbt:224"}
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          },
+          {
+            "name": "java 21",
+            "at": "build.sbt:224"
+          }
         ]
       },
       "what": "Generates backend/target/openapi.yaml from Tapir endpoint descriptions.",
@@ -49,7 +77,10 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["sbt", "testFull"],
+      "argv": [
+        "sbt",
+        "testFull"
+      ],
       "runner": "scalatest+vitest",
       "scope": "integration",
       "source": "ci",
@@ -57,13 +88,29 @@
       "declared_in": ".github/workflows/bootzooka-ci.yml:48",
       "has": "run: sbt testFull",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": ".github/workflows/bootzooka-ci.yml:44"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": ".github/workflows/bootzooka-ci.yml:44"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "java 21", "at": ".github/workflows/bootzooka-ci.yml:32"},
-          {"name": "sbt", "at": ".github/workflows/bootzooka-ci.yml:35"},
-          {"name": "node 24", "at": ".github/workflows/bootzooka-ci.yml:40"}
+          {
+            "name": "java 21",
+            "at": ".github/workflows/bootzooka-ci.yml:32"
+          },
+          {
+            "name": "sbt",
+            "at": ".github/workflows/bootzooka-ci.yml:35"
+          },
+          {
+            "name": "node 24",
+            "at": ".github/workflows/bootzooka-ci.yml:40"
+          }
         ]
       },
       "what": "Runs the full backend ScalaTest suite (with embedded PostgreSQL) and frontend Vitest suite across all aggregated sbt projects in CI.",
@@ -73,7 +120,10 @@
       "kind": "tests",
       "unit": "bootzooka",
       "root": ".",
-      "argv": ["sbt", "testFull"],
+      "argv": [
+        "sbt",
+        "testFull"
+      ],
       "runner": "scalatest+vitest",
       "scope": "integration",
       "source": "project",
@@ -82,54 +132,90 @@
       "declared_in": "docs/devtips.md:21",
       "has": "`testFull`",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:149"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:149"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "sbt", "at": "project/build.properties:1"},
-          {"name": "yarn", "at": "build.sbt:122"}
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          },
+          {
+            "name": "yarn",
+            "at": "build.sbt:122"
+          }
         ]
       },
       "what": "Runs all backend and frontend tests across the root sbt build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "backend",
+        "bootzooka-ui"
+      ]
     },
     {
       "kind": "tests",
       "unit": "bootzooka",
       "root": ".",
-      "argv": ["sbt", "test"],
+      "argv": [
+        "sbt",
+        "test"
+      ],
       "runner": "scalatest+vitest",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "build.sbt:141",
       "has": ".aggregate(backend, ui, docker)",
-      "also_in": ["docs/testing.md:6"],
+      "also_in": [
+        "docs/testing.md:6"
+      ],
       "evidence": [
         "backend/src/test/scala/com/softwaremill/bootzooka/user/UserApiTest.scala:13",
         "ui/src/App.test.tsx:13"
       ],
       "what": "Runs incremental sbt tests across aggregated backend and ui subprojects.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "backend",
+        "bootzooka-ui"
+      ]
     },
     {
       "kind": "tests",
       "unit": "backend",
       "root": ".",
-      "argv": ["sbt", "backend/test"],
+      "argv": [
+        "sbt",
+        "backend/test"
+      ],
       "runner": "scalatest",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "build.sbt:143",
       "has": "lazy val backend: Project",
-      "also_in": ["docs/devtips.md:23"],
+      "also_in": [
+        "docs/devtips.md:23"
+      ],
       "evidence": [
         "backend/src/test/scala/com/softwaremill/bootzooka/user/UserApiTest.scala:13",
         "backend/src/test/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApiTest.scala:8"
       ],
       "needs": {
-        "tools": [{"name": "sbt", "at": "project/build.properties:1"}]
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
+        ]
       },
       "what": "Runs the five backend ScalaTest unit and API integration suites against embedded PostgreSQL and Tapir stub server.",
       "note": "No external PostgreSQL service is needed because TestEmbeddedPostgres starts otj-pg-embedded in process.",
@@ -139,7 +225,10 @@
       "kind": "tests",
       "unit": "ui",
       "root": ".",
-      "argv": ["sbt", "ui/test"],
+      "argv": [
+        "sbt",
+        "ui/test"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -148,18 +237,30 @@
       "has": "Test / test :=",
       "needs": {
         "tools": [
-          {"name": "sbt", "at": "project/build.properties:1"},
-          {"name": "yarn", "at": "build.sbt:122"}
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          },
+          {
+            "name": "yarn",
+            "at": "build.sbt:122"
+          }
         ]
       },
       "what": "Runs frontend tests via the sbt ui subproject wrapper, which executes yarn install and yarn test:ci --mode docker in ui/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "bootzooka-ui"
+      ]
     },
     {
       "kind": "tests",
       "unit": "ui",
       "root": ".",
-      "argv": ["sbt", "ui/testFull"],
+      "argv": [
+        "sbt",
+        "ui/testFull"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -168,25 +269,42 @@
       "has": "Test / testFull :=",
       "needs": {
         "tools": [
-          {"name": "sbt", "at": "project/build.properties:1"},
-          {"name": "yarn", "at": "build.sbt:122"}
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          },
+          {
+            "name": "yarn",
+            "at": "build.sbt:122"
+          }
         ]
       },
       "what": "Runs unconditional frontend tests via the sbt ui subproject wrapper.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "bootzooka-ui"
+      ]
     },
     {
       "kind": "builds",
       "unit": "bootzooka",
       "root": ".",
-      "argv": ["sbt", "compile"],
+      "argv": [
+        "sbt",
+        "compile"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/devtips.md:20",
       "has": "`compile`",
       "needs": {
-        "tools": [{"name": "sbt", "at": "project/build.properties:1"}]
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
+        ]
       },
       "what": "Compiles the Scala 3 backend and sbt project sources.",
       "in_daodan": "not measured"
@@ -195,7 +313,10 @@
       "kind": "builds",
       "unit": "bootzooka",
       "root": ".",
-      "argv": ["sbt", "docker/Docker/publishLocal"],
+      "argv": [
+        "sbt",
+        "docker/Docker/publishLocal"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -204,9 +325,18 @@
       "configured_in": "build.sbt:208",
       "needs": {
         "tools": [
-          {"name": "sbt", "at": "project/build.properties:1"},
-          {"name": "yarn", "at": "build.sbt:122"},
-          {"name": "docker", "at": "build.sbt:230"}
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          },
+          {
+            "name": "yarn",
+            "at": "build.sbt:122"
+          },
+          {
+            "name": "docker",
+            "at": "build.sbt:230"
+          }
         ]
       },
       "what": "Generates OpenAPI spec, builds the UI in docker mode, copies ui/dist to classpath /webapp, and builds the local softwaremill/bootzooka Docker image.",
@@ -217,7 +347,9 @@
       "unit": "backend",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["./backend-start.sh"],
+      "argv": [
+        "./backend-start.sh"
+      ],
       "env": {
         "OTEL_SDK_DISABLED": "true",
         "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
@@ -227,16 +359,33 @@
       "grade": "dichiarato",
       "declared_in": "backend-start.sh:12",
       "has": "sbt --server \"~backend/reStart\"",
-      "also_in": ["README.md:37"],
+      "also_in": [
+        "README.md:37"
+      ],
       "port": 8080,
       "port_in": "backend/src/main/resources/application.conf:5",
-      "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
-        "env": [{"name": "SQL_PASSWORD", "at": "backend/src/main/resources/application.conf:15"}],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
+        "env": [
+          {
+            "name": "SQL_PASSWORD",
+            "at": "backend/src/main/resources/application.conf:15"
+          }
+        ],
         "tools": [
-          {"name": "java 21", "at": "README.md:34"},
-          {"name": "sbt", "at": "project/build.properties:1"}
+          {
+            "name": "java 21",
+            "at": "README.md:34"
+          },
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
         ]
       },
       "what": "Starts the backend server in auto-reloading development mode with OpenTelemetry disabled by default.",
@@ -247,7 +396,9 @@
       "unit": "backend",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["backend-start.bat"],
+      "argv": [
+        "backend-start.bat"
+      ],
       "env": {
         "OTEL_SDK_DISABLED": "true",
         "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf"
@@ -258,13 +409,28 @@
       "has": "sbt --server \"~backend/reStart\"",
       "port": 8080,
       "port_in": "backend/src/main/resources/application.conf:5",
-      "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
-        "env": [{"name": "SQL_PASSWORD", "at": "backend/src/main/resources/application.conf:15"}],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
+        "env": [
+          {
+            "name": "SQL_PASSWORD",
+            "at": "backend/src/main/resources/application.conf:15"
+          }
+        ],
         "tools": [
-          {"name": "java 21", "at": "README.md:34"},
-          {"name": "sbt", "at": "project/build.properties:1"}
+          {
+            "name": "java 21",
+            "at": "README.md:34"
+          },
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
         ]
       },
       "what": "Starts the backend server in auto-reloading development mode on Windows.",
@@ -275,20 +441,36 @@
       "unit": "backend",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["sbt", "--server", "~backend/reStart"],
+      "argv": [
+        "sbt",
+        "--server",
+        "~backend/reStart"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "backend-start.sh:12",
       "has": "sbt --server \"~backend/reStart\"",
-      "also_in": ["backend-start.bat:10", "docs/devtips.md:24"],
+      "also_in": [
+        "backend-start.bat:10",
+        "docs/devtips.md:24"
+      ],
       "inside": "backend-start.sh",
       "configured_in": "build.sbt:169",
       "port": 8080,
       "port_in": "backend/src/main/resources/application.conf:5",
-      "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
-        "tools": [{"name": "sbt", "at": "project/build.properties:1"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
+        ]
       },
       "what": "Runs sbt continuous backend/reStart, regenerating OpenAPI YAML and restarting the backend on source edits.",
       "in_daodan": "not measured"
@@ -298,17 +480,29 @@
       "unit": "backend",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["sbt", "backend/run"],
+      "argv": [
+        "sbt",
+        "backend/run"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "build.sbt:147",
       "has": "Compile / mainClass := Some(mainClassName)",
       "port": 8080,
       "port_in": "backend/src/main/resources/application.conf:5",
-      "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
-        "tools": [{"name": "sbt", "at": "project/build.properties:1"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
+        ]
       },
       "what": "Runs the backend Main class once in a forked JVM on port 8080.",
       "note": "Serves /api/v1 and Swagger UI at /api/v1/docs; static SPA resources are served from /webapp when packaged.",
@@ -319,15 +513,28 @@
       "unit": "backend",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["sbt", "set backend / run / javaOptions += \"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005\"", "backend/run"],
+      "argv": [
+        "sbt",
+        "set backend / run / javaOptions += \"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005\"",
+        "backend/run"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8080,
       "port_in": "backend/src/main/resources/application.conf:5",
-      "surface": "web",
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
-        "tools": [{"name": "sbt", "at": "project/build.properties:1"}]
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sbt",
+            "at": "project/build.properties:1"
+          }
+        ]
       },
       "rests_on": [
         "build.sbt:147",
@@ -343,21 +550,38 @@
       "kind": "prepares",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "install"],
+      "argv": [
+        "yarn",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "frontend-start.sh:3",
       "has": "yarn install",
-      "also_in": ["build.sbt:122"],
+      "also_in": [
+        "build.sbt:122"
+      ],
       "inside": "frontend-start.sh",
       "needs": {
         "files": [
-          {"name": "ui/package.json", "at": "ui/package.json:1"},
-          {"name": "ui/yarn.lock", "at": "ui/yarn.lock:1"}
+          {
+            "name": "ui/package.json",
+            "at": "ui/package.json:1"
+          },
+          {
+            "name": "ui/yarn.lock",
+            "at": "ui/yarn.lock:1"
+          }
         ],
         "tools": [
-          {"name": "node >=22", "at": "ui/package.json:8"},
-          {"name": "yarn", "at": "frontend-start.sh:3"}
+          {
+            "name": "node >=22",
+            "at": "ui/package.json:8"
+          },
+          {
+            "name": "yarn",
+            "at": "frontend-start.sh:3"
+          }
         ]
       },
       "what": "Installs frontend npm dependencies into ui/node_modules.",
@@ -367,18 +591,40 @@
       "kind": "prepares",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "generate:openapi-types"],
+      "argv": [
+        "yarn",
+        "generate:openapi-types"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:19",
       "has": "\"generate:openapi-types\":",
       "configured_in": "ui/openapi-codegen.config.ts:6",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:149"},
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "frontend-start.sh:3"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:149"
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "frontend-start.sh:3"
+        }
       ],
       "needs": {
-        "files": [{"name": "backend/target/openapi.yaml", "at": "ui/package.json:19"}]
+        "files": [
+          {
+            "name": "backend/target/openapi.yaml",
+            "at": "ui/package.json:19"
+          }
+        ]
       },
       "what": "Generates TypeScript schemas and TanStack Query hooks in ui/src/api/ from backend/target/openapi.yaml.",
       "in_daodan": "not measured"
@@ -387,7 +633,16 @@
       "kind": "prepares",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["npx", "openapi-codegen", "gen", "apiWeb", "--source", "file", "--relativePath", "../backend/target/openapi.yaml"],
+      "argv": [
+        "npx",
+        "openapi-codegen",
+        "gen",
+        "apiWeb",
+        "--source",
+        "file",
+        "--relativePath",
+        "../backend/target/openapi.yaml"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:19",
@@ -401,7 +656,10 @@
       "kind": "prepares",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "watch:openapi"],
+      "argv": [
+        "yarn",
+        "watch:openapi"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:20",
@@ -413,17 +671,39 @@
       "kind": "builds",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "build"],
+      "argv": [
+        "yarn",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/bootzooka-ci.yml:52",
       "has": "run: yarn build",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": ".github/workflows/bootzooka-ci.yml:44"},
-        {"root": ".", "argv": ["sbt", "testFull"], "declared_in": ".github/workflows/bootzooka-ci.yml:48"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": ".github/workflows/bootzooka-ci.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "testFull"
+          ],
+          "declared_in": ".github/workflows/bootzooka-ci.yml:48"
+        }
       ],
       "needs": {
-        "tools": [{"name": "node 24", "at": ".github/workflows/bootzooka-ci.yml:40"}]
+        "tools": [
+          {
+            "name": "node 24",
+            "at": ".github/workflows/bootzooka-ci.yml:40"
+          }
+        ]
       },
       "what": "Regenerates OpenAPI types, type-checks with tsc -b, and builds the production Vite bundle in CI.",
       "in_daodan": "not measured"
@@ -432,18 +712,42 @@
       "kind": "builds",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "build"],
+      "argv": [
+        "yarn",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:12",
       "has": "\"build\": \"yarn generate:openapi-types && tsc -b && vite build\"",
-      "also_in": ["ui/README.md:35"],
+      "also_in": [
+        "ui/README.md:35"
+      ],
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:149"},
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "frontend-start.sh:3"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:149"
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "frontend-start.sh:3"
+        }
       ],
       "needs": {
-        "env": [{"name": "VITE_APP_BASE_URL", "at": "ui/vite.config.ts:11"}]
+        "env": [
+          {
+            "name": "VITE_APP_BASE_URL",
+            "at": "ui/vite.config.ts:11"
+          }
+        ]
       },
       "what": "Generates OpenAPI hooks, runs TypeScript project build (tsc -b), and emits production static files into ui/dist.",
       "in_daodan": "not measured"
@@ -452,18 +756,42 @@
       "kind": "builds",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "build", "--mode", "docker"],
+      "argv": [
+        "yarn",
+        "build",
+        "--mode",
+        "docker"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "build.sbt:129",
       "has": "\" --mode docker\"",
       "inside": "build.sbt",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:220"},
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "build.sbt:122"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:220"
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "build.sbt:122"
+        }
       ],
       "needs": {
-        "env": [{"name": "VITE_APP_BASE_URL", "at": "ui/vite.config.ts:11"}]
+        "env": [
+          {
+            "name": "VITE_APP_BASE_URL",
+            "at": "ui/vite.config.ts:11"
+          }
+        ]
       },
       "what": "Builds the frontend bundle with Vite docker mode (reading ui/.env.docker) for embedding in the backend Docker image.",
       "in_daodan": "not measured"
@@ -472,8 +800,13 @@
       "kind": "tests",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "test:ci"],
-      "env": {"CI": "true"},
+      "argv": [
+        "yarn",
+        "test:ci"
+      ],
+      "env": {
+        "CI": "true"
+      },
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -482,7 +815,14 @@
       "has": "\"test:ci\": \"CI=true vitest\"",
       "configured_in": "ui/vitest.config.ts:4",
       "before": [
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "frontend-start.sh:3"}
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "frontend-start.sh:3"
+        }
       ],
       "what": "Runs the 16 Vitest component, hook, context, and page test files non-interactively in jsdom.",
       "in_daodan": "not measured"
@@ -491,7 +831,10 @@
       "kind": "tests",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "test"],
+      "argv": [
+        "yarn",
+        "test"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -499,7 +842,9 @@
       "grade": "dichiarato",
       "declared_in": "ui/package.json:14",
       "has": "\"test\": \"vitest\"",
-      "also_in": ["ui/README.md:30"],
+      "also_in": [
+        "ui/README.md:30"
+      ],
       "configured_in": "ui/vitest.config.ts:4",
       "what": "Starts Vitest in interactive watch mode.",
       "in_daodan": "not measured"
@@ -508,7 +853,10 @@
       "kind": "tests",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "test:ui"],
+      "argv": [
+        "yarn",
+        "test:ui"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -524,7 +872,10 @@
       "kind": "tests",
       "unit": "bootzooka-ui",
       "root": "ui",
-      "argv": ["yarn", "test:coverage"],
+      "argv": [
+        "yarn",
+        "test:coverage"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -540,23 +891,46 @@
       "unit": "bootzooka-ui",
       "interface": "Web UI",
       "root": ".",
-      "argv": ["./frontend-start.sh"],
+      "argv": [
+        "./frontend-start.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "frontend-start.sh:4",
       "has": "yarn start",
-      "also_in": ["README.md:64", "docs/getting-started.md:53"],
+      "also_in": [
+        "README.md:64",
+        "docs/getting-started.md:53"
+      ],
       "port": 8081,
       "port_in": "ui/vite.config.ts:16",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:149"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:149"
+        }
       ],
       "needs": {
-        "env": [{"name": "VITE_APP_BASE_URL", "at": "ui/vite.config.ts:11"}],
+        "env": [
+          {
+            "name": "VITE_APP_BASE_URL",
+            "at": "ui/vite.config.ts:11"
+          }
+        ],
         "tools": [
-          {"name": "node >=22", "at": "ui/package.json:8"},
-          {"name": "yarn", "at": "frontend-start.sh:3"}
+          {
+            "name": "node >=22",
+            "at": "ui/package.json:8"
+          },
+          {
+            "name": "yarn",
+            "at": "frontend-start.sh:3"
+          }
         ]
       },
       "what": "Installs frontend dependencies and launches the Vite dev server on port 8081 alongside the OpenAPI watcher.",
@@ -567,23 +941,48 @@
       "unit": "bootzooka-ui",
       "interface": "Web UI",
       "root": "ui",
-      "argv": ["yarn", "start"],
+      "argv": [
+        "yarn",
+        "start"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:11",
       "has": "\"start\": \"yarn generate:openapi-types && concurrently vite \\\"yarn watch:openapi\\\"\"",
-      "also_in": ["ui/package.json:21", "ui/README.md:7"],
+      "also_in": [
+        "ui/package.json:21",
+        "ui/README.md:7"
+      ],
       "inside": "frontend-start.sh",
       "configured_in": "ui/vite.config.ts:14",
       "port": 8081,
       "port_in": "ui/vite.config.ts:16",
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["sbt", "backend/generateOpenAPIDescription"], "declared_in": "build.sbt:149"},
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "frontend-start.sh:3"}
+        {
+          "root": ".",
+          "argv": [
+            "sbt",
+            "backend/generateOpenAPIDescription"
+          ],
+          "declared_in": "build.sbt:149"
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "frontend-start.sh:3"
+        }
       ],
       "needs": {
-        "env": [{"name": "VITE_APP_BASE_URL", "at": "ui/vite.config.ts:11"}]
+        "env": [
+          {
+            "name": "VITE_APP_BASE_URL",
+            "at": "ui/vite.config.ts:11"
+          }
+        ]
       },
       "what": "Generates OpenAPI hooks and concurrently runs the Vite dev server on port 8081 and the OpenAPI file watcher.",
       "in_daodan": "not measured"
@@ -593,7 +992,10 @@
       "unit": "bootzooka-ui",
       "interface": "Web UI",
       "root": "ui",
-      "argv": ["yarn", "preview"],
+      "argv": [
+        "yarn",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "ui/package.json:13",
@@ -601,7 +1003,14 @@
       "port": null,
       "surface": "web",
       "before": [
-        {"root": "ui", "argv": ["yarn", "build"], "declared_in": "ui/package.json:12"}
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": "ui/package.json:12"
+        }
       ],
       "what": "Serves the built ui/dist bundle locally using Vite preview.",
       "in_daodan": "not measured"
@@ -611,15 +1020,33 @@
       "unit": "bootzooka-ui",
       "interface": "Web UI",
       "root": "ui",
-      "argv": ["node", "--inspect", "./node_modules/.bin/vite"],
+      "argv": [
+        "node",
+        "--inspect",
+        "./node_modules/.bin/vite"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8081,
       "port_in": "ui/vite.config.ts:16",
       "surface": "web",
       "before": [
-        {"root": "ui", "argv": ["yarn", "install"], "declared_in": "frontend-start.sh:3"},
-        {"root": "ui", "argv": ["yarn", "generate:openapi-types"], "declared_in": "ui/package.json:19"}
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "frontend-start.sh:3"
+        },
+        {
+          "root": "ui",
+          "argv": [
+            "yarn",
+            "generate:openapi-types"
+          ],
+          "declared_in": "ui/package.json:19"
+        }
       ],
       "rests_on": [
         "ui/package.json:11",
@@ -633,7 +1060,14 @@
       "kind": "tests",
       "unit": "helm/bootzooka",
       "root": ".",
-      "argv": ["ct", "install", "--config", ".github/helm-ct.yml", "--target-branch", "${{ github.event.repository.default_branch }}"],
+      "argv": [
+        "ct",
+        "install",
+        "--config",
+        ".github/helm-ct.yml",
+        "--target-branch",
+        "${{ github.event.repository.default_branch }}"
+      ],
       "shell": true,
       "runner": "chart-testing",
       "scope": "integration",
@@ -644,10 +1078,22 @@
       "configured_in": ".github/helm-ct.yml:1",
       "needs": {
         "tools": [
-          {"name": "kind", "at": ".github/workflows/bootzooka-helm-ci.yaml:75"},
-          {"name": "helm v3.17.1", "at": ".github/workflows/bootzooka-helm-ci.yaml:83"},
-          {"name": "python 3.x", "at": ".github/workflows/bootzooka-helm-ci.yaml:87"},
-          {"name": "chart-testing", "at": ".github/workflows/bootzooka-helm-ci.yaml:91"}
+          {
+            "name": "kind",
+            "at": ".github/workflows/bootzooka-helm-ci.yaml:75"
+          },
+          {
+            "name": "helm v3.17.1",
+            "at": ".github/workflows/bootzooka-helm-ci.yaml:83"
+          },
+          {
+            "name": "python 3.x",
+            "at": ".github/workflows/bootzooka-helm-ci.yaml:87"
+          },
+          {
+            "name": "chart-testing",
+            "at": ".github/workflows/bootzooka-helm-ci.yaml:91"
+          }
         ]
       },
       "what": "Installs changed Helm charts in a kind Kubernetes cluster and runs Helm test hooks in CI.",
@@ -657,14 +1103,20 @@
       "kind": "tests",
       "unit": "helm/bootzooka",
       "root": "helm/bootzooka",
-      "argv": ["helm", "test", "bootzooka"],
+      "argv": [
+        "helm",
+        "test",
+        "bootzooka"
+      ],
       "runner": "helm test",
       "scope": "integration",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:7",
       "has": "\"helm.sh/hook\": test",
-      "evidence": ["helm/bootzooka/templates/tests/test-postgresql-connection.yaml:43"],
+      "evidence": [
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:43"
+      ],
       "what": "Runs the Helm chart test pod that connects to PostgreSQL with psql.",
       "in_daodan": "not measured"
     },
@@ -673,19 +1125,31 @@
       "unit": "helm/bootzooka",
       "interface": "Web UI",
       "root": "helm",
-      "argv": ["helm", "install", "--generate-name", "bootzooka"],
+      "argv": [
+        "helm",
+        "install",
+        "--generate-name",
+        "bootzooka"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/production.md:32",
       "has": "helm install --generate-name bootzooka",
-      "also_in": ["helm/bootzooka/README.md:26"],
+      "also_in": [
+        "helm/bootzooka/README.md:26"
+      ],
       "configured_in": "helm/bootzooka/values.yaml:22",
       "port": 8080,
       "port_in": "helm/bootzooka/values.yaml:68",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "helm", "at": "helm/bootzooka/Chart.yaml:1"}]
+        "tools": [
+          {
+            "name": "helm",
+            "at": "helm/bootzooka/Chart.yaml:1"
+          }
+        ]
       },
       "what": "Installs the Bootzooka Helm chart (and Bitnami PostgreSQL subchart when enabled) into a Kubernetes cluster.",
       "in_daodan": "not measured"
@@ -696,21 +1160,42 @@
       "whole_system": true,
       "interface": "Web UI",
       "root": ".",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "docker-compose.yml:1",
       "has": "services:",
       "ports": [
-        {"service": "bootzooka", "port": 8080, "port_in": "docker-compose.yml:5"},
-        {"service": "bootzooka-db", "port": 25432, "port_in": "docker-compose.yml:24"},
-        {"service": "observability", "port": 3000, "port_in": "docker-compose.yml:34"}
+        {
+          "service": "bootzooka",
+          "port": 8080,
+          "port_in": "docker-compose.yml:5"
+        },
+        {
+          "service": "bootzooka-db",
+          "port": 25432,
+          "port_in": "docker-compose.yml:24"
+        },
+        {
+          "service": "observability",
+          "port": 3000,
+          "port_in": "docker-compose.yml:34"
+        }
       ],
       "port": 8080,
       "port_in": "docker-compose.yml:5",
       "surface": "web",
       "needs": {
-        "tools": [{"name": "docker", "at": "docker-compose.yml:3"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yml:3"
+          }
+        ]
       },
       "what": "Starts Bootzooka (bundled backend + UI on 8080), PostgreSQL 17.5 (25432), and Grafana LGTM (3000) together in containers.",
       "in_daodan": "not measured"
@@ -721,24 +1206,51 @@
       "whole_system": true,
       "interface": "Web UI",
       "root": ".",
-      "argv": ["./frontend-start.sh"],
+      "argv": [
+        "./frontend-start.sh"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 8081,
       "port_in": "ui/vite.config.ts:16",
       "ports": [
-        {"service": "backend", "port": 8080, "port_in": "backend/src/main/resources/application.conf:5"},
-        {"service": "bootzooka-ui", "port": 8081, "port_in": "ui/vite.config.ts:16"}
+        {
+          "service": "backend",
+          "port": 8080,
+          "port_in": "backend/src/main/resources/application.conf:5"
+        },
+        {
+          "service": "bootzooka-ui",
+          "port": 8081,
+          "port_in": "ui/vite.config.ts:16"
+        }
       ],
       "surface": "web",
       "before": [
-        {"root": ".", "argv": ["./backend-start.sh"], "declared_in": "backend-start.sh:12"}
+        {
+          "root": ".",
+          "argv": [
+            "./backend-start.sh"
+          ],
+          "declared_in": "backend-start.sh:12"
+        }
       ],
       "needs": {
-        "services": [{"name": "postgresql", "at": "backend/src/main/resources/application.conf:24"}],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "backend/src/main/resources/application.conf:24"
+          }
+        ],
         "env": [
-          {"name": "SQL_PASSWORD", "at": "backend/src/main/resources/application.conf:15"},
-          {"name": "VITE_APP_BASE_URL", "at": "ui/vite.config.ts:11"}
+          {
+            "name": "SQL_PASSWORD",
+            "at": "backend/src/main/resources/application.conf:15"
+          },
+          {
+            "name": "VITE_APP_BASE_URL",
+            "at": "ui/vite.config.ts:11"
+          }
         ]
       },
       "rests_on": [
@@ -756,19 +1268,33 @@
     {
       "name": "API_HOST",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:3",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:2",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:14", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:14",
+          "how": "literal"
+        }
+      ],
       "what": "Bind host address for the Tapir Netty HTTP server (default 0.0.0.0)."
     },
     {
       "name": "API_PORT",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:6",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:5",
@@ -778,8 +1304,12 @@
     {
       "name": "PORT",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:7",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:5",
@@ -789,79 +1319,172 @@
     {
       "name": "SQL_USERNAME",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["backend/src/main/resources/application.conf:12", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:33"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/src/main/resources/application.conf:12",
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:33"
+      ],
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:11",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:9", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:15", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:9",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:15",
+          "how": "reference"
+        }
       ],
       "what": "PostgreSQL username (default postgres)."
     },
     {
       "name": "SQL_PASSWORD",
       "secret": true,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["backend/src/main/resources/application.conf:15", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:38"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/src/main/resources/application.conf:15",
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:38"
+      ],
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:14",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:10", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/secrets.yaml:7", "how": "reference"},
-        {"where": "docs", "at": "README.md:37", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/secrets.yaml:7",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:37",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL password used by HikariCP and Flyway."
     },
     {
       "name": "SQL_DBNAME",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["backend/src/main/resources/application.conf:18", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:28"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/src/main/resources/application.conf:18",
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:28"
+      ],
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:17",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:11", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:16", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:16",
+          "how": "reference"
+        }
       ],
       "what": "PostgreSQL database name (default bootzooka)."
     },
     {
       "name": "SQL_HOST",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["backend/src/main/resources/application.conf:20", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:18"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/src/main/resources/application.conf:20",
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:18"
+      ],
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:19",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:12", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:17", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:12",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:17",
+          "how": "reference"
+        }
       ],
       "what": "PostgreSQL hostname (default localhost)."
     },
     {
       "name": "SQL_PORT",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts", "tests"],
-      "read_in": ["backend/src/main/resources/application.conf:22", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:23"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/src/main/resources/application.conf:22",
+        "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:23"
+      ],
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:21",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:13", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:18", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:18",
+          "how": "reference"
+        }
       ],
       "what": "PostgreSQL port (default 5432)."
     },
     {
       "name": "DATABASE_URL",
       "secret": true,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:25",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:24",
@@ -871,8 +1494,12 @@
     {
       "name": "MIGRATE_ON_START",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:28",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:27",
@@ -882,8 +1509,12 @@
     {
       "name": "MAILGUN_ENABLED",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:36",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -894,8 +1525,12 @@
     {
       "name": "MAILGUN_DOMAIN",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:39",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -906,8 +1541,12 @@
     {
       "name": "MAILGUN_URL",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:42",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -918,8 +1557,12 @@
     {
       "name": "MAILGUN_API_KEY",
       "secret": true,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:45",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -930,8 +1573,12 @@
     {
       "name": "MAILGUN_SENDER_NAME",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:48",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -942,8 +1589,12 @@
     {
       "name": "MAILGUN_SENDER_DISPLAY_NAME",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:51",
       "required": false,
       "feature": "outgoing e-mail via Mailgun",
@@ -954,95 +1605,178 @@
     {
       "name": "SMTP_ENABLED",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:56",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:55",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:7", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:7",
+          "how": "reference"
+        }
+      ],
       "what": "Enables SmtpEmailSender when Mailgun is disabled (default false; Helm defaults to true)."
     },
     {
       "name": "SMTP_HOST",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:59",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:58",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:8", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:8",
+          "how": "reference"
+        }
+      ],
       "what": "SMTP server hostname."
     },
     {
       "name": "SMTP_PORT",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:62",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:61",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:9", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:9",
+          "how": "reference"
+        }
+      ],
       "what": "SMTP server port (default 25)."
     },
     {
       "name": "SMTP_USERNAME",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:65",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:64",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:10", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:10",
+          "how": "reference"
+        }
+      ],
       "what": "SMTP authentication username."
     },
     {
       "name": "SMTP_PASSWORD",
       "secret": true,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:68",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:67",
       "set_in": [
-        {"where": "deployment", "at": "helm/bootzooka/templates/secrets.yaml:8", "how": "reference"},
-        {"where": "deployment", "at": "helm/bootzooka/values.yaml:46", "how": "literal"}
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/secrets.yaml:8",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/values.yaml:46",
+          "how": "literal"
+        }
       ],
       "what": "SMTP authentication password."
     },
     {
       "name": "SMTP_SSL_CONNECTION",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:71",
       "required": false,
       "feature": "outgoing e-mail via SMTPS",
       "default_in": "backend/src/main/resources/application.conf:70",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:11", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:11",
+          "how": "reference"
+        }
+      ],
       "what": "Selects SMTPS with STARTTLS instead of plain SMTP."
     },
     {
       "name": "SMTP_VERIFY_SSL_CERTIFICATE",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:74",
       "required": false,
       "feature": "outgoing e-mail via SMTPS",
       "default_in": "backend/src/main/resources/application.conf:73",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:12", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:12",
+          "how": "reference"
+        }
+      ],
       "what": "Controls TLS certificate verification on SMTPS connections (default true)."
     },
     {
       "name": "SMTP_ENCODING",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:77",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
@@ -1053,20 +1787,35 @@
     {
       "name": "SMTP_FROM",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:80",
       "required": false,
       "feature": "outgoing e-mail via SMTP",
       "default_in": "backend/src/main/resources/application.conf:79",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:13", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:13",
+          "how": "reference"
+        }
+      ],
       "what": "From address for outgoing SMTP messages."
     },
     {
       "name": "EMAIL_BATCH_SIZE",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:84",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:83",
@@ -1076,8 +1825,12 @@
     {
       "name": "EMAIL_SEND_INTERVAL",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:87",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:86",
@@ -1087,19 +1840,34 @@
     {
       "name": "PASSWORD_RESET_LINK_PATTERN",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:92",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:91",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:14", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:14",
+          "how": "reference"
+        }
+      ],
       "what": "String.format pattern containing %s used to build password reset URLs in recovery emails."
     },
     {
       "name": "PASSWORD_RESET_CODE_VALID",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:95",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:94",
@@ -1109,8 +1877,12 @@
     {
       "name": "USER_DEFAULT_API_KEY_VALID",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "backend/src/main/resources/application.conf:100",
       "required": false,
       "default_in": "backend/src/main/resources/application.conf:99",
@@ -1120,8 +1892,13 @@
     {
       "name": "LOG_LEVEL",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": [
         "backend/src/main/resources/logback.xml:17",
         "backend/src/main/resources/logback.xml:22",
@@ -1136,105 +1913,230 @@
     {
       "name": "OTEL_SDK_DISABLED",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "backend-start.sh:4", "how": "literal"},
-        {"where": "script", "at": "backend-start.bat:4", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:19", "how": "reference"}
+        {
+          "where": "script",
+          "at": "backend-start.sh:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "backend-start.bat:4",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:19",
+          "how": "reference"
+        }
       ],
       "what": "Disables the OpenTelemetry SDK when set to true."
     },
     {
       "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:15", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:20", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:20",
+          "how": "reference"
+        }
       ],
       "what": "Target OTLP endpoint URL for traces, metrics, and logs."
     },
     {
       "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "backend-start.sh:7", "how": "literal"},
-        {"where": "script", "at": "backend-start.bat:7", "how": "literal"},
-        {"where": "compose", "at": "docker-compose.yml:16", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:21", "how": "reference"}
+        {
+          "where": "script",
+          "at": "backend-start.sh:7",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "backend-start.bat:7",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:21",
+          "how": "reference"
+        }
       ],
       "what": "OTLP wire protocol (http/protobuf)."
     },
     {
       "name": "OTEL_SERVICE_NAME",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "backend-start.sh:9", "how": "literal"},
-        {"where": "compose", "at": "docker-compose.yml:17", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:22", "how": "reference"}
+        {
+          "where": "script",
+          "at": "backend-start.sh:9",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:17",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:22",
+          "how": "reference"
+        }
       ],
       "what": "OpenTelemetry service.name attribute identifying Bootzooka."
     },
     {
       "name": "OTEL_METRIC_EXPORT_INTERVAL",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:18", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:23", "how": "reference"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:18",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:23",
+          "how": "reference"
+        }
       ],
       "what": "Interval between OpenTelemetry metric exports."
     },
     {
       "name": "OTEL_RESOURCE_ATTRIBUTES",
       "secret": false,
-      "units": ["backend"],
-      "used_for": ["starts"],
-      "read_in": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"],
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"
+      ],
       "required": false,
       "feature": "OpenTelemetry export",
       "default_in": null,
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:19", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:19",
+          "how": "literal"
+        }
+      ],
       "what": "Additional OpenTelemetry resource attributes (service.instance.id, service.version)."
     },
     {
       "name": "VITE_APP_BASE_URL",
       "secret": false,
-      "units": ["bootzooka-ui"],
-      "used_for": ["starts", "builds"],
-      "read_in": ["ui/vite.config.ts:11", "ui/src/api/apiFetcher.ts:5"],
+      "units": [
+        "bootzooka-ui"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "ui/vite.config.ts:11",
+        "ui/src/api/apiFetcher.ts:5"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "template", "at": "ui/.env.example:1", "how": "literal"},
-        {"where": "env file", "at": "ui/.env.docker", "how": "literal"}
+        {
+          "where": "template",
+          "at": "ui/.env.example:1",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "ui/.env.docker",
+          "how": "literal"
+        }
       ],
       "what": "Base URL of the backend /api/v1 endpoints injected by Vite as process.env.REACT_APP_BASE_URL."
     },
@@ -1242,25 +2144,47 @@
       "name": "POSTGRES_USER",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-compose.yml:26",
       "required": false,
       "default_in": "docker-compose.yml:26",
-      "set_in": [{"where": "compose", "at": "docker-compose.yml:26", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:26",
+          "how": "literal"
+        }
+      ],
       "what": "PostgreSQL superuser created by the bootzooka-db container."
     },
     {
       "name": "POSTGRES_PASSWORD",
       "secret": true,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-compose.yml:27",
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:27", "how": "literal"},
-        {"where": "deployment", "at": "helm/bootzooka/values.yaml:11", "how": "literal"},
-        {"where": "docs", "at": "README.md:29", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/values.yaml:11",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:29",
+          "how": "literal"
+        }
       ],
       "what": "PostgreSQL superuser password for the database container."
     },
@@ -1268,71 +2192,131 @@
       "name": "POSTGRES_DB",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "docker-compose.yml:28",
       "required": false,
       "default_in": "docker-compose.yml:28",
       "set_in": [
-        {"where": "compose", "at": "docker-compose.yml:28", "how": "literal"},
-        {"where": "docs", "at": "README.md:29", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:28",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:29",
+          "how": "literal"
+        }
       ],
       "what": "Initial PostgreSQL database name created by the database container."
     },
     {
       "name": "JAVA_OPTS",
       "secret": false,
-      "units": ["backend", "helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "backend",
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "helm/bootzooka/templates/configmap.yaml:6",
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:60",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:6", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:6",
+          "how": "reference"
+        }
+      ],
       "what": "JVM flags passed to the sbt-native-packager launcher script in Kubernetes."
     },
     {
       "name": "LOGBACK_JSON_ENCODE",
       "secret": false,
-      "units": ["helm/bootzooka"],
-      "used_for": ["starts"],
+      "units": [
+        "helm/bootzooka"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "helm/bootzooka/templates/configmap.yaml:24",
       "required": false,
       "default_in": "helm/bootzooka/values.yaml:61",
-      "set_in": [{"where": "deployment", "at": "helm/bootzooka/templates/configmap.yaml:24", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "helm/bootzooka/templates/configmap.yaml:24",
+          "how": "reference"
+        }
+      ],
       "what": "Helm ConfigMap flag for JSON logback output (currently not referenced by backend/src/main/resources/logback.xml)."
     },
     {
       "name": "DOCKERHUB_USERNAME",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/bootzooka-ci.yml:85",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/bootzooka-ci.yml:85", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bootzooka-ci.yml:85",
+          "how": "secret"
+        }
+      ],
       "what": "Docker Hub username secret used by the publish CI job."
     },
     {
       "name": "DOCKERHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/bootzooka-ci.yml:86",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/bootzooka-ci.yml:86", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bootzooka-ci.yml:86",
+          "how": "secret"
+        }
+      ],
       "what": "Docker Hub access token secret used by the publish CI job."
     },
     {
       "name": "SOFTWAREMILL_CI_PR_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/bootzooka-ci.yml:108", ".github/workflows/scala-steward.yml:17"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/bootzooka-ci.yml:108",
+        ".github/workflows/scala-steward.yml:17"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/bootzooka-ci.yml:108", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/scala-steward.yml:17", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/bootzooka-ci.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/scala-steward.yml:17",
+          "how": "secret"
+        }
       ],
       "what": "GitHub token secret passed to reusable auto-merge and Scala Steward workflows."
     }
@@ -1392,41 +2376,13 @@
         "env": [],
         "at": "backend/src/test/scala/com/softwaremill/bootzooka/test/Requests.scala:31"
       },
-      "needed_for": ["tests of backend"],
+      "needed_for": [
+        "tests of backend"
+      ],
       "what": "Backend integration tests dynamically register random users via Requests.newRegisteredUsed() against embedded PostgreSQL."
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": "bootzooka",
-      "what": "The root sbt aggregator module is not started directly as a single process",
-      "why": "build.sbt:137 aggregates backend, ui, and docker; the application is started via backend, bootzooka-ui, or docker-compose.yml."
-    },
-    {
-      "class": "not_started",
-      "unit": "ui",
-      "what": "The sbt ui wrapper subproject has no start task",
-      "why": "build.sbt:198 only delegates Test/test, Test/testFull, and clean to ui/; the frontend dev server belongs to bootzooka-ui."
-    },
-    {
-      "class": "no_debug",
-      "unit": "bootzooka",
-      "what": "No debug command for the root sbt aggregator",
-      "why": "Root is a non-started aggregator; backend and bootzooka-ui have their own debug proposals."
-    },
-    {
-      "class": "no_debug",
-      "unit": "ui",
-      "what": "No debug command for the sbt ui wrapper subproject",
-      "why": "It only shells out to yarn test:ci and is not started directly."
-    },
-    {
-      "class": "no_debug",
-      "unit": "helm/bootzooka",
-      "what": "No debug command for the Helm chart",
-      "why": "Helm chart templates are Kubernetes manifests rather than a locally debuggable runtime process."
-    },
     {
       "class": "no_ui_tests",
       "unit": "bootzooka-ui",

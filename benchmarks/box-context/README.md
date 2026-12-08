@@ -1235,6 +1235,69 @@ I test Python di `module_commands`, `runnable`, nodi nativi, profili e .NET dell
 girano su Modal (`modal run tests/modal_pytest.py --command "sh -c 'python -m pytest <i sei file> -q; python
 benchmarks/box-context/score.py --self-check'"`): 47 passati, 6 saltati, le regole del punteggio reggono.
 
+#### `runnable` v7: i tipi delle unità di supporto (7 dicembre 2026, da misurare)
+
+La regola del proprietario del 7 dicembre 2026 separa le unità del grafo in moduli attivi (codice con un ruolo nei
+flussi) e unità di supporto, che non si avviano mai. La v7 aggiunge a `type` i tipi di supporto (`SUPPORT`:
+`workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`) e toglie `docs` dai tipi attivi: sono le
+parole dei riferimenti del corpus (`tests/references/real_references.py`). La riga su `runnable` del prompt resta
+quella della v5; cambia solo la riga su `type`. Il numero 6 è già stato usato dalla prova ritirata.
+
+Regola, scritta prima della misura (C con Sonnet e con Haiku sugli snapshot nativi, come la correzione 3): la v7 entra
+se, con ciascun modello, la selezione regge contro la v5 dello stesso modello, cioè almeno il 90% dei rilevanti e
+nessun rilevante in meno della v5. L'accordo dei tipi con i riferimenti del corpus si riporta, ma non decide. Se non
+regge, si torna alla v5 e i tipi di supporto restano solo nei riferimenti.
+
+Come si misura (8 dicembre 2026, scritto prima della corsa). Gli snapshot nativi non si possono rifare: dopo la
+decisione «solo Kiri» `tests/modal_engine_pytest.py` si ferma prima di avviare una sandbox. Si misura sui record
+statici dei tredici casi (`cases.analysed`, senza container). `selection.py given` li prepara su Modal e tiene
+l'input della scatola (`results/runnable-given-static.json`), così la v5 (`develop`) e la v7 rispondono sulle stesse
+righe. `selection.py ask` chiede due corse per versione e modello. `selection.py gate` somma le due corse e applica la
+regola sopra.
+
+Risultati (8 dicembre 2026, `results/selection-v5-*.json`, `results/selection-v7-*.json`, `results/selection-gate-*.json`;
+72 unità rilevanti e 98 irrilevanti sulle due corse). Prima della misura `tests/test_box_runnable.py` passa su Modal
+(10 su 10).
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 | – |
+| Sonnet | v7 | 68 / 72 | 29 / 98 | 75 / 92 | regge |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 | – |
+| Haiku | v7 | 67 / 72 | 29 / 98 | 75 / 92 | non regge: un rilevante in meno |
+
+- **La v7 non entra.** Con Haiku perde un'unità rilevante: `project`, la radice di biff (`clj -M:run`), nella prima
+  corsa. Nella seconda corsa la tiene. Il 90% regge con entrambi i modelli; cade la condizione «nessuno in meno».
+  `runnable` resta alla v5 in `develop`.
+- La v7 fa passare meno irrilevanti (da 38 e 44 a 29) e dice il tipo giusto più spesso (da 51-52 a 75 su 92).
+- La prima corsa v5 con Sonnet aveva due chiamate fallite su otel-demo, con le quattro corse in parallelo. La
+  chiamata, rifatta da sola, risponde. La corsa v5 con Sonnet è stata rifatta per intero, da sola: è quella riportata.
+
+#### `runnable` v8: la definizione di `workspace` (8 dicembre 2026, un solo tentativo)
+
+La v8 cambia solo la definizione di `workspace` nella riga su `type`: vale solo per una radice o un contenitore degli
+altri senza codice e senza avvii propri; una radice che ha codice proprio o avvia qualcosa di proprio prende il tipo
+di ciò che fa. È la regola generale dei riferimenti del corpus, per ogni monorepo con una radice mista.
+
+Regola, scritta prima della misura e uguale a quella della v7: con ciascun modello la v8, su due corse sommate, tiene
+almeno il 90% dei rilevanti e nessuno in meno della v5, con tutte le chiamate che rispondono. Si confronta con le
+risposte v5 già salvate (`results/selection-v5-*.json`, stesso `results/runnable-given-static.json`). Il tentativo è
+uno solo: se la v8 non regge, `runnable` resta alla v5 e non si prova una v9.
+
+Risultati (8 dicembre 2026, `results/selection-v8-*.json`, `results/selection-gate-v8-*.json`; le due corse una dopo
+l'altra, tutte le chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 | – |
+| Sonnet | v8 | 68 / 72 | 36 / 98 | 74 / 91 | regge |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 | – |
+| Haiku | v8 | 68 / 72 | 45 / 98 | 69 / 92 | regge |
+
+- **La v8 entra**: nessun rilevante perso con nessuno dei due modelli.
+- Il calo degli irrilevanti della v7 (29) non c'è più: con la v8 restano quelli della v5 (36 e 45). Il guadagno che
+  resta è il tipo: da 51-52 a 69-74 sui circa 92 confrontabili.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

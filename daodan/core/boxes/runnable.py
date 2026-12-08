@@ -14,7 +14,9 @@ project's modules it depends on and that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `runnable`, `type` (an interface of `registry_build.SURFACES`
-or one of `KINDS`, null where none fits) and `description` (a sentence, null where the rows do not say).
+or one of `KINDS` for an active module, one with code and a role in the software's flows; one of `SUPPORT` for a unit
+outside them, which never runs: the owner's rule, 7 December 2026; null where none fits) and `description` (a
+sentence, null where the rows do not say).
 
 The code decides nothing (the owner's rule, 5 December 2026): it gathers what it can state for certain, and whether
 a module runs is the model's word alone. `check` only keeps the answer in shape: the graph's id on each, one for no
@@ -36,11 +38,12 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 5
+NAME, VERSION = "runnable", 8
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
-KINDS = ("service", "engine", "worker", "cli", "library", "plugin", "docs")  # what a module is, where no interface
-TYPES = (*SURFACES, *KINDS)
+KINDS = ("service", "engine", "worker", "cli", "library", "plugin")  # an active module with no interface
+SUPPORT = ("workspace", "config", "tooling", "test", "benchmark", "example", "docs")  # a unit outside the flows
+TYPES = (*SURFACES, *KINDS, *SUPPORT)
 SAID = ("runnable", "type", "description")  # the model's words on a module
 LANGUAGES = 3  # the languages of a row, the ones with most files
 
@@ -67,8 +70,12 @@ SYSTEM = (
     "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
     "configuration alone. A module with an entry (a binary, a console script, a service) starts, whatever else its "
     "stack says. In doubt, true.\n"
-    "- type: the interface it serves, or service, engine, worker or cli; library, plugin or docs for one that does "
-    "not start; null where none fits.\n"
+    "- type: the interface it serves, or service, engine, worker or cli; library or plugin for code of the software "
+    "that does not start (called or loaded at run time). A unit outside the software's flows: workspace (only a root "
+    "or container of the others with no code and no start of its own; a root that holds code of its own or starts "
+    "something of its own is typed by what it does), config (configuration alone), tooling (the repository's own "
+    "development helpers), test, benchmark, example (a demo or sample beside the product), docs. Null where none "
+    "fits.\n"
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
 
 

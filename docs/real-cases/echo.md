@@ -409,9 +409,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/labstack/echo/v5 | . | go | go.mod | go.sum | go, makefile, yaml | `[{"tool": "go", "version": "1.25.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.25", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.26", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml:21"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/checks.yml:21"}, {"tool": "go", "version": "1.25", "declared_in": "Makefile:30"}]` | go, net/http, log/slog, golang.org/x/time/rate, testify, golang.org/x/net, make, github-actions, codecov, golint, staticcheck, govulncheck, benchstat, docker, golangci-lint | `{"command": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...", "declared_in": ".github/workflows/ci.yml:82", "runner": "go test", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/labstack/echo/v5 | library | . | go | go.mod | go.sum | go, makefile, yaml | `[{"tool": "go", "version": "1.25.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.25", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.26", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml:45"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml:21"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/checks.yml:21"}, {"tool": "go", "version": "1.25", "declared_in": "Makefile:30"}]` | go, net/http, log/slog, golang.org/x/time/rate, testify, golang.org/x/net, make, github-actions, codecov, golint, staticcheck, govulncheck, benchstat, docker, golangci-lint | `{"command": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...", "declared_in": ".github/workflows/ci.yml:82", "runner": "go test", "source": "ci"}` | no | Echo, a Go web framework library: router, context and binding, HTTP server, middleware and test helpers. |
 
 ## 7. Edges between modules
 
@@ -560,7 +560,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| github.com/labstack/echo/v5 | the module github.com/labstack/echo/v5 is a library and nothing in the repository starts it | it has no main package and no example program; the func main of echo.go:24 is in the package doc comment, and the README's go run . (README.md:148) needs a program the repository does not hold | not_started |
 |  | no whole-system start | the system is a library used by host applications outside the repository; there is nothing to start together | not_started |
 | github.com/labstack/echo/v5 | no debug command or configuration | no .vscode/launch.json, dlv or similar is in the repository, and the module is not started, so no debug start can rest on a starts entry | no_debug |
 | github.com/labstack/echo/v5 | make lint (Makefile:11, staticcheck and golint), make vet (Makefile:15, go vet), make help (Makefile:27); in CI golint, staticcheck and govulncheck (.github/workflows/checks.yml:73, 78, 84), benchstat (.github/workflows/ci.yml:142) and the Codecov upload (.github/workflows/ci.yml:95) | lint, vet, vulnerability scan, help text, benchmark comparison and coverage upload are none of the five kinds | other_kind |

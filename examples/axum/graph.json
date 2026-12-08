@@ -32,7 +32,10 @@
         "tower",
         "tower-http",
         "tracing"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Ergonomic and modular web framework built on tokio, tower and hyper."
     },
     {
       "name": "axum-core",
@@ -58,7 +61,10 @@
         "rust",
         "tower",
         "tracing"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates."
     },
     {
       "name": "axum-extra",
@@ -89,7 +95,10 @@
         "tokio",
         "tower",
         "tracing"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more)."
     },
     {
       "name": "axum-macros",
@@ -119,7 +128,10 @@
         "rust",
         "syn",
         "trybuild"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives."
     },
     {
       "name": "tower-serve",
@@ -146,7 +158,10 @@
         "tokio",
         "tower",
         "tracing"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers."
     },
     {
       "name": null,
@@ -177,7 +192,10 @@
         "tower-http",
         "tracing",
         "wasm"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Cargo workspace of standalone example programs showing how to use axum."
     }
   ],
   "module_edges": [

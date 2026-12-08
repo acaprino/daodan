@@ -16,7 +16,10 @@
     "cargo",
     "ratatui",
     "crossterm"
-   ]
+   ],
+   "runnable": true,
+   "type": "tui",
+   "description": "Terminal interface for Git, built on Ratatui and Crossterm."
   },
   {
    "name": "asyncgit",
@@ -32,7 +35,10 @@
     "cargo",
     "git2",
     "gix"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Runs git2 operations asynchronously for the interface."
   },
   {
    "name": "filetreelist",
@@ -46,7 +52,10 @@
    "technologies": [
     "rust",
     "cargo"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "File tree over a sorted path list, with navigation, folding and scrolling."
   },
   {
    "name": "git2-hooks",
@@ -60,7 +69,10 @@
    "technologies": [
     "rust",
     "cargo"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Runs Git hooks on top of git2."
   },
   {
    "name": "git2-testing",
@@ -74,7 +86,10 @@
    "technologies": [
     "rust",
     "cargo"
-   ]
+   ],
+   "runnable": false,
+   "type": "test",
+   "description": "Helpers to write unit tests on top of git2."
   },
   {
    "name": "scopetime",
@@ -88,7 +103,10 @@
    "technologies": [
     "rust",
     "cargo"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Logs the run time of a scope."
   },
   {
    "name": "invalidstring",
@@ -102,7 +120,10 @@
    "technologies": [
     "rust",
     "cargo"
-   ]
+   ],
+   "runnable": false,
+   "type": "test",
+   "description": "Invalid string data for the tests of asyncgit."
   }
  ],
  "module_edges": [

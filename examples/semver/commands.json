@@ -1,290 +1,692 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "semver",
- "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
- "made": "2026-12-01",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "test"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "runner": "cargo test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:37",
-   "has": "cargo test",
-   "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:31"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Runs the four integration test targets and four doc tests of semver across nightly, beta, stable, and 1.86.0 toolchains.",
-   "note": "Skipped on Rust 1.68.0 (.github/workflows/ci.yml:38). On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS via $GITHUB_ENV. Cargo executes build.rs before compiling.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "test"],
-   "env": {"RUSTFLAGS": "--cfg test_node_semver ${{env.RUSTFLAGS}}"},
-   "runner": "cargo test",
-   "scope": "integration",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:59",
-   "has": "cargo test",
-   "before": [{"root": ".", "argv": ["npm", "install", "semver"], "declared_in": ".github/workflows/ci.yml:58"}],
-   "needs": {"tools": [{"name": "rust (stable)", "at": ".github/workflows/ci.yml:57"}, {"name": "nodejs", "at": "tests/node/mod.rs:14"}], "commands": [{"name": "npm install semver", "at": ".github/workflows/ci.yml:58"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:61"}]},
-   "what": "Runs the test suite with cfg(test_node_semver) enabled so test_version_req cross-checks requirement matching against node and npm's semver package.",
-   "note": "${{env.RUSTFLAGS}} expands to -Dwarnings from .github/workflows/ci.yml:13.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "miri", "test", "--target", "x86_64-unknown-linux-gnu"],
-   "env": {"MIRIFLAGS": "-Zmiri-strict-provenance", "RUSTFLAGS": "-Dwarnings"},
-   "runner": "cargo miri test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:111",
-   "has": "cargo miri test --target x86_64-unknown-linux-gnu",
-   "needs": {"tools": [{"name": "rust (miri)", "at": ".github/workflows/ci.yml:109"}], "env": [{"name": "MIRIFLAGS", "at": ".github/workflows/ci.yml:105"}, {"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Runs the test suite under Miri with strict provenance checking targeting 64-bit little-endian Linux.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "miri", "test", "--target", "powerpc64-unknown-linux-gnu"],
-   "env": {"MIRIFLAGS": "-Zmiri-strict-provenance", "RUSTFLAGS": "-Dwarnings"},
-   "runner": "cargo miri test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:113",
-   "has": "cargo miri test --target powerpc64-unknown-linux-gnu",
-   "needs": {"tools": [{"name": "rust (miri)", "at": ".github/workflows/ci.yml:109"}], "env": [{"name": "MIRIFLAGS", "at": ".github/workflows/ci.yml:105"}, {"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Runs the test suite under Miri with strict provenance checking targeting 64-bit big-endian Linux.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "miri", "test", "--target", "i686-unknown-linux-gnu"],
-   "env": {"MIRIFLAGS": "-Zmiri-strict-provenance", "RUSTFLAGS": "-Dwarnings"},
-   "runner": "cargo miri test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:115",
-   "has": "cargo miri test --target i686-unknown-linux-gnu",
-   "needs": {"tools": [{"name": "rust (miri)", "at": ".github/workflows/ci.yml:109"}], "env": [{"name": "MIRIFLAGS", "at": ".github/workflows/ci.yml:105"}, {"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Runs the test suite under Miri with strict provenance checking targeting 32-bit little-endian Linux.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "miri", "test", "--target", "mips-unknown-linux-gnu"],
-   "env": {"MIRIFLAGS": "-Zmiri-strict-provenance", "RUSTFLAGS": "-Dwarnings"},
-   "runner": "cargo miri test",
-   "scope": "unit",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:117",
-   "has": "cargo miri test --target mips-unknown-linux-gnu",
-   "needs": {"tools": [{"name": "rust (miri)", "at": ".github/workflows/ci.yml:109"}], "env": [{"name": "MIRIFLAGS", "at": ".github/workflows/ci.yml:105"}, {"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Runs the test suite under Miri with strict provenance checking targeting 32-bit big-endian Linux.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["npm", "install", "semver"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:58",
-   "has": "npm install semver",
-   "needs": {"tools": [{"name": "npm", "at": ".github/workflows/ci.yml:58"}]},
-   "what": "Installs npm's JavaScript semver package into node_modules for the Node.js cross-check tests.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "generate-lockfile", "-Z", "minimal-versions"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:72",
-   "has": "cargo generate-lockfile -Z minimal-versions",
-   "needs": {"tools": [{"name": "rust (nightly)", "at": ".github/workflows/ci.yml:71"}]},
-   "what": "Generates a Cargo.lock resolved to the minimal declared versions of all dependencies.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "check", "--no-default-features"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:39",
-   "has": "cargo check --no-default-features",
-   "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:31"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Type-checks semver in no_std mode without the default std feature across all matrix Rust versions.",
-   "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "check", "--features", "serde"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:40",
-   "has": "cargo check --features serde",
-   "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:31"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Type-checks semver with default std and optional serde (serde_core) features enabled across all matrix Rust versions.",
-   "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "check", "--no-default-features", "--features", "serde"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:41",
-   "has": "cargo check --no-default-features --features serde",
-   "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:31"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Type-checks semver in no_std mode with the optional serde feature enabled across all matrix Rust versions.",
-   "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "check", "--locked", "--features", "serde"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:73",
-   "has": "cargo check --locked --features serde",
-   "before": [{"root": ".", "argv": ["cargo", "generate-lockfile", "-Z", "minimal-versions"], "declared_in": ".github/workflows/ci.yml:72"}],
-   "needs": {"tools": [{"name": "rust (nightly)", "at": ".github/workflows/ci.yml:71"}], "commands": [{"name": "cargo generate-lockfile -Z minimal-versions", "at": ".github/workflows/ci.yml:72"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Type-checks semver with serde enabled against the minimal-versions Cargo.lock.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver",
-   "root": ".",
-   "argv": ["cargo", "docs-rs"],
-   "env": {"RUSTDOCFLAGS": "-Dwarnings", "RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:87",
-   "has": "cargo docs-rs",
-   "configured_in": "Cargo.toml:33",
-   "needs": {"tools": [{"name": "rust (nightly)", "at": ".github/workflows/ci.yml:85"}, {"name": "cargo-docs-rs", "at": ".github/workflows/ci.yml:86"}], "env": [{"name": "RUSTDOCFLAGS", "at": ".github/workflows/ci.yml:82"}, {"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Builds the API documentation using [package.metadata.docs.rs] settings and denies rustdoc warnings.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "semver-fuzz",
-   "root": ".",
-   "argv": ["cargo", "fuzz", "check"],
-   "env": {"RUSTFLAGS": "-Dwarnings"},
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:129",
-   "has": "cargo fuzz check",
-   "configured_in": "fuzz/Cargo.toml:9",
-   "needs": {"tools": [{"name": "rust (nightly)", "at": ".github/workflows/ci.yml:127"}, {"name": "cargo-fuzz", "at": ".github/workflows/ci.yml:128"}], "env": [{"name": "RUSTFLAGS", "at": ".github/workflows/ci.yml:13"}]},
-   "what": "Checks compilation of all three libfuzzer-sys binaries in fuzz/ using cargo-fuzz.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "RUSTC",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds", "tests"],
-   "read_in": "build.rs:18",
-   "required": false,
-   "feature": "rustc >= 1.80 check-cfg emission for cfg(test_node_semver)",
-   "default_in": null,
-   "set_in": [],
-   "what": "Path to the rustc compiler supplied automatically by Cargo and queried by build.rs to detect Rust 1.80+."
-  },
-  {
-   "name": "RUSTFLAGS",
-   "secret": false,
-   "units": ["semver", "semver-fuzz"],
-   "used_for": ["tests", "builds"],
-   "read_in": [".github/workflows/ci.yml:35", ".github/workflows/ci.yml:61"],
-   "required": false,
-   "feature": "warning denial, nightly layout randomization, and cfg(test_node_semver) Node.js cross-check",
-   "default_in": null,
-   "set_in": [
-    {"where": "ci", "at": ".github/workflows/ci.yml:13", "how": "literal"},
-    {"where": "ci", "at": ".github/workflows/ci.yml:35", "how": "reference"},
-    {"where": "ci", "at": ".github/workflows/ci.yml:61", "how": "reference"}
-   ],
-   "what": "Compiler flags passed to rustc; CI sets -Dwarnings globally, appends -Zrandomize-layout on nightly, and prepends --cfg test_node_semver in the Node job."
-  },
-  {
-   "name": "RUSTDOCFLAGS",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["builds"],
-   "read_in": ".github/workflows/ci.yml:87",
-   "required": false,
-   "feature": "denying rustdoc warnings during docs.rs verification",
-   "default_in": null,
-   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:82", "how": "literal"}],
-   "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job."
-  },
-  {
-   "name": "MIRIFLAGS",
-   "secret": false,
-   "units": ["semver"],
-   "used_for": ["tests"],
-   "read_in": [".github/workflows/ci.yml:111", ".github/workflows/ci.yml:113", ".github/workflows/ci.yml:115", ".github/workflows/ci.yml:117"],
-   "required": false,
-   "feature": "strict pointer provenance checking under Miri",
-   "default_in": null,
-   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:105", "how": "literal"}],
-   "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs."
-  }
- ],
- "logins": [],
- "gaps": [
-  {"class": "not_started", "unit": "semver", "what": "semver is not a started program", "why": "It is a Rust library crate with no binary target or network listener."},
-  {"class": "not_started", "unit": "semver-fuzz", "what": "semver-fuzz is not a started program", "why": "Its three #![no_main] binaries are libfuzzer-sys fuzz targets (publish = false), not a standalone application or service."},
-  {"class": "no_tests", "unit": "semver-fuzz", "what": "semver-fuzz has no test targets", "why": "All three [[bin]] entries in fuzz/Cargo.toml:20,26,32 set test = false and doc = false; CI only runs cargo fuzz check."},
-  {"class": "no_debug", "unit": "semver", "what": "no debug command for semver", "why": "No debug configuration is declared and the crate is a library with no started process."},
-  {"class": "no_debug", "unit": "semver-fuzz", "what": "no debug command for semver-fuzz", "why": "No debug configuration is declared and the crate has no started process."},
-  {"class": "other_kind", "unit": "semver", "what": "cargo clippy --tests --benches -- -Dclippy::all -Dclippy::pedantic (.github/workflows/ci.yml:97), cargo outdated --workspace --exit-code 1 (.github/workflows/ci.yml:140), and benchmarking benches/parse.rs (Cargo.toml:29)", "why": "Linting, dependency-freshness checking, and Criterion benchmarking are none of the five command kinds."},
-  {"class": "other_kind", "unit": "semver-fuzz", "what": "cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1 (.github/workflows/ci.yml:141) and interactive fuzzing runs of parse_version, parse_version_req, and sort_version (fuzz/Cargo.toml:9)", "why": "Dependency-freshness checking and continuous libFuzzer runs are none of the five command kinds."},
-  {"class": "no_login", "unit": null, "what": "the system has no login", "why": "semver is a pure Rust library crate with no UI, endpoints, users, or authentication."},
-  {"class": "outside_repository", "unit": "semver", "what": "the pre_ci gating workflow (.github/workflows/ci.yml:17) and the dtolnay/rust-toolchain and dtolnay/install actions", "why": "They live in external GitHub repositories outside this checkout, so their internal steps and gating logic cannot be inspected here."},
-  {"class": "not_established", "unit": "semver", "what": "no test command exercises the optional serde feature at runtime", "why": "CI checks compilation with --features serde and --no-default-features --features serde, and builds docs with serde enabled, but tests/ contains no serde serialization or deserialization tests."}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "semver",
+  "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:37",
+      "has": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Runs the four integration test targets and four doc tests of semver across nightly, beta, stable, and 1.86.0 toolchains.",
+      "note": "Skipped on Rust 1.68.0 (.github/workflows/ci.yml:38). On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS via $GITHUB_ENV. Cargo executes build.rs before compiling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "env": {
+        "RUSTFLAGS": "--cfg test_node_semver ${{env.RUSTFLAGS}}"
+      },
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:59",
+      "has": "cargo test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "semver"
+          ],
+          "declared_in": ".github/workflows/ci.yml:58"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (stable)",
+            "at": ".github/workflows/ci.yml:57"
+          },
+          {
+            "name": "nodejs",
+            "at": "tests/node/mod.rs:14"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npm install semver",
+            "at": ".github/workflows/ci.yml:58"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:61"
+          }
+        ]
+      },
+      "what": "Runs the test suite with cfg(test_node_semver) enabled so test_version_req cross-checks requirement matching against node and npm's semver package.",
+      "note": "${{env.RUSTFLAGS}} expands to -Dwarnings from .github/workflows/ci.yml:13.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "miri",
+        "test",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "env": {
+        "MIRIFLAGS": "-Zmiri-strict-provenance",
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "runner": "cargo miri test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:111",
+      "has": "cargo miri test --target x86_64-unknown-linux-gnu",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (miri)",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIRIFLAGS",
+            "at": ".github/workflows/ci.yml:105"
+          },
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Runs the test suite under Miri with strict provenance checking targeting 64-bit little-endian Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "miri",
+        "test",
+        "--target",
+        "powerpc64-unknown-linux-gnu"
+      ],
+      "env": {
+        "MIRIFLAGS": "-Zmiri-strict-provenance",
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "runner": "cargo miri test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:113",
+      "has": "cargo miri test --target powerpc64-unknown-linux-gnu",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (miri)",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIRIFLAGS",
+            "at": ".github/workflows/ci.yml:105"
+          },
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Runs the test suite under Miri with strict provenance checking targeting 64-bit big-endian Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "miri",
+        "test",
+        "--target",
+        "i686-unknown-linux-gnu"
+      ],
+      "env": {
+        "MIRIFLAGS": "-Zmiri-strict-provenance",
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "runner": "cargo miri test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:115",
+      "has": "cargo miri test --target i686-unknown-linux-gnu",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (miri)",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIRIFLAGS",
+            "at": ".github/workflows/ci.yml:105"
+          },
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Runs the test suite under Miri with strict provenance checking targeting 32-bit little-endian Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "miri",
+        "test",
+        "--target",
+        "mips-unknown-linux-gnu"
+      ],
+      "env": {
+        "MIRIFLAGS": "-Zmiri-strict-provenance",
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "runner": "cargo miri test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:117",
+      "has": "cargo miri test --target mips-unknown-linux-gnu",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (miri)",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIRIFLAGS",
+            "at": ".github/workflows/ci.yml:105"
+          },
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Runs the test suite under Miri with strict provenance checking targeting 32-bit big-endian Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "semver"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:58",
+      "has": "npm install semver",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": ".github/workflows/ci.yml:58"
+          }
+        ]
+      },
+      "what": "Installs npm's JavaScript semver package into node_modules for the Node.js cross-check tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "generate-lockfile",
+        "-Z",
+        "minimal-versions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:72",
+      "has": "cargo generate-lockfile -Z minimal-versions",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:71"
+          }
+        ]
+      },
+      "what": "Generates a Cargo.lock resolved to the minimal declared versions of all dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--no-default-features"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:39",
+      "has": "cargo check --no-default-features",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Type-checks semver in no_std mode without the default std feature across all matrix Rust versions.",
+      "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--features",
+        "serde"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "cargo check --features serde",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Type-checks semver with default std and optional serde (serde_core) features enabled across all matrix Rust versions.",
+      "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--no-default-features",
+        "--features",
+        "serde"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:41",
+      "has": "cargo check --no-default-features --features serde",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Type-checks semver in no_std mode with the optional serde feature enabled across all matrix Rust versions.",
+      "note": "On nightly, .github/workflows/ci.yml:35 appends -Zrandomize-layout to RUSTFLAGS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "check",
+        "--locked",
+        "--features",
+        "serde"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:73",
+      "has": "cargo check --locked --features serde",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "generate-lockfile",
+            "-Z",
+            "minimal-versions"
+          ],
+          "declared_in": ".github/workflows/ci.yml:72"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:71"
+          }
+        ],
+        "commands": [
+          {
+            "name": "cargo generate-lockfile -Z minimal-versions",
+            "at": ".github/workflows/ci.yml:72"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Type-checks semver with serde enabled against the minimal-versions Cargo.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "docs-rs"
+      ],
+      "env": {
+        "RUSTDOCFLAGS": "-Dwarnings",
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:87",
+      "has": "cargo docs-rs",
+      "configured_in": "Cargo.toml:33",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:85"
+          },
+          {
+            "name": "cargo-docs-rs",
+            "at": ".github/workflows/ci.yml:86"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTDOCFLAGS",
+            "at": ".github/workflows/ci.yml:82"
+          },
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Builds the API documentation using [package.metadata.docs.rs] settings and denies rustdoc warnings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver-fuzz",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fuzz",
+        "check"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Dwarnings"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:129",
+      "has": "cargo fuzz check",
+      "configured_in": "fuzz/Cargo.toml:9",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust (nightly)",
+            "at": ".github/workflows/ci.yml:127"
+          },
+          {
+            "name": "cargo-fuzz",
+            "at": ".github/workflows/ci.yml:128"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/ci.yml:13"
+          }
+        ]
+      },
+      "what": "Checks compilation of all three libfuzzer-sys binaries in fuzz/ using cargo-fuzz.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "RUSTC",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "build.rs:18",
+      "required": false,
+      "feature": "rustc >= 1.80 check-cfg emission for cfg(test_node_semver)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path to the rustc compiler supplied automatically by Cargo and queried by build.rs to detect Rust 1.80+."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "semver",
+        "semver-fuzz"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:61"
+      ],
+      "required": false,
+      "feature": "warning denial, nightly layout randomization, and cfg(test_node_semver) Node.js cross-check",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:35",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:61",
+          "how": "reference"
+        }
+      ],
+      "what": "Compiler flags passed to rustc; CI sets -Dwarnings globally, appends -Zrandomize-layout on nightly, and prepends --cfg test_node_semver in the Node job."
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yml:87",
+      "required": false,
+      "feature": "denying rustdoc warnings during docs.rs verification",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:82",
+          "how": "literal"
+        }
+      ],
+      "what": "Flags passed to rustdoc; CI sets -Dwarnings for the cargo docs-rs job."
+    },
+    {
+      "name": "MIRIFLAGS",
+      "secret": false,
+      "units": [
+        "semver"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:113",
+        ".github/workflows/ci.yml:115",
+        ".github/workflows/ci.yml:117"
+      ],
+      "required": false,
+      "feature": "strict pointer provenance checking under Miri",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:105",
+          "how": "literal"
+        }
+      ],
+      "what": "Flags passed to Miri; CI sets -Zmiri-strict-provenance for all four target test runs."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "semver",
+      "what": "no debug command for semver",
+      "why": "No debug configuration is declared and the crate is a library with no started process."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no login",
+      "why": "semver is a pure Rust library crate with no UI, endpoints, users, or authentication."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "semver",
+      "what": "the pre_ci gating workflow (.github/workflows/ci.yml:17) and the dtolnay/rust-toolchain and dtolnay/install actions",
+      "why": "They live in external GitHub repositories outside this checkout, so their internal steps and gating logic cannot be inspected here."
+    },
+    {
+      "class": "not_established",
+      "unit": "semver",
+      "what": "no test command exercises the optional serde feature at runtime",
+      "why": "CI checks compilation with --features serde and --no-default-features --features serde, and builds docs with serde enabled, but tests/ contains no serde serialization or deserialization tests."
+    },
+    {
+      "class": "other_kind",
+      "unit": "semver",
+      "what": "cargo clippy --tests --benches -- -Dclippy::all -Dclippy::pedantic (.github/workflows/ci.yml:97), cargo outdated --workspace --exit-code 1 (.github/workflows/ci.yml:140), cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1 (.github/workflows/ci.yml:141), and benchmarking benches/parse.rs (Cargo.toml:29)",
+      "why": "Linting, dependency-freshness checking, and Criterion benchmarking are none of the five command kinds."
+    }
+  ]
 }

@@ -97,7 +97,10 @@
         "declared_in": "deploy/linux/NotepadNext.desktop:3",
         "port": null
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations."
     },
     {
       "name": "lua",
@@ -116,7 +119,10 @@
         "lua"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Lua interpreter, built as a static library linked into the editor."
     },
     {
       "name": "scintilla",
@@ -144,7 +150,10 @@
         "scintilla"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Scintilla editing component with its Qt bindings, built as a static library."
     },
     {
       "name": "lexilla",
@@ -163,7 +172,10 @@
         "lexilla"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored Lexilla lexers for Scintilla, built as a static library."
     },
     {
       "name": "uchardet",
@@ -182,7 +194,10 @@
         "uchardet"
       ],
       "start": null,
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored uchardet character encoding detector, built as a static library."
     }
   ],
   "module_edges": [

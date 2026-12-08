@@ -1747,7 +1747,12 @@
         }
       ],
       "what": "Runs the Cypress E2E suite in Chrome against the built demo served by test/e2e-server on port 8080.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql",
+        "@graphiql/react",
+        "@graphiql/toolkit"
+      ]
     },
     {
       "kind": "tests",
@@ -1950,7 +1955,12 @@
         ]
       },
       "what": "Starts the Express test server on the built demo and runs Cypress headlessly in Chrome.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql",
+        "@graphiql/react",
+        "@graphiql/toolkit"
+      ]
     },
     {
       "kind": "tests",
@@ -1973,7 +1983,12 @@
       "declared_in": "packages/graphiql-e2e/package.json:21",
       "has": "\"e2e:source\": \"start-server-and-test start:source",
       "what": "Starts the Express test server and Vite dev server and runs Cypress against source on port 5173.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql",
+        "@graphiql/react",
+        "@graphiql/toolkit"
+      ]
     },
     {
       "kind": "tests",
@@ -2424,7 +2439,10 @@
       ],
       "surface": "web",
       "what": "Builds workspace dependencies, watches them with Turbo, and starts the GraphiQL demo Vite dev server alongside the Express GraphQL test server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "graphiql-e2e"
+      ]
     },
     {
       "kind": "starts",
@@ -2444,7 +2462,10 @@
       "port": null,
       "surface": "web",
       "what": "Builds workspace dependencies and starts the GraphiQL Vite example dev server through Turbo.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "example-graphiql-vite"
+      ]
     },
     {
       "kind": "starts",
@@ -2466,7 +2487,10 @@
       "surface": "web",
       "what": "Intended root wrapper to start the GraphiQL Next.js example through Turbo.",
       "note": "examples/graphiql-nextjs is outside pnpm-workspace.yaml, so Turbo has no matching workspace package for this filter",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "example-graphiql-nextjs"
+      ]
     },
     {
       "kind": "starts",
@@ -2487,7 +2511,10 @@
       "port_in": "packages/graphiql-react/package.json:46",
       "surface": "web",
       "what": "Builds workspace dependencies and starts the @graphiql/react Storybook dev server on port 6006.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@graphiql/react"
+      ]
     },
     {
       "kind": "starts",
@@ -2668,12 +2695,15 @@
       "unit": "graphql-language-service-cli",
       "root": "packages/graphql-language-service-cli",
       "argv": [
-        "graphql-lsp"
+        "graphql-lsp",
+        "server",
+        "-m",
+        "stream"
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "packages/graphql-language-service-cli/package.json:19",
-      "has": "\"graphql-lsp\": \"./bin/graphql.js\"",
+      "declared_in": "packages/graphql-language-service-cli/README.md:83",
+      "has": "\"args\": [\"server\", \"-m\", \"stream\"]",
       "needs": {
         "commands": [
           {
@@ -3025,7 +3055,7 @@
       "interface": "VS Code GraphQL extension",
       "root": ".",
       "argv": [],
-      "surface": "desktop",
+      "surface": "webview",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:9",
@@ -3054,7 +3084,7 @@
       "interface": "VS Code execution extension",
       "root": ".",
       "argv": [],
-      "surface": "desktop",
+      "surface": "webview",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".vscode/launch.json:33",
@@ -3639,90 +3669,6 @@
       "why": "authenticating via Netlify OAuth against api.github.com/graphql requires a real GitHub account (no manual token input exists in the UI)"
     },
     {
-      "class": "not_started",
-      "unit": "cm6-graphql",
-      "what": "CodeMirror 6 GraphQL extension library",
-      "why": "library imported by consumer apps and example-cm6-graphql-parcel"
-    },
-    {
-      "class": "not_started",
-      "unit": "codemirror-graphql",
-      "what": "CodeMirror 5 GraphQL mode library",
-      "why": "library imported by consumer apps and example-cm6-graphql-legacy-parcel"
-    },
-    {
-      "class": "not_started",
-      "unit": "@graphiql/plugin-code-exporter",
-      "what": "Code exporter plugin library",
-      "why": "library imported by host apps; its dev script only runs vite build --watch"
-    },
-    {
-      "class": "not_started",
-      "unit": "@graphiql/plugin-collections",
-      "what": "Collections plugin library",
-      "why": "library imported by graphiql; its dev script only runs vite build --watch"
-    },
-    {
-      "class": "not_started",
-      "unit": "@graphiql/plugin-history",
-      "what": "History plugin library",
-      "why": "library imported by graphiql; its dev script only runs vite build --watch and its stories run in @graphiql/react's Storybook"
-    },
-    {
-      "class": "not_started",
-      "unit": "@graphiql/toolkit",
-      "what": "GraphiQL toolkit library",
-      "why": "library of transports and storage helpers; its dev script only runs tsup --watch"
-    },
-    {
-      "class": "not_started",
-      "unit": "graphiql",
-      "what": "GraphiQL IDE component library",
-      "why": "React component library rendered by graphiql-e2e and the examples"
-    },
-    {
-      "class": "not_started",
-      "unit": "graphql-language-service",
-      "what": "GraphQL language service library",
-      "why": "core parser and analysis library imported by the LSP server, Monaco, and CodeMirror packages"
-    },
-    {
-      "class": "not_started",
-      "unit": "graphql-language-service-server",
-      "what": "GraphQL LSP server library",
-      "why": "started through graphql-language-service-cli (graphql-lsp server) or bundled inside vscode-graphql; has no standalone start script"
-    },
-    {
-      "class": "not_started",
-      "unit": "monaco-graphql",
-      "what": "Monaco GraphQL language mode and web worker library",
-      "why": "library imported by @graphiql/react and the Monaco examples"
-    },
-    {
-      "class": "not_started",
-      "unit": "vscode-graphql",
-      "what": "VS Code GraphQL LSP extension",
-      "why": "hosted inside VS Code; launched locally only through the VS Code extensionHost debug configuration in .vscode/launch.json"
-    },
-    {
-      "class": "not_started",
-      "unit": "vscode-graphql-execution",
-      "what": "VS Code GraphQL execution extension",
-      "why": "hosted inside VS Code; launched locally only through the VS Code extensionHost debug configuration in .vscode/launch.json"
-    },
-    {
-      "class": "not_started",
-      "unit": "vscode-graphql-syntax",
-      "what": "VS Code GraphQL TextMate grammar extension",
-      "why": "declarative grammar extension hosted inside VS Code with no local start or launch script"
-    },
-    {
-      "class": "not_started",
-      "unit": "netlify-function",
-      "what": "Netlify GraphQL serverless function",
-      "why": "invoked by Netlify on /.netlify/functions/graphql; no netlify-cli or local start script is declared in the repository"
-    },
-    {
       "class": "no_tests",
       "unit": "@graphiql/plugin-code-exporter",
       "what": "no test script and no test files",
@@ -3739,84 +3685,6 @@
       "unit": "vscode-graphql-execution",
       "what": "no test script and no test files",
       "why": "packages/vscode-graphql-execution contains no automated test suite"
-    },
-    {
-      "class": "no_tests",
-      "unit": "netlify-function",
-      "what": "no test script and no test files",
-      "why": "functions/ has no tests of its own"
-    },
-    {
-      "class": "no_tests",
-      "unit": "test-server",
-      "what": "no unit test script",
-      "why": "packages/graphiql-e2e/test is exercised only indirectly by the graphiql-e2e Cypress suite"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-cm6-graphql-legacy-parcel",
-      "what": "no test script and no test files",
-      "why": "standalone example with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-cm6-graphql-parcel",
-      "what": "no test script and no test files",
-      "why": "standalone example with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-graphiql-cdn",
-      "what": "no test script and no test files",
-      "why": "static CDN HTML example with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-graphiql-nextjs",
-      "what": "no test script and no test files",
-      "why": "standalone Next.js example with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-graphiql-vite-react-router",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-graphiql-vite",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-graphiql-webpack",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-monaco-graphql-nextjs",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-monaco-graphql-react-vite",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_tests",
-      "unit": "example-monaco-graphql-webpack",
-      "what": "no test script and no test files",
-      "why": "example app with no automated tests"
-    },
-    {
-      "class": "no_unit_tests",
-      "unit": "graphiql-e2e",
-      "what": "graphiql-e2e has only Cypress UI tests",
-      "why": "packages/graphiql-e2e defines Cypress E2E specs and no unit test runner"
     },
     {
       "class": "no_ui_tests",
@@ -3837,72 +3705,6 @@
       "why": "its vitest.config.mts runs jsdom unit tests only and does not enable @storybook/addon-vitest browser testing"
     },
     {
-      "class": "no_ui_tests",
-      "unit": "example-cm6-graphql-legacy-parcel",
-      "what": "CodeMirror legacy Parcel example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-cm6-graphql-parcel",
-      "what": "CodeMirror 6 Parcel example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-graphiql-cdn",
-      "what": "GraphiQL CDN example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-graphiql-nextjs",
-      "what": "GraphiQL Next.js example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-graphiql-vite-react-router",
-      "what": "GraphiQL React Router example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-graphiql-vite",
-      "what": "GraphiQL Vite example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-graphiql-webpack",
-      "what": "GraphiQL webpack example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-monaco-graphql-nextjs",
-      "what": "Monaco GraphQL Next.js example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-monaco-graphql-react-vite",
-      "what": "Monaco GraphQL Vite example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "example-monaco-graphql-webpack",
-      "what": "Monaco GraphQL webpack example",
-      "why": "no browser test drives it"
-    },
-    {
-      "class": "no_debug",
-      "unit": "graphiql-e2e",
-      "what": "Vite dev server for Demo page",
-      "why": "browser bundle served by Vite; no debug launcher is configured for the frontend"
-    },
-    {
       "class": "no_debug",
       "unit": "@graphiql/react",
       "what": "Component Storybook",
@@ -3919,48 +3721,6 @@
       "unit": "@graphiql/plugin-query-builder",
       "what": "Component Storybook",
       "why": "browser Storybook dev server; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-cm6-graphql-legacy-parcel",
-      "what": "CodeMirror legacy Parcel example",
-      "why": "browser bundle served by Parcel; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-cm6-graphql-parcel",
-      "what": "CodeMirror 6 Parcel example",
-      "why": "browser bundle served by Parcel; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-graphiql-cdn",
-      "what": "GraphiQL CDN example",
-      "why": "static HTML page served by Python http.server; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-graphiql-vite",
-      "what": "GraphiQL Vite example",
-      "why": "browser bundle served by Vite; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-graphiql-webpack",
-      "what": "GraphiQL webpack example",
-      "why": "browser bundle served by webpack-dev-server; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-monaco-graphql-react-vite",
-      "what": "Monaco GraphQL Vite example",
-      "why": "browser bundle served by Vite; no debug configuration"
-    },
-    {
-      "class": "no_debug",
-      "unit": "example-monaco-graphql-webpack",
-      "what": "Monaco GraphQL webpack example",
-      "why": "browser bundle served by webpack-dev-server; no debug configuration"
     },
     {
       "class": "port_not_declared",

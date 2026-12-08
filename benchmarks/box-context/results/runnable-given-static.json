@@ -1,0 +1,2604 @@
+{
+ "actual": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "actual-app-api",
+    "unit": "@actual-app/api",
+    "root": "packages/api",
+    "manifest": "packages/api/package.json",
+    "kind": "npm-package",
+    "says": "An API for Actual",
+    "languages": [
+     "typescript",
+     "html",
+     "javascript"
+    ],
+    "files": 23,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build",
+     "test",
+     "e2e",
+     "typecheck"
+    ],
+    "uses": [
+     "@actual-app/core",
+     "@actual-app/crdt",
+     "@actual-app/vite-plugin-peggy"
+    ],
+    "used_by": [
+     "@actual-app/cli"
+    ]
+   },
+   {
+    "id": "actual-app-ci-actions",
+    "unit": "@actual-app/ci-actions",
+    "root": "packages/ci-actions",
+    "manifest": "packages/ci-actions/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript",
+     "javascript"
+    ],
+    "files": 17,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "tsx",
+     "test",
+     "typecheck"
+    ],
+    "uses": [],
+    "used_by": [
+     "docs"
+    ]
+   },
+   {
+    "id": "actual-app-cli",
+    "unit": "@actual-app/cli",
+    "root": "packages/cli",
+    "manifest": "packages/cli/package.json",
+    "kind": "npm-package",
+    "says": "CLI for Actual Budget",
+    "languages": [
+     "typescript"
+    ],
+    "files": 31,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build",
+     "test",
+     "typecheck"
+    ],
+    "uses": [
+     "@actual-app/api"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "actual-app-components",
+    "unit": "@actual-app/components",
+    "root": "packages/component-library",
+    "manifest": "packages/component-library/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript",
+     "css",
+     "javascript"
+    ],
+    "files": 457,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "react"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "generate:icons",
+     "test",
+     "start:storybook",
+     "build:storybook",
+     "typecheck"
+    ],
+    "uses": [],
+    "used_by": [
+     "@actual-app/web"
+    ]
+   },
+   {
+    "id": "actual-app-core",
+    "unit": "@actual-app/core",
+    "root": "packages/loot-core",
+    "manifest": "packages/loot-core/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript",
+     "sql",
+     "javascript"
+    ],
+    "files": 466,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build:node",
+     "watch:node",
+     "test",
+     "test:node",
+     "test:web",
+     "typecheck",
+     "build",
+     "prepack",
+     "postpack"
+    ],
+    "uses": [
+     "@actual-app/crdt",
+     "@actual-app/vite-plugin-peggy"
+    ],
+    "used_by": [
+     "@actual-app/api",
+     "@actual-app/web",
+     "desktop-electron"
+    ]
+   },
+   {
+    "id": "actual-app-crdt",
+    "unit": "@actual-app/crdt",
+    "root": "packages/crdt",
+    "manifest": "packages/crdt/package.json",
+    "kind": "npm-package",
+    "says": "CRDT layer of Actual",
+    "languages": [
+     "typescript"
+    ],
+    "files": 9,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build:node",
+     "proto:generate",
+     "build",
+     "test",
+     "typecheck"
+    ],
+    "uses": [],
+    "used_by": [
+     "@actual-app/api",
+     "@actual-app/core",
+     "@actual-app/sync-server"
+    ]
+   },
+   {
+    "id": "actual-app-sync-server",
+    "unit": "@actual-app/sync-server",
+    "root": "packages/sync-server",
+    "manifest": "packages/sync-server/package.json",
+    "kind": "npm-package",
+    "says": "actual syncing server",
+    "languages": [
+     "typescript",
+     "javascript",
+     "sql"
+    ],
+    "files": 193,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "express"
+    ],
+    "surfaces": [],
+    "entries": [
+     "packages/sync-server/docker-compose.yml:2 compose.services actual_server"
+    ],
+    "starts": [
+     "yarn run start"
+    ],
+    "commands": [
+     "actual_server",
+     "start",
+     "start-monitor",
+     "build",
+     "typecheck",
+     "test",
+     "db:migrate",
+     "db:downgrade",
+     "db:test-migrate",
+     "db:test-downgrade",
+     "reset-password",
+     "disable-openid",
+     "health-check"
+    ],
+    "uses": [
+     "@actual-app/crdt",
+     "@actual-app/web"
+    ],
+    "used_by": [
+     "desktop-electron"
+    ]
+   },
+   {
+    "id": "actual-app-vite-plugin-peggy",
+    "unit": "@actual-app/vite-plugin-peggy",
+    "root": "packages/vite-plugin-peggy",
+    "manifest": "packages/vite-plugin-peggy/package.json",
+    "kind": "npm-package",
+    "says": "Vite plugin that compiles Peggy grammars (.pegjs) into ES modules.",
+    "languages": [
+     "javascript"
+    ],
+    "files": 1,
+    "tools": [
+     "node",
+     "npm"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": [
+     "@actual-app/api",
+     "@actual-app/core"
+    ]
+   },
+   {
+    "id": "actual-app-web",
+    "unit": "@actual-app/web",
+    "root": "packages/desktop-client",
+    "manifest": "packages/desktop-client/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript",
+     "javascript",
+     "css"
+    ],
+    "files": 1146,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "capacitorjs",
+     "react"
+    ],
+    "surfaces": [
+     "web",
+     "android"
+    ],
+    "entries": [],
+    "starts": [
+     "yarn run start"
+    ],
+    "commands": [
+     "start",
+     "start:browser",
+     "watch",
+     "build",
+     "build:browser",
+     "build:mobile",
+     "generate:i18n",
+     "test",
+     "validate:theme-catalog",
+     "e2e",
+     "vrt",
+     "playwright",
+     "typecheck"
+    ],
+    "uses": [
+     "@actual-app/components",
+     "@actual-app/core",
+     "plugins-service"
+    ],
+    "used_by": [
+     "@actual-app/sync-server",
+     "desktop-electron",
+     "mobile-client"
+    ]
+   },
+   {
+    "id": "actual",
+    "unit": "actual",
+    "root": ".",
+    "manifest": "package.json",
+    "kind": "npm-workspace",
+    "says": "A local-first personal finance system",
+    "languages": [
+     "typescript",
+     "javascript"
+    ],
+    "files": 9,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [
+     "docker-compose.yml:8 compose.services actual-development"
+    ],
+    "starts": [
+     "yarn run start"
+    ],
+    "commands": [
+     "actual-development",
+     "start",
+     "start:server",
+     "start:server-monitor",
+     "start:server-dev",
+     "start:desktop",
+     "start:docs",
+     "desktop-dependencies",
+     "start:desktop-node",
+     "start:desktop-client",
+     "start:desktop-server-client",
+     "start:desktop-electron",
+     "start:browser",
+     "start:service-plugins",
+     "start:browser-frontend",
+     "start:storybook",
+     "build",
+     "start:ios",
+     "start:android",
+     "build:server"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "android",
+    "unit": "android",
+    "root": "packages/mobile-client/android",
+    "manifest": "packages/mobile-client/android/build.gradle",
+    "kind": "gradle-build+gradle-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "gradle",
+     "java"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "app",
+    "unit": "app",
+    "root": "packages/mobile-client/android/app",
+    "manifest": "packages/mobile-client/android/app/build.gradle",
+    "kind": "gradle-project",
+    "says": null,
+    "languages": [
+     "java"
+    ],
+    "files": 3,
+    "tools": [
+     "gradle",
+     "java"
+    ],
+    "frameworks": [
+     "android"
+    ],
+    "surfaces": [
+     "android"
+    ],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "desktop-electron",
+    "unit": "desktop-electron",
+    "root": "packages/desktop-electron",
+    "manifest": "packages/desktop-electron/package.json",
+    "kind": "npm-package",
+    "says": "A simple and powerful personal finance system",
+    "languages": [
+     "typescript",
+     "html"
+    ],
+    "files": 25,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "electron"
+    ],
+    "surfaces": [
+     "webview"
+    ],
+    "entries": [],
+    "starts": [
+     "yarn exec electron ."
+    ],
+    "commands": [
+     "clean",
+     "update-client",
+     "build",
+     "build:dist",
+     "test",
+     "typecheck",
+     "copy-static-assets",
+     "watch",
+     "e2e",
+     "build:mas",
+     "build:mas-dev"
+    ],
+    "uses": [
+     "@actual-app/core",
+     "@actual-app/sync-server",
+     "@actual-app/web"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "docs",
+    "unit": "docs",
+    "root": "packages/docs",
+    "manifest": "packages/docs/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "javascript",
+     "css",
+     "typescript"
+    ],
+    "files": 22,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "docusaurus",
+     "react"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "yarn run start"
+    ],
+    "commands": [
+     "docusaurus",
+     "start",
+     "build",
+     "swizzle",
+     "deploy",
+     "clear",
+     "serve",
+     "write-translations",
+     "write-heading-ids"
+    ],
+    "uses": [
+     "@actual-app/ci-actions"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "eslint-plugin-actual",
+    "unit": "eslint-plugin-actual",
+    "root": "packages/eslint-plugin-actual",
+    "manifest": "packages/eslint-plugin-actual/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "javascript",
+     "typescript"
+    ],
+    "files": 25,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "test"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "mobile-client",
+    "unit": "mobile-client",
+    "root": "packages/mobile-client",
+    "manifest": "packages/mobile-client/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "javascript",
+     "typescript"
+    ],
+    "files": 2,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "capacitorjs",
+     "uikit"
+    ],
+    "surfaces": [
+     "web",
+     "android"
+    ],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "stage:www",
+     "sync:ios",
+     "sync:android",
+     "build:ios",
+     "build:android",
+     "build:ipa",
+     "release:android",
+     "build",
+     "start:ios",
+     "start:android"
+    ],
+    "uses": [
+     "@actual-app/web"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "plugins-service",
+    "unit": "plugins-service",
+    "root": "packages/plugins-service",
+    "manifest": "packages/plugins-service/package.json",
+    "kind": "npm-package",
+    "says": "Plugin service worker for Actual",
+    "languages": [
+     "typescript"
+    ],
+    "files": 2,
+    "tools": [
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build",
+     "build-dev",
+     "watch",
+     "typecheck"
+    ],
+    "uses": [],
+    "used_by": [
+     "@actual-app/web"
+    ]
+   }
+  ]
+ },
+ "biff": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "admin",
+    "unit": "admin",
+    "root": "libs/admin",
+    "manifest": "libs/admin/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 3,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "authenticate",
+    "unit": "authenticate",
+    "root": "libs/authenticate",
+    "manifest": "libs/authenticate/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "background",
+    "unit": "background",
+    "root": "libs/background",
+    "manifest": "libs/background/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "config",
+    "unit": "config",
+    "root": "libs/config",
+    "manifest": "libs/config/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "core",
+    "unit": "core",
+    "root": "libs/core",
+    "manifest": "libs/core/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "datastar",
+    "unit": "datastar",
+    "root": "libs/datastar",
+    "manifest": "libs/datastar/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "defaults",
+    "unit": "defaults",
+    "root": "libs/defaults",
+    "manifest": "libs/defaults/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "demo",
+    "unit": "demo",
+    "root": "libs/run/demo",
+    "manifest": "libs/run/demo/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "deps",
+    "unit": "deps",
+    "root": "deps",
+    "manifest": "deps/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "e2e-app",
+    "unit": "e2e-app",
+    "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+    "manifest": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 1,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "fx",
+    "unit": "fx",
+    "root": "libs/fx",
+    "manifest": "libs/fx/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "graph",
+    "unit": "graph",
+    "root": "libs/graph",
+    "manifest": "libs/graph/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "project",
+    "unit": "project",
+    "root": ".",
+    "manifest": "deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "ring",
+    "unit": "ring",
+    "root": "libs/ring",
+    "manifest": "libs/ring/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 1,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "run",
+    "unit": "run",
+    "root": "libs/run",
+    "manifest": "libs/run/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "sqlite",
+    "unit": "sqlite",
+    "root": "libs/sqlite",
+    "manifest": "libs/sqlite/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "stuff",
+    "unit": "stuff",
+    "root": "libs/stuff",
+    "manifest": "libs/stuff/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "tasks",
+    "unit": "tasks",
+    "root": "libs/tasks",
+    "manifest": "libs/tasks/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "xtdb",
+    "unit": "xtdb",
+    "root": "libs/xtdb",
+    "manifest": "libs/xtdb/deps.edn",
+    "kind": "clojure-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "czkawka": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "add-icon-exe",
+    "unit": "add_icon_exe",
+    "root": "misc/add_icon_exe",
+    "manifest": "misc/add_icon_exe/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "Small helper to embed a PNG icon into a Windows PE executable using editpe",
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "app",
+    "unit": "app",
+    "root": "cedinia/android/app",
+    "manifest": "cedinia/android/app/build.gradle.kts",
+    "kind": "gradle-project",
+    "says": null,
+    "languages": [],
+    "files": 1,
+    "tools": [
+     "gradle",
+     "java"
+    ],
+    "frameworks": [
+     "android"
+    ],
+    "surfaces": [
+     "android"
+    ],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "cedinia@cedinia",
+    "unit": "cedinia @cedinia",
+    "root": "cedinia",
+    "manifest": "cedinia/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "Android touch-friendly GUI for Czkawka Core - named after the Battle of Cedynia (972 AD)",
+    "languages": [
+     "rust",
+     "html",
+     "java"
+    ],
+    "files": 59,
+    "tools": [
+     "cargo",
+     "java",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "cedinia@cedinia/android",
+    "unit": "cedinia @cedinia/android",
+    "root": "cedinia/android",
+    "manifest": "cedinia/android/build.gradle.kts",
+    "kind": "gradle-build+gradle-project",
+    "says": null,
+    "languages": [],
+    "files": 2,
+    "tools": [
+     "gradle",
+     "java"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "ci-tester",
+    "unit": "ci_tester",
+    "root": "ci_tester",
+    "manifest": "ci_tester/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust"
+    ],
+    "files": 4,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "czkawka-cli",
+    "unit": "czkawka_cli",
+    "root": "czkawka_cli",
+    "manifest": "czkawka_cli/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "CLI frontend of Czkawka",
+    "languages": [
+     "rust"
+    ],
+    "files": 5,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "czkawka-core",
+    "unit": "czkawka_core",
+    "root": "czkawka_core",
+    "manifest": "czkawka_core/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "Core of Czkawka app",
+    "languages": [
+     "rust",
+     "html"
+    ],
+    "files": 144,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": [
+     "cedinia",
+     "czkawka_cli",
+     "czkawka_gui",
+     "krokiet",
+     "test_image_perf",
+     "test_read_perf"
+    ]
+   },
+   {
+    "id": "czkawka-gui",
+    "unit": "czkawka_gui",
+    "root": "czkawka_gui",
+    "manifest": "czkawka_gui/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "GTK frontend of Czkawka",
+    "languages": [
+     "rust",
+     "html"
+    ],
+    "files": 88,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [
+     "gtk"
+    ],
+    "surfaces": [
+     "desktop"
+    ],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "e2e",
+    "unit": "e2e",
+    "root": "e2e",
+    "manifest": "e2e/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust"
+    ],
+    "files": 13,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "krokiet",
+    "unit": "krokiet",
+    "root": "krokiet",
+    "manifest": "krokiet/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": "Slint frontend of Czkawka Core",
+    "languages": [
+     "rust",
+     "html"
+    ],
+    "files": 115,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "project",
+    "unit": "project",
+    "root": ".",
+    "manifest": "Cargo.toml",
+    "kind": "cargo-workspace",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "build_all",
+     "e2e",
+     "screens",
+     "itests",
+     "run",
+     "runr",
+     "runk_vello",
+     "runk_software",
+     "runk_femtovg_o",
+     "runk_femtovg_wgpu",
+     "runm",
+     "runc",
+     "runs",
+     "val",
+     "valr",
+     "samply",
+     "samplyrd",
+     "doctor",
+     "setup",
+     "setup_all"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "test",
+    "unit": "test",
+    "root": "misc",
+    "manifest": "misc/pyproject.toml",
+    "kind": "python-package",
+    "says": null,
+    "languages": [
+     "python"
+    ],
+    "files": 15,
+    "tools": [
+     "docker",
+     "python"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "test-compilation-speed-size",
+    "unit": "test_compilation_speed_size",
+    "root": "misc/test_compilation_speed_size",
+    "manifest": "misc/test_compilation_speed_size/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust",
+     "python"
+    ],
+    "files": 4,
+    "tools": [
+     "cargo",
+     "python",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "test-image-perf",
+    "unit": "test_image_perf",
+    "root": "misc/test_image_perf",
+    "manifest": "misc/test_image_perf/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust"
+    ],
+    "files": 1,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   },
+   {
+    "id": "test-read-perf",
+    "unit": "test_read_perf",
+    "root": "misc/test_read_perf",
+    "manifest": "misc/test_read_perf/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust"
+    ],
+    "files": 1,
+    "tools": [
+     "cargo",
+     "rust"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [
+     "czkawka_core"
+    ],
+    "used_by": []
+   }
+  ]
+ },
+ "fiber-go-template": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "github-com-create-go-app-fiber-go-template",
+    "unit": "github.com/create-go-app/fiber-go-template",
+    "root": ".",
+    "manifest": "go.mod",
+    "kind": "go-module",
+    "says": null,
+    "languages": [
+     "go",
+     "sql"
+    ],
+    "files": 35,
+    "tools": [
+     "docker",
+     "go"
+    ],
+    "frameworks": [
+     "fiber"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [
+     "clean",
+     "critic",
+     "security",
+     "lint",
+     "test",
+     "build",
+     "run",
+     "migrate.up",
+     "migrate.down",
+     "migrate.force",
+     "docker.run",
+     "docker.network",
+     "docker.fiber.build",
+     "docker.fiber",
+     "docker.postgres",
+     "docker.redis",
+     "docker.stop",
+     "docker.stop.fiber",
+     "docker.stop.postgres",
+     "docker.stop.redis"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "healthchecks": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "project",
+    "unit": "project",
+    "root": ".",
+    "manifest": null,
+    "kind": "source-tree",
+    "says": null,
+    "languages": [
+     "python",
+     "html",
+     "css"
+    ],
+    "files": 1014,
+    "tools": [
+     "docker",
+     "node",
+     "python"
+    ],
+    "frameworks": [
+     "django"
+    ],
+    "surfaces": [],
+    "entries": [
+     "docker/docker-compose.yml:12 compose.services web",
+     "docker/docker-compose.yml:5 compose.services db"
+    ],
+    "starts": [],
+    "commands": [
+     "db",
+     "web"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "javapoet": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "javapoet",
+    "unit": "javapoet",
+    "root": ".",
+    "manifest": "pom.xml",
+    "kind": "maven-module",
+    "says": "Use beautiful Java code to generate beautiful Java code.",
+    "languages": [
+     "java"
+    ],
+    "files": 39,
+    "tools": [
+     "java",
+     "maven"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "linkding": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "linkding@.",
+    "unit": "linkding @.",
+    "root": ".",
+    "manifest": "package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "python",
+     "html",
+     "css"
+    ],
+    "files": 335,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "python"
+    ],
+    "frameworks": [
+     "django",
+     "django-rest-framework",
+     "litjs"
+    ],
+    "surfaces": [],
+    "entries": [
+     "docker-compose.yml:2 compose.services linkding",
+     "scripts/test-environments/authelia-oidc/compose.yml:10 compose.services linkding",
+     "scripts/test-environments/authelia-oidc/compose.yml:30 compose.services authelia",
+     "scripts/test-environments/authelia-oidc/compose.yml:42 compose.services traefik",
+     "scripts/test-environments/postgres/compose.yml:18 compose.services linkding",
+     "scripts/test-environments/postgres/compose.yml:6 compose.services postgres"
+    ],
+    "starts": [
+     "npm run dev"
+    ],
+    "commands": [
+     "init",
+     "serve",
+     "tasks",
+     "test",
+     "lint",
+     "format",
+     "prepare-e2e",
+     "e2e",
+     "frontend",
+     "linkding",
+     "build",
+     "build-js",
+     "build-theme-light",
+     "build-theme-dark",
+     "dev",
+     "authelia",
+     "traefik",
+     "postgres"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "linkding-docs",
+    "unit": "linkding-docs",
+    "root": "docs",
+    "manifest": "docs/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [],
+    "files": 6,
+    "tools": [
+     "node",
+     "npm"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "npm run dev",
+     "npm run start"
+    ],
+    "commands": [
+     "dev",
+     "start",
+     "build",
+     "preview",
+     "astro"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "mealie": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "e2e",
+    "unit": "e2e",
+    "root": "tests/e2e",
+    "manifest": "tests/e2e/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript"
+    ],
+    "files": 4,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [
+     "tests/e2e/docker/docker-compose.yml:10 compose.services ldap",
+     "tests/e2e/docker/docker-compose.yml:2 compose.services oidc-mock-server",
+     "tests/e2e/docker/docker-compose.yml:20 compose.services mealie"
+    ],
+    "starts": [],
+    "commands": [
+     "oidc-mock-server",
+     "ldap",
+     "mealie"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "mealie@.",
+    "unit": "mealie @.",
+    "root": ".",
+    "manifest": "pyproject.toml",
+    "kind": "python-package",
+    "says": "A Recipe Manager",
+    "languages": [
+     "python",
+     "html"
+    ],
+    "files": 738,
+    "tools": [
+     "docker",
+     "python"
+    ],
+    "frameworks": [
+     "fastapi"
+    ],
+    "surfaces": [],
+    "entries": [
+     "docker/docker-compose.dev.yml:12 compose.services postgres",
+     "docker/docker-compose.dev.yml:2 compose.services mailpit",
+     "docker/docker-compose.yml:2 compose.services mealie",
+     "mealie/main.py:55 project.scripts mealie"
+    ],
+    "starts": [
+     "mealie"
+    ],
+    "commands": [
+     "mailpit",
+     "postgres",
+     "mealie",
+     "setup",
+     "setup:py",
+     "setup:ui",
+     "setup:e2e",
+     "dev:generate",
+     "dev:services",
+     "dev:clean",
+     "docs",
+     "py",
+     "py:postgres",
+     "py:test",
+     "py:format",
+     "py:lint",
+     "py:mypy",
+     "py:semgrep",
+     "py:check",
+     "py:coverage"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "mealie@frontend",
+    "unit": "mealie @frontend",
+    "root": "frontend",
+    "manifest": "frontend/package.json",
+    "kind": "npm-package+pnpm-workspace",
+    "says": null,
+    "languages": [
+     "typescript",
+     "vue",
+     "javascript"
+    ],
+    "files": 568,
+    "tools": [
+     "node",
+     "npm",
+     "pnpm",
+     "typescript"
+    ],
+    "frameworks": [
+     "nuxtjs",
+     "vue",
+     "vuetify"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "pnpm run dev",
+     "pnpm run start"
+    ],
+    "commands": [
+     "dev",
+     "build",
+     "start",
+     "generate",
+     "lint:js",
+     "lint:security",
+     "lint",
+     "lint:log",
+     "test",
+     "test:ci",
+     "test:coverage",
+     "test:ui",
+     "cleanup"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "otel-demo": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "accounting",
+    "unit": "Accounting",
+    "root": "src/accounting",
+    "manifest": "src/accounting/Accounting.csproj",
+    "kind": "dotnet-project+dotnet-solution",
+    "says": null,
+    "languages": [
+     "csharp"
+    ],
+    "files": 5,
+    "tools": [
+     "c#",
+     "docker",
+     "dotnet",
+     "dotnet-target"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "cart@src/cart",
+    "unit": "cart @src/cart",
+    "root": "src/cart",
+    "manifest": "src/cart/cart.slnx",
+    "kind": "dotnet-solution",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "dotnet"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "cart@src/cart/src",
+    "unit": "cart @src/cart/src",
+    "root": "src/cart/src",
+    "manifest": "src/cart/src/cart.csproj",
+    "kind": "dotnet-project",
+    "says": null,
+    "languages": [
+     "csharp"
+    ],
+    "files": 7,
+    "tools": [
+     "c#",
+     "docker",
+     "dotnet",
+     "dotnet-target"
+    ],
+    "frameworks": [
+     "aspnetcore"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "cart-tests",
+    "unit": "cart.tests",
+    "root": "src/cart/tests",
+    "manifest": "src/cart/tests/cart.tests.csproj",
+    "kind": "dotnet-project",
+    "says": null,
+    "languages": [
+     "csharp"
+    ],
+    "files": 1,
+    "tools": [
+     "c#",
+     "dotnet",
+     "dotnet-target"
+    ],
+    "frameworks": [
+     "aspnetcore"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "currency",
+    "unit": "currency",
+    "root": "src/currency",
+    "manifest": "src/currency/CMakeLists.txt",
+    "kind": "cmake-project",
+    "says": null,
+    "languages": [
+     "cpp"
+    ],
+    "files": 4,
+    "tools": [
+     "c++",
+     "cmake",
+     "docker"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "currency-proto",
+    "unit": "currency-proto",
+    "root": "src/currency/genproto",
+    "manifest": "src/currency/genproto/CMakeLists.txt",
+    "kind": "cmake-project",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "cmake",
+     "docker"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "email",
+    "unit": "email",
+    "root": "src/email",
+    "manifest": "src/email/Gemfile",
+    "kind": "ruby-bundle",
+    "says": null,
+    "languages": [
+     "html"
+    ],
+    "files": 1,
+    "tools": [
+     "bundler",
+     "docker",
+     "ruby"
+    ],
+    "frameworks": [
+     "sinatra"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "flagd-ui",
+    "unit": "flagd_ui",
+    "root": "src/flagd-ui",
+    "manifest": "src/flagd-ui/mix.exs",
+    "kind": "mix-project",
+    "says": null,
+    "languages": [
+     "css",
+     "javascript"
+    ],
+    "files": 2,
+    "tools": [
+     "docker",
+     "elixir",
+     "mix",
+     "node"
+    ],
+    "frameworks": [
+     "exunit",
+     "phoenix",
+     "phoenix-liveview"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "fraud-detection",
+    "unit": "fraud-detection",
+    "root": "src/fraud-detection",
+    "manifest": "src/fraud-detection/build.gradle.kts",
+    "kind": "gradle-build+gradle-project",
+    "says": null,
+    "languages": [
+     "kotlin"
+    ],
+    "files": 3,
+    "tools": [
+     "docker",
+     "gradle",
+     "java",
+     "kotlin"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "frontend",
+    "unit": "frontend",
+    "root": "src/frontend",
+    "manifest": "src/frontend/package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "typescript",
+     "javascript",
+     "css"
+    ],
+    "files": 112,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "nextjs",
+     "react"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "npm run dev",
+     "npm run start"
+    ],
+    "commands": [
+     "dev",
+     "build",
+     "start",
+     "lint",
+     "cy:open",
+     "grpc:generate"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "github-com-open-telemetry-opentelemetry-demo-src-checkout",
+    "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "root": "src/checkout",
+    "manifest": "src/checkout/go.mod",
+    "kind": "go-module",
+    "says": null,
+    "languages": [
+     "go"
+    ],
+    "files": 8,
+    "tools": [
+     "docker",
+     "go"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "github-com-open-telemetry-opentelemetry-specification-internal-tools",
+    "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+    "root": "internal/tools",
+    "manifest": "internal/tools/go.mod",
+    "kind": "go-module",
+    "says": null,
+    "languages": [
+     "python",
+     "go"
+    ],
+    "files": 3,
+    "tools": [
+     "go",
+     "python"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "github-com-opentelemetry-opentelemetry-demo-src-product-catalog",
+    "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "root": "src/product-catalog",
+    "manifest": "src/product-catalog/go.mod",
+    "kind": "go-module",
+    "says": null,
+    "languages": [
+     "go"
+    ],
+    "files": 6,
+    "tools": [
+     "docker",
+     "go"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "opentelemetry-demo",
+    "unit": "opentelemetry-demo",
+    "root": ".",
+    "manifest": "package.json",
+    "kind": "npm-package",
+    "says": null,
+    "languages": [
+     "python",
+     "html",
+     "sql"
+    ],
+    "files": 28,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "python"
+    ],
+    "frameworks": [
+     "aiohttp",
+     "fastapi",
+     "fastmcp",
+     "flask",
+     "gradio",
+     "mkdocs",
+     "starlette"
+    ],
+    "surfaces": [],
+    "entries": [
+     "compose.agent.yaml:101 compose.services chatbot",
+     "compose.agent.yaml:138 compose.services frontend-proxy",
+     "compose.agent.yaml:144 compose.services load-generator",
+     "compose.agent.yaml:16 compose.services agent",
+     "compose.agent.yaml:69 compose.services mcp",
+     "compose.full.yaml:12 compose.services accounting",
+     "compose.full.yaml:130 compose.services checkout",
+     "compose.full.yaml:139 compose.services otel-collector"
+    ],
+    "starts": [],
+    "commands": [
+     "all",
+     "misspell",
+     "misspell-correction",
+     "markdownlint",
+     "install-yamllint",
+     "yamllint",
+     "checklicense",
+     "addlicense",
+     "checklinks",
+     "check",
+     "fix",
+     "chlog-new",
+     "chlog-validate",
+     "chlog-preview",
+     "chlog-update",
+     "install-tools",
+     "build",
+     "build-agentic",
+     "build-and-push",
+     "create-multiplatform-builder"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "opentelemetry-demo-ad",
+    "unit": "opentelemetry-demo-ad",
+    "root": "src/ad",
+    "manifest": "src/ad/build.gradle",
+    "kind": "gradle-build+gradle-project",
+    "says": null,
+    "languages": [
+     "java"
+    ],
+    "files": 4,
+    "tools": [
+     "docker",
+     "gradle",
+     "java"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "opentelemetry-demo-recommendation",
+    "unit": "opentelemetry-demo-recommendation",
+    "root": "src/recommendation",
+    "manifest": "src/recommendation/build.gradle",
+    "kind": "gradle-build+gradle-project",
+    "says": null,
+    "languages": [
+     "java"
+    ],
+    "files": 5,
+    "tools": [
+     "docker",
+     "gradle",
+     "java"
+    ],
+    "frameworks": [
+     "spring-boot"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "openteletry-demo-quote",
+    "unit": "openteletry-demo/quote",
+    "root": "src/quote",
+    "manifest": "src/quote/composer.json",
+    "kind": "composer-package",
+    "says": "Quote Service part of OpenTelemetry Demo",
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "composer",
+     "docker",
+     "php"
+    ],
+    "frameworks": [
+     "slim"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "payment",
+    "unit": "payment",
+    "root": "src/payment",
+    "manifest": "src/payment/package.json",
+    "kind": "npm-package",
+    "says": "Payment Service",
+    "languages": [
+     "javascript"
+    ],
+    "files": 3,
+    "tools": [
+     "docker",
+     "node",
+     "npm"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "npm run start"
+    ],
+    "commands": [
+     "start"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "react-native-app@src/react-native-app",
+    "unit": "react-native-app @src/react-native-app",
+    "root": "src/react-native-app",
+    "manifest": "src/react-native-app/Gemfile",
+    "kind": "ruby-bundle",
+    "says": null,
+    "languages": [
+     "typescript",
+     "javascript"
+    ],
+    "files": 36,
+    "tools": [
+     "bundler",
+     "docker",
+     "node",
+     "ruby",
+     "typescript"
+    ],
+    "frameworks": [
+     "expojs",
+     "react",
+     "react-native"
+    ],
+    "surfaces": [
+     "android"
+    ],
+    "entries": [],
+    "starts": [
+     "npm run start"
+    ],
+    "commands": [
+     "start",
+     "android",
+     "ios",
+     "web",
+     "lint"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "shipping",
+    "unit": "shipping",
+    "root": "src/shipping",
+    "manifest": "src/shipping/Cargo.toml",
+    "kind": "cargo-crate",
+    "says": null,
+    "languages": [
+     "rust"
+    ],
+    "files": 7,
+    "tools": [
+     "cargo",
+     "docker",
+     "rust"
+    ],
+    "frameworks": [
+     "actixweb"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "python-semver": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "semver",
+    "unit": "semver",
+    "root": ".",
+    "manifest": "pyproject.toml",
+    "kind": "python-package",
+    "says": "Python helper for Semantic Versioning (https://semver.org)",
+    "languages": [
+     "python"
+    ],
+    "files": 35,
+    "tools": [
+     "python"
+    ],
+    "frameworks": [
+     "sphinx"
+    ],
+    "surfaces": [],
+    "entries": [
+     "src/semver/cli.py:155 project.scripts pysemver"
+    ],
+    "starts": [
+     "pysemver"
+    ],
+    "commands": [
+     "sdist",
+     "help",
+     "pysemver",
+     "testenv",
+     "mypy",
+     "docstrings",
+     "checks",
+     "docs",
+     "man",
+     "prepare-dist",
+     "changelog"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "simplenote-electron": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "project",
+    "unit": "project",
+    "root": ".",
+    "manifest": "Gemfile",
+    "kind": "ruby-bundle",
+    "says": null,
+    "languages": [
+     "typescript",
+     "css",
+     "javascript"
+    ],
+    "files": 324,
+    "tools": [
+     "bundler",
+     "docker",
+     "node",
+     "ruby",
+     "typescript"
+    ],
+    "frameworks": [
+     "electron",
+     "react"
+    ],
+    "surfaces": [
+     "webview"
+    ],
+    "entries": [
+     "docker-compose.yml:11 compose.services dev",
+     "docker-compose.yml:4 compose.services install"
+    ],
+    "starts": [
+     "npm exec electron .",
+     "npm run dev",
+     "npm run start"
+    ],
+    "commands": [
+     "start",
+     "dev",
+     "dev-server",
+     "test",
+     "build",
+     "build-app",
+     "build-if-not-exists",
+     "build-if-changed",
+     "osx",
+     "linux",
+     "win32",
+     "package",
+     "package-win32",
+     "package-osx",
+     "package-linux",
+     "install",
+     "node_modules",
+     "config.json",
+     "config-release",
+     "format"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "simplenote@.",
+    "unit": "simplenote @.",
+    "root": ".",
+    "manifest": "package.json",
+    "kind": "npm-package",
+    "says": "Simplenote is an easy way to keep notes, lists, ideas and more. Your notes stay in sync with all your devices for free.",
+    "languages": [
+     "typescript",
+     "css",
+     "javascript"
+    ],
+    "files": 324,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "electron",
+     "react"
+    ],
+    "surfaces": [
+     "webview"
+    ],
+    "entries": [],
+    "starts": [
+     "npm exec electron .",
+     "npm run dev",
+     "npm run start"
+    ],
+    "commands": [
+     "start",
+     "dev",
+     "dev-server",
+     "test",
+     "build",
+     "build-app",
+     "build-if-not-exists",
+     "build-if-changed",
+     "osx",
+     "linux",
+     "win32",
+     "package",
+     "package-win32",
+     "package-osx",
+     "package-linux",
+     "install",
+     "node_modules",
+     "config.json",
+     "config-release",
+     "format"
+    ],
+    "uses": [],
+    "used_by": []
+   },
+   {
+    "id": "simplenote@vip",
+    "unit": "simplenote @vip",
+    "root": "vip",
+    "manifest": "vip/package.json",
+    "kind": "npm-package",
+    "says": "Simplenote is an easy way to keep notes, lists, ideas and more. Your notes stay in sync with all your devices for free.",
+    "languages": [
+     "javascript"
+    ],
+    "files": 1,
+    "tools": [
+     "node",
+     "npm"
+    ],
+    "frameworks": [
+     "express"
+    ],
+    "surfaces": [],
+    "entries": [],
+    "starts": [
+     "npm run start"
+    ],
+    "commands": [
+     "start",
+     "build"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "tududi": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "tududi",
+    "unit": "tududi",
+    "root": ".",
+    "manifest": "package.json",
+    "kind": "npm-package",
+    "says": "Self-hosted task management with hierarchical organization, multi-language support, and Telegram integration.",
+    "languages": [
+     "javascript",
+     "typescript",
+     "html"
+    ],
+    "files": 1708,
+    "tools": [
+     "docker",
+     "node",
+     "npm",
+     "typescript"
+    ],
+    "frameworks": [
+     "express",
+     "react"
+    ],
+    "surfaces": [],
+    "entries": [
+     "docker-compose.dev.yml:11 compose.services db",
+     "docker-compose.dev.yml:29 compose.services tududi",
+     "docker-compose.yml:10 compose.services db",
+     "docker-compose.yml:26 compose.services tududi",
+     "docs/examples/docker-compose.hosted.yml:16 compose.services caddy",
+     "docs/examples/docker-compose.hosted.yml:32 compose.services db",
+     "docs/examples/docker-compose.hosted.yml:52 compose.services web",
+     "docs/examples/docker-compose.hosted.yml:74 compose.services worker"
+    ],
+    "starts": [
+     "npm run start"
+    ],
+    "commands": [
+     "db",
+     "tududi",
+     "caddy",
+     "web",
+     "worker",
+     "start",
+     "build",
+     "pre-push",
+     "pre-release",
+     "test",
+     "test:ui",
+     "test:ui:mode",
+     "test:ui:headed",
+     "test:watch",
+     "test:coverage",
+     "frontend:dev",
+     "frontend:build",
+     "frontend:test",
+     "frontend:test:watch",
+     "frontend:test:coverage"
+    ],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ },
+ "zls": {
+  "schema": "daodan/box/runnable-input/v1",
+  "modules": [
+   {
+    "id": "zls",
+    "unit": "zls",
+    "root": ".",
+    "manifest": "build.zig.zon",
+    "kind": "zig-package",
+    "says": null,
+    "languages": [],
+    "files": 0,
+    "tools": [
+     "zig"
+    ],
+    "frameworks": [],
+    "surfaces": [],
+    "entries": [],
+    "starts": [],
+    "commands": [],
+    "uses": [],
+    "used_by": []
+   }
+  ]
+ }
+}

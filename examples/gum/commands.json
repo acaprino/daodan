@@ -126,40 +126,14 @@
         ".",
         "input"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "main.go:32",
-        "input/command.go:19",
-        "README.md:188"
-      ],
-      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
+      "source": "convention",
+      "grade": "dichiarato",
       "what": "Runs the pinned input command directly.",
       "in_daodan": "not measured",
       "surface": "tui",
-      "interactive": true
-    },
-    {
-      "kind": "builds",
-      "unit": "charm.land/gum/v2",
-      "root": ".",
-      "argv": [
-        "go",
-        "build",
-        "-o",
-        "gum",
-        "."
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "go.mod:1",
-        "main.go:32",
-        "Dockerfile:2"
-      ],
-      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
-      "what": "Builds the local terminal CLI executable.",
-      "in_daodan": "not measured"
+      "interactive": true,
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2"
     },
     {
       "kind": "tests",
@@ -170,17 +144,31 @@
         "test",
         "./..."
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "go.mod:1",
-        "filter/filter_test.go:10"
-      ],
-      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
-      "what": "Runs Go tests for the pinned module.",
-      "in_daodan": "not measured",
       "runner": "go test",
-      "scope": "unit"
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2",
+      "evidence": "filter/filter_test.go:10",
+      "what": "Runs the Go unit tests of the module (the filter package).",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "source": "convention",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/gum/v2",
+      "what": "Compiles every package of the module, including the gum binary.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

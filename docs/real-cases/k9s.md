@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 3 |
 | stores | 2 |
-| declared commands | 10 |
-| proposed commands | 2 |
+| declared commands | 11 |
+| proposed commands | 0 |
 | environment variables | 7 |
 | of which secret | 1 |
 | logins | 0 |
@@ -220,9 +220,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | technologies |
-| --- | --- | --- | --- | --- | --- | --- |
-| github.com/derailed/k9s | . | go | go.mod | go.sum | go | go, cobra, tview, tcell, kubernetes, client-go, make |
+| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/derailed/k9s | tui | . | go | go.mod | go.sum | go | go, cobra, tview, tcell, kubernetes, client-go, make | yes | K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters. |
 
 ## 7. Edges between modules
 
@@ -284,25 +284,23 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | also_in | needs | before | runner | surface | from_docs |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| prepares | github.com/derailed/k9s |  | . | go, mod, download | project | dichiarato | .goreleaser.yml:7 | go mod download | Download Go dependencies as configured in the release hooks and Docker builder. | not measured | Dockerfile:12 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` |  |  |  |  |
-| prepares | github.com/derailed/k9s |  | . | go, generate, ./... | project | dichiarato | .goreleaser.yml:8 | go generate ./... | Run the generation hook declared for the release pipeline. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` | `[{"argv": ["go", "mod", "download"], "root": ".", "declared_in": ".goreleaser.yml:7"}]` |  |  |  |
-| tests | github.com/derailed/k9s |  | . | make, test | ci | dichiarato | .github/workflows/test.yml:31 | run: make test | Clear the Go test cache and run all packages using the Go test runner. Representative context and cache tests use synthetic fixtures. | not measured | Makefile:25 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}]}` | `[{"argv": ["go", "env", "-w", "CGO_ENABLED=0"], "root": ".", "declared_in": ".github/workflows/test.yml:28"}]` | Go testing (go test ./...) |  |  |
-| tests | github.com/derailed/k9s |  | . | go, test, ./... | project | dichiarato | Makefile:25 | go test ./... | Run all Go package tests without the Make target’s separate cache-clear step. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` |  | Go testing |  |  |
-| tests | github.com/derailed/k9s |  | . | make, cover | project | dichiarato | Makefile:31 | cover: | Run the Go test suite with coverage and render the HTML report from cov.out. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}]}` |  | Go testing and go tool cover |  |  |
-| builds | github.com/derailed/k9s |  | . | make, build | project | dichiarato | Makefile:38 | -o ${OUTPUT_BIN} main.go | Build execs/k9s by default, using netgo and embedded version, commit and date. | not measured | Dockerfile:17 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}, {"name": "Git for the default build commit value", "at": "Makefile:8"}, {"name": "Date utility for default build timestamp", "at": "Makefile:19"}]}` |  |  |  |  |
-| builds | github.com/derailed/k9s |  | . | make, imgx | project | dichiarato | Makefile:44 | docker buildx build --platform | Request a Buildx image build through the declared Make target and load the result into the local image store. | not measured |  | `{"tools": [{"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}, {"name": "Docker Buildx with a builder and image store supporting the selected platforms and --load", "at": "Makefile:44"}]}` |  |  |  |  |
-| starts | github.com/derailed/k9s | Terminal display | . | k9s | convention | dichiarato | internal/config/files.go:27 | AppName = "k9s" | Open the installed terminal application. The active authorized Kubernetes context determines which resource views can load. | not measured | main.go:44, Dockerfile:35 | `{"devices": [{"name": "Interactive terminal", "at": "internal/ui/app.go:36"}], "services": [{"name": "Reachable authorized Kubernetes API for a live resource view", "at": "cmd/root.go:147"}], "files": [{"name": "Existing kubeconfig or equivalent configured client-go context for a live resource view", "at": "internal/client/config.go:100"}]}` |  |  | tui |  |
-| debug | github.com/derailed/k9s |  | . | k9s, info | project | dichiarato | cmd/info.go:21 | Use:   "info" | Print K9s file and configuration locations using its diagnostic subcommand. | not measured |  |  |  |  |  |  |
-| starts | github.com/derailed/k9s | Terminal display | . | k9s, --readonly | project | dichiarato | README.md:317 | k9s --readonly | Opens the installed terminal application with cluster modification controls disabled. | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "internal/ui/app.go:36"}], "services": [{"name": "Reachable authorized Kubernetes API for a live resource view", "at": "cmd/root.go:147"}], "files": [{"name": "Existing kubeconfig or equivalent configured client-go context for a live resource view", "at": "internal/client/config.go:100"}]}` |  |  | tui | yes |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | also_in | needs | before | runner | scope | surface | from_docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| prepares | github.com/derailed/k9s |  | . | go, mod, download | project | dichiarato | .goreleaser.yml:7 | go mod download | Download Go dependencies as configured in the release hooks and Docker builder. | not measured | Dockerfile:12 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` |  |  |  |  |  |
+| prepares | github.com/derailed/k9s |  | . | go, generate, ./... | project | dichiarato | .goreleaser.yml:8 | go generate ./... | Run the generation hook declared for the release pipeline. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` | `[{"argv": ["go", "mod", "download"], "root": ".", "declared_in": ".goreleaser.yml:7"}]` |  |  |  |  |
+| tests | github.com/derailed/k9s |  | . | make, test | ci | dichiarato | .github/workflows/test.yml:31 | run: make test | Clear the Go test cache and run all packages using the Go test runner. Representative context and cache tests use synthetic fixtures. | not measured | Makefile:25 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}]}` | `[{"argv": ["go", "env", "-w", "CGO_ENABLED=0"], "root": ".", "declared_in": ".github/workflows/test.yml:28"}]` | go test | unit |  |  |
+| tests | github.com/derailed/k9s |  | . | go, test, ./... | project | dichiarato | Makefile:25 | go test ./... | Run all Go package tests without the Make target’s separate cache-clear step. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}]}` |  | go test | unit |  |  |
+| tests | github.com/derailed/k9s |  | . | make, cover | project | dichiarato | Makefile:31 | cover: | Run the Go test suite with coverage and render the HTML report from cov.out. | not measured |  | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}]}` |  | go test | unit |  |  |
+| builds | github.com/derailed/k9s |  | . | make, build | project | dichiarato | Makefile:38 | -o ${OUTPUT_BIN} main.go | Build execs/k9s by default, using netgo and embedded version, commit and date. | not measured | Dockerfile:17 | `{"tools": [{"name": "Go 1.26.10 or compatible toolchain", "at": "go.mod:3"}, {"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}, {"name": "Git for the default build commit value", "at": "Makefile:8"}, {"name": "Date utility for default build timestamp", "at": "Makefile:19"}]}` |  |  |  |  |  |
+| builds | github.com/derailed/k9s |  | . | make, imgx | project | dichiarato | Makefile:44 | docker buildx build --platform | Request a Buildx image build through the declared Make target and load the result into the local image store. | not measured |  | `{"tools": [{"name": "Make and POSIX-compatible recipe shell", "at": "Makefile:25"}, {"name": "Docker Buildx with a builder and image store supporting the selected platforms and --load", "at": "Makefile:44"}]}` |  |  |  |  |  |
+| debug | github.com/derailed/k9s |  | . | k9s, info | project | dichiarato | cmd/info.go:21 | Use:   "info" | Print K9s file and configuration locations using its diagnostic subcommand. | not measured |  |  |  |  |  |  |  |
+| starts | github.com/derailed/k9s | Terminal display | . | k9s, --readonly | project | dichiarato | README.md:317 | k9s --readonly | Opens the installed terminal application with cluster modification controls disabled. | not measured |  | `{"devices": [{"name": "Interactive terminal", "at": "internal/ui/app.go:36"}], "services": [{"name": "Reachable authorized Kubernetes API for a live resource view", "at": "cmd/root.go:147"}], "files": [{"name": "Existing kubeconfig or equivalent configured client-go context for a live resource view", "at": "internal/client/config.go:100"}]}` |  |  |  | tui | yes |
+| starts | github.com/derailed/k9s |  | . | ./execs/k9s | project | dichiarato | README.md:197 | make build && ./execs/k9s | Builds the binary from source and starts the terminal UI. | not measured |  |  | `[{"root": ".", "argv": ["make", "build"], "declared_in": "README.md:197"}]` |  |  | tui |  |
+| debug | github.com/derailed/k9s |  | . | k9s, -l, debug | project | dichiarato | README.md:360 | k9s -l debug | Starts K9s with debug logging. | not measured |  |  |  |  |  | tui |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | in_daodan | rests_on | before | needs | surface |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | github.com/derailed/k9s | Terminal display | . | ./execs/k9s, --readonly | proposal | proposto | Start the binary produced by Make in the declared read-only interface mode. | Combine the default native build output with the read-only CLI flag for a local verification launch. | not measured | cmd/root.go:269, Makefile:4, Makefile:38 | `[{"argv": ["make", "build"], "root": ".", "declared_in": "Makefile:35"}]` | `{"devices": [{"name": "Interactive terminal", "at": "internal/ui/app.go:36"}], "services": [{"name": "Reachable authorized Kubernetes API for a live resource view", "at": "cmd/root.go:147"}], "files": [{"name": "Existing kubeconfig or equivalent configured client-go context for a live resource view", "at": "internal/client/config.go:100"}]}` | tui |
-| debug | github.com/derailed/k9s | Terminal display | . | k9s, --readonly, --logLevel, debug | proposal | proposto | Start the installed terminal application with debug detail written to the selected K9s log file. | Cobra exposes both read-only mode and debug logging, which can be combined to inspect startup and refresh behavior. | not measured | cmd/root.go:215, cmd/root.go:217, cmd/root.go:221, cmd/root.go:269 |  | `{"devices": [{"name": "Interactive terminal", "at": "internal/ui/app.go:36"}], "services": [{"name": "Reachable authorized Kubernetes API for a live resource view", "at": "cmd/root.go:147"}], "files": [{"name": "Existing kubeconfig or equivalent configured client-go context for a live resource view", "at": "internal/client/config.go:100"}]}` | tui |
+None.
 
 ## 16. Environment variables and credentials
 

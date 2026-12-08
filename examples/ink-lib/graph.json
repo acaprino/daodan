@@ -20,7 +20,10 @@
         "yoga-layout",
         "tsx",
         "node-pty"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal."
     }
   ],
   "module_edges": [],

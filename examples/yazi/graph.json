@@ -31,7 +31,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Actor layer of Yazi: the handlers that carry out the file manager's commands on its state."
     },
     {
       "name": "yazi-adapter",
@@ -56,7 +59,10 @@
         "ratatui",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Image adapter of Yazi: shows images in the terminal through the Kitty, iTerm2, Sixel and other protocols."
     },
     {
       "name": "yazi-binding",
@@ -93,7 +99,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Lua bindings of Yazi: exposes its types and functions to the Lua plugin runtime."
     },
     {
       "name": "yazi-boot",
@@ -115,7 +124,10 @@
         "cargo",
         "clap",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Bootstrapper of Yazi: parses the startup arguments and prepares the paths and state the program starts with."
     },
     {
       "name": "yazi-build",
@@ -140,7 +152,10 @@
       "start": {
         "command": "cargo xtask --help",
         "declared_in": ".cargo/config.toml:2"
-      }
+      },
+      "runnable": false,
+      "type": "tooling",
+      "description": "Yazi's build system, run as cargo xtask: builds, packages and installs the yazi and ya binaries."
     },
     {
       "name": "yazi-cli",
@@ -172,7 +187,10 @@
       "start": {
         "command": "cargo run --bin ya -- --help",
         "declared_in": "yazi-cli/Cargo.toml:2"
-      }
+      },
+      "runnable": true,
+      "type": "cli",
+      "description": "The ya command line: sends DDS messages to running Yazi instances and manages plugin and flavor packages."
     },
     {
       "name": "yazi-codegen",
@@ -196,7 +214,10 @@
         "quote",
         "rust",
         "syn"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Procedural macro crate of Yazi: generates code for its crates at compile time."
     },
     {
       "name": "yazi-config",
@@ -232,7 +253,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Configuration parser of Yazi: reads yazi.toml, keymap.toml, theme.toml and the other settings files."
     },
     {
       "name": "yazi-core",
@@ -265,7 +289,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Core logic of Yazi: the manager, tabs, tasks and the other state of the file manager."
     },
     {
       "name": "yazi-dds",
@@ -292,7 +319,10 @@
         "serde_json",
         "tokio",
         "uds_windows"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Data distribution service of Yazi: the IPC events and messages between instances and with ya."
     },
     {
       "name": "yazi-emulator",
@@ -314,7 +344,10 @@
         "cargo",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Terminal emulator database of Yazi: detects the terminal and its capabilities."
     },
     {
       "name": "yazi-ffi",
@@ -339,7 +372,10 @@
         "rust",
         "serde",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Foreign function interface of Yazi to system libraries."
     },
     {
       "name": "yazi-fm",
@@ -375,7 +411,10 @@
       "start": {
         "command": "cargo run --bin yazi",
         "declared_in": "yazi-fm/Cargo.toml:2"
-      }
+      },
+      "runnable": true,
+      "type": "tui",
+      "description": "The yazi program: the Ratatui terminal file manager."
     },
     {
       "name": "yazi-fs",
@@ -409,7 +448,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "File system layer of Yazi: files, folders, sorting, filters and operations on local paths."
     },
     {
       "name": "yazi-headless",
@@ -431,7 +473,10 @@
         "cargo",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Headless initialisation of Yazi: sets up its shared services, config, DDS and plugins without the terminal interface, for ya and completions."
     },
     {
       "name": "yazi-macro",
@@ -452,7 +497,10 @@
       "technologies": [
         "cargo",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Declarative macros shared by Yazi's crates."
     },
     {
       "name": "yazi-packing",
@@ -474,7 +522,10 @@
         "cargo",
         "cargo-deb",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "config",
+      "description": "Packaging metadata crate with an empty library: the cargo-deb settings for Yazi's Debian package."
     },
     {
       "name": "yazi-parser",
@@ -500,7 +551,10 @@
         "rust",
         "serde",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Parser of Yazi's command and form arguments."
     },
     {
       "name": "yazi-plugin",
@@ -535,7 +589,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Plugin system of Yazi: the Lua runtime that loads built-in and user plugins, previewers and fetchers."
     },
     {
       "name": "yazi-proxy",
@@ -557,7 +614,10 @@
         "cargo",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Event proxy of Yazi: sends commands to the other layers of the program."
     },
     {
       "name": "yazi-runner",
@@ -582,7 +642,10 @@
         "rust",
         "syntect",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Lua runner of Yazi: runs plugin code for previewers, preloaders and other isolated tasks."
     },
     {
       "name": "yazi-scheduler",
@@ -608,7 +671,10 @@
         "rust",
         "serde",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Task scheduler of Yazi: queues and runs file operations, plugins and preloads in the background."
     },
     {
       "name": "yazi-sftp",
@@ -632,7 +698,10 @@
         "rust",
         "serde",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "SFTP client of Yazi, used by its virtual file system for remote servers."
     },
     {
       "name": "yazi-shared",
@@ -664,7 +733,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Shared library of Yazi: common types, URLs, events and helpers."
     },
     {
       "name": "yazi-shim",
@@ -701,7 +773,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Shims of Yazi over third-party crates."
     },
     {
       "name": "yazi-term",
@@ -727,7 +802,10 @@
         "serde",
         "signal-hook",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Cross-platform virtual terminal of Yazi."
     },
     {
       "name": "yazi-tty",
@@ -751,7 +829,10 @@
         "mlua",
         "ratatui",
         "rust"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "TTY access layer of Yazi: reads and writes the terminal device."
     },
     {
       "name": "yazi-tui",
@@ -774,7 +855,10 @@
         "ratatui",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Terminal user interface layer of Yazi on Ratatui."
     },
     {
       "name": "yazi-version",
@@ -796,7 +880,10 @@
         "cargo",
         "rust",
         "vergen-gitcl"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Version information of Yazi, from the build and git."
     },
     {
       "name": "yazi-vfs",
@@ -828,7 +915,10 @@
         "declared_in": "AGENTS.md:61",
         "runner": "cargo test",
         "source": "convention"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Virtual file system of Yazi: local and SFTP providers behind one interface."
     },
     {
       "name": "yazi-watcher",
@@ -851,7 +941,10 @@
         "notify",
         "rust",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "File watcher of Yazi: reloads folders and files when they change."
     },
     {
       "name": "yazi-widgets",
@@ -878,7 +971,10 @@
         "rust",
         "serde",
         "tokio"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "User interface widgets of Yazi: input, clipboard and other reusable components."
     }
   ],
   "module_edges": [

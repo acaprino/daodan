@@ -36,7 +36,10 @@
         "helm",
         "jbang",
         "sonarcloud"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Maven parent of the Quarkus Super Heroes sample, with the Compose, Kubernetes and Helm deployments of the whole system."
     },
     {
       "name": "io.quarkus.sample.super-heroes:event-statistics",
@@ -96,7 +99,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Quarkus service that consumes fight events from Kafka and shows live statistics on a web page over WebSockets."
     },
     {
       "name": "io.quarkus.sample.super-heroes:grpc-locations",
@@ -155,7 +161,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Kotlin Quarkus gRPC service that serves the fight locations stored in MariaDB."
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-fights",
@@ -224,7 +233,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Quarkus REST service that picks heroes, villains and locations, runs fights, stores them in MongoDB and publishes them to Kafka."
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-heroes",
@@ -287,7 +299,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Reactive Quarkus REST service for heroes in PostgreSQL, with a Qute administration page."
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-narration",
@@ -343,7 +358,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "Quarkus REST service that narrates a fight with an LLM through LangChain4j."
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-villains",
@@ -406,7 +424,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Quarkus REST service for villains in PostgreSQL, with a Qute administration page."
     },
     {
       "name": "io.quarkus.sample.super-heroes:ui-super-heroes",
@@ -465,7 +486,10 @@
         "red-hat-openshift",
         "knative",
         "helm"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Quarkus application that serves the React user interface of the fights through Quinoa."
     },
     {
       "name": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
@@ -502,7 +526,10 @@
         "eslint",
         "jest",
         "testing-library"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "React single-page frontend where users start fights between a random hero and villain and see recent fights."
     },
     {
       "name": "io.quarkus.sample.super-heroes:jmeter-scripts",
@@ -522,7 +549,10 @@
       ],
       "technologies": [
         "jmeter"
-      ]
+      ],
+      "runnable": false,
+      "type": "benchmark",
+      "description": "JMeter load test plans run against the fight service."
     },
     {
       "name": "io.quarkus.sample.super-heroes:docs",
@@ -550,7 +580,10 @@
         "maven",
         "quarkus",
         "roq"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Roq (Quarkus) static site of the project's documentation."
     }
   ],
   "module_edges": [

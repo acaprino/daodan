@@ -104,7 +104,7 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "runner": "Vitest",
+      "runner": "vitest",
       "from_docs": true,
       "before": [
         {
@@ -115,7 +115,8 @@
           ],
           "declared_in": ".github/workflows/test.yml:24"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": "zustand",
@@ -132,7 +133,7 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "runner": "Vitest",
+      "runner": "vitest",
       "before": [
         {
           "root": ".",
@@ -142,7 +143,8 @@
           ],
           "declared_in": ".github/workflows/test.yml:24"
         }
-      ]
+      ],
+      "scope": "unit"
     },
     {
       "unit": "zustand-starter",
@@ -243,11 +245,6 @@
   "environment": [],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "what": "Standalone launch of the root library",
-      "why": "The package is imported into applications. The two Vite packages can be started independently."
-    },
     {
       "class": "outside_repository",
       "what": "Local documentation server",

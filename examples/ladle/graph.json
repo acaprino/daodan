@@ -17,7 +17,10 @@
         "turborepo",
         "typescript",
         "eslint"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release."
     },
     {
       "name": "example",
@@ -32,7 +35,10 @@
         "pnpm",
         "ladle",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "example",
+      "description": "Example story catalogue served and built with the ladle command."
     },
     {
       "name": "@ladle/react",
@@ -52,7 +58,10 @@
         "babel",
         "koa",
         "vitest"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite."
     },
     {
       "name": "website",
@@ -68,7 +77,10 @@
         "pnpm",
         "docusaurus",
         "react"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "The Ladle documentation site, built with Docusaurus."
     },
     {
       "name": "test-addons",
@@ -82,7 +94,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests."
     },
     {
       "name": "test-babel",
@@ -96,7 +111,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests."
     },
     {
       "name": "test-config",
@@ -110,7 +128,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests."
     },
     {
       "name": "test-config-ts",
@@ -124,7 +145,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests."
     },
     {
       "name": "test-css",
@@ -138,7 +162,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests."
     },
     {
       "name": "test-decorators",
@@ -152,7 +179,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests."
     },
     {
       "name": "test-playwright",
@@ -166,7 +196,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests."
     },
     {
       "name": "@ladle/playwright-config",
@@ -180,7 +213,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port)."
     },
     {
       "name": "test-programmatic",
@@ -195,7 +231,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests."
     },
     {
       "name": "test-provider",
@@ -209,7 +248,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests."
     },
     {
       "name": "test-baseweb",
@@ -223,7 +265,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests."
     },
     {
       "name": "test-msw",
@@ -237,7 +282,10 @@
       "technologies": [
         "pnpm",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": "test",
+      "description": "End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests."
     }
   ],
   "module_edges": [

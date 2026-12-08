@@ -466,7 +466,8 @@
       },
       "what": "Drives the iOS app on a simulator with the Maestro flow shared with Android.",
       "note": "UDID is a variable of the step, the last available iPhone simulator (ios.yml:74). No surface: Daodan's list has none for iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -549,7 +550,8 @@
       },
       "what": "Builds and installs the watch app on the connected watch.",
       "note": "It installs and does not launch. No surface: Daodan's list has none for Wear OS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "android"
     },
     {
       "kind": "starts",
@@ -635,7 +637,8 @@
       },
       "what": "Starts the iOS app on the booted simulator.",
       "note": "No surface: Daodan's list has none for iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -793,7 +796,6 @@
         "./gradlew",
         ":backend:run"
       ],
-      "surface": "web",
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -841,7 +843,6 @@
         "-jar",
         "backend-all.jar"
       ],
-      "surface": "web",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "backend/src/jvmMain/appengine/app.yaml:4",
@@ -1747,7 +1748,6 @@
         "-jar",
         "backend-all.jar"
       ],
-      "surface": "web",
       "source": "proposal",
       "grade": "proposto",
       "before": [
@@ -2025,12 +2025,6 @@
       "why": "The backend's routes, the MCP server and the clients hold no identity check; the Authorization header is only allowed by CORS (Server.kt:43)."
     },
     {
-      "class": "not_established",
-      "unit": null,
-      "what": "The surface of the iOS app and of the Wear OS app.",
-      "why": "Daodan's list of surfaces (web, webview, desktop, android, windows) has none for iOS and none for Wear OS: their starts and tests are written without surface."
-    },
-    {
       "class": "port_not_declared",
       "unit": ":compose-web",
       "what": "The port of the web development server.",
@@ -2104,12 +2098,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "PeopleInSpace",
-      "what": "The root project has no code and no tests.",
-      "why": "It only aggregates the modules."
-    },
-    {
-      "class": "no_tests",
       "unit": ":compose-desktop",
       "what": "The desktop app has no tests.",
       "why": "The module holds one source file, main.kt."
@@ -2125,12 +2113,6 @@
       "unit": ":db",
       "what": "The database module has no tests.",
       "why": "The module has only the commonMain sources and the SQLDelight files."
-    },
-    {
-      "class": "no_tests",
-      "unit": ":ios-export",
-      "what": "The export module has no tests.",
-      "why": "The module is one build file."
     },
     {
       "class": "no_tests",
@@ -2179,30 +2161,6 @@
       "unit": ":backend",
       "what": "API docs.",
       "why": "The backend's tests cover the people repository only."
-    },
-    {
-      "class": "not_started",
-      "unit": "PeopleInSpace",
-      "what": "The root project.",
-      "why": "It only aggregates the modules."
-    },
-    {
-      "class": "not_started",
-      "unit": ":common",
-      "what": "The shared module.",
-      "why": "A library; its console main (common/src/jvmMain/kotlin/dev/johnoreilly/commom/Main.kt) prints the people list, the README names it (line 13) and no file gives a command for it."
-    },
-    {
-      "class": "not_started",
-      "unit": ":db",
-      "what": "The database module.",
-      "why": "A library."
-    },
-    {
-      "class": "not_started",
-      "unit": ":ios-export",
-      "what": "The export module.",
-      "why": "It only generates the Swift modules of the iOS app."
     },
     {
       "class": "no_debug",

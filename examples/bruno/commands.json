@@ -22,7 +22,11 @@
         "@usebruno/app"
       ],
       "root": ".",
-      "argv": ["npm", "ci", "--legacy-peer-deps"],
+      "argv": [
+        "npm",
+        "ci",
+        "--legacy-peer-deps"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/common/setup-node-deps/action.yml:24",
@@ -35,7 +39,10 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["node", "./scripts/setup.js"],
+      "argv": [
+        "node",
+        "./scripts/setup.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:61",
@@ -46,33 +53,50 @@
     {
       "kind": "prepares",
       "unit": "@usebruno/js",
-      "targets": ["@usebruno/js", "bruno"],
+      "targets": [
+        "@usebruno/js",
+        "bruno"
+      ],
       "root": "packages/bruno-js",
-      "argv": ["node", "./src/sandbox/bundle-libraries.js"],
+      "argv": [
+        "node",
+        "./src/sandbox/bundle-libraries.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-js/package.json:14",
       "has": "\"sandbox:bundle-libraries\": \"node ./src/sandbox/bundle-libraries.js\"",
-      "also_in": [".github/actions/common/setup-node-deps/action.yml:33"],
+      "also_in": [
+        ".github/actions/common/setup-node-deps/action.yml:33"
+      ],
       "what": "Bundle browser sandbox libraries required before Electron dev startup.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
       "unit": "@usebruno/js",
-      "targets": ["@usebruno/js", "@usebruno/app"],
+      "targets": [
+        "@usebruno/js",
+        "@usebruno/app"
+      ],
       "root": ".",
       "argv": [
-        "npm", "run", "generate:script-api",
-        "--workspace=packages/bruno-js", "--",
+        "npm",
+        "run",
+        "generate:script-api",
+        "--workspace=packages/bruno-js",
+        "--",
         "--manifest-only",
-        "--manifest-out", "packages/bruno-app/src/utils/codemirror/generated/script-api-manifest.json"
+        "--manifest-out",
+        "packages/bruno-app/src/utils/codemirror/generated/script-api-manifest.json"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:81",
       "has": "\"generate:script-api-manifest\":",
-      "also_in": [".github/actions/common/setup-node-deps/action.yml:40"],
+      "also_in": [
+        ".github/actions/common/setup-node-deps/action.yml:40"
+      ],
       "what": "Generate the CodeMirror script API autocomplete manifest for @usebruno/app.",
       "in_daodan": "not measured"
     },
@@ -80,7 +104,10 @@
       "kind": "prepares",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
-      "argv": ["tsx", "scripts/generate-artifacts.ts"],
+      "argv": [
+        "tsx",
+        "scripts/generate-artifacts.ts"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-sqlite/package.json:28",
@@ -93,9 +120,12 @@
       "unit": null,
       "whole_system": true,
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "root": ".",
-      "argv": ["node", "./scripts/dev.js"],
+      "argv": [
+        "node",
+        "./scripts/dev.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:63",
@@ -103,19 +133,33 @@
       "port": 3000,
       "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
       "before": [
-        {"root": ".", "argv": ["node", "./scripts/setup.js"], "declared_in": "package.json:61"}
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "./scripts/setup.js"
+          ],
+          "declared_in": "package.json:61"
+        }
       ],
       "what": "Start the Rsbuild renderer dev server and launch the Electron desktop app once the dev port is detected.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@usebruno/app",
+        "bruno"
+      ]
     },
     {
       "kind": "starts",
       "unit": null,
       "whole_system": true,
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "root": ".",
-      "argv": ["node", "./scripts/dev-hot-reload.js"],
+      "argv": [
+        "node",
+        "./scripts/dev-hot-reload.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:65",
@@ -123,7 +167,11 @@
       "port": 3000,
       "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
       "what": "Start the desktop development environment with hot reloading across workspace packages.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@usebruno/app",
+        "bruno"
+      ]
     },
     {
       "kind": "starts",
@@ -131,12 +179,17 @@
       "interface": "Desktop UI",
       "surface": "web",
       "root": "packages/bruno-app",
-      "argv": ["rsbuild", "dev"],
+      "argv": [
+        "rsbuild",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-app/package.json:7",
       "has": "\"dev\": \"rsbuild dev\"",
-      "also_in": ["package.json:66"],
+      "also_in": [
+        "package.json:66"
+      ],
       "port": 3000,
       "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
       "what": "Start the Rsbuild development server for the React desktop renderer.",
@@ -146,23 +199,45 @@
       "kind": "starts",
       "unit": "bruno",
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "root": "packages/bruno-electron",
-      "argv": ["electron", "."],
+      "argv": [
+        "electron",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-electron/package.json:15",
       "has": "\"dev\": \"electron .\"",
-      "also_in": ["package.json:68"],
+      "also_in": [
+        "package.json:68"
+      ],
       "port": null,
       "needs": {
         "env": [
-          {"name": "BRUNO_DEV_PORT", "at": "packages/bruno-electron/src/utils/trusted-url.js:6"}
+          {
+            "name": "BRUNO_DEV_PORT",
+            "at": "packages/bruno-electron/src/utils/trusted-url.js:6"
+          }
         ]
       },
       "before": [
-        {"root": "packages/bruno-js", "argv": ["node", "./src/sandbox/bundle-libraries.js"], "declared_in": "packages/bruno-js/package.json:14"},
-        {"root": "packages/bruno-app", "argv": ["rsbuild", "dev"], "declared_in": "packages/bruno-app/package.json:7"}
+        {
+          "root": "packages/bruno-js",
+          "argv": [
+            "node",
+            "./src/sandbox/bundle-libraries.js"
+          ],
+          "declared_in": "packages/bruno-js/package.json:14"
+        },
+        {
+          "root": "packages/bruno-app",
+          "argv": [
+            "rsbuild",
+            "dev"
+          ],
+          "declared_in": "packages/bruno-app/package.json:7"
+        }
       ],
       "what": "Launch the Electron main process pointing at the local Rsbuild dev server.",
       "in_daodan": "not measured"
@@ -171,14 +246,20 @@
       "kind": "debug",
       "unit": "bruno",
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "root": "packages/bruno-electron",
-      "argv": ["electron", ".", "--inspect=9229"],
+      "argv": [
+        "electron",
+        ".",
+        "--inspect=9229"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-electron/package.json:16",
       "has": "\"debug\": \"electron . --inspect=9229\"",
-      "also_in": ["package.json:69"],
+      "also_in": [
+        "package.json:69"
+      ],
       "port": 9229,
       "port_in": "packages/bruno-electron/package.json:16",
       "what": "Launch Electron with the Node.js V8 inspector listening on port 9229.",
@@ -188,12 +269,17 @@
       "kind": "starts",
       "unit": "@usebruno/tests",
       "root": "packages/bruno-tests",
-      "argv": ["node", "."],
+      "argv": [
+        "node",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-tests/package.json:15",
       "has": "\"start\": \"node .\"",
-      "also_in": ["playwright.config.ts:68"],
+      "also_in": [
+        "playwright.config.ts:68"
+      ],
       "port": 8081,
       "port_in": "packages/bruno-tests/src/index.js:20",
       "what": "Start the local Express, GraphQL, WebSocket, and gRPC test server on port 8081.",
@@ -203,7 +289,10 @@
       "kind": "starts",
       "unit": "@usebruno/tests",
       "root": "packages/bruno-tests",
-      "argv": ["node", "./src/grpc/index.js"],
+      "argv": [
+        "node",
+        "./src/grpc/index.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-tests/package.json:16",
@@ -217,12 +306,19 @@
       "kind": "builds",
       "unit": "@usebruno/app",
       "root": "packages/bruno-app",
-      "argv": ["rsbuild", "build", "-m", "production"],
+      "argv": [
+        "rsbuild",
+        "build",
+        "-m",
+        "production"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-app/package.json:8",
       "has": "\"build\": \"rsbuild build -m production\"",
-      "also_in": ["package.json:67"],
+      "also_in": [
+        "package.json:67"
+      ],
       "what": "Build the production React renderer bundle with Rsbuild.",
       "in_daodan": "not measured"
     },
@@ -230,7 +326,10 @@
       "kind": "builds",
       "unit": "usebruno",
       "root": ".",
-      "argv": ["node", "./scripts/build-electron.js"],
+      "argv": [
+        "node",
+        "./scripts/build-electron.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:82",
@@ -242,7 +341,10 @@
       "kind": "builds",
       "unit": "bruno",
       "root": "packages/bruno-electron",
-      "argv": ["electron-builder", "--dir"],
+      "argv": [
+        "electron-builder",
+        "--dir"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-electron/package.json:23",
@@ -254,12 +356,18 @@
       "kind": "builds",
       "unit": "@usebruno/common",
       "root": "packages/bruno-common",
-      "argv": ["rollup", "-c", "rollup.config.js"],
+      "argv": [
+        "rollup",
+        "-c",
+        "rollup.config.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-common/package.json:35",
       "has": "\"build\": \"rollup -c rollup.config.js\"",
-      "also_in": ["package.json:71"],
+      "also_in": [
+        "package.json:71"
+      ],
       "what": "Bundle @usebruno/common CJS, ESM, and type declarations with Rollup.",
       "in_daodan": "not measured"
     },
@@ -267,12 +375,17 @@
       "kind": "builds",
       "unit": "@usebruno/converters",
       "root": "packages/bruno-converters",
-      "argv": ["rollup", "-c"],
+      "argv": [
+        "rollup",
+        "-c"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-converters/package.json:17",
       "has": "\"build\": \"rollup -c\"",
-      "also_in": ["package.json:76"],
+      "also_in": [
+        "package.json:76"
+      ],
       "what": "Bundle @usebruno/converters with Rollup.",
       "in_daodan": "not measured"
     },
@@ -280,13 +393,23 @@
       "kind": "builds",
       "unit": "@usebruno/filestore",
       "root": "packages/bruno-filestore",
-      "argv": ["rollup", "-c", "&&", "tsc", "--emitDeclarationOnly", "-p", "tsconfig.build.json"],
+      "argv": [
+        "rollup",
+        "-c",
+        "&&",
+        "tsc",
+        "--emitDeclarationOnly",
+        "-p",
+        "tsconfig.build.json"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-filestore/package.json:16",
       "has": "\"build\": \"rollup -c && tsc --emitDeclarationOnly -p tsconfig.build.json\"",
-      "also_in": ["package.json:73"],
+      "also_in": [
+        "package.json:73"
+      ],
       "what": "Bundle @usebruno/filestore with Rollup and emit TypeScript declarations.",
       "in_daodan": "not measured"
     },
@@ -294,12 +417,17 @@
       "kind": "builds",
       "unit": "@usebruno/graphql-docs",
       "root": "packages/bruno-graphql-docs",
-      "argv": ["rollup", "-c"],
+      "argv": [
+        "rollup",
+        "-c"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-graphql-docs/package.json:12",
       "has": "\"build\": \"rollup -c\"",
-      "also_in": ["package.json:78"],
+      "also_in": [
+        "package.json:78"
+      ],
       "what": "Bundle @usebruno/graphql-docs React components with Rollup.",
       "in_daodan": "not measured"
     },
@@ -307,13 +435,23 @@
       "kind": "builds",
       "unit": "@usebruno/io",
       "root": "packages/bruno-io",
-      "argv": ["rollup", "-c", "&&", "tsc", "--emitDeclarationOnly", "-p", "tsconfig.build.json"],
+      "argv": [
+        "rollup",
+        "-c",
+        "&&",
+        "tsc",
+        "--emitDeclarationOnly",
+        "-p",
+        "tsconfig.build.json"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-io/package.json:16",
       "has": "\"build\": \"rollup -c && tsc --emitDeclarationOnly -p tsconfig.build.json\"",
-      "also_in": ["package.json:74"],
+      "also_in": [
+        "package.json:74"
+      ],
       "what": "Bundle @usebruno/io with Rollup and emit TypeScript declarations.",
       "in_daodan": "not measured"
     },
@@ -321,12 +459,17 @@
       "kind": "builds",
       "unit": "@usebruno/query",
       "root": "packages/bruno-query",
-      "argv": ["rollup", "-c"],
+      "argv": [
+        "rollup",
+        "-c"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-query/package.json:19",
       "has": "\"build\": \"rollup -c\"",
-      "also_in": ["package.json:77"],
+      "also_in": [
+        "package.json:77"
+      ],
       "what": "Bundle @usebruno/query with Rollup.",
       "in_daodan": "not measured"
     },
@@ -334,12 +477,17 @@
       "kind": "builds",
       "unit": "@usebruno/requests",
       "root": "packages/bruno-requests",
-      "argv": ["rollup", "-c"],
+      "argv": [
+        "rollup",
+        "-c"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-requests/package.json:16",
       "has": "\"build\": \"rollup -c\"",
-      "also_in": ["package.json:72"],
+      "also_in": [
+        "package.json:72"
+      ],
       "what": "Bundle @usebruno/requests with Rollup.",
       "in_daodan": "not measured"
     },
@@ -347,12 +495,18 @@
       "kind": "builds",
       "unit": "@usebruno/schema-types",
       "root": "packages/bruno-schema-types",
-      "argv": ["tsc", "-p", "tsconfig.json"],
+      "argv": [
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-schema-types/package.json:14",
       "has": "\"build\": \"tsc -p tsconfig.json\"",
-      "also_in": ["package.json:79"],
+      "also_in": [
+        "package.json:79"
+      ],
       "what": "Compile @usebruno/schema-types TypeScript declarations and JS output.",
       "in_daodan": "not measured"
     },
@@ -360,14 +514,26 @@
       "kind": "builds",
       "unit": "@usebruno/sqlite",
       "root": "packages/bruno-sqlite",
-      "argv": ["rollup", "-c"],
+      "argv": [
+        "rollup",
+        "-c"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-sqlite/package.json:31",
       "has": "\"build\": \"rollup -c\"",
-      "also_in": ["package.json:75"],
+      "also_in": [
+        "package.json:75"
+      ],
       "before": [
-        {"root": "packages/bruno-sqlite", "argv": ["tsx", "scripts/generate-artifacts.ts"], "declared_in": "packages/bruno-sqlite/package.json:28"}
+        {
+          "root": "packages/bruno-sqlite",
+          "argv": [
+            "tsx",
+            "scripts/generate-artifacts.ts"
+          ],
+          "declared_in": "packages/bruno-sqlite/package.json:28"
+        }
       ],
       "what": "Bundle @usebruno/sqlite with Rollup after generating SQLite migration artifacts.",
       "in_daodan": "not measured"
@@ -377,11 +543,17 @@
       "unit": null,
       "whole_system": true,
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "runner": "playwright",
       "scope": "ui",
       "root": ".",
-      "argv": ["playwright", "test", "--project=default", "--project=system-pac", "--project=mock-server"],
+      "argv": [
+        "playwright",
+        "test",
+        "--project=default",
+        "--project=system-pac",
+        "--project=mock-server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:93",
@@ -397,11 +569,15 @@
       "unit": null,
       "whole_system": true,
       "interface": "Desktop Shell",
-      "surface": "desktop",
+      "surface": "webview",
       "runner": "playwright",
       "scope": "ui",
       "root": ".",
-      "argv": ["npm", "run", "test:e2e"],
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:35",
@@ -410,7 +586,16 @@
       "port": 3000,
       "port_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
       "before": [
-        {"root": ".", "argv": ["npm", "ci", "--prefix", "packages/bruno-tests/collection"], "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"}
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--prefix",
+            "packages/bruno-tests/collection"
+          ],
+          "declared_in": ".github/actions/tests/run-e2e-tests/action.yml:20"
+        }
       ],
       "what": "Run Playwright desktop E2E tests in GitHub Actions CI.",
       "in_daodan": "not measured"
@@ -421,7 +606,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-app",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-app/package.json:11",
@@ -436,7 +623,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-app"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-app"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:33",
@@ -450,7 +642,11 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-electron",
-      "argv": ["node", "--experimental-vm-modules", "../../node_modules/jest/bin/jest.js"],
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../../node_modules/jest/bin/jest.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-electron/package.json:25",
@@ -464,7 +660,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test:ci", "--workspace=packages/bruno-electron"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ci",
+        "--workspace=packages/bruno-electron"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:45",
@@ -478,7 +679,11 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-cli",
-      "argv": ["node", "--experimental-vm-modules", "../../node_modules/jest/bin/jest.js"],
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../../node_modules/jest/bin/jest.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-cli/package.json:40",
@@ -492,7 +697,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test:ci", "--workspace=packages/bruno-cli"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ci",
+        "--workspace=packages/bruno-cli"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:17",
@@ -506,7 +716,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-common",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-common/package.json:32",
@@ -521,7 +733,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-common"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-common"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:37",
@@ -535,7 +752,13 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-converters",
-      "argv": ["node", "--experimental-vm-modules", "../../node_modules/jest/bin/jest.js", "--colors", "--collectCoverage"],
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../../node_modules/jest/bin/jest.js",
+        "--colors",
+        "--collectCoverage"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-converters/package.json:15",
@@ -550,7 +773,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test:ci", "--workspace=packages/bruno-converters"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ci",
+        "--workspace=packages/bruno-converters"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:41",
@@ -564,7 +792,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-filestore",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-filestore/package.json:18",
@@ -579,7 +809,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-filestore"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-filestore"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:57",
@@ -593,7 +828,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-graphql-docs",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-graphql-docs/package.json:14",
@@ -608,7 +845,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-io",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-io/package.json:18",
@@ -623,7 +862,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-io"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-io"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:61",
@@ -637,7 +881,13 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-js",
-      "argv": ["node", "--experimental-vm-modules", "../../node_modules/jest/bin/jest.js", "--testPathIgnorePatterns", "test.js"],
+      "argv": [
+        "node",
+        "--experimental-vm-modules",
+        "../../node_modules/jest/bin/jest.js",
+        "--testPathIgnorePatterns",
+        "test.js"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-js/package.json:13",
@@ -651,7 +901,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test:ci", "--workspace=packages/bruno-js"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ci",
+        "--workspace=packages/bruno-js"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:13",
@@ -665,7 +920,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-lang",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-lang/package.json:13",
@@ -679,7 +936,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-lang"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-lang"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:25",
@@ -693,7 +955,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-mock-server",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-mock-server/package.json:11",
@@ -707,7 +971,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test:ci", "--workspace=packages/bruno-mock-server"],
+      "argv": [
+        "npm",
+        "run",
+        "test:ci",
+        "--workspace=packages/bruno-mock-server"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:49",
@@ -721,7 +990,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-query",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-query/package.json:17",
@@ -736,7 +1007,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-query"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-query"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:21",
@@ -750,7 +1026,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-requests",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-requests/package.json:18",
@@ -765,7 +1043,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-requests"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-requests"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:53",
@@ -779,7 +1062,9 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-schema",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-schema/package.json:11",
@@ -793,7 +1078,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-schema"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-schema"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:29",
@@ -807,14 +1097,25 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-sqlite",
-      "argv": ["cross-env", "NODE_OPTIONS=--experimental-sqlite", "jest"],
+      "argv": [
+        "cross-env",
+        "NODE_OPTIONS=--experimental-sqlite",
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-sqlite/package.json:34",
       "has": "\"test\": \"cross-env NODE_OPTIONS=\\\"--experimental-sqlite\\\" jest\"",
       "configured_in": "packages/bruno-sqlite/jest.config.js:1",
       "before": [
-        {"root": "packages/bruno-sqlite", "argv": ["tsx", "scripts/generate-artifacts.ts"], "declared_in": "packages/bruno-sqlite/package.json:28"}
+        {
+          "root": "packages/bruno-sqlite",
+          "argv": [
+            "tsx",
+            "scripts/generate-artifacts.ts"
+          ],
+          "declared_in": "packages/bruno-sqlite/package.json:28"
+        }
       ],
       "what": "Run Jest unit tests for @usebruno/sqlite with Node's experimental SQLite module enabled.",
       "in_daodan": "not measured"
@@ -825,7 +1126,12 @@
       "runner": "jest",
       "scope": "unit",
       "root": ".",
-      "argv": ["npm", "run", "test", "--workspace=packages/bruno-sqlite"],
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--workspace=packages/bruno-sqlite"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/tests/run-unit-tests/action.yml:65",
@@ -839,12 +1145,37 @@
       "runner": "jest",
       "scope": "unit",
       "root": "packages/bruno-toml",
-      "argv": ["jest"],
+      "argv": [
+        "jest"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/bruno-toml/package.json:12",
       "has": "\"test\": \"jest\"",
       "what": "Run Jest unit tests for @usebruno/toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-tests/collection",
+      "argv": [
+        "node",
+        "../../bruno-cli/bin/bru.js",
+        "run",
+        "--env",
+        "Local",
+        "--output",
+        "junit.xml",
+        "--format",
+        "junit"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "packages/bruno-tests/readme.md:24",
+      "has": "node ../../bruno-cli/bin/bru.js run --env Local",
+      "what": "Runs the bru command line from source on the test collection against the local test server.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -852,41 +1183,78 @@
     {
       "name": "BRUNO_DEV_PORT",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
       "required": false,
       "default_in": "packages/bruno-electron/src/utils/trusted-url.js:6",
-      "set_in": [{"where": "script", "at": "scripts/dev.js:77", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/dev.js:77",
+          "how": "reference"
+        }
+      ],
       "what": "Port of the local Rsbuild dev server loaded by Electron in development (defaults to 3000)."
     },
     {
       "name": "BRUNO_INFO_ENDPOINT",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["starts"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "packages/bruno-electron/src/ipc/notifications.js:6",
       "required": false,
       "default_in": "packages/bruno-electron/src/ipc/notifications.js:6",
-      "set_in": [{"where": "template", "at": "packages/bruno-electron/.env.sample:1", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "packages/bruno-electron/.env.sample:1",
+          "how": "literal"
+        }
+      ],
       "what": "Endpoint URL for fetching Bruno product notifications (defaults to https://appinfo.usebruno.com)."
     },
     {
       "name": "DISABLE_SAMPLE_COLLECTION_IMPORT",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-electron/src/app/onboarding.js:95",
       "required": false,
       "default_in": "packages/bruno-electron/src/app/onboarding.js:95",
-      "set_in": [{"where": "template", "at": "packages/bruno-electron/.env.sample:2", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "packages/bruno-electron/.env.sample:2",
+          "how": "literal"
+        }
+      ],
       "what": "Skip importing the default sample collection on first launch when set to true."
     },
     {
       "name": "DISABLE_SINGLE_INSTANCE",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-electron/src/index.js:163",
       "required": false,
       "default_in": "packages/bruno-electron/src/index.js:163",
@@ -896,8 +1264,13 @@
     {
       "name": "ELECTRON_USER_DATA_PATH",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-electron/src/index.js:25",
       "required": false,
       "default_in": null,
@@ -907,8 +1280,15 @@
     {
       "name": "BRUNO_BENCHMARK",
       "secret": false,
-      "units": ["@usebruno/app", "bruno"],
-      "used_for": ["builds", "starts", "tests"],
+      "units": [
+        "@usebruno/app",
+        "bruno"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
       "read_in": [
         "packages/bruno-app/rsbuild.config.mjs:51",
         "packages/bruno-electron/electron-builder-config.js:3",
@@ -917,16 +1297,28 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "script", "at": "package.json:83", "how": "literal"},
-        {"where": "script", "at": "packages/bruno-app/package.json:9", "how": "literal"}
+        {
+          "where": "script",
+          "at": "package.json:83",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/bruno-app/package.json:9",
+          "how": "literal"
+        }
       ],
       "what": "Enable performance benchmark instrumentation in the renderer and Electron main process."
     },
     {
       "name": "BRUNO_BENCHMARK_LOG_DIR",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["tests"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "packages/bruno-electron/src/benchmark/wal-writer.js:16",
       "required": false,
       "default_in": "packages/bruno-electron/src/benchmark/wal-writer.js:17",
@@ -936,8 +1328,13 @@
     {
       "name": "BRUNO_REMOTE_IMAGE_DOMAINS",
       "secret": false,
-      "units": ["@usebruno/app"],
-      "used_for": ["builds", "starts"],
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
       "read_in": "packages/bruno-app/rsbuild.config.mjs:27",
       "required": false,
       "default_in": "packages/bruno-app/rsbuild.config.mjs:27",
@@ -947,8 +1344,13 @@
     {
       "name": "NEXT_PUBLIC_POSTHOG_API_KEY",
       "secret": true,
-      "units": ["@usebruno/app"],
-      "used_for": ["builds", "starts"],
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
       "read_in": [
         "packages/bruno-app/src/providers/App/useTelemetry.js:14",
         "packages/bruno-app/src/components/Sidebar/GoldenEdition/index.js:11"
@@ -962,8 +1364,13 @@
     {
       "name": "PLAYWRIGHT",
       "secret": false,
-      "units": ["@usebruno/app", "bruno"],
-      "used_for": ["tests"],
+      "units": [
+        "@usebruno/app",
+        "bruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": [
         "packages/bruno-app/src/providers/App/useTelemetry.js:18",
         "packages/bruno-electron/src/preload.js:11",
@@ -977,8 +1384,13 @@
     {
       "name": "PORT",
       "secret": false,
-      "units": ["@usebruno/tests"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "@usebruno/tests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-tests/src/index.js:20",
       "required": false,
       "default_in": "packages/bruno-tests/src/index.js:20",
@@ -988,8 +1400,13 @@
     {
       "name": "GRPC_PORT",
       "secret": false,
-      "units": ["@usebruno/tests"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "@usebruno/tests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-tests/src/grpc/index.js:113",
       "required": false,
       "default_in": "packages/bruno-tests/src/grpc/index.js:113",
@@ -999,20 +1416,34 @@
     {
       "name": "DB_PATH",
       "secret": false,
-      "units": ["@usebruno/sqlite"],
-      "used_for": ["tests"],
+      "units": [
+        "@usebruno/sqlite"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": "packages/bruno-sqlite/scripts/verify-migrations.ts:11",
       "required": true,
       "feature": "SQLite migration verification script",
       "default_in": null,
-      "set_in": [{"where": "template", "at": "packages/bruno-sqlite/.env.example:1", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "template",
+          "at": "packages/bruno-sqlite/.env.example:1",
+          "how": "literal"
+        }
+      ],
       "what": "Absolute path to an existing SQLite database used by the migration:verify script."
     },
     {
       "name": "VAULT_ADDR",
       "secret": false,
-      "units": ["@usebruno/requests"],
-      "used_for": ["starts"],
+      "units": [
+        "@usebruno/requests"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "packages/bruno-requests/src/utils/node-vault.ts:259",
       "required": false,
       "feature": "HashiCorp Vault secret integration",
@@ -1023,8 +1454,12 @@
     {
       "name": "VAULT_TOKEN",
       "secret": true,
-      "units": ["@usebruno/requests"],
-      "used_for": ["starts"],
+      "units": [
+        "@usebruno/requests"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "packages/bruno-requests/src/utils/node-vault.ts:260",
       "required": false,
       "feature": "HashiCorp Vault secret integration",
@@ -1035,8 +1470,12 @@
     {
       "name": "VAULT_NAMESPACE",
       "secret": false,
-      "units": ["@usebruno/requests"],
-      "used_for": ["starts"],
+      "units": [
+        "@usebruno/requests"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "packages/bruno-requests/src/utils/node-vault.ts:261",
       "required": false,
       "feature": "HashiCorp Vault secret integration",
@@ -1047,8 +1486,13 @@
     {
       "name": "NODE_EXTRA_CA_CERTS",
       "secret": false,
-      "units": ["@usebruno/requests"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "@usebruno/requests"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "packages/bruno-requests/src/utils/ca-cert.ts:54",
       "required": false,
       "feature": "custom root CA certificates",
@@ -1059,8 +1503,12 @@
     {
       "name": "APPLE_ID",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["release"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "packages/bruno-electron/notarize.js:25",
       "required": true,
       "default_in": null,
@@ -1070,8 +1518,12 @@
     {
       "name": "APPLE_ID_PASSWORD",
       "secret": true,
-      "units": ["bruno"],
-      "used_for": ["release"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "release"
+      ],
       "read_in": "packages/bruno-electron/notarize.js:26",
       "required": true,
       "default_in": null,
@@ -1081,8 +1533,13 @@
     {
       "name": "DOTENV_PATH",
       "secret": false,
-      "units": ["bruno"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "bruno"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         "packages/bruno-electron/electron-builder-config.js:1",
         "packages/bruno-electron/notarize.js:1"
@@ -1095,8 +1552,13 @@
     {
       "name": "BRUNO_VERSION",
       "secret": false,
-      "units": ["@usebruno/cli"],
-      "used_for": ["builds", "release"],
+      "units": [
+        "@usebruno/cli"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "read_in": [
         "packages/bruno-cli/docker/images/alpine/Dockerfile:6",
         "packages/bruno-cli/docker/images/debian/Dockerfile:6"
@@ -1104,16 +1566,28 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "dockerfile", "at": "packages/bruno-cli/docker/images/alpine/Dockerfile:5", "how": "reference"},
-        {"where": "dockerfile", "at": "packages/bruno-cli/docker/images/debian/Dockerfile:5", "how": "reference"}
+        {
+          "where": "dockerfile",
+          "at": "packages/bruno-cli/docker/images/alpine/Dockerfile:5",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/bruno-cli/docker/images/debian/Dockerfile:5",
+          "how": "reference"
+        }
       ],
       "what": "Optional semver version pinned when installing @usebruno/cli in the CLI Docker images."
     },
     {
       "name": "CI",
       "secret": false,
-      "units": ["usebruno"],
-      "used_for": ["tests"],
+      "units": [
+        "usebruno"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": [
         "playwright.config.ts:5",
         "playwright.benchmark.config.ts:5"
@@ -1126,30 +1600,54 @@
     {
       "name": "ENV",
       "secret": false,
-      "units": ["@usebruno/app"],
-      "used_for": ["builds"],
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "packages/bruno-app/package.json:8",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "env file", "at": "packages/bruno-app/.env.production", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "packages/bruno-app/.env.production",
+          "how": "literal"
+        }
+      ],
       "what": "Environment name declared in the tracked packages/bruno-app/.env.production file."
     },
     {
       "name": "NEXT_PUBLIC_ENV",
       "secret": false,
-      "units": ["@usebruno/app"],
-      "used_for": ["builds"],
+      "units": [
+        "@usebruno/app"
+      ],
+      "used_for": [
+        "builds"
+      ],
       "read_in": "packages/bruno-app/package.json:8",
       "required": false,
       "default_in": null,
-      "set_in": [{"where": "env file", "at": "packages/bruno-app/.env.production", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "packages/bruno-app/.env.production",
+          "how": "literal"
+        }
+      ],
       "what": "Legacy public environment name declared in the tracked packages/bruno-app/.env.production file."
     },
     {
       "name": "PROC_ENV_VAR",
       "secret": false,
-      "units": ["@usebruno/tests"],
-      "used_for": ["tests"],
+      "units": [
+        "@usebruno/tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
       "read_in": [
         "packages/bruno-tests/collection/environments/Prod.bru:9",
         "packages/bruno-tests/collection/scripting/api/bru/getProcessEnv.bru:16"
@@ -1157,8 +1655,16 @@
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "env file", "at": "packages/bruno-tests/collection/.env", "how": "literal"},
-        {"where": "env file", "at": "packages/bruno-tests/collection_oauth2/.env", "how": "literal"}
+        {
+          "where": "env file",
+          "at": "packages/bruno-tests/collection/.env",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "packages/bruno-tests/collection_oauth2/.env",
+          "how": "literal"
+        }
       ],
       "what": "Test collection process-env fixture variable declared in tracked test collection .env files."
     }
@@ -1244,24 +1750,6 @@
       "unit": "@usebruno/schema-types",
       "what": "No test files or test script in packages/bruno-schema-types",
       "why": "TypeScript type-definition package compiled via tsc."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@usebruno/tests",
-      "what": "No unit test suite for packages/bruno-tests",
-      "why": "Serves as the local HTTP/GraphQL/WS/gRPC test server and fixture collection for CLI and Playwright suites."
-    },
-    {
-      "class": "no_tests",
-      "unit": "@usebruno/docs",
-      "what": "No tests or source code in packages/bruno-docs",
-      "why": "Stub package outside npm workspaces."
-    },
-    {
-      "class": "not_started",
-      "unit": "@usebruno/cli",
-      "what": "No long-running start command for @usebruno/cli and 14 library packages",
-      "why": "@usebruno/cli is a one-shot CLI binary (bru), and @usebruno/common, @usebruno/converters, @usebruno/filestore, @usebruno/graphql-docs, @usebruno/io, @usebruno/js, @usebruno/lang, @usebruno/mock-server, @usebruno/query, @usebruno/requests, @usebruno/schema, @usebruno/schema-types, @usebruno/sqlite, @usebruno/toml, and @usebruno/docs are libraries or stubs rather than standalone services."
     },
     {
       "class": "no_debug",

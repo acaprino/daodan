@@ -41,7 +41,10 @@
         "command": "rollup -c --environment production",
         "declared_in": "package.json:9"
       },
-      "test": null
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "Client-side SolidJS Hacker News reader built with Rollup and served as static assets by a Cloudflare Worker."
     }
   ],
   "module_edges": [],

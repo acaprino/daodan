@@ -1,143 +1,711 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "semver",
- "modules": [
-  {
-   "name": "semver",
-   "root": ".",
-   "tool": "cargo",
-   "manifest": "Cargo.toml",
-   "lockfile": null,
-   "languages": ["rust"],
-   "toolchains": [
-    {"tool": "rust", "version": "1.68", "declared_in": "Cargo.toml:13"},
-    {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:27"},
-    {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/ci.yml:27"},
-    {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:27"},
-    {"tool": "rust", "version": "1.86.0", "declared_in": ".github/workflows/ci.yml:27"},
-    {"tool": "rust", "version": "1.68.0", "declared_in": ".github/workflows/ci.yml:27"},
-    {"tool": "rust", "version": "clippy", "declared_in": ".github/workflows/ci.yml:96"},
-    {"tool": "rust", "version": "miri", "declared_in": ".github/workflows/ci.yml:109"},
-    {"tool": "nodejs", "version": null, "declared_in": ".github/workflows/ci.yml:58"}
-   ],
-   "technologies": ["rust", "cargo", "no-std", "serde_core", "serde", "criterion", "rustdoc", "cargo-docs-rs", "clippy", "miri", "cargo-outdated", "nodejs", "npm", "github-actions"],
-   "features": {"default": ["std"], "serde": ["dep:serde"], "std": []},
-   "build_script": "build.rs",
-   "start": null,
-   "test": {"command": "cargo test", "declared_in": ".github/workflows/ci.yml:37", "runner": "cargo test", "source": "ci"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "semver",
+  "modules": [
+    {
+      "name": "semver",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": null,
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.68",
+          "declared_in": "Cargo.toml:13"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "tool": "rust",
+          "version": "beta",
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "tool": "rust",
+          "version": "1.86.0",
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "tool": "rust",
+          "version": "1.68.0",
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "tool": "rust",
+          "version": "clippy",
+          "declared_in": ".github/workflows/ci.yml:96"
+        },
+        {
+          "tool": "rust",
+          "version": "miri",
+          "declared_in": ".github/workflows/ci.yml:109"
+        },
+        {
+          "tool": "nodejs",
+          "version": null,
+          "declared_in": ".github/workflows/ci.yml:58"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "no-std",
+        "serde_core",
+        "serde",
+        "criterion",
+        "rustdoc",
+        "cargo-docs-rs",
+        "clippy",
+        "miri",
+        "cargo-outdated",
+        "nodejs",
+        "npm",
+        "github-actions"
+      ],
+      "features": {
+        "default": [
+          "std"
+        ],
+        "serde": [
+          "dep:serde"
+        ],
+        "std": []
+      },
+      "build_script": "build.rs",
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": ".github/workflows/ci.yml:37",
+        "runner": "cargo test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Parser and evaluator for Cargo's flavor of Semantic Versioning: versions, version requirements and their comparison."
+    },
+    {
+      "name": "semver-fuzz",
+      "root": "fuzz",
+      "tool": "cargo",
+      "manifest": "fuzz/Cargo.toml",
+      "lockfile": null,
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": ".github/workflows/ci.yml:127"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "cargo-fuzz",
+        "libfuzzer-sys",
+        "cargo-outdated",
+        "github-actions"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "type": "test",
+      "description": "cargo-fuzz targets that fuzz semver's version and requirement parsing and version sorting."
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "semver-fuzz",
+      "to": "semver",
+      "kind": "path_dependency",
+      "declared_in": "fuzz/Cargo.toml:13"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "Pre-CI reusable workflow",
+      "type": "altro",
+      "url": "https://github.com/dtolnay/.github/blob/master/.github/workflows/pre_ci.yml",
+      "declared_in": [
+        ".github/workflows/ci.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "url": "https://crates.io/crates/semver",
+      "declared_in": [
+        "README.md:5",
+        "src/lib.rs:1",
+        ".github/workflows/ci.yml:72",
+        ".github/workflows/ci.yml:140",
+        ".github/workflows/ci.yml:141"
+      ],
+      "used_by": [
+        "Cargo.toml",
+        "fuzz/Cargo.toml",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:58"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        "tests/node/mod.rs::VersionReq.matches"
+      ]
+    },
+    {
+      "name": "docs.rs",
+      "type": "servizio o API",
+      "url": "https://docs.rs/semver",
+      "declared_in": [
+        "Cargo.toml:7",
+        "Cargo.toml:33",
+        "src/lib.rs:63",
+        ".github/workflows/ci.yml:87"
+      ],
+      "used_by": [
+        "Cargo.toml",
+        "src/lib.rs",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "name": "doc.rust-lang.org",
+      "type": "servizio o API",
+      "url": "https://doc.rust-lang.org",
+      "declared_in": [
+        "Cargo.toml:39",
+        "Cargo.toml:40",
+        "Cargo.toml:41"
+      ],
+      "used_by": [
+        "Cargo.toml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/dtolnay/semver",
+      "declared_in": [
+        "Cargo.toml:12",
+        ".github/FUNDING.yml:1",
+        ".github/workflows/ci.yml:31",
+        ".github/workflows/ci.yml:86"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/FUNDING.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Version.new",
+        "at": "src/lib.rs:389",
+        "what": "Constructs a Version with empty pre-release and build metadata"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Version.parse",
+        "at": "src/lib.rs:422",
+        "what": "Parses a SemVer version string via FromStr"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Version.cmp_precedence",
+        "at": "src/lib.rs:466",
+        "what": "Compares two Versions by SemVer precedence ignoring build metadata"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::VersionReq.parse",
+        "at": "src/lib.rs:507",
+        "what": "Parses a comma-separated or wildcard SemVer version requirement"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::VersionReq.matches",
+        "at": "src/lib.rs:513",
+        "what": "Evaluates whether a Version satisfies all comparators and pre-release rules of a VersionReq"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Comparator.parse",
+        "at": "src/lib.rs:526",
+        "what": "Parses a single SemVer comparator"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Comparator.matches",
+        "at": "src/lib.rs:530",
+        "what": "Evaluates whether a Version matches a single Comparator"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::Prerelease.new",
+        "at": "src/lib.rs:540",
+        "what": "Parses and stores a pre-release identifier"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/lib.rs::BuildMetadata.new",
+        "at": "src/lib.rs:558",
+        "what": "Parses and stores a build metadata identifier"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/parse.rs::Error",
+        "at": "src/parse.rs:21",
+        "what": "Structured parse error re-exported from src/lib.rs:106; implements std::error::Error when feature std is enabled"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/parse.rs::from_str",
+        "at": "src/parse.rs:28",
+        "what": "FromStr implementations for Version, VersionReq, Comparator, Prerelease, and BuildMetadata"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/impls.rs::cmp",
+        "at": "src/impls.rs:51",
+        "what": "Ord/PartialOrd implementations for Prerelease (SemVer precedence) and BuildMetadata (total ordering), plus Deref and FromIterator<Comparator>"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/display.rs::fmt",
+        "at": "src/display.rs:5",
+        "what": "Display (with width/alignment padding on Version) and Debug implementations"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/serde.rs::serialize",
+        "at": "src/serde.rs:7",
+        "what": "Optional (feature = serde) Serialize implementations for Version, VersionReq, and Comparator"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/serde.rs::deserialize",
+        "at": "src/serde.rs:34",
+        "what": "Optional (feature = serde) Deserialize implementations for Version, VersionReq, and Comparator"
+      }
+    ],
+    "build_script": [
+      {
+        "module": "semver",
+        "symbol": "build.rs::main",
+        "at": "build.rs:5",
+        "what": "Queries $RUSTC --version and emits cargo:rustc-check-cfg=cfg(test_node_semver) on Rust 1.80+"
+      }
+    ],
+    "test": [
+      {
+        "module": "semver",
+        "name": "test_autotrait",
+        "at": "tests/test_autotrait.rs:6",
+        "count": 1,
+        "what": "Verifies Send + Sync auto traits on all 7 public types"
+      },
+      {
+        "module": "semver",
+        "name": "test_identifier",
+        "at": "tests/test_identifier.rs:14",
+        "count": 3,
+        "uses": [
+          "tests/util/mod.rs"
+        ],
+        "what": "Tests inline and heap Identifier creation, equality, cloning, and invalid characters (shortened under cfg(miri))"
+      },
+      {
+        "module": "semver",
+        "name": "test_version",
+        "at": "tests/test_version.rs:14",
+        "count": 10,
+        "uses": [
+          "tests/util/mod.rs"
+        ],
+        "what": "Tests Version parsing, error messages, equality, ordering, display, and alignment formatting"
+      },
+      {
+        "module": "semver",
+        "name": "test_version_req",
+        "at": "tests/test_version_req.rs:38",
+        "count": 20,
+        "uses": [
+          "tests/util/mod.rs",
+          "tests/node/mod.rs"
+        ],
+        "what": "Tests VersionReq and Comparator parsing, matching, hashing, and error messages; delegates matching to tests/node/mod.rs under cfg(test_node_semver)"
+      },
+      {
+        "module": "semver",
+        "name": "doctests (src/lib.rs)",
+        "at": "src/lib.rs:19",
+        "count": 3,
+        "what": "Rustdoc examples for crate usage (src/lib.rs:19), Version::new (src/lib.rs:376), and Version::cmp_precedence (src/lib.rs:433)"
+      },
+      {
+        "module": "semver",
+        "name": "doctests (src/parse.rs)",
+        "at": "src/parse.rs:11",
+        "count": 1,
+        "what": "Rustdoc example for parse Error formatting"
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "semver",
+        "name": "parse",
+        "at": "benches/parse.rs:5",
+        "declared_in": "Cargo.toml:29",
+        "symbol": "benches/parse.rs::bench",
+        "what": "Criterion benchmark measuring parse throughput for Prerelease, Version, and VersionReq"
+      }
+    ],
+    "fuzz": [
+      {
+        "module": "semver-fuzz",
+        "name": "parse_version",
+        "at": "fuzz/parse_version.rs:7",
+        "declared_in": "fuzz/Cargo.toml:17",
+        "what": "libfuzzer-sys target checking Version parse -> Display -> parse round-trip equality"
+      },
+      {
+        "module": "semver-fuzz",
+        "name": "parse_version_req",
+        "at": "fuzz/parse_version_req.rs:7",
+        "declared_in": "fuzz/Cargo.toml:23",
+        "what": "libfuzzer-sys target checking VersionReq parse -> Display -> parse round-trip equality"
+      },
+      {
+        "module": "semver-fuzz",
+        "name": "sort_version",
+        "at": "fuzz/sort_version.rs:7",
+        "declared_in": "fuzz/Cargo.toml:29",
+        "what": "libfuzzer-sys target checking transitivity of Version ordering across three versions"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "semver",
+        "name": "CI daily schedule",
+        "at": ".github/workflows/ci.yml:7",
+        "schedule": "40 1 * * *",
+        "what": "Runs the full CI workflow (test, node, minimal, doc, clippy, miri, fuzz, outdated) daily at 01:40 UTC"
+      }
+    ],
+    "event": [
+      {
+        "module": "semver",
+        "name": "CI repository triggers",
+        "at": ".github/workflows/ci.yml:3",
+        "triggers": [
+          "push",
+          "pull_request",
+          "workflow_dispatch"
+        ],
+        "what": "Runs CI jobs on push, pull request (excluding clippy and outdated), and manual workflow dispatch"
+      }
+    ]
   },
-  {
-   "name": "semver-fuzz",
-   "root": "fuzz",
-   "tool": "cargo",
-   "manifest": "fuzz/Cargo.toml",
-   "lockfile": null,
-   "languages": ["rust"],
-   "toolchains": [
-    {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:127"}
-   ],
-   "technologies": ["rust", "cargo", "cargo-fuzz", "libfuzzer-sys", "cargo-outdated", "github-actions"],
-   "start": null,
-   "test": null
-  }
- ],
- "module_edges": [
-  {"from": "semver-fuzz", "to": "semver", "kind": "path_dependency", "declared_in": "fuzz/Cargo.toml:13"}
- ],
- "externals": [
-  {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml:1"], "used_by": [".github/workflows/ci.yml"]},
-  {"name": "Pre-CI reusable workflow", "type": "altro", "url": "https://github.com/dtolnay/.github/blob/master/.github/workflows/pre_ci.yml", "declared_in": [".github/workflows/ci.yml:17"], "used_by": [".github/workflows/ci.yml"]},
-  {"registry": "crates-io", "type": "servizio o API", "url": "https://crates.io/crates/semver", "declared_in": ["README.md:5", "src/lib.rs:1", ".github/workflows/ci.yml:72", ".github/workflows/ci.yml:140", ".github/workflows/ci.yml:141"], "used_by": ["Cargo.toml", "fuzz/Cargo.toml", ".github/workflows/ci.yml"]},
-  {"registry": "npm", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml:58"], "used_by": [".github/workflows/ci.yml", "tests/node/mod.rs::VersionReq.matches"]},
-  {"name": "docs.rs", "type": "servizio o API", "url": "https://docs.rs/semver", "declared_in": ["Cargo.toml:7", "Cargo.toml:33", "src/lib.rs:63", ".github/workflows/ci.yml:87"], "used_by": ["Cargo.toml", "src/lib.rs", ".github/workflows/ci.yml"]},
-  {"name": "doc.rust-lang.org", "type": "servizio o API", "url": "https://doc.rust-lang.org", "declared_in": ["Cargo.toml:39", "Cargo.toml:40", "Cargo.toml:41"], "used_by": ["Cargo.toml"]},
-  {"registry": "github", "type": "servizio o API", "url": "https://github.com/dtolnay/semver", "declared_in": ["Cargo.toml:12", ".github/FUNDING.yml:1", ".github/workflows/ci.yml:31", ".github/workflows/ci.yml:86"], "used_by": [".github/workflows/ci.yml", ".github/FUNDING.yml"]}
- ],
- "entry_points": {
-  "public_api": [
-   {"module": "semver", "symbol": "src/lib.rs::Version.new", "at": "src/lib.rs:389", "what": "Constructs a Version with empty pre-release and build metadata"},
-   {"module": "semver", "symbol": "src/lib.rs::Version.parse", "at": "src/lib.rs:422", "what": "Parses a SemVer version string via FromStr"},
-   {"module": "semver", "symbol": "src/lib.rs::Version.cmp_precedence", "at": "src/lib.rs:466", "what": "Compares two Versions by SemVer precedence ignoring build metadata"},
-   {"module": "semver", "symbol": "src/lib.rs::VersionReq.parse", "at": "src/lib.rs:507", "what": "Parses a comma-separated or wildcard SemVer version requirement"},
-   {"module": "semver", "symbol": "src/lib.rs::VersionReq.matches", "at": "src/lib.rs:513", "what": "Evaluates whether a Version satisfies all comparators and pre-release rules of a VersionReq"},
-   {"module": "semver", "symbol": "src/lib.rs::Comparator.parse", "at": "src/lib.rs:526", "what": "Parses a single SemVer comparator"},
-   {"module": "semver", "symbol": "src/lib.rs::Comparator.matches", "at": "src/lib.rs:530", "what": "Evaluates whether a Version matches a single Comparator"},
-   {"module": "semver", "symbol": "src/lib.rs::Prerelease.new", "at": "src/lib.rs:540", "what": "Parses and stores a pre-release identifier"},
-   {"module": "semver", "symbol": "src/lib.rs::BuildMetadata.new", "at": "src/lib.rs:558", "what": "Parses and stores a build metadata identifier"},
-   {"module": "semver", "symbol": "src/parse.rs::Error", "at": "src/parse.rs:21", "what": "Structured parse error re-exported from src/lib.rs:106; implements std::error::Error when feature std is enabled"},
-   {"module": "semver", "symbol": "src/parse.rs::from_str", "at": "src/parse.rs:28", "what": "FromStr implementations for Version, VersionReq, Comparator, Prerelease, and BuildMetadata"},
-   {"module": "semver", "symbol": "src/impls.rs::cmp", "at": "src/impls.rs:51", "what": "Ord/PartialOrd implementations for Prerelease (SemVer precedence) and BuildMetadata (total ordering), plus Deref and FromIterator<Comparator>"},
-   {"module": "semver", "symbol": "src/display.rs::fmt", "at": "src/display.rs:5", "what": "Display (with width/alignment padding on Version) and Debug implementations"},
-   {"module": "semver", "symbol": "src/serde.rs::serialize", "at": "src/serde.rs:7", "what": "Optional (feature = serde) Serialize implementations for Version, VersionReq, and Comparator"},
-   {"module": "semver", "symbol": "src/serde.rs::deserialize", "at": "src/serde.rs:34", "what": "Optional (feature = serde) Deserialize implementations for Version, VersionReq, and Comparator"}
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/ci.yml:17",
+      "to": "Pre-CI reusable workflow",
+      "what": "invokes dtolnay/.github/.github/workflows/pre_ci.yml@master to decide whether downstream CI jobs run"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:42",
+      "to": "github.actions",
+      "what": "uploads generated Cargo.lock artifact on nightly runs via actions/upload-artifact@v7"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:58",
+      "to": "npm",
+      "what": "installs npm's JavaScript semver package before running Node cross-check tests"
+    },
+    {
+      "caller": "tests/node/mod.rs:14",
+      "to": "npm",
+      "what": "spawns local node subprocess calling require('semver').satisfies to cross-check requirement matching under cfg(test_node_semver)",
+      "used_by": [
+        "tests/test_version_req.rs:25",
+        "tests/test_version_req.rs:33"
+      ]
+    },
+    {
+      "caller": ".github/workflows/ci.yml:72",
+      "to": "crates-io",
+      "what": "generates Cargo.lock with -Z minimal-versions against the crates.io index"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:140",
+      "to": "crates-io",
+      "what": "checks root semver crate dependencies against crates.io via cargo outdated --workspace --exit-code 1"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:141",
+      "to": "crates-io",
+      "what": "checks fuzz/Cargo.toml dependencies against crates.io via cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:31",
+      "to": "github",
+      "what": "fetches dtolnay/rust-toolchain and dtolnay/install GitHub Actions (also lines 57, 71, 85, 86, 96, 109, 127, 128, 138, 139)"
+    }
   ],
-  "build_script": [
-   {"module": "semver", "symbol": "build.rs::main", "at": "build.rs:5", "what": "Queries $RUSTC --version and emits cargo:rustc-check-cfg=cfg(test_node_semver) on Rust 1.80+"}
+  "stores": {},
+  "config": [
+    {
+      "key": "RUSTC",
+      "kind": "build-script environment variable supplied by Cargo",
+      "declared_in": [
+        "build.rs:18"
+      ],
+      "reads": [
+        "build.rs:18"
+      ]
+    },
+    {
+      "key": "RUSTFLAGS",
+      "kind": "compiler flags environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:13",
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:35",
+        ".github/workflows/ci.yml:61"
+      ]
+    },
+    {
+      "key": "RUSTDOCFLAGS",
+      "kind": "rustdoc flags environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:82"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:87"
+      ]
+    },
+    {
+      "key": "MIRIFLAGS",
+      "kind": "Miri flags environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:105"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:113",
+        ".github/workflows/ci.yml:115",
+        ".github/workflows/ci.yml:117"
+      ]
+    },
+    {
+      "key": "feature:std",
+      "kind": "Cargo default feature",
+      "declared_in": [
+        "Cargo.toml:16",
+        "Cargo.toml:18"
+      ],
+      "reads": [
+        "src/lib.rs:65",
+        "src/error.rs:28"
+      ]
+    },
+    {
+      "key": "feature:serde",
+      "kind": "Cargo optional feature enabling dep:serde (package serde_core)",
+      "declared_in": [
+        "Cargo.toml:17",
+        "Cargo.toml:21"
+      ],
+      "reads": [
+        "src/lib.rs:98"
+      ]
+    },
+    {
+      "key": "cfg(test_node_semver)",
+      "kind": "custom rustc cfg registered by build.rs on Rust 1.80+",
+      "declared_in": [
+        "build.rs:13",
+        ".github/workflows/ci.yml:61"
+      ],
+      "reads": [
+        "tests/node/mod.rs:1",
+        "tests/test_version_req.rs:16",
+        "tests/test_version_req.rs:18"
+      ]
+    },
+    {
+      "key": "cfg(docsrs)",
+      "kind": "docs.rs rustdoc cfg enabling feature(doc_cfg)",
+      "declared_in": [
+        "src/lib.rs:64"
+      ],
+      "reads": [
+        "src/lib.rs:64",
+        "src/error.rs:29"
+      ]
+    },
+    {
+      "key": "cfg(miri)",
+      "kind": "Miri interpreter cfg excluding criterion and shrinking identifier test loop",
+      "declared_in": [
+        "Cargo.toml:26"
+      ],
+      "reads": [
+        "Cargo.toml:26",
+        "tests/test_identifier.rs:24",
+        "tests/test_identifier.rs:30"
+      ]
+    },
+    {
+      "key": "cfg(target_endian)",
+      "kind": "target endianness cfg selecting leading_zeros vs trailing_zeros",
+      "declared_in": [
+        "src/identifier.rs:323",
+        "src/identifier.rs:325"
+      ],
+      "reads": [
+        "src/identifier.rs:323",
+        "src/identifier.rs:325"
+      ]
+    },
+    {
+      "key": "MAX_COMPARATORS",
+      "kind": "literal constant",
+      "value": 32,
+      "declared_in": [
+        "src/parse.rs:393"
+      ],
+      "reads": [
+        "src/parse.rs:394"
+      ]
+    },
+    {
+      "key": "package.metadata.docs.rs",
+      "kind": "Cargo docs.rs metadata",
+      "declared_in": [
+        "Cargo.toml:33"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:87"
+      ]
+    },
+    {
+      "key": "package.metadata.playground",
+      "kind": "Cargo Rust Playground metadata",
+      "declared_in": [
+        "Cargo.toml:44"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package.exclude",
+      "kind": "Cargo publish exclude list",
+      "value": [
+        "build.rs"
+      ],
+      "declared_in": [
+        "Cargo.toml:9"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package.metadata.cargo-fuzz",
+      "kind": "cargo-fuzz crate marker",
+      "value": true,
+      "declared_in": [
+        "fuzz/Cargo.toml:9"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:129"
+      ]
+    }
   ],
-  "test": [
-   {"module": "semver", "name": "test_autotrait", "at": "tests/test_autotrait.rs:6", "count": 1, "what": "Verifies Send + Sync auto traits on all 7 public types"},
-   {"module": "semver", "name": "test_identifier", "at": "tests/test_identifier.rs:14", "count": 3, "uses": ["tests/util/mod.rs"], "what": "Tests inline and heap Identifier creation, equality, cloning, and invalid characters (shortened under cfg(miri))"},
-   {"module": "semver", "name": "test_version", "at": "tests/test_version.rs:14", "count": 10, "uses": ["tests/util/mod.rs"], "what": "Tests Version parsing, error messages, equality, ordering, display, and alignment formatting"},
-   {"module": "semver", "name": "test_version_req", "at": "tests/test_version_req.rs:38", "count": 20, "uses": ["tests/util/mod.rs", "tests/node/mod.rs"], "what": "Tests VersionReq and Comparator parsing, matching, hashing, and error messages; delegates matching to tests/node/mod.rs under cfg(test_node_semver)"},
-   {"module": "semver", "name": "doctests (src/lib.rs)", "at": "src/lib.rs:19", "count": 3, "what": "Rustdoc examples for crate usage (src/lib.rs:19), Version::new (src/lib.rs:376), and Version::cmp_precedence (src/lib.rs:433)"},
-   {"module": "semver", "name": "doctests (src/parse.rs)", "at": "src/parse.rs:11", "count": 1, "what": "Rustdoc example for parse Error formatting"}
-  ],
-  "benchmark": [
-   {"module": "semver", "name": "parse", "at": "benches/parse.rs:5", "declared_in": "Cargo.toml:29", "symbol": "benches/parse.rs::bench", "what": "Criterion benchmark measuring parse throughput for Prerelease, Version, and VersionReq"}
-  ],
-  "fuzz": [
-   {"module": "semver-fuzz", "name": "parse_version", "at": "fuzz/parse_version.rs:7", "declared_in": "fuzz/Cargo.toml:17", "what": "libfuzzer-sys target checking Version parse -> Display -> parse round-trip equality"},
-   {"module": "semver-fuzz", "name": "parse_version_req", "at": "fuzz/parse_version_req.rs:7", "declared_in": "fuzz/Cargo.toml:23", "what": "libfuzzer-sys target checking VersionReq parse -> Display -> parse round-trip equality"},
-   {"module": "semver-fuzz", "name": "sort_version", "at": "fuzz/sort_version.rs:7", "declared_in": "fuzz/Cargo.toml:29", "what": "libfuzzer-sys target checking transitivity of Version ordering across three versions"}
-  ],
-  "scheduled": [
-   {"module": "semver", "name": "CI daily schedule", "at": ".github/workflows/ci.yml:7", "schedule": "40 1 * * *", "what": "Runs the full CI workflow (test, node, minimal, doc, clippy, miri, fuzz, outdated) daily at 01:40 UTC"}
-  ],
-  "event": [
-   {"module": "semver", "name": "CI repository triggers", "at": ".github/workflows/ci.yml:3", "triggers": ["push", "pull_request", "workflow_dispatch"], "what": "Runs CI jobs on push, pull request (excluding clippy and outdated), and manual workflow dispatch"}
+  "gaps": [
+    {
+      "what": "Cargo.toml:21 renames the optional dependency serde_core to serde (serde = { package = \"serde_core\", ... }); reading the TOML key without the package field misidentifies the dependency name",
+      "class": "renamed_dependency"
+    },
+    {
+      "what": "Cargo.toml:23-24 declares [target.'cfg(any())'.dependencies] serde = ...; cfg(any()) is never true, so this dependency never builds and only exposes serde in the published manifest",
+      "class": "unreachable_cfg_dependency"
+    },
+    {
+      "what": "Cargo.toml:26-27 scopes dev-dependency criterion to [target.'cfg(not(miri))'.dev-dependencies] so Miri runs skip building Criterion",
+      "class": "conditional_dependency"
+    },
+    {
+      "what": "Neither . nor fuzz/ commits a Cargo.lock (.gitignore:5, fuzz/.gitignore:4), so resolved dependency versions are not fixed in the checkout",
+      "class": "no_lockfile"
+    },
+    {
+      "what": "fuzz/Cargo.toml:15 declares an empty [workspace] table, making semver-fuzz an independent Cargo workspace root rather than a workspace member of the root crate",
+      "class": "independent_nested_workspace"
+    },
+    {
+      "what": "tests/util/mod.rs is not a standalone crate; tests/test_identifier.rs:8, tests/test_version.rs:8, and tests/test_version_req.rs:10 each compile it via mod util;",
+      "class": "shared_test_module"
+    },
+    {
+      "what": "tests/node/mod.rs:1 (#![cfg(test_node_semver)]) compiles only when RUSTFLAGS carries --cfg test_node_semver, swapping semver::VersionReq in tests/test_version_req.rs:16-19 for a wrapper that shells out to node and npm's semver",
+      "class": "conditional_test_backend"
+    },
+    {
+      "what": "build.rs is project code compiled and executed by Cargo at build time (invoking $RUSTC --version to emit check-cfg for Rust >= 1.80) and is excluded from published crates (Cargo.toml:9)",
+      "class": "build_script_execution"
+    },
+    {
+      "what": "src/serde.rs (gated by feature = \"serde\") has no runtime test caller in tests/; CI only verifies compilation with --features serde and --no-default-features --features serde",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "src/identifier.rs uses unsafe pointer bit-rotation, raw alloc/dealloc, mem::transmute, and target_endian branching verified by Miri across four targets in CI",
+      "class": "unsafe_memory_layout"
+    },
+    {
+      "what": ".github/workflows/ci.yml:17 delegates CI gating to an external reusable workflow (dtolnay/.github/.github/workflows/pre_ci.yml@master) and installs tools via dtolnay/rust-toolchain and dtolnay/install outside this checkout",
+      "class": "outside_repository"
+    },
+    {
+      "what": "semver is a pure in-memory no_std+alloc library crate with no HTTP routes, UI screens, databases, queues, or runtime filesystem stores",
+      "class": "note"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": ".github/workflows/ci.yml:17", "to": "Pre-CI reusable workflow", "what": "invokes dtolnay/.github/.github/workflows/pre_ci.yml@master to decide whether downstream CI jobs run"},
-  {"caller": ".github/workflows/ci.yml:42", "to": "github.actions", "what": "uploads generated Cargo.lock artifact on nightly runs via actions/upload-artifact@v7"},
-  {"caller": ".github/workflows/ci.yml:58", "to": "npm", "what": "installs npm's JavaScript semver package before running Node cross-check tests"},
-  {"caller": "tests/node/mod.rs:14", "to": "npm", "what": "spawns local node subprocess calling require('semver').satisfies to cross-check requirement matching under cfg(test_node_semver)", "used_by": ["tests/test_version_req.rs:25", "tests/test_version_req.rs:33"]},
-  {"caller": ".github/workflows/ci.yml:72", "to": "crates-io", "what": "generates Cargo.lock with -Z minimal-versions against the crates.io index"},
-  {"caller": ".github/workflows/ci.yml:140", "to": "crates-io", "what": "checks root semver crate dependencies against crates.io via cargo outdated --workspace --exit-code 1"},
-  {"caller": ".github/workflows/ci.yml:141", "to": "crates-io", "what": "checks fuzz/Cargo.toml dependencies against crates.io via cargo outdated --manifest-path fuzz/Cargo.toml --exit-code 1"},
-  {"caller": ".github/workflows/ci.yml:31", "to": "github", "what": "fetches dtolnay/rust-toolchain and dtolnay/install GitHub Actions (also lines 57, 71, 85, 86, 96, 109, 127, 128, 138, 139)"}
- ],
- "stores": {},
- "config": [
-  {"key": "RUSTC", "kind": "build-script environment variable supplied by Cargo", "declared_in": ["build.rs:18"], "reads": ["build.rs:18"]},
-  {"key": "RUSTFLAGS", "kind": "compiler flags environment variable", "declared_in": [".github/workflows/ci.yml:13", ".github/workflows/ci.yml:35", ".github/workflows/ci.yml:61"], "reads": [".github/workflows/ci.yml:35", ".github/workflows/ci.yml:61"]},
-  {"key": "RUSTDOCFLAGS", "kind": "rustdoc flags environment variable", "declared_in": [".github/workflows/ci.yml:82"], "reads": [".github/workflows/ci.yml:87"]},
-  {"key": "MIRIFLAGS", "kind": "Miri flags environment variable", "declared_in": [".github/workflows/ci.yml:105"], "reads": [".github/workflows/ci.yml:111", ".github/workflows/ci.yml:113", ".github/workflows/ci.yml:115", ".github/workflows/ci.yml:117"]},
-  {"key": "feature:std", "kind": "Cargo default feature", "declared_in": ["Cargo.toml:16", "Cargo.toml:18"], "reads": ["src/lib.rs:65", "src/error.rs:28"]},
-  {"key": "feature:serde", "kind": "Cargo optional feature enabling dep:serde (package serde_core)", "declared_in": ["Cargo.toml:17", "Cargo.toml:21"], "reads": ["src/lib.rs:98"]},
-  {"key": "cfg(test_node_semver)", "kind": "custom rustc cfg registered by build.rs on Rust 1.80+", "declared_in": ["build.rs:13", ".github/workflows/ci.yml:61"], "reads": ["tests/node/mod.rs:1", "tests/test_version_req.rs:16", "tests/test_version_req.rs:18"]},
-  {"key": "cfg(docsrs)", "kind": "docs.rs rustdoc cfg enabling feature(doc_cfg)", "declared_in": ["src/lib.rs:64"], "reads": ["src/lib.rs:64", "src/error.rs:29"]},
-  {"key": "cfg(miri)", "kind": "Miri interpreter cfg excluding criterion and shrinking identifier test loop", "declared_in": ["Cargo.toml:26"], "reads": ["Cargo.toml:26", "tests/test_identifier.rs:24", "tests/test_identifier.rs:30"]},
-  {"key": "cfg(target_endian)", "kind": "target endianness cfg selecting leading_zeros vs trailing_zeros", "declared_in": ["src/identifier.rs:323", "src/identifier.rs:325"], "reads": ["src/identifier.rs:323", "src/identifier.rs:325"]},
-  {"key": "MAX_COMPARATORS", "kind": "literal constant", "value": 32, "declared_in": ["src/parse.rs:393"], "reads": ["src/parse.rs:394"]},
-  {"key": "package.metadata.docs.rs", "kind": "Cargo docs.rs metadata", "declared_in": ["Cargo.toml:33"], "reads": [".github/workflows/ci.yml:87"]},
-  {"key": "package.metadata.playground", "kind": "Cargo Rust Playground metadata", "declared_in": ["Cargo.toml:44"], "reads": []},
-  {"key": "package.exclude", "kind": "Cargo publish exclude list", "value": ["build.rs"], "declared_in": ["Cargo.toml:9"], "reads": []},
-  {"key": "package.metadata.cargo-fuzz", "kind": "cargo-fuzz crate marker", "value": true, "declared_in": ["fuzz/Cargo.toml:9"], "reads": [".github/workflows/ci.yml:129"]}
- ],
- "gaps": [
-  {"what": "Cargo.toml:21 renames the optional dependency serde_core to serde (serde = { package = \"serde_core\", ... }); reading the TOML key without the package field misidentifies the dependency name", "class": "renamed_dependency"},
-  {"what": "Cargo.toml:23-24 declares [target.'cfg(any())'.dependencies] serde = ...; cfg(any()) is never true, so this dependency never builds and only exposes serde in the published manifest", "class": "unreachable_cfg_dependency"},
-  {"what": "Cargo.toml:26-27 scopes dev-dependency criterion to [target.'cfg(not(miri))'.dev-dependencies] so Miri runs skip building Criterion", "class": "conditional_dependency"},
-  {"what": "Neither . nor fuzz/ commits a Cargo.lock (.gitignore:5, fuzz/.gitignore:4), so resolved dependency versions are not fixed in the checkout", "class": "no_lockfile"},
-  {"what": "fuzz/Cargo.toml:15 declares an empty [workspace] table, making semver-fuzz an independent Cargo workspace root rather than a workspace member of the root crate", "class": "independent_nested_workspace"},
-  {"what": "tests/util/mod.rs is not a standalone crate; tests/test_identifier.rs:8, tests/test_version.rs:8, and tests/test_version_req.rs:10 each compile it via mod util;", "class": "shared_test_module"},
-  {"what": "tests/node/mod.rs:1 (#![cfg(test_node_semver)]) compiles only when RUSTFLAGS carries --cfg test_node_semver, swapping semver::VersionReq in tests/test_version_req.rs:16-19 for a wrapper that shells out to node and npm's semver", "class": "conditional_test_backend"},
-  {"what": "build.rs is project code compiled and executed by Cargo at build time (invoking $RUSTC --version to emit check-cfg for Rust >= 1.80) and is excluded from published crates (Cargo.toml:9)", "class": "build_script_execution"},
-  {"what": "src/serde.rs (gated by feature = \"serde\") has no runtime test caller in tests/; CI only verifies compilation with --features serde and --no-default-features --features serde", "class": "no_caller_in_repository"},
-  {"what": "src/identifier.rs uses unsafe pointer bit-rotation, raw alloc/dealloc, mem::transmute, and target_endian branching verified by Miri across four targets in CI", "class": "unsafe_memory_layout"},
-  {"what": ".github/workflows/ci.yml:17 delegates CI gating to an external reusable workflow (dtolnay/.github/.github/workflows/pre_ci.yml@master) and installs tools via dtolnay/rust-toolchain and dtolnay/install outside this checkout", "class": "outside_repository"},
-  {"what": "semver is a pure in-memory no_std+alloc library crate with no HTTP routes, UI screens, databases, queues, or runtime filesystem stores", "class": "note"}
- ]
 }

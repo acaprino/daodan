@@ -1,663 +1,1262 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "whisper-webui",
- "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
- "made": "2026-12-01",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": ".",
-   "root": ".",
-   "argv": ["python", "-m", "pytest", "-rs", "tests"],
-   "runner": "pytest",
-   "scope": "integration",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:42",
-   "has": "python -m pytest -rs tests",
-   "before": [
-    {"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "git", "ffmpeg"], "declared_in": ".github/workflows/ci.yml:36"},
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt", "pytest", "jiwer"], "declared_in": ".github/workflows/ci.yml:39"}
-   ],
-   "needs": {
-    "env": [{"name": "DEEPL_API_KEY", "at": ".github/workflows/ci.yml:23"}],
-    "tools": [
-     {"name": "python", "at": ".github/workflows/ci.yml:31"},
-     {"name": "git", "at": ".github/workflows/ci.yml:36"},
-     {"name": "ffmpeg", "at": ".github/workflows/ci.yml:36"}
-    ]
-   },
-   "what": "Runs the Whisper-WebUI pytest suite covering Whisper, VAD, BGM separation, diarization, NLLB, and DeepL pipelines.",
-   "note": "Downloads jfk.wav from GitHub and model weights from Hugging Face; BGM separation and diarization tests skip without CUDA, DeepL tests skip without DEEPL_API_KEY, and YouTube tests skip if pytubefix detects bot blocking.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["timeout", "60s", "./start-webui.sh", "||", "true"],
-   "shell": true,
-   "runner": "shell",
-   "scope": "integration",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:100",
-   "has": "timeout 60s ./start-webui.sh || true",
-   "port": null,
-   "before": [
-    {"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "git", "ffmpeg"], "declared_in": ".github/workflows/ci.yml:90"},
-    {"root": ".", "argv": ["chmod", "+x", "./Install.sh"], "declared_in": ".github/workflows/ci.yml:94"},
-    {"root": ".", "argv": ["./Install.sh"], "declared_in": ".github/workflows/ci.yml:95"},
-    {"root": ".", "argv": ["chmod", "+x", "./start-webui.sh"], "declared_in": ".github/workflows/ci.yml:99"}
-   ],
-   "needs": {
-    "tools": [
-     {"name": "python", "at": ".github/workflows/ci.yml:85"},
-     {"name": "git", "at": ".github/workflows/ci.yml:90"},
-     {"name": "ffmpeg", "at": ".github/workflows/ci.yml:90"}
-    ]
-   },
-   "what": "Smoke-tests the Unix installer and Web UI startup script for up to 60 seconds in CI.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "tests",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["python", "-m", "pytest", "-rs", "backend/tests"],
-   "env": {"TEST_ENV": "true"},
-   "runner": "pytest",
-   "scope": "integration",
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:71",
-   "has": "python -m pytest -rs backend/tests",
-   "before": [
-    {"root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "git", "ffmpeg"], "declared_in": ".github/workflows/ci.yml:65"},
-    {"root": ".", "argv": ["pip", "install", "-r", "backend/requirements-backend.txt", "pytest", "pytest-asyncio", "jiwer"], "declared_in": ".github/workflows/ci.yml:68"}
-   ],
-   "needs": {
-    "env": [
-     {"name": "TEST_ENV", "at": ".github/workflows/ci.yml:52"},
-     {"name": "DEEPL_API_KEY", "at": ".github/workflows/ci.yml:51"}
-    ],
-    "tools": [
-     {"name": "python", "at": ".github/workflows/ci.yml:60"},
-     {"name": "git", "at": ".github/workflows/ci.yml:65"},
-     {"name": "ffmpeg", "at": ".github/workflows/ci.yml:65"}
-    ]
-   },
-   "what": "Runs the FastAPI backend pytest suite against TestClient for transcription, VAD, BGM separation, and task polling endpoints.",
-   "note": "TEST_ENV=true causes load_server_config to rewrite backend/configs/config.yaml to tiny/float32; BGM separation test skips without CUDA.",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "requirements.txt", "pytest", "jiwer"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:39",
-   "has": "pip install -r requirements.txt pytest jiwer",
-   "needs": {
-    "files": [{"name": "requirements.txt", "at": ".github/workflows/ci.yml:39"}],
-    "tools": [{"name": "python", "at": ".github/workflows/ci.yml:31"}, {"name": "git", "at": ".github/workflows/ci.yml:36"}]
-   },
-   "what": "Installs Web UI dependencies plus pytest and jiwer for the CI test job.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "backend/requirements-backend.txt", "pytest", "pytest-asyncio", "jiwer"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:68",
-   "has": "pip install -r backend/requirements-backend.txt pytest pytest-asyncio jiwer",
-   "needs": {
-    "files": [
-     {"name": "backend/requirements-backend.txt", "at": ".github/workflows/ci.yml:68"},
-     {"name": "requirements.txt", "at": "backend/requirements-backend.txt:2"}
-    ],
-    "tools": [{"name": "python", "at": ".github/workflows/ci.yml:60"}, {"name": "git", "at": ".github/workflows/ci.yml:65"}]
-   },
-   "what": "Installs backend and shared Web UI dependencies plus pytest, pytest-asyncio, and jiwer for the CI backend job.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["./Install.sh"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:95",
-   "has": "./Install.sh",
-   "needs": {"files": [{"name": "requirements.txt", "at": "Install.sh:11"}], "tools": [{"name": "python", "at": "Install.sh:5"}]},
-   "what": "Creates a local venv and installs requirements.txt on Unix systems.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "requirements.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Install.sh:11",
-   "also_in": ["Install.bat:12"],
-   "inside": "Install.sh",
-   "has": "pip install -r requirements.txt",
-   "needs": {"files": [{"name": "requirements.txt", "at": "Install.sh:11"}], "tools": [{"name": "python", "at": "Install.sh:5"}]},
-   "what": "Installs Python packages from requirements.txt inside the virtual environment.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip", "install", "-U", "-r", "requirements.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:14",
-   "inside": "Dockerfile",
-   "has": "pip install -U -r requirements.txt",
-   "needs": {"files": [{"name": "requirements.txt", "at": "Dockerfile:10"}], "tools": [{"name": "python3", "at": "Dockerfile:4"}, {"name": "git", "at": "Dockerfile:4"}]},
-   "what": "Installs upgraded Web UI Python dependencies inside the builder container venv.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["pip", "install", "-U", "-r", "backend/requirements-backend.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "backend/Dockerfile:15",
-   "inside": "backend/Dockerfile",
-   "has": "pip install -U -r backend/requirements-backend.txt",
-   "needs": {
-    "files": [{"name": "backend/requirements-backend.txt", "at": "backend/Dockerfile:15"}, {"name": "requirements.txt", "at": "backend/Dockerfile:11"}],
-    "tools": [{"name": "python3", "at": "backend/Dockerfile:4"}, {"name": "git", "at": "backend/Dockerfile:4"}]
-   },
-   "what": "Installs upgraded backend and shared Python dependencies inside the backend builder container venv.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "backend/requirements-backend.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "backend/README.md:18",
-   "has": "pip install -r backend/requirements-backend.txt",
-   "needs": {"files": [{"name": "backend/requirements-backend.txt", "at": "backend/README.md:18"}]},
-   "what": "Installs FastAPI backend and shared Web UI dependencies locally from the repository root.",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "builds",
-   "unit": ".",
-   "root": ".",
-   "argv": ["docker", "compose", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "README.md:62",
-   "configured_in": "docker-compose.yaml:4",
-   "has": "docker compose build",
-   "needs": {"files": [{"name": "Dockerfile", "at": "docker-compose.yaml:4"}], "tools": [{"name": "docker", "at": "docker-compose.yaml:1"}]},
-   "what": "Builds the whisper-webui Docker image using docker-compose.yaml.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": ".",
-   "root": ".",
-   "argv": ["docker", "build", "."],
-   "source": "convention",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:1",
-   "has": "FROM debian:bookworm-slim AS builder",
-   "needs": {"tools": [{"name": "docker", "at": "Dockerfile:1"}]},
-   "what": "Builds the Web UI container image directly from the root Dockerfile.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["docker", "compose", "-f", "backend/docker-compose.yaml", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "backend/README.md:73",
-   "configured_in": "backend/docker-compose.yaml:4",
-   "has": "docker compose -f backend/docker-compose.yaml build",
-   "needs": {"files": [{"name": "backend/Dockerfile", "at": "backend/docker-compose.yaml:4"}], "tools": [{"name": "docker", "at": "backend/docker-compose.yaml:1"}]},
-   "what": "Builds the whisper-webui-backend Docker image using backend/docker-compose.yaml.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["docker", "build", "-f", "backend/Dockerfile", "."],
-   "source": "convention",
-   "grade": "dichiarato",
-   "declared_in": "backend/Dockerfile:1",
-   "has": "FROM debian:bookworm-slim AS builder",
-   "needs": {"tools": [{"name": "docker", "at": "backend/Dockerfile:1"}]},
-   "what": "Builds the backend container image directly from the repository root context.",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py", "--server_port", "7860", "--server_name", "0.0.0.0"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "docker-compose.yaml:21",
-   "has": "\"--server_port\", \"7860\"",
-   "port": 7860,
-   "port_in": "docker-compose.yaml:21",
-   "surface": "web",
-   "needs": {
-    "env": [{"name": "LD_LIBRARY_PATH", "at": "Dockerfile:32"}],
-    "tools": [{"name": "ffmpeg", "at": "Dockerfile:20"}]
-   },
-   "what": "Starts the Gradio Web UI bound to 0.0.0.0:7860 as configured in docker-compose.yaml.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["docker", "compose", "up"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "README.md:68",
-   "configured_in": "docker-compose.yaml:2",
-   "has": "docker compose up",
-   "port": 7860,
-   "port_in": "docker-compose.yaml:16",
-   "surface": "web",
-   "needs": {"tools": [{"name": "docker", "at": "docker-compose.yaml:1"}]},
-   "what": "Runs the containerized Gradio Web UI publishing port 7860.",
-   "note": "docker-compose.yaml reserves NVIDIA GPU devices by default; remove deploy.resources for CPU-only hosts.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Dockerfile:34",
-   "has": "ENTRYPOINT [ \"python\", \"app.py\" ]",
-   "port": null,
-   "surface": "web",
-   "needs": {
-    "commands": [{"name": "pip install -r requirements.txt", "at": "Install.sh:11"}],
-    "tools": [{"name": "ffmpeg", "at": "Dockerfile:20"}]
-   },
-   "what": "Starts the Gradio Web UI with default host and port settings.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["./start-webui.sh"],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:100",
-   "has": "./start-webui.sh",
-   "port": null,
-   "surface": "web",
-   "needs": {"commands": [{"name": "./Install.sh", "at": ".github/workflows/ci.yml:95"}]},
-   "what": "Activates venv and launches the Gradio Web UI on Unix systems.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py", "$@"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "start-webui.sh:4",
-   "inside": "start-webui.sh",
-   "has": "python app.py \"$@\"",
-   "port": null,
-   "surface": "web",
-   "needs": {"commands": [{"name": "pip install -r requirements.txt", "at": "Install.sh:11"}]},
-   "what": "The line of start-webui.sh that starts app.py forwarding CLI arguments.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py", "%*"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "start-webui.bat:4",
-   "inside": "start-webui.bat",
-   "has": "python app.py %*",
-   "port": null,
-   "surface": "web",
-   "needs": {"commands": [{"name": "pip install -r requirements.txt", "at": "Install.bat:12"}]},
-   "what": "The line of start-webui.bat that starts app.py on Windows forwarding CLI arguments.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["start-webui.bat", "%SERVER_NAME_ARG%", "%SERVER_PORT_ARG%", "%USERNAME_ARG%", "%PASSWORD_ARG%", "%SHARE_ARG%", "%THEME_ARG%", "%API_OPEN%", "%WHISPER_TYPE_ARG%", "%WHISPER_MODEL_DIR_ARG%", "%FASTER_WHISPER_MODEL_DIR_ARG%", "%INSANELY_FAST_WHISPER_MODEL_DIR_ARG%", "%DIARIZATION_MODEL_DIR_ARG%"],
-   "shell": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "user-start-webui.bat:60",
-   "inside": "user-start-webui.bat",
-   "has": "start-webui.bat %SERVER_NAME_ARG%",
-   "port": null,
-   "surface": "web",
-   "what": "Windows wrapper that maps edited batch variables (including optional --username and --password) to start-webui.bat arguments.",
-   "note": "Lines 5-16 reset all variables to empty strings; line 37 reads DISABLE_FASTER_WHISPER but line 60 never forwards DISABLE_FASTER_WHISPER_ARG.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py", "--share", "--colab", "--allowed_path", "['/content/Whisper-WebUI/outputs']"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "notebook/whisper-webui.ipynb:155",
-   "has": "python app.py --share --colab",
-   "port": null,
-   "surface": "web",
-   "what": "Starts the Gradio Web UI inside Google Colab with public share link, Colab folder options, and output allowlist.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "backend/Dockerfile:36",
-   "also_in": ["backend/docker-compose.yaml:23", "backend/README.md:23", "backend/README.md:46"],
-   "has": "ENTRYPOINT [\"uvicorn\", \"backend.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
-   "port": 8000,
-   "port_in": "backend/Dockerfile:36",
-   "needs": {
-    "commands": [{"name": "pip install -U -r backend/requirements-backend.txt", "at": "backend/Dockerfile:15"}],
-    "env": [{"name": "DB_URL", "at": "backend/main.py:38"}],
-    "tools": [{"name": "ffmpeg", "at": "backend/Dockerfile:21"}]
-   },
-   "what": "Starts the FastAPI REST API backend (and Swagger UI at /docs) on port 8000 from the repository root.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "backend",
-   "root": ".",
-   "argv": ["docker", "compose", "-f", "backend/docker-compose.yaml", "up"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "backend/README.md:77",
-   "configured_in": "backend/docker-compose.yaml:2",
-   "has": "docker compose -f backend/docker-compose.yaml up",
-   "port": 8000,
-   "port_in": "backend/docker-compose.yaml:18",
-   "needs": {"tools": [{"name": "docker", "at": "backend/docker-compose.yaml:1"}]},
-   "what": "Runs the containerized FastAPI REST API backend publishing port 8000.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "backend",
-   "root": "backend/nginx",
-   "argv": ["nginx", "-c", "/path/to/Whisper-WebUI/backend/nginx/nginx.conf"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "backend/README.md:41",
-   "configured_in": "backend/nginx/nginx.conf:9",
-   "has": "nginx -c \"/path/to/Whisper-WebUI/backend/nginx/nginx.conf\"",
-   "port": 80,
-   "port_in": "backend/nginx/nginx.conf:9",
-   "needs": {
-    "files": [{"name": "backend/nginx/nginx.conf", "at": "backend/README.md:41"}],
-    "tools": [{"name": "nginx", "at": "backend/README.md:41"}]
-   },
-   "what": "Starts the optional Nginx reverse proxy forwarding port 80 traffic to the backend on 127.0.0.1:8000.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": null,
-   "whole_system": true,
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "app.py", "--server_port", "7860", "--server_name", "0.0.0.0"],
-   "source": "proposal",
-   "grade": "proposto",
-   "port": 7860,
-   "port_in": "docker-compose.yaml:21",
-   "ports": [
-    {"service": "whisper-webui", "port": 7860, "port_in": "docker-compose.yaml:16"},
-    {"service": "whisper-webui-backend", "port": 8000, "port_in": "backend/docker-compose.yaml:18"}
-   ],
-   "surface": "web",
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "-r", "backend/requirements-backend.txt"], "declared_in": "backend/README.md:18"},
-    {"root": ".", "argv": ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"], "declared_in": "backend/Dockerfile:36"}
-   ],
-   "rests_on": ["docker-compose.yaml:21", "backend/docker-compose.yaml:23", "app.py:371", "backend/main.py:58"],
-   "why": "No single Compose file or script starts both the Gradio Web UI and the FastAPI REST API together; the two servers are independent and share the repository root.",
-   "what": "Starts the FastAPI REST API on port 8000 in one terminal and the Gradio Web UI on port 7860 beside it.",
-   "in_daodan": "not measured"
-  },
-
-  {
-   "kind": "debug",
-   "unit": ".",
-   "interface": "Web UI",
-   "root": ".",
-   "argv": ["python", "-m", "debugpy", "--listen", "5678", "app.py"],
-   "source": "proposal",
-   "grade": "proposto",
-   "surface": "web",
-   "before": [{"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "Install.sh:11"}],
-   "needs": {"tools": [{"name": "debugpy", "at": "app.py:371"}]},
-   "rests_on": ["app.py:371", "Dockerfile:34"],
-   "why": "No debug configuration exists in the repository; debugpy is the standard Python remote debugger attached in front of app.py.",
-   "what": "Starts the Gradio Web UI under debugpy listening on port 5678.",
-   "note": "debugpy is not listed in requirements.txt and must be installed separately.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "backend",
-   "interface": "REST API",
-   "root": ".",
-   "argv": ["python", "-m", "debugpy", "--listen", "5678", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
-   "source": "proposal",
-   "grade": "proposto",
-   "port": 8000,
-   "port_in": "backend/Dockerfile:36",
-   "surface": "web",
-   "before": [{"root": ".", "argv": ["pip", "install", "-U", "-r", "backend/requirements-backend.txt"], "declared_in": "backend/Dockerfile:15"}],
-   "needs": {"tools": [{"name": "debugpy", "at": "backend/main.py:58"}]},
-   "rests_on": ["backend/main.py:58", "backend/Dockerfile:36"],
-   "why": "No debug configuration exists in the repository; debugpy attaches cleanly to uvicorn without a reloader process.",
-   "what": "Starts the FastAPI REST API backend under debugpy listening on port 5678.",
-   "note": "debugpy is not listed in backend/requirements-backend.txt and must be installed separately.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "HF_TOKEN",
-   "secret": true,
-   "units": [".", "backend"],
-   "used_for": ["starts", "tests"],
-   "read_in": "modules/whisper/base_transcription_pipeline.py:195",
-   "required": false,
-   "feature": "downloading gated pyannote speaker diarization models",
-   "default_in": null,
-   "set_in": [
-    {"where": "template", "at": "backend/configs/.env.example:1", "how": "literal"},
-    {"where": "docs", "at": "backend/README.md:11", "how": "literal"}
-   ],
-   "what": "Hugging Face read token used as fallback when downloading pyannote/speaker-diarization-3.1 without a UI token."
-  },
-  {
-   "name": "DB_URL",
-   "secret": true,
-   "units": ["backend"],
-   "used_for": ["starts", "tests"],
-   "read_in": ["backend/db/db_instance.py:16", "backend/main.py:38"],
-   "required": false,
-   "default_in": "backend/db/db_instance.py:16",
-   "set_in": [
-    {"where": "template", "at": "backend/configs/.env.example:2", "how": "literal"},
-    {"where": "docs", "at": "backend/README.md:12", "how": "literal"}
-   ],
-   "what": "SQLAlchemy connection string for the backend task database; defaults to sqlite:///backend/records.db."
-  },
-  {
-   "name": "TEST_ENV",
-   "secret": false,
-   "units": ["backend"],
-   "used_for": ["tests"],
-   "read_in": "backend/common/config_loader.py:11",
-   "required": false,
-   "feature": "overriding backend Whisper settings to tiny/float32 for CPU tests",
-   "default_in": "backend/common/config_loader.py:11",
-   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:52", "how": "literal"}],
-   "what": "When set to true, rewrites backend/configs/config.yaml to use the tiny Whisper model and float32 compute type."
-  },
-  {
-   "name": "DEEPL_API_KEY",
-   "secret": true,
-   "units": ["."],
-   "used_for": ["tests"],
-   "read_in": ["tests/test_translation.py:32", "tests/test_translation.py:44"],
-   "required": false,
-   "feature": "running DeepL API subtitle translation tests",
-   "default_in": null,
-   "set_in": [
-    {"where": "ci", "at": ".github/workflows/ci.yml:23", "how": "secret"},
-    {"where": "ci", "at": ".github/workflows/ci.yml:51", "how": "secret"}
-   ],
-   "what": "DeepL API authentication key read by tests/test_translation.py (test skipped when unset); the Web UI accepts the key in its form."
-  },
-  {
-   "name": "LD_LIBRARY_PATH",
-   "secret": false,
-   "units": [".", "backend"],
-   "used_for": ["starts"],
-   "read_in": ["Dockerfile:32", "backend/Dockerfile:34"],
-   "required": false,
-   "feature": "locating NVIDIA cuBLAS and cuDNN shared libraries in Docker containers",
-   "default_in": null,
-   "set_in": [
-    {"where": "dockerfile", "at": "Dockerfile:32", "how": "literal"},
-    {"where": "dockerfile", "at": "backend/Dockerfile:34", "how": "literal"}
-   ],
-   "what": "Shared library search path pointing to the container venv's NVIDIA cuBLAS and cuDNN directories."
-  },
-  {
-   "name": "DOCKER_USERNAME",
-   "secret": true,
-   "units": [],
-   "used_for": ["release"],
-   "read_in": [
-    ".github/workflows/publish-docker.yml:71",
-    ".github/workflows/publish-docker.yml:81",
-    ".github/workflows/publish-docker.yml:86",
-    ".github/workflows/publish-docker.yml:87",
-    ".github/workflows/publish-docker.yml:88",
-    ".github/workflows/publish-docker.yml:89"
-   ],
-   "required": true,
-   "default_in": null,
-   "set_in": [{"where": "ci", "at": ".github/workflows/publish-docker.yml:71", "how": "secret"}],
-   "what": "Docker Hub account name used by publish-docker.yml to log in and push images."
-  },
-  {
-   "name": "DOCKER_PASSWORD",
-   "secret": true,
-   "units": [],
-   "used_for": ["release"],
-   "read_in": ".github/workflows/publish-docker.yml:72",
-   "required": true,
-   "default_in": null,
-   "set_in": [{"where": "ci", "at": ".github/workflows/publish-docker.yml:72", "how": "secret"}],
-   "what": "Docker Hub password or access token used by publish-docker.yml."
-  },
-  {
-   "name": "GITHUB_TOKEN",
-   "secret": true,
-   "units": [],
-   "used_for": ["release"],
-   "read_in": ".github/workflows/publish-ghcr.yml:74",
-   "required": true,
-   "default_in": null,
-   "set_in": [{"where": "ci", "at": ".github/workflows/publish-ghcr.yml:74", "how": "secret"}],
-   "what": "GitHub Actions token used by publish-ghcr.yml to push images to ghcr.io."
-  }
- ],
- "logins": [
-  {
-   "interface": "Web UI",
-   "unit": ".",
-   "method": "form",
-   "at": "app.py:314",
-   "has": "auth=(args.username, args.password)",
-   "checked_at": "app.py:314",
-   "account": {"from": "none", "env": [], "at": "app.py:341"},
-   "needed_for": ["Web UI authentication"],
-   "what": "Optional Gradio username/password login form enabled only when both --username and --password CLI flags are supplied at startup; disabled by default."
-  }
- ],
- "gaps": [
-  {"class": "no_ui_tests", "unit": ".", "what": "no browser or Gradio UI tests cover the Web UI tabs", "why": "tests/ invokes Python inference classes directly and ci.yml:100 only smoke-starts start-webui.sh with a 60s timeout"},
-  {"class": "port_not_declared", "unit": ".", "what": "listening port of bare python app.py, start-webui.sh, start-webui.bat, user-start-webui.bat, and Colab launch", "why": "neither app.py nor the launcher scripts set a default port; Gradio's default 7860 is declared only in docker-compose.yaml:16,21"},
-  {"class": "other_kind", "unit": null, "what": "Docker image release jobs in .github/workflows/publish-docker.yml and .github/workflows/publish-ghcr.yml, plus nginx -s stop in backend/README.md:52", "why": "container image publication and proxy shutdown are outside the five command kinds"},
-  {"class": "external_account_required", "unit": ".", "what": "DeepL API key for DeepL subtitle translation and test_deepl_api", "why": "modules/translation/deepl_api.py:192 and tests/test_translation.py:44 require a user-supplied DeepL account key"},
-  {"class": "external_account_required", "unit": ".", "what": "Hugging Face account token and accepted model terms for pyannote speaker diarization", "why": "modules/diarize/diarizer.py:113 requires an HF token after accepting TOS on pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0"},
-  {"class": "external_account_required", "unit": null, "what": "Docker Hub credentials for publishing images", "why": ".github/workflows/publish-docker.yml:71-72 requires DOCKER_USERNAME and DOCKER_PASSWORD secrets"},
-  {"class": "outside_repository", "unit": ".", "what": "Pinokio one-click installer/launcher and CLI argument wiki documentation", "why": "README.md:43 and user-start-webui.bat:3 point to external Pinokio recipes and the GitHub wiki"},
-  {"class": "not_established", "unit": "backend", "what": "runtime values in backend/configs/.env and authentication for REST API", "why": "backend/configs/.env is gitignored (only .env.example is committed) and the FastAPI app declares no authentication middleware"},
-  {"class": "not_established", "unit": ".", "what": "execution of CUDA-gated and YouTube-dependent pytest cases without GPU or bot-free YouTube access", "why": "tests/test_bgm_separation.py, tests/test_diarization.py, and backend/tests/test_backend_bgm_separation.py skip without CUDA, and tests/test_config.py skips YouTube tests on bot detection"}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "whisper-webui",
+  "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-rs",
+        "tests"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:42",
+      "has": "python -m pytest -rs tests",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "git",
+            "ffmpeg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt",
+            "pytest",
+            "jiwer"
+          ],
+          "declared_in": ".github/workflows/ci.yml:39"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DEEPL_API_KEY",
+            "at": ".github/workflows/ci.yml:23"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:31"
+          },
+          {
+            "name": "git",
+            "at": ".github/workflows/ci.yml:36"
+          },
+          {
+            "name": "ffmpeg",
+            "at": ".github/workflows/ci.yml:36"
+          }
+        ]
+      },
+      "what": "Runs the Whisper-WebUI pytest suite covering Whisper, VAD, BGM separation, diarization, NLLB, and DeepL pipelines.",
+      "note": "Downloads jfk.wav from GitHub and model weights from Hugging Face; BGM separation and diarization tests skip without CUDA, DeepL tests skip without DEEPL_API_KEY, and YouTube tests skip if pytubefix detects bot blocking.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-rs",
+        "backend/tests"
+      ],
+      "env": {
+        "TEST_ENV": "true"
+      },
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:71",
+      "has": "python -m pytest -rs backend/tests",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:65"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "git",
+            "ffmpeg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:65"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "backend/requirements-backend.txt",
+            "pytest",
+            "pytest-asyncio",
+            "jiwer"
+          ],
+          "declared_in": ".github/workflows/ci.yml:68"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TEST_ENV",
+            "at": ".github/workflows/ci.yml:52"
+          },
+          {
+            "name": "DEEPL_API_KEY",
+            "at": ".github/workflows/ci.yml:51"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:60"
+          },
+          {
+            "name": "git",
+            "at": ".github/workflows/ci.yml:65"
+          },
+          {
+            "name": "ffmpeg",
+            "at": ".github/workflows/ci.yml:65"
+          }
+        ]
+      },
+      "what": "Runs the FastAPI backend pytest suite against TestClient for transcription, VAD, BGM separation, and task polling endpoints.",
+      "note": "TEST_ENV=true causes load_server_config to rewrite backend/configs/config.yaml to tiny/float32; BGM separation test skips without CUDA.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt",
+        "pytest",
+        "jiwer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:39",
+      "has": "pip install -r requirements.txt pytest jiwer",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": ".github/workflows/ci.yml:39"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:31"
+          },
+          {
+            "name": "git",
+            "at": ".github/workflows/ci.yml:36"
+          }
+        ]
+      },
+      "what": "Installs Web UI dependencies plus pytest and jiwer for the CI test job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "backend/requirements-backend.txt",
+        "pytest",
+        "pytest-asyncio",
+        "jiwer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:68",
+      "has": "pip install -r backend/requirements-backend.txt pytest pytest-asyncio jiwer",
+      "needs": {
+        "files": [
+          {
+            "name": "backend/requirements-backend.txt",
+            "at": ".github/workflows/ci.yml:68"
+          },
+          {
+            "name": "requirements.txt",
+            "at": "backend/requirements-backend.txt:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:60"
+          },
+          {
+            "name": "git",
+            "at": ".github/workflows/ci.yml:65"
+          }
+        ]
+      },
+      "what": "Installs backend and shared Web UI dependencies plus pytest, pytest-asyncio, and jiwer for the CI backend job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./Install.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:95",
+      "has": "./Install.sh",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "Install.sh:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "Install.sh:5"
+          }
+        ]
+      },
+      "what": "Creates a local venv and installs requirements.txt on Unix systems.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Install.sh:11",
+      "also_in": [
+        "Install.bat:12"
+      ],
+      "inside": "Install.sh",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "Install.sh:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "Install.sh:5"
+          }
+        ]
+      },
+      "what": "Installs Python packages from requirements.txt inside the virtual environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:14",
+      "inside": "Dockerfile",
+      "has": "pip install -U -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "Dockerfile:10"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python3",
+            "at": "Dockerfile:4"
+          },
+          {
+            "name": "git",
+            "at": "Dockerfile:4"
+          }
+        ]
+      },
+      "what": "Installs upgraded Web UI Python dependencies inside the builder container venv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "-r",
+        "backend/requirements-backend.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/Dockerfile:15",
+      "inside": "backend/Dockerfile",
+      "has": "pip install -U -r backend/requirements-backend.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "backend/requirements-backend.txt",
+            "at": "backend/Dockerfile:15"
+          },
+          {
+            "name": "requirements.txt",
+            "at": "backend/Dockerfile:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python3",
+            "at": "backend/Dockerfile:4"
+          },
+          {
+            "name": "git",
+            "at": "backend/Dockerfile:4"
+          }
+        ]
+      },
+      "what": "Installs upgraded backend and shared Python dependencies inside the backend builder container venv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "backend/requirements-backend.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "backend/README.md:18",
+      "has": "pip install -r backend/requirements-backend.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "backend/requirements-backend.txt",
+            "at": "backend/README.md:18"
+          }
+        ]
+      },
+      "what": "Installs FastAPI backend and shared Web UI dependencies locally from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:62",
+      "configured_in": "docker-compose.yaml:4",
+      "has": "docker compose build",
+      "needs": {
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "docker-compose.yaml:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yaml:1"
+          }
+        ]
+      },
+      "what": "Builds the whisper-webui Docker image using docker-compose.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM debian:bookworm-slim AS builder",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Builds the Web UI container image directly from the root Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "backend/docker-compose.yaml",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "backend/README.md:73",
+      "configured_in": "backend/docker-compose.yaml:4",
+      "has": "docker compose -f backend/docker-compose.yaml build",
+      "needs": {
+        "files": [
+          {
+            "name": "backend/Dockerfile",
+            "at": "backend/docker-compose.yaml:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "backend/docker-compose.yaml:1"
+          }
+        ]
+      },
+      "what": "Builds the whisper-webui-backend Docker image using backend/docker-compose.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "backend/Dockerfile",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "backend/Dockerfile:1",
+      "has": "FROM debian:bookworm-slim AS builder",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "backend/Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Builds the backend container image directly from the repository root context.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py",
+        "--server_port",
+        "7860",
+        "--server_name",
+        "0.0.0.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yaml:21",
+      "has": "\"--server_port\", \"7860\"",
+      "port": 7860,
+      "port_in": "docker-compose.yaml:21",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "LD_LIBRARY_PATH",
+            "at": "Dockerfile:32"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "Dockerfile:20"
+          }
+        ]
+      },
+      "what": "Starts the Gradio Web UI bound to 0.0.0.0:7860 as configured in docker-compose.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:68",
+      "configured_in": "docker-compose.yaml:2",
+      "has": "docker compose up",
+      "port": 7860,
+      "port_in": "docker-compose.yaml:16",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docker-compose.yaml:1"
+          }
+        ]
+      },
+      "what": "Runs the containerized Gradio Web UI publishing port 7860.",
+      "note": "docker-compose.yaml reserves NVIDIA GPU devices by default; remove deploy.resources for CPU-only hosts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:34",
+      "has": "ENTRYPOINT [ \"python\", \"app.py\" ]",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "Install.sh:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "Dockerfile:20"
+          }
+        ]
+      },
+      "what": "Starts the Gradio Web UI with default host and port settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "./start-webui.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:100",
+      "has": "./start-webui.sh",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "./Install.sh",
+            "at": ".github/workflows/ci.yml:95"
+          }
+        ]
+      },
+      "what": "Activates venv and launches the Gradio Web UI on Unix systems.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py",
+        "$@"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "start-webui.sh:4",
+      "inside": "start-webui.sh",
+      "has": "python app.py \"$@\"",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "Install.sh:11"
+          }
+        ]
+      },
+      "what": "The line of start-webui.sh that starts app.py forwarding CLI arguments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py",
+        "%*"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "start-webui.bat:4",
+      "inside": "start-webui.bat",
+      "has": "python app.py %*",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "Install.bat:12"
+          }
+        ]
+      },
+      "what": "The line of start-webui.bat that starts app.py on Windows forwarding CLI arguments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "start-webui.bat",
+        "%SERVER_NAME_ARG%",
+        "%SERVER_PORT_ARG%",
+        "%USERNAME_ARG%",
+        "%PASSWORD_ARG%",
+        "%SHARE_ARG%",
+        "%THEME_ARG%",
+        "%API_OPEN%",
+        "%WHISPER_TYPE_ARG%",
+        "%WHISPER_MODEL_DIR_ARG%",
+        "%FASTER_WHISPER_MODEL_DIR_ARG%",
+        "%INSANELY_FAST_WHISPER_MODEL_DIR_ARG%",
+        "%DIARIZATION_MODEL_DIR_ARG%"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "user-start-webui.bat:60",
+      "inside": "user-start-webui.bat",
+      "has": "start-webui.bat %SERVER_NAME_ARG%",
+      "port": null,
+      "surface": "web",
+      "what": "Windows wrapper that maps edited batch variables (including optional --username and --password) to start-webui.bat arguments.",
+      "note": "Lines 5-16 reset all variables to empty strings; line 37 reads DISABLE_FASTER_WHISPER but line 60 never forwards DISABLE_FASTER_WHISPER_ARG.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py",
+        "--share",
+        "--colab",
+        "--allowed_path",
+        "['/content/Whisper-WebUI/outputs']"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:155",
+      "has": "python app.py --share --colab",
+      "port": null,
+      "surface": "web",
+      "what": "Starts the Gradio Web UI inside Google Colab with public share link, Colab folder options, and output allowlist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "uvicorn",
+        "backend.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/Dockerfile:36",
+      "also_in": [
+        "backend/docker-compose.yaml:23",
+        "backend/README.md:23",
+        "backend/README.md:46"
+      ],
+      "has": "ENTRYPOINT [\"uvicorn\", \"backend.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+      "port": 8000,
+      "port_in": "backend/Dockerfile:36",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -U -r backend/requirements-backend.txt",
+            "at": "backend/Dockerfile:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB_URL",
+            "at": "backend/main.py:38"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "backend/Dockerfile:21"
+          }
+        ]
+      },
+      "what": "Starts the FastAPI REST API backend (and Swagger UI at /docs) on port 8000 from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "backend",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "backend/docker-compose.yaml",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "backend/README.md:77",
+      "configured_in": "backend/docker-compose.yaml:2",
+      "has": "docker compose -f backend/docker-compose.yaml up",
+      "port": 8000,
+      "port_in": "backend/docker-compose.yaml:18",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "backend/docker-compose.yaml:1"
+          }
+        ]
+      },
+      "what": "Runs the containerized FastAPI REST API backend publishing port 8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "backend",
+      "root": "backend/nginx",
+      "argv": [
+        "nginx",
+        "-c",
+        "/path/to/Whisper-WebUI/backend/nginx/nginx.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "backend/README.md:41",
+      "configured_in": "backend/nginx/nginx.conf:9",
+      "has": "nginx -c \"/path/to/Whisper-WebUI/backend/nginx/nginx.conf\"",
+      "port": 80,
+      "port_in": "backend/nginx/nginx.conf:9",
+      "needs": {
+        "files": [
+          {
+            "name": "backend/nginx/nginx.conf",
+            "at": "backend/README.md:41"
+          }
+        ],
+        "tools": [
+          {
+            "name": "nginx",
+            "at": "backend/README.md:41"
+          }
+        ]
+      },
+      "what": "Starts the optional Nginx reverse proxy forwarding port 80 traffic to the backend on 127.0.0.1:8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "app.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "Install.sh:11"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "debugpy",
+            "at": "app.py:371"
+          }
+        ]
+      },
+      "rests_on": [
+        "app.py:371",
+        "Dockerfile:34"
+      ],
+      "why": "No debug configuration exists in the repository; debugpy is the standard Python remote debugger attached in front of app.py.",
+      "what": "Starts the Gradio Web UI under debugpy listening on port 5678.",
+      "note": "debugpy is not listed in requirements.txt and must be installed separately.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "backend",
+      "interface": "REST API",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "-m",
+        "uvicorn",
+        "backend.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8000,
+      "port_in": "backend/Dockerfile:36",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "-r",
+            "backend/requirements-backend.txt"
+          ],
+          "declared_in": "backend/Dockerfile:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "debugpy",
+            "at": "backend/main.py:58"
+          }
+        ]
+      },
+      "rests_on": [
+        "backend/main.py:58",
+        "backend/Dockerfile:36"
+      ],
+      "why": "No debug configuration exists in the repository; debugpy attaches cleanly to uvicorn without a reloader process.",
+      "what": "Starts the FastAPI REST API backend under debugpy listening on port 5678.",
+      "note": "debugpy is not listed in backend/requirements-backend.txt and must be installed separately.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "HF_TOKEN",
+      "secret": true,
+      "units": [
+        ".",
+        "backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "modules/whisper/base_transcription_pipeline.py:195",
+      "required": false,
+      "feature": "downloading gated pyannote speaker diarization models",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "backend/configs/.env.example:1",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "backend/README.md:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Hugging Face read token used as fallback when downloading pyannote/speaker-diarization-3.1 without a UI token."
+    },
+    {
+      "name": "DB_URL",
+      "secret": true,
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "backend/db/db_instance.py:16",
+        "backend/main.py:38"
+      ],
+      "required": false,
+      "default_in": "backend/db/db_instance.py:16",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "backend/configs/.env.example:2",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "backend/README.md:12",
+          "how": "literal"
+        }
+      ],
+      "what": "SQLAlchemy connection string for the backend task database; defaults to sqlite:///backend/records.db."
+    },
+    {
+      "name": "TEST_ENV",
+      "secret": false,
+      "units": [
+        "backend"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "backend/common/config_loader.py:11",
+      "required": false,
+      "feature": "overriding backend Whisper settings to tiny/float32 for CPU tests",
+      "default_in": "backend/common/config_loader.py:11",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "When set to true, rewrites backend/configs/config.yaml to use the tiny Whisper model and float32 compute type."
+    },
+    {
+      "name": "DEEPL_API_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/test_translation.py:32",
+        "tests/test_translation.py:44"
+      ],
+      "required": false,
+      "feature": "running DeepL API subtitle translation tests",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:23",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:51",
+          "how": "secret"
+        }
+      ],
+      "what": "DeepL API authentication key read by tests/test_translation.py (test skipped when unset); the Web UI accepts the key in its form."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        ".",
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:32",
+        "backend/Dockerfile:34"
+      ],
+      "required": false,
+      "feature": "locating NVIDIA cuBLAS and cuDNN shared libraries in Docker containers",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:32",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "backend/Dockerfile:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Shared library search path pointing to the container venv's NVIDIA cuBLAS and cuDNN directories."
+    },
+    {
+      "name": "DOCKER_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:71",
+        ".github/workflows/publish-docker.yml:81",
+        ".github/workflows/publish-docker.yml:86",
+        ".github/workflows/publish-docker.yml:87",
+        ".github/workflows/publish-docker.yml:88",
+        ".github/workflows/publish-docker.yml:89"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:71",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account name used by publish-docker.yml to log in and push images."
+    },
+    {
+      "name": "DOCKER_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-docker.yml:72",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:72",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub password or access token used by publish-docker.yml."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ghcr.yml:74",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:74",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used by publish-ghcr.yml to push images to ghcr.io."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web UI",
+      "unit": ".",
+      "method": "form",
+      "at": "app.py:314",
+      "has": "auth=(args.username, args.password)",
+      "checked_at": "app.py:314",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app.py:341"
+      },
+      "needed_for": [
+        "Web UI authentication"
+      ],
+      "what": "Optional Gradio username/password login form enabled only when both --username and --password CLI flags are supplied at startup; disabled by default."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "no browser or Gradio UI tests cover the Web UI tabs",
+      "why": "tests/ invokes Python inference classes directly and ci.yml:100 only smoke-starts start-webui.sh with a 60s timeout"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "listening port of bare python app.py, start-webui.sh, start-webui.bat, user-start-webui.bat, and Colab launch",
+      "why": "neither app.py nor the launcher scripts set a default port; Gradio's default 7860 is declared only in docker-compose.yaml:16,21"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Docker image release jobs in .github/workflows/publish-docker.yml and .github/workflows/publish-ghcr.yml, plus nginx -s stop in backend/README.md:52",
+      "why": "container image publication and proxy shutdown are outside the five command kinds"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "DeepL API key for DeepL subtitle translation and test_deepl_api",
+      "why": "modules/translation/deepl_api.py:192 and tests/test_translation.py:44 require a user-supplied DeepL account key"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Hugging Face account token and accepted model terms for pyannote speaker diarization",
+      "why": "modules/diarize/diarizer.py:113 requires an HF token after accepting TOS on pyannote/speaker-diarization-3.1 and pyannote/segmentation-3.0"
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "Docker Hub credentials for publishing images",
+      "why": ".github/workflows/publish-docker.yml:71-72 requires DOCKER_USERNAME and DOCKER_PASSWORD secrets"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "Pinokio one-click installer/launcher and CLI argument wiki documentation",
+      "why": "README.md:43 and user-start-webui.bat:3 point to external Pinokio recipes and the GitHub wiki"
+    },
+    {
+      "class": "not_established",
+      "unit": "backend",
+      "what": "runtime values in backend/configs/.env and authentication for REST API",
+      "why": "backend/configs/.env is gitignored (only .env.example is committed) and the FastAPI app declares no authentication middleware"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "execution of CUDA-gated and YouTube-dependent pytest cases without GPU or bot-free YouTube access",
+      "why": "tests/test_bgm_separation.py, tests/test_diarization.py, and backend/tests/test_backend_bgm_separation.py skip without CUDA, and tests/test_config.py skips YouTube tests on bot detection"
+    }
+  ]
 }
