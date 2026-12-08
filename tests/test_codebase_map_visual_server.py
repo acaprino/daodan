@@ -7,6 +7,7 @@ released; only the most recent done requests are kept; a malformed request file 
 """
 
 import http.client
+import io
 import json
 import os
 import re
@@ -90,6 +91,90 @@ class ServerTests(unittest.TestCase):
             return
         second.server_close()
         self.fail("a second server bound a port already in use")
+
+    def test_unexpected_handler_errors_answer_500_json_and_log_traceback(self):
+        """An unexpected exception in any route, file, stream, action, upload or JSON serialization answers 500 JSON
+        with the exception name, logs to stderr even when traceback formatting fails, keeps answering 500 if stderr is
+        broken, and leaves KeyError as 400."""
+        def fail_lookup(*_args):
+            raise LookupError("unknown encoding: ascii")
+
+        def fail_runtime(*_args):
+            raise RuntimeError("secret-detail")
+
+        def fail_key(_query):
+            raise KeyError("run")
+
+        def bad_json(_query):
+            return {"path": Path(".")}
+
+        server = visual.make_server(
+            None, self.assets,
+            routes={"/api/broken": fail_lookup, "/api/missing-key": fail_key, "/api/bad-json": bad_json},
+            files={"/api/file": fail_runtime},
+            stream={"/api/stream": fail_runtime},
+            actions={"/api/action": fail_runtime},
+            uploads={"/api/upload": fail_lookup},
+        )
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = server.server_address[1]
+        origin = f"http://127.0.0.1:{port}"
+
+        def ask(method, path, body=None, headers=None):
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                connection.request(method, path, body=body, headers={"Host": f"127.0.0.1:{port}", **(headers or {})})
+                response = connection.getresponse()
+                payload = json.loads(response.read().decode("utf-8"))
+                return response.status, payload
+            finally:
+                connection.close()
+
+        stderr = io.StringIO()
+        with mock.patch("sys.stderr", stderr):
+            cases = (
+                ("GET", "/api/broken", None, {}, "LookupError"),
+                ("GET", "/api/bad-json", None, {}, "TypeError"),
+                ("GET", "/api/file", None, {}, "RuntimeError"),
+                ("GET", "/api/stream", None, {}, "RuntimeError"),
+                ("POST", "/api/action", json.dumps({"ok": 1}),
+                 {"Origin": origin, "Content-Type": "application/json"}, "RuntimeError"),
+                ("POST", "/api/upload?name=hono.daodan", b"data",
+                 {"Origin": origin, "Content-Type": "application/octet-stream"}, "LookupError"),
+            )
+            for method, path, body, headers, exc_name in cases:
+                with self.subTest(method=method, path=path):
+                    status, payload = ask(method, path, body, headers)
+                    self.assertEqual(status, 500)
+                    self.assertEqual(payload, {"error": f"errore interno del server ({exc_name})"})
+                    self.assertNotIn("secret-detail", payload["error"])
+                    self.assertNotIn("JSON serializable", payload["error"])
+            key_status, key_payload = ask("GET", "/api/missing-key")
+            self.assertEqual(key_status, 400)
+            self.assertEqual(key_payload, {"error": "'run'"})
+        logged = stderr.getvalue()
+        self.assertIn("LookupError: unknown encoding: ascii", logged)
+        self.assertIn("RuntimeError: secret-detail", logged)
+        self.assertIn("JSON serializable", logged)
+
+        fallback = io.StringIO()
+        with (mock.patch("sys.stderr", fallback),
+              mock.patch.object(visual.traceback, "print_exc", side_effect=LookupError("no codec"))):
+            status, payload = ask("GET", "/api/broken")
+            self.assertEqual(status, 500)
+            self.assertEqual(payload, {"error": "errore interno del server (LookupError)"})
+        self.assertIn("LookupError: unknown encoding: ascii", fallback.getvalue())
+
+        class BrokenStderr:
+            def write(self, _text):
+                raise OSError("broken pipe")
+
+        with mock.patch("sys.stderr", BrokenStderr()):
+            status, payload = ask("GET", "/api/broken")
+            self.assertEqual(status, 500)
+            self.assertEqual(payload, {"error": "errore interno del server (LookupError)"})
 
 
 class CommittedViewerTests(unittest.TestCase):
