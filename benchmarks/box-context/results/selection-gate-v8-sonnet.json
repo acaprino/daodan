@@ -1,0 +1,20 @@
+{
+ "model": "sonnet",
+ "passed": true,
+ "relevant_retained": true,
+ "no_fewer_than_before": true,
+ "runs_complete": true,
+ "relevant_passed": [
+  68,
+  68
+ ],
+ "relevant": 72,
+ "irrelevant_passed": [
+  38,
+  36
+ ],
+ "types_right": [
+  "52/92",
+  "74/91"
+ ]
+}

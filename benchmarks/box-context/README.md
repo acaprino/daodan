@@ -1284,6 +1284,20 @@ almeno il 90% dei rilevanti e nessuno in meno della v5, con tutte le chiamate ch
 risposte v5 già salvate (`results/selection-v5-*.json`, stesso `results/runnable-given-static.json`). Il tentativo è
 uno solo: se la v8 non regge, `runnable` resta alla v5 e non si prova una v9.
 
+Risultati (8 dicembre 2026, `results/selection-v8-*.json`, `results/selection-gate-v8-*.json`; le due corse una dopo
+l'altra, tutte le chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 | – |
+| Sonnet | v8 | 68 / 72 | 36 / 98 | 74 / 91 | regge |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 | – |
+| Haiku | v8 | 68 / 72 | 45 / 98 | 69 / 92 | regge |
+
+- **La v8 entra**: nessun rilevante perso con nessuno dei due modelli.
+- Il calo degli irrilevanti della v7 (29) non c'è più: con la v8 restano quelli della v5 (36 e 45). Il guadagno che
+  resta è il tipo: da 51-52 a 69-74 sui circa 92 confrontabili.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
