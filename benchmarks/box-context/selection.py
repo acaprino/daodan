@@ -53,7 +53,7 @@ def ask(inputs: dict, model: str, runs: int) -> dict:
     rows, totals = [], {"relevant": 0, "relevant_passed": 0, "irrelevant": 0, "irrelevant_passed": 0,
                         "typed": 0, "typed_right": 0, "calls": 0, "not_ran": 0}
     for run in range(runs):
-        for case in cases.CASES:
+        for case in [case for case in cases.CASES if case in inputs]:
             modules, engine = inputs[case], asking.engine_of(model)
             record = boxes.run(runnable.BOX, modules, engine)
             passed = runnable.units(modules, record)
