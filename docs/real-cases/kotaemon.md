@@ -1,4 +1,4 @@
-# Kotaemon web app (`kotaemon`)
+# Kotaemon (`kotaemon`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/kotaemon/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 11 |
+| nodes | 12 |
 | flows | 4 |
 | flow steps | 13 |
 | modules | 3 |
@@ -32,19 +32,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kotaemon web app | applicazione |  | Starts the Gradio application with queued requests. | app.py, flowsettings.py, libs/ktem/ktem/main.py | `[{"at": "app.py:18", "has": "demo.queue().launch"}]` |  |  |  |  |
-| Chat and file screens | schermata |  | Collects user questions and document uploads, and streams results. | libs/ktem/ktem/pages/chat, libs/ktem/ktem/index/file/ui.py | `[{"at": "libs/ktem/ktem/pages/chat/chat_panel.py:27", "has": "gr.Chatbot("}]` |  |  |  |  |
-| Document indexing | funzionalità |  | Builds document indexing pipelines and persists document chunks and vectors. | libs/ktem/ktem/index, libs/kotaemon/kotaemon/indices | `[{"at": "libs/kotaemon/kotaemon/indices/vectorindex.py:90", "has": "self.vector_store.add"}]` |  |  |  |  |
-| Retrieval and answer orchestration | funzionalità |  | Retrieves evidence and streams an answer through a configured model pipeline. | libs/ktem/ktem/reasoning, libs/kotaemon/kotaemon/llms | `[{"at": "libs/ktem/ktem/reasoning/simple.py:308", "has": "self.answering_pipeline.stream"}]` |  |  |  |  |
-| LanceDB document store | database |  | Default local store for extracted document chunks. | libs/kotaemon/kotaemon/storages/docstores/lancedb.py | `[{"at": "flowsettings.py:95", "has": "LanceDBDocumentStore"}]` |  |  |  |  |
-| Chroma vector store | database |  | Default persistent local vector store. | libs/kotaemon/kotaemon/storages/vectorstores/chroma.py | `[{"at": "libs/kotaemon/kotaemon/storages/vectorstores/chroma.py:43", "has": "chromadb.PersistentClient"}]` |  |  |  |  |
-| SQLite app metadata | database |  | Default relational database for local app records. | libs/ktem/ktem/db | `[{"at": "flowsettings.py:85", "has": "sqlite:///"}]` |  |  |  |  |
-| Build and test automation | altro |  | Runs library tests and builds Docker variants. | .github/workflows, Dockerfile, launch.sh | `[{"at": ".github/workflows/unit-test.yaml:114", "has": "pytest"}]` |  |  |  |  |
-| Chat user | attore | external | Uploads documents and chats about indexed content. |  | `[{"at": "libs/ktem/ktem/main.py:61", "has": "ChatPage(self)"}]` |  |  |  |  |
-| Configured language model | servizio o API | external | Model used by the selected reasoning path; runtime and source of models are installation-dependent. |  | `[{"at": "libs/ktem/ktem/reasoning/simple.py:308", "has": "self.answering_pipeline.stream"}]` | provider | Answer generation or reasoning | Configured model adapter |  |
-| Github Actions | servizio o API | external | Runs unit tests and container build workflows. |  | `[{"at": ".github/workflows/unit-test.yaml:1", "has": "name: unit-test"}]` | provider | Build and test automation | GitHub Actions workflow | github.actions |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kotaemon | altro |  |  | Open-source RAG web UI and indexing framework for chatting with documents. | . | `[{"at": "app.py:18", "has": "demo.queue().launch"}]` |  |  |  |  |
+| Kotaemon web app | applicazione |  | Kotaemon | Starts the Gradio application with queued requests. | app.py, flowsettings.py, libs/ktem/ktem/main.py | `[{"at": "app.py:18", "has": "demo.queue().launch"}]` |  |  |  |  |
+| Chat and file screens | schermata |  | Kotaemon | Collects user questions and document uploads, and streams results. | libs/ktem/ktem/pages/chat, libs/ktem/ktem/index/file/ui.py | `[{"at": "libs/ktem/ktem/pages/chat/chat_panel.py:27", "has": "gr.Chatbot("}]` |  |  |  |  |
+| Document indexing | funzionalità |  | Kotaemon | Builds document indexing pipelines and persists document chunks and vectors. | libs/ktem/ktem/index, libs/kotaemon/kotaemon/indices | `[{"at": "libs/kotaemon/kotaemon/indices/vectorindex.py:90", "has": "self.vector_store.add"}]` |  |  |  |  |
+| Retrieval and answer orchestration | funzionalità |  | Kotaemon | Retrieves evidence and streams an answer through a configured model pipeline. | libs/ktem/ktem/reasoning, libs/kotaemon/kotaemon/llms | `[{"at": "libs/ktem/ktem/reasoning/simple.py:308", "has": "self.answering_pipeline.stream"}]` |  |  |  |  |
+| LanceDB document store | database |  | Kotaemon | Default local store for extracted document chunks. | libs/kotaemon/kotaemon/storages/docstores/lancedb.py | `[{"at": "flowsettings.py:95", "has": "LanceDBDocumentStore"}]` |  |  |  |  |
+| Chroma vector store | database |  | Kotaemon | Default persistent local vector store. | libs/kotaemon/kotaemon/storages/vectorstores/chroma.py | `[{"at": "libs/kotaemon/kotaemon/storages/vectorstores/chroma.py:43", "has": "chromadb.PersistentClient"}]` |  |  |  |  |
+| SQLite app metadata | database |  | Kotaemon | Default relational database for local app records. | libs/ktem/ktem/db | `[{"at": "flowsettings.py:85", "has": "sqlite:///"}]` |  |  |  |  |
+| Build and test automation | altro |  | Kotaemon | Runs library tests and builds Docker variants. | .github/workflows, Dockerfile, launch.sh | `[{"at": ".github/workflows/unit-test.yaml:114", "has": "pytest"}]` |  |  |  |  |
+| Chat user | attore | external |  | Uploads documents and chats about indexed content. |  | `[{"at": "libs/ktem/ktem/main.py:61", "has": "ChatPage(self)"}]` |  |  |  |  |
+| Configured language model | servizio o API | external |  | Model used by the selected reasoning path; runtime and source of models are installation-dependent. |  | `[{"at": "libs/ktem/ktem/reasoning/simple.py:308", "has": "self.answering_pipeline.stream"}]` | provider | Answer generation or reasoning | Configured model adapter |  |
+| Github Actions | servizio o API | external |  | Runs unit tests and container build workflows. |  | `[{"at": ".github/workflows/unit-test.yaml:1", "has": "name: unit-test"}]` | provider | Build and test automation | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -182,19 +183,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kotaemon-app | web | . | uv | pyproject.toml | uv.lock | python | python, uv, setuptools | yes | Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package. |
-| kotaemon | web | libs/kotaemon | uv | libs/kotaemon/pyproject.toml | uv.lock | python | python, uv, setuptools | yes | Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities. |
-| ktem | library | libs/ktem | uv | libs/ktem/pyproject.toml | uv.lock | python | python, uv, setuptools, gradio, sqlalchemy | no | Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kotaemon-app | module | app | web | yes | . | uv | pyproject.toml | uv.lock | python | python, uv, setuptools | Root app whose app.py launches the kotaemon Gradio document-chat web UI built from the ktem package. |
+| kotaemon | module | app | web | yes | libs/kotaemon | uv | libs/kotaemon/pyproject.toml | uv.lock | python | python, uv, setuptools | Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities. |
+| ktem | module | library |  | no | libs/ktem | uv | libs/ktem/pyproject.toml | uv.lock | python | python, uv, setuptools, gradio, sqlalchemy | Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| uv-workspace-dependency | kotaemon-app | kotaemon | pyproject.toml:21 |
-| uv-workspace-dependency | kotaemon-app | ktem | pyproject.toml:22 |
-| imports | ktem | kotaemon | libs/ktem/ktem/reasoning/simple.py:34 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | kotaemon-app | kotaemon | pyproject.toml:21 | uv-workspace-dependency |
+| dependency | kotaemon-app | ktem | pyproject.toml:22 | uv-workspace-dependency |
+| dependency | ktem | kotaemon | libs/ktem/ktem/reasoning/simple.py:34 | imports |
 
 ## 8. External services and projects
 

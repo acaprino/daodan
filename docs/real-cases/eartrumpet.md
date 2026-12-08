@@ -1,4 +1,4 @@
-# EarTrumpet desktop app (`eartrumpet`)
+# EarTrumpet (`eartrumpet`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/eartrumpet/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 14 |
+| nodes | 15 |
 | flows | 6 |
 | flow steps | 17 |
 | modules | 3 |
@@ -32,22 +32,23 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EarTrumpet desktop app | applicazione |  | WPF startup initializes settings and reporting, enforces one instance, and initializes Windows audio and the tray. | EarTrumpet/App.xaml, EarTrumpet/App.xaml.cs, EarTrumpet/Extensibility | `[{"at": "EarTrumpet/App.xaml.cs:45", "has": "void OnAppStartup"}]` |  |  |  |  |
-| Tray mixer and settings | schermata |  | Notification-area flyout, full mixer, settings window and global shortcut actions. | EarTrumpet/UI, EarTrumpet/AppSettings.cs | `[{"at": "EarTrumpet/App.xaml.cs:91", "has": "new FlyoutWindow"}]` |  |  |  |  |
-| Audio device and session control | funzionalità |  | Enumerates playback endpoints and sessions and invokes Windows Core Audio for volume, mute and routing. | EarTrumpet/DataModel/WindowsAudio, EarTrumpet/Interop/MMDeviceAPI | `[{"at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52", "has": "_simpleVolume.SetMasterVolume"}]` |  |  |  |  |
-| Settings storage | funzionalità |  | Uses Windows package-local storage when the process has package identity, and HKCU for unpackaged launches. | EarTrumpet/DataModel/Storage | `[{"at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9", "has": "new Internal.WindowsStorageSettingsBag()"}]` |  |  |  |  |
-| Error reporter | funzionalità |  | Bugsnag reporting, local diagnostics and trace capture. | EarTrumpet/Diagnosis | `[{"at": "EarTrumpet/Diagnosis/ErrorReporter.cs:48", "has": "_bugsnagClient?.Notify"}]` |  |  |  |  |
-| Color tool | applicazione |  | Separate WPF developer tool with its own main window. | EarTrumpet.ColorTool | `[{"at": "EarTrumpet.ColorTool/App.xaml:5", "has": "StartupUri=\"MainWindow.xaml\""}]` |  |  |  |  |
-| Desktop packaging | altro |  | Desktop Bridge packages the WPF app with a startup task. Release scripts also package the unpackaged executable for Chocolatey. | EarTrumpet.Package, Packaging, .chocolatey, EarTrumpet.vs15.sln | `[{"at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47", "has": "ProjectReference Include="}]` |  |  |  |  |
-| Windows build and distribution | altro |  | Builds x86 channel artifacts and runs separate signing and publishing stages. | .github/workflows, .azure-pipelines.yml, GitVersion.yml | `[{"at": ".github/workflows/main.yml:34", "has": "channel: [AppInstaller, Store, Chocolatey]"}]` |  |  |  |  |
-| Windows user | attore | external | Uses the Windows mixer, tray UI and settings. |  | `[{"at": "EarTrumpet/App.xaml.cs:91", "has": "new FlyoutWindow"}]` |  |  |  |  |
-| Windows PC | dispositivo | external | Windows desktop host providing shell startup and the audio stack. |  | `[{"at": "EarTrumpet.Package/Package.appxmanifest:10", "has": "Name=\"Windows.Desktop\""}]` |  |  |  |  |
-| Windows Core Audio | servizio o API | external | OS audio controls for devices and app sessions. |  | `[{"at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52", "has": "SetMasterVolume"}]` | piattaforma di integrazione | Device and session volume and routing | Windows COM interop |  |
-| Windows settings store | filesystem | external | Windows local settings or the per-user registry according to packaging identity. |  | `[{"at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9", "has": "new Internal.RegistrySettingsBag()"}]` |  |  |  |  |
-| Bugsnag | servizio o API | external | Receives configured application error reports. |  | `[{"at": "EarTrumpet/README.md:56", "has": "notify.bugsnag.com"}]` | provider | Error reporting | Bugsnag .NET SDK over TLS | bugsnag |
-| Github Actions | servizio o API | external | Runs Windows build and distribution jobs upon configured repository events. |  | `[{"at": ".github/workflows/main.yml:1", "has": "name: EarTrumpet-CI"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EarTrumpet | altro |  |  | Volume control desktop application for Windows. | . | `[{"at": "EarTrumpet/App.xaml.cs:45", "has": "void OnAppStartup"}]` |  |  |  |  |
+| EarTrumpet desktop app | applicazione |  | EarTrumpet | WPF startup initializes settings and reporting, enforces one instance, and initializes Windows audio and the tray. | EarTrumpet/App.xaml, EarTrumpet/App.xaml.cs, EarTrumpet/Extensibility | `[{"at": "EarTrumpet/App.xaml.cs:45", "has": "void OnAppStartup"}]` |  |  |  |  |
+| Tray mixer and settings | schermata |  | EarTrumpet | Notification-area flyout, full mixer, settings window and global shortcut actions. | EarTrumpet/UI, EarTrumpet/AppSettings.cs | `[{"at": "EarTrumpet/App.xaml.cs:91", "has": "new FlyoutWindow"}]` |  |  |  |  |
+| Audio device and session control | funzionalità |  | EarTrumpet | Enumerates playback endpoints and sessions and invokes Windows Core Audio for volume, mute and routing. | EarTrumpet/DataModel/WindowsAudio, EarTrumpet/Interop/MMDeviceAPI | `[{"at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52", "has": "_simpleVolume.SetMasterVolume"}]` |  |  |  |  |
+| Settings storage | funzionalità |  | EarTrumpet | Uses Windows package-local storage when the process has package identity, and HKCU for unpackaged launches. | EarTrumpet/DataModel/Storage | `[{"at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9", "has": "new Internal.WindowsStorageSettingsBag()"}]` |  |  |  |  |
+| Error reporter | funzionalità |  | EarTrumpet | Bugsnag reporting, local diagnostics and trace capture. | EarTrumpet/Diagnosis | `[{"at": "EarTrumpet/Diagnosis/ErrorReporter.cs:48", "has": "_bugsnagClient?.Notify"}]` |  |  |  |  |
+| Color tool | applicazione |  | EarTrumpet | Separate WPF developer tool with its own main window. | EarTrumpet.ColorTool | `[{"at": "EarTrumpet.ColorTool/App.xaml:5", "has": "StartupUri=\"MainWindow.xaml\""}]` |  |  |  |  |
+| Desktop packaging | altro |  | EarTrumpet | Desktop Bridge packages the WPF app with a startup task. Release scripts also package the unpackaged executable for Chocolatey. | EarTrumpet.Package, Packaging, .chocolatey, EarTrumpet.vs15.sln | `[{"at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47", "has": "ProjectReference Include="}]` |  |  |  |  |
+| Windows build and distribution | altro |  | EarTrumpet | Builds x86 channel artifacts and runs separate signing and publishing stages. | .github/workflows, .azure-pipelines.yml, GitVersion.yml | `[{"at": ".github/workflows/main.yml:34", "has": "channel: [AppInstaller, Store, Chocolatey]"}]` |  |  |  |  |
+| Windows user | attore | external |  | Uses the Windows mixer, tray UI and settings. |  | `[{"at": "EarTrumpet/App.xaml.cs:91", "has": "new FlyoutWindow"}]` |  |  |  |  |
+| Windows PC | dispositivo | external |  | Windows desktop host providing shell startup and the audio stack. |  | `[{"at": "EarTrumpet.Package/Package.appxmanifest:10", "has": "Name=\"Windows.Desktop\""}]` |  |  |  |  |
+| Windows Core Audio | servizio o API | external |  | OS audio controls for devices and app sessions. |  | `[{"at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52", "has": "SetMasterVolume"}]` | piattaforma di integrazione | Device and session volume and routing | Windows COM interop |  |
+| Windows settings store | filesystem | external |  | Windows local settings or the per-user registry according to packaging identity. |  | `[{"at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9", "has": "new Internal.RegistrySettingsBag()"}]` |  |  |  |  |
+| Bugsnag | servizio o API | external |  | Receives configured application error reports. |  | `[{"at": "EarTrumpet/README.md:56", "has": "notify.bugsnag.com"}]` | provider | Error reporting | Bugsnag .NET SDK over TLS | bugsnag |
+| Github Actions | servizio o API | external |  | Runs Windows build and distribution jobs upon configured repository events. |  | `[{"at": ".github/workflows/main.yml:1", "has": "name: EarTrumpet-CI"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -239,11 +240,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EarTrumpet | windows | EarTrumpet | msbuild | EarTrumpet/EarTrumpet.csproj |  | csharp, xml | wpf, .NET Framework, nuget, Core Audio, Bugsnag, Newtonsoft.Json, XamlAnimatedGif, GitVersionTask | yes | WPF tray app for Windows that controls the volume of each audio device and application through Core Audio. |
-| EarTrumpet.ColorTool | tooling | EarTrumpet.ColorTool | msbuild | EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj |  | csharp, xml | wpf, .NET Framework | no | Developer WPF tool that lists the system and theme colors EarTrumpet draws with, searchable by name. |
-| EarTrumpet.Package | config | EarTrumpet.Package | msbuild | EarTrumpet.Package/EarTrumpet.Package.wapproj |  | xml | msbuild, desktop-bridge, windows-sdk | no | Desktop Bridge packaging project: the appx manifest, assets and startup task that package EarTrumpet for the Store and AppInstaller. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EarTrumpet | module | app | windows | yes | EarTrumpet | msbuild | EarTrumpet/EarTrumpet.csproj |  | csharp, xml | wpf, .NET Framework, nuget, Core Audio, Bugsnag, Newtonsoft.Json, XamlAnimatedGif, GitVersionTask | WPF tray app for Windows that controls the volume of each audio device and application through Core Audio. |
+| EarTrumpet.ColorTool | support | tooling |  | no | EarTrumpet.ColorTool | msbuild | EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj |  | csharp, xml | wpf, .NET Framework | Developer WPF tool that lists the system and theme colors EarTrumpet draws with, searchable by name. |
+| EarTrumpet.Package | support | config |  | no | EarTrumpet.Package | msbuild | EarTrumpet.Package/EarTrumpet.Package.wapproj |  | xml | msbuild, desktop-bridge, windows-sdk | Desktop Bridge packaging project: the appx manifest, assets and startup task that package EarTrumpet for the Store and AppInstaller. |
 
 ## 7. Edges between modules
 

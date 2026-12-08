@@ -203,3 +203,26 @@ def test_place_parser_handles_spaces_and_nested_symbols_in_checkers(tmp_path):
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift:3", tmp_path) is None
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift::Main.load", tmp_path) is None
     assert real_references._place_problem("MonitorControl/View Controllers/Main.swift:2", tmp_path) is not None
+
+
+def test_l1_verifies_generated_daodan_and_catches_sync_drift(tmp_path, monkeypatch):
+    source, system, graph, commands, expected = _minimal_valid("okcase")
+    folder = _write_case(tmp_path, "okcase", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    blobs = ["package.json", "src/app.ts"]
+    trees = ["src"]
+    (cache_dir / "okcase.json").write_text(
+        json.dumps({"commit": source["commit"], "committed_at": "2026-12-08T12:00:00Z", "blobs": blobs, "trees": trees}),
+        encoding="utf-8",
+    )
+    import project_files
+    monkeypatch.setattr(real_references, "FIXTURES", tmp_path)
+    project_files.write_from_tree("okcase", blobs, "2026-12-08T12:00:00Z", trees=trees, strict=True)
+    assert verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path) == []
+
+    # Mutate graph.json without regenerating .daodan -> L1 must flag out-of-sync
+    graph["stores"]["db/items"] = {"node_type": "entità", "writes": [], "reads": []}
+    (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
+    errs = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)
+    assert any("out of sync" in e for e in errs)

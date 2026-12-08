@@ -568,9 +568,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| elia_chat | tui | . | uv | pyproject.toml | uv.lock | python, css, toml, yaml, json, markdown | `[{"tool": "python", "version": ">= 3.11", "declared_in": "pyproject.toml:23"}, {"tool": "python", "version": "3.11", "declared_in": ".python-version:1"}]` | python, textual, click, click-default-group, rich, sqlmodel, sqlalchemy, aiosqlite, sqlite, greenlet, pydantic, litellm, google-generativeai, humanize, xdg-base-dirs, pyperclip, pyyaml, tiktoken, hatchling, uv, black, mypy, pre-commit, textual-dev, pyinstrument | `{"command": "elia", "declared_in": "pyproject.toml:26", "surface": "tui"}` |  | yes | Textual terminal user interface for chatting with large language models, keeping conversations in a local SQLite database. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| elia_chat | module | app | tui | yes | . | uv | pyproject.toml | uv.lock | python, css, toml, yaml, json, markdown | `[{"tool": "python", "version": ">= 3.11", "declared_in": "pyproject.toml:23"}, {"tool": "python", "version": "3.11", "declared_in": ".python-version:1"}]` | python, textual, click, click-default-group, rich, sqlmodel, sqlalchemy, aiosqlite, sqlite, greenlet, pydantic, litellm, google-generativeai, humanize, xdg-base-dirs, pyperclip, pyyaml, tiktoken, hatchling, uv, black, mypy, pre-commit, textual-dev, pyinstrument | `{"command": "elia", "declared_in": "pyproject.toml:26", "surface": "tui"}` |  | Textual terminal user interface for chatting with large language models, keeping conversations in a local SQLite database. |
 
 ## 7. Edges between modules
 

@@ -311,18 +311,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/bubbletea/v2 | library | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | ansi, bubbletea, cancelreader, colorprofile, go, go-colorful, ultraviolet | no | Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture. |
-| examples | example | examples | go | examples/go.mod | examples/go.sum | go | `[{"tool": "go", "version": "1.26.7", "declared_in": "examples/go.mod:3"}]` | ansi, bubbles, bubbletea, colorprofile, glamour, go, go-colorful, harmonica, ksuid, lipgloss | no | Go module of example terminal apps built with Bubble Tea. |
-| tutorial | example | tutorials | go | tutorials/go.mod | tutorials/go.sum | go | `[{"tool": "go", "version": "1.24.2", "declared_in": "tutorials/go.mod:3"}, {"tool": "go", "version": "go1.24.10", "declared_in": "tutorials/go.mod:5"}]` | bubbletea, go | no | Go module of the two tutorial apps of the Bubble Tea README. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/bubbletea/v2 | module | library |  | no | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:5"}]` | ansi, bubbletea, cancelreader, colorprofile, go, go-colorful, ultraviolet | Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture. |
+| examples | support | example |  | no | examples | go | examples/go.mod | examples/go.sum | go | `[{"tool": "go", "version": "1.26.7", "declared_in": "examples/go.mod:3"}]` | ansi, bubbles, bubbletea, colorprofile, glamour, go, go-colorful, harmonica, ksuid, lipgloss | Go module of example terminal apps built with Bubble Tea. |
+| tutorial | support | example |  | no | tutorials | go | tutorials/go.mod | tutorials/go.sum | go | `[{"tool": "go", "version": "1.24.2", "declared_in": "tutorials/go.mod:3"}, {"tool": "go", "version": "go1.24.10", "declared_in": "tutorials/go.mod:5"}]` | bubbletea, go | Go module of the two tutorial apps of the Bubble Tea README. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | at |
-| --- | --- | --- | --- | --- |
-| replace | examples | charm.land/bubbletea/v2 | examples/go.mod:5 | examples/go.mod:5 |
-| replace | tutorial | charm.land/bubbletea/v2 | tutorials/go.mod:29 | tutorials/go.mod:29 |
+| kind | from | to | declared_in | at | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | examples | charm.land/bubbletea/v2 | examples/go.mod:5 | examples/go.mod:5 | replace |
+| dependency | tutorial | charm.land/bubbletea/v2 | tutorials/go.mod:29 | tutorials/go.mod:29 | replace |
 
 ## 8. External services and projects
 

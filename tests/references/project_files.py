@@ -596,6 +596,7 @@ def write_from_tree(
     committed_at: str,
     path: Path | None = None,
     *,
+    trees: Iterable[str] | None = None,
     strict: bool = False,
 ) -> Path:
     """Write `<case>.daodan` deterministically from a pre-fetched file tree (no local checkout, no project code run)."""
@@ -603,8 +604,16 @@ def write_from_tree(
     read = lambda name: json.loads((folder / name).read_text(encoding="utf-8")) if (folder / name).is_file() else {}
     source, system, graph, commands = read("source.json"), read("system.json"), read("graph.json"), read("commands.json")
     file_set = frozenset(f for f in blobs if f)
-    folders = frozenset(posixpath.join(*parts[:i]) for file in file_set
-                        for parts in [file.split("/")] for i in range(1, len(parts)))
+    if trees is not None:
+        folders = frozenset(t for t in trees if t)
+    else:
+        folder_set: set[str] = set()
+        for file in file_set:
+            parent = posixpath.dirname(file)
+            while parent and parent not in folder_set:
+                folder_set.add(parent)
+                parent = posixpath.dirname(parent)
+        folders = frozenset(folder_set)
     committed = datetime.fromisoformat(committed_at.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     rows = rows_of(source, system, graph, commands, folders, files=file_set, strict=strict)
     ids = {row["key"]: str(uuid.uuid5(NAMESPACE, f"{case}:{row['key']}")) for row in rows}
@@ -641,7 +650,7 @@ def main(argv: list[str]) -> int:
     for case in cases:
         if args.from_cache:
             cached = json.loads((args.from_cache / f"{case}.json").read_text(encoding="utf-8"))
-            path = write_from_tree(case, cached["blobs"], cached["committed_at"], strict=args.strict)
+            path = write_from_tree(case, cached["blobs"], cached["committed_at"], trees=cached.get("trees"), strict=args.strict)
             print(f"{case}: {path.name} {path.stat().st_size // 1024} KB")
             continue
         commit = json.loads((real_references.FIXTURES / case / "source.json").read_text(encoding="utf-8"))["commit"][:8]

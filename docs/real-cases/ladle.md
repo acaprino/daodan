@@ -323,52 +323,52 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ladle | workspace | . | npm | package.json | pnpm-lock.yaml | javascript, typescript | pnpm, turborepo, typescript, eslint | no | Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release. |
-| example | example | packages/example | npm | packages/example/package.json | pnpm-lock.yaml | typescript | pnpm, ladle, react | no | Example story catalogue served and built with the ladle command. |
-| @ladle/react | web | packages/ladle | npm | packages/ladle/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, node.js, react, vite, babel, koa, vitest | yes | Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite. |
-| website | docs | packages/website | npm | packages/website/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, docusaurus, react | no | The Ladle documentation site, built with Docusaurus. |
-| test-addons | test | e2e/addons | npm | e2e/addons/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests. |
-| test-babel | test | e2e/babel | npm | e2e/babel/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests. |
-| test-config | test | e2e/config | npm | e2e/config/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests. |
-| test-config-ts | test | e2e/config-ts | npm | e2e/config-ts/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests. |
-| test-css | test | e2e/css | npm | e2e/css/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests. |
-| test-decorators | test | e2e/decorators | npm | e2e/decorators/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests. |
-| test-playwright | test | e2e/playwright | npm | e2e/playwright/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests. |
-| @ladle/playwright-config | test | e2e/playwright-config | npm | e2e/playwright-config/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port). |
-| test-programmatic | test | e2e/programmatic | npm | e2e/programmatic/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests. |
-| test-provider | test | e2e/provider | npm | e2e/provider/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests. |
-| test-baseweb | test | e2e/baseweb | npm | e2e/baseweb/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests. |
-| test-msw | test | e2e/msw | npm | e2e/msw/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | no | End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ladle | support | workspace |  | no | . | npm | package.json | pnpm-lock.yaml | javascript, typescript | pnpm, turborepo, typescript, eslint | Private root of the pnpm workspace: Turbo scripts that build and test every package, lint, type check and release. |
+| example | support | example |  | no | packages/example | npm | packages/example/package.json | pnpm-lock.yaml | typescript | pnpm, ladle, react | Example story catalogue served and built with the ladle command. |
+| @ladle/react | module | app | web | yes | packages/ladle | npm | packages/ladle/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, node.js, react, vite, babel, koa, vitest | Ladle: the ladle command line and programmatic API that serve, build and preview a React story catalogue in the browser with Vite. |
+| website | support | docs |  | no | packages/website | npm | packages/website/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, docusaurus, react | The Ladle documentation site, built with Docusaurus. |
+| test-addons | support | test |  | no | e2e/addons | npm | e2e/addons/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising the add-ons (a11y, actions, backgrounds, controls, docs, MDX, source, width), driven by Playwright tests. |
+| test-babel | support | test |  | no | e2e/babel | npm | e2e/babel/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising a custom Babel setup, driven by Playwright tests. |
+| test-config | support | test |  | no | e2e/config | npm | e2e/config/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising a JavaScript Ladle config, driven by Playwright tests. |
+| test-config-ts | support | test |  | no | e2e/config-ts | npm | e2e/config-ts/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising a TypeScript Ladle config, driven by Playwright tests. |
+| test-css | support | test |  | no | e2e/css | npm | e2e/css/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising CSS handling, driven by Playwright tests. |
+| test-decorators | support | test |  | no | e2e/decorators | npm | e2e/decorators/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising story decorators, driven by Playwright tests. |
+| test-playwright | support | test |  | no | e2e/playwright | npm | e2e/playwright/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising Playwright visual snapshots of stories, driven by Playwright tests. |
+| @ladle/playwright-config | support | test |  | no | e2e/playwright-config | npm | e2e/playwright-config/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | Shared Playwright configuration factory for the end-to-end fixtures (base URL and web server command per port). |
+| test-programmatic | support | test |  | no | e2e/programmatic | npm | e2e/programmatic/package.json | pnpm-lock.yaml | javascript, typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising the programmatic serve, preview, build and meta API, driven by Playwright tests. |
+| test-provider | support | test |  | no | e2e/provider | npm | e2e/provider/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising a global provider, driven by Playwright tests. |
+| test-baseweb | support | test |  | no | e2e/baseweb | npm | e2e/baseweb/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising Base Web components, driven by Playwright tests. |
+| test-msw | support | test |  | no | e2e/msw | npm | e2e/msw/package.json | pnpm-lock.yaml | typescript | pnpm, playwright | End-to-end fixture: a Ladle story catalogue exercising Mock Service Worker handlers, driven by Playwright tests. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| workspace-dependency | example | @ladle/react | packages/example/package.json:13 |
-| workspace-dependency | test-addons | @ladle/playwright-config | e2e/addons/package.json:17 |
-| workspace-dependency | test-addons | @ladle/react | e2e/addons/package.json:18 |
-| workspace-dependency | test-babel | @ladle/playwright-config | e2e/babel/package.json:16 |
-| workspace-dependency | test-babel | @ladle/react | e2e/babel/package.json:17 |
-| workspace-dependency | test-config | @ladle/playwright-config | e2e/config/package.json:16 |
-| workspace-dependency | test-config | @ladle/react | e2e/config/package.json:17 |
-| workspace-dependency | test-config-ts | @ladle/playwright-config | e2e/config-ts/package.json:16 |
-| workspace-dependency | test-config-ts | @ladle/react | e2e/config-ts/package.json:17 |
-| workspace-dependency | test-css | @ladle/playwright-config | e2e/css/package.json:16 |
-| workspace-dependency | test-css | @ladle/react | e2e/css/package.json:17 |
-| workspace-dependency | test-decorators | @ladle/playwright-config | e2e/decorators/package.json:16 |
-| workspace-dependency | test-decorators | @ladle/react | e2e/decorators/package.json:17 |
-| workspace-dependency | test-playwright | @ladle/playwright-config | e2e/playwright/package.json:18 |
-| workspace-dependency | test-playwright | @ladle/react | e2e/playwright/package.json:19 |
-| workspace-dependency | test-programmatic | @ladle/playwright-config | e2e/programmatic/package.json:18 |
-| workspace-dependency | test-programmatic | @ladle/react | e2e/programmatic/package.json:19 |
-| workspace-dependency | test-provider | @ladle/playwright-config | e2e/provider/package.json:16 |
-| workspace-dependency | test-provider | @ladle/react | e2e/provider/package.json:17 |
-| workspace-dependency | test-baseweb | @ladle/playwright-config | e2e/baseweb/package.json:16 |
-| workspace-dependency | test-baseweb | @ladle/react | e2e/baseweb/package.json:17 |
-| workspace-dependency | test-msw | @ladle/playwright-config | e2e/msw/package.json:16 |
-| workspace-dependency | test-msw | @ladle/react | e2e/msw/package.json:17 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | example | @ladle/react | packages/example/package.json:13 | workspace-dependency |
+| dependency | test-addons | @ladle/playwright-config | e2e/addons/package.json:17 | workspace-dependency |
+| dependency | test-addons | @ladle/react | e2e/addons/package.json:18 | workspace-dependency |
+| dependency | test-babel | @ladle/playwright-config | e2e/babel/package.json:16 | workspace-dependency |
+| dependency | test-babel | @ladle/react | e2e/babel/package.json:17 | workspace-dependency |
+| dependency | test-config | @ladle/playwright-config | e2e/config/package.json:16 | workspace-dependency |
+| dependency | test-config | @ladle/react | e2e/config/package.json:17 | workspace-dependency |
+| dependency | test-config-ts | @ladle/playwright-config | e2e/config-ts/package.json:16 | workspace-dependency |
+| dependency | test-config-ts | @ladle/react | e2e/config-ts/package.json:17 | workspace-dependency |
+| dependency | test-css | @ladle/playwright-config | e2e/css/package.json:16 | workspace-dependency |
+| dependency | test-css | @ladle/react | e2e/css/package.json:17 | workspace-dependency |
+| dependency | test-decorators | @ladle/playwright-config | e2e/decorators/package.json:16 | workspace-dependency |
+| dependency | test-decorators | @ladle/react | e2e/decorators/package.json:17 | workspace-dependency |
+| dependency | test-playwright | @ladle/playwright-config | e2e/playwright/package.json:18 | workspace-dependency |
+| dependency | test-playwright | @ladle/react | e2e/playwright/package.json:19 | workspace-dependency |
+| dependency | test-programmatic | @ladle/playwright-config | e2e/programmatic/package.json:18 | workspace-dependency |
+| dependency | test-programmatic | @ladle/react | e2e/programmatic/package.json:19 | workspace-dependency |
+| dependency | test-provider | @ladle/playwright-config | e2e/provider/package.json:16 | workspace-dependency |
+| dependency | test-provider | @ladle/react | e2e/provider/package.json:17 | workspace-dependency |
+| dependency | test-baseweb | @ladle/playwright-config | e2e/baseweb/package.json:16 | workspace-dependency |
+| dependency | test-baseweb | @ladle/react | e2e/baseweb/package.json:17 | workspace-dependency |
+| dependency | test-msw | @ladle/playwright-config | e2e/msw/package.json:16 | workspace-dependency |
+| dependency | test-msw | @ladle/react | e2e/msw/package.json:17 | workspace-dependency |
 
 ## 8. External services and projects
 

@@ -652,17 +652,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| obytesapp | android | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, css, json, yaml, shell, markdown | `[{"tool": "pnpm", "version": "10.12.3", "declared_in": "package.json"}, {"tool": "node", "version": "20", "declared_in": ".github/actions/setup-node-pnpm-install/action.yml"}, {"tool": "java", "version": "17", "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml"}]` | typescript, javascript, pnpm, expo, expo-router, expo-dev-client, expo-image, expo-localization, expo-font, expo-splash-screen, react, react-native, react-native-web, metro, tailwindcss, uniwind, tailwind-variants, zustand, react-native-mmkv, react-native-nitro-modules, tanstack-query, tanstack-form, react-query-kit, axios, zod, i18next, react-i18next, flash-list, react-native-reanimated, react-native-gesture-handler, react-native-keyboard-controller, moti, bottom-sheet, jest, jest-expo, testing-library, maestro, eslint, husky, commitlint, lint-staged, eas | `{"command": "expo start", "declared_in": "package.json:12"}` | `{"command": "pnpm run test:ci", "declared_in": ".github/workflows/test.yml:36", "runner": "jest", "source": "ci"}` | yes | The Obytes Expo React Native starter app for Android, iOS and web: Expo Router screens, authentication, TanStack Query and Form, Zustand with MMKV storage and Uniwind styling. |
-| create-obytes-app | cli | cli | pnpm | cli/package.json | cli/pnpm-lock.yaml | javascript, json, markdown |  | nodejs, javascript, pnpm, consola, fs-extra | `{"command": "node .", "declared_in": "cli/package.json:12"}` |  | yes | The create-obytes-app command line, published to npm: clones the template and sets up a new project from it. |
-| ossified-orbit | docs | docs | pnpm | docs/package.json | docs/pnpm-lock.yaml | astro, typescript, javascript, css, mdx, markdown, json |  | astro, starlight, starlight-llms-txt, vite, typescript, pnpm, giscus, google-analytics | `{"command": "astro dev", "declared_in": "docs/package.json:6"}` |  | no | The template's documentation site, built with Astro Starlight. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| obytesapp | module | app | android | yes | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, css, json, yaml, shell, markdown | `[{"tool": "pnpm", "version": "10.12.3", "declared_in": "package.json"}, {"tool": "node", "version": "20", "declared_in": ".github/actions/setup-node-pnpm-install/action.yml"}, {"tool": "java", "version": "17", "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml"}]` | typescript, javascript, pnpm, expo, expo-router, expo-dev-client, expo-image, expo-localization, expo-font, expo-splash-screen, react, react-native, react-native-web, metro, tailwind, uniwind, tailwind-variants, zustand, react-native-mmkv, react-native-nitro-modules, tanstack-query, tanstack-form, react-query-kit, axios, zod, i18next, react-i18next, flash-list, react-native-reanimated, react-native-gesture-handler, react-native-keyboard-controller, moti, bottom-sheet, jest, jest-expo, testing-library, maestro, eslint, husky, commitlint, lint-staged, eas | `{"command": "expo start", "declared_in": "package.json:12"}` | `{"command": "pnpm run test:ci", "declared_in": ".github/workflows/test.yml:36", "runner": "jest", "source": "ci"}` | The Obytes Expo React Native starter app for Android, iOS and web: Expo Router screens, authentication, TanStack Query and Form, Zustand with MMKV storage and Uniwind styling. |
+| create-obytes-app | module | cli |  | yes | cli | pnpm | cli/package.json | cli/pnpm-lock.yaml | javascript, json, markdown |  | nodejs, javascript, pnpm, consola, fs-extra | `{"command": "node .", "declared_in": "cli/package.json:12"}` |  | The create-obytes-app command line, published to npm: clones the template and sets up a new project from it. |
+| ossified-orbit | support | docs |  | no | docs | pnpm | docs/package.json | docs/pnpm-lock.yaml | astro, typescript, javascript, css, mdx, markdown, json |  | astro, starlight, starlight-llms-txt, vite, typescript, pnpm, giscus, google-analytics | `{"command": "astro dev", "declared_in": "docs/package.json:6"}` |  | The template's documentation site, built with Astro Starlight. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| build-file-read | ossified-orbit | obytesapp | docs/src/components/code.astro:15 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| build-dependency | ossified-orbit | obytesapp | docs/src/components/code.astro:15 | build-file-read |
 
 ## 8. External services and projects
 

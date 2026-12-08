@@ -378,42 +378,42 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ripgrep | cli | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, cargo-deb, lexopt, pcre2, rust, serde, serde_json, termcolor, tikv-jemallocator | yes | Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules. |
-| grep-cli | library | crates/cli | cargo | crates/cli/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, rust, termcolor | no | Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling). |
-| globset | library | crates/globset | cargo | crates/globset/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml:16"}]` | aho-corasick, cargo, regex-automata, regex-syntax, rust, serde | no | Cross-platform glob matching that matches a path against many globs at once. |
-| grep | library | crates/grep | cargo | crates/grep/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, pcre2, rust | no | Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli). |
-| ignore | library | crates/ignore | cargo | crates/ignore/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/ignore/Cargo.toml:15"}]` | cargo, crossbeam-deque, regex-automata, rust, walkdir | no | Fast recursive directory iterator that respects gitignore, ignore files and file type filters. |
-| grep-matcher | library | crates/matcher | cargo | crates/matcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, memchr, rust | no | Trait interface for regular expression matchers used by the search libraries. |
-| grep-pcre2 | library | crates/pcre2 | cargo | crates/pcre2/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, pcre2, rust | no | PCRE2 implementation of the grep-matcher interface. |
-| grep-printer | library | crates/printer | cargo | crates/printer/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, rust, serde, serde_json, termcolor | no | Printers of search results in standard grep-like, summary and JSON formats. |
-| grep-regex | library | crates/regex | cargo | crates/regex/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, regex-automata, regex-syntax, rust | no | Rust regex-based implementation of the grep-matcher interface. |
-| grep-searcher | library | crates/searcher | cargo | crates/searcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, encoding_rs, memchr, memmap2, rust | no | Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink. |
-| fuzz | test | fuzz | cargo | fuzz/Cargo.toml | fuzz/Cargo.lock | rust |  | cargo, cargo-fuzz, libfuzzer-sys, rust | no | cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ripgrep | module | cli |  | yes | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, cargo-deb, lexopt, pcre2, rust, serde, serde_json, termcolor, tikv-jemallocator | Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules. |
+| grep-cli | module | library |  | no | crates/cli | cargo | crates/cli/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, rust, termcolor | Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling). |
+| globset | module | library |  | no | crates/globset | cargo | crates/globset/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml:16"}]` | aho-corasick, cargo, regex-automata, regex-syntax, rust, serde | Cross-platform glob matching that matches a path against many globs at once. |
+| grep | module | library |  | no | crates/grep | cargo | crates/grep/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, pcre2, rust | Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli). |
+| ignore | module | library |  | no | crates/ignore | cargo | crates/ignore/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/ignore/Cargo.toml:15"}]` | cargo, crossbeam-deque, regex-automata, rust, walkdir | Fast recursive directory iterator that respects gitignore, ignore files and file type filters. |
+| grep-matcher | module | library |  | no | crates/matcher | cargo | crates/matcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, memchr, rust | Trait interface for regular expression matchers used by the search libraries. |
+| grep-pcre2 | module | library |  | no | crates/pcre2 | cargo | crates/pcre2/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, pcre2, rust | PCRE2 implementation of the grep-matcher interface. |
+| grep-printer | module | library |  | no | crates/printer | cargo | crates/printer/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, rust, serde, serde_json, termcolor | Printers of search results in standard grep-like, summary and JSON formats. |
+| grep-regex | module | library |  | no | crates/regex | cargo | crates/regex/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, regex-automata, regex-syntax, rust | Rust regex-based implementation of the grep-matcher interface. |
+| grep-searcher | module | library |  | no | crates/searcher | cargo | crates/searcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, encoding_rs, memchr, memmap2, rust | Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink. |
+| fuzz | support | test |  | no | fuzz | cargo | fuzz/Cargo.toml | fuzz/Cargo.lock | rust |  | cargo, cargo-fuzz, libfuzzer-sys, rust | cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| cargo-dependency | ripgrep | grep | Cargo.toml:57 |
-| cargo-dependency | ripgrep | ignore | Cargo.toml:58 |
-| cargo-dependency | grep-cli | globset | crates/cli/Cargo.toml |
-| cargo-dependency | grep | grep-cli | crates/grep/Cargo.toml |
-| cargo-dependency | grep | grep-matcher | crates/grep/Cargo.toml |
-| cargo-optional-dependency | grep | grep-pcre2 | crates/grep/Cargo.toml |
-| cargo-dependency | grep | grep-printer | crates/grep/Cargo.toml |
-| cargo-dependency | grep | grep-regex | crates/grep/Cargo.toml |
-| cargo-dependency | grep | grep-searcher | crates/grep/Cargo.toml |
-| cargo-dependency | ignore | globset | crates/ignore/Cargo.toml |
-| cargo-dependency | grep-pcre2 | grep-matcher | crates/pcre2/Cargo.toml |
-| cargo-dependency | grep-printer | grep-matcher | crates/printer/Cargo.toml |
-| cargo-dependency | grep-printer | grep-searcher | crates/printer/Cargo.toml |
-| cargo-dev-dependency | grep-printer | grep-regex | crates/printer/Cargo.toml |
-| cargo-dependency | grep-regex | grep-matcher | crates/regex/Cargo.toml |
-| cargo-dependency | grep-searcher | grep-matcher | crates/searcher/Cargo.toml |
-| cargo-dev-dependency | grep-searcher | grep-regex | crates/searcher/Cargo.toml |
-| cargo-dependency | fuzz | globset | fuzz/Cargo.toml:12 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | ripgrep | grep | Cargo.toml:57 | cargo-dependency |
+| dependency | ripgrep | ignore | Cargo.toml:58 | cargo-dependency |
+| dependency | grep-cli | globset | crates/cli/Cargo.toml | cargo-dependency |
+| dependency | grep | grep-cli | crates/grep/Cargo.toml | cargo-dependency |
+| dependency | grep | grep-matcher | crates/grep/Cargo.toml | cargo-dependency |
+| dependency | grep | grep-pcre2 | crates/grep/Cargo.toml | cargo-optional-dependency |
+| dependency | grep | grep-printer | crates/grep/Cargo.toml | cargo-dependency |
+| dependency | grep | grep-regex | crates/grep/Cargo.toml | cargo-dependency |
+| dependency | grep | grep-searcher | crates/grep/Cargo.toml | cargo-dependency |
+| dependency | ignore | globset | crates/ignore/Cargo.toml | cargo-dependency |
+| dependency | grep-pcre2 | grep-matcher | crates/pcre2/Cargo.toml | cargo-dependency |
+| dependency | grep-printer | grep-matcher | crates/printer/Cargo.toml | cargo-dependency |
+| dependency | grep-printer | grep-searcher | crates/printer/Cargo.toml | cargo-dependency |
+| dev-dependency | grep-printer | grep-regex | crates/printer/Cargo.toml | cargo-dev-dependency |
+| dependency | grep-regex | grep-matcher | crates/regex/Cargo.toml | cargo-dependency |
+| dependency | grep-searcher | grep-matcher | crates/searcher/Cargo.toml | cargo-dependency |
+| dev-dependency | grep-searcher | grep-regex | crates/searcher/Cargo.toml | cargo-dev-dependency |
+| dependency | fuzz | globset | fuzz/Cargo.toml:12 | cargo-dependency |
 
 ## 8. External services and projects
 

@@ -598,33 +598,33 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clap | library | . | cargo | Cargo.toml | Cargo.lock | rust, markdown, toml, makefile, yaml, python | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}, {"tool": "rust", "version": "1.100", "declared_in": ".github/workflows/ci.yml:17"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:43"}, {"tool": "rust", "version": "1.85", "declared_in": ".github/workflows/ci.yml:130"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:194"}, {"tool": "rust", "version": "1.100", "declared_in": "Makefile:13"}, {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/rust-next.yml:33"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/rust-next.yml:45"}, {"tool": "prek", "version": "v0.5.12", "declared_in": ".github/workflows/pre-commit.yml:32"}]` | rust, cargo, make, trycmd, trybuild, snapbox, rustversion, jiff, shlex, automod, clap-cargo, semver, github-actions, rust-cache, cargo-release, cargo-deny, cargo-tarpaulin, zizmor, prek, pre-commit, typos, committed, cffconvert, renovate, docs.rs, python | `{"command": "make build-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:80"}` | `{"command": "make test-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:82", "runner": "cargo test", "source": "ci"}` | no | A simple to use, efficient and full-featured command line argument parser: the facade crate, with its example programs and tutorials. |
-| clap_builder | library | clap_builder | cargo | clap_builder/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, anstyle, anstream, strsim, unicase, terminal_size, backtrace, unicode-width, snapbox, static_assertions, unic-emoji-char, color-print |  |  | no | The builder API and parser behind clap. |
-| clap_derive | library | clap_derive | cargo | clap_derive/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, proc-macro, syn, quote, proc-macro2, heck, pulldown-cmark, anstyle |  |  | no | Proc-macro crate that derives Parser, Args, Subcommand and ValueEnum from a struct or enum. |
-| clap_lex | library | clap_lex | cargo | clap_lex/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, automod |  |  | no | Minimal, flexible command line lexer used by the parser. |
-| clap_complete | library | clap_complete | cargo | clap_complete/Cargo.toml | Cargo.lock | rust, shell, fish, powershell, elvish | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, bash, zsh, fish, elvish, powershell, is_executable, shlex, completest, completest-pty, snapbox, trycmd, automod |  | `{"command": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:106", "runner": "cargo test", "source": "ci"}` | no | Generates shell completion scripts for a clap Command. |
-| clap_complete_nushell | library | clap_complete_nushell | cargo | clap_complete_nushell/Cargo.toml | Cargo.lock | rust, nushell | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, nushell, completest, completest-nu, snapbox |  | `{"command": "cargo test -p clap_complete_nushell -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:120", "runner": "cargo test", "source": "ci"}` | no | Generator of Nushell completion scripts, used with clap_complete. |
-| clap_mangen | library | clap_mangen | cargo | clap_mangen/Cargo.toml | Cargo.lock | rust, roff | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, roff, snapbox, automod |  |  | no | Generates man pages (roff) for a clap Command. |
-| clap_bench | benchmark | clap_bench | cargo | clap_bench/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, divan, lazy_static |  |  | no | Divan benchmarks for clap, over an empty library. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | build | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| clap | module | library |  | no | . | cargo | Cargo.toml | Cargo.lock | rust, markdown, toml, makefile, yaml, python | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}, {"tool": "rust", "version": "1.100", "declared_in": ".github/workflows/ci.yml:17"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:43"}, {"tool": "rust", "version": "1.85", "declared_in": ".github/workflows/ci.yml:130"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:194"}, {"tool": "rust", "version": "1.100", "declared_in": "Makefile:13"}, {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/rust-next.yml:33"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/rust-next.yml:45"}, {"tool": "prek", "version": "v0.5.12", "declared_in": ".github/workflows/pre-commit.yml:32"}]` | rust, cargo, make, trycmd, trybuild, snapbox, rustversion, jiff, shlex, automod, clap-cargo, semver, github.actions, rust-cache, cargo-release, cargo-deny, cargo-tarpaulin, zizmor, prek, pre-commit, typos, committed, cffconvert, renovate, docs.rs, python | `{"command": "make build-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:80"}` | `{"command": "make test-${{matrix.features}}", "declared_in": ".github/workflows/ci.yml:82", "runner": "cargo test", "source": "ci"}` | A simple to use, efficient and full-featured command line argument parser: the facade crate, with its example programs and tutorials. |
+| clap_builder | module | library |  | no | clap_builder | cargo | clap_builder/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, anstyle, anstream, strsim, unicase, terminal_size, backtrace, unicode-width, snapbox, static_assertions, unic-emoji-char, color-print |  |  | The builder API and parser behind clap. |
+| clap_derive | module | library |  | no | clap_derive | cargo | clap_derive/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, proc-macro, syn, quote, proc-macro2, heck, pulldown-cmark, anstyle |  |  | Proc-macro crate that derives Parser, Args, Subcommand and ValueEnum from a struct or enum. |
+| clap_lex | module | library |  | no | clap_lex | cargo | clap_lex/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, automod |  |  | Minimal, flexible command line lexer used by the parser. |
+| clap_complete | module | library |  | no | clap_complete | cargo | clap_complete/Cargo.toml | Cargo.lock | rust, shell, fish, powershell, elvish | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, bash, zsh, fish, elvish, powershell, is_executable, shlex, completest, completest-pty, snapbox, trycmd, automod |  | `{"command": "cargo test -p clap_complete -F unstable-dynamic -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:106", "runner": "cargo test", "source": "ci"}` | Generates shell completion scripts for a clap Command. |
+| clap_complete_nushell | module | library |  | no | clap_complete_nushell | cargo | clap_complete_nushell/Cargo.toml | Cargo.lock | rust, nushell | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, nushell, completest, completest-nu, snapbox |  | `{"command": "cargo test -p clap_complete_nushell -F unstable-shell-tests", "declared_in": ".github/workflows/ci.yml:120", "runner": "cargo test", "source": "ci"}` | Generator of Nushell completion scripts, used with clap_complete. |
+| clap_mangen | module | library |  | no | clap_mangen | cargo | clap_mangen/Cargo.toml | Cargo.lock | rust, roff | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, roff, snapbox, automod |  |  | Generates man pages (roff) for a clap Command. |
+| clap_bench | support | benchmark |  | no | clap_bench | cargo | clap_bench/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.85", "declared_in": "Cargo.toml:17"}]` | rust, divan, lazy_static |  |  | Divan benchmarks for clap, over an empty library. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | optional |
-| --- | --- | --- | --- | --- |
-| path_dependency | clap | clap_builder | Cargo.toml:208 |  |
-| path_dependency | clap | clap_derive | Cargo.toml:209 | yes |
-| path_dependency | clap_builder | clap_lex | clap_builder/Cargo.toml:61 |  |
-| path_dependency | clap_complete | clap | clap_complete/Cargo.toml:36 |  |
-| path_dependency | clap_complete | clap_lex | clap_complete/Cargo.toml:37 | yes |
-| dev_path_dependency | clap_complete | clap | clap_complete/Cargo.toml:47 |  |
-| path_dependency | clap_complete_nushell | clap | clap_complete_nushell/Cargo.toml:35 |  |
-| path_dependency | clap_complete_nushell | clap_complete | clap_complete_nushell/Cargo.toml:36 |  |
-| dev_path_dependency | clap_complete_nushell | clap | clap_complete_nushell/Cargo.toml:42 |  |
-| path_dependency | clap_mangen | clap | clap_mangen/Cargo.toml:42 |  |
-| dev_path_dependency | clap_mangen | clap | clap_mangen/Cargo.toml:46 |  |
-| dev_path_dependency | clap_bench | clap | clap_bench/Cargo.toml:16 |  |
+| kind | from | to | declared_in | via | optional |
+| --- | --- | --- | --- | --- | --- |
+| dependency | clap | clap_builder | Cargo.toml:208 | path_dependency |  |
+| dependency | clap | clap_derive | Cargo.toml:209 | path_dependency | yes |
+| dependency | clap_builder | clap_lex | clap_builder/Cargo.toml:61 | path_dependency |  |
+| dependency | clap_complete | clap | clap_complete/Cargo.toml:36 | path_dependency |  |
+| dependency | clap_complete | clap_lex | clap_complete/Cargo.toml:37 | path_dependency | yes |
+| dependency | clap_complete | clap | clap_complete/Cargo.toml:47 | dev_path_dependency |  |
+| dependency | clap_complete_nushell | clap | clap_complete_nushell/Cargo.toml:35 | path_dependency |  |
+| dependency | clap_complete_nushell | clap_complete | clap_complete_nushell/Cargo.toml:36 | path_dependency |  |
+| dependency | clap_complete_nushell | clap | clap_complete_nushell/Cargo.toml:42 | dev_path_dependency |  |
+| dependency | clap_mangen | clap | clap_mangen/Cargo.toml:42 | path_dependency |  |
+| dependency | clap_mangen | clap | clap_mangen/Cargo.toml:46 | dev_path_dependency |  |
+| dependency | clap_bench | clap | clap_bench/Cargo.toml:16 | dev_path_dependency |  |
 
 ## 8. External services and projects
 

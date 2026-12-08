@@ -251,9 +251,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | toolchains | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| git-tui | tui | . | cmake | CMakeLists.txt |  | cpp, cmake, yaml, shell | cmake, ftxui, subprocess, git, cpack | `[{"tool": "cmake", "version": ">=3.15", "declared_in": "CMakeLists.txt:1"}]` | yes | C++ terminal app built with FTXUI that gives interactive Git diff and log views and passes other subcommands to Git. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | toolchains | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| git-tui | module | app | tui | yes | . | cmake | CMakeLists.txt |  | cpp, cmake, yaml, shell | cmake, ftxui, subprocess, git, cpack | `[{"tool": "cmake", "version": ">=3.15", "declared_in": "CMakeLists.txt:1"}]` | C++ terminal app built with FTXUI that gives interactive Git diff and log views and passes other subcommands to Git. |
 
 ## 7. Edges between modules
 

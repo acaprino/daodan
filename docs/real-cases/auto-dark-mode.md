@@ -673,39 +673,39 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AutoDarkModeApp | windows | AutoDarkModeApp | dotnet | AutoDarkModeApp/AutoDarkModeApp.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, winui3, windows-app-sdk, communitytoolkit-mvvm, communitytoolkit-winui, microsoft-extensions-hosting, nettopologysuite, geojson, named-pipes, msix-tooling, system-text-json, system-drawing, xaml-behaviors | `{"command": "dotnet run", "declared_in": "AutoDarkModeApp/Properties/launchSettings.json:4", "surface": "windows"}` |  | yes | WinUI 3 settings app of Auto Dark Mode, which talks to the service over a named pipe. |
-| AutoDarkModeComms | library | AutoDarkModeComms | dotnet | AutoDarkModeComms/AutoDarkModeComms.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeComms/AutoDarkModeComms.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, named-pipes |  |  | no | Named-pipe client library used to send commands to the Auto Dark Mode service. |
-| AutoDarkModeLib | library | AutoDarkModeLib | dotnet | AutoDarkModeLib/AutoDarkModeLib.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, yamldotnet, msbuild-exec-git |  |  | no | Shared library with the YAML configuration model and helpers used by the app and the service. |
-| AutoDarkModeShell | cli | AutoDarkModeShell | dotnet | AutoDarkModeShell/AutoDarkModeShell.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, sharprompt, named-pipes | `{"command": "dotnet run", "declared_in": "AutoDarkModeShell/Properties/launchSettings.json:4", "surface": "tui"}` |  | yes | Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt. |
-| AutoDarkModeSvc | windows | AutoDarkModeSvc | dotnet | AutoDarkModeSvc/AutoDarkModeSvc.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, winforms, nlog, taskscheduler, wmi, winrt-geolocation, winrt-light-sensor, toast-notifications, named-pipes, com-interop, yamldotnet, system-drawing, system-management, vsix-color-compiler, system-text-encoding-codepages | `{"command": "dotnet run", "declared_in": "AutoDarkModeSvc/Properties/launchSettings.json:4", "surface": "windows"}` |  | yes | WinForms tray service that switches the Windows theme on schedule and answers commands on a named pipe. |
-| AutoDarkModeUpdater | cli | AutoDarkModeUpdater | dotnet | AutoDarkModeUpdater/AutoDarkModeUpdater.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net5.0-windows10.0.19041.0", "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, nlog, named-pipes, microsoft-win32-registry |  |  | yes | Legacy .NET updater executable that replaces the installed files, superseded by adm-updater-rs. |
-| adm-updater-rs | cli | adm-updater-rs | cargo | adm-updater-rs/Cargo.toml | adm-updater-rs/Cargo.lock | rust, toml, handlebars, html, json, batchfile | `[{"tool": "rust-edition", "version": "2021", "declared_in": "adm-updater-rs/Cargo.toml:5"}]` | rust, cargo, windows-rs, winreg, named_pipe, sysinfo, fern, winres, static_vcruntime, cargo-about, whoami, walkdir, windows-permissions, platform-dirs, chrono, rand, lazy_static, log |  | `{"command": "cargo test", "declared_in": "adm-updater-rs/Cargo.toml:1"}` | yes | Rust updater executable that stops the service, replaces the installed files and restarts it. |
-| adm-downloader-rs | cli | adm-downloader-rs | cargo | adm-downloader-rs/Cargo.toml | adm-downloader-rs/Cargo.lock | rust, toml, handlebars, html, markdown | `[{"tool": "rust-edition", "version": "2024", "declared_in": "adm-downloader-rs/Cargo.toml:5"}]` | rust, cargo, reqwest, sha2, windows-rs, winres, static_vcruntime, cargo-about, anyhow, hex | `{"command": "adm-downloader-rs /verysilent", "declared_in": "adm-downloader-rs/README.md:10"}` |  | yes | Rust helper that downloads the right Auto Dark Mode installer, verifies its SHA256, runs it and forwards its exit code. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AutoDarkModeApp | module | app | windows | yes | AutoDarkModeApp | dotnet | AutoDarkModeApp/AutoDarkModeApp.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, winui3, windows-app-sdk, communitytoolkit-mvvm, communitytoolkit-winui, microsoft-extensions-hosting, nettopologysuite, geojson, named-pipes, msix-tooling, system-text-json, system-drawing, xaml-behaviors | `{"command": "dotnet run", "declared_in": "AutoDarkModeApp/Properties/launchSettings.json:4", "surface": "windows"}` |  | WinUI 3 settings app of Auto Dark Mode, which talks to the service over a named pipe. |
+| AutoDarkModeComms | module | library |  | no | AutoDarkModeComms | dotnet | AutoDarkModeComms/AutoDarkModeComms.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeComms/AutoDarkModeComms.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, named-pipes |  |  | Named-pipe client library used to send commands to the Auto Dark Mode service. |
+| AutoDarkModeLib | module | library |  | no | AutoDarkModeLib | dotnet | AutoDarkModeLib/AutoDarkModeLib.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, yamldotnet, msbuild-exec-git |  |  | Shared library with the YAML configuration model and helpers used by the app and the service. |
+| AutoDarkModeShell | module | cli |  | yes | AutoDarkModeShell | dotnet | AutoDarkModeShell/AutoDarkModeShell.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, sharprompt, named-pipes | `{"command": "dotnet run", "declared_in": "AutoDarkModeShell/Properties/launchSettings.json:4", "surface": "tui"}` |  | Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt. |
+| AutoDarkModeSvc | module | app | windows | yes | AutoDarkModeSvc | dotnet | AutoDarkModeSvc/AutoDarkModeSvc.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows10.0.22621.0", "declared_in": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, winforms, nlog, taskscheduler, wmi, winrt-geolocation, winrt-light-sensor, toast-notifications, named-pipes, com-interop, yamldotnet, system-drawing, system-management, vsix-color-compiler, system-text-encoding-codepages | `{"command": "dotnet run", "declared_in": "AutoDarkModeSvc/Properties/launchSettings.json:4", "surface": "windows"}` |  | WinForms tray service that switches the Windows theme on schedule and answers commands on a named pipe. |
+| AutoDarkModeUpdater | module | cli |  | yes | AutoDarkModeUpdater | dotnet | AutoDarkModeUpdater/AutoDarkModeUpdater.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net5.0-windows10.0.19041.0", "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:5"}, {"tool": "dotnet", "version": "9.0", "declared_in": ".vsconfig:4"}]` | csharp, dotnet, nlog, named-pipes, microsoft-win32-registry |  |  | Legacy .NET updater executable that replaces the installed files, superseded by adm-updater-rs. |
+| adm-updater-rs | module | cli |  | yes | adm-updater-rs | cargo | adm-updater-rs/Cargo.toml | adm-updater-rs/Cargo.lock | rust, toml, handlebars, html, json, batchfile | `[{"tool": "rust-edition", "version": "2021", "declared_in": "adm-updater-rs/Cargo.toml:5"}]` | rust, cargo, windows-rs, winreg, named_pipe, sysinfo, fern, winres, static_vcruntime, cargo-about, whoami, walkdir, windows-permissions, platform-dirs, chrono, rand, lazy_static, log |  | `{"command": "cargo test", "declared_in": "adm-updater-rs/Cargo.toml:1"}` | Rust updater executable that stops the service, replaces the installed files and restarts it. |
+| adm-downloader-rs | module | cli |  | yes | adm-downloader-rs | cargo | adm-downloader-rs/Cargo.toml | adm-downloader-rs/Cargo.lock | rust, toml, handlebars, html, markdown | `[{"tool": "rust-edition", "version": "2024", "declared_in": "adm-downloader-rs/Cargo.toml:5"}]` | rust, cargo, reqwest, sha2, windows-rs, winres, static_vcruntime, cargo-about, anyhow, hex | `{"command": "adm-downloader-rs /verysilent", "declared_in": "adm-downloader-rs/README.md:10"}` |  | Rust helper that downloads the right Auto Dark Mode installer, verifies its SHA256, runs it and forwards its exit code. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | note |
-| --- | --- | --- | --- | --- |
-| project_reference | AutoDarkModeApp | AutoDarkModeLib | AutoDarkModeApp/AutoDarkModeApp.csproj:71 |  |
-| project_reference | AutoDarkModeApp | AutoDarkModeComms | AutoDarkModeApp/AutoDarkModeApp.csproj:72 |  |
-| project_reference | AutoDarkModeShell | AutoDarkModeComms | AutoDarkModeShell/AutoDarkModeShell.csproj:43 |  |
-| project_reference | AutoDarkModeSvc | AutoDarkModeLib | AutoDarkModeSvc/AutoDarkModeSvc.csproj:117 |  |
-| project_reference | AutoDarkModeUpdater | AutoDarkModeComms | AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:29 | net5.0 project referencing a net9.0 project: the reference cannot restore. |
-| linked_source | AutoDarkModeComms | AutoDarkModeSvc | AutoDarkModeComms/AutoDarkModeComms.csproj:15 | Compiles AutoDarkModeSvc/Communication/Command.cs (commands, pipe names, ApiResponse) into the client library. |
-| named_pipe | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeComms/PipeClient.cs:30 | Through AutoDarkModeComms.PipeClient. |
-| named_pipe | AutoDarkModeShell | AutoDarkModeSvc | AutoDarkModeShell/Program.cs:112 |  |
-| named_pipe | AutoDarkModeUpdater | AutoDarkModeSvc | AutoDarkModeUpdater/Program.cs:92 |  |
-| named_pipe | adm-updater-rs | AutoDarkModeSvc | adm-updater-rs/src/comms.rs:56 |  |
-| shared_file | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153 | The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79). |
-| process_spawn | AutoDarkModeSvc | adm-updater-rs | AutoDarkModeSvc/Handlers/UpdateHandler.cs:374 | Launches adm-updater/AutoDarkModeUpdater.exe, which publish.bat copies from the adm-updater-rs build. |
-| shared_file | AutoDarkModeSvc | adm-updater-rs | AutoDarkModeSvc/Handlers/UpdateHandler.cs:505 | Unpacked update in adm-update-data, read by io_v3::patch. |
-| process_spawn | AutoDarkModeSvc | AutoDarkModeApp | AutoDarkModeSvc/Service.cs:466 |  |
-| process_spawn | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeApp/Services/ActivationService.cs:164 |  |
-| process_spawn | AutoDarkModeShell | AutoDarkModeSvc | AutoDarkModeShell/Program.cs:52 |  |
-| process_spawn | adm-updater-rs | AutoDarkModeSvc | adm-updater-rs/src/main.rs:284 |  |
-| process_spawn | adm-updater-rs | AutoDarkModeApp | adm-updater-rs/src/main.rs:298 |  |
+| kind | from | to | at | via | note |
+| --- | --- | --- | --- | --- | --- |
+| project-reference | AutoDarkModeApp | AutoDarkModeLib | AutoDarkModeApp/AutoDarkModeApp.csproj:71 | project_reference |  |
+| project-reference | AutoDarkModeApp | AutoDarkModeComms | AutoDarkModeApp/AutoDarkModeApp.csproj:72 | project_reference |  |
+| project-reference | AutoDarkModeShell | AutoDarkModeComms | AutoDarkModeShell/AutoDarkModeShell.csproj:43 | project_reference |  |
+| project-reference | AutoDarkModeSvc | AutoDarkModeLib | AutoDarkModeSvc/AutoDarkModeSvc.csproj:117 | project_reference |  |
+| project-reference | AutoDarkModeUpdater | AutoDarkModeComms | AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:29 | project_reference | net5.0 project referencing a net9.0 project: the reference cannot restore. |
+| dependency | AutoDarkModeComms | AutoDarkModeSvc | AutoDarkModeComms/AutoDarkModeComms.csproj:15 | linked_source | Compiles AutoDarkModeSvc/Communication/Command.cs (commands, pipe names, ApiResponse) into the client library. |
+| dependency | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeComms/PipeClient.cs:30 | named_pipe | Through AutoDarkModeComms.PipeClient. |
+| dependency | AutoDarkModeShell | AutoDarkModeSvc | AutoDarkModeShell/Program.cs:112 | named_pipe |  |
+| dependency | AutoDarkModeUpdater | AutoDarkModeSvc | AutoDarkModeUpdater/Program.cs:92 | named_pipe |  |
+| dependency | adm-updater-rs | AutoDarkModeSvc | adm-updater-rs/src/comms.rs:56 | named_pipe |  |
+| dependency | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153 | shared_file | The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79). |
+| launches | AutoDarkModeSvc | adm-updater-rs | AutoDarkModeSvc/Handlers/UpdateHandler.cs:374 | process_spawn | Launches adm-updater/AutoDarkModeUpdater.exe, which publish.bat copies from the adm-updater-rs build. |
+| dependency | AutoDarkModeSvc | adm-updater-rs | AutoDarkModeSvc/Handlers/UpdateHandler.cs:505 | shared_file | Unpacked update in adm-update-data, read by io_v3::patch. |
+| launches | AutoDarkModeSvc | AutoDarkModeApp | AutoDarkModeSvc/Service.cs:466 | process_spawn |  |
+| launches | AutoDarkModeApp | AutoDarkModeSvc | AutoDarkModeApp/Services/ActivationService.cs:164 | process_spawn |  |
+| launches | AutoDarkModeShell | AutoDarkModeSvc | AutoDarkModeShell/Program.cs:52 | process_spawn |  |
+| launches | adm-updater-rs | AutoDarkModeSvc | adm-updater-rs/src/main.rs:284 | process_spawn |  |
+| launches | adm-updater-rs | AutoDarkModeApp | adm-updater-rs/src/main.rs:298 | process_spawn |  |
 
 ## 8. External services and projects
 
@@ -714,6 +714,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 |  | servizio o API | AutoDarkModeSvc/Handlers/UpdateHandler.cs:41, AutoDarkModeSvc/Handlers/UpdateHandler.cs:42, adm-downloader-rs/src/main.rs:76, AutoDarkModeApp/ViewModels/SettingsViewModel.cs:231 | github | https://raw.githubusercontent.com/AutoDarkMode/AutoDarkModeVersion/master/version.yaml | AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml, AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData, adm-downloader-rs/src/main.rs::download_file, adm-downloader-rs/src/main.rs::fetch_expected_sha256 |
 |  | gateway | AutoDarkModeApp/Views/DonationPage.xaml.cs:120 | paypal | https://www.paypal.com/donate/?hosted_button_id=H65KZYMHKCB6E | AutoDarkModeApp/Views/DonationPage.xaml.cs:131 |
 | Windows PC | dispositivo | AutoDarkModeApp/AutoDarkModeApp.csproj:11 |  |  | AutoDarkModeSvc/Handlers/LocationHandler.cs:109, AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292, AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55, AutoDarkModeSvc/Handlers/ThemeHandler.cs:230, AutoDarkModeSvc/Handlers/ToastHandler.cs:90, AutoDarkModeSvc/Handlers/WMIHandler.cs:33, AutoDarkModeSvc/Handlers/RegistryHandler.cs:189 |
+|  | servizio o API | .github/workflows/stale.yml:15 | github.actions |  |  |
 
 ## 9. Entry points
 
@@ -883,7 +884,7 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | external | url | caller | at | note |
+| kind | method | to | url | caller | at | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | http | GET | GitHub | version.yaml (VersionQueryUrl or the default) | AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml | AutoDarkModeSvc/Handlers/UpdateHandler.cs:212 |  |
 | http | GET | GitHub | changelog URL from version.yaml | AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData | AutoDarkModeSvc/Handlers/UpdateHandler.cs:446 |  |

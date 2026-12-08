@@ -426,16 +426,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | features | build_script | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| semver | library | . | cargo | Cargo.toml |  | rust | `[{"tool": "rust", "version": "1.68", "declared_in": "Cargo.toml:13"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "1.86.0", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "1.68.0", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "clippy", "declared_in": ".github/workflows/ci.yml:96"}, {"tool": "rust", "version": "miri", "declared_in": ".github/workflows/ci.yml:109"}, {"tool": "nodejs", "version": null, "declared_in": ".github/workflows/ci.yml:58"}]` | rust, cargo, no-std, serde_core, serde, criterion, rustdoc, cargo-docs-rs, clippy, miri, cargo-outdated, nodejs, npm, github-actions | `{"default": ["std"], "serde": ["dep:serde"], "std": []}` | build.rs |  | `{"command": "cargo test", "declared_in": ".github/workflows/ci.yml:37", "runner": "cargo test", "source": "ci"}` | no | Parser and evaluator for Cargo's flavor of Semantic Versioning: versions, version requirements and their comparison. |
-| semver-fuzz | test | fuzz | cargo | fuzz/Cargo.toml |  | rust | `[{"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:127"}]` | rust, cargo, cargo-fuzz, libfuzzer-sys, cargo-outdated, github-actions |  |  |  |  | no | cargo-fuzz targets that fuzz semver's version and requirement parsing and version sorting. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | features | build_script | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| semver | module | library |  | no | . | cargo | Cargo.toml |  | rust | `[{"tool": "rust", "version": "1.68", "declared_in": "Cargo.toml:13"}, {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "beta", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "1.86.0", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "1.68.0", "declared_in": ".github/workflows/ci.yml:27"}, {"tool": "rust", "version": "clippy", "declared_in": ".github/workflows/ci.yml:96"}, {"tool": "rust", "version": "miri", "declared_in": ".github/workflows/ci.yml:109"}, {"tool": "nodejs", "version": null, "declared_in": ".github/workflows/ci.yml:58"}]` | rust, cargo, no-std, serde_core, serde, criterion, rustdoc, cargo-docs-rs, clippy, miri, cargo-outdated, nodejs, npm, github.actions | `{"default": ["std"], "serde": ["dep:serde"], "std": []}` | build.rs |  | `{"command": "cargo test", "declared_in": ".github/workflows/ci.yml:37", "runner": "cargo test", "source": "ci"}` | Parser and evaluator for Cargo's flavor of Semantic Versioning: versions, version requirements and their comparison. |
+| semver-fuzz | support | test |  | no | fuzz | cargo | fuzz/Cargo.toml |  | rust | `[{"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:127"}]` | rust, cargo, cargo-fuzz, libfuzzer-sys, cargo-outdated, github.actions |  |  |  |  | cargo-fuzz targets that fuzz semver's version and requirement parsing and version sorting. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| path_dependency | semver-fuzz | semver | fuzz/Cargo.toml:13 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | semver-fuzz | semver | fuzz/Cargo.toml:13 | path_dependency |
 
 ## 8. External services and projects
 

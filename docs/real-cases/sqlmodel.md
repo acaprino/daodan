@@ -1,4 +1,4 @@
-# SQLite insert tutorial (`sqlmodel`)
+# SQLModel (`sqlmodel`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/sqlmodel/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 13 |
+| nodes | 14 |
 | flows | 2 |
 | flow steps | 10 |
 | modules | 1 |
@@ -32,21 +32,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Example user | attore | external | Runs the tutorial script in a project environment. | `[{"at": "docs/tutorial/insert.md:250", "has": "uv run python app.py"}]` |  |  |  |  |  |
-| SQLite insert tutorial | applicazione |  | Defines the Hero table and inserts example rows. | `[{"at": "docs_src/tutorial/insert/tutorial002.py:22", "has": "hero_1 = Hero("}]` | docs_src/tutorial/insert/tutorial002.py |  |  |  |  |
-| SQLModel constructor | funzionalità |  | Initializes typed models using the compatibility initializer. | `[{"at": "sqlmodel/main.py:884", "has": "sqlmodel_init("}]` | sqlmodel/main.py, sqlmodel/_compat.py |  |  |  |  |
-| SQLModel session | funzionalità |  | Extends SQLAlchemy Session and adapts typed query execution. | `[{"at": "sqlmodel/orm/session.py:81", "has": "super().execute("}]` | sqlmodel/orm/session.py |  |  |  |  |
-| SQLAlchemy engine | servizio o API | external | Executes database operations using the selected dialect. | `[{"at": "sqlmodel/__init__.py:8", "has": "from sqlalchemy.engine import create_engine"}]` |  | provider | database toolkit | Python library call |  |
-| Tutorial SQLite file | filesystem | external | Holds the tutorial table and committed rows in a local database file. | `[{"at": "docs_src/tutorial/insert/tutorial002.py:11", "has": "\"database.db\""}]` |  |  |  |  |  |
-| Documentation preview | applicazione |  | Serves documentation through Zensical on loopback. | `[{"at": "scripts/docs.py:105", "has": "127.0.0.1:8008"}]` | scripts/docs.py, docs |  |  |  |  |
-| FastAPI tutorial application | applicazione |  | Demonstrates two HTTP operations for a SQLite-backed Hero table. | `[{"at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:23", "has": "app = FastAPI()"}]` | docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py |  |  |  |  |
-| Github Actions | servizio o API | external | Runs the compatibility test matrix. | `[{"at": ".github/workflows/test.yml:107", "has": "uv run bash scripts/test.sh"}]` |  | provider | continuous integration | repository events | github.actions |
-| Test suite | altro |  | Runs pytest under coverage with selected database fixtures. | `[{"at": "scripts/test.sh:6", "has": "coverage run -m pytest tests"}]` | tests, scripts/test.sh, .github/workflows/test.yml, compose.yml |  |  |  |  |
-| PostgreSQL test database | database | external | Optional postgres server supplied by Compose for CI tests. | `[{"at": "compose.yml:3", "has": "image: postgres:"}]` |  | provider | integration-test database | Compose fixture |  |
-| MySQL test database | database | external | Optional mysql server supplied by Compose for CI tests. | `[{"at": "compose.yml:17", "has": "image: mysql:"}]` |  | provider | integration-test database | Compose fixture |  |
-| MariaDB test database | database | external | Optional mariadb server supplied by Compose for CI tests. | `[{"at": "compose.yml:32", "has": "image: mariadb:"}]` |  | provider | integration-test database | Compose fixture |  |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SQLModel | altro |  |  | SQL database library for Python combining SQLAlchemy and Pydantic. | . | `[{"at": "docs_src/tutorial/insert/tutorial002.py:22", "has": "hero_1 = Hero("}]` |  |  |  |  |
+| Example user | attore | external |  | Runs the tutorial script in a project environment. |  | `[{"at": "docs/tutorial/insert.md:250", "has": "uv run python app.py"}]` |  |  |  |  |
+| SQLite insert tutorial | applicazione |  | SQLModel | Defines the Hero table and inserts example rows. | docs_src/tutorial/insert/tutorial002.py | `[{"at": "docs_src/tutorial/insert/tutorial002.py:22", "has": "hero_1 = Hero("}]` |  |  |  |  |
+| SQLModel constructor | funzionalità |  | SQLModel | Initializes typed models using the compatibility initializer. | sqlmodel/main.py, sqlmodel/_compat.py | `[{"at": "sqlmodel/main.py:884", "has": "sqlmodel_init("}]` |  |  |  |  |
+| SQLModel session | funzionalità |  | SQLModel | Extends SQLAlchemy Session and adapts typed query execution. | sqlmodel/orm/session.py | `[{"at": "sqlmodel/orm/session.py:81", "has": "super().execute("}]` |  |  |  |  |
+| SQLAlchemy engine | servizio o API | external |  | Executes database operations using the selected dialect. |  | `[{"at": "sqlmodel/__init__.py:8", "has": "from sqlalchemy.engine import create_engine"}]` | provider | database toolkit | Python library call |  |
+| Tutorial SQLite file | filesystem | external |  | Holds the tutorial table and committed rows in a local database file. |  | `[{"at": "docs_src/tutorial/insert/tutorial002.py:11", "has": "\"database.db\""}]` |  |  |  |  |
+| Documentation preview | applicazione |  | SQLModel | Serves documentation through Zensical on loopback. | scripts/docs.py, docs | `[{"at": "scripts/docs.py:105", "has": "127.0.0.1:8008"}]` |  |  |  |  |
+| FastAPI tutorial application | applicazione |  | SQLModel | Demonstrates two HTTP operations for a SQLite-backed Hero table. | docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py | `[{"at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:23", "has": "app = FastAPI()"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs the compatibility test matrix. |  | `[{"at": ".github/workflows/test.yml:107", "has": "uv run bash scripts/test.sh"}]` | provider | continuous integration | repository events | github.actions |
+| Test suite | altro |  | SQLModel | Runs pytest under coverage with selected database fixtures. | tests, scripts/test.sh, .github/workflows/test.yml, compose.yml | `[{"at": "scripts/test.sh:6", "has": "coverage run -m pytest tests"}]` |  |  |  |  |
+| PostgreSQL test database | database | external |  | Optional postgres server supplied by Compose for CI tests. |  | `[{"at": "compose.yml:3", "has": "image: postgres:"}]` | provider | integration-test database | Compose fixture |  |
+| MySQL test database | database | external |  | Optional mysql server supplied by Compose for CI tests. |  | `[{"at": "compose.yml:17", "has": "image: mysql:"}]` | provider | integration-test database | Compose fixture |  |
+| MariaDB test database | database | external |  | Optional mariadb server supplied by Compose for CI tests. |  | `[{"at": "compose.yml:32", "has": "image: mariadb:"}]` | provider | integration-test database | Compose fixture |  |
 
 ## 4. Flows
 
@@ -129,9 +130,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sqlmodel | library | . | uv | pyproject.toml | uv.lock | python | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml:11"}]` | Python, SQLAlchemy, Pydantic, pytest, Zensical, FastAPI tutorials | no | Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sqlmodel | module | library |  | no | . | uv | pyproject.toml | uv.lock | python | `[{"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml:11"}]` | Python, SQLAlchemy, Pydantic, pytest, Zensical, FastAPI tutorials | Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models. |
 
 ## 7. Edges between modules
 

@@ -762,116 +762,116 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IceCubesApp | ios | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1122"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1096"}, {"tool": "macos", "version": "13.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1099"}, {"tool": "xcode", "version": "14.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:542"}]` | swift, swiftui, swiftdata, cloudkit, app-intents, authentication-services, safari-services, webkit, usernotifications, observation, mac-catalyst, visionos, revenuecat, wishkit, keychain-swift, sfsafesymbols, storekit, apns | yes | The Ice Cubes Mastodon client app in SwiftUI for iPhone, iPad, Mac Catalyst and visionOS, hosting the four extensions. |
-| IceCubesActionExtension | plugin | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1232"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1215"}]` | swift, uikit, safari-action-extension | no | Safari action extension that opens the current page's Mastodon link in Ice Cubes. |
-| IceCubesNotifications | plugin | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:734"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:716"}]` | swift, usernotifications, cryptokit, intents, keychain-swift | no | Notification service extension that decrypts and formats Mastodon push notifications. |
-| IceCubesShareExtension | plugin | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:885"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:868"}]` | swift, uikit, swiftui, swiftdata, keychain-swift | no | Share extension that composes a Mastodon post from content shared by another app. |
-| IceCubesAppWidgetsExtensionExtension | plugin | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:811"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:795"}]` | swift, swiftui, uikit, widgetkit, app-intents | no | WidgetKit extension with latest-posts, hashtag, list, mention and account widgets on the home screen. |
-| Account | library | Packages/Account | swiftpm | Packages/Account/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Account/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Account/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Account/Package.swift:11"}]` | swift, swiftui, swiftdata, charts, photosui, observation, buttonkit, wrappinghstack, xctest | no | Account profile, followers, following and account-management views. |
-| AppAccount | library | Packages/AppAccount | swiftpm | Packages/AppAccount/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/AppAccount/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/AppAccount/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/AppAccount/Package.swift:11"}]` | swift, swiftui, observation, keychain-swift | no | The app's signed-in accounts: storage in the keychain, switching and the account picker. |
-| Conversations | library | Packages/Conversations | swiftpm | Packages/Conversations/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Conversations/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Conversations/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Conversations/Package.swift:11"}]` | swift, swiftui | no | Direct-message conversation list and detail views. |
-| DesignSystem | library | Packages/DesignSystem | swiftpm | Packages/DesignSystem/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/DesignSystem/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/DesignSystem/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/DesignSystem/Package.swift:11"}]` | swift, swiftui, uikit, charts, nuke, emojitext, gifu | no | Themes, colors, fonts and reusable SwiftUI components of the app. |
-| Env | library | Packages/Env | swiftpm | Packages/Env/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Env/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Env/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Env/Package.swift:11"}]` | swift, swiftui, observation, combine, cryptokit, corehaptics, translation, keychain-swift, telemetrydeck, usernotifications, swift-testing, xctest | no | App-wide environment: router, current account and instance, preferences, push and telemetry services. |
-| Explore | library | Packages/Explore | swiftpm | Packages/Explore/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Explore/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Explore/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Explore/Package.swift:11"}]` | swift, swiftui | no | Explore screen: trending posts, tags, links and account search. |
-| Lists | library | Packages/Lists | swiftpm | Packages/Lists/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Lists/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Lists/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Lists/Package.swift:11"}]` | swift, swiftui, observation | no | Mastodon list management and list timeline views. |
-| MediaUI | library | Packages/MediaUI | swiftpm | Packages/MediaUI/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/MediaUI/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/MediaUI/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/MediaUI/Package.swift:11"}]` | swift, swiftui, uikit, avkit | no | Media viewer with zoom, video playback and sharing. |
-| Models | library | Packages/Models | swiftpm | Packages/Models/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Models/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Models/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Models/Package.swift:11"}]` | swift, swiftui, swiftdata, swiftsoup, swift-testing | no | Data models of the Mastodon API entities. |
-| NetworkClient | library | Packages/NetworkClient | swiftpm | Packages/NetworkClient/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/NetworkClient/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/NetworkClient/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/NetworkClient/Package.swift:11"}]` | swift, swiftui, observation, urlsession, websocket, mastodon-api, xctest | no | Mastodon API client over URLSession with endpoints, pagination and streaming. |
-| Notifications | library | Packages/Notifications | swiftpm | Packages/Notifications/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Notifications/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Notifications/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Notifications/Package.swift:11"}]` | swift, swiftui | no | Notification list views and their filtering. |
-| StatusKit | library | Packages/StatusKit | swiftpm | Packages/StatusKit/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/StatusKit/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/StatusKit/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/StatusKit/Package.swift:11"}]` | swift, swiftui, swiftdata, uikit, observation, foundation-models, natural-language, storekit, photosui, avkit, lrucache, xctest | no | Status display, composer and editor components, with translation and AI helpers. |
-| Timeline | library | Packages/Timeline | swiftpm | Packages/Timeline/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Timeline/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Timeline/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Timeline/Package.swift:11"}]` | swift, swiftui, swiftdata, charts, observation, bodega, sqlite, swiftui-introspect, swift-testing, xctest | no | Timeline views with filtering, caching and unread tracking. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IceCubesApp | module | app | ios | yes | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1122"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1096"}, {"tool": "macos", "version": "13.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1099"}, {"tool": "xcode", "version": "14.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:542"}]` | swift, swiftui, swiftdata, cloudkit, app-intents, authentication-services, safari-services, webkit, usernotifications, observation, mac-catalyst, visionos, revenuecat, wishkit, keychain-swift, sfsafesymbols, storekit, apns | The Ice Cubes Mastodon client app in SwiftUI for iPhone, iPad, Mac Catalyst and visionOS, hosting the four extensions. |
+| IceCubesActionExtension | module | plugin |  | no | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1232"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:1215"}]` | swift, uikit, safari-action-extension | Safari action extension that opens the current page's Mastodon link in Ice Cubes. |
+| IceCubesNotifications | module | plugin |  | no | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:734"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:716"}]` | swift, usernotifications, cryptokit, intents, keychain-swift | Notification service extension that decrypts and formats Mastodon push notifications. |
+| IceCubesShareExtension | module | plugin |  | no | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:885"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:868"}]` | swift, uikit, swiftui, swiftdata, keychain-swift | Share extension that composes a Mastodon post from content shared by another app. |
+| IceCubesAppWidgetsExtensionExtension | module | plugin |  | no | . | xcodebuild | IceCubesApp.xcodeproj/project.pbxproj | IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.0", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:811"}, {"tool": "ios", "version": "18.5", "declared_in": "IceCubesApp.xcodeproj/project.pbxproj:795"}]` | swift, swiftui, uikit, widgetkit, app-intents | WidgetKit extension with latest-posts, hashtag, list, mention and account widgets on the home screen. |
+| Account | module | library |  | no | Packages/Account | swiftpm | Packages/Account/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Account/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Account/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Account/Package.swift:11"}]` | swift, swiftui, swiftdata, charts, photosui, observation, buttonkit, wrappinghstack, xctest | Account profile, followers, following and account-management views. |
+| AppAccount | module | library |  | no | Packages/AppAccount | swiftpm | Packages/AppAccount/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/AppAccount/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/AppAccount/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/AppAccount/Package.swift:11"}]` | swift, swiftui, observation, keychain-swift | The app's signed-in accounts: storage in the keychain, switching and the account picker. |
+| Conversations | module | library |  | no | Packages/Conversations | swiftpm | Packages/Conversations/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Conversations/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Conversations/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Conversations/Package.swift:11"}]` | swift, swiftui | Direct-message conversation list and detail views. |
+| DesignSystem | module | library |  | no | Packages/DesignSystem | swiftpm | Packages/DesignSystem/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/DesignSystem/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/DesignSystem/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/DesignSystem/Package.swift:11"}]` | swift, swiftui, uikit, charts, nuke, emojitext, gifu | Themes, colors, fonts and reusable SwiftUI components of the app. |
+| Env | module | library |  | no | Packages/Env | swiftpm | Packages/Env/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Env/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Env/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Env/Package.swift:11"}]` | swift, swiftui, observation, combine, cryptokit, corehaptics, translation, keychain-swift, telemetrydeck, usernotifications, swift-testing, xctest | App-wide environment: router, current account and instance, preferences, push and telemetry services. |
+| Explore | module | library |  | no | Packages/Explore | swiftpm | Packages/Explore/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Explore/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Explore/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Explore/Package.swift:11"}]` | swift, swiftui | Explore screen: trending posts, tags, links and account search. |
+| Lists | module | library |  | no | Packages/Lists | swiftpm | Packages/Lists/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Lists/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Lists/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Lists/Package.swift:11"}]` | swift, swiftui, observation | Mastodon list management and list timeline views. |
+| MediaUI | module | library |  | no | Packages/MediaUI | swiftpm | Packages/MediaUI/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/MediaUI/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/MediaUI/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/MediaUI/Package.swift:11"}]` | swift, swiftui, uikit, avkit | Media viewer with zoom, video playback and sharing. |
+| Models | module | library |  | no | Packages/Models | swiftpm | Packages/Models/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Models/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Models/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Models/Package.swift:11"}]` | swift, swiftui, swiftdata, swiftsoup, swift-testing | Data models of the Mastodon API entities. |
+| NetworkClient | module | library |  | no | Packages/NetworkClient | swiftpm | Packages/NetworkClient/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/NetworkClient/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/NetworkClient/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/NetworkClient/Package.swift:11"}]` | swift, swiftui, observation, urlsession, websocket, mastodon-api, xctest | Mastodon API client over URLSession with endpoints, pagination and streaming. |
+| Notifications | module | library |  | no | Packages/Notifications | swiftpm | Packages/Notifications/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Notifications/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Notifications/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Notifications/Package.swift:11"}]` | swift, swiftui | Notification list views and their filtering. |
+| StatusKit | module | library |  | no | Packages/StatusKit | swiftpm | Packages/StatusKit/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/StatusKit/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/StatusKit/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/StatusKit/Package.swift:11"}]` | swift, swiftui, swiftdata, uikit, observation, foundation-models, natural-language, storekit, photosui, avkit, lrucache, xctest | Status display, composer and editor components, with translation and AI helpers. |
+| Timeline | module | library |  | no | Packages/Timeline | swiftpm | Packages/Timeline/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Packages/Timeline/Package.swift:1"}, {"tool": "ios", "version": "18", "declared_in": "Packages/Timeline/Package.swift:10"}, {"tool": "visionos", "version": "1", "declared_in": "Packages/Timeline/Package.swift:11"}]` | swift, swiftui, swiftdata, charts, observation, bodega, sqlite, swiftui-introspect, swift-testing, xctest | Timeline views with filtering, caching and unread tracking. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | note |
-| --- | --- | --- | --- | --- |
-| embeds_extension | IceCubesApp | IceCubesActionExtension | IceCubesApp.xcodeproj/project.pbxproj:100 |  |
-| embeds_extension | IceCubesApp | IceCubesNotifications | IceCubesApp.xcodeproj/project.pbxproj:101 |  |
-| embeds_extension | IceCubesApp | IceCubesShareExtension | IceCubesApp.xcodeproj/project.pbxproj:102 |  |
-| embeds_extension | IceCubesApp | IceCubesAppWidgetsExtensionExtension | IceCubesApp.xcodeproj/project.pbxproj:103 |  |
-| package_product | IceCubesApp | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:470 |  |
-| package_product | IceCubesApp | Timeline | IceCubesApp.xcodeproj/project.pbxproj:471 |  |
-| package_product | IceCubesApp | Account | IceCubesApp.xcodeproj/project.pbxproj:472 |  |
-| package_product | IceCubesApp | Models | IceCubesApp.xcodeproj/project.pbxproj:473 |  |
-| package_product | IceCubesApp | Notifications | IceCubesApp.xcodeproj/project.pbxproj:475 |  |
-| package_product | IceCubesApp | Env | IceCubesApp.xcodeproj/project.pbxproj:476 |  |
-| package_product | IceCubesApp | Explore | IceCubesApp.xcodeproj/project.pbxproj:477 |  |
-| package_product | IceCubesApp | Lists | IceCubesApp.xcodeproj/project.pbxproj:478 |  |
-| package_product | IceCubesApp | Conversations | IceCubesApp.xcodeproj/project.pbxproj:479 |  |
-| package_product | IceCubesApp | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:480 |  |
-| package_product | IceCubesApp | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:482 |  |
-| package_product | IceCubesNotifications | Env | IceCubesApp.xcodeproj/project.pbxproj:379 |  |
-| package_product | IceCubesNotifications | Models | IceCubesApp.xcodeproj/project.pbxproj:381 |  |
-| package_product | IceCubesNotifications | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:382 |  |
-| package_product | IceCubesNotifications | Notifications | IceCubesApp.xcodeproj/project.pbxproj:383 |  |
-| package_product | IceCubesNotifications | DesignSystem | IceCubesApp.xcodeproj/project.pbxproj:384 |  |
-| package_product | IceCubesNotifications | Account | IceCubesApp.xcodeproj/project.pbxproj:385 |  |
-| package_product | IceCubesNotifications | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:386 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | Account | IceCubesApp.xcodeproj/project.pbxproj:409 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:410 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | Env | IceCubesApp.xcodeproj/project.pbxproj:411 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:412 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:413 |  |
-| package_product | IceCubesAppWidgetsExtensionExtension | Timeline | IceCubesApp.xcodeproj/project.pbxproj:414 |  |
-| shared_source_files | IceCubesAppWidgetsExtensionExtension | IceCubesApp | IceCubesApp.xcodeproj/project.pbxproj:152 | AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception |
-| package_product | IceCubesShareExtension | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:435 |  |
-| package_product | IceCubesShareExtension | Account | IceCubesApp.xcodeproj/project.pbxproj:436 |  |
-| package_product | IceCubesShareExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:437 |  |
-| package_product | IceCubesShareExtension | Env | IceCubesApp.xcodeproj/project.pbxproj:438 |  |
-| package_product | IceCubesShareExtension | DesignSystem | IceCubesApp.xcodeproj/project.pbxproj:439 |  |
-| package_product | IceCubesShareExtension | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:440 |  |
-| package_product | IceCubesActionExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:507 |  |
-| package_product | IceCubesActionExtension | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:508 |  |
-| swiftpm_path | Account | NetworkClient | Packages/Account/Package.swift:20 |  |
-| swiftpm_path | Account | Models | Packages/Account/Package.swift:21 |  |
-| swiftpm_path | Account | StatusKit | Packages/Account/Package.swift:22 |  |
-| swiftpm_path | Account | Env | Packages/Account/Package.swift:23 |  |
-| swiftpm_path | Account | DesignSystem | Packages/Account/Package.swift:24 |  |
-| swiftpm_path | AppAccount | NetworkClient | Packages/AppAccount/Package.swift:20 |  |
-| swiftpm_path | AppAccount | Models | Packages/AppAccount/Package.swift:21 |  |
-| swiftpm_path | AppAccount | Env | Packages/AppAccount/Package.swift:22 |  |
-| swiftpm_path | AppAccount | DesignSystem | Packages/AppAccount/Package.swift:23 |  |
-| swiftpm_path | Conversations | Models | Packages/Conversations/Package.swift:20 |  |
-| swiftpm_path | Conversations | NetworkClient | Packages/Conversations/Package.swift:21 |  |
-| swiftpm_path | Conversations | Env | Packages/Conversations/Package.swift:22 |  |
-| swiftpm_path | Conversations | DesignSystem | Packages/Conversations/Package.swift:23 |  |
-| swiftpm_path | Conversations | StatusKit | Packages/Conversations/Package.swift:24 |  |
-| swiftpm_path | DesignSystem | Models | Packages/DesignSystem/Package.swift:20 |  |
-| swiftpm_path | DesignSystem | Env | Packages/DesignSystem/Package.swift:21 |  |
-| swiftpm_path | Env | Models | Packages/Env/Package.swift:20 |  |
-| swiftpm_path | Env | NetworkClient | Packages/Env/Package.swift:21 |  |
-| swiftpm_path | Explore | Account | Packages/Explore/Package.swift:20 |  |
-| swiftpm_path | Explore | NetworkClient | Packages/Explore/Package.swift:21 |  |
-| swiftpm_path | Explore | Models | Packages/Explore/Package.swift:22 |  |
-| swiftpm_path | Explore | Env | Packages/Explore/Package.swift:23 |  |
-| swiftpm_path | Explore | StatusKit | Packages/Explore/Package.swift:24 |  |
-| swiftpm_path | Explore | DesignSystem | Packages/Explore/Package.swift:25 |  |
-| swiftpm_path | Lists | Account | Packages/Lists/Package.swift:20 |  |
-| swiftpm_path | Lists | NetworkClient | Packages/Lists/Package.swift:21 |  |
-| swiftpm_path | Lists | Models | Packages/Lists/Package.swift:22 |  |
-| swiftpm_path | Lists | Env | Packages/Lists/Package.swift:23 |  |
-| swiftpm_path | Lists | DesignSystem | Packages/Lists/Package.swift:24 |  |
-| swiftpm_path | MediaUI | Models | Packages/MediaUI/Package.swift:20 |  |
-| swiftpm_path | MediaUI | DesignSystem | Packages/MediaUI/Package.swift:21 |  |
-| swiftpm_path | NetworkClient | Models | Packages/NetworkClient/Package.swift:20 |  |
-| swiftpm_path | Notifications | NetworkClient | Packages/Notifications/Package.swift:20 |  |
-| swiftpm_path | Notifications | Models | Packages/Notifications/Package.swift:21 |  |
-| swiftpm_path | Notifications | Env | Packages/Notifications/Package.swift:22 |  |
-| swiftpm_path | Notifications | StatusKit | Packages/Notifications/Package.swift:23 |  |
-| swiftpm_path | Notifications | DesignSystem | Packages/Notifications/Package.swift:24 |  |
-| swiftpm_path | StatusKit | AppAccount | Packages/StatusKit/Package.swift:20 |  |
-| swiftpm_path | StatusKit | Models | Packages/StatusKit/Package.swift:21 |  |
-| swiftpm_path | StatusKit | MediaUI | Packages/StatusKit/Package.swift:22 |  |
-| swiftpm_path | StatusKit | NetworkClient | Packages/StatusKit/Package.swift:23 |  |
-| swiftpm_path | StatusKit | Env | Packages/StatusKit/Package.swift:24 |  |
-| swiftpm_path | StatusKit | DesignSystem | Packages/StatusKit/Package.swift:25 |  |
-| swiftpm_path | Timeline | NetworkClient | Packages/Timeline/Package.swift:20 |  |
-| swiftpm_path | Timeline | Models | Packages/Timeline/Package.swift:21 |  |
-| swiftpm_path | Timeline | Env | Packages/Timeline/Package.swift:22 |  |
-| swiftpm_path | Timeline | StatusKit | Packages/Timeline/Package.swift:23 |  |
-| swiftpm_path | Timeline | DesignSystem | Packages/Timeline/Package.swift:24 |  |
+| kind | from | to | at | via | note |
+| --- | --- | --- | --- | --- | --- |
+| embeds | IceCubesApp | IceCubesActionExtension | IceCubesApp.xcodeproj/project.pbxproj:100 | embeds_extension |  |
+| embeds | IceCubesApp | IceCubesNotifications | IceCubesApp.xcodeproj/project.pbxproj:101 | embeds_extension |  |
+| embeds | IceCubesApp | IceCubesShareExtension | IceCubesApp.xcodeproj/project.pbxproj:102 | embeds_extension |  |
+| embeds | IceCubesApp | IceCubesAppWidgetsExtensionExtension | IceCubesApp.xcodeproj/project.pbxproj:103 | embeds_extension |  |
+| project-reference | IceCubesApp | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:470 | package_product |  |
+| project-reference | IceCubesApp | Timeline | IceCubesApp.xcodeproj/project.pbxproj:471 | package_product |  |
+| project-reference | IceCubesApp | Account | IceCubesApp.xcodeproj/project.pbxproj:472 | package_product |  |
+| project-reference | IceCubesApp | Models | IceCubesApp.xcodeproj/project.pbxproj:473 | package_product |  |
+| project-reference | IceCubesApp | Notifications | IceCubesApp.xcodeproj/project.pbxproj:475 | package_product |  |
+| project-reference | IceCubesApp | Env | IceCubesApp.xcodeproj/project.pbxproj:476 | package_product |  |
+| project-reference | IceCubesApp | Explore | IceCubesApp.xcodeproj/project.pbxproj:477 | package_product |  |
+| project-reference | IceCubesApp | Lists | IceCubesApp.xcodeproj/project.pbxproj:478 | package_product |  |
+| project-reference | IceCubesApp | Conversations | IceCubesApp.xcodeproj/project.pbxproj:479 | package_product |  |
+| project-reference | IceCubesApp | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:480 | package_product |  |
+| project-reference | IceCubesApp | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:482 | package_product |  |
+| project-reference | IceCubesNotifications | Env | IceCubesApp.xcodeproj/project.pbxproj:379 | package_product |  |
+| project-reference | IceCubesNotifications | Models | IceCubesApp.xcodeproj/project.pbxproj:381 | package_product |  |
+| project-reference | IceCubesNotifications | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:382 | package_product |  |
+| project-reference | IceCubesNotifications | Notifications | IceCubesApp.xcodeproj/project.pbxproj:383 | package_product |  |
+| project-reference | IceCubesNotifications | DesignSystem | IceCubesApp.xcodeproj/project.pbxproj:384 | package_product |  |
+| project-reference | IceCubesNotifications | Account | IceCubesApp.xcodeproj/project.pbxproj:385 | package_product |  |
+| project-reference | IceCubesNotifications | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:386 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | Account | IceCubesApp.xcodeproj/project.pbxproj:409 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:410 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | Env | IceCubesApp.xcodeproj/project.pbxproj:411 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:412 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:413 | package_product |  |
+| project-reference | IceCubesAppWidgetsExtensionExtension | Timeline | IceCubesApp.xcodeproj/project.pbxproj:414 | package_product |  |
+| assets | IceCubesAppWidgetsExtensionExtension | IceCubesApp | IceCubesApp.xcodeproj/project.pbxproj:152 | shared_source_files | AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception |
+| project-reference | IceCubesShareExtension | AppAccount | IceCubesApp.xcodeproj/project.pbxproj:435 | package_product |  |
+| project-reference | IceCubesShareExtension | Account | IceCubesApp.xcodeproj/project.pbxproj:436 | package_product |  |
+| project-reference | IceCubesShareExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:437 | package_product |  |
+| project-reference | IceCubesShareExtension | Env | IceCubesApp.xcodeproj/project.pbxproj:438 | package_product |  |
+| project-reference | IceCubesShareExtension | DesignSystem | IceCubesApp.xcodeproj/project.pbxproj:439 | package_product |  |
+| project-reference | IceCubesShareExtension | StatusKit | IceCubesApp.xcodeproj/project.pbxproj:440 | package_product |  |
+| project-reference | IceCubesActionExtension | Models | IceCubesApp.xcodeproj/project.pbxproj:507 | package_product |  |
+| project-reference | IceCubesActionExtension | NetworkClient | IceCubesApp.xcodeproj/project.pbxproj:508 | package_product |  |
+| project-reference | Account | NetworkClient | Packages/Account/Package.swift:20 | swiftpm_path |  |
+| project-reference | Account | Models | Packages/Account/Package.swift:21 | swiftpm_path |  |
+| project-reference | Account | StatusKit | Packages/Account/Package.swift:22 | swiftpm_path |  |
+| project-reference | Account | Env | Packages/Account/Package.swift:23 | swiftpm_path |  |
+| project-reference | Account | DesignSystem | Packages/Account/Package.swift:24 | swiftpm_path |  |
+| project-reference | AppAccount | NetworkClient | Packages/AppAccount/Package.swift:20 | swiftpm_path |  |
+| project-reference | AppAccount | Models | Packages/AppAccount/Package.swift:21 | swiftpm_path |  |
+| project-reference | AppAccount | Env | Packages/AppAccount/Package.swift:22 | swiftpm_path |  |
+| project-reference | AppAccount | DesignSystem | Packages/AppAccount/Package.swift:23 | swiftpm_path |  |
+| project-reference | Conversations | Models | Packages/Conversations/Package.swift:20 | swiftpm_path |  |
+| project-reference | Conversations | NetworkClient | Packages/Conversations/Package.swift:21 | swiftpm_path |  |
+| project-reference | Conversations | Env | Packages/Conversations/Package.swift:22 | swiftpm_path |  |
+| project-reference | Conversations | DesignSystem | Packages/Conversations/Package.swift:23 | swiftpm_path |  |
+| project-reference | Conversations | StatusKit | Packages/Conversations/Package.swift:24 | swiftpm_path |  |
+| project-reference | DesignSystem | Models | Packages/DesignSystem/Package.swift:20 | swiftpm_path |  |
+| project-reference | DesignSystem | Env | Packages/DesignSystem/Package.swift:21 | swiftpm_path |  |
+| project-reference | Env | Models | Packages/Env/Package.swift:20 | swiftpm_path |  |
+| project-reference | Env | NetworkClient | Packages/Env/Package.swift:21 | swiftpm_path |  |
+| project-reference | Explore | Account | Packages/Explore/Package.swift:20 | swiftpm_path |  |
+| project-reference | Explore | NetworkClient | Packages/Explore/Package.swift:21 | swiftpm_path |  |
+| project-reference | Explore | Models | Packages/Explore/Package.swift:22 | swiftpm_path |  |
+| project-reference | Explore | Env | Packages/Explore/Package.swift:23 | swiftpm_path |  |
+| project-reference | Explore | StatusKit | Packages/Explore/Package.swift:24 | swiftpm_path |  |
+| project-reference | Explore | DesignSystem | Packages/Explore/Package.swift:25 | swiftpm_path |  |
+| project-reference | Lists | Account | Packages/Lists/Package.swift:20 | swiftpm_path |  |
+| project-reference | Lists | NetworkClient | Packages/Lists/Package.swift:21 | swiftpm_path |  |
+| project-reference | Lists | Models | Packages/Lists/Package.swift:22 | swiftpm_path |  |
+| project-reference | Lists | Env | Packages/Lists/Package.swift:23 | swiftpm_path |  |
+| project-reference | Lists | DesignSystem | Packages/Lists/Package.swift:24 | swiftpm_path |  |
+| project-reference | MediaUI | Models | Packages/MediaUI/Package.swift:20 | swiftpm_path |  |
+| project-reference | MediaUI | DesignSystem | Packages/MediaUI/Package.swift:21 | swiftpm_path |  |
+| project-reference | NetworkClient | Models | Packages/NetworkClient/Package.swift:20 | swiftpm_path |  |
+| project-reference | Notifications | NetworkClient | Packages/Notifications/Package.swift:20 | swiftpm_path |  |
+| project-reference | Notifications | Models | Packages/Notifications/Package.swift:21 | swiftpm_path |  |
+| project-reference | Notifications | Env | Packages/Notifications/Package.swift:22 | swiftpm_path |  |
+| project-reference | Notifications | StatusKit | Packages/Notifications/Package.swift:23 | swiftpm_path |  |
+| project-reference | Notifications | DesignSystem | Packages/Notifications/Package.swift:24 | swiftpm_path |  |
+| project-reference | StatusKit | AppAccount | Packages/StatusKit/Package.swift:20 | swiftpm_path |  |
+| project-reference | StatusKit | Models | Packages/StatusKit/Package.swift:21 | swiftpm_path |  |
+| project-reference | StatusKit | MediaUI | Packages/StatusKit/Package.swift:22 | swiftpm_path |  |
+| project-reference | StatusKit | NetworkClient | Packages/StatusKit/Package.swift:23 | swiftpm_path |  |
+| project-reference | StatusKit | Env | Packages/StatusKit/Package.swift:24 | swiftpm_path |  |
+| project-reference | StatusKit | DesignSystem | Packages/StatusKit/Package.swift:25 | swiftpm_path |  |
+| project-reference | Timeline | NetworkClient | Packages/Timeline/Package.swift:20 | swiftpm_path |  |
+| project-reference | Timeline | Models | Packages/Timeline/Package.swift:21 | swiftpm_path |  |
+| project-reference | Timeline | Env | Packages/Timeline/Package.swift:22 | swiftpm_path |  |
+| project-reference | Timeline | StatusKit | Packages/Timeline/Package.swift:23 | swiftpm_path |  |
+| project-reference | Timeline | DesignSystem | Packages/Timeline/Package.swift:24 | swiftpm_path |  |
 
 ## 8. External services and projects
 
@@ -970,36 +970,36 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | what | external | url | caller | at | note |
+| kind | method | to | what | url | caller | at | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| http | POST |  | Mastodon server | /api/v1/apps | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::oauthURL | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:226 |  |
-| http | POST |  | Mastodon server | /oauth/token | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::continueOauthFlow | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:241 |  |
-| browser_open |  |  | Mastodon server | /oauth/authorize | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::signIn | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:288 | web authentication session with the icecubesapp callback scheme |
-| http | GET |  | Mastodon server | /api/v1/accounts/verify_credentials | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::continueSignIn | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:306 |  |
-| http | GET |  | Mastodon server | /api/v1/timelines/{home,public,list,tag,link} | Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchFirstPage | Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31 |  |
-| http | GET |  | Mastodon server | /api/v1/timelines/* | IceCubesAppWidgetsExtension/Shared/SharedUtils.swift::loadStatuses | IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:17 |  |
-| http | GET |  | Mastodon server | /api/v1/markers | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::fetchMarker | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:600 |  |
-| http | POST |  | Mastodon server | /api/v1/markers | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::saveMarker | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:614 |  |
-| http | POST |  | Mastodon server | /api/v1/statuses | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::postStatus | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:80 |  |
-| http | PUT |  | Mastodon server | /api/v1/statuses/{id} | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::editStatus | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:84 |  |
-| http | POST |  | Mastodon server | /api/v1/statuses | IceCubesAppIntents/InlinePostIntent.swift::perform | IceCubesAppIntents/InlinePostIntent.swift:60 |  |
-| http | POST |  | Mastodon server | /api/v1/statuses/{id}/translate | Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::translateWithInstance | Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456 |  |
-| http | GET |  | Mastodon server | /api/v1/notifications | Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNotifications | Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:124 |  |
-| http | GET |  | Mastodon server | /api/v1/notifications/{id} | IceCubesNotifications/NotificationService.swift::toRemoteNotification | IceCubesNotifications/NotificationService.swift:167 |  |
-| http | POST |  | Mastodon server | /api/v1/push/subscription | Packages/Env/Sources/Env/PushNotificationsService.swift::updateSubscription | Packages/Env/Sources/Env/PushNotificationsService.swift:268 |  |
-| http | GET |  | Mastodon server | /api/v2/instance | IceCubesActionExtension/ActionRequestHandler.swift::isMastodonInstance | IceCubesActionExtension/ActionRequestHandler.swift:55 |  |
-| websocket | GET |  | Mastodon server | wss://<server>/api/v1/streaming | Packages/Env/Sources/Env/StreamWatcher.swift::connect | Packages/Env/Sources/Env/StreamWatcher.swift:48 |  |
-| http | GET |  | instances.social | https://instances.social/api/1.0/instances/search | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::AddAccountView | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:113 |  |
-| http | GET |  | instances.social | https://instances.social/api/1.0/instances/list | IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift::AddRemoteTimelineView | IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85 |  |
-| http | POST |  | DeepL | https://api.deepl.com/v2/translate | Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift::request | Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift:49 |  |
-| http | POST |  | Ice Cubes relay | https://icecubesrelay.fly.dev/openai | Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift::request | Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift:95 |  |
-| sdk |  | registerForRemoteNotifications | Apple Push Notification service |  | Packages/Env/Sources/Env/PushNotificationsService.swift::requestPushNotifications | Packages/Env/Sources/Env/PushNotificationsService.swift:145 |  |
-| sdk |  | Purchases.shared.getCustomerInfo: supporter entitlement | RevenueCat |  | IceCubesApp/App/Main/IceCubesApp.swift::setupRevenueCat | IceCubesApp/App/Main/IceCubesApp.swift:77 |  |
-| sdk |  | Purchases.shared.purchase: tip or subscription | RevenueCat |  | IceCubesApp/App/Tabs/Settings/SupportAppView.swift::purchase | IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112 |  |
-| sdk |  | WishKit.FeedbackListView | WishKit |  | IceCubesApp/App/Tabs/Settings/WishlistView.swift::WishlistView | IceCubesApp/App/Tabs/Settings/WishlistView.swift:8 |  |
-| sdk |  | TelemetryDeck.signal | TelemetryDeck |  | Packages/Env/Sources/Env/Telemetry.swift::signal | Packages/Env/Sources/Env/Telemetry.swift:12 |  |
-| http | GET |  | DuckDuckGo Icons | https://icons.duckduckgo.com/ip3/<host>.ico | Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift::StatusRowCardView | Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42 |  |
-| http | POST |  | Emerge Tools | https://api.emergetools.com/upload | ci_scripts/ci_post_xcodebuild.sh | ci_scripts/ci_post_xcodebuild.sh:56 |  |
+| http | POST | Mastodon server |  | /api/v1/apps | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::oauthURL | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:226 |  |
+| http | POST | Mastodon server |  | /oauth/token | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::continueOauthFlow | Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:241 |  |
+| browser_open |  | Mastodon server |  | /oauth/authorize | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::signIn | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:288 | web authentication session with the icecubesapp callback scheme |
+| http | GET | Mastodon server |  | /api/v1/accounts/verify_credentials | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::continueSignIn | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:306 |  |
+| http | GET | Mastodon server |  | /api/v1/timelines/{home,public,list,tag,link} | Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchFirstPage | Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31 |  |
+| http | GET | Mastodon server |  | /api/v1/timelines/* | IceCubesAppWidgetsExtension/Shared/SharedUtils.swift::loadStatuses | IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:17 |  |
+| http | GET | Mastodon server |  | /api/v1/markers | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::fetchMarker | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:600 |  |
+| http | POST | Mastodon server |  | /api/v1/markers | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::saveMarker | Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:614 |  |
+| http | POST | Mastodon server |  | /api/v1/statuses | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::postStatus | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:80 |  |
+| http | PUT | Mastodon server |  | /api/v1/statuses/{id} | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::editStatus | Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:84 |  |
+| http | POST | Mastodon server |  | /api/v1/statuses | IceCubesAppIntents/InlinePostIntent.swift::perform | IceCubesAppIntents/InlinePostIntent.swift:60 |  |
+| http | POST | Mastodon server |  | /api/v1/statuses/{id}/translate | Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::translateWithInstance | Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456 |  |
+| http | GET | Mastodon server |  | /api/v1/notifications | Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNotifications | Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:124 |  |
+| http | GET | Mastodon server |  | /api/v1/notifications/{id} | IceCubesNotifications/NotificationService.swift::toRemoteNotification | IceCubesNotifications/NotificationService.swift:167 |  |
+| http | POST | Mastodon server |  | /api/v1/push/subscription | Packages/Env/Sources/Env/PushNotificationsService.swift::updateSubscription | Packages/Env/Sources/Env/PushNotificationsService.swift:268 |  |
+| http | GET | Mastodon server |  | /api/v2/instance | IceCubesActionExtension/ActionRequestHandler.swift::isMastodonInstance | IceCubesActionExtension/ActionRequestHandler.swift:55 |  |
+| websocket | GET | Mastodon server |  | wss://<server>/api/v1/streaming | Packages/Env/Sources/Env/StreamWatcher.swift::connect | Packages/Env/Sources/Env/StreamWatcher.swift:48 |  |
+| http | GET | instances.social |  | https://instances.social/api/1.0/instances/search | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::AddAccountView | IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:113 |  |
+| http | GET | instances.social |  | https://instances.social/api/1.0/instances/list | IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift::AddRemoteTimelineView | IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85 |  |
+| http | POST | DeepL |  | https://api.deepl.com/v2/translate | Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift::request | Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift:49 |  |
+| http | POST | Ice Cubes relay |  | https://icecubesrelay.fly.dev/openai | Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift::request | Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift:95 |  |
+| sdk |  | Apple Push Notification service | registerForRemoteNotifications |  | Packages/Env/Sources/Env/PushNotificationsService.swift::requestPushNotifications | Packages/Env/Sources/Env/PushNotificationsService.swift:145 |  |
+| sdk |  | RevenueCat | Purchases.shared.getCustomerInfo: supporter entitlement |  | IceCubesApp/App/Main/IceCubesApp.swift::setupRevenueCat | IceCubesApp/App/Main/IceCubesApp.swift:77 |  |
+| sdk |  | RevenueCat | Purchases.shared.purchase: tip or subscription |  | IceCubesApp/App/Tabs/Settings/SupportAppView.swift::purchase | IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112 |  |
+| sdk |  | WishKit | WishKit.FeedbackListView |  | IceCubesApp/App/Tabs/Settings/WishlistView.swift::WishlistView | IceCubesApp/App/Tabs/Settings/WishlistView.swift:8 |  |
+| sdk |  | TelemetryDeck | TelemetryDeck.signal |  | Packages/Env/Sources/Env/Telemetry.swift::signal | Packages/Env/Sources/Env/Telemetry.swift:12 |  |
+| http | GET | DuckDuckGo Icons |  | https://icons.duckduckgo.com/ip3/<host>.ico | Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift::StatusRowCardView | Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42 |  |
+| http | POST | Emerge Tools |  | https://api.emergetools.com/upload | ci_scripts/ci_post_xcodebuild.sh | ci_scripts/ci_post_xcodebuild.sh:56 |  |
 
 ## 12. Stores
 

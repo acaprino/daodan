@@ -359,16 +359,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | note | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | web | . | cargo | Cargo.toml |  | rust, scss, toml | `[{"tool": "rust", "version": "nightly", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, cargo-leptos, cargo-generate, leptos, leptos_router, leptos_meta, leptos_axum, axum, tokio, wasm-bindgen, webassembly, console_error_panic_hook, sass, lightningcss | `{"command": "cargo leptos watch", "declared_in": "README.md:36", "port": 3000}` | `{"command": "cargo leptos build --release", "declared_in": "README.md:51"}` | `{"command": "cargo leptos end-to-end", "declared_in": "README.md:58", "runner": "playwright", "source": "docs"}` | Cargo.toml:2 names the package {{project-name}}, a cargo-generate placeholder Cargo does not accept as a name: the module is named by its root. One crate builds twice: the ssr bin (Cargo.toml:82) and the hydrate cdylib for WASM (Cargo.toml:7, :92). | yes | Leptos template app rendered on the server with Axum and hydrated in the browser with WebAssembly. |
-| end2end | test | end2end | npm | end2end/package.json | end2end/package-lock.json | typescript, json |  | typescript, playwright, npm, nodejs |  |  | `{"command": "npx playwright test", "declared_in": "Cargo.toml:70", "runner": "playwright", "source": "project"}` |  | no | Playwright end-to-end tests that drive the running Leptos app in a browser. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | test | note | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | app | web | yes | . | cargo | Cargo.toml |  | rust, scss, toml | `[{"tool": "rust", "version": "nightly", "declared_in": "rust-toolchain.toml"}]` | rust, cargo, cargo-leptos, cargo-generate, leptos, leptos_router, leptos_meta, leptos_axum, axum, tokio, wasm-bindgen, webassembly, console_error_panic_hook, sass, lightningcss | `{"command": "cargo leptos watch", "declared_in": "README.md:36", "port": 3000}` | `{"command": "cargo leptos build --release", "declared_in": "README.md:51"}` | `{"command": "cargo leptos end-to-end", "declared_in": "README.md:58", "runner": "playwright", "source": "docs"}` | Cargo.toml:2 names the package {{project-name}}, a cargo-generate placeholder Cargo does not accept as a name: the module is named by its root. One crate builds twice: the ssr bin (Cargo.toml:82) and the hydrate cdylib for WASM (Cargo.toml:7, :92). | Leptos template app rendered on the server with Axum and hydrated in the browser with WebAssembly. |
+| end2end | support | test |  | no | end2end | npm | end2end/package.json | end2end/package-lock.json | typescript, json |  | typescript, playwright, npm, nodejs |  |  | `{"command": "npx playwright test", "declared_in": "Cargo.toml:70", "runner": "playwright", "source": "project"}` |  | Playwright end-to-end tests that drive the running Leptos app in a browser. |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | via |
 | --- | --- | --- | --- | --- |
-| test | end2end | . | Cargo.toml:71 | cargo-leptos end2end-dir; the test opens http://localhost:3000/ (end2end/tests/example.spec.ts:4) |
+| tests | end2end | . | Cargo.toml:71 | cargo-leptos end2end-dir; the test opens http://localhost:3000/ (end2end/tests/example.spec.ts:4) |
 
 ## 8. External services and projects
 

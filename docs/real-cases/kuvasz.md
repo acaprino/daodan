@@ -44,7 +44,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | OpenID Connect provider | autenticazione | external |  |  | The identity provider an operator configures by issuer, client id and client secret. |  | `[{"at": "app/src/main/resources/application.yml:79", "has": "OIDC_ISSUER"}]` | app/src/main/resources/application.yml:79 |  | provider | sign-in of the users when OIDC is enabled | authorization code flow with browser redirects and a token request |  |
 | Keycloak | autenticazione | external |  |  | The concrete OIDC provider of the development stack and of the end-to-end tests. |  | `[{"at": "localdev/docker-compose.yml:34", "has": "quay.io/keycloak/keycloak"}]` | localdev/docker-compose.yml:34, app/src/testFixtures/kotlin/com/kuvaszuptime/kuvasz/testutils/KeycloakTestRealm.kt:11 | keycloak | provider | OIDC provider of local development and of the OIDC tests only | container with an imported realm |  |
 | Prometheus | servizio o API | external |  |  | A Prometheus server that scrapes the monitors' metrics. |  | `[{"at": "app/src/main/resources/application.yml:6", "has": "prometheus:"}]` | app/src/main/resources/application.yml:6 | prometheus | piattaforma di integrazione | collector of the exported metrics | scrapes the metrics endpoint |  |
-| OpenTelemetry collector | servizio o API | external |  |  | An OTLP endpoint the metrics are pushed to. |  | `[{"at": "app/src/main/resources/application.yml:11", "has": "OTLP_EXPORT_URL"}]` | app/src/main/resources/application.yml:11 | opentelemetry | piattaforma di integrazione | receiver of the pushed metrics | periodic OTLP push |  |
+| OpenTelemetry collector | servizio o API | external |  |  | An OTLP endpoint the metrics are pushed to. |  | `[{"at": "app/src/main/resources/application.yml:11", "has": "OTLP_EXPORT_URL"}]` | app/src/main/resources/application.yml:11 |  | piattaforma di integrazione | receiver of the pushed metrics | periodic OTLP push |  |
 | SMTP server | servizio o API | external |  |  | The mail server that delivers the e-mail notifications. |  | `[{"at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SMTPMailer.kt:22", "has": "withSMTPServerHost"}]` | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SMTPMailer.kt:19 |  | provider | outgoing e-mail | mail protocol |  |
 | Pagerduty | servizio o API | external |  |  | Receives trigger and resolve events of the incidents. |  | `[{"at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt:11", "has": "https://events.pagerduty.com/v2"}]` | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt:11 | pagerduty | piattaforma di integrazione | alerts of the on-call team | Events API calls |  |
 | Pushover | servizio o API | external |  |  | Delivers push messages and repeats the emergency ones until they are cancelled. |  | `[{"at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt:45", "has": "api.pushover.net"}]` | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt:45 | pushover | piattaforma di integrazione | push notifications on phones | API calls |  |
@@ -2155,36 +2155,36 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kuvasz | workspace | . | gradle | settings.gradle.kts |  | kotlin | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}, {"tool": "gradle", "version": "9.9.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties"}, {"tool": "kotlin", "version": "2.4.21", "declared_in": "gradle/libs.versions.toml"}]` | gradle, kotlin, detekt, kover, github-actions, docker, bats | no | Root Gradle project that aggregates the four subprojects, with the image build script, the install script and the CI workflows. |
-| :app | web | app | gradle | app/build.gradle.kts |  | kotlin, yaml, shell | `[{"tool": "java", "version": "25", "declared_in": "app/build.gradle.kts"}, {"tool": "java", "version": "25 (eclipse-temurin:25-jre-alpine)", "declared_in": "app/docker/Dockerfile"}]` | micronaut, jooq, flyway, postgresql, jackson, pebble, micrometer, mcp, simple-java-mail, dnsjava, caffeine, kotest, mockk, testcontainers, mockserver, playwright, detekt, kover, shadow, docker | yes | The Kuvasz uptime monitoring server: a Micronaut application that runs the checks, serves the web UI, the REST API and the MCP tools, and sends the notifications. |
-| :model | library | model | gradle | model/build.gradle.kts |  | kotlin, java, sql | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}]` | micronaut, jooq, flyway, jackson, kotest, detekt, kover | no | Database model of Kuvasz: the Flyway migrations and the generated jOOQ classes. |
-| :shared | library | shared | gradle | shared/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}]` | i18n4k, kotest, detekt, kover | no | Code shared by the other subprojects, with the i18n4k translations. |
-| :ui | library | ui | gradle | ui/build.gradle.kts |  | kotlin, javascript, css | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}, {"tool": "node", "version": "24", "declared_in": ".github/workflows/main.yml"}]` | kotlinx-html, htmx, alpinejs, tabler, apexcharts, jackson, kotest, node:test, detekt, kover | no | Page renderers in kotlinx-html and the browser files (htmx, Alpine.js, Tabler, charts) that the application serves. |
-|  | docs | docs | pip | docs/requirements.txt |  | markdown, python, javascript, css, html | `[{"tool": "python", "version": "3.14.3", "declared_in": "docs/.python-version"}, {"tool": "python", "version": "3.14", "declared_in": ".github/workflows/docs-deploy.yml"}]` | mkdocs, mkdocs-material, katex | no | The documentation site of Kuvasz, built with MkDocs Material. |
-| kbench | benchmark | benchmark | uv | benchmark/pyproject.toml | benchmark/uv.lock | python, yaml, shell | `[{"tool": "python", "version": ">=3.14", "declared_in": "benchmark/pyproject.toml"}, {"tool": "python", "version": "3.14", "declared_in": "benchmark/.python-version"}]` | httpx, matplotlib, psycopg, pyyaml, pytest, uv, docker-compose | no | Capacity benchmark harness for the Kuvasz docker image, run as Python modules from the command line. |
-| kuvasz-uptime | config | helm/kuvasz-uptime | helm | helm/kuvasz-uptime/Chart.yaml |  | yaml | `[{"tool": "helm", "version": "v4.0.0", "declared_in": ".github/workflows/helm.yml"}, {"tool": "helm", "version": "v3.8.0 (oldest supported)", "declared_in": ".github/workflows/helm-ci.yml"}]` | helm, kubernetes | no | Helm chart that installs Kuvasz Uptime on Kubernetes. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kuvasz | support | workspace |  | no | . | gradle | settings.gradle.kts |  | kotlin | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}, {"tool": "gradle", "version": "9.9.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties"}, {"tool": "kotlin", "version": "2.4.21", "declared_in": "gradle/libs.versions.toml"}]` | gradle, kotlin, detekt, kover, github.actions, docker, bats | Root Gradle project that aggregates the four subprojects, with the image build script, the install script and the CI workflows. |
+| :app | module | app | web | yes | app | gradle | app/build.gradle.kts |  | kotlin, yaml, shell | `[{"tool": "java", "version": "25", "declared_in": "app/build.gradle.kts"}, {"tool": "java", "version": "25 (eclipse-temurin:25-jre-alpine)", "declared_in": "app/docker/Dockerfile"}]` | micronaut, jooq, flyway, postgresql, jackson, pebble, micrometer, mcp, simple-java-mail, dnsjava, caffeine, kotest, mockk, testcontainers, mockserver, playwright, detekt, kover, shadow, docker | The Kuvasz uptime monitoring server: a Micronaut application that runs the checks, serves the web UI, the REST API and the MCP tools, and sends the notifications. |
+| :model | module | library |  | no | model | gradle | model/build.gradle.kts |  | kotlin, java, sql | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}]` | micronaut, jooq, flyway, jackson, kotest, detekt, kover | Database model of Kuvasz: the Flyway migrations and the generated jOOQ classes. |
+| :shared | module | library |  | no | shared | gradle | shared/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}]` | i18n4k, kotest, detekt, kover | Code shared by the other subprojects, with the i18n4k translations. |
+| :ui | module | library |  | no | ui | gradle | ui/build.gradle.kts |  | kotlin, javascript, css | `[{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}, {"tool": "node", "version": "24", "declared_in": ".github/workflows/main.yml"}]` | kotlinx-html, htmx, alpinejs, tabler, apexcharts, jackson, kotest, node:test, detekt, kover | Page renderers in kotlinx-html and the browser files (htmx, Alpine.js, Tabler, charts) that the application serves. |
+|  | support | docs |  | no | docs | pip | docs/requirements.txt |  | markdown, python, javascript, css, html | `[{"tool": "python", "version": "3.14.3", "declared_in": "docs/.python-version"}, {"tool": "python", "version": "3.14", "declared_in": ".github/workflows/docs-deploy.yml"}]` | mkdocs, mkdocs-material, katex | The documentation site of Kuvasz, built with MkDocs Material. |
+| kbench | support | benchmark |  | no | benchmark | uv | benchmark/pyproject.toml | benchmark/uv.lock | python, yaml, shell | `[{"tool": "python", "version": ">=3.14", "declared_in": "benchmark/pyproject.toml"}, {"tool": "python", "version": "3.14", "declared_in": "benchmark/.python-version"}]` | httpx, matplotlib, psycopg, pyyaml, pytest, uv, docker-compose | Capacity benchmark harness for the Kuvasz docker image, run as Python modules from the command line. |
+| kuvasz-uptime | support | config |  | no | helm/kuvasz-uptime | helm | helm/kuvasz-uptime/Chart.yaml |  | yaml | `[{"tool": "helm", "version": "v4.0.0", "declared_in": ".github/workflows/helm.yml"}, {"tool": "helm", "version": "v3.8.0 (oldest supported)", "declared_in": ".github/workflows/helm-ci.yml"}]` | helm, kubernetes | Helm chart that installs Kuvasz Uptime on Kubernetes. |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | via |
 | --- | --- | --- | --- | --- |
-| build dependency | :app | :model | app/build.gradle.kts:44 |  |
-| build dependency | :app | :shared | app/build.gradle.kts:45 |  |
-| build dependency | :app | :ui | app/build.gradle.kts:46 |  |
-| copied resources (the public folder, after jsMinify) | :app | :ui | app/build.gradle.kts:346 |  |
-| generated file (the OpenAPI document, by kapt) | :app | docs | app/build.gradle.kts:37 |  |
-| build dependency | :model | :shared | model/build.gradle.kts:39 |  |
-| build dependency | :ui | :model | ui/build.gradle.kts:10 |  |
-| build dependency | :ui | :shared | ui/build.gradle.kts:11 |  |
-| http (the pages and kuvasz.js in the browser) | :ui | :app | ui/src/main/resources/js/kuvasz.js:194 |  |
-| coverage aggregation | kuvasz | :app | build.gradle.kts:47 |  |
-| coverage aggregation | kuvasz | :model | build.gradle.kts:48 |  |
-| coverage aggregation | kuvasz | :shared | build.gradle.kts:49 |  |
-| http to the published image | kbench | :app | benchmark/kbench/stack.py:17 | http://127.0.0.1:18080 |
-| reads and writes its database tables | kbench | :app | benchmark/kbench/schema.py:1 |  |
-| runs the published image | kuvasz-uptime | :app | helm/kuvasz-uptime/templates/deployment.yaml:39 |  |
+| build-dependency | :app | :model | app/build.gradle.kts:44 | build dependency |
+| build-dependency | :app | :shared | app/build.gradle.kts:45 | build dependency |
+| build-dependency | :app | :ui | app/build.gradle.kts:46 | build dependency |
+| dependency | :app | :ui | app/build.gradle.kts:346 | copied resources (the public folder, after jsMinify) |
+| http | :app | docs | app/build.gradle.kts:37 | generated file (the OpenAPI document, by kapt) |
+| build-dependency | :model | :shared | model/build.gradle.kts:39 | build dependency |
+| build-dependency | :ui | :model | ui/build.gradle.kts:10 | build dependency |
+| build-dependency | :ui | :shared | ui/build.gradle.kts:11 | build dependency |
+| http | :ui | :app | ui/src/main/resources/js/kuvasz.js:194 | http (the pages and kuvasz.js in the browser) |
+| dependency | kuvasz | :app | build.gradle.kts:47 | coverage aggregation |
+| dependency | kuvasz | :model | build.gradle.kts:48 | coverage aggregation |
+| dependency | kuvasz | :shared | build.gradle.kts:49 | coverage aggregation |
+| http | kbench | :app | benchmark/kbench/stack.py:17 | http://127.0.0.1:18080 |
+| database | kbench | :app | benchmark/kbench/schema.py:1 | reads and writes its database tables |
+| launches | kuvasz-uptime | :app | helm/kuvasz-uptime/templates/deployment.yaml:39 | runs the published image |
 
 ## 8. External services and projects
 
@@ -2194,7 +2194,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 |  | autenticazione | localdev/docker-compose.yml:34, app/src/testFixtures/kotlin/com/kuvaszuptime/kuvasz/testutils/KeycloakTestRealm.kt:11 | keycloak | app/src/uiTest/kotlin/com/kuvaszuptime/kuvasz/uitest/auth/OidcLoginUiTest.kt, app/src/test/kotlin/com/kuvaszuptime/kuvasz/security/OidcAuthenticationE2ETest.kt |
 | OpenID Connect provider | autenticazione | app/src/main/resources/application.yml:73 |  | app/src/main/kotlin/com/kuvaszuptime/kuvasz/security/oidc/OidcAuthenticationMapper.kt::OidcAuthenticationMapper |
 |  | servizio o API | app/src/main/resources/application.yml:6, app/build.gradle.kts:105 | prometheus | app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics |
-|  | servizio o API | app/src/main/resources/application.yml:9, app/build.gradle.kts:106 | opentelemetry | app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics |
+| OpenTelemetry Collector | servizio o API | app/src/main/resources/application.yml:9, app/build.gradle.kts:106 |  | app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics |
 | SMTP | servizio o API | app/src/main/kotlin/com/kuvaszuptime/kuvasz/config/SMTPMailerConfig.kt:13 |  | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/SMTPMailer.kt::SMTPMailer |
 |  | servizio o API | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyAPIClient.kt:11 | pagerduty | app/src/main/kotlin/com/kuvaszuptime/kuvasz/handlers/PagerdutyEventHandler.kt::PagerdutyEventHandler, app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PagerdutyTestService.kt::PagerdutyTestService |
 |  | servizio o API | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt:45 | pushover | app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/PushoverService.kt::PushoverClient |

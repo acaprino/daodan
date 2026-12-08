@@ -200,16 +200,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pot-webview | webview | . | pnpm | package.json | pnpm-lock.yaml | javascript, typescript | React, Vite, Tauri webview, Tesseract.js | yes | React and Vite front end of Pot, shown in the Tauri window. |
-| pot-native | webview | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust | Tauri, tiny_http, screenshots | yes | Tauri shell of Pot: the native window, its local HTTP server and screenshots. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pot-webview | module | app | webview | yes | . | pnpm | package.json | pnpm-lock.yaml | javascript, typescript | React, Vite, Tauri webview, Tesseract.js | React and Vite front end of Pot, shown in the Tauri window. |
+| pot-native | module | app | webview | yes | src-tauri | cargo | src-tauri/Cargo.toml | src-tauri/Cargo.lock | rust | Tauri, tiny_http, screenshots | Tauri shell of Pot: the native window, its local HTTP server and screenshots. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| bundles | pot-native | pot-webview | src-tauri/tauri.conf.json:6 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| assets | pot-native | pot-webview | src-tauri/tauri.conf.json:6 | bundles |
 
 ## 8. External services and projects
 

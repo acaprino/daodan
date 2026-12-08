@@ -491,9 +491,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | lint | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwik-city-movies | web | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, css | `[{"tool": "node", "version": ">=18.0.0", "declared_in": "package.json:5"}, {"tool": "pnpm", "version": "lockfile 6.0", "declared_in": "pnpm-lock.yaml:1"}]` | qwikjs, qwik-city, vite, typescript, tailwind, postcss, autoprefixer, clsx, zod, cloudflare.pages, wrangler, eslint, prettier, pnpm, node-fetch, undici | `{"command": "vite --mode ssr", "declared_in": "package.json:16", "port": null}` | `{"command": "qwik build", "declared_in": "package.json:10"}` | `{"command": "eslint \"src/**/*.ts*\"", "declared_in": "package.json:20"}` |  | yes | Qwik City server-rendered web app for browsing and searching movies and TV shows from the TMDB API, deployable to Cloudflare Pages. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | build | lint | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| qwik-city-movies | module | app | web | yes | . | pnpm | package.json | pnpm-lock.yaml | typescript, javascript, css | `[{"tool": "node", "version": ">=18.0.0", "declared_in": "package.json:5"}, {"tool": "pnpm", "version": "lockfile 6.0", "declared_in": "pnpm-lock.yaml:1"}]` | qwikjs, qwik-city, vite, typescript, tailwind, postcss, autoprefixer, clsx, zod, cloudflare.pages, wrangler, eslint, prettier, pnpm, node-fetch, undici | `{"command": "vite --mode ssr", "declared_in": "package.json:16", "port": null}` | `{"command": "qwik build", "declared_in": "package.json:10"}` | `{"command": "eslint \"src/**/*.ts*\"", "declared_in": "package.json:20"}` |  | Qwik City server-rendered web app for browsing and searching movies and TV shows from the TMDB API, deployable to Cloudflare Pages. |
 
 ## 7. Edges between modules
 

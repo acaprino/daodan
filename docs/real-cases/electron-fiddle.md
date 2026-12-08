@@ -1,4 +1,4 @@
-# Fiddle desktop app (`electron-fiddle`)
+# Electron Fiddle (`electron-fiddle`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/electron-fiddle/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 10 |
+| nodes | 11 |
 | flows | 4 |
 | flow steps | 12 |
 | modules | 3 |
@@ -32,18 +32,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fiddle desktop app | applicazione |  | Electron app initializes the platform, settings and document windows. | packages/app/src/main/index.ts, packages/app/src/preload, packages/app/forge.config.ts | `[{"at": "packages/app/src/main/index.ts:63", "has": "await app.whenReady()"}]` |  |  |  |  |
-| Fiddle editor | schermata |  | React editor keeps model revisions in sync through generated EIPC calls. | packages/app/src/renderer, packages/app/src/ipc/fiddle.eipc | `[{"at": "packages/app/src/renderer/editor/models.ts:81", "has": "documentsApi.EditFile"}]` |  |  |  |  |
-| Document service | funzionalità |  | Main-process document service mediates edits and file operations. | packages/app/src/main/documents | `[{"at": "packages/app/src/main/documents/ipc.ts:25", "has": "EditFile:"}]` |  |  |  |  |
-| Settings service | funzionalità |  | Reads user settings from the application data directory. | packages/app/src/main/settings | `[{"at": "packages/app/src/main/settings/index.ts:61", "has": "settings.json"}]` |  |  |  |  |
-| Electron version installer | funzionalità |  | Installs a selected Electron version and atomically stages version-specific local artifacts. | packages/core/src, packages/app/src/main/versions | `[{"at": "packages/core/src/installer.ts:562", "has": "renameIntoPlace"}]` |  |  |  |  |
-| Build and test automation | altro |  | Generates source, runs unit tests and desktop end-to-end tests, and packages via Electron Forge. | .github/workflows, packages/app/e2e, vitest.config.ts, package.json | `[{"at": ".github/workflows/ci.yml:89", "has": "yarn test:e2e"}]` |  |  |  |  |
-| Developer | attore | external | Starts Fiddle or edits a document in the desktop app. |  | `[{"at": "CONTRIBUTING.md:31", "has": "yarn start"}]` |  |  |  |  |
-| Local application storage | filesystem | external | Holds the user's settings and version-specific Electron downloads. |  | `[{"at": "packages/app/src/main/settings/index.ts:61", "has": "settings.json"}]` |  |  |  |  |
-| Electron binary distribution | servizio o API | external | Provides Electron binary archives through the Electron get library. |  | `[{"at": "packages/core/src/installer.ts:402", "has": "electronDownload(version"}]` | provider | Download requested Electron release binaries | Electron get library |  |
-| Github Actions | servizio o API | external | Runs installation, generated-file, test and distribution workflows. |  | `[{"at": ".github/workflows/ci.yml:1", "has": "name: CI"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Electron Fiddle | altro |  |  | Desktop playground for creating, running, and packaging Electron experiments. | . | `[{"at": "packages/app/src/main/index.ts:63", "has": "await app.whenReady()"}]` |  |  |  |  |
+| Fiddle desktop app | applicazione |  | Electron Fiddle | Electron app initializes the platform, settings and document windows. | packages/app/src/main/index.ts, packages/app/src/preload, packages/app/forge.config.ts | `[{"at": "packages/app/src/main/index.ts:63", "has": "await app.whenReady()"}]` |  |  |  |  |
+| Fiddle editor | schermata |  | Electron Fiddle | React editor keeps model revisions in sync through generated EIPC calls. | packages/app/src/renderer, packages/app/src/ipc/fiddle.eipc | `[{"at": "packages/app/src/renderer/editor/models.ts:81", "has": "documentsApi.EditFile"}]` |  |  |  |  |
+| Document service | funzionalità |  | Electron Fiddle | Main-process document service mediates edits and file operations. | packages/app/src/main/documents | `[{"at": "packages/app/src/main/documents/ipc.ts:25", "has": "EditFile:"}]` |  |  |  |  |
+| Settings service | funzionalità |  | Electron Fiddle | Reads user settings from the application data directory. | packages/app/src/main/settings | `[{"at": "packages/app/src/main/settings/index.ts:61", "has": "settings.json"}]` |  |  |  |  |
+| Electron version installer | funzionalità |  | Electron Fiddle | Installs a selected Electron version and atomically stages version-specific local artifacts. | packages/core/src, packages/app/src/main/versions | `[{"at": "packages/core/src/installer.ts:562", "has": "renameIntoPlace"}]` |  |  |  |  |
+| Build and test automation | altro |  | Electron Fiddle | Generates source, runs unit tests and desktop end-to-end tests, and packages via Electron Forge. | .github/workflows, packages/app/e2e, vitest.config.ts, package.json | `[{"at": ".github/workflows/ci.yml:89", "has": "yarn test:e2e"}]` |  |  |  |  |
+| Developer | attore | external |  | Starts Fiddle or edits a document in the desktop app. |  | `[{"at": "CONTRIBUTING.md:31", "has": "yarn start"}]` |  |  |  |  |
+| Local application storage | filesystem | external |  | Holds the user's settings and version-specific Electron downloads. |  | `[{"at": "packages/app/src/main/settings/index.ts:61", "has": "settings.json"}]` |  |  |  |  |
+| Electron binary distribution | servizio o API | external |  | Provides Electron binary archives through the Electron get library. |  | `[{"at": "packages/core/src/installer.ts:402", "has": "electronDownload(version"}]` | provider | Download requested Electron release binaries | Electron get library |  |
+| Github Actions | servizio o API | external |  | Runs installation, generated-file, test and distribution workflows. |  | `[{"at": ".github/workflows/ci.yml:1", "has": "name: CI"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -179,19 +180,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| electron-fiddle-monorepo | workspace | . | yarn | package.json | yarn.lock | typescript, javascript | yarn, vitest, typescript | no | Yarn workspace root: the scripts, lint and test configuration of the two packages. |
-| electron-fiddle | webview | packages/app | yarn | packages/app/package.json | yarn.lock | typescript, javascript | electron, react, vite, electron-forge, vitest | yes | Electron Fiddle, the desktop app to write and run small Electron experiments. |
-| @electron/fiddle-core | library | packages/core | yarn | packages/core/package.json | yarn.lock | typescript, javascript | node, vitest, @electron/get | no | Runs fiddles from anywhere, on any Electron release. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| electron-fiddle-monorepo | support | workspace |  | no | . | yarn | package.json | yarn.lock | typescript, javascript | yarn, vitest, typescript | Yarn workspace root: the scripts, lint and test configuration of the two packages. |
+| electron-fiddle | module | app | webview | yes | packages/app | yarn | packages/app/package.json | yarn.lock | typescript, javascript | electron, react, vite, electron-forge, vitest | Electron Fiddle, the desktop app to write and run small Electron experiments. |
+| @electron/fiddle-core | module | library |  | no | packages/core | yarn | packages/core/package.json | yarn.lock | typescript, javascript | node, vitest, @electron/get | Runs fiddles from anywhere, on any Electron release. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| workspace-member | electron-fiddle-monorepo | electron-fiddle | package.json:5 |
-| workspace-member | electron-fiddle-monorepo | @electron/fiddle-core | package.json:5 |
-| workspace-dependency | electron-fiddle | @electron/fiddle-core | packages/app/package.json:30 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| workspace-member | electron-fiddle-monorepo | electron-fiddle | package.json:5 |  |
+| workspace-member | electron-fiddle-monorepo | @electron/fiddle-core | package.json:5 |  |
+| dependency | electron-fiddle | @electron/fiddle-core | packages/app/package.json:30 | workspace-dependency |
 
 ## 8. External services and projects
 

@@ -1,4 +1,4 @@
-# Vanilla store (`zustand`)
+# Zustand (`zustand`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/zustand/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 7 |
+| nodes | 8 |
 | flows | 3 |
 | flow steps | 9 |
 | modules | 3 |
@@ -32,15 +32,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members |
-| --- | --- | --- | --- | --- | --- |
-| Application developer | attore | external | Imports the package into a React app or starts a development example. | `[{"at": "README.md:24", "has": "npm install zustand"}]` |  |
-| Vanilla store | funzionalità |  | Stores state and notifies listeners after an actual change. | `[{"at": "src/vanilla.ts:79", "has": "listeners.forEach("}]` | src/vanilla.ts |
-| React binding | funzionalità |  | Subscribes React to a selected slice of the vanilla store. | `[{"at": "src/react.ts:30", "has": "React.useSyncExternalStore("}]` | src/react.ts |
-| Persistence middleware | funzionalità |  | Writes versioned state and rehydrates through the configured storage. | `[{"at": "src/middleware/persist.ts:212", "has": "setItem(options.name"}]` | src/middleware/persist.ts |
-| Application storage | filesystem | external | Storage interface provided by the consuming application. | `[{"at": "src/middleware/persist.ts:259", "has": "storage.getItem.bind(storage)"}]` |  |
-| Vite demo | schermata |  | Interactive demo served by its own Vite package. | `[{"at": "examples/demo/package.json:7", "has": "vite"}]` | examples/demo |
-| Vite starter | schermata |  | Small React starter served by a separate Vite dev command. | `[{"at": "examples/starter/README.md:15", "has": "pnpm dev"}]` | examples/starter |
+| name | type | position | inside | what | members | proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| Zustand | altro |  |  | Small, fast, and scalable state-management library for React and vanilla JS. | . | `[{"at": "src/vanilla.ts:79", "has": "listeners.forEach("}]` |
+| Application developer | attore | external |  | Imports the package into a React app or starts a development example. |  | `[{"at": "README.md:24", "has": "npm install zustand"}]` |
+| Vanilla store | funzionalità |  | Zustand | Stores state and notifies listeners after an actual change. | src/vanilla.ts | `[{"at": "src/vanilla.ts:79", "has": "listeners.forEach("}]` |
+| React binding | funzionalità |  | Zustand | Subscribes React to a selected slice of the vanilla store. | src/react.ts | `[{"at": "src/react.ts:30", "has": "React.useSyncExternalStore("}]` |
+| Persistence middleware | funzionalità |  | Zustand | Writes versioned state and rehydrates through the configured storage. | src/middleware/persist.ts | `[{"at": "src/middleware/persist.ts:212", "has": "setItem(options.name"}]` |
+| Application storage | filesystem | external |  | Storage interface provided by the consuming application. |  | `[{"at": "src/middleware/persist.ts:259", "has": "storage.getItem.bind(storage)"}]` |
+| Vite demo | schermata |  | Zustand | Interactive demo served by its own Vite package. | examples/demo | `[{"at": "examples/demo/package.json:7", "has": "vite"}]` |
+| Vite starter | schermata |  | Zustand | Small React starter served by a separate Vite dev command. | examples/starter | `[{"at": "examples/starter/README.md:15", "has": "pnpm dev"}]` |
 
 ## 4. Flows
 
@@ -150,11 +151,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| zustand | library | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm | no | State management library for React, with a vanilla store and optional middleware such as persistence. |
-| zustand-demo | example | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite | no | Vite and React demo page of Zustand, with a 3D scene and the code snippets. |
-| zustand-starter | example | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite | no | Vite and React starter example: a counter kept in a Zustand store. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zustand | module | library |  | no | . | pnpm | package.json | pnpm-lock.yaml | typescript | React, Rollup, Vitest, pnpm | State management library for React, with a vanilla store and optional middleware such as persistence. |
+| zustand-demo | support | example |  | no | examples/demo | pnpm | examples/demo/package.json |  | javascript, typescript | React, Vite | Vite and React demo page of Zustand, with a 3D scene and the code snippets. |
+| zustand-starter | support | example |  | no | examples/starter | pnpm | examples/starter/package.json |  | javascript, typescript | React, Vite | Vite and React starter example: a counter kept in a Zustand store. |
 
 ## 7. Edges between modules
 

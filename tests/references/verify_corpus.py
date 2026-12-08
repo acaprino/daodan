@@ -25,6 +25,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
@@ -89,8 +90,10 @@ def check_l1_sqlite(
                 errors.append(f"{case} [L1]: application_id={app_id:#x}, expected {APP_ID:#x}")
             if user_ver != 1:
                 errors.append(f"{case} [L1]: user_version={user_ver}, expected 1")
-            check_errs = project_file.check(db)
-            errors += [f"{case} [L1]: project_file.check: {e}" for e in check_errs]
+            head = project_file.head(db)
+            if head != 1:
+                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
+            project_file.check(db, head)
             src = project_file.source_of(db)
             if src.get("repository_uri") != source.get("repo"):
                 errors.append(f"{case} [L1]: repository_uri {src.get('repository_uri')!r} != {source.get('repo')!r}")
@@ -99,33 +102,43 @@ def check_l1_sqlite(
             committed_at = src.get("git_committed_at") or ""
             if not committed_at.endswith("Z"):
                 errors.append(f"{case} [L1]: git_committed_at {committed_at!r} is not UTC (Z)")
-            head = project_file.head(db)
-            if head != 1:
-                errors.append(f"{case} [L1]: head_rev={head}, expected 1 for generated reference")
             env = project_rows.to_envelope(db)
             if env.get("schema") != "daodan/visual@1":
                 errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
             if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
                 cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
                 blobs = frozenset(cached.get("blobs") or ())
-                folders = frozenset(posixpath.join(*parts[:i]) for f in blobs
-                                    for parts in [f.split("/")] for i in range(1, len(parts)))
+                if "trees" in cached:
+                    folders = frozenset(cached.get("trees") or ())
+                else:
+                    folder_set: set[str] = set()
+                    for f in blobs:
+                        parent = posixpath.dirname(f)
+                        while parent and parent not in folder_set:
+                            folder_set.add(parent)
+                            parent = posixpath.dirname(parent)
+                    folders = frozenset(folder_set)
                 expected_rows = project_files.rows_of(
                     source, system, graph, commands or {}, folders, files=blobs, strict=True
                 )
-                expected_keys = {r["key"] for r in expected_rows if r["kind"] in ("node", "edge", "flow")}
-                actual_state = project_file.state(db, head)
-                actual_keys = {
-                    ((r["fields"].get("attributes") or {}).get("identity") or {}).get("key")
-                    for r in actual_state.values()
+                id_to_key = {
+                    str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")): r["key"]
+                    for r in expected_rows
                     if r["kind"] in ("node", "edge", "flow")
                 }
-                missing_k = sorted(expected_keys - actual_keys)
-                extra_k = sorted(k for k in (actual_keys - expected_keys) if k is not None)
-                if missing_k or extra_k:
+                expected_ids = set(id_to_key)
+                actual_state = project_file.state(db, head)
+                actual_ids = {
+                    oid for oid, r in actual_state.items()
+                    if r["kind"] in ("node", "edge", "flow")
+                }
+                missing_ids = sorted(expected_ids - actual_ids)
+                extra_ids = sorted(actual_ids - expected_ids)
+                if missing_ids or extra_ids:
+                    missing_sample = [id_to_key[oid] for oid in missing_ids[:3]]
                     errors.append(
                         f"{case} [L1]: .daodan out of sync with generator "
-                        f"(missing={len(missing_k)} e.g. {missing_k[:3]}, extra={len(extra_k)} e.g. {extra_k[:3]})"
+                        f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
                     )
     except Exception as exc:
         errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")

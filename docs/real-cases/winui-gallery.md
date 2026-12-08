@@ -1,4 +1,4 @@
-# WinUI Gallery app (`winui-gallery`)
+# WinUI Gallery (`winui-gallery`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/winui-gallery/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 8 |
+| nodes | 9 |
 | flows | 4 |
 | flow steps | 9 |
 | modules | 6 |
@@ -32,16 +32,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | registry | family | role | mode |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Windows developer | attore | external |  | Starts the Windows app or regenerates the sample index. | `[{"at": "README.md:85", "has": "winapp run"}]` |  |  |  |  |  |
-| WinUI Gallery app | applicazione |  |  | Hosts the navigation frame and interactive sample pages. | `[{"at": "WinUIGallery/App.xaml.cs:47", "has": "new MainWindow()"}]` | WinUIGallery |  |  |  |  |
-| Button sample | schermata |  | WinUI Gallery app | Demonstrates live Button interaction and updates the sample status. | `[{"at": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:25", "has": "Control1Output.Text"}]` | WinUIGallery/Samples/Button |  |  |  |  |
-| Gallery control metadata | filesystem |  | WinUI Gallery app | Bundled catalog of gallery control groups. | `[{"at": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93", "has": "ControlInfoData.json"}]` | WinUIGallery/SampleSupport/Data |  |  |  |  |
-| Sample catalog exporter | funzionalità |  |  | Generates or verifies the published sample index as a separate task. | `[{"at": "tools/CatalogExporter/Program.cs:23", "has": "generate"}]` | tools/CatalogExporter |  |  |  |  |
-| Generated sample catalog | filesystem |  |  | Generated JSON index for external tooling. | `[{"at": "catalog/README.md:39", "has": "CatalogExporter.Tests"}]` | catalog |  |  |  |  |
-| UI test suite | funzionalità |  |  | Runs packaged Windows UI tests through VSTest. | `[{"at": ".pipelines/azure-pipelines.yml:98", "has": "Run UI Tests"}]` | tests/WinUIGallery.UITests |  |  |  |  |
-| Azure Pipelines | servizio o API | external |  | Publishes a Debug x64 package, installs the resulting gallery and runs the published UI tests via WinAppDriver. | `[{"at": ".pipelines/azure-pipelines.yml:45", "has": "Build WinUI Gallery Package"}]` |  | azure-pipelines | provider | Package and test the x64 Windows gallery | Azure Pipelines Windows agent and tasks |
+| WinUI Gallery | altro |  |  | Interactive gallery app showcasing WinUI 3 controls, source generator, and catalog tools. | . | `[{"at": "WinUIGallery/App.xaml.cs:47", "has": "new MainWindow()"}]` |  |  |  |  |
+| Windows developer | attore | external |  | Starts the Windows app or regenerates the sample index. |  | `[{"at": "README.md:85", "has": "winapp run"}]` |  |  |  |  |
+| WinUI Gallery app | applicazione |  | WinUI Gallery | Hosts the navigation frame and interactive sample pages. | WinUIGallery | `[{"at": "WinUIGallery/App.xaml.cs:47", "has": "new MainWindow()"}]` |  |  |  |  |
+| Button sample | schermata |  | WinUI Gallery app | Demonstrates live Button interaction and updates the sample status. | WinUIGallery/Samples/Button | `[{"at": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs:25", "has": "Control1Output.Text"}]` |  |  |  |  |
+| Gallery control metadata | filesystem |  | WinUI Gallery app | Bundled catalog of gallery control groups. | WinUIGallery/SampleSupport/Data | `[{"at": "WinUIGallery/Helpers/ControlInfoDataSource.cs:93", "has": "ControlInfoData.json"}]` |  |  |  |  |
+| Sample catalog exporter | funzionalità |  | WinUI Gallery | Generates or verifies the published sample index as a separate task. | tools/CatalogExporter | `[{"at": "tools/CatalogExporter/Program.cs:23", "has": "generate"}]` |  |  |  |  |
+| Generated sample catalog | filesystem |  | WinUI Gallery | Generated JSON index for external tooling. | catalog | `[{"at": "catalog/README.md:39", "has": "CatalogExporter.Tests"}]` |  |  |  |  |
+| UI test suite | funzionalità |  | WinUI Gallery | Runs packaged Windows UI tests through VSTest. | tests/WinUIGallery.UITests | `[{"at": ".pipelines/azure-pipelines.yml:98", "has": "Run UI Tests"}]` |  |  |  |  |
+| Azure Pipelines | servizio o API | external |  | Publishes a Debug x64 package, installs the resulting gallery and runs the published UI tests via WinAppDriver. |  | `[{"at": ".pipelines/azure-pipelines.yml:45", "has": "Build WinUI Gallery Package"}]` | azure-pipelines | provider | Package and test the x64 Windows gallery | Azure Pipelines Windows agent and tasks |
 
 ## 4. Flows
 
@@ -178,22 +179,22 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| WinUIGallery | windows | WinUIGallery | dotnet | WinUIGallery/WinUIGallery.csproj |  | csharp, xaml | Windows App SDK, WinUI 3, MSBuild, Roslyn, MSIX | yes | WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code. |
-| WinUIGallery.SourceGenerator | plugin | WinUIGallery.SourceGenerator | dotnet | WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj |  | csharp | Roslyn | no | Roslyn source generator that turns the gallery's control metadata into navigation code at build time. |
-| CatalogExporter | tooling | tools/CatalogExporter | dotnet | tools/CatalogExporter/CatalogExporter.csproj |  | csharp | .NET 10, Roslyn | no | Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json. |
-| WinUIGallery.CatalogExporter.Tests | test | tests/WinUIGallery.CatalogExporter.Tests | dotnet | tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj |  | csharp | MSTest | no | MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract. |
-| WinUIGallery.UnitTests | test | tests/WinUIGallery.UnitTests | dotnet | tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj |  | csharp | MSTest, WinUI | no | MSTest unit tests of the WinUI Gallery app. |
-| WinUIGallery.UITests | test | tests/WinUIGallery.UITests | dotnet | tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj |  | csharp | MSTest, Appium, Windows Application Driver | no | MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WinUIGallery | module | app | windows | yes | WinUIGallery | dotnet | WinUIGallery/WinUIGallery.csproj |  | csharp, xaml | Windows App SDK, WinUI 3, MSBuild, Roslyn, MSIX | WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code. |
+| WinUIGallery.SourceGenerator | module | plugin |  | no | WinUIGallery.SourceGenerator | dotnet | WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj |  | csharp | Roslyn | Roslyn source generator that turns the gallery's control metadata into navigation code at build time. |
+| CatalogExporter | support | tooling |  | no | tools/CatalogExporter | dotnet | tools/CatalogExporter/CatalogExporter.csproj |  | csharp | .NET 10, Roslyn | Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json. |
+| WinUIGallery.CatalogExporter.Tests | support | test |  | no | tests/WinUIGallery.CatalogExporter.Tests | dotnet | tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj |  | csharp | MSTest | MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract. |
+| WinUIGallery.UnitTests | support | test |  | no | tests/WinUIGallery.UnitTests | dotnet | tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj |  | csharp | MSTest, WinUI | MSTest unit tests of the WinUI Gallery app. |
+| WinUIGallery.UITests | support | test |  | no | tests/WinUIGallery.UITests | dotnet | tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj |  | csharp | MSTest, Appium, Windows Application Driver | MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| compile-time analyzer | WinUIGallery | WinUIGallery.SourceGenerator | WinUIGallery/WinUIGallery.csproj |
-| project reference | WinUIGallery.UnitTests | WinUIGallery | tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj |
-| project reference | WinUIGallery.CatalogExporter.Tests | CatalogExporter | tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| build-dependency | WinUIGallery | WinUIGallery.SourceGenerator | WinUIGallery/WinUIGallery.csproj | compile-time analyzer |
+| project-reference | WinUIGallery.UnitTests | WinUIGallery | tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj | project reference |
+| project-reference | WinUIGallery.CatalogExporter.Tests | CatalogExporter | tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj | project reference |
 
 ## 8. External services and projects
 

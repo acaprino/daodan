@@ -3158,95 +3158,95 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | workspaces | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| @documenso/root | workspace | . | npm | package.json | package-lock.json | apps/*, packages/* | javascript, typescript, shell | `[{"tool": "npm", "version": "11.19.1", "declared_in": "package.json"}, {"tool": "npm", "version": ">=11.17.0", "declared_in": "package.json"}, {"tool": "node", "version": ">=24.0.0", "declared_in": "package.json"}, {"tool": "node", "version": "24-alpine3.23", "declared_in": "docker/Dockerfile"}, {"tool": "node", "version": "v24.x", "declared_in": ".github/actions/node-install/action.yml"}]` | npm, nodejs, turborepo, typescript, biomejs, react, react-dom, radixui, zod, prisma, trpc, ts-rest, inngest, playwright, vite, esbuild, posthog, vercel.ai, gcp.vertex, cloudflare.turnstile, docker, docker-compose, github.actions, crowdin, dependabot | `{"command": "turbo run start --filter=@documenso/remix --filter=@documenso/docs --filter=@documenso/openpage-api", "declared_in": "package.json", "port": null}` |  | no | npm workspace root that holds the apps and packages, with turbo scripts for development, database setup, translations and the end-to-end run. |
-| @documenso/docs | docs | apps/docs | npm | apps/docs/package.json |  |  | typescript, mdx, css | `[{"tool": "typescript", "version": "^5.9.3", "declared_in": "apps/docs/package.json"}]` | nextjs, react, react-dom, fumadocs, tailwind, typescript, lucideicons, plausible | `{"command": "next dev", "declared_in": "apps/docs/package.json", "port": null}` |  | no | Next.js and Fumadocs documentation site of Documenso. |
-| @documenso/openpage-api | service | apps/openpage-api | npm | apps/openpage-api/package.json |  |  | typescript | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "apps/openpage-api/package.json"}]` | nextjs, typescript, kysely | `{"command": "next dev -p 3003", "declared_in": "apps/openpage-api/package.json", "port": 3003}` |  | yes | Next.js API that serves Documenso's public open-page statistics on port 3003. |
-| @documenso/remix | web | apps/remix | npm | apps/remix/package.json |  |  | typescript, javascript, css, shell | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "apps/remix/package.json"}]` | reactrouterdom, react, react-dom, honojs, vite, rollup, babel, esbuild, tailwind, typescript, trpc, lucideicons, reacticons, posthog, stripe | `{"command": "react-router dev", "declared_in": "apps/remix/package.json", "port": 3000}` |  | yes | The Documenso web application: React Router pages served with a Hono server for signing documents. |
-| @documenso/api | library | packages/api | npm | packages/api/package.json |  |  | typescript |  | ts-rest, zod, honojs, openapi, typescript |  |  | no | ts-rest contract and Hono handlers of Documenso's public REST API, mounted in the server. |
-| @documenso/app-tests | test | packages/app-tests | npm | packages/app-tests/package.json |  |  | typescript |  | playwright, typescript |  | `{"command": "playwright test", "declared_in": "packages/app-tests/package.json", "needs": "a running server with a seeded database"}` | no | Playwright end-to-end tests that drive the web app, its API and tRPC routes against a seeded database. |
-| @documenso/assets | config | packages/assets | npm | packages/assets/package.json |  |  |  |  |  |  |  | no | Shared static files: images, fonts, icons and PDF fixtures. |
-| @documenso/auth | library | packages/auth | npm | packages/auth/package.json |  |  | typescript |  | honojs, zod, typescript |  |  | no | Hono authentication routes and session handling, including email, passkey and OAuth/OIDC sign-in. |
-| @documenso/ee | library | packages/ee | npm | packages/ee/package.json |  |  | typescript |  | aws, aws.ses, honojs, react, zod, stripe, typescript |  |  | no | Enterprise-edition server code: billing with Stripe, licensing and qualified remote signing. |
-| @documenso/email | library | packages/email | npm | packages/email/package.json |  |  | typescript, javascript, css |  | reactemail, react, resend, mailchannels, tailwind, reactrouterdom, vite, typescript | `{"command": "react-router dev --config preview/vite.config.ts", "declared_in": "packages/email/package.json", "port": 3002}` |  | no | React Email templates, renderer and mail transports that send Documenso's e-mails, with a preview app. |
-| @documenso/lib | library | packages/lib | npm | packages/lib/package.json |  |  | typescript |  | typescript, react, zod, kysely, bullmq, redis, inngest, honojs, playwright, vitest, stripe, posthog, plain, aws, aws.s3, aws.cloudfront, aws.ses, azure.blobstorage, vercel.ai, gcp.vertex |  | `{"command": "vitest run", "declared_in": "packages/lib/package.json"}` | no | Core server and client library of Documenso: documents, envelopes, jobs, PDF handling and shared utilities. |
-| @documenso/prisma | library | packages/prisma | npm | packages/prisma/package.json |  |  | typescript, prisma, sql | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "packages/prisma/package.json"}]` | prisma, kysely, zod, postgresql, typescript |  |  | no | Prisma schema, migrations, generated client and seed scripts of the Postgres database. |
-| @documenso/signing | library | packages/signing | npm | packages/signing/package.json |  |  | typescript |  | gcp.kms, gcp.secretmanager, vitest, typescript |  | `{"command": "vitest", "declared_in": "packages/signing/package.json", "needs": "nothing to run: the package has no test file and does not declare vitest"}` | no | PDF signing transports: local certificate and Google Cloud KMS signing. |
-| @documenso/tailwind-config | config | packages/tailwind-config | npm | packages/tailwind-config/package.json |  |  | javascript, typescript |  | tailwind, typescript |  |  | no | Shared Tailwind CSS preset of the workspace. |
-| @documenso/trpc | library | packages/trpc | npm | packages/trpc/package.json |  |  | typescript |  | trpc, ts-rest, zod, react, openapi, typescript |  |  | no | tRPC routers and client of the web app's internal API. |
-| @documenso/tsconfig | config | packages/tsconfig | npm | packages/tsconfig/package.json |  |  | typescript |  | typescript |  |  | no | Shared TypeScript configurations of the workspace. |
-| @documenso/ui | library | packages/ui | npm | packages/ui/package.json |  |  | typescript, javascript, css | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "packages/ui/package.json"}]` | react, react-dom, radixui, tailwind, shadcn, lucideicons, zod, trpc, typescript |  |  | no | Shared React UI components built on Radix UI and Tailwind. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | workspaces | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| @documenso/root | support | workspace |  | no | . | npm | package.json | package-lock.json | apps/*, packages/* | javascript, typescript, shell | `[{"tool": "npm", "version": "11.19.1", "declared_in": "package.json"}, {"tool": "npm", "version": ">=11.17.0", "declared_in": "package.json"}, {"tool": "node", "version": ">=24.0.0", "declared_in": "package.json"}, {"tool": "node", "version": "24-alpine3.23", "declared_in": "docker/Dockerfile"}, {"tool": "node", "version": "v24.x", "declared_in": ".github/actions/node-install/action.yml"}]` | npm, nodejs, turborepo, typescript, biomejs, react, react-dom, radixui, zod, prisma, trpc, ts-rest, inngest, playwright, vite, esbuild, posthog, vercel.ai, gcp.vertex, cloudflare.turnstile, docker, docker-compose, github.actions, crowdin, dependabot | `{"command": "turbo run start --filter=@documenso/remix --filter=@documenso/docs --filter=@documenso/openpage-api", "declared_in": "package.json", "port": null}` |  | npm workspace root that holds the apps and packages, with turbo scripts for development, database setup, translations and the end-to-end run. |
+| @documenso/docs | support | docs |  | no | apps/docs | npm | apps/docs/package.json |  |  | typescript, mdx, css | `[{"tool": "typescript", "version": "^5.9.3", "declared_in": "apps/docs/package.json"}]` | nextjs, react, react-dom, fumadocs, tailwind, typescript, lucideicons, plausible | `{"command": "next dev", "declared_in": "apps/docs/package.json", "port": null}` |  | Next.js and Fumadocs documentation site of Documenso. |
+| @documenso/openpage-api | module | service |  | yes | apps/openpage-api | npm | apps/openpage-api/package.json |  |  | typescript | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "apps/openpage-api/package.json"}]` | nextjs, typescript, kysely | `{"command": "next dev -p 3003", "declared_in": "apps/openpage-api/package.json", "port": 3003}` |  | Next.js API that serves Documenso's public open-page statistics on port 3003. |
+| @documenso/remix | module | app | web | yes | apps/remix | npm | apps/remix/package.json |  |  | typescript, javascript, css, shell | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "apps/remix/package.json"}]` | reactrouterdom, react, react-dom, honojs, vite, rollup, babel, esbuild, tailwind, typescript, trpc, lucideicons, reacticons, posthog, stripe | `{"command": "react-router dev", "declared_in": "apps/remix/package.json", "port": 3000}` |  | The Documenso web application: React Router pages served with a Hono server for signing documents. |
+| @documenso/api | module | library |  | no | packages/api | npm | packages/api/package.json |  |  | typescript |  | ts-rest, zod, honojs, openapi, typescript |  |  | ts-rest contract and Hono handlers of Documenso's public REST API, mounted in the server. |
+| @documenso/app-tests | support | test |  | no | packages/app-tests | npm | packages/app-tests/package.json |  |  | typescript |  | playwright, typescript |  | `{"command": "playwright test", "declared_in": "packages/app-tests/package.json", "needs": "a running server with a seeded database"}` | Playwright end-to-end tests that drive the web app, its API and tRPC routes against a seeded database. |
+| @documenso/assets | support | config |  | no | packages/assets | npm | packages/assets/package.json |  |  |  |  |  |  |  | Shared static files: images, fonts, icons and PDF fixtures. |
+| @documenso/auth | module | library |  | no | packages/auth | npm | packages/auth/package.json |  |  | typescript |  | honojs, zod, typescript |  |  | Hono authentication routes and session handling, including email, passkey and OAuth/OIDC sign-in. |
+| @documenso/ee | module | library |  | no | packages/ee | npm | packages/ee/package.json |  |  | typescript |  | aws, aws.ses, honojs, react, zod, stripe, typescript |  |  | Enterprise-edition server code: billing with Stripe, licensing and qualified remote signing. |
+| @documenso/email | module | library |  | no | packages/email | npm | packages/email/package.json |  |  | typescript, javascript, css |  | reactemail, react, resend, mailchannels, tailwind, reactrouterdom, vite, typescript | `{"command": "react-router dev --config preview/vite.config.ts", "declared_in": "packages/email/package.json", "port": 3002}` |  | React Email templates, renderer and mail transports that send Documenso's e-mails, with a preview app. |
+| @documenso/lib | module | library |  | no | packages/lib | npm | packages/lib/package.json |  |  | typescript |  | typescript, react, zod, kysely, bullmq, redis, inngest, honojs, playwright, vitest, stripe, posthog, plain, aws, aws.s3, aws.cloudfront, aws.ses, azure.blobstorage, vercel.ai, gcp.vertex |  | `{"command": "vitest run", "declared_in": "packages/lib/package.json"}` | Core server and client library of Documenso: documents, envelopes, jobs, PDF handling and shared utilities. |
+| @documenso/prisma | module | library |  | no | packages/prisma | npm | packages/prisma/package.json |  |  | typescript, prisma, sql | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "packages/prisma/package.json"}]` | prisma, kysely, zod, postgresql, typescript |  |  | Prisma schema, migrations, generated client and seed scripts of the Postgres database. |
+| @documenso/signing | module | library |  | no | packages/signing | npm | packages/signing/package.json |  |  | typescript |  | gcp.kms, gcp.secretmanager, vitest, typescript |  | `{"command": "vitest", "declared_in": "packages/signing/package.json", "needs": "nothing to run: the package has no test file and does not declare vitest"}` | PDF signing transports: local certificate and Google Cloud KMS signing. |
+| @documenso/tailwind-config | support | config |  | no | packages/tailwind-config | npm | packages/tailwind-config/package.json |  |  | javascript, typescript |  | tailwind, typescript |  |  | Shared Tailwind CSS preset of the workspace. |
+| @documenso/trpc | module | library |  | no | packages/trpc | npm | packages/trpc/package.json |  |  | typescript |  | trpc, ts-rest, zod, react, openapi, typescript |  |  | tRPC routers and client of the web app's internal API. |
+| @documenso/tsconfig | support | config |  | no | packages/tsconfig | npm | packages/tsconfig/package.json |  |  | typescript |  | typescript |  |  | Shared TypeScript configurations of the workspace. |
+| @documenso/ui | module | library |  | no | packages/ui | npm | packages/ui/package.json |  |  | typescript, javascript, css | `[{"tool": "typescript", "version": "5.6.2", "declared_in": "packages/ui/package.json"}]` | react, react-dom, radixui, tailwind, shadcn, lucideicons, zod, trpc, typescript |  |  | Shared React UI components built on Radix UI and Tailwind. |
 
 ## 7. Edges between modules
 
 | kind | from | to | at | via |
 | --- | --- | --- | --- | --- |
-| npm workspace dependency | @documenso/root | @documenso/prisma | package.json:107 |  |
-| npm workspace dependency | @documenso/openpage-api | @documenso/prisma | apps/openpage-api/package.json:13 |  |
-| npm workspace dependency | @documenso/remix | @documenso/api | apps/remix/package.json:18 |  |
-| npm workspace dependency | @documenso/remix | @documenso/assets | apps/remix/package.json:19 |  |
-| npm workspace dependency | @documenso/remix | @documenso/auth | apps/remix/package.json:20 |  |
-| npm workspace dependency | @documenso/remix | @documenso/ee | apps/remix/package.json:21 |  |
-| npm workspace dependency | @documenso/remix | @documenso/lib | apps/remix/package.json:22 |  |
-| npm workspace dependency | @documenso/remix | @documenso/prisma | apps/remix/package.json:23 |  |
-| npm workspace dependency | @documenso/remix | @documenso/tailwind-config | apps/remix/package.json:24 |  |
-| npm workspace dependency | @documenso/remix | @documenso/trpc | apps/remix/package.json:25 |  |
-| npm workspace dependency | @documenso/remix | @documenso/ui | apps/remix/package.json:26 |  |
-| npm workspace dependency | @documenso/api | @documenso/lib | packages/api/package.json:16 |  |
-| npm workspace dependency | @documenso/api | @documenso/prisma | packages/api/package.json:17 |  |
-| import without a declared dependency | @documenso/api | @documenso/ee | packages/api/v1/implementation.ts:1 |  |
-| type import without a declared dependency | @documenso/api | @documenso/remix | packages/api/hono.ts:9 |  |
-| import without a declared dependency | @documenso/api | @documenso/trpc | packages/api/v1/contract.ts:4 |  |
-| npm workspace dependency | @documenso/app-tests | @documenso/lib | packages/app-tests/package.json:15 |  |
-| npm workspace dependency | @documenso/app-tests | @documenso/prisma | packages/app-tests/package.json:16 |  |
+| dependency | @documenso/root | @documenso/prisma | package.json:107 | npm workspace dependency |
+| dependency | @documenso/openpage-api | @documenso/prisma | apps/openpage-api/package.json:13 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/api | apps/remix/package.json:18 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/assets | apps/remix/package.json:19 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/auth | apps/remix/package.json:20 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/ee | apps/remix/package.json:21 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/lib | apps/remix/package.json:22 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/prisma | apps/remix/package.json:23 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/tailwind-config | apps/remix/package.json:24 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/trpc | apps/remix/package.json:25 | npm workspace dependency |
+| dependency | @documenso/remix | @documenso/ui | apps/remix/package.json:26 | npm workspace dependency |
+| dependency | @documenso/api | @documenso/lib | packages/api/package.json:16 | npm workspace dependency |
+| dependency | @documenso/api | @documenso/prisma | packages/api/package.json:17 | npm workspace dependency |
+| dependency | @documenso/api | @documenso/ee | packages/api/v1/implementation.ts:1 | import without a declared dependency |
+| dependency | @documenso/api | @documenso/remix | packages/api/hono.ts:9 | type import without a declared dependency |
+| dependency | @documenso/api | @documenso/trpc | packages/api/v1/contract.ts:4 | import without a declared dependency |
+| dependency | @documenso/app-tests | @documenso/lib | packages/app-tests/package.json:15 | npm workspace dependency |
+| dependency | @documenso/app-tests | @documenso/prisma | packages/app-tests/package.json:16 | npm workspace dependency |
 | http | @documenso/app-tests | @documenso/remix | packages/app-tests/package.json:10 | start-server-and-test starts the server on http://localhost:3000 and the tests call it |
-| import without a declared dependency | @documenso/app-tests | @documenso/auth | packages/app-tests/e2e/api/v2/unauthorized-api-access/api-access-content-image.spec.ts:1 |  |
-| import without a declared dependency | @documenso/app-tests | @documenso/trpc | packages/app-tests/e2e/api/trpc/create-embedding-envelope-contents.spec.ts:13 |  |
-| import without a declared dependency | @documenso/app-tests | @documenso/ee | packages/app-tests/e2e/envelopes/envelope-contents-tsp-anchors-on-send.spec.ts:1 |  |
-| import without a declared dependency | @documenso/app-tests | @documenso/ui | packages/app-tests/constants/field-meta-pdf.ts:5 |  |
-| npm workspace dependency | @documenso/auth | @documenso/lib | packages/auth/package.json:11 |  |
-| npm workspace dependency | @documenso/auth | @documenso/prisma | packages/auth/package.json:12 |  |
-| import without a declared dependency | @documenso/auth | @documenso/ee | packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:1 |  |
-| npm workspace dependency | @documenso/ee | @documenso/lib | packages/ee/package.json:17 |  |
-| npm workspace dependency | @documenso/ee | @documenso/prisma | packages/ee/package.json:18 |  |
-| import without a declared dependency | @documenso/ee | @documenso/auth | packages/ee/server-only/lib/link-organisation-account.ts:1 |  |
-| import without a declared dependency | @documenso/ee | @documenso/email | packages/ee/server-only/lib/send-organisation-account-link-confirmation-email.ts:1 |  |
-| npm workspace dependency | @documenso/email | @documenso/tailwind-config | packages/email/package.json:21 |  |
-| npm workspace dependency | @documenso/email | @documenso/tsconfig | packages/email/package.json:28 |  |
-| import without a declared dependency | @documenso/email | @documenso/lib | packages/email/mailer.ts:1 |  |
-| npm workspace dependency | @documenso/lib | @documenso/assets | packages/lib/package.json:27 |  |
-| npm workspace dependency | @documenso/lib | @documenso/email | packages/lib/package.json:28 |  |
-| npm workspace dependency | @documenso/lib | @documenso/prisma | packages/lib/package.json:29 |  |
-| npm workspace dependency | @documenso/lib | @documenso/signing | packages/lib/package.json:30 |  |
-| import without a declared dependency | @documenso/lib | @documenso/auth | packages/lib/client-only/hooks/use-embed-popup-auth.ts:1 |  |
-| import without a declared dependency | @documenso/lib | @documenso/ee | packages/lib/jobs/definitions/internal/seal-document.handler.ts:3 |  |
-| import without a declared dependency | @documenso/lib | @documenso/trpc | packages/lib/client-only/hooks/use-copy-share-link.ts:1 |  |
-| import without a declared dependency | @documenso/lib | @documenso/ui | packages/lib/advanced-fields-validation/validate-checkbox.ts:1 |  |
-| type import without a declared dependency | @documenso/lib | @documenso/remix | packages/lib/universal/upload/put-file.ts:1 |  |
-| import without a declared dependency | @documenso/prisma | @documenso/lib | packages/prisma/seed/initial-seed.ts:12 |  |
-| import without a declared dependency | @documenso/prisma | @documenso/trpc | packages/prisma/seed/analytics-seed.ts:6 |  |
-| import without a declared dependency | @documenso/prisma | @documenso/app-tests | packages/prisma/seed/initial-seed.ts:8 |  |
-| npm workspace dependency | @documenso/signing | @documenso/tsconfig | packages/signing/package.json:20 |  |
-| import without a declared dependency | @documenso/signing | @documenso/lib | packages/signing/helpers/tsa.ts:1 |  |
-| npm workspace dependency | @documenso/trpc | @documenso/lib | packages/trpc/package.json:11 |  |
-| npm workspace dependency | @documenso/trpc | @documenso/prisma | packages/trpc/package.json:12 |  |
-| import without a declared dependency | @documenso/trpc | @documenso/auth | packages/trpc/server/context.ts:1 |  |
-| import without a declared dependency | @documenso/trpc | @documenso/ee | packages/trpc/server/admin-router/create-stripe-customer.ts:1 |  |
-| type import without a declared dependency | @documenso/trpc | @documenso/remix | packages/trpc/server/context.ts:8 |  |
-| npm workspace dependency | @documenso/ui | @documenso/tailwind-config | packages/ui/package.json:18 |  |
-| npm workspace dependency | @documenso/ui | @documenso/tsconfig | packages/ui/package.json:19 |  |
-| npm workspace dependency | @documenso/ui | @documenso/lib | packages/ui/package.json:27 |  |
-| import without a declared dependency | @documenso/ui | @documenso/ee | packages/ui/primitives/document-flow/add-signers.tsx:1 |  |
-| import without a declared dependency | @documenso/ui | @documenso/trpc | packages/ui/components/document/document-share-button.tsx:5 |  |
-| tsconfig extends | @documenso/tailwind-config | @documenso/tsconfig | packages/tailwind-config/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/api | @documenso/tsconfig | packages/api/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/app-tests | @documenso/tsconfig | packages/app-tests/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/auth | @documenso/tsconfig | packages/auth/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/ee | @documenso/tsconfig | packages/ee/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/lib | @documenso/tsconfig | packages/lib/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/prisma | @documenso/tsconfig | packages/prisma/tsconfig.json:2 |  |
-| tsconfig extends | @documenso/trpc | @documenso/tsconfig | packages/trpc/tsconfig.json:2 |  |
+| dependency | @documenso/app-tests | @documenso/auth | packages/app-tests/e2e/api/v2/unauthorized-api-access/api-access-content-image.spec.ts:1 | import without a declared dependency |
+| dependency | @documenso/app-tests | @documenso/trpc | packages/app-tests/e2e/api/trpc/create-embedding-envelope-contents.spec.ts:13 | import without a declared dependency |
+| dependency | @documenso/app-tests | @documenso/ee | packages/app-tests/e2e/envelopes/envelope-contents-tsp-anchors-on-send.spec.ts:1 | import without a declared dependency |
+| dependency | @documenso/app-tests | @documenso/ui | packages/app-tests/constants/field-meta-pdf.ts:5 | import without a declared dependency |
+| dependency | @documenso/auth | @documenso/lib | packages/auth/package.json:11 | npm workspace dependency |
+| dependency | @documenso/auth | @documenso/prisma | packages/auth/package.json:12 | npm workspace dependency |
+| dependency | @documenso/auth | @documenso/ee | packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:1 | import without a declared dependency |
+| dependency | @documenso/ee | @documenso/lib | packages/ee/package.json:17 | npm workspace dependency |
+| dependency | @documenso/ee | @documenso/prisma | packages/ee/package.json:18 | npm workspace dependency |
+| dependency | @documenso/ee | @documenso/auth | packages/ee/server-only/lib/link-organisation-account.ts:1 | import without a declared dependency |
+| dependency | @documenso/ee | @documenso/email | packages/ee/server-only/lib/send-organisation-account-link-confirmation-email.ts:1 | import without a declared dependency |
+| dependency | @documenso/email | @documenso/tailwind-config | packages/email/package.json:21 | npm workspace dependency |
+| dependency | @documenso/email | @documenso/tsconfig | packages/email/package.json:28 | npm workspace dependency |
+| dependency | @documenso/email | @documenso/lib | packages/email/mailer.ts:1 | import without a declared dependency |
+| dependency | @documenso/lib | @documenso/assets | packages/lib/package.json:27 | npm workspace dependency |
+| dependency | @documenso/lib | @documenso/email | packages/lib/package.json:28 | npm workspace dependency |
+| dependency | @documenso/lib | @documenso/prisma | packages/lib/package.json:29 | npm workspace dependency |
+| dependency | @documenso/lib | @documenso/signing | packages/lib/package.json:30 | npm workspace dependency |
+| dependency | @documenso/lib | @documenso/auth | packages/lib/client-only/hooks/use-embed-popup-auth.ts:1 | import without a declared dependency |
+| dependency | @documenso/lib | @documenso/ee | packages/lib/jobs/definitions/internal/seal-document.handler.ts:3 | import without a declared dependency |
+| dependency | @documenso/lib | @documenso/trpc | packages/lib/client-only/hooks/use-copy-share-link.ts:1 | import without a declared dependency |
+| dependency | @documenso/lib | @documenso/ui | packages/lib/advanced-fields-validation/validate-checkbox.ts:1 | import without a declared dependency |
+| dependency | @documenso/lib | @documenso/remix | packages/lib/universal/upload/put-file.ts:1 | type import without a declared dependency |
+| dependency | @documenso/prisma | @documenso/lib | packages/prisma/seed/initial-seed.ts:12 | import without a declared dependency |
+| dependency | @documenso/prisma | @documenso/trpc | packages/prisma/seed/analytics-seed.ts:6 | import without a declared dependency |
+| dependency | @documenso/prisma | @documenso/app-tests | packages/prisma/seed/initial-seed.ts:8 | import without a declared dependency |
+| dependency | @documenso/signing | @documenso/tsconfig | packages/signing/package.json:20 | npm workspace dependency |
+| dependency | @documenso/signing | @documenso/lib | packages/signing/helpers/tsa.ts:1 | import without a declared dependency |
+| dependency | @documenso/trpc | @documenso/lib | packages/trpc/package.json:11 | npm workspace dependency |
+| dependency | @documenso/trpc | @documenso/prisma | packages/trpc/package.json:12 | npm workspace dependency |
+| dependency | @documenso/trpc | @documenso/auth | packages/trpc/server/context.ts:1 | import without a declared dependency |
+| dependency | @documenso/trpc | @documenso/ee | packages/trpc/server/admin-router/create-stripe-customer.ts:1 | import without a declared dependency |
+| dependency | @documenso/trpc | @documenso/remix | packages/trpc/server/context.ts:8 | type import without a declared dependency |
+| dependency | @documenso/ui | @documenso/tailwind-config | packages/ui/package.json:18 | npm workspace dependency |
+| dependency | @documenso/ui | @documenso/tsconfig | packages/ui/package.json:19 | npm workspace dependency |
+| dependency | @documenso/ui | @documenso/lib | packages/ui/package.json:27 | npm workspace dependency |
+| dependency | @documenso/ui | @documenso/ee | packages/ui/primitives/document-flow/add-signers.tsx:1 | import without a declared dependency |
+| dependency | @documenso/ui | @documenso/trpc | packages/ui/components/document/document-share-button.tsx:5 | import without a declared dependency |
+| config | @documenso/tailwind-config | @documenso/tsconfig | packages/tailwind-config/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/api | @documenso/tsconfig | packages/api/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/app-tests | @documenso/tsconfig | packages/app-tests/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/auth | @documenso/tsconfig | packages/auth/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/ee | @documenso/tsconfig | packages/ee/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/lib | @documenso/tsconfig | packages/lib/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/prisma | @documenso/tsconfig | packages/prisma/tsconfig.json:2 | tsconfig extends |
+| config | @documenso/trpc | @documenso/tsconfig | packages/trpc/tsconfig.json:2 | tsconfig extends |
 
 ## 8. External services and projects
 
@@ -4603,9 +4603,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | prepares | @documenso/root |  |  | . | patch-package | project | dichiarato | package.json:10 | "postinstall": "patch-package" | Applies the dependency patch after the installation. |  | not measured |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | @documenso/root |  |  | . | husky, &&, husky, install, \|\|, true | project | dichiarato | package.json:21 | husky && husky install \|\| true | Installs the git hooks. |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |  |  |  |  |  |
 | builds | @documenso/root |  |  | . | turbo, run, build | project | dichiarato | package.json:11 | "build": "turbo run build" | Builds every package that has a build script, after its prebuild. |  | not measured |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | npm, run, translate:compile, &&, turbo, run, dev, --filter=@documenso/remix | project | dichiarato | package.json:12 | "dev": "npm run translate:compile && turbo run dev --filter=@documenso/remix" | Compiles the translations and starts the web app with its server in development. | package.json:13 | not measured | `{"services": [{"name": "postgres:15", "at": "docker/development/compose.yml:5"}, {"name": "inbucket/inbucket", "at": "docker/development/compose.yml:22"}], "commands": [{"name": "npm run dx", "at": "README.md:130"}]}` |  |  | @documenso/remix |  |  |  | 3000 | apps/remix/vite.config.ts:37 |  | yes |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | turbo, run, dev, --filter=@documenso/docs | project | dichiarato | package.json:14 | --filter=@documenso/docs | Starts the documentation in development. |  | not measured |  |  |  | @documenso/docs |  |  |  |  |  |  |  |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | turbo, run, dev, --filter=@documenso/openpage-api | project | dichiarato | package.json:15 | --filter=@documenso/openpage-api | Starts the statistics API in development. |  | not measured |  |  |  | @documenso/openpage-api |  |  |  | 3003 | apps/openpage-api/package.json:6 |  |  |  |  |  |  |  |
+| starts |  |  |  | . | npm, run, translate:compile, &&, turbo, run, dev, --filter=@documenso/remix | project | dichiarato | package.json:12 | "dev": "npm run translate:compile && turbo run dev --filter=@documenso/remix" | Compiles the translations and starts the web app with its server in development. | package.json:13 | not measured | `{"services": [{"name": "postgres:15", "at": "docker/development/compose.yml:5"}, {"name": "inbucket/inbucket", "at": "docker/development/compose.yml:22"}], "commands": [{"name": "npm run dx", "at": "README.md:130"}]}` |  |  | @documenso/remix |  |  |  | 3000 | apps/remix/vite.config.ts:37 |  | yes | yes |  |  |  |  |
+| starts |  |  |  | . | turbo, run, dev, --filter=@documenso/docs | project | dichiarato | package.json:14 | --filter=@documenso/docs | Starts the documentation in development. |  | not measured |  |  |  | @documenso/docs |  |  |  |  |  |  |  | yes |  |  |  |  |
+| starts |  |  |  | . | turbo, run, dev, --filter=@documenso/openpage-api | project | dichiarato | package.json:15 | --filter=@documenso/openpage-api | Starts the statistics API in development. |  | not measured |  |  |  | @documenso/openpage-api |  |  |  | 3003 | apps/openpage-api/package.json:6 |  |  | yes |  |  |  |  |
 | starts |  |  |  | . | turbo, run, start, --filter=@documenso/remix, --filter=@documenso/docs, --filter=@documenso/openpage-api | project | dichiarato | package.json:16 | "start": "turbo run start | Starts the three built apps together. |  | not measured | `{"commands": [{"name": "npm run build", "at": "package.json:11"}], "services": [{"name": "postgres:15", "at": "docker/development/compose.yml:5"}]}` |  |  |  |  |  |  |  |  | The documentation takes the default port of next start, which is the port of the web app: no file gives it another. |  | yes | `[{"service": "@documenso/remix", "port": 3000, "port_in": "apps/remix/server/main.js:47"}, {"service": "@documenso/openpage-api", "port": 3003, "port_in": "apps/openpage-api/package.json:8"}]` |  |  |  |
 | starts |  |  |  | . | npm, run, dx, &&, npm, run, translate:compile, &&, npm, run, dev | project | dichiarato | package.json:24 | "d": "npm run dx | Prepares everything and starts the web app. |  | not measured | `{"tools": [{"name": "docker compose", "at": "package.json:26"}], "files": [{"name": ".env", "at": "README.md:128"}]}` |  |  |  |  |  |  | 3000 | apps/remix/vite.config.ts:37 |  | yes | yes |  |  |  |  |
 | prepares | @documenso/root |  |  | . | npm, ci, &&, npm, run, dx:up, &&, npm, run, prisma:migrate-dev, &&, npm, run, prisma:seed | project | dichiarato | package.json:25 | "dx": "npm ci && npm run dx:up | Installs the dependencies, starts the services, migrates and seeds the database. |  | not measured |  |  |  | @documenso/prisma, @documenso/remix |  |  |  |  |  |  | yes |  |  |  |  |  |
@@ -4616,7 +4616,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | prepares | @documenso/root |  |  | . | npm, run, with:env, --, npm, run, prisma:migrate-deploy, -w, @documenso/prisma | project | dichiarato | package.json:31 | "prisma:migrate-deploy": "npm run with:env | Applies the recorded migrations. |  | not measured | `{"services": [{"name": "postgres:15", "at": "docker/development/compose.yml:5"}]}` |  |  | @documenso/prisma |  |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | @documenso/root |  |  | . | npm, run, with:env, --, npm, run, prisma:migrate-reset, -w, @documenso/prisma | project | dichiarato | package.json:32 | "prisma:migrate-reset": "npm run with:env | Drops the database and applies every migration again. |  | not measured |  |  |  | @documenso/prisma |  |  |  |  |  | Destroys the data of the database. |  |  |  | yes |  |  |
 | prepares | @documenso/root |  |  | . | npm, run, with:env, --, npm, run, prisma:seed, -w, @documenso/prisma | project | dichiarato | package.json:33 | "prisma:seed": "npm run with:env | Seeds the database with the environment files loaded. |  | not measured | `{"services": [{"name": "postgres:15", "at": "docker/development/compose.yml:5"}], "commands": [{"name": "npm run prisma:migrate-dev", "at": "package.json:30"}]}` |  |  | @documenso/prisma |  |  |  |  |  |  |  |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | inngest, dev, -u, http://localhost:3000/api/jobs | project | dichiarato | package.json:38 | inngest dev -u http://localhost:3000/api/jobs | Starts the local Inngest server that calls the functions of the running app. |  | not measured | `{"commands": [{"name": "npm run dev", "at": "package.json:12"}], "env": [{"name": "NEXT_PRIVATE_JOBS_PROVIDER", "at": "packages/lib/jobs/client/client.ts:14"}]}` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| starts |  |  |  | . | inngest, dev, -u, http://localhost:3000/api/jobs | project | dichiarato | package.json:38 | inngest dev -u http://localhost:3000/api/jobs | Starts the local Inngest server that calls the functions of the running app. |  | not measured | `{"commands": [{"name": "npm run dev", "at": "package.json:12"}], "env": [{"name": "NEXT_PRIVATE_JOBS_PROVIDER", "at": "packages/lib/jobs/client/client.ts:14"}]}` |  |  |  |  |  |  |  |  |  |  | yes |  |  |  |  |
 | prepares | @documenso/root |  |  | . | npm, run, translate:extract, &&, npm, run, translate:compile | project | dichiarato | package.json:40 | "translate": "npm run translate:extract | Extracts and compiles the translations. |  | not measured |  |  |  | @documenso/lib |  |  |  |  |  |  | yes |  |  |  |  |  |
 | prepares | @documenso/root |  |  | . | lingui, extract, --clean | project | dichiarato | package.json:41 | lingui extract --clean | Extracts the messages. |  | not measured |  |  |  | @documenso/lib |  |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | @documenso/root |  |  | . | lingui, compile | project | dichiarato | package.json:42 | lingui compile | Compiles the message catalogues. |  | not measured |  |  |  | @documenso/lib |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -4672,10 +4672,10 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | builds | @documenso/root |  |  | . | docker, build, -f, "$SCRIPT_DIR/Dockerfile", --progress=plain, --build-arg, NEXT_PRIVATE_TELEMETRY_KEY="${NEXT_PRIVATE_TELEMETRY_KEY:-}", --build-arg, NEXT_PRIVATE_TELEMETRY_HOST="${NEXT_PRIVATE_TELEMETRY_HOST:-}", -t, "documenso-base", "$MONOREPO_ROOT" | project | dichiarato | docker/build.sh:20 | docker build -f | Builds the image on this machine. |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |  |  |  |  |  |
 | builds | @documenso/root |  |  | . | docker, buildx, build, -f, "$SCRIPT_DIR/Dockerfile", --platform=$PLATFORM, --progress=plain, --build-arg, NEXT_PRIVATE_TELEMETRY_KEY="${NEXT_PRIVATE_TELEMETRY_KEY:-}", --build-arg, NEXT_PRIVATE_TELEMETRY_HOST="${NEXT_PRIVATE_TELEMETRY_HOST:-}", -t, "documenso-base", "$MONOREPO_ROOT" | project | dichiarato | docker/buildx.sh:25 | docker buildx build | Builds the image for another platform. |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |  |  |  |  |  |
 | prepares | @documenso/root |  |  | . | npm, run, dx | project | dichiarato | .devcontainer/on-create.sh:10 | npm run dx | Prepares the development container. | README.md:130 | not measured |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | npm, run, dev | project | dichiarato | .devcontainer/post-start.sh:3 | npm run dev | Starts the web app in the development container. | README.md:134 | not measured |  |  |  |  |  |  |  | 3000 | .devcontainer/devcontainer.json:13 | devcontainer.json names only on-create.sh; nothing calls post-start.sh. |  |  |  |  |  |  |
+| starts |  |  |  | . | npm, run, dev | project | dichiarato | .devcontainer/post-start.sh:3 | npm run dev | Starts the web app in the development container. | README.md:134 | not measured |  |  |  |  |  |  |  | 3000 | .devcontainer/devcontainer.json:13 | devcontainer.json names only on-create.sh; nothing calls post-start.sh. |  | yes |  |  |  |  |
 | starts |  |  |  | . | npm, run, d | project | dichiarato | .gitpod.yml:8 | npm run d | Prepares and starts everything in Gitpod. | README.md:139, apps/docs/content/docs/developers/local-development/quickstart.mdx:70 | not measured |  |  |  |  |  |  |  | 3000 | .gitpod.yml:11 |  |  | yes |  |  |  |  |
 | builds | @documenso/root |  |  | . | npm, i, &&, npm, run, build | project | dichiarato | render.yaml:6 | npm i && npm run build | Installs and builds on Render. |  | not measured |  |  |  |  |  |  |  |  |  |  | yes |  |  |  |  |  |
-| starts | @documenso/root |  |  | . | npx, prisma, migrate, deploy, --schema, packages/prisma/schema.prisma, &&, npx, turbo, run, start, --filter=@documenso/remix | project | dichiarato | render.yaml:7 | npx turbo run start --filter=@documenso/remix | Migrates and starts the web app on Render. |  | not measured |  |  |  |  |  |  |  | 10000 | render.yaml:16 |  | yes |  |  |  |  |  |
+| starts |  |  |  | . | npx, prisma, migrate, deploy, --schema, packages/prisma/schema.prisma, &&, npx, turbo, run, start, --filter=@documenso/remix | project | dichiarato | render.yaml:7 | npx turbo run start --filter=@documenso/remix | Migrates and starts the web app on Render. |  | not measured |  |  |  |  |  |  |  | 10000 | render.yaml:16 |  | yes | yes |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 

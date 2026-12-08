@@ -348,9 +348,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| bandwhich | tui | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20"}, {"tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13"}]` | rust, cargo, cargo-features, build-script, ratatui, crossterm, clap, clap-verbosity-flag, clap_complete, clap_mangen, tokio, hickory-resolver, pnet, procfs, lsof, netstat2, sysinfo, ctrlc, chrono, simplelog, log, eyre, thiserror, itertools, once_cell, derive_more, strum, unicode-width, regex, http_req, zip, insta, rstest, packet-builder, cargo-test, cross, github-actions | yes | Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bandwhich | module | app | tui | yes | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20"}, {"tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13"}]` | rust, cargo, cargo-features, build-script, ratatui, crossterm, clap, clap-verbosity-flag, clap_complete, clap_mangen, tokio, hickory-resolver, pnet, procfs, lsof, netstat2, sysinfo, ctrlc, chrono, simplelog, log, eyre, thiserror, itertools, once_cell, derive_more, strum, unicode-width, regex, http_req, zip, insta, rstest, packet-builder, cargo-test, cross, github.actions | Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode. |
 
 ## 7. Edges between modules
 
@@ -427,7 +427,7 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | external | url | caller | at | note |
+| kind | method | to | url | caller | at | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | dns |  | DNS server |  | src/network/dns/resolver.rs::Resolver | src/network/dns/resolver.rs:41 | asynchronous reverse PTR lookup using system resolver or --dns-server |
 | process_spawn |  | Host machine |  | src/os/lsof_utils.rs::run | src/os/lsof_utils.rs:152 | macOS and FreeBSD only: runs lsof -n -P -i4 -i6 +c 0 to map open TCP/UDP sockets to processes |

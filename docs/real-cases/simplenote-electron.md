@@ -883,17 +883,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| simplenote | webview | . | npm | package.json | package-lock.json | typescript, tsx, javascript, scss, ejs, shell, powershell, makefile | `[{"tool": "node", "version": "24.22.3", "declared_in": ".nvmrc"}, {"tool": "node", "version": ">= 12.14.1", "declared_in": "package.json"}, {"tool": "npm", "version": ">= 6.13.7", "declared_in": "package.json"}, {"tool": "node", "version": "8.16.1", "declared_in": "docker-compose.yml"}, {"tool": "xcode", "version": "27.2-v4", "declared_in": ".xcode-version"}]` | electron, react, react-dom, redux, react-redux, typescript, webpack, webpack-dev-server, babel, jest, testing-library, sass, postcss, autoprefixer, eslint, prettier, stylelint, electron-builder, electron-updater, monaco-editor, simperium, sentry, winston, mui, emotion, showdown, turndown, highlightjs, jszip, jsdom, date-fns, lodash, make, docker-compose, buildkite | `{"command": "npm run dev", "declared_in": "package.json:14", "port": 4000}` | `{"command": "npm test", "declared_in": "package.json:16", "runner": "jest", "source": "project"}` | yes | Simplenote, the Electron and web note-taking client in React, Redux and TypeScript, synchronized in real time through Simperium. |
-| simplenote | web | vip | npm | vip/package.json |  | javascript |  | express, nodejs, @automattic/vip-go | `{"command": "node ./webapp/index.js", "declared_in": "vip/package.json:7", "port": 4000}` |  | yes | Express server on WordPress VIP that serves the built Simplenote web app. |
-|  | tooling | . | bundler | Gemfile | Gemfile.lock | ruby | `[{"tool": "ruby", "version": "3.4.13", "declared_in": ".ruby-version"}, {"tool": "bundler", "version": "4.0.22", "declared_in": "Gemfile.lock"}]` | fastlane, rubocop, aws-sdk-s3, dotenv, dependabot |  |  | no | Bundler setup of the Fastlane release lane that configures macOS code signing, with RuboCop. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| simplenote | module | app | webview | yes | . | npm | package.json | package-lock.json | typescript, tsx, javascript, scss, ejs, shell, powershell, makefile | `[{"tool": "node", "version": "24.22.3", "declared_in": ".nvmrc"}, {"tool": "node", "version": ">= 12.14.1", "declared_in": "package.json"}, {"tool": "npm", "version": ">= 6.13.7", "declared_in": "package.json"}, {"tool": "node", "version": "8.16.1", "declared_in": "docker-compose.yml"}, {"tool": "xcode", "version": "27.2-v4", "declared_in": ".xcode-version"}]` | electron, react, react-dom, redux, react-redux, typescript, webpack, webpack-dev-server, babel, jest, testing-library, sass, postcss, autoprefixer, eslint, prettier, stylelint, electron-builder, electron-updater, monaco-editor, simperium, sentry, winston, mui, emotion, showdown, turndown, highlightjs, jszip, jsdom, date-fns, lodash, make, docker-compose, buildkite | `{"command": "npm run dev", "declared_in": "package.json:14", "port": 4000}` | `{"command": "npm test", "declared_in": "package.json:16", "runner": "jest", "source": "project"}` | Simplenote, the Electron and web note-taking client in React, Redux and TypeScript, synchronized in real time through Simperium. |
+| simplenote | module | app | web | yes | vip | npm | vip/package.json |  | javascript |  | express, nodejs, @automattic/vip-go | `{"command": "node ./webapp/index.js", "declared_in": "vip/package.json:7", "port": 4000}` |  | Express server on WordPress VIP that serves the built Simplenote web app. |
+|  | support | tooling |  | no | . | bundler | Gemfile | Gemfile.lock | ruby | `[{"tool": "ruby", "version": "3.4.13", "declared_in": ".ruby-version"}, {"tool": "bundler", "version": "4.0.22", "declared_in": "Gemfile.lock"}]` | fastlane, rubocop, aws-sdk-s3, dotenv, dependabot |  |  | Bundler setup of the Fastlane release lane that configures macOS code signing, with RuboCop. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | note |
-| --- | --- | --- | --- | --- |
-| static-bundle | vip | simplenote | vip/webapp/index.js:7 | VIP Express server serves dist/ built by root webpack config; bin/deploy.sh overlays vip/* onto root on webapp* deploy branches. |
+| kind | from | to | at | note | via |
+| --- | --- | --- | --- | --- | --- |
+| assets | simplenote@vip | simplenote@. | vip/webapp/index.js:7 | VIP Express server serves dist/ built by root webpack config; bin/deploy.sh overlays vip/* onto root on webapp* deploy branches. | static-bundle |
 
 ## 8. External services and projects
 
@@ -920,112 +920,112 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | kind | module | method | path | literal | handler | at |
 | --- | --- | --- | --- | --- | --- | --- |
-| static web SPA bundle served by Express on WordPress VIP | simplenote | GET | /* | express.static('dist') | vip/webapp/index.js:7 | vip/webapp/index.js:7 |
-| Electron ipcMain listener updating menus, auth flag, and nativeTheme | simplenote | INVOKE | ipc://appStateUpdate | 'appStateUpdate' | desktop/app.js:114 | desktop/app.js:114 |
-| Electron ipcMain listener clearing session cookies and reloading window | simplenote | INVOKE | ipc://clearCookies | 'clearCookies' | desktop/app.js:125 | desktop/app.js:125 |
-| Electron ipcMain listener toggling auto-hide menu bar | simplenote | INVOKE | ipc://setAutoHideMenuBar | 'setAutoHideMenuBar' | desktop/app.js:147 | desktop/app.js:147 |
-| Electron ipcMain listener opening WordPress.com OAuth URL in system browser | simplenote | INVOKE | ipc://wpLogin | 'wpLogin' | desktop/app.js:152 | desktop/app.js:152 |
-| Electron ipcMain listener starting Evernote .enex file import | simplenote | INVOKE | ipc://importNotes | 'importNotes' | desktop/app.js:156 | desktop/app.js:156 |
-| Electron ipcMain listener reloading mainWindow | simplenote | INVOKE | ipc://reload | 'reload' | desktop/app.js:160 | desktop/app.js:160 |
-| Electron ipcMain listener destroying mainWindow after unsynced check | simplenote | INVOKE | ipc://reallyCloseWindow | 'reallyCloseWindow' | desktop/app.js:196 | desktop/app.js:196 |
-| Renderer IPC listener dispatching desktop menu and window-close actions | simplenote | INVOKE | ipc://appCommand | 'appCommand' | lib/state/electron/middleware.ts:18 | lib/state/electron/middleware.ts:18 |
-| Renderer IPC listener triggering Monaco editor commands from desktop menus | simplenote | INVOKE | ipc://editorCommand | 'editorCommand' | lib/note-content-editor.tsx:1150 | lib/note-content-editor.tsx:1150 |
-| Renderer IPC listener handling simplenote://login deep-link tokens | simplenote | INVOKE | ipc://tokenLogin | 'tokenLogin' | lib/boot-without-auth.tsx:57 | lib/boot-without-auth.tsx:57 |
-| Renderer IPC listener completing WordPress.com OAuth simplenote://auth callback | simplenote | INVOKE | ipc://wpLogin-callback | 'wpLogin' | lib/auth/index.tsx:570 | lib/auth/index.tsx:570 |
-| Renderer IPC listener receiving parsed Evernote notes from main process | simplenote | INVOKE | ipc://noteImportChannel | 'noteImportChannel' | lib/utils/import/evernote/index.ts:68 | lib/utils/import/evernote/index.ts:68 |
+| static web SPA bundle served by Express on WordPress VIP | simplenote@. | GET | /* | express.static('dist') | vip/webapp/index.js:7 | vip/webapp/index.js:7 |
+| Electron ipcMain listener updating menus, auth flag, and nativeTheme | simplenote@. | INVOKE | ipc://appStateUpdate | 'appStateUpdate' | desktop/app.js:114 | desktop/app.js:114 |
+| Electron ipcMain listener clearing session cookies and reloading window | simplenote@. | INVOKE | ipc://clearCookies | 'clearCookies' | desktop/app.js:125 | desktop/app.js:125 |
+| Electron ipcMain listener toggling auto-hide menu bar | simplenote@. | INVOKE | ipc://setAutoHideMenuBar | 'setAutoHideMenuBar' | desktop/app.js:147 | desktop/app.js:147 |
+| Electron ipcMain listener opening WordPress.com OAuth URL in system browser | simplenote@. | INVOKE | ipc://wpLogin | 'wpLogin' | desktop/app.js:152 | desktop/app.js:152 |
+| Electron ipcMain listener starting Evernote .enex file import | simplenote@. | INVOKE | ipc://importNotes | 'importNotes' | desktop/app.js:156 | desktop/app.js:156 |
+| Electron ipcMain listener reloading mainWindow | simplenote@. | INVOKE | ipc://reload | 'reload' | desktop/app.js:160 | desktop/app.js:160 |
+| Electron ipcMain listener destroying mainWindow after unsynced check | simplenote@. | INVOKE | ipc://reallyCloseWindow | 'reallyCloseWindow' | desktop/app.js:196 | desktop/app.js:196 |
+| Renderer IPC listener dispatching desktop menu and window-close actions | simplenote@. | INVOKE | ipc://appCommand | 'appCommand' | lib/state/electron/middleware.ts:18 | lib/state/electron/middleware.ts:18 |
+| Renderer IPC listener triggering Monaco editor commands from desktop menus | simplenote@. | INVOKE | ipc://editorCommand | 'editorCommand' | lib/note-content-editor.tsx:1150 | lib/note-content-editor.tsx:1150 |
+| Renderer IPC listener handling simplenote://login deep-link tokens | simplenote@. | INVOKE | ipc://tokenLogin | 'tokenLogin' | lib/boot-without-auth.tsx:57 | lib/boot-without-auth.tsx:57 |
+| Renderer IPC listener completing WordPress.com OAuth simplenote://auth callback | simplenote@. | INVOKE | ipc://wpLogin-callback | 'wpLogin' | lib/auth/index.tsx:570 | lib/auth/index.tsx:570 |
+| Renderer IPC listener receiving parsed Evernote notes from main process | simplenote@. | INVOKE | ipc://noteImportChannel | 'noteImportChannel' | lib/utils/import/evernote/index.ts:68 | lib/utils/import/evernote/index.ts:68 |
 
 ### main
 
 | module | what | at | symbol |
 | --- | --- | --- | --- |
-| simplenote | Electron main process entry | desktop/index.js:1 | desktop/app.js::main |
-| simplenote | Electron contextBridge preload script exposing window.electron | desktop/preload.js:66 | desktop/preload.js::electronAPI |
-| simplenote | Shared webpack SPA entry for Electron renderer and web browser | lib/boot.ts:206 | lib/boot.ts::run |
-| simplenote | WordPress VIP Express web server entry | vip/webapp/index.js:9 |  |
+| simplenote@. | Electron main process entry | desktop/index.js:1 | desktop/app.js::main |
+| simplenote@. | Electron contextBridge preload script exposing window.electron | desktop/preload.js:66 | desktop/preload.js::electronAPI |
+| simplenote@. | Shared webpack SPA entry for Electron renderer and web browser | lib/boot.ts:206 | lib/boot.ts::run |
+| simplenote@. | WordPress VIP Express web server entry | vip/webapp/index.js:9 |  |
 
 ### page
 
 | module | at | symbol | title |
 | --- | --- | --- | --- |
-| simplenote | lib/auth/index.tsx:35 | lib/auth/index.tsx::Auth | Log in / Sign up |
-| simplenote | lib/app.tsx:65 | lib/app.tsx::AppComponent | Notes workspace |
-| simplenote | lib/note-revisions/index.tsx:172 | lib/note-revisions/index.tsx::NoteRevisions | History |
-| simplenote | lib/dialogs/settings/index.tsx:21 | lib/dialogs/settings/index.tsx::SettingsDialog | Settings |
-| simplenote | lib/dialogs/share/index.tsx:29 | lib/dialogs/share/index.tsx::ShareDialog | Collaborate |
-| simplenote | lib/dialogs/import/index.tsx:17 | lib/dialogs/import/index.tsx::ImportDialog | Import Notes |
-| simplenote | lib/email-verification/index.tsx:29 | lib/email-verification/index.tsx::EmailVerification | Review Your Account / Verify Your Email |
-| simplenote | lib/alternate-login-prompt/index.tsx:27 | lib/alternate-login-prompt/index.tsx::AlternateLoginPrompt | Logout? |
-| simplenote | lib/dialogs/about/index.tsx:16 | lib/dialogs/about/index.tsx::AboutDialog | About |
-| simplenote | lib/dialogs/keybindings/index.tsx:40 | lib/dialogs/keybindings/index.tsx::AboutDialog | Keyboard Shortcuts |
-| simplenote | lib/dialogs/logout-confirmation/index.tsx:15 | lib/dialogs/logout-confirmation/index.tsx::LogoutConfirmation | Unsynchronized Notes (Logout) |
-| simplenote | lib/dialogs/close-window-confirmation/index.tsx:15 | lib/dialogs/close-window-confirmation/index.tsx::CloseWindowConfirmation | Unsynchronized Notes (Close Window) |
-| simplenote | lib/dialogs/trash-tag-confirmation/index.tsx:21 | lib/dialogs/trash-tag-confirmation/index.tsx::TrashTagConfirmation | Delete Tag |
-| simplenote | lib/dialogs/beta-warning/index.tsx:16 | lib/dialogs/beta-warning/index.tsx::BetaWarning | Beta Warning |
-| simplenote | lib/logging-out.tsx:6 | lib/logging-out.tsx::LoggingOut | Logging out |
+| simplenote@. | lib/auth/index.tsx:35 | lib/auth/index.tsx::Auth | Log in / Sign up |
+| simplenote@. | lib/app.tsx:65 | lib/app.tsx::AppComponent | Notes workspace |
+| simplenote@. | lib/note-revisions/index.tsx:172 | lib/note-revisions/index.tsx::NoteRevisions | History |
+| simplenote@. | lib/dialogs/settings/index.tsx:21 | lib/dialogs/settings/index.tsx::SettingsDialog | Settings |
+| simplenote@. | lib/dialogs/share/index.tsx:29 | lib/dialogs/share/index.tsx::ShareDialog | Collaborate |
+| simplenote@. | lib/dialogs/import/index.tsx:17 | lib/dialogs/import/index.tsx::ImportDialog | Import Notes |
+| simplenote@. | lib/email-verification/index.tsx:29 | lib/email-verification/index.tsx::EmailVerification | Review Your Account / Verify Your Email |
+| simplenote@. | lib/alternate-login-prompt/index.tsx:27 | lib/alternate-login-prompt/index.tsx::AlternateLoginPrompt | Logout? |
+| simplenote@. | lib/dialogs/about/index.tsx:16 | lib/dialogs/about/index.tsx::AboutDialog | About |
+| simplenote@. | lib/dialogs/keybindings/index.tsx:40 | lib/dialogs/keybindings/index.tsx::AboutDialog | Keyboard Shortcuts |
+| simplenote@. | lib/dialogs/logout-confirmation/index.tsx:15 | lib/dialogs/logout-confirmation/index.tsx::LogoutConfirmation | Unsynchronized Notes (Logout) |
+| simplenote@. | lib/dialogs/close-window-confirmation/index.tsx:15 | lib/dialogs/close-window-confirmation/index.tsx::CloseWindowConfirmation | Unsynchronized Notes (Close Window) |
+| simplenote@. | lib/dialogs/trash-tag-confirmation/index.tsx:21 | lib/dialogs/trash-tag-confirmation/index.tsx::TrashTagConfirmation | Delete Tag |
+| simplenote@. | lib/dialogs/beta-warning/index.tsx:16 | lib/dialogs/beta-warning/index.tsx::BetaWarning | Beta Warning |
+| simplenote@. | lib/logging-out.tsx:6 | lib/logging-out.tsx::LoggingOut | Logging out |
 
 ### event
 
 | module | what | at |
 | --- | --- | --- |
-| simplenote | Electron app will-finish-launching (delayed update ping and macOS open-url registration) | desktop/app.js:45 |
-| simplenote | macOS open-url simplenote://auth and simplenote://login deep link handler | desktop/app.js:47 |
-| simplenote | BrowserWindow close interceptor checking unsynchronized notes | desktop/app.js:187 |
-| simplenote | Electron second-instance handler focusing window and forwarding Windows/Linux simplenote:// deep links | desktop/app.js:219 |
-| simplenote | webContents context-menu right-click popup | desktop/context-menu/index.js:11 |
-| simplenote | Simperium unauthorized event triggering logout | lib/state/simperium/middleware.ts:66 |
-| simplenote | Simperium note bucket remote update listener | lib/state/simperium/middleware.ts:79 |
-| simplenote | Simperium note bucket remote remove listener | lib/state/simperium/middleware.ts:102 |
-| simplenote | Simperium tag bucket remote update listener | lib/state/simperium/middleware.ts:134 |
-| simplenote | Simperium tag bucket remote remove listener | lib/state/simperium/middleware.ts:157 |
-| simplenote | Simperium account bucket email-verification listener | lib/state/simperium/middleware.ts:195 |
-| simplenote | Simperium preferences bucket analytics_enabled listener | lib/state/simperium/middleware.ts:210 |
-| simplenote | window storage event listener for cross-tab simplenote_logout | lib/state/simperium/middleware.ts:258 |
-| simplenote | window storage event listener for cross-tab stored_user login | lib/boot.ts:194 |
-| simplenote | window beforeunload listener warning about unsynced notes on web | lib/state/simperium/functions/tab-close-confirmation.ts:6 |
-| simplenote | window resize and prefers-color-scheme media query listeners | lib/state/browser/index.ts:37 |
+| simplenote@. | Electron app will-finish-launching (delayed update ping and macOS open-url registration) | desktop/app.js:45 |
+| simplenote@. | macOS open-url simplenote://auth and simplenote://login deep link handler | desktop/app.js:47 |
+| simplenote@. | BrowserWindow close interceptor checking unsynchronized notes | desktop/app.js:187 |
+| simplenote@. | Electron second-instance handler focusing window and forwarding Windows/Linux simplenote:// deep links | desktop/app.js:219 |
+| simplenote@. | webContents context-menu right-click popup | desktop/context-menu/index.js:11 |
+| simplenote@. | Simperium unauthorized event triggering logout | lib/state/simperium/middleware.ts:66 |
+| simplenote@. | Simperium note bucket remote update listener | lib/state/simperium/middleware.ts:79 |
+| simplenote@. | Simperium note bucket remote remove listener | lib/state/simperium/middleware.ts:102 |
+| simplenote@. | Simperium tag bucket remote update listener | lib/state/simperium/middleware.ts:134 |
+| simplenote@. | Simperium tag bucket remote remove listener | lib/state/simperium/middleware.ts:157 |
+| simplenote@. | Simperium account bucket email-verification listener | lib/state/simperium/middleware.ts:195 |
+| simplenote@. | Simperium preferences bucket analytics_enabled listener | lib/state/simperium/middleware.ts:210 |
+| simplenote@. | window storage event listener for cross-tab simplenote_logout | lib/state/simperium/middleware.ts:258 |
+| simplenote@. | window storage event listener for cross-tab stored_user login | lib/boot.ts:194 |
+| simplenote@. | window beforeunload listener warning about unsynced notes on web | lib/state/simperium/functions/tab-close-confirmation.ts:6 |
+| simplenote@. | window resize and prefers-color-scheme media query listeners | lib/state/browser/index.ts:37 |
 
 ### test
 
 | module | at | runner |
 | --- | --- | --- |
-| simplenote | desktop/evernote-import/test/enml-to-markdown.test.ts:1 | jest |
-| simplenote | desktop/menus/test/help-menu.js:1 | jest |
-| simplenote | desktop/menus/test/utils.js:1 | jest |
-| simplenote | lib/analytics/test.ts:1 | jest |
-| simplenote | lib/components/tag-chip/test.tsx:1 | jest |
-| simplenote | lib/markdown-decorations.test.ts:1 | jest |
-| simplenote | lib/note-content-editor.test.tsx:1 | jest |
-| simplenote | lib/note-detail/render-to-node.test.ts:1 | jest |
-| simplenote | lib/note-list/get-note-title-and-preview.test.ts:1 | jest |
-| simplenote | lib/note-revisions/test.tsx:1 | jest |
-| simplenote | lib/slash-commands.test.ts:1 | jest |
-| simplenote | lib/state/simperium/functions/bucket-queue.test.ts:1 | jest |
-| simplenote | lib/tag-suggestions/test.tsx:1 | jest |
-| simplenote | lib/utils/clipboard/copy.test.ts:1 | jest |
-| simplenote | lib/utils/clipboard/html-to-markdown.test.ts:1 | jest |
-| simplenote | lib/utils/export/test/normalize-line-breaks.ts:1 | jest |
-| simplenote | lib/utils/import/evernote/test.ts:1 | jest |
-| simplenote | lib/utils/import/simplenote/test.ts:1 | jest |
-| simplenote | lib/utils/import/test.ts:1 | jest |
-| simplenote | lib/utils/is-dev-config/test.ts:1 | jest |
-| simplenote | lib/utils/note-utils.test.ts:1 | jest |
-| simplenote | lib/utils/test/is-email-tag.ts:1 | jest |
-| simplenote | lib/utils/url-safety.test.ts:1 | jest |
-| simplenote | lib/utils/validate-password/test.ts:1 | jest |
-| simplenote | scripts/azure-sign.test.js:1 | jest |
-| simplenote | scripts/web-index-html.test.js:1 | jest |
+| simplenote@. | desktop/evernote-import/test/enml-to-markdown.test.ts:1 | jest |
+| simplenote@. | desktop/menus/test/help-menu.js:1 | jest |
+| simplenote@. | desktop/menus/test/utils.js:1 | jest |
+| simplenote@. | lib/analytics/test.ts:1 | jest |
+| simplenote@. | lib/components/tag-chip/test.tsx:1 | jest |
+| simplenote@. | lib/markdown-decorations.test.ts:1 | jest |
+| simplenote@. | lib/note-content-editor.test.tsx:1 | jest |
+| simplenote@. | lib/note-detail/render-to-node.test.ts:1 | jest |
+| simplenote@. | lib/note-list/get-note-title-and-preview.test.ts:1 | jest |
+| simplenote@. | lib/note-revisions/test.tsx:1 | jest |
+| simplenote@. | lib/slash-commands.test.ts:1 | jest |
+| simplenote@. | lib/state/simperium/functions/bucket-queue.test.ts:1 | jest |
+| simplenote@. | lib/tag-suggestions/test.tsx:1 | jest |
+| simplenote@. | lib/utils/clipboard/copy.test.ts:1 | jest |
+| simplenote@. | lib/utils/clipboard/html-to-markdown.test.ts:1 | jest |
+| simplenote@. | lib/utils/export/test/normalize-line-breaks.ts:1 | jest |
+| simplenote@. | lib/utils/import/evernote/test.ts:1 | jest |
+| simplenote@. | lib/utils/import/simplenote/test.ts:1 | jest |
+| simplenote@. | lib/utils/import/test.ts:1 | jest |
+| simplenote@. | lib/utils/is-dev-config/test.ts:1 | jest |
+| simplenote@. | lib/utils/note-utils.test.ts:1 | jest |
+| simplenote@. | lib/utils/test/is-email-tag.ts:1 | jest |
+| simplenote@. | lib/utils/url-safety.test.ts:1 | jest |
+| simplenote@. | lib/utils/validate-password/test.ts:1 | jest |
+| simplenote@. | scripts/azure-sign.test.js:1 | jest |
+| simplenote@. | scripts/web-index-html.test.js:1 | jest |
 
 ### ci
 
 | module | what | at |
 | --- | --- | --- |
-| simplenote | Buildkite Lint step | .buildkite/pipeline.yml:8 |
-| simplenote | Buildkite Test step | .buildkite/pipeline.yml:19 |
-| simplenote | Buildkite Package on macOS step | .buildkite/pipeline.yml:42 |
-| simplenote | Buildkite Package on Windows step | .buildkite/pipeline.yml:68 |
-| simplenote | Buildkite Package on Linux step | .buildkite/pipeline.yml:86 |
-| . | Fastlane mac configure_code_signing lane | fastlane/Fastfile:52 |
-| simplenote | WordPress VIP web deployment script | bin/deploy.sh:1 |
+| simplenote@. | Buildkite Lint step | .buildkite/pipeline.yml:8 |
+| simplenote@. | Buildkite Test step | .buildkite/pipeline.yml:19 |
+| simplenote@. | Buildkite Package on macOS step | .buildkite/pipeline.yml:42 |
+| simplenote@. | Buildkite Package on Windows step | .buildkite/pipeline.yml:68 |
+| simplenote@. | Buildkite Package on Linux step | .buildkite/pipeline.yml:86 |
+| .@bundler | Fastlane mac configure_code_signing lane | fastlane/Fastfile:52 |
+| simplenote@. | WordPress VIP web deployment script | bin/deploy.sh:1 |
 
 ## 10. Routes and their callers
 
@@ -1120,82 +1120,82 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | kind | unit | interface | inside | root | argv | source | grade | declared_in | has | what | env | runner | scope | before | needs | in_daodan | configured_in | also_in | note | whole_system | port | port_in | surface | shell | launcher |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tests | simplenote |  |  | . | npm, test | ci | dichiarato | .buildkite/pipeline.yml:28 | npm test | Runs the Jest unit test suite in Buildkite CI. | `{"NODE_ENV": "test"}` | jest | unit | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:26"}]` | `{"env": [{"name": "NODE_ENV", "at": ".buildkite/pipeline.yml:22"}], "tools": [{"name": "node", "at": ".nvmrc:1"}]}` | not measured |  |  |  |  |  |  |  |  |  |
-| tests | simplenote |  |  | . | npm, test | project | dichiarato | package.json:16 | "test": "make test" | Runs the Jest unit tests through the npm script wrapper. |  | jest | unit |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| tests | simplenote |  |  | . | make, test | project | dichiarato | Makefile:79 | test: | Runs the Makefile test target. |  | jest | unit |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| tests | simplenote |  | Makefile | . | npx, jest, --config=./jest.config.js | project | dichiarato | Makefile:80 | npx jest --config=./jest.config.js | Runs Jest with jsdom across desktop/, lib/, and scripts/. |  | jest | unit |  |  | not measured | jest.config.js:1 |  |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | .buildkite/commands/install_node_dependencies.sh | ci | dichiarato | .buildkite/pipeline.yml:15 | .buildkite/commands/install_node_dependencies.sh | Installs pinned Node dependencies in CI with legacy peer dependency resolution. |  |  |  |  | `{"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}], "tools": [{"name": "node", "at": ".nvmrc:1"}]}` | not measured |  | .buildkite/pipeline.yml:26, .buildkite/pipeline.yml:52, .buildkite/pipeline.yml:92, .buildkite/commands/package_windows.ps1:16 |  |  |  |  |  |  |  |
-| prepares | simplenote |  | .buildkite/commands/install_node_dependencies.sh | . | npm, ci, --legacy-peer-deps | project | dichiarato | .buildkite/commands/install_node_dependencies.sh:6 | npm ci --legacy-peer-deps | Clean-installs Node dependencies from package-lock.json with --legacy-peer-deps. |  |  |  |  | `{"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}]}` | not measured |  |  |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | make, install | project | dichiarato | Makefile:167 | install: node_modules | Prunes and installs root Node dependencies via Make. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| prepares | simplenote |  | Makefile | . | npm, install, --legacy-peer-deps | project | dichiarato | Makefile:174 | npm install --legacy-peer-deps | Installs root Node dependencies with --legacy-peer-deps. |  |  |  |  |  | not measured | .npmrc:4 | bin/deploy.sh:40 |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | npm, install | project | dichiarato | docker-compose.yml:6 | command: npm install | Installs Node dependencies inside the legacy node:8.16.1 compose service. |  |  |  |  | `{"tools": [{"name": "docker", "at": "docker-compose.yml:5"}]}` | not measured |  |  | docker-compose.yml still pins node:8.16.1 whereas .nvmrc pins 24.22.3. |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | git, config, --local, core.hooksPath, .githooks | project | dichiarato | package.json:21 | "prepare": "git config --local core.hooksPath .githooks" | Configures the local Git hooks directory to run the Prettier pre-commit hook. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | make, decrypt_conf | ci | dichiarato | .buildkite/pipeline.yml:57 | make decrypt_conf | Decrypts resources/secrets/config.json.enc into config-local.json during CI packaging. |  |  |  |  | `{"env": [{"name": "CI", "at": "Makefile:210"}, {"name": "SECRETS_ENCRYPTION_KEY", "at": "Makefile:223"}], "files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}], "tools": [{"name": "openssl", "at": "Makefile:216"}]}` | not measured |  | .buildkite/pipeline.yml:94, .buildkite/commands/package_windows.ps1:20 |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | . | make, decrypt_conf | project | dichiarato | Makefile:219 | decrypt_conf: _pwd_prompt | Decrypts encrypted production Simperium and WPCC credentials into config-local.json (prompts interactively locally; uses SECRETS_ENCRYPTION_KEY in CI). |  |  |  |  | `{"files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}], "tools": [{"name": "openssl", "at": "Makefile:216"}]}` | not measured |  |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | bundle, install | convention | dichiarato | Gemfile:1 | frozen_string_literal | Installs Ruby gems for Fastlane and RuboCop into vendor/bundle. |  |  |  |  | `{"tools": [{"name": "ruby", "at": ".ruby-version:1"}]}` | not measured | .bundle/config:2 |  |  |  |  |  |  |  |  |
-| prepares | . |  |  | . | bundle, exec, fastlane, configure_code_signing | ci | dichiarato | .buildkite/pipeline.yml:55 | bundle exec fastlane configure_code_signing | Downloads and configures macOS Developer ID signing certificates from AWS S3 via Fastlane match. |  |  |  | `[{"root": ".", "argv": ["install_gems"], "declared_in": ".buildkite/pipeline.yml:54"}]` | `{"env": [{"name": "MATCH_S3_ACCESS_KEY", "at": "fastlane/Fastfile:26"}, {"name": "MATCH_S3_SECRET_ACCESS_KEY", "at": "fastlane/Fastfile:27"}, {"name": "MATCH_PASSWORD", "at": "fastlane/Fastfile:28"}], "tools": [{"name": "ruby", "at": ".ruby-version:1"}]}` | not measured | fastlane/Fastfile:52 |  |  |  |  |  |  |  |  |
-| prepares | simplenote |  |  | vip | npm, install | convention | dichiarato | vip/package.json:14 | "dependencies": { | Installs Express and @automattic/vip-go dependencies for the VIP web server. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, build | ci | dichiarato | .buildkite/pipeline.yml:59 | make build | Builds the production webpack renderer bundle dist/ in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"}]` |  | not measured |  | .buildkite/pipeline.yml:96, .buildkite/commands/package_windows.ps1:23 |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | npm, run, build | project | dichiarato | package.json:19 | "build": "make build" | Builds the webpack renderer bundle via the npm script wrapper. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, build | project | dichiarato | Makefile:85 | build: | Compiles the shared web and Electron renderer bundle into dist/. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:34"}, {"name": "SKIP_BUILD", "at": "Makefile:37"}]}` | not measured |  | bin/deploy.sh:53 |  |  |  |  |  |  |  |
-| builds | simplenote |  | Makefile | . | npx, webpack, --mode, production, --config, ./webpack.config.js | project | dichiarato | Makefile:101 | npx webpack | Runs webpack to bundle lib/boot.ts, SCSS, Monaco editor assets, and lib/index.ejs into dist/. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "webpack.config.js:37"}, {"name": "SOURCEMAP", "at": "webpack.config.js:49"}]}` | not measured | webpack.config.js:36 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-osx, SKIP_BUILD=true | ci | dichiarato | .buildkite/pipeline.yml:61 | make package-osx SKIP_BUILD=true | Packages, signs, and notarizes universal macOS DMG and ZIP releases in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"}, {"root": ".", "argv": ["bundle", "exec", "fastlane", "configure_code_signing"], "declared_in": ".buildkite/pipeline.yml:55"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:59"}]` | `{"env": [{"name": "APP_STORE_CONNECT_API_KEY_KEY_ID", "at": "after_sign_hook.js:41"}, {"name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID", "at": "after_sign_hook.js:46"}, {"name": "APP_STORE_CONNECT_API_KEY_KEY", "at": "after_sign_hook.js:51"}, {"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:11 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-osx | project | dichiarato | Makefile:157 | package-osx: build-if-changed | Builds and packages macOS DMG and ZIP installers using electron-builder. |  |  |  |  |  | not measured | electron-builder.json:11 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-win32, SKIP_BUILD=true | ci | dichiarato | .buildkite/commands/package_windows.ps1:26 | make package-win32 SKIP_BUILD=true | Packages Azure-signed Windows NSIS .exe installers and unsigned Windows Store AppX packages in CI. |  |  |  | `[{"root": ".", "argv": ["bash", "./.buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/commands/package_windows.ps1:16"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/commands/package_windows.ps1:20"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/commands/package_windows.ps1:23"}]` | `{"env": [{"name": "SIGNTOOL_PATH", "at": "scripts/azure-sign.cjs:13"}, {"name": "AZURE_CODE_SIGNING_DLIB", "at": "scripts/azure-sign.cjs:14"}, {"name": "AZURE_METADATA_JSON", "at": "scripts/azure-sign.cjs:15"}, {"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:50 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-win32 | project | dichiarato | Makefile:148 | package-win32: | Packages Windows NSIS (.exe) and Store (.appx) installers via electron-builder. |  |  |  |  |  | not measured | electron-builder-appx.json:1 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-linux, SKIP_BUILD=true | ci | dichiarato | .buildkite/pipeline.yml:98 | make package-linux SKIP_BUILD=true | Packages Linux AppImage, deb, rpm, and tar.gz releases in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:92"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:94"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:96"}]` | `{"env": [{"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:68 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, package-linux | project | dichiarato | Makefile:161 | package-linux: build-if-changed | Builds and packages Linux AppImage, deb, rpm, and tar.gz installers. |  |  |  |  |  | not measured | electron-builder.json:68 |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, osx | project | dichiarato | Makefile:126 | osx: config-release build-if-changed | Builds an unpacked macOS application directory with electron-builder -m --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, linux | project | dichiarato | Makefile:130 | linux: config-release build-if-changed | Builds an unpacked Linux application directory with electron-builder -l --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | . | make, win32 | project | dichiarato | Makefile:134 | win32: config-release build-if-changed | Builds an unpacked Windows application directory with electron-builder -w --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
-| builds | simplenote |  |  | vip | npm, run, build | project | dichiarato | vip/package.json:8 | "build": "exit 0" | No-op build hook required by WordPress VIP because dist/ is prebuilt before branch push. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| tests | simplenote@. |  |  | . | npm, test | ci | dichiarato | .buildkite/pipeline.yml:28 | npm test | Runs the Jest unit test suite in Buildkite CI. | `{"NODE_ENV": "test"}` | jest | unit | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:26"}]` | `{"env": [{"name": "NODE_ENV", "at": ".buildkite/pipeline.yml:22"}], "tools": [{"name": "node", "at": ".nvmrc:1"}]}` | not measured |  |  |  |  |  |  |  |  |  |
+| tests | simplenote@. |  |  | . | npm, test | project | dichiarato | package.json:16 | "test": "make test" | Runs the Jest unit tests through the npm script wrapper. |  | jest | unit |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| tests | simplenote@. |  |  | . | make, test | project | dichiarato | Makefile:79 | test: | Runs the Makefile test target. |  | jest | unit |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| tests | simplenote@. |  | Makefile | . | npx, jest, --config=./jest.config.js | project | dichiarato | Makefile:80 | npx jest --config=./jest.config.js | Runs Jest with jsdom across desktop/, lib/, and scripts/. |  | jest | unit |  |  | not measured | jest.config.js:1 |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | .buildkite/commands/install_node_dependencies.sh | ci | dichiarato | .buildkite/pipeline.yml:15 | .buildkite/commands/install_node_dependencies.sh | Installs pinned Node dependencies in CI with legacy peer dependency resolution. |  |  |  |  | `{"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}], "tools": [{"name": "node", "at": ".nvmrc:1"}]}` | not measured |  | .buildkite/pipeline.yml:26, .buildkite/pipeline.yml:52, .buildkite/pipeline.yml:92, .buildkite/commands/package_windows.ps1:16 |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  | .buildkite/commands/install_node_dependencies.sh | . | npm, ci, --legacy-peer-deps | project | dichiarato | .buildkite/commands/install_node_dependencies.sh:6 | npm ci --legacy-peer-deps | Clean-installs Node dependencies from package-lock.json with --legacy-peer-deps. |  |  |  |  | `{"files": [{"name": "package-lock.json", "at": ".buildkite/commands/install_node_dependencies.sh:6"}]}` | not measured |  |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | make, install | project | dichiarato | Makefile:167 | install: node_modules | Prunes and installs root Node dependencies via Make. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  | Makefile | . | npm, install, --legacy-peer-deps | project | dichiarato | Makefile:174 | npm install --legacy-peer-deps | Installs root Node dependencies with --legacy-peer-deps. |  |  |  |  |  | not measured | .npmrc:4 | bin/deploy.sh:40 |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | npm, install | project | dichiarato | docker-compose.yml:6 | command: npm install | Installs Node dependencies inside the legacy node:8.16.1 compose service. |  |  |  |  | `{"tools": [{"name": "docker", "at": "docker-compose.yml:5"}]}` | not measured |  |  | docker-compose.yml still pins node:8.16.1 whereas .nvmrc pins 24.22.3. |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | git, config, --local, core.hooksPath, .githooks | project | dichiarato | package.json:21 | "prepare": "git config --local core.hooksPath .githooks" | Configures the local Git hooks directory to run the Prettier pre-commit hook. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | make, decrypt_conf | ci | dichiarato | .buildkite/pipeline.yml:57 | make decrypt_conf | Decrypts resources/secrets/config.json.enc into config-local.json during CI packaging. |  |  |  |  | `{"env": [{"name": "CI", "at": "Makefile:210"}, {"name": "SECRETS_ENCRYPTION_KEY", "at": "Makefile:223"}], "files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}], "tools": [{"name": "openssl", "at": "Makefile:216"}]}` | not measured |  | .buildkite/pipeline.yml:94, .buildkite/commands/package_windows.ps1:20 |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | make, decrypt_conf | project | dichiarato | Makefile:219 | decrypt_conf: _pwd_prompt | Decrypts encrypted production Simperium and WPCC credentials into config-local.json (prompts interactively locally; uses SECRETS_ENCRYPTION_KEY in CI). |  |  |  |  | `{"files": [{"name": "resources/secrets/config.json.enc", "at": "Makefile:13"}], "tools": [{"name": "openssl", "at": "Makefile:216"}]}` | not measured |  |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | bundle, install | convention | dichiarato | Gemfile:1 | frozen_string_literal | Installs Ruby gems for Fastlane and RuboCop into vendor/bundle. |  |  |  |  | `{"tools": [{"name": "ruby", "at": ".ruby-version:1"}]}` | not measured | .bundle/config:2 |  |  |  |  |  |  |  |  |
+| prepares | simplenote@. |  |  | . | bundle, exec, fastlane, configure_code_signing | ci | dichiarato | .buildkite/pipeline.yml:55 | bundle exec fastlane configure_code_signing | Downloads and configures macOS Developer ID signing certificates from AWS S3 via Fastlane match. |  |  |  | `[{"root": ".", "argv": ["install_gems"], "declared_in": ".buildkite/pipeline.yml:54"}]` | `{"env": [{"name": "MATCH_S3_ACCESS_KEY", "at": "fastlane/Fastfile:26"}, {"name": "MATCH_S3_SECRET_ACCESS_KEY", "at": "fastlane/Fastfile:27"}, {"name": "MATCH_PASSWORD", "at": "fastlane/Fastfile:28"}], "tools": [{"name": "ruby", "at": ".ruby-version:1"}]}` | not measured | fastlane/Fastfile:52 |  |  |  |  |  |  |  |  |
+| prepares | simplenote@vip |  |  | vip | npm, install | convention | dichiarato | vip/package.json:14 | "dependencies": { | Installs Express and @automattic/vip-go dependencies for the VIP web server. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, build | ci | dichiarato | .buildkite/pipeline.yml:59 | make build | Builds the production webpack renderer bundle dist/ in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"}]` |  | not measured |  | .buildkite/pipeline.yml:96, .buildkite/commands/package_windows.ps1:23 |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | npm, run, build | project | dichiarato | package.json:19 | "build": "make build" | Builds the webpack renderer bundle via the npm script wrapper. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, build | project | dichiarato | Makefile:85 | build: | Compiles the shared web and Electron renderer bundle into dist/. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:34"}, {"name": "SKIP_BUILD", "at": "Makefile:37"}]}` | not measured |  | bin/deploy.sh:53 |  |  |  |  |  |  |  |
+| builds | simplenote@. |  | Makefile | . | npx, webpack, --mode, production, --config, ./webpack.config.js | project | dichiarato | Makefile:101 | npx webpack | Runs webpack to bundle lib/boot.ts, SCSS, Monaco editor assets, and lib/index.ejs into dist/. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "webpack.config.js:37"}, {"name": "SOURCEMAP", "at": "webpack.config.js:49"}]}` | not measured | webpack.config.js:36 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-osx, SKIP_BUILD=true | ci | dichiarato | .buildkite/pipeline.yml:61 | make package-osx SKIP_BUILD=true | Packages, signs, and notarizes universal macOS DMG and ZIP releases in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:52"}, {"root": ".", "argv": ["bundle", "exec", "fastlane", "configure_code_signing"], "declared_in": ".buildkite/pipeline.yml:55"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:57"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:59"}]` | `{"env": [{"name": "APP_STORE_CONNECT_API_KEY_KEY_ID", "at": "after_sign_hook.js:41"}, {"name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID", "at": "after_sign_hook.js:46"}, {"name": "APP_STORE_CONNECT_API_KEY_KEY", "at": "after_sign_hook.js:51"}, {"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:11 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-osx | project | dichiarato | Makefile:157 | package-osx: build-if-changed | Builds and packages macOS DMG and ZIP installers using electron-builder. |  |  |  |  |  | not measured | electron-builder.json:11 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-win32, SKIP_BUILD=true | ci | dichiarato | .buildkite/commands/package_windows.ps1:26 | make package-win32 SKIP_BUILD=true | Packages Azure-signed Windows NSIS .exe installers and unsigned Windows Store AppX packages in CI. |  |  |  | `[{"root": ".", "argv": ["bash", "./.buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/commands/package_windows.ps1:16"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/commands/package_windows.ps1:20"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/commands/package_windows.ps1:23"}]` | `{"env": [{"name": "SIGNTOOL_PATH", "at": "scripts/azure-sign.cjs:13"}, {"name": "AZURE_CODE_SIGNING_DLIB", "at": "scripts/azure-sign.cjs:14"}, {"name": "AZURE_METADATA_JSON", "at": "scripts/azure-sign.cjs:15"}, {"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:50 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-win32 | project | dichiarato | Makefile:148 | package-win32: | Packages Windows NSIS (.exe) and Store (.appx) installers via electron-builder. |  |  |  |  |  | not measured | electron-builder-appx.json:1 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-linux, SKIP_BUILD=true | ci | dichiarato | .buildkite/pipeline.yml:98 | make package-linux SKIP_BUILD=true | Packages Linux AppImage, deb, rpm, and tar.gz releases in Buildkite CI. |  |  |  | `[{"root": ".", "argv": [".buildkite/commands/install_node_dependencies.sh"], "declared_in": ".buildkite/pipeline.yml:92"}, {"root": ".", "argv": ["make", "decrypt_conf"], "declared_in": ".buildkite/pipeline.yml:94"}, {"root": ".", "argv": ["make", "build"], "declared_in": ".buildkite/pipeline.yml:96"}]` | `{"env": [{"name": "PUBLISH", "at": "Makefile:58"}]}` | not measured | electron-builder.json:68 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, package-linux | project | dichiarato | Makefile:161 | package-linux: build-if-changed | Builds and packages Linux AppImage, deb, rpm, and tar.gz installers. |  |  |  |  |  | not measured | electron-builder.json:68 |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, osx | project | dichiarato | Makefile:126 | osx: config-release build-if-changed | Builds an unpacked macOS application directory with electron-builder -m --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, linux | project | dichiarato | Makefile:130 | linux: config-release build-if-changed | Builds an unpacked Linux application directory with electron-builder -l --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| builds | simplenote@. |  |  | . | make, win32 | project | dichiarato | Makefile:134 | win32: config-release build-if-changed | Builds an unpacked Windows application directory with electron-builder -w --dir. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
+| builds | simplenote@vip |  |  | vip | npm, run, build | project | dichiarato | vip/package.json:8 | "build": "exit 0" | No-op build hook required by WordPress VIP because dist/ is prebuilt before branch push. |  |  |  |  |  | not measured |  |  |  |  |  |  |  |  |  |
 | starts |  | Electron desktop shell |  | . | npm, run, dev | project | dichiarato | package.json:14 | "dev": "make dev" | Starts the webpack dev server on port 4000 and launches the Electron desktop app against it. |  |  |  |  |  | not measured |  |  | Also serves the web app directly at http://localhost:4000 in any browser. | yes | 4000 | Makefile:70 | webview |  |  |
 | starts |  | Electron desktop shell |  | . | make, dev | project | dichiarato | Makefile:69 | dev: | Runs make dev-server with NODE_ENV=development DEV_SERVER=true and waits for http://localhost:4000 before launching Electron. |  |  |  |  |  | not measured |  |  |  | yes | 4000 | Makefile:70 | webview |  |  |
-| starts | simplenote | Simplenote renderer |  | . | make, dev-server | project | dichiarato | Makefile:73 | dev-server: | Builds dist/ and starts webpack-dev-server with hot reload for the web renderer. |  |  |  |  | `{"env": [{"name": "HOST", "at": "Makefile:40"}, {"name": "PORT", "at": "Makefile:43"}]}` | not measured |  |  |  |  | 4000 | Makefile:43 | web |  |  |
-| starts | simplenote | Simplenote renderer | Makefile | . | npx, webpack, serve, --config, ./webpack.config.js, --static, dist, --host, $HOST, --port, $PORT, --hot | project | dichiarato | Makefile:76 | npx webpack serve --config ./webpack.config.js | Starts webpack-dev-server serving the compiled renderer on HOST:PORT (default 0.0.0.0:4000). |  |  |  |  |  | not measured |  |  |  |  | 4000 | Makefile:43 | web | yes |  |
-| starts | simplenote | Electron desktop shell |  | . | npm, start | project | dichiarato | package.json:15 | "start": "make start NODE_ENV=development" | Launches Electron via make start NODE_ENV=development loading dist/index.html over file:// (requires a prior make build). |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  |  |
-| starts | simplenote | Electron desktop shell |  | . | make, start | project | dichiarato | Makefile:65 | start: | Runs the Makefile start target to launch Electron against dist/index.html or http://localhost:4000 when DEV_SERVER=true. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]}` | not measured |  |  |  |  |  |  | webview |  |  |
-| starts | simplenote | Electron desktop shell | Makefile | . | npx, electron, ., --inspect, --watchDir=./desktop | project | dichiarato | Makefile:66 | npx electron . --inspect --watchDir=./desktop | Starts the Electron desktop application with inspector enabled. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]}` | not measured |  |  | Loads http://localhost:4000 when NODE_ENV=development and DEV_SERVER=true, otherwise file://dist/index.html. |  |  |  | webview |  |  |
-| starts | simplenote | Simplenote renderer |  | . | npm, start | project | dichiarato | docker-compose.yml:13 | command: npm start | Legacy Docker Compose dev service that runs npm start (Electron) in node:8.16.1. |  |  |  |  | `{"tools": [{"name": "docker", "at": "docker-compose.yml:12"}]}` | not measured |  |  | Stale configuration; npm start now launches Electron rather than webpack-dev-server. |  |  |  | webview |  |  |
-| starts | simplenote | VIP web server |  | vip | node, ./webapp/index.js | project | dichiarato | vip/package.json:7 | "start": "node ./webapp/index.js" | Starts the WordPress VIP Express server serving static assets from dist/ on PORT (default 4000). |  |  |  |  | `{"env": [{"name": "PORT", "at": "vip/webapp/index.js:5"}]}` | not measured |  |  | Expects a built dist/ directory beside vip/webapp/index.js (assembled at deploy time by bin/deploy.sh). |  | 4000 | vip/webapp/index.js:5 | web |  |  |
-| debug | simplenote | Electron desktop shell |  | . |  | project | dichiarato | .vscode/launch.json:5 | "name": "Debug Main Process" | Launches the Electron main process under the VS Code Node debugger. |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  | `{"tool": "vscode", "name": "Debug Main Process", "type": "node", "request": "launch", "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron", "args": ["."]}` |
-| debug | simplenote | Electron desktop shell |  | . | npx, electron, ., --inspect, --watchDir=./desktop | project | dichiarato | Makefile:66 | --inspect | Starts Electron with the V8 --inspect debugging protocol active on the main process. |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  |  |
+| starts | simplenote@. | Simplenote renderer |  | . | make, dev-server | project | dichiarato | Makefile:73 | dev-server: | Builds dist/ and starts webpack-dev-server with hot reload for the web renderer. |  |  |  |  | `{"env": [{"name": "HOST", "at": "Makefile:40"}, {"name": "PORT", "at": "Makefile:43"}]}` | not measured |  |  |  |  | 4000 | Makefile:43 | web |  |  |
+| starts | simplenote@. | Simplenote renderer | Makefile | . | npx, webpack, serve, --config, ./webpack.config.js, --static, dist, --host, $HOST, --port, $PORT, --hot | project | dichiarato | Makefile:76 | npx webpack serve --config ./webpack.config.js | Starts webpack-dev-server serving the compiled renderer on HOST:PORT (default 0.0.0.0:4000). |  |  |  |  |  | not measured |  |  |  |  | 4000 | Makefile:43 | web | yes |  |
+| starts | simplenote@. | Electron desktop shell |  | . | npm, start | project | dichiarato | package.json:15 | "start": "make start NODE_ENV=development" | Launches Electron via make start NODE_ENV=development loading dist/index.html over file:// (requires a prior make build). |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  |  |
+| starts | simplenote@. | Electron desktop shell |  | . | make, start | project | dichiarato | Makefile:65 | start: | Runs the Makefile start target to launch Electron against dist/index.html or http://localhost:4000 when DEV_SERVER=true. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]}` | not measured |  |  |  |  |  |  | webview |  |  |
+| starts | simplenote@. | Electron desktop shell | Makefile | . | npx, electron, ., --inspect, --watchDir=./desktop | project | dichiarato | Makefile:66 | npx electron . --inspect --watchDir=./desktop | Starts the Electron desktop application with inspector enabled. |  |  |  |  | `{"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]}` | not measured |  |  | Loads http://localhost:4000 when NODE_ENV=development and DEV_SERVER=true, otherwise file://dist/index.html. |  |  |  | webview |  |  |
+| starts | simplenote@. | Simplenote renderer |  | . | npm, start | project | dichiarato | docker-compose.yml:13 | command: npm start | Legacy Docker Compose dev service that runs npm start (Electron) in node:8.16.1. |  |  |  |  | `{"tools": [{"name": "docker", "at": "docker-compose.yml:12"}]}` | not measured |  |  | Stale configuration; npm start now launches Electron rather than webpack-dev-server. |  |  |  | webview |  |  |
+| starts | simplenote@vip | VIP web server |  | vip | node, ./webapp/index.js | project | dichiarato | vip/package.json:7 | "start": "node ./webapp/index.js" | Starts the WordPress VIP Express server serving static assets from dist/ on PORT (default 4000). |  |  |  |  | `{"env": [{"name": "PORT", "at": "vip/webapp/index.js:5"}]}` | not measured |  |  | Expects a built dist/ directory beside vip/webapp/index.js (assembled at deploy time by bin/deploy.sh). |  | 4000 | vip/webapp/index.js:5 | web |  |  |
+| debug | simplenote@. | Electron desktop shell |  | . |  | project | dichiarato | .vscode/launch.json:5 | "name": "Debug Main Process" | Launches the Electron main process under the VS Code Node debugger. |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  | `{"tool": "vscode", "name": "Debug Main Process", "type": "node", "request": "launch", "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron", "args": ["."]}` |
+| debug | simplenote@. | Electron desktop shell |  | . | npx, electron, ., --inspect, --watchDir=./desktop | project | dichiarato | Makefile:66 | --inspect | Starts Electron with the V8 --inspect debugging protocol active on the main process. |  |  |  |  |  | not measured |  |  |  |  |  |  | webview |  |  |
 
 ## 15. Commands proposed where the project declares none
 
 | kind | unit | interface | root | argv | source | grade | what | why | port | port_in | surface | rests_on | in_daodan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| debug | simplenote | VIP web server | vip | node, --inspect, ./webapp/index.js | proposal | proposto | Starts the VIP Express server under the Node inspector. | No debug script is declared for vip/; adding Node's standard --inspect flag to its start script attaches a debugger. | 4000 | vip/webapp/index.js:5 | web | vip/package.json:7, vip/webapp/index.js:5 | not measured |
+| debug | simplenote@vip | VIP web server | vip | node, --inspect, ./webapp/index.js | proposal | proposto | Starts the VIP Express server under the Node inspector. | No debug script is declared for vip/; adding Node's standard --inspect flag to its start script attaches a debugger. | 4000 | vip/webapp/index.js:5 | web | vip/package.json:7, vip/webapp/index.js:5 | not measured |
 
 ## 16. Environment variables and credentials
 
 | name | what | secret | units | used_for | read_in | required | default_in | set_in | feature |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NODE_ENV | Selects development, test, or production mode for webpack, Electron devtools, logging, and Tracks analytics. | no | simplenote | tests, starts, builds, debug | webpack.config.js:37, desktop/env.js:3, desktop/app.js:101, desktop/logger/index.js:83, desktop/logger/namespaces/index.js:17, lib/analytics/index.ts:58, lib/utils/is-dev-config/index.ts:4 | no | Makefile:34 | `[{"where": "ci", "at": ".buildkite/pipeline.yml:11", "how": "literal"}, {"where": "ci", "at": ".buildkite/pipeline.yml:22", "how": "literal"}, {"where": "script", "at": "package.json:15", "how": "literal"}, {"where": "script", "at": "Makefile:70", "how": "literal"}, {"where": "script", "at": "bin/deploy.sh:53", "how": "literal"}]` |  |
-| DEV_SERVER | Switches Electron from file://dist/index.html to the webpack dev server when set to 'true' in development. | no | simplenote | starts, debug | desktop/app.js:59 | no | Makefile:48 | `[{"where": "script", "at": "Makefile:70", "how": "literal"}]` | loading renderer from http://localhost:4000 instead of file://dist/index.html |
-| HOST | Bind host address for webpack-dev-server (defaults to 0.0.0.0). | no | simplenote | starts | Makefile:76 | no | Makefile:40 |  |  |
-| PORT | Listening HTTP port for webpack-dev-server and the VIP Express server (defaults to 4000). | no | simplenote | starts, debug | Makefile:76, vip/webapp/index.js:5 | no | vip/webapp/index.js:5 |  |  |
-| SOURCEMAP | Overrides webpack devtool source map generation. | no | simplenote | builds | webpack.config.js:49 | no |  |  | custom webpack source-map mode |
-| LOG_LEVEL | Winston log level for the Electron main process (defaults to 'warn'). | no | simplenote | starts, debug | desktop/logger/index.js:69 | no | desktop/logger/index.js:69 |  |  |
-| APPIMAGE | Set by the Linux AppImage runtime; selects AutoUpdater instead of ManualUpdater. | no | simplenote | starts | desktop/updater/index.js:13 | no |  |  | automatic electron-updater on Linux AppImage builds |
-| ELECTRON_ENABLE_LOGGING | Enables Electron stdout/stderr logging to the terminal during local development. | no | simplenote | starts, debug | README.md:17 | no |  | `[{"where": "docs", "at": "README.md:17", "how": "literal"}]` | printing Electron logs to terminal |
-| SKIP_BUILD | Skips running webpack inside Makefile packaging targets when dist/ was already built. | no | simplenote | builds, release | Makefile:86 | no | Makefile:37 | `[{"where": "ci", "at": ".buildkite/pipeline.yml:61", "how": "literal"}, {"where": "ci", "at": ".buildkite/pipeline.yml:98", "how": "literal"}, {"where": "ci", "at": ".buildkite/commands/package_windows.ps1:26", "how": "literal"}]` |  |
-| BUILDKITE_TAG | Git tag supplied by Buildkite; switches Makefile PUBLISH default from never to always. | no | simplenote | release | Makefile:57 | no |  |  | automatic publishing of electron-builder artifacts on Git tags |
-| PUBLISH | Controls electron-builder -p publish behavior (never by default, always when BUILDKITE_TAG is set). | no | simplenote | builds, release | Makefile:150, Makefile:154, Makefile:158, Makefile:162 | no | Makefile:58 |  |  |
-| SECRETS_ENCRYPTION_KEY | OpenSSL AES-256-CBC passphrase decrypting resources/secrets/config.json.enc into config-local.json in CI. | yes | simplenote | prepares, release | Makefile:223 | yes |  |  |  |
-| APP_STORE_CONNECT_API_KEY_KEY_ID | App Store Connect API Key ID used for macOS notarization and non-readonly Fastlane match. | yes | simplenote, . | release | after_sign_hook.js:41, fastlane/Fastfile:35 | yes |  | `[{"where": "template", "at": "fastlane/example.env:4", "how": "empty"}]` |  |
-| APP_STORE_CONNECT_API_KEY_ISSUER_ID | App Store Connect API Issuer ID used for macOS notarization and Fastlane. | yes | simplenote, . | release | after_sign_hook.js:46, fastlane/Fastfile:36 | yes |  | `[{"where": "template", "at": "fastlane/example.env:5", "how": "empty"}]` |  |
-| APP_STORE_CONNECT_API_KEY_KEY | App Store Connect private .p8 key material written transiently during macOS notarization. | yes | simplenote, . | release | after_sign_hook.js:7, fastlane/Fastfile:37 | yes |  | `[{"where": "template", "at": "fastlane/example.env:6", "how": "empty"}]` |  |
-| MATCH_PASSWORD | Passphrase decrypting macOS Developer ID certificates stored by Fastlane match. | yes | . | prepares, release | fastlane/Fastfile:28 | yes |  | `[{"where": "template", "at": "fastlane/example.env:7", "how": "empty"}]` |  |
-| MATCH_S3_ACCESS_KEY | AWS S3 access key for the a8c-fastlane-match certificate bucket. | yes | . | prepares, release | fastlane/Fastfile:26 | yes |  | `[{"where": "template", "at": "fastlane/example.env:8", "how": "empty"}]` |  |
-| MATCH_S3_SECRET_ACCESS_KEY | AWS S3 secret key for the a8c-fastlane-match certificate bucket. | yes | . | prepares, release | fastlane/Fastfile:27 | yes |  | `[{"where": "template", "at": "fastlane/example.env:9", "how": "empty"}]` |  |
-| SIGNTOOL_PATH | Path to Windows signtool.exe configured by setup_azure_trusted_signing.ps1 for Azure Artifact Signing. | no | simplenote | release | scripts/azure-sign.cjs:13, .buildkite/commands/package_windows.ps1:8 | yes |  |  |  |
-| AZURE_CODE_SIGNING_DLIB | Path to Azure.CodeSigning.Dlib.dll passed to signtool during Windows NSIS signing. | no | simplenote | release | scripts/azure-sign.cjs:14 | yes |  |  |  |
-| AZURE_METADATA_JSON | Path to the Azure Artifact Signing metadata JSON file passed to signtool /dmdf. | no | simplenote | release | scripts/azure-sign.cjs:15 | yes |  |  |  |
-| AZURE_TIMESTAMP_SERVER | Optional RFC 3161 timestamp server URL overriding http://timestamp.acs.microsoft.com. | no | simplenote | release | scripts/azure-sign.cjs:38 | no | scripts/azure-sign.cjs:17 |  |  |
-| FASTLANE_USER | Apple Developer account email assigned to ENV['FASTLANE_USER'] by the unused Fastlane helper prompt_user_for_app_store_connect_credentials. | no | . | release | fastlane/lib/helpers.rb:47 | no |  | `[{"where": "script", "at": "fastlane/lib/helpers.rb:47", "how": "reference"}]` |  |
-| CI | Indicates CI execution, switching decrypt_conf to non-interactive SECRETS_ENCRYPTION_KEY and enforcing Windows signing. | no | simplenote | prepares, release | Makefile:210, scripts/azure-sign.cjs:93 | no |  |  |  |
-| HOME | User home directory used to locate ~/.a8c-apps/simplenote-electron.env for macOS notarization. | no | simplenote | release | after_sign_hook.js:28 | no |  |  |  |
+| NODE_ENV | Selects development, test, or production mode for webpack, Electron devtools, logging, and Tracks analytics. | no | simplenote@. | tests, starts, builds, debug | webpack.config.js:37, desktop/env.js:3, desktop/app.js:101, desktop/logger/index.js:83, desktop/logger/namespaces/index.js:17, lib/analytics/index.ts:58, lib/utils/is-dev-config/index.ts:4 | no | Makefile:34 | `[{"where": "ci", "at": ".buildkite/pipeline.yml:11", "how": "literal"}, {"where": "ci", "at": ".buildkite/pipeline.yml:22", "how": "literal"}, {"where": "script", "at": "package.json:15", "how": "literal"}, {"where": "script", "at": "Makefile:70", "how": "literal"}, {"where": "script", "at": "bin/deploy.sh:53", "how": "literal"}]` |  |
+| DEV_SERVER | Switches Electron from file://dist/index.html to the webpack dev server when set to 'true' in development. | no | simplenote@. | starts, debug | desktop/app.js:59 | no | Makefile:48 | `[{"where": "script", "at": "Makefile:70", "how": "literal"}]` | loading renderer from http://localhost:4000 instead of file://dist/index.html |
+| HOST | Bind host address for webpack-dev-server (defaults to 0.0.0.0). | no | simplenote@. | starts | Makefile:76 | no | Makefile:40 |  |  |
+| PORT | Listening HTTP port for webpack-dev-server and the VIP Express server (defaults to 4000). | no | simplenote@. | starts, debug | Makefile:76, vip/webapp/index.js:5 | no | vip/webapp/index.js:5 |  |  |
+| SOURCEMAP | Overrides webpack devtool source map generation. | no | simplenote@. | builds | webpack.config.js:49 | no |  |  | custom webpack source-map mode |
+| LOG_LEVEL | Winston log level for the Electron main process (defaults to 'warn'). | no | simplenote@. | starts, debug | desktop/logger/index.js:69 | no | desktop/logger/index.js:69 |  |  |
+| APPIMAGE | Set by the Linux AppImage runtime; selects AutoUpdater instead of ManualUpdater. | no | simplenote@. | starts | desktop/updater/index.js:13 | no |  |  | automatic electron-updater on Linux AppImage builds |
+| ELECTRON_ENABLE_LOGGING | Enables Electron stdout/stderr logging to the terminal during local development. | no | simplenote@. | starts, debug | README.md:17 | no |  | `[{"where": "docs", "at": "README.md:17", "how": "literal"}]` | printing Electron logs to terminal |
+| SKIP_BUILD | Skips running webpack inside Makefile packaging targets when dist/ was already built. | no | simplenote@. | builds, release | Makefile:86 | no | Makefile:37 | `[{"where": "ci", "at": ".buildkite/pipeline.yml:61", "how": "literal"}, {"where": "ci", "at": ".buildkite/pipeline.yml:98", "how": "literal"}, {"where": "ci", "at": ".buildkite/commands/package_windows.ps1:26", "how": "literal"}]` |  |
+| BUILDKITE_TAG | Git tag supplied by Buildkite; switches Makefile PUBLISH default from never to always. | no | simplenote@. | release | Makefile:57 | no |  |  | automatic publishing of electron-builder artifacts on Git tags |
+| PUBLISH | Controls electron-builder -p publish behavior (never by default, always when BUILDKITE_TAG is set). | no | simplenote@. | builds, release | Makefile:150, Makefile:154, Makefile:158, Makefile:162 | no | Makefile:58 |  |  |
+| SECRETS_ENCRYPTION_KEY | OpenSSL AES-256-CBC passphrase decrypting resources/secrets/config.json.enc into config-local.json in CI. | yes | simplenote@. | prepares, release | Makefile:223 | yes |  |  |  |
+| APP_STORE_CONNECT_API_KEY_KEY_ID | App Store Connect API Key ID used for macOS notarization and non-readonly Fastlane match. | yes | simplenote@. | release | after_sign_hook.js:41, fastlane/Fastfile:35 | yes |  | `[{"where": "template", "at": "fastlane/example.env:4", "how": "empty"}]` |  |
+| APP_STORE_CONNECT_API_KEY_ISSUER_ID | App Store Connect API Issuer ID used for macOS notarization and Fastlane. | yes | simplenote@. | release | after_sign_hook.js:46, fastlane/Fastfile:36 | yes |  | `[{"where": "template", "at": "fastlane/example.env:5", "how": "empty"}]` |  |
+| APP_STORE_CONNECT_API_KEY_KEY | App Store Connect private .p8 key material written transiently during macOS notarization. | yes | simplenote@. | release | after_sign_hook.js:7, fastlane/Fastfile:37 | yes |  | `[{"where": "template", "at": "fastlane/example.env:6", "how": "empty"}]` |  |
+| MATCH_PASSWORD | Passphrase decrypting macOS Developer ID certificates stored by Fastlane match. | yes | .@bundler | prepares, release | fastlane/Fastfile:28 | yes |  | `[{"where": "template", "at": "fastlane/example.env:7", "how": "empty"}]` |  |
+| MATCH_S3_ACCESS_KEY | AWS S3 access key for the a8c-fastlane-match certificate bucket. | yes | .@bundler | prepares, release | fastlane/Fastfile:26 | yes |  | `[{"where": "template", "at": "fastlane/example.env:8", "how": "empty"}]` |  |
+| MATCH_S3_SECRET_ACCESS_KEY | AWS S3 secret key for the a8c-fastlane-match certificate bucket. | yes | .@bundler | prepares, release | fastlane/Fastfile:27 | yes |  | `[{"where": "template", "at": "fastlane/example.env:9", "how": "empty"}]` |  |
+| SIGNTOOL_PATH | Path to Windows signtool.exe configured by setup_azure_trusted_signing.ps1 for Azure Artifact Signing. | no | simplenote@. | release | scripts/azure-sign.cjs:13, .buildkite/commands/package_windows.ps1:8 | yes |  |  |  |
+| AZURE_CODE_SIGNING_DLIB | Path to Azure.CodeSigning.Dlib.dll passed to signtool during Windows NSIS signing. | no | simplenote@. | release | scripts/azure-sign.cjs:14 | yes |  |  |  |
+| AZURE_METADATA_JSON | Path to the Azure Artifact Signing metadata JSON file passed to signtool /dmdf. | no | simplenote@. | release | scripts/azure-sign.cjs:15 | yes |  |  |  |
+| AZURE_TIMESTAMP_SERVER | Optional RFC 3161 timestamp server URL overriding http://timestamp.acs.microsoft.com. | no | simplenote@. | release | scripts/azure-sign.cjs:38 | no | scripts/azure-sign.cjs:17 |  |  |
+| FASTLANE_USER | Apple Developer account email assigned to ENV['FASTLANE_USER'] by the unused Fastlane helper prompt_user_for_app_store_connect_credentials. | no | .@bundler | release | fastlane/lib/helpers.rb:47 | no |  | `[{"where": "script", "at": "fastlane/lib/helpers.rb:47", "how": "reference"}]` |  |
+| CI | Indicates CI execution, switching decrypt_conf to non-interactive SECRETS_ENCRYPTION_KEY and enforcing Windows signing. | no | simplenote@. | prepares, release | Makefile:210, scripts/azure-sign.cjs:93 | no |  |  |  |
+| HOME | User home directory used to locate ~/.a8c-apps/simplenote-electron.env for macOS notarization. | no | simplenote@. | release | after_sign_hook.js:28 | no |  |  |  |
 | IMAGE_ID | Buildkite macOS Xcode VM image identifier derived from .xcode-version. | no |  | release | .buildkite/pipeline.yml:47 | no |  | `[{"where": "script", "at": ".buildkite/shared-pipeline-vars:11", "how": "reference"}]` |  |
 | CI_TOOLKIT_PLUGIN | Pinned automattic/a8c-ci-toolkit Buildkite plugin reference interpolated into packaging steps. | no |  | release | .buildkite/pipeline.yml:49, .buildkite/pipeline.yml:73, .buildkite/pipeline.yml:89 | no |  | `[{"where": "script", "at": ".buildkite/shared-pipeline-vars:12", "how": "reference"}]` |  |
 | NVM_PLUGIN | Pinned automattic/nvm Buildkite plugin reference installing Node from .nvmrc across all CI steps. | no |  | tests, builds, release | .buildkite/pipeline.yml:13, .buildkite/pipeline.yml:24, .buildkite/pipeline.yml:50, .buildkite/pipeline.yml:74, .buildkite/pipeline.yml:90 | no |  | `[{"where": "script", "at": ".buildkite/shared-pipeline-vars:13", "how": "reference"}]` |  |
@@ -1236,12 +1236,13 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| simplenote | No automated browser or Electron E2E UI tests exist for the desktop or web interfaces | All 26 Jest tests run under jsdom; manual verification uses TESTING-CHECKLIST.md. | no_ui_tests |
-| simplenote | The vip/ web server module has no tests | vip/ contains only package.json and the 9-line Express static host vip/webapp/index.js. | no_tests |
-| simplenote | Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf) | Lint, format, deploy, and secret-encryption commands are outside the five command kinds. | other_kind |
-| . | RuboCop Ruby linting (configured by Gemfile and .rubocop.yml) | Linting is outside the five command kinds. | other_kind |
-| simplenote | No seeded or self-registerable test account is available for local exploration | README.md:9 and AGENTS.md:37 note that local development requires a pre-existing account on Automattic's test server or decrypted production credentials because email-first signup cannot create accounts in the test database. | no_test_account |
-| simplenote | Real Simperium, Simplenote backend, WordPress.com, Apple Developer, AWS S3, and Azure Artifact Signing accounts | Authentication, real-time note sync, macOS signing/notarization, and Windows code signing all rely on external Automattic and cloud accounts. | external_account_required |
-| simplenote | Development Simperium credentials in config.json (app_id, app_key), inline config JSON in bin/deploy.sh:46, and hardcoded Sentry DSN in lib/state/analytics/middleware.ts:64 | Values in config.json were never inspected or copied; only key names and file locations are cited. | secret_in_source |
-| simplenote | Buildkite plugin automattic/a8c-ci-toolkit scripts (install_gems, setup_azure_trusted_signing.ps1), ~/.a8c-apps/simplenote-electron.env, and external App Engine host app.simplenote.com | Referenced by CI, after_sign_hook.js, fastlane/Fastfile, and lib/boot.ts but defined outside this checkout. | outside_repository |
-| simplenote | System-level packaging prerequisites across OSes (rpm, icnsutils on Linux; mono, wine, makensis on macOS for Windows; Chocolatey make on Windows) | Documented in README.md:42, docs/packaging.md, and .buildkite/commands/package_windows.ps1:14 as host prerequisites outside the npm/Bundler manifests. | not_established |
+| simplenote@. | No automated browser or Electron E2E UI tests exist for the desktop or web interfaces | All 26 Jest tests run under jsdom; manual verification uses TESTING-CHECKLIST.md. | no_ui_tests |
+| simplenote@. | The vip/ web server module has no tests | vip/ contains only package.json and the 9-line Express static host vip/webapp/index.js. | no_tests |
+| simplenote@. | Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf) | Lint, format, deploy, and secret-encryption commands are outside the five command kinds. | other_kind |
+| .@bundler | RuboCop Ruby linting (configured by Gemfile and .rubocop.yml) | Linting is outside the five command kinds. | other_kind |
+| simplenote@. | No seeded or self-registerable test account is available for local exploration | README.md:9 and AGENTS.md:37 note that local development requires a pre-existing account on Automattic's test server or decrypted production credentials because email-first signup cannot create accounts in the test database. | no_test_account |
+| simplenote@. | Real Simperium, Simplenote backend, WordPress.com, Apple Developer, AWS S3, and Azure Artifact Signing accounts | Authentication, real-time note sync, macOS signing/notarization, and Windows code signing all rely on external Automattic and cloud accounts. | external_account_required |
+| simplenote@. | Development Simperium credentials in config.json (app_id, app_key), inline config JSON in bin/deploy.sh:46, and hardcoded Sentry DSN in lib/state/analytics/middleware.ts:64 | Values in config.json were never inspected or copied; only key names and file locations are cited. | secret_in_source |
+| simplenote@. | Buildkite plugin automattic/a8c-ci-toolkit scripts (install_gems, setup_azure_trusted_signing.ps1), ~/.a8c-apps/simplenote-electron.env, and external App Engine host app.simplenote.com | Referenced by CI, after_sign_hook.js, fastlane/Fastfile, and lib/boot.ts but defined outside this checkout. | outside_repository |
+| simplenote@. | System-level packaging prerequisites across OSes (rpm, icnsutils on Linux; mono, wine, makensis on macOS for Windows; Chocolatey make on Windows) | Documented in README.md:42, docs/packaging.md, and .buildkite/commands/package_windows.ps1:14 as host prerequisites outside the npm/Bundler manifests. | not_established |
+| simplenote@vip | No dedicated tests command declared for simplenote@vip. | Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared. | no_tests |

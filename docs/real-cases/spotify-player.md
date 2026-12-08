@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 44 |
 | flows | 16 |
 | flow steps | 110 |
-| modules | 2 |
+| modules | 3 |
 | entry points | 36 |
 | routes joined to callers | 2 |
 | external calls | 16 |
@@ -616,10 +616,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| spotify_player | tui | spotify_player | cargo | spotify_player/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:21"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/cd.yml:40"}]` | cargo, clap, clap_complete, crossterm, librespot, ratatui, ratatui-image, image, reqwest, reqwest-middleware, rspotify, rust, rustls, tokio, serde, serde_json, toml, config_parser2, tracing, tracing-subscriber, souvlaki, winit, windows, clipboard-win, notify-rust, daemonize, rustfft, fuzzy-matcher, flume, parking_lot, ttl_cache, chrono, regex, anyhow, wiremock, docker, nix, cross, github-actions | `{"command": "cargo test --no-default-features --features ${{ env.RUST_FEATURES }}", "declared_in": ".github/workflows/ci.yml:54", "runner": "cargo test", "source": "ci"}` | yes | Terminal Spotify client with a ratatui interface, CLI subcommands, an optional daemon and Spotify Connect streaming. |
-| lyric_finder | library | lyric_finder | cargo | lyric_finder/Cargo.toml |  | rust |  | cargo, html5ever, markup5ever_rcdom, reqwest, rust, serde, anyhow, log, tokio, env_logger |  | no | A library that searches and fetches the lyrics of a song. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains | test |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of spotify-player. |  |  |  |
+| spotify_player | module | app | tui | yes | spotify_player | cargo | spotify_player/Cargo.toml | rust | cargo, clap, clap_complete, crossterm, librespot, ratatui, ratatui-image, image, reqwest, reqwest-middleware, rspotify, rust, rustls, tokio, serde, serde_json, toml, config_parser2, tracing, tracing-subscriber, souvlaki, winit, windows, clipboard-win, notify-rust, daemonize, rustfft, fuzzy-matcher, flume, parking_lot, ttl_cache, chrono, regex, anyhow, wiremock, docker, nix, cross, github.actions | Terminal Spotify client with a ratatui interface, CLI subcommands, an optional daemon and Spotify Connect streaming. | Cargo.lock | `[{"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:21"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/cd.yml:40"}]` | `{"command": "cargo test --no-default-features --features ${{ env.RUST_FEATURES }}", "declared_in": ".github/workflows/ci.yml:54", "runner": "cargo test", "source": "ci"}` |
+| lyric_finder | module | library |  | no | lyric_finder | cargo | lyric_finder/Cargo.toml | rust | cargo, html5ever, markup5ever_rcdom, reqwest, rust, serde, anyhow, log, tokio, env_logger | A library that searches and fetches the lyrics of a song. |  |  |  |
 
 ## 7. Edges between modules
 

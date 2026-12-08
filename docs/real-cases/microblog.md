@@ -1550,9 +1550,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | web | . | pip | requirements.txt |  | python, markup, javascript, shell, ruby | `[{"tool": "python", "version": "slim (image tag without a version)", "declared_in": "Dockerfile"}]` | python, flask, jinja, werkzeug, click, flask-sqlalchemy, sqlalchemy, flask-migrate, alembic, mako, flask-login, flask-mail, flask-moment, momentjs, flask-babel, babel, flask-wtf, wtforms, email-validator, flask-httpauth, pyjwt, elasticsearch, redis, rq, requests, langdetect, python-dotenv, psycopg2, pymysql, cryptography, gunicorn, bootstrap, httpie, aiosmtpd, unittest, sqlite, postgresql, mysql, gravatar, pybabel, docker, bash, nginx, supervisor, vagrant, virtualbox | `{"command": "./boot.sh", "declared_in": "Dockerfile", "port": 5000}` | `{"command": "python tests.py", "declared_in": "tests.py:106", "runner": "unittest", "source": "convention"}` | yes | Microblog, the Flask social blogging app of the Flask Mega-Tutorial, with its RQ task worker, mail, search and translation. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | app | web | yes | . | pip | requirements.txt |  | python, markup, javascript, shell, ruby | `[{"tool": "python", "version": "slim (image tag without a version)", "declared_in": "Dockerfile"}]` | python, flask, jinja, werkzeug, click, flask-sqlalchemy, sqlalchemy, flask-migrate, alembic, mako, flask-login, flask-mail, flask-moment, momentjs, flask-babel, babel, flask-wtf, wtforms, email-validator, flask-httpauth, pyjwt, elasticsearch, redis, rq, requests, langdetect, python-dotenv, psycopg2, pymysql, cryptography, gunicorn, bootstrap, httpie, aiosmtpd, unittest, sqlite, postgresql, mysql, gravatar, pybabel, docker, bash, nginx, supervisor, vagrant, virtualbox | `{"command": "./boot.sh", "declared_in": "Dockerfile", "port": 5000}` | `{"command": "python tests.py", "declared_in": "tests.py:106", "runner": "unittest", "source": "convention"}` | Microblog, the Flask social blogging app of the Flask Mega-Tutorial, with its RQ task worker, mail, search and translation. |
 
 ## 7. Edges between modules
 

@@ -252,17 +252,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | target_frameworks | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LibSE | library | src/libse | dotnet | src/libse/LibSE.csproj |  | csharp, xml | dotnet, nuget, skiasharp, utf.unknown | netstandard2.1, net10.0 | no | Core subtitle library that reads, writes and converts hundreds of subtitle formats, shared by the editor and SeConv. |
-| LibUiLogic | library | src/libuilogic | dotnet | src/libuilogic/LibUiLogic.csproj |  | csharp, xml | dotnet, nuget, communitytoolkit.mvvm, harfbuzz, hunspell | net10.0 | no | UI-independent application logic (spell checking, OCR, text shaping) shared by the Avalonia editor and SeConv. |
-| SeConv | cli | src/seconv | dotnet | src/seconv/SeConv.csproj |  | csharp, xml | dotnet, nuget, spectre.console, skiasharp | net10.0 | yes | Headless seconv command-line tool that batch converts subtitle files between formats. |
-| UI | desktop | src/ui | dotnet | src/ui/UI.csproj | src/ui/packages.lock.json | csharp, xml | dotnet, nuget, avalonia, ffmpeg, mpv, skiasharp | net10.0 | yes | Cross-platform Avalonia Subtitle Edit desktop application for editing and timing subtitles with video preview. |
-| UITests | test | tests/UI | dotnet | tests/UI/UITests.csproj |  | csharp, xml | dotnet, nuget, xunit, avalonia.headless | net10.0 | no | xUnit and Avalonia Headless tests of the desktop application's features and logic. |
-| UiBenchmarks | benchmark | tests/benchmarks | dotnet | tests/benchmarks/UiBenchmarks.csproj |  | csharp, xml | dotnet, nuget, benchmarkdotnet, avalonia.headless | net10.0 | no | BenchmarkDotNet benchmarks of hot paths in the library and the editor. |
-| LibSETests | test | tests/libse | dotnet | tests/libse/LibSETests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | no | xUnit tests of the LibSE subtitle library. |
-| LibUiLogicTests | test | tests/libuilogic | dotnet | tests/libuilogic/LibUiLogicTests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | no | xUnit tests of the LibUiLogic shared logic. |
-| SeConvTests | test | tests/seconv | dotnet | tests/seconv/SeConvTests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | no | xUnit tests of the SeConv command-line converter. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | target_frameworks | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LibSE | module | library |  | no | src/libse | dotnet | src/libse/LibSE.csproj |  | csharp, xml | dotnet, nuget, skiasharp, utf.unknown | netstandard2.1, net10.0 | Core subtitle library that reads, writes and converts hundreds of subtitle formats, shared by the editor and SeConv. |
+| LibUiLogic | module | library |  | no | src/libuilogic | dotnet | src/libuilogic/LibUiLogic.csproj |  | csharp, xml | dotnet, nuget, communitytoolkit.mvvm, harfbuzz, hunspell | net10.0 | UI-independent application logic (spell checking, OCR, text shaping) shared by the Avalonia editor and SeConv. |
+| SeConv | module | cli |  | yes | src/seconv | dotnet | src/seconv/SeConv.csproj |  | csharp, xml | dotnet, nuget, spectre.console, skiasharp | net10.0 | Headless seconv command-line tool that batch converts subtitle files between formats. |
+| UI | module | app | desktop | yes | src/ui | dotnet | src/ui/UI.csproj | src/ui/packages.lock.json | csharp, xml | dotnet, nuget, avalonia, ffmpeg, mpv, skiasharp | net10.0 | Cross-platform Avalonia Subtitle Edit desktop application for editing and timing subtitles with video preview. |
+| UITests | support | test |  | no | tests/UI | dotnet | tests/UI/UITests.csproj |  | csharp, xml | dotnet, nuget, xunit, avalonia.headless | net10.0 | xUnit and Avalonia Headless tests of the desktop application's features and logic. |
+| UiBenchmarks | support | benchmark |  | no | tests/benchmarks | dotnet | tests/benchmarks/UiBenchmarks.csproj |  | csharp, xml | dotnet, nuget, benchmarkdotnet, avalonia.headless | net10.0 | BenchmarkDotNet benchmarks of hot paths in the library and the editor. |
+| LibSETests | support | test |  | no | tests/libse | dotnet | tests/libse/LibSETests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | xUnit tests of the LibSE subtitle library. |
+| LibUiLogicTests | support | test |  | no | tests/libuilogic | dotnet | tests/libuilogic/LibUiLogicTests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | xUnit tests of the LibUiLogic shared logic. |
+| SeConvTests | support | test |  | no | tests/seconv | dotnet | tests/seconv/SeConvTests.csproj |  | csharp, xml | dotnet, nuget, xunit | net10.0 | xUnit tests of the SeConv command-line converter. |
 
 ## 7. Edges between modules
 

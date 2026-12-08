@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 47 |
 | flows | 23 |
 | flow steps | 121 |
-| modules | 47 |
+| modules | 38 |
 | entry points | 33 |
 | routes joined to callers | 0 |
 | external calls | 9 |
@@ -845,186 +845,177 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| : | workspace | . | gradle | build.gradle.kts |  | kotlin, toml, properties, yaml, shell | `[{"tool": "gradle", "version": "9.7.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"}, {"tool": "java", "version": "17 or later", "declared_in": "settings.gradle.kts:85"}, {"tool": "java", "version": "21 (zulu)", "declared_in": ".github/workflows/Build.yaml:37"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/Release.yml:34"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/NightlyBaselineProfiles.yaml:37"}, {"tool": "java", "version": "openjdk-17", "declared_in": "kokoro/build.sh:40"}]` | gradle, gradle-version-catalog, android-gradle-plugin, kotlin-gradle-plugin, ksp, hilt, room, spotless, dependency-guard, roborazzi, baseline-profile, firebase, oss-licenses, github-actions, kokoro, renovate, develocity | no | Gradle root of Now in Android: applies the root convention plugin, declares the plugins of the subprojects and includes the build-logic build; no product code of its own. |
-| :app | android | app | gradle | app/build.gradle.kts |  | kotlin, xml | `[{"tool": "android-sdk", "version": "compileSdk 37, targetSdk 36, minSdk 24", "declared_in": "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:38"}]` | android, kotlin, jetpack-compose, material3, material3-adaptive, navigation3, hilt, ksp, coil, kotlinx-serialization, kotlinx-coroutines, splashscreen, profileinstaller, baseline-profile, jankstats, firebase-analytics, firebase-crashlytics, firebase-performance, oss-licenses, dependency-guard, jacoco, robolectric, roborazzi, espresso, compose-ui-test, junit4, r8 | yes | The Now in Android app: a Jetpack Compose news reader for Android with For You, Interests, Bookmarks, Search and Settings screens, in demo and prod flavors. |
-| :app-nia-catalog | example | app-nia-catalog | gradle | app-nia-catalog/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, activity-compose, dependency-guard | no | Catalog app that shows the components of the Now in Android design system on a device. |
-| :benchmarks | benchmark | benchmarks | gradle | benchmarks/build.gradle.kts |  | kotlin, xml |  | android, kotlin, macrobenchmark, baseline-profile, uiautomator, androidx-test, espresso, gradle-managed-devices | no | Macrobenchmarks and baseline profile generators run against :app on a managed device. |
-| :core | workspace | core | gradle |  |  |  |  |  | no | Folder that groups the core subprojects; no build file of its own. |
-| :core:analytics | library | core/analytics | gradle | core/analytics/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, firebase-analytics | no | Analytics helper interface with a Firebase Analytics implementation in prod and a logging stub in demo. |
-| :core:common | library | core/common | gradle | core/common/build.gradle.kts |  | kotlin |  | kotlin-jvm, kotlinx-coroutines, hilt, junit4, turbine, kotlinx-coroutines-test | no | Shared Kotlin code: coroutine dispatchers and scopes, the Result wrapper and their Hilt modules. |
-| :core:data | library | core/data | gradle | core/data/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt, kotlinx-serialization, kotlinx-datetime, kotlinx-coroutines, jacoco, junit4 | no | Repositories that sync news, topics and user data between the network, the Room database and the DataStore. |
-| :core:data-test | test | core/data-test | gradle | core/data-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing | no | Fake repositories and a Hilt test module that replace :core:data in tests. |
-| :core:database | library | core/database | gradle | core/database/build.gradle.kts |  | kotlin, xml, json |  | android, kotlin, room, sqlite, fts4, ksp, hilt, kotlinx-datetime, jacoco, androidx-test | no | The Room database of news resources and topics with its DAOs, full-text search tables and migrations. |
-| :core:datastore | library | core/datastore | gradle | core/datastore/build.gradle.kts |  | kotlin, xml |  | android, kotlin, datastore, protobuf-kotlin-lite, hilt, jacoco, junit4 | no | Proto DataStore of the user preferences, with its serializer and data source. |
-| :core:datastore-proto | library | core/datastore-proto | gradle | core/datastore-proto/build.gradle.kts |  | protobuf, kotlin |  | protobuf, protoc, protobuf-kotlin-lite, kotlin-jvm | no | Protocol Buffers schema of the user preferences, compiled to Kotlin lite classes. |
-| :core:datastore-test | test | core/datastore-test | gradle | core/datastore-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, datastore, hilt-testing | no | In-memory DataStore and Hilt test module that replace :core:datastore in tests. |
-| :core:designsystem | library | core/designsystem | gradle | core/designsystem/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, material3, coil, roborazzi, robolectric, jacoco, android-lint, material3-adaptive, compose-ui-test, hilt-testing | no | The Now in Android design system: Compose theme, colors, typography, icons and components. |
-| :core:domain | library | core/domain | gradle | core/domain/build.gradle.kts |  | kotlin, xml |  | android, kotlin, javax-inject, kotlinx-coroutines, jacoco, junit4 | no | Use cases that combine repositories: followable topics, user news resources, search contents and recent searches. |
-| :core:model | library | core/model | gradle | core/model/build.gradle.kts |  | kotlin |  | kotlin-jvm, kotlinx-datetime | no | Kotlin data classes of the domain model: news resources, topics, user data and preferences. |
-| :core:navigation | library | core/navigation | gradle | core/navigation/build.gradle.kts |  | kotlin |  | android, kotlin, navigation3, jetpack-compose, kotlinx-serialization, hilt, junit4, lifecycle-viewmodel, savedstate, truth | no | Navigation 3 state and navigator shared by the app and the feature modules. |
-| :core:network | library | core/network | gradle | core/network/build.gradle.kts |  | kotlin, xml, json |  | android, kotlin, retrofit, okhttp, kotlinx-serialization, kotlinx-datetime, coil, hilt, jacoco, junit4 | no | Network data source of news and topics: a Retrofit client in prod and a demo source reading bundled JSON. |
-| :core:notifications | library | core/notifications | gradle | core/notifications/build.gradle.kts |  | kotlin, xml |  | android, kotlin, androidx-core, hilt | no | Notifier that posts news notifications to the system tray, with a no-op variant in demo. |
-| :core:screenshot-testing | test | core/screenshot-testing | gradle | core/screenshot-testing/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, roborazzi, robolectric, compose-ui-test, activity-compose, roborazzi-accessibility-check | no | Helpers for Roborazzi screenshot tests across themes, devices and font scales. |
-| :core:testing | test | core/testing | gradle | core/testing/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing, kotlinx-coroutines-test, junit4, androidx-test | no | Test support shared by the modules: test dispatchers, rules, the Hilt test runner and test data. |
-| :core:ui | library | core/ui | gradle | core/ui/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, coil, androidx-browser, jankstats, jacoco, compose-ui-test | no | Compose UI shared by the features: news resource cards, feeds, analytics and JankStats helpers. |
-| :feature | workspace | feature | gradle |  |  |  |  |  | no | Folder that groups the feature subprojects; no build file of its own. |
-| :feature:foryou | workspace | feature/foryou | gradle |  |  |  |  |  | no | Folder of the For You feature's api and impl subprojects; no build file of its own. |
-| :feature:foryou:api | library | feature/foryou/api | gradle | feature/foryou/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | no | Navigation key of the For You screen. |
-| :feature:foryou:impl | library | feature/foryou/impl | gradle | feature/foryou/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, accompanist-permissions, roborazzi, robolectric, compose-ui-test, junit4, activity-compose, hilt-testing | no | The For You screen: onboarding with topic selection and the personalised news feed, with its view model. |
-| :feature:interests | workspace | feature/interests | gradle |  |  |  |  |  | no | Folder of the Interests feature's api and impl subprojects; no build file of its own. |
-| :feature:interests:api | library | feature/interests/api | gradle | feature/interests/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | no | Navigation key of the Interests screen. |
-| :feature:interests:impl | library | feature/interests/impl | gradle | feature/interests/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, material3-adaptive, hilt, lifecycle-viewmodel, navigation3, robolectric, compose-ui-test, jacoco, junit4, espresso, hilt-testing, navigation-testing | no | The Interests screen that lists topics to follow, with its view model and adaptive list-detail layout. |
-| :feature:bookmarks | workspace | feature/bookmarks | gradle |  |  |  |  |  | no | Folder of the Bookmarks feature's api and impl subprojects; no build file of its own. |
-| :feature:bookmarks:api | library | feature/bookmarks/api | gradle | feature/bookmarks/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | no | Navigation key of the Bookmarks screen. |
-| :feature:bookmarks:impl | library | feature/bookmarks/impl | gradle | feature/bookmarks/impl/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, junit4 | no | The Bookmarks screen of saved news resources, with its view model. |
-| :feature:topic | workspace | feature/topic | gradle |  |  |  |  |  | no | Folder of the Topic feature's api and impl subprojects; no build file of its own. |
-| :feature:topic:api | library | feature/topic/api | gradle | feature/topic/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, navigation3, kotlinx-serialization | no | Navigation key and entry of the Topic screen. |
-| :feature:topic:impl | library | feature/topic/impl | gradle | feature/topic/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, jacoco, junit4 | no | The Topic screen with a topic's details and news, with its view model. |
-| :feature:search | workspace | feature/search | gradle |  |  |  |  |  | no | Folder of the Search feature's api and impl subprojects; no build file of its own. |
-| :feature:search:api | library | feature/search/api | gradle | feature/search/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | no | Navigation key of the Search screen. |
-| :feature:search:impl | library | feature/search/impl | gradle | feature/search/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, jacoco, junit4 | no | The Search screen over news and topics with recent queries, with its view model. |
-| :feature:settings | workspace | feature/settings | gradle |  |  |  |  |  | no | Folder of the Settings feature subproject; no build file of its own. |
-| :feature:settings:impl | library | feature/settings/impl | gradle | feature/settings/impl/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, oss-licenses, compose-ui-test, jacoco, junit4, appcompat | no | The Settings dialog for theme, dynamic color and dark mode, with links to licenses and policies. |
-| :lint | plugin | lint | gradle | lint/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "17", "declared_in": "lint/build.gradle.kts:26"}]` | kotlin-jvm, android-lint-api, lint-tests, junit4 | no | Custom Android Lint rules of the project (design system usage, test method names) with their issue registry. |
-| :sync | workspace | sync | gradle |  |  |  |  |  | no | Folder that groups the sync subprojects; no build file of its own. |
-| :sync:work | library | sync/work | gradle | sync/work/build.gradle.kts |  | kotlin, xml |  | android, kotlin, workmanager, hilt-work, hilt, firebase-cloud-messaging, kotlinx-coroutines, jacoco, work-testing, hilt-testing | no | WorkManager sync: the worker that syncs repositories, its initializer and the Firebase Cloud Messaging subscriber in prod. |
-| :sync:sync-test | test | sync/sync-test | gradle | sync/sync-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing | no | Hilt test module with a sync manager that never syncs, for tests. |
-| :ui-test-hilt-manifest | test | ui-test-hilt-manifest | gradle | ui-test-hilt-manifest/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt | no | Android manifest with a Hilt component activity used by Compose UI tests. |
-| :build-logic | workspace | build-logic | gradle |  |  | kotlin |  | gradle, gradle-version-catalog | no | The included build that holds the convention plugins; settings and properties only. |
-| :build-logic:convention | plugin | build-logic/convention | gradle | build-logic/convention/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "17", "declared_in": "build-logic/convention/build.gradle.kts:29"}]` | gradle-kotlin-dsl, gradle-plugin-development, android-gradle-plugin, kotlin-gradle-plugin, compose-compiler-gradle-plugin, ksp, room-gradle-plugin, firebase-crashlytics-gradle, firebase-perf-plugin, spotless, jacoco, gradle-managed-devices, android-lint, truth | no | Gradle convention plugins that configure the Android applications, libraries, features, Compose, Hilt, Room, Jacoco and lint for the subprojects. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| : | support | workspace |  | no | . | gradle | build.gradle.kts |  | kotlin, toml, properties, yaml, shell | `[{"tool": "gradle", "version": "9.7.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"}, {"tool": "java", "version": "17 or later", "declared_in": "settings.gradle.kts:85"}, {"tool": "java", "version": "21 (zulu)", "declared_in": ".github/workflows/Build.yaml:37"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/Release.yml:34"}, {"tool": "java", "version": "17 (zulu)", "declared_in": ".github/workflows/NightlyBaselineProfiles.yaml:37"}, {"tool": "java", "version": "openjdk-17", "declared_in": "kokoro/build.sh:40"}]` | gradle, gradle-version-catalog, android-gradle-plugin, kotlin-gradle-plugin, ksp, hilt, room, spotless, dependency-guard, roborazzi, baseline-profile, firebase, oss-licenses, github.actions, kokoro, renovate, develocity | Gradle root of Now in Android: applies the root convention plugin, declares the plugins of the subprojects and includes the build-logic build; no product code of its own. |
+| :app | module | app | android | yes | app | gradle | app/build.gradle.kts |  | kotlin, xml | `[{"tool": "android-sdk", "version": "compileSdk 37, targetSdk 36, minSdk 24", "declared_in": "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/KotlinAndroid.kt:38"}]` | android, kotlin, jetpack-compose, material3, material3-adaptive, navigation3, hilt, ksp, coil, kotlinx-serialization, kotlinx-coroutines, splashscreen, profileinstaller, baseline-profile, jankstats, firebase-analytics, firebase-crashlytics, firebase-performance, oss-licenses, dependency-guard, jacoco, robolectric, roborazzi, espresso, compose-ui-test, junit, r8 | The Now in Android app: a Jetpack Compose news reader for Android with For You, Interests, Bookmarks, Search and Settings screens, in demo and prod flavors. |
+| :app-nia-catalog | support | example |  | no | app-nia-catalog | gradle | app-nia-catalog/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, activity-compose, dependency-guard | Catalog app that shows the components of the Now in Android design system on a device. |
+| :benchmarks | support | benchmark |  | no | benchmarks | gradle | benchmarks/build.gradle.kts |  | kotlin, xml |  | android, kotlin, macrobenchmark, baseline-profile, uiautomator, androidx-test, espresso, gradle-managed-devices | Macrobenchmarks and baseline profile generators run against :app on a managed device. |
+| :core:analytics | module | library |  | no | core/analytics | gradle | core/analytics/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, firebase-analytics | Analytics helper interface with a Firebase Analytics implementation in prod and a logging stub in demo. |
+| :core:common | module | library |  | no | core/common | gradle | core/common/build.gradle.kts |  | kotlin |  | kotlin-jvm, kotlinx-coroutines, hilt, junit, turbine, kotlinx-coroutines-test | Shared Kotlin code: coroutine dispatchers and scopes, the Result wrapper and their Hilt modules. |
+| :core:data | module | library |  | no | core/data | gradle | core/data/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt, kotlinx-serialization, kotlinx-datetime, kotlinx-coroutines, jacoco, junit | Repositories that sync news, topics and user data between the network, the Room database and the DataStore. |
+| :core:data-test | support | test |  | no | core/data-test | gradle | core/data-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing | Fake repositories and a Hilt test module that replace :core:data in tests. |
+| :core:database | module | library |  | no | core/database | gradle | core/database/build.gradle.kts |  | kotlin, xml, json |  | android, kotlin, room, sqlite, fts4, ksp, hilt, kotlinx-datetime, jacoco, androidx-test | The Room database of news resources and topics with its DAOs, full-text search tables and migrations. |
+| :core:datastore | module | library |  | no | core/datastore | gradle | core/datastore/build.gradle.kts |  | kotlin, xml |  | android, kotlin, datastore, protobuf-kotlin-lite, hilt, jacoco, junit | Proto DataStore of the user preferences, with its serializer and data source. |
+| :core:datastore-proto | module | library |  | no | core/datastore-proto | gradle | core/datastore-proto/build.gradle.kts |  | protobuf, kotlin |  | protobuf, protoc, protobuf-kotlin-lite, kotlin-jvm | Protocol Buffers schema of the user preferences, compiled to Kotlin lite classes. |
+| :core:datastore-test | support | test |  | no | core/datastore-test | gradle | core/datastore-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, datastore, hilt-testing | In-memory DataStore and Hilt test module that replace :core:datastore in tests. |
+| :core:designsystem | module | library |  | no | core/designsystem | gradle | core/designsystem/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, material3, coil, roborazzi, robolectric, jacoco, android-lint, material3-adaptive, compose-ui-test, hilt-testing | The Now in Android design system: Compose theme, colors, typography, icons and components. |
+| :core:domain | module | library |  | no | core/domain | gradle | core/domain/build.gradle.kts |  | kotlin, xml |  | android, kotlin, javax-inject, kotlinx-coroutines, jacoco, junit | Use cases that combine repositories: followable topics, user news resources, search contents and recent searches. |
+| :core:model | module | library |  | no | core/model | gradle | core/model/build.gradle.kts |  | kotlin |  | kotlin-jvm, kotlinx-datetime | Kotlin data classes of the domain model: news resources, topics, user data and preferences. |
+| :core:navigation | module | library |  | no | core/navigation | gradle | core/navigation/build.gradle.kts |  | kotlin |  | android, kotlin, navigation3, jetpack-compose, kotlinx-serialization, hilt, junit, lifecycle-viewmodel, savedstate, truth | Navigation 3 state and navigator shared by the app and the feature modules. |
+| :core:network | module | library |  | no | core/network | gradle | core/network/build.gradle.kts |  | kotlin, xml, json |  | android, kotlin, retrofit, okhttp, kotlinx-serialization, kotlinx-datetime, coil, hilt, jacoco, junit | Network data source of news and topics: a Retrofit client in prod and a demo source reading bundled JSON. |
+| :core:notifications | module | library |  | no | core/notifications | gradle | core/notifications/build.gradle.kts |  | kotlin, xml |  | android, kotlin, androidx-core, hilt | Notifier that posts news notifications to the system tray, with a no-op variant in demo. |
+| :core:screenshot-testing | support | test |  | no | core/screenshot-testing | gradle | core/screenshot-testing/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, roborazzi, robolectric, compose-ui-test, activity-compose, roborazzi-accessibility-check | Helpers for Roborazzi screenshot tests across themes, devices and font scales. |
+| :core:testing | support | test |  | no | core/testing | gradle | core/testing/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing, kotlinx-coroutines-test, junit, androidx-test | Test support shared by the modules: test dispatchers, rules, the Hilt test runner and test data. |
+| :core:ui | module | library |  | no | core/ui | gradle | core/ui/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, coil, androidx-browser, jankstats, jacoco, compose-ui-test | Compose UI shared by the features: news resource cards, feeds, analytics and JankStats helpers. |
+| :feature:foryou:api | module | library |  | no | feature/foryou/api | gradle | feature/foryou/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | Navigation key of the For You screen. |
+| :feature:foryou:impl | module | library |  | no | feature/foryou/impl | gradle | feature/foryou/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, accompanist-permissions, roborazzi, robolectric, compose-ui-test, junit, activity-compose, hilt-testing | The For You screen: onboarding with topic selection and the personalised news feed, with its view model. |
+| :feature:interests:api | module | library |  | no | feature/interests/api | gradle | feature/interests/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | Navigation key of the Interests screen. |
+| :feature:interests:impl | module | library |  | no | feature/interests/impl | gradle | feature/interests/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, material3-adaptive, hilt, lifecycle-viewmodel, navigation3, robolectric, compose-ui-test, jacoco, junit, espresso, hilt-testing, navigation-testing | The Interests screen that lists topics to follow, with its view model and adaptive list-detail layout. |
+| :feature:bookmarks:api | module | library |  | no | feature/bookmarks/api | gradle | feature/bookmarks/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | Navigation key of the Bookmarks screen. |
+| :feature:bookmarks:impl | module | library |  | no | feature/bookmarks/impl | gradle | feature/bookmarks/impl/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, junit | The Bookmarks screen of saved news resources, with its view model. |
+| :feature:topic:api | module | library |  | no | feature/topic/api | gradle | feature/topic/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, navigation3, kotlinx-serialization | Navigation key and entry of the Topic screen. |
+| :feature:topic:impl | module | library |  | no | feature/topic/impl | gradle | feature/topic/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, jacoco, junit | The Topic screen with a topic's details and news, with its view model. |
+| :feature:search:api | module | library |  | no | feature/search/api | gradle | feature/search/api/build.gradle.kts |  | kotlin, xml |  | android, kotlin, navigation3, kotlinx-serialization | Navigation key of the Search screen. |
+| :feature:search:impl | module | library |  | no | feature/search/impl | gradle | feature/search/impl/build.gradle.kts |  | kotlin |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, navigation3, compose-ui-test, jacoco, junit | The Search screen over news and topics with recent queries, with its view model. |
+| :feature:settings:impl | module | library |  | no | feature/settings/impl | gradle | feature/settings/impl/build.gradle.kts |  | kotlin, xml |  | android, kotlin, jetpack-compose, hilt, lifecycle-viewmodel, oss-licenses, compose-ui-test, jacoco, junit, appcompat | The Settings dialog for theme, dynamic color and dark mode, with links to licenses and policies. |
+| :lint | module | plugin |  | no | lint | gradle | lint/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "17", "declared_in": "lint/build.gradle.kts:26"}]` | kotlin-jvm, android-lint-api, lint-tests, junit | Custom Android Lint rules of the project (design system usage, test method names) with their issue registry. |
+| :sync:work | module | library |  | no | sync/work | gradle | sync/work/build.gradle.kts |  | kotlin, xml |  | android, kotlin, workmanager, hilt-work, hilt, firebase-cloud-messaging, kotlinx-coroutines, jacoco, work-testing, hilt-testing | WorkManager sync: the worker that syncs repositories, its initializer and the Firebase Cloud Messaging subscriber in prod. |
+| :sync:sync-test | support | test |  | no | sync/sync-test | gradle | sync/sync-test/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt-testing | Hilt test module with a sync manager that never syncs, for tests. |
+| :ui-test-hilt-manifest | support | test |  | no | ui-test-hilt-manifest | gradle | ui-test-hilt-manifest/build.gradle.kts |  | kotlin, xml |  | android, kotlin, hilt | Android manifest with a Hilt component activity used by Compose UI tests. |
+| :build-logic | support | tooling |  | no | build-logic | gradle | build-logic/settings.gradle.kts |  | kotlin |  | gradle, gradle-version-catalog | The included build that holds the convention plugins; settings and properties only. |
+| :build-logic:convention | module | plugin |  | no | build-logic/convention | gradle | build-logic/convention/build.gradle.kts |  | kotlin | `[{"tool": "java", "version": "17", "declared_in": "build-logic/convention/build.gradle.kts:29"}]` | gradle-kotlin-dsl, gradle-plugin-development, android-gradle-plugin, kotlin-gradle-plugin, compose-compiler-gradle-plugin, ksp, room-gradle-plugin, firebase-crashlytics-gradle, firebase-perf-plugin, spotless, jacoco, gradle-managed-devices, android-lint, truth | Gradle convention plugins that configure the Android applications, libraries, features, Compose, Hilt, Room, Jacoco and lint for the subprojects. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | scope |
-| --- | --- | --- | --- | --- |
-| included-build | : | :build-logic | settings.gradle.kts:18 |  |
-| project-dependency | :app | :feature:interests:api | app/build.gradle.kts:69 | implementation |
-| project-dependency | :app | :feature:interests:impl | app/build.gradle.kts:70 | implementation |
-| project-dependency | :app | :feature:foryou:api | app/build.gradle.kts:71 | implementation |
-| project-dependency | :app | :feature:foryou:impl | app/build.gradle.kts:72 | implementation |
-| project-dependency | :app | :feature:bookmarks:api | app/build.gradle.kts:73 | implementation |
-| project-dependency | :app | :feature:bookmarks:impl | app/build.gradle.kts:74 | implementation |
-| project-dependency | :app | :feature:topic:api | app/build.gradle.kts:75 | implementation |
-| project-dependency | :app | :feature:topic:impl | app/build.gradle.kts:76 | implementation |
-| project-dependency | :app | :feature:search:api | app/build.gradle.kts:77 | implementation |
-| project-dependency | :app | :feature:search:impl | app/build.gradle.kts:78 | implementation |
-| project-dependency | :app | :feature:settings:impl | app/build.gradle.kts:79 | implementation |
-| project-dependency | :app | :core:common | app/build.gradle.kts:81 | implementation |
-| project-dependency | :app | :core:ui | app/build.gradle.kts:82 | implementation |
-| project-dependency | :app | :core:designsystem | app/build.gradle.kts:83 | implementation |
-| project-dependency | :app | :core:data | app/build.gradle.kts:84 | implementation |
-| project-dependency | :app | :core:model | app/build.gradle.kts:85 | implementation |
-| project-dependency | :app | :core:analytics | app/build.gradle.kts:86 | implementation |
-| project-dependency | :app | :core:notifications | app/build.gradle.kts:87 | implementation |
-| project-dependency | :app | :sync:work | app/build.gradle.kts:88 | implementation |
-| project-dependency | :app | :ui-test-hilt-manifest | app/build.gradle.kts:113 | debugImplementation |
-| test-dependency | :app | :core:data-test | app/build.gradle.kts:117 | testImplementation |
-| test-dependency | :app | :core:datastore-test | app/build.gradle.kts:118 | testImplementation |
-| test-dependency | :app | :sync:sync-test | app/build.gradle.kts:120 | testImplementation |
-| test-dependency | :app | :core:screenshot-testing | app/build.gradle.kts:126 | testDemoImplementation |
-| test-dependency | :app | :core:testing | app/build.gradle.kts:127 | testDemoImplementation |
-| android-test-dependency | :app | :core:testing | app/build.gradle.kts:129 | androidTestImplementation |
-| android-test-dependency | :app | :core:data-test | app/build.gradle.kts:130 | androidTestImplementation |
-| android-test-dependency | :app | :core:datastore-test | app/build.gradle.kts:131 | androidTestImplementation |
-| baseline-profile-producer | :app | :benchmarks | app/build.gradle.kts:137 | baselineProfile |
-| project-dependency | :app-nia-catalog | :core:designsystem | app-nia-catalog/build.gradle.kts:70 | implementation |
-| project-dependency | :app-nia-catalog | :core:ui | app-nia-catalog/build.gradle.kts:71 | implementation |
-| test-target | :benchmarks | :app | benchmarks/build.gradle.kts:56 | targetProjectPath |
-| project-dependency | :core:data | :core:common | core/data/build.gradle.kts:29 | api |
-| project-dependency | :core:data | :core:database | core/data/build.gradle.kts:30 | api |
-| project-dependency | :core:data | :core:datastore | core/data/build.gradle.kts:31 | api |
-| project-dependency | :core:data | :core:network | core/data/build.gradle.kts:32 | api |
-| project-dependency | :core:data | :core:analytics | core/data/build.gradle.kts:34 | implementation |
-| project-dependency | :core:data | :core:notifications | core/data/build.gradle.kts:35 | implementation |
-| test-dependency | :core:data | :core:datastore-test | core/data/build.gradle.kts:39 | testImplementation |
-| test-dependency | :core:data | :core:testing | core/data/build.gradle.kts:40 | testImplementation |
-| project-dependency | :core:data-test | :core:data | core/data-test/build.gradle.kts:26 | api |
-| project-dependency | :core:database | :core:model | core/database/build.gradle.kts:29 | api |
-| project-dependency | :core:datastore | :core:datastore-proto | core/datastore/build.gradle.kts:32 | api |
-| project-dependency | :core:datastore | :core:model | core/datastore/build.gradle.kts:33 | api |
-| project-dependency | :core:datastore | :core:common | core/datastore/build.gradle.kts:35 | implementation |
-| test-dependency | :core:datastore | :core:datastore-test | core/datastore/build.gradle.kts:37 | testImplementation |
-| project-dependency | :core:datastore-test | :core:common | core/datastore-test/build.gradle.kts:27 | implementation |
-| project-dependency | :core:datastore-test | :core:datastore | core/datastore-test/build.gradle.kts:28 | implementation |
-| lint-publish | :core:designsystem | :lint | core/designsystem/build.gradle.kts:29 | lintPublish |
-| test-dependency | :core:designsystem | :core:screenshot-testing | core/designsystem/build.gradle.kts:47 | testImplementation |
-| project-dependency | :core:domain | :core:data | core/domain/build.gradle.kts:27 | api |
-| project-dependency | :core:domain | :core:model | core/domain/build.gradle.kts:28 | api |
-| test-dependency | :core:domain | :core:testing | core/domain/build.gradle.kts:32 | testImplementation |
-| project-dependency | :core:network | :core:common | core/network/build.gradle.kts:38 | api |
-| project-dependency | :core:network | :core:model | core/network/build.gradle.kts:39 | api |
-| project-dependency | :core:notifications | :core:model | core/notifications/build.gradle.kts:26 | api |
-| project-dependency | :core:notifications | :core:common | core/notifications/build.gradle.kts:28 | implementation |
-| project-dependency | :core:screenshot-testing | :core:designsystem | core/screenshot-testing/build.gradle.kts:33 | implementation |
-| project-dependency | :core:testing | :core:analytics | core/testing/build.gradle.kts:27 | api |
-| project-dependency | :core:testing | :core:common | core/testing/build.gradle.kts:28 | api |
-| project-dependency | :core:testing | :core:data | core/testing/build.gradle.kts:29 | api |
-| project-dependency | :core:testing | :core:model | core/testing/build.gradle.kts:30 | api |
-| project-dependency | :core:testing | :core:notifications | core/testing/build.gradle.kts:31 | api |
-| project-dependency | :core:ui | :core:analytics | core/ui/build.gradle.kts:28 | api |
-| project-dependency | :core:ui | :core:designsystem | core/ui/build.gradle.kts:29 | api |
-| project-dependency | :core:ui | :core:model | core/ui/build.gradle.kts:30 | api |
-| android-test-dependency | :core:ui | :core:testing | core/ui/build.gradle.kts:37 | androidTestImplementation |
-| project-dependency | :feature:foryou:api | :core:navigation | feature/foryou/api/build.gradle.kts:26 | api |
-| convention-dependency | :feature:interests:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | api |
-| convention-dependency | :feature:bookmarks:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | api |
-| convention-dependency | :feature:topic:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | api |
-| convention-dependency | :feature:search:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | api |
-| project-dependency | :feature:search:api | :core:domain | feature/search/api/build.gradle.kts:26 | implementation |
-| convention-dependency | :feature:topic:api | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:topic:api | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:bookmarks:impl | :core:data | feature/bookmarks/impl/build.gradle.kts:27 | implementation |
-| project-dependency | :feature:bookmarks:impl | :feature:bookmarks:api | feature/bookmarks/impl/build.gradle.kts:28 | implementation |
-| project-dependency | :feature:bookmarks:impl | :feature:topic:api | feature/bookmarks/impl/build.gradle.kts:29 | implementation |
-| test-dependency | :feature:bookmarks:impl | :core:testing | feature/bookmarks/impl/build.gradle.kts:31 | testImplementation |
-| android-test-dependency | :feature:bookmarks:impl | :core:testing | feature/bookmarks/impl/build.gradle.kts:34 | androidTestImplementation |
-| convention-dependency | :feature:bookmarks:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:bookmarks:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:foryou:impl | :core:domain | feature/foryou/impl/build.gradle.kts:30 | implementation |
-| project-dependency | :feature:foryou:impl | :core:notifications | feature/foryou/impl/build.gradle.kts:31 | implementation |
-| project-dependency | :feature:foryou:impl | :feature:foryou:api | feature/foryou/impl/build.gradle.kts:32 | implementation |
-| project-dependency | :feature:foryou:impl | :feature:topic:api | feature/foryou/impl/build.gradle.kts:33 | implementation |
-| test-dependency | :feature:foryou:impl | :core:testing | feature/foryou/impl/build.gradle.kts:38 | testImplementation |
-| test-dependency | :feature:foryou:impl | :core:screenshot-testing | feature/foryou/impl/build.gradle.kts:39 | testDemoImplementation |
-| android-test-dependency | :feature:foryou:impl | :core:testing | feature/foryou/impl/build.gradle.kts:42 | androidTestImplementation |
-| convention-dependency | :feature:foryou:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:foryou:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:interests:impl | :core:domain | feature/interests/impl/build.gradle.kts:28 | implementation |
-| project-dependency | :feature:interests:impl | :feature:topic:api | feature/interests/impl/build.gradle.kts:29 | implementation |
-| project-dependency | :feature:interests:impl | :feature:interests:api | feature/interests/impl/build.gradle.kts:30 | implementation |
-| test-dependency | :feature:interests:impl | :core:testing | feature/interests/impl/build.gradle.kts:37 | testImplementation |
-| test-dependency | :feature:interests:impl | :core:data-test | feature/interests/impl/build.gradle.kts:38 | testImplementation |
-| test-dependency | :feature:interests:impl | :ui-test-hilt-manifest | feature/interests/impl/build.gradle.kts:43 | testImplementation |
-| test-dependency | :feature:interests:impl | :feature:topic:impl | feature/interests/impl/build.gradle.kts:44 | testImplementation |
-| android-test-dependency | :feature:interests:impl | :core:testing | feature/interests/impl/build.gradle.kts:48 | androidTestImplementation |
-| convention-dependency | :feature:interests:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:interests:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:search:impl | :core:domain | feature/search/impl/build.gradle.kts:28 | implementation |
-| project-dependency | :feature:search:impl | :feature:interests:api | feature/search/impl/build.gradle.kts:29 | implementation |
-| project-dependency | :feature:search:impl | :feature:search:api | feature/search/impl/build.gradle.kts:30 | implementation |
-| project-dependency | :feature:search:impl | :feature:topic:api | feature/search/impl/build.gradle.kts:31 | implementation |
-| test-dependency | :feature:search:impl | :core:testing | feature/search/impl/build.gradle.kts:33 | testImplementation |
-| android-test-dependency | :feature:search:impl | :core:testing | feature/search/impl/build.gradle.kts:36 | androidTestImplementation |
-| convention-dependency | :feature:search:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:search:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:settings:impl | :core:data | feature/settings/impl/build.gradle.kts:30 | implementation |
-| test-dependency | :feature:settings:impl | :core:testing | feature/settings/impl/build.gradle.kts:32 | testImplementation |
-| convention-dependency | :feature:settings:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:settings:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :feature:topic:impl | :core:data | feature/topic/impl/build.gradle.kts:28 | implementation |
-| project-dependency | :feature:topic:impl | :feature:topic:api | feature/topic/impl/build.gradle.kts:29 | implementation |
-| test-dependency | :feature:topic:impl | :core:testing | feature/topic/impl/build.gradle.kts:33 | testImplementation |
-| android-test-dependency | :feature:topic:impl | :core:testing | feature/topic/impl/build.gradle.kts:37 | androidTestImplementation |
-| convention-dependency | :feature:topic:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | implementation |
-| convention-dependency | :feature:topic:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | implementation |
-| project-dependency | :sync:sync-test | :core:data | sync/sync-test/build.gradle.kts:27 | implementation |
-| project-dependency | :sync:sync-test | :sync:work | sync/sync-test/build.gradle.kts:28 | implementation |
-| project-dependency | :sync:work | :core:analytics | sync/work/build.gradle.kts:35 | implementation |
-| project-dependency | :sync:work | :core:data | sync/work/build.gradle.kts:36 | implementation |
-| project-dependency | :sync:work | :core:notifications | sync/work/build.gradle.kts:37 | implementation |
-| android-test-dependency | :sync:work | :core:testing | sync/work/build.gradle.kts:45 | androidTestImplementation |
+| kind | from | to | at | via | scope |
+| --- | --- | --- | --- | --- | --- |
+| build-dependency | : | :build-logic | settings.gradle.kts:18 | included-build |  |
+| dependency | :app | :feature:interests:api | app/build.gradle.kts:69 | project-dependency | implementation |
+| dependency | :app | :feature:interests:impl | app/build.gradle.kts:70 | project-dependency | implementation |
+| dependency | :app | :feature:foryou:api | app/build.gradle.kts:71 | project-dependency | implementation |
+| dependency | :app | :feature:foryou:impl | app/build.gradle.kts:72 | project-dependency | implementation |
+| dependency | :app | :feature:bookmarks:api | app/build.gradle.kts:73 | project-dependency | implementation |
+| dependency | :app | :feature:bookmarks:impl | app/build.gradle.kts:74 | project-dependency | implementation |
+| dependency | :app | :feature:topic:api | app/build.gradle.kts:75 | project-dependency | implementation |
+| dependency | :app | :feature:topic:impl | app/build.gradle.kts:76 | project-dependency | implementation |
+| dependency | :app | :feature:search:api | app/build.gradle.kts:77 | project-dependency | implementation |
+| dependency | :app | :feature:search:impl | app/build.gradle.kts:78 | project-dependency | implementation |
+| dependency | :app | :feature:settings:impl | app/build.gradle.kts:79 | project-dependency | implementation |
+| dependency | :app | :core:common | app/build.gradle.kts:81 | project-dependency | implementation |
+| dependency | :app | :core:ui | app/build.gradle.kts:82 | project-dependency | implementation |
+| dependency | :app | :core:designsystem | app/build.gradle.kts:83 | project-dependency | implementation |
+| dependency | :app | :core:data | app/build.gradle.kts:84 | project-dependency | implementation |
+| dependency | :app | :core:model | app/build.gradle.kts:85 | project-dependency | implementation |
+| dependency | :app | :core:analytics | app/build.gradle.kts:86 | project-dependency | implementation |
+| dependency | :app | :core:notifications | app/build.gradle.kts:87 | project-dependency | implementation |
+| dependency | :app | :sync:work | app/build.gradle.kts:88 | project-dependency | implementation |
+| dependency | :app | :ui-test-hilt-manifest | app/build.gradle.kts:113 | project-dependency | debugImplementation |
+| tests | :app | :core:data-test | app/build.gradle.kts:117 | test-dependency | testImplementation |
+| tests | :app | :core:datastore-test | app/build.gradle.kts:118 | test-dependency | testImplementation |
+| tests | :app | :sync:sync-test | app/build.gradle.kts:120 | test-dependency | testImplementation |
+| tests | :app | :core:screenshot-testing | app/build.gradle.kts:126 | test-dependency | testDemoImplementation |
+| tests | :app | :core:testing | app/build.gradle.kts:127 | test-dependency | testDemoImplementation |
+| tests | :app | :core:testing | app/build.gradle.kts:129 | android-test-dependency | androidTestImplementation |
+| tests | :app | :core:data-test | app/build.gradle.kts:130 | android-test-dependency | androidTestImplementation |
+| tests | :app | :core:datastore-test | app/build.gradle.kts:131 | android-test-dependency | androidTestImplementation |
+| dependency | :app | :benchmarks | app/build.gradle.kts:137 | baseline-profile-producer | baselineProfile |
+| dependency | :app-nia-catalog | :core:designsystem | app-nia-catalog/build.gradle.kts:70 | project-dependency | implementation |
+| dependency | :app-nia-catalog | :core:ui | app-nia-catalog/build.gradle.kts:71 | project-dependency | implementation |
+| tests | :benchmarks | :app | benchmarks/build.gradle.kts:56 | test-target | targetProjectPath |
+| dependency | :core:data | :core:common | core/data/build.gradle.kts:29 | project-dependency | api |
+| dependency | :core:data | :core:database | core/data/build.gradle.kts:30 | project-dependency | api |
+| dependency | :core:data | :core:datastore | core/data/build.gradle.kts:31 | project-dependency | api |
+| dependency | :core:data | :core:network | core/data/build.gradle.kts:32 | project-dependency | api |
+| dependency | :core:data | :core:analytics | core/data/build.gradle.kts:34 | project-dependency | implementation |
+| dependency | :core:data | :core:notifications | core/data/build.gradle.kts:35 | project-dependency | implementation |
+| tests | :core:data | :core:datastore-test | core/data/build.gradle.kts:39 | test-dependency | testImplementation |
+| tests | :core:data | :core:testing | core/data/build.gradle.kts:40 | test-dependency | testImplementation |
+| dependency | :core:data-test | :core:data | core/data-test/build.gradle.kts:26 | project-dependency | api |
+| dependency | :core:database | :core:model | core/database/build.gradle.kts:29 | project-dependency | api |
+| dependency | :core:datastore | :core:datastore-proto | core/datastore/build.gradle.kts:32 | project-dependency | api |
+| dependency | :core:datastore | :core:model | core/datastore/build.gradle.kts:33 | project-dependency | api |
+| dependency | :core:datastore | :core:common | core/datastore/build.gradle.kts:35 | project-dependency | implementation |
+| tests | :core:datastore | :core:datastore-test | core/datastore/build.gradle.kts:37 | test-dependency | testImplementation |
+| dependency | :core:datastore-test | :core:common | core/datastore-test/build.gradle.kts:27 | project-dependency | implementation |
+| dependency | :core:datastore-test | :core:datastore | core/datastore-test/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :core:designsystem | :lint | core/designsystem/build.gradle.kts:29 | lint-publish | lintPublish |
+| tests | :core:designsystem | :core:screenshot-testing | core/designsystem/build.gradle.kts:47 | test-dependency | testImplementation |
+| dependency | :core:domain | :core:data | core/domain/build.gradle.kts:27 | project-dependency | api |
+| dependency | :core:domain | :core:model | core/domain/build.gradle.kts:28 | project-dependency | api |
+| tests | :core:domain | :core:testing | core/domain/build.gradle.kts:32 | test-dependency | testImplementation |
+| dependency | :core:network | :core:common | core/network/build.gradle.kts:38 | project-dependency | api |
+| dependency | :core:network | :core:model | core/network/build.gradle.kts:39 | project-dependency | api |
+| dependency | :core:notifications | :core:model | core/notifications/build.gradle.kts:26 | project-dependency | api |
+| dependency | :core:notifications | :core:common | core/notifications/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :core:screenshot-testing | :core:designsystem | core/screenshot-testing/build.gradle.kts:33 | project-dependency | implementation |
+| dependency | :core:testing | :core:analytics | core/testing/build.gradle.kts:27 | project-dependency | api |
+| dependency | :core:testing | :core:common | core/testing/build.gradle.kts:28 | project-dependency | api |
+| dependency | :core:testing | :core:data | core/testing/build.gradle.kts:29 | project-dependency | api |
+| dependency | :core:testing | :core:model | core/testing/build.gradle.kts:30 | project-dependency | api |
+| dependency | :core:testing | :core:notifications | core/testing/build.gradle.kts:31 | project-dependency | api |
+| dependency | :core:ui | :core:analytics | core/ui/build.gradle.kts:28 | project-dependency | api |
+| dependency | :core:ui | :core:designsystem | core/ui/build.gradle.kts:29 | project-dependency | api |
+| dependency | :core:ui | :core:model | core/ui/build.gradle.kts:30 | project-dependency | api |
+| tests | :core:ui | :core:testing | core/ui/build.gradle.kts:37 | android-test-dependency | androidTestImplementation |
+| dependency | :feature:foryou:api | :core:navigation | feature/foryou/api/build.gradle.kts:26 | project-dependency | api |
+| config | :feature:interests:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | convention-dependency | api |
+| config | :feature:bookmarks:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | convention-dependency | api |
+| config | :feature:topic:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | convention-dependency | api |
+| config | :feature:search:api | :core:navigation | build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29 | convention-dependency | api |
+| dependency | :feature:search:api | :core:domain | feature/search/api/build.gradle.kts:26 | project-dependency | implementation |
+| config | :feature:topic:api | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:topic:api | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:bookmarks:impl | :core:data | feature/bookmarks/impl/build.gradle.kts:27 | project-dependency | implementation |
+| dependency | :feature:bookmarks:impl | :feature:bookmarks:api | feature/bookmarks/impl/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :feature:bookmarks:impl | :feature:topic:api | feature/bookmarks/impl/build.gradle.kts:29 | project-dependency | implementation |
+| tests | :feature:bookmarks:impl | :core:testing | feature/bookmarks/impl/build.gradle.kts:31 | test-dependency | testImplementation |
+| tests | :feature:bookmarks:impl | :core:testing | feature/bookmarks/impl/build.gradle.kts:34 | android-test-dependency | androidTestImplementation |
+| config | :feature:bookmarks:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:bookmarks:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:foryou:impl | :core:domain | feature/foryou/impl/build.gradle.kts:30 | project-dependency | implementation |
+| dependency | :feature:foryou:impl | :core:notifications | feature/foryou/impl/build.gradle.kts:31 | project-dependency | implementation |
+| dependency | :feature:foryou:impl | :feature:foryou:api | feature/foryou/impl/build.gradle.kts:32 | project-dependency | implementation |
+| dependency | :feature:foryou:impl | :feature:topic:api | feature/foryou/impl/build.gradle.kts:33 | project-dependency | implementation |
+| tests | :feature:foryou:impl | :core:testing | feature/foryou/impl/build.gradle.kts:38 | test-dependency | testImplementation |
+| tests | :feature:foryou:impl | :core:screenshot-testing | feature/foryou/impl/build.gradle.kts:39 | test-dependency | testDemoImplementation |
+| tests | :feature:foryou:impl | :core:testing | feature/foryou/impl/build.gradle.kts:42 | android-test-dependency | androidTestImplementation |
+| config | :feature:foryou:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:foryou:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:interests:impl | :core:domain | feature/interests/impl/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :feature:interests:impl | :feature:topic:api | feature/interests/impl/build.gradle.kts:29 | project-dependency | implementation |
+| dependency | :feature:interests:impl | :feature:interests:api | feature/interests/impl/build.gradle.kts:30 | project-dependency | implementation |
+| tests | :feature:interests:impl | :core:testing | feature/interests/impl/build.gradle.kts:37 | test-dependency | testImplementation |
+| tests | :feature:interests:impl | :core:data-test | feature/interests/impl/build.gradle.kts:38 | test-dependency | testImplementation |
+| tests | :feature:interests:impl | :ui-test-hilt-manifest | feature/interests/impl/build.gradle.kts:43 | test-dependency | testImplementation |
+| tests | :feature:interests:impl | :feature:topic:impl | feature/interests/impl/build.gradle.kts:44 | test-dependency | testImplementation |
+| tests | :feature:interests:impl | :core:testing | feature/interests/impl/build.gradle.kts:48 | android-test-dependency | androidTestImplementation |
+| config | :feature:interests:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:interests:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:search:impl | :core:domain | feature/search/impl/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :feature:search:impl | :feature:interests:api | feature/search/impl/build.gradle.kts:29 | project-dependency | implementation |
+| dependency | :feature:search:impl | :feature:search:api | feature/search/impl/build.gradle.kts:30 | project-dependency | implementation |
+| dependency | :feature:search:impl | :feature:topic:api | feature/search/impl/build.gradle.kts:31 | project-dependency | implementation |
+| tests | :feature:search:impl | :core:testing | feature/search/impl/build.gradle.kts:33 | test-dependency | testImplementation |
+| tests | :feature:search:impl | :core:testing | feature/search/impl/build.gradle.kts:36 | android-test-dependency | androidTestImplementation |
+| config | :feature:search:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:search:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:settings:impl | :core:data | feature/settings/impl/build.gradle.kts:30 | project-dependency | implementation |
+| tests | :feature:settings:impl | :core:testing | feature/settings/impl/build.gradle.kts:32 | test-dependency | testImplementation |
+| config | :feature:settings:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:settings:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :feature:topic:impl | :core:data | feature/topic/impl/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :feature:topic:impl | :feature:topic:api | feature/topic/impl/build.gradle.kts:29 | project-dependency | implementation |
+| tests | :feature:topic:impl | :core:testing | feature/topic/impl/build.gradle.kts:33 | test-dependency | testImplementation |
+| tests | :feature:topic:impl | :core:testing | feature/topic/impl/build.gradle.kts:37 | android-test-dependency | androidTestImplementation |
+| config | :feature:topic:impl | :core:ui | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38 | convention-dependency | implementation |
+| config | :feature:topic:impl | :core:designsystem | build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39 | convention-dependency | implementation |
+| dependency | :sync:sync-test | :core:data | sync/sync-test/build.gradle.kts:27 | project-dependency | implementation |
+| dependency | :sync:sync-test | :sync:work | sync/sync-test/build.gradle.kts:28 | project-dependency | implementation |
+| dependency | :sync:work | :core:analytics | sync/work/build.gradle.kts:35 | project-dependency | implementation |
+| dependency | :sync:work | :core:data | sync/work/build.gradle.kts:36 | project-dependency | implementation |
+| dependency | :sync:work | :core:notifications | sync/work/build.gradle.kts:37 | project-dependency | implementation |
+| tests | :sync:work | :core:testing | sync/work/build.gradle.kts:45 | android-test-dependency | androidTestImplementation |
 
 ## 8. External services and projects
 

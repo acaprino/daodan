@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 48 |
 | flows | 14 |
 | flow steps | 114 |
-| modules | 32 |
+| modules | 33 |
 | entry points | 111 |
 | routes joined to callers | 0 |
 | external calls | 33 |
@@ -59,7 +59,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Preset Lua plugins | funzionalità |  | Plugin runtime |  | Embedded Lua plugins implementing built-in previewers, preloaders, spotters, MIME fetchers, archive extraction, fd/rg/fzf/zoxide search, trash VFS, session sync, and DDS remote command execution. | yazi-plugin/preset/plugins, yazi-plugin/preset/setup.lua | `[{"at": "yazi-plugin/preset/setup.lua:3", "has": "require(\"dds\"):setup()"}, {"at": "yazi-runner/src/loader/loader.rs:32", "has": "(\"dds\".into(), preset!(\"plugins/dds\").into())"}]` |  |  |  |  |  |
 | DDS IPC broker | servizio o API |  | Data Distribution Service |  | Peer-elected DDS server and client transport routing line-delimited pub-sub payloads between Yazi instances and ya CLI commands, and batching filesystem mutation events. | yazi-dds/src/server.rs, yazi-dds/src/client.rs, yazi-dds/src/pubsub.rs, yazi-dds/src/pump.rs, yazi-dds/src/stream.rs | `[{"at": "yazi-dds/src/server.rs:20", "has": "pub(super) async fn make()"}, {"at": "yazi-dds/src/client.rs:96", "has": "match Server::make().await"}]` |  |  |  |  |  |
 | DDS socket file | filesystem |  | Data Distribution Service |  | Unix domain socket (or Windows UDS) at $XDG_RUNTIME_DIR/yazi+<uid>/.dds.sock where the elected DDS server accepts peer connections. | yazi-dds/src/stream.rs::Stream.socket_file | `[{"at": "yazi-dds/src/stream.rs:44", "has": "async fn socket_file()"}, {"at": "yazi-dds/src/stream.rs:51", "has": "Ok(p.join(\".dds.sock\"))"}]` |  |  |  |  |  |
-| DDS persisted state | entità |  | Data Distribution Service | State and log directory | Keyed @-prefixed cross-instance state (such as @yank) synchronized across peers and persisted to $XDG_STATE_HOME/yazi/.dds. | yazi-dds/src/state.rs::State, store:yazi-state/.dds | `[{"at": "yazi-dds/src/state.rs:15", "has": "pub struct State"}, {"at": "yazi-dds/src/state.rs:64", "has": "RwFile::create(state_dir.join(\".dds\"))"}]` |  |  |  |  |  |
+| DDS persisted state | entità |  | Data Distribution Service | State and log directory | Keyed @-prefixed cross-instance state (such as @yank) synchronized across peers and persisted to $XDG_STATE_HOME/yazi/.dds. | yazi-dds/src/state.rs::State, store:state/dds | `[{"at": "yazi-dds/src/state.rs:15", "has": "pub struct State"}, {"at": "yazi-dds/src/state.rs:64", "has": "RwFile::create(state_dir.join(\".dds\"))"}]` |  |  |  |  |  |
 | DDS CLI commands | funzionalità |  | Companion CLI |  | Subcommands ya emit, emit-to, exec, pub, pub-to, and sub that connect to the DDS socket to control running Yazi instances or stream pub-sub events. | yazi-cli/src/dds, yazi-cli/src/main.rs, yazi-cli/src/args.rs | `[{"at": "yazi-cli/src/main.rs:24", "has": "dds::Dds::shot(\"dds-emit\""}, {"at": "yazi-cli/src/main.rs:43", "has": "match dds::Dds::exec(cmd).await"}]` |  |  |  |  |  |
 | Package manager | funzionalità |  | Companion CLI |  | Subcommands ya pkg add/delete/install/list/upgrade that clone or fetch plugin and flavor repositories from GitHub, maintain package.toml, and deploy files into config plugins/ and flavors/. | yazi-cli/src/package | `[{"at": "yazi-cli/src/main.rs:55", "has": "let mut pkg = package::Package::load().await?"}, {"at": "yazi-cli/src/package/dependency.rs:32", "has": "format!(\"https://github.com/{}.git\", self.parent)"}]` |  |  |  |  |  |
 | Package cache directory | filesystem |  | Companion CLI |  | Local Git repository cache at $XDG_CACHE_HOME/yazi/packages/<xxhash> storing cloned plugin and flavor repositories before deployment. | yazi-cli/src/package/dependency.rs::Dependency.local, yazi-fs/src/xdg.rs::Xdg.asset_dir | `[{"at": "yazi-cli/src/package/dependency.rs:25", "has": "Xdg::asset_dir()"}, {"at": "yazi-cli/src/package/dependency.rs:26", "has": ".join(\"packages\")"}]` |  |  |  |  |  |
@@ -613,274 +613,275 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description | start |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| yazi-actor | library | yazi-actor | cargo | yazi-actor/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, ratatui, rust, tokio | `{"command": "cargo test -p yazi-actor", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Actor layer of Yazi: the handlers that carry out the file manager's commands on its state. |  |
-| yazi-adapter | library | yazi-adapter | cargo | yazi-adapter/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | ansi-to-tui, cargo, image, ratatui, rust, tokio |  | no | Image adapter of Yazi: shows images in the terminal through the Kitty, iTerm2, Sixel and other protocols. |  |
-| yazi-binding | library | yazi-binding | cargo | yazi-binding/Cargo.toml | Cargo.lock | rust, lua | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | ansi-to-tui, cargo, hyper, image, lua, mlua, ratatui, reqwest, rust, serde, tokio | `{"command": "cargo test -p yazi-binding", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Lua bindings of Yazi: exposes its types and functions to the Lua plugin runtime. |  |
-| yazi-boot | library | yazi-boot | cargo | yazi-boot/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clap, rust |  | no | Bootstrapper of Yazi: parses the startup arguments and prepares the paths and state the program starts with. |  |
-| yazi-build | tooling | yazi-build | cargo | yazi-build/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust |  | no | Yazi's build system, run as cargo xtask: builds, packages and installs the yazi and ya binaries. | `{"command": "cargo xtask --help", "declared_in": ".cargo/config.toml:2"}` |
-| yazi-cli | cli | yazi-cli | cargo | yazi-cli/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clap, clap_complete, regex, rust, serde, serde_json, tokio, toml |  | yes | The ya command line: sends DDS messages to running Yazi instances and manages plugin and flavor packages. | `{"command": "cargo run --bin ya -- --help", "declared_in": "yazi-cli/Cargo.toml:2"}` |
-| yazi-codegen | plugin | yazi-codegen | cargo | yazi-codegen/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, proc-macro2, quote, rust, syn |  | no | Procedural macro crate of Yazi: generates code for its crates at compile time. |  |
-| yazi-config | library | yazi-config | cargo | yazi-config/Cargo.toml | Cargo.lock | rust, toml | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, globset, lua, mlua, ratatui, regex, rust, serde, tokio, toml | `{"command": "cargo test -p yazi-config", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Configuration parser of Yazi: reads yazi.toml, keymap.toml, theme.toml and the other settings files. |  |
-| yazi-core | library | yazi-core | cargo | yazi-core/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, ratatui, rust, serde, syntect, tokio | `{"command": "cargo test -p yazi-core", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Core logic of Yazi: the manager, tabs, tasks and the other state of the file manager. |  |
-| yazi-dds | library | yazi-dds | cargo | yazi-dds/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, rust, serde, serde_json, tokio, uds_windows |  | no | Data distribution service of Yazi: the IPC events and messages between instances and with ya. |  |
-| yazi-emulator | library | yazi-emulator | cargo | yazi-emulator/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust, tokio |  | no | Terminal emulator database of Yazi: detects the terminal and its capabilities. |  |
-| yazi-ffi | library | yazi-ffi | cargo | yazi-ffi/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, rust, serde, tokio |  | no | Foreign function interface of Yazi to system libraries. |  |
-| yazi-fm | tui | yazi-fm | cargo | yazi-fm/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clap, clap_complete, lua, mlua, ratatui, rust, signal-hook-tokio, tikv-jemallocator, tokio, tracing, tracing-appender, tracing-subscriber |  | yes | The yazi program: the Ratatui terminal file manager. | `{"command": "cargo run --bin yazi", "declared_in": "yazi-fm/Cargo.toml:2"}` |
-| yazi-fs | library | yazi-fs | cargo | yazi-fs/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, cfg_aliases, lua, mlua, regex, rust, serde, tokio, trash | `{"command": "cargo test -p yazi-fs", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | File system layer of Yazi: files, folders, sorting, filters and operations on local paths. |  |
-| yazi-headless | library | yazi-headless | cargo | yazi-headless/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust, tokio |  | no | Headless initialisation of Yazi: sets up its shared services, config, DDS and plugins without the terminal interface, for ya and completions. |  |
-| yazi-macro | library | yazi-macro | cargo | yazi-macro/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust |  | no | Declarative macros shared by Yazi's crates. |  |
-| yazi-packing | config | yazi-packing | cargo | yazi-packing/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, cargo-deb, rust |  | no | Packaging metadata crate with an empty library: the cargo-deb settings for Yazi's Debian package. |  |
-| yazi-parser | library | yazi-parser | cargo | yazi-parser/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, ratatui, rust, serde, tokio |  | no | Parser of Yazi's command and form arguments. |  |
-| yazi-plugin | library | yazi-plugin | cargo | yazi-plugin/Cargo.toml | Cargo.lock | rust, lua | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | ansi-to-tui, cargo, lua, mlua, ratatui, reqwest, rust, serde_json, tokio | `{"command": "cargo test -p yazi-plugin", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Plugin system of Yazi: the Lua runtime that loads built-in and user plugins, previewers and fetchers. |  |
-| yazi-proxy | library | yazi-proxy | cargo | yazi-proxy/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust, tokio |  | no | Event proxy of Yazi: sends commands to the other layers of the program. |  |
-| yazi-runner | library | yazi-runner | cargo | yazi-runner/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, rust, syntect, tokio |  | no | Lua runner of Yazi: runs plugin code for previewers, preloaders and other isolated tasks. |  |
-| yazi-scheduler | library | yazi-scheduler | cargo | yazi-scheduler/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | async-priority-channel, cargo, lua, mlua, rust, serde, tokio |  | no | Task scheduler of Yazi: queues and runs file operations, plugins and preloads in the background. |  |
-| yazi-sftp | library | yazi-sftp | cargo | yazi-sftp/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, russh, rust, serde, tokio |  | no | SFTP client of Yazi, used by its virtual file system for remote servers. |  |
-| yazi-shared | library | yazi-shared | cargo | yazi-shared/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clap, lua, mlua, rust, serde, tokio | `{"command": "cargo test -p yazi-shared", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Shared library of Yazi: common types, URLs, events and helpers. |  |
-| yazi-shim | library | yazi-shim | cargo | yazi-shim/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clap, clap_complete, lua, mlua, ratatui, rust, rustls, serde, tokio, toml, uds_windows | `{"command": "cargo test -p yazi-shim", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Shims of Yazi over third-party crates. |  |
-| yazi-term | library | yazi-term | cargo | yazi-term/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, rust, serde, signal-hook, tokio |  | no | Cross-platform virtual terminal of Yazi. |  |
-| yazi-tty | library | yazi-tty | cargo | yazi-tty/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, lua, mlua, ratatui, rust |  | no | TTY access layer of Yazi: reads and writes the terminal device. |  |
-| yazi-tui | library | yazi-tui | cargo | yazi-tui/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, ratatui, rust, tokio |  | no | Terminal user interface layer of Yazi on Ratatui. |  |
-| yazi-version | library | yazi-version | cargo | yazi-version/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, rust, vergen-gitcl |  | no | Version information of Yazi, from the build and git. |  |
-| yazi-vfs | library | yazi-vfs | cargo | yazi-vfs/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, deadpool, lua, mlua, russh, rust, tokio | `{"command": "cargo test -p yazi-vfs", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` | no | Virtual file system of Yazi: local and SFTP providers behind one interface. |  |
-| yazi-watcher | library | yazi-watcher | cargo | yazi-watcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, notify, rust, tokio |  | no | File watcher of Yazi: reloads folders and files when they change. |  |
-| yazi-widgets | library | yazi-widgets | cargo | yazi-widgets/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | cargo, clipboard-win, lua, mlua, ratatui, rust, serde, tokio |  | no | User interface widgets of Yazi: input, clipboard and other reusable components. |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains | test | start |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of yazi. |  |  |  |  |
+| yazi-actor | module | library |  | no | yazi-actor | cargo | yazi-actor/Cargo.toml | rust | cargo, lua, mlua, ratatui, rust, tokio | Actor layer of Yazi: the handlers that carry out the file manager's commands on its state. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-actor", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-adapter | module | library |  | no | yazi-adapter | cargo | yazi-adapter/Cargo.toml | rust | ansi-to-tui, cargo, image, ratatui, rust, tokio | Image adapter of Yazi: shows images in the terminal through the Kitty, iTerm2, Sixel and other protocols. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-binding | module | library |  | no | yazi-binding | cargo | yazi-binding/Cargo.toml | rust, lua | ansi-to-tui, cargo, hyper, image, lua, mlua, ratatui, reqwest, rust, serde, tokio | Lua bindings of Yazi: exposes its types and functions to the Lua plugin runtime. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-binding", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-boot | module | library |  | no | yazi-boot | cargo | yazi-boot/Cargo.toml | rust | cargo, clap, rust | Bootstrapper of Yazi: parses the startup arguments and prepares the paths and state the program starts with. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-build | support | tooling |  | no | yazi-build | cargo | yazi-build/Cargo.toml | rust | cargo, rust | Yazi's build system, run as cargo xtask: builds, packages and installs the yazi and ya binaries. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  | `{"command": "cargo xtask --help", "declared_in": ".cargo/config.toml:2"}` |
+| yazi-cli | module | cli |  | yes | yazi-cli | cargo | yazi-cli/Cargo.toml | rust | cargo, clap, clap_complete, regex, rust, serde, serde_json, tokio, toml | The ya command line: sends DDS messages to running Yazi instances and manages plugin and flavor packages. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  | `{"command": "cargo run --bin ya -- --help", "declared_in": "yazi-cli/Cargo.toml:2"}` |
+| yazi-codegen | module | plugin |  | no | yazi-codegen | cargo | yazi-codegen/Cargo.toml | rust | cargo, proc-macro2, quote, rust, syn | Procedural macro crate of Yazi: generates code for its crates at compile time. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-config | module | library |  | no | yazi-config | cargo | yazi-config/Cargo.toml | rust, toml | cargo, globset, lua, mlua, ratatui, regex, rust, serde, tokio, toml | Configuration parser of Yazi: reads yazi.toml, keymap.toml, theme.toml and the other settings files. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-config", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-core | module | library |  | no | yazi-core | cargo | yazi-core/Cargo.toml | rust | cargo, lua, mlua, ratatui, rust, serde, syntect, tokio | Core logic of Yazi: the manager, tabs, tasks and the other state of the file manager. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-core", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-dds | module | library |  | no | yazi-dds | cargo | yazi-dds/Cargo.toml | rust | cargo, lua, mlua, rust, serde, serde_json, tokio, uds_windows | Data distribution service of Yazi: the IPC events and messages between instances and with ya. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-emulator | module | library |  | no | yazi-emulator | cargo | yazi-emulator/Cargo.toml | rust | cargo, rust, tokio | Terminal emulator database of Yazi: detects the terminal and its capabilities. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-ffi | module | library |  | no | yazi-ffi | cargo | yazi-ffi/Cargo.toml | rust | cargo, lua, mlua, rust, serde, tokio | Foreign function interface of Yazi to system libraries. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-fm | module | app | tui | yes | yazi-fm | cargo | yazi-fm/Cargo.toml | rust | cargo, clap, clap_complete, lua, mlua, ratatui, rust, signal-hook-tokio, tikv-jemallocator, tokio, tracing, tracing-appender, tracing-subscriber | The yazi program: the Ratatui terminal file manager. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  | `{"command": "cargo run --bin yazi", "declared_in": "yazi-fm/Cargo.toml:2"}` |
+| yazi-fs | module | library |  | no | yazi-fs | cargo | yazi-fs/Cargo.toml | rust | cargo, cfg_aliases, lua, mlua, regex, rust, serde, tokio, trash | File system layer of Yazi: files, folders, sorting, filters and operations on local paths. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-fs", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-headless | module | library |  | no | yazi-headless | cargo | yazi-headless/Cargo.toml | rust | cargo, rust, tokio | Headless initialisation of Yazi: sets up its shared services, config, DDS and plugins without the terminal interface, for ya and completions. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-macro | module | library |  | no | yazi-macro | cargo | yazi-macro/Cargo.toml | rust | cargo, rust | Declarative macros shared by Yazi's crates. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-packing | support | config |  | no | yazi-packing | cargo | yazi-packing/Cargo.toml | rust | cargo, cargo-deb, rust | Packaging metadata crate with an empty library: the cargo-deb settings for Yazi's Debian package. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-parser | module | library |  | no | yazi-parser | cargo | yazi-parser/Cargo.toml | rust | cargo, lua, mlua, ratatui, rust, serde, tokio | Parser of Yazi's command and form arguments. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-plugin | module | library |  | no | yazi-plugin | cargo | yazi-plugin/Cargo.toml | rust, lua | ansi-to-tui, cargo, lua, mlua, ratatui, reqwest, rust, serde_json, tokio | Plugin system of Yazi: the Lua runtime that loads built-in and user plugins, previewers and fetchers. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-plugin", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-proxy | module | library |  | no | yazi-proxy | cargo | yazi-proxy/Cargo.toml | rust | cargo, rust, tokio | Event proxy of Yazi: sends commands to the other layers of the program. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-runner | module | library |  | no | yazi-runner | cargo | yazi-runner/Cargo.toml | rust | cargo, lua, mlua, rust, syntect, tokio | Lua runner of Yazi: runs plugin code for previewers, preloaders and other isolated tasks. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-scheduler | module | library |  | no | yazi-scheduler | cargo | yazi-scheduler/Cargo.toml | rust | async-priority-channel, cargo, lua, mlua, rust, serde, tokio | Task scheduler of Yazi: queues and runs file operations, plugins and preloads in the background. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-sftp | module | library |  | no | yazi-sftp | cargo | yazi-sftp/Cargo.toml | rust | cargo, russh, rust, serde, tokio | SFTP client of Yazi, used by its virtual file system for remote servers. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-shared | module | library |  | no | yazi-shared | cargo | yazi-shared/Cargo.toml | rust | cargo, clap, lua, mlua, rust, serde, tokio | Shared library of Yazi: common types, URLs, events and helpers. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-shared", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-shim | module | library |  | no | yazi-shim | cargo | yazi-shim/Cargo.toml | rust | cargo, clap, clap_complete, lua, mlua, ratatui, rust, rustls, serde, tokio, toml, uds_windows | Shims of Yazi over third-party crates. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-shim", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-term | module | library |  | no | yazi-term | cargo | yazi-term/Cargo.toml | rust | cargo, lua, mlua, rust, serde, signal-hook, tokio | Cross-platform virtual terminal of Yazi. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-tty | module | library |  | no | yazi-tty | cargo | yazi-tty/Cargo.toml | rust | cargo, lua, mlua, ratatui, rust | TTY access layer of Yazi: reads and writes the terminal device. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-tui | module | library |  | no | yazi-tui | cargo | yazi-tui/Cargo.toml | rust | cargo, ratatui, rust, tokio | Terminal user interface layer of Yazi on Ratatui. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-version | module | library |  | no | yazi-version | cargo | yazi-version/Cargo.toml | rust | cargo, rust, vergen-gitcl | Version information of Yazi, from the build and git. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-vfs | module | library |  | no | yazi-vfs | cargo | yazi-vfs/Cargo.toml | rust | cargo, deadpool, lua, mlua, russh, rust, tokio | Virtual file system of Yazi: local and SFTP providers behind one interface. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` | `{"command": "cargo test -p yazi-vfs", "declared_in": "AGENTS.md:61", "runner": "cargo test", "source": "convention"}` |  |
+| yazi-watcher | module | library |  | no | yazi-watcher | cargo | yazi-watcher/Cargo.toml | rust | cargo, notify, rust, tokio | File watcher of Yazi: reloads folders and files when they change. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
+| yazi-widgets | module | library |  | no | yazi-widgets | cargo | yazi-widgets/Cargo.toml | rust | cargo, clipboard-win, lua, mlua, ratatui, rust, serde, tokio | User interface widgets of Yazi: input, clipboard and other reusable components. | Cargo.lock | `[{"tool": "rust", "version": "1.99.0", "declared_in": "Cargo.toml:13"}]` |  |  |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| cargo-dependency | yazi-actor | yazi-binding | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-boot | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-config | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-core | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-dds | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-emulator | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-fs | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-macro | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-parser | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-plugin | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-proxy | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-runner | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-scheduler | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-shared | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-shim | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-term | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-tty | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-tui | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-vfs | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-watcher | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-actor | yazi-widgets | yazi-actor/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-config | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-emulator | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-ffi | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-fs | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-macro | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-shared | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-shim | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-tty | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-adapter | yazi-widgets | yazi-adapter/Cargo.toml |
-| cargo-dependency | yazi-binding | yazi-codegen | yazi-binding/Cargo.toml |
-| cargo-dependency | yazi-binding | yazi-ffi | yazi-binding/Cargo.toml |
-| cargo-dependency | yazi-binding | yazi-macro | yazi-binding/Cargo.toml |
-| cargo-dependency | yazi-binding | yazi-shared | yazi-binding/Cargo.toml |
-| cargo-dependency | yazi-binding | yazi-shim | yazi-binding/Cargo.toml |
-| cargo-dependency | yazi-boot | yazi-fs | yazi-boot/Cargo.toml |
-| cargo-dependency | yazi-boot | yazi-macro | yazi-boot/Cargo.toml |
-| cargo-dependency | yazi-boot | yazi-shared | yazi-boot/Cargo.toml |
-| cargo-dependency | yazi-boot | yazi-shim | yazi-boot/Cargo.toml |
-| cargo-dependency | yazi-build | yazi-macro | yazi-build/Cargo.toml |
-| cargo-build-dependency | yazi-build | yazi-tty | yazi-build/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-adapter | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-boot | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-config | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-dds | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-emulator | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-fs | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-headless | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-macro | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-shared | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-shim | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-term | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-tty | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-cli | yazi-version | yazi-cli/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-binding | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-codegen | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-fs | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-macro | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-shared | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-shim | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-term | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-tty | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-config | yazi-widgets | yazi-config/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-adapter | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-binding | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-config | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-dds | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-fs | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-macro | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-runner | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-scheduler | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-shared | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-shim | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-term | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-tui | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-tty | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-watcher | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-core | yazi-widgets | yazi-core/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-boot | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-fs | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-macro | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-shared | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-shim | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-dds | yazi-version | yazi-dds/Cargo.toml |
-| cargo-dependency | yazi-emulator | yazi-macro | yazi-emulator/Cargo.toml |
-| cargo-dependency | yazi-emulator | yazi-shared | yazi-emulator/Cargo.toml |
-| cargo-dependency | yazi-emulator | yazi-shim | yazi-emulator/Cargo.toml |
-| cargo-dependency | yazi-emulator | yazi-term | yazi-emulator/Cargo.toml |
-| cargo-dependency | yazi-emulator | yazi-tty | yazi-emulator/Cargo.toml |
-| cargo-dependency | yazi-ffi | yazi-macro | yazi-ffi/Cargo.toml |
-| cargo-dependency | yazi-ffi | yazi-shim | yazi-ffi/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-actor | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-adapter | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-binding | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-boot | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-config | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-core | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-dds | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-emulator | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-ffi | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-fs | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-headless | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-macro | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-plugin | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-proxy | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-scheduler | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-shared | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-shim | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-term | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-tty | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-tui | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-vfs | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-version | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-watcher | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fm | yazi-widgets | yazi-fm/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-binding | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-codegen | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-ffi | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-macro | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-shared | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-fs | yazi-shim | yazi-fs/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-boot | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-config | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-dds | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-fs | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-macro | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-plugin | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-runner | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-shared | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-shim | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-headless | yazi-vfs | yazi-headless/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-boot | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-binding | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-config | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-core | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-dds | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-fs | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-macro | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-scheduler | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-shared | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-shim | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-term | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-vfs | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-parser | yazi-widgets | yazi-parser/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-adapter | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-binding | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-boot | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-codegen | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-config | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-core | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-dds | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-emulator | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-fs | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-macro | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-proxy | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-runner | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-scheduler | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-shared | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-shim | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-term | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-tty | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-vfs | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-plugin | yazi-widgets | yazi-plugin/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-config | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-core | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-macro | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-scheduler | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-dds | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-shared | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-shim | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-proxy | yazi-widgets | yazi-proxy/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-binding | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-config | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-fs | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-macro | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-shared | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-shim | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-runner | yazi-version | yazi-runner/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-binding | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-config | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-dds | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-fs | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-macro | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-runner | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-shared | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-shim | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-term | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-scheduler | yazi-vfs | yazi-scheduler/Cargo.toml |
-| cargo-dependency | yazi-shared | yazi-codegen | yazi-shared/Cargo.toml |
-| cargo-dependency | yazi-shared | yazi-macro | yazi-shared/Cargo.toml |
-| cargo-dependency | yazi-shared | yazi-shim | yazi-shared/Cargo.toml |
-| cargo-dependency | yazi-shared | yazi-term | yazi-shared/Cargo.toml |
-| cargo-dependency | yazi-shim | yazi-codegen | yazi-shim/Cargo.toml |
-| cargo-dependency | yazi-shim | yazi-macro | yazi-shim/Cargo.toml |
-| cargo-dependency | yazi-term | yazi-macro | yazi-term/Cargo.toml |
-| cargo-dependency | yazi-term | yazi-shim | yazi-term/Cargo.toml |
-| cargo-dependency | yazi-term | yazi-tty | yazi-term/Cargo.toml |
-| cargo-dependency | yazi-tty | yazi-ffi | yazi-tty/Cargo.toml |
-| cargo-dependency | yazi-tty | yazi-macro | yazi-tty/Cargo.toml |
-| cargo-dependency | yazi-tty | yazi-shim | yazi-tty/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-config | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-emulator | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-macro | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-shared | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-shim | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-term | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-tui | yazi-tty | yazi-tui/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-binding | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-config | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-fs | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-macro | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-runner | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-sftp | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-shared | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-shim | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-vfs | yazi-widgets | yazi-vfs/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-binding | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-dds | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-fs | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-macro | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-shared | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-shim | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-watcher | yazi-vfs | yazi-watcher/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-binding | yazi-widgets/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-macro | yazi-widgets/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-shared | yazi-widgets/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-shim | yazi-widgets/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-term | yazi-widgets/Cargo.toml |
-| cargo-dependency | yazi-widgets | yazi-tty | yazi-widgets/Cargo.toml |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | yazi-actor | yazi-binding | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-boot | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-config | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-core | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-dds | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-emulator | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-fs | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-macro | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-parser | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-plugin | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-proxy | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-runner | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-scheduler | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-shared | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-shim | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-term | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-tty | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-tui | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-vfs | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-watcher | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-actor | yazi-widgets | yazi-actor/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-config | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-emulator | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-ffi | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-fs | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-macro | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-shared | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-shim | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-tty | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-adapter | yazi-widgets | yazi-adapter/Cargo.toml | cargo-dependency |
+| dependency | yazi-binding | yazi-codegen | yazi-binding/Cargo.toml | cargo-dependency |
+| dependency | yazi-binding | yazi-ffi | yazi-binding/Cargo.toml | cargo-dependency |
+| dependency | yazi-binding | yazi-macro | yazi-binding/Cargo.toml | cargo-dependency |
+| dependency | yazi-binding | yazi-shared | yazi-binding/Cargo.toml | cargo-dependency |
+| dependency | yazi-binding | yazi-shim | yazi-binding/Cargo.toml | cargo-dependency |
+| dependency | yazi-boot | yazi-fs | yazi-boot/Cargo.toml | cargo-dependency |
+| dependency | yazi-boot | yazi-macro | yazi-boot/Cargo.toml | cargo-dependency |
+| dependency | yazi-boot | yazi-shared | yazi-boot/Cargo.toml | cargo-dependency |
+| dependency | yazi-boot | yazi-shim | yazi-boot/Cargo.toml | cargo-dependency |
+| dependency | yazi-build | yazi-macro | yazi-build/Cargo.toml | cargo-dependency |
+| build-dependency | yazi-build | yazi-tty | yazi-build/Cargo.toml | cargo-build-dependency |
+| dependency | yazi-cli | yazi-adapter | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-boot | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-config | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-dds | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-emulator | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-fs | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-headless | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-macro | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-shared | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-shim | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-term | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-tty | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-cli | yazi-version | yazi-cli/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-binding | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-codegen | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-fs | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-macro | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-shared | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-shim | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-term | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-tty | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-config | yazi-widgets | yazi-config/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-adapter | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-binding | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-config | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-dds | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-fs | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-macro | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-runner | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-scheduler | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-shared | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-shim | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-term | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-tui | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-tty | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-watcher | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-core | yazi-widgets | yazi-core/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-boot | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-fs | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-macro | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-shared | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-shim | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-dds | yazi-version | yazi-dds/Cargo.toml | cargo-dependency |
+| dependency | yazi-emulator | yazi-macro | yazi-emulator/Cargo.toml | cargo-dependency |
+| dependency | yazi-emulator | yazi-shared | yazi-emulator/Cargo.toml | cargo-dependency |
+| dependency | yazi-emulator | yazi-shim | yazi-emulator/Cargo.toml | cargo-dependency |
+| dependency | yazi-emulator | yazi-term | yazi-emulator/Cargo.toml | cargo-dependency |
+| dependency | yazi-emulator | yazi-tty | yazi-emulator/Cargo.toml | cargo-dependency |
+| dependency | yazi-ffi | yazi-macro | yazi-ffi/Cargo.toml | cargo-dependency |
+| dependency | yazi-ffi | yazi-shim | yazi-ffi/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-actor | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-adapter | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-binding | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-boot | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-config | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-core | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-dds | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-emulator | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-ffi | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-fs | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-headless | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-macro | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-plugin | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-proxy | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-scheduler | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-shared | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-shim | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-term | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-tty | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-tui | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-vfs | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-version | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-watcher | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fm | yazi-widgets | yazi-fm/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-binding | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-codegen | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-ffi | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-macro | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-shared | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-fs | yazi-shim | yazi-fs/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-boot | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-config | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-dds | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-fs | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-macro | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-plugin | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-runner | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-shared | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-shim | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-headless | yazi-vfs | yazi-headless/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-boot | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-binding | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-config | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-core | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-dds | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-fs | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-macro | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-scheduler | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-shared | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-shim | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-term | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-vfs | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-parser | yazi-widgets | yazi-parser/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-adapter | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-binding | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-boot | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-codegen | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-config | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-core | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-dds | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-emulator | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-fs | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-macro | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-proxy | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-runner | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-scheduler | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-shared | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-shim | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-term | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-tty | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-vfs | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-plugin | yazi-widgets | yazi-plugin/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-config | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-core | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-macro | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-scheduler | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-dds | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-shared | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-shim | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-proxy | yazi-widgets | yazi-proxy/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-binding | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-config | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-fs | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-macro | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-shared | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-shim | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-runner | yazi-version | yazi-runner/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-binding | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-config | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-dds | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-fs | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-macro | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-runner | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-shared | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-shim | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-term | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-scheduler | yazi-vfs | yazi-scheduler/Cargo.toml | cargo-dependency |
+| dependency | yazi-shared | yazi-codegen | yazi-shared/Cargo.toml | cargo-dependency |
+| dependency | yazi-shared | yazi-macro | yazi-shared/Cargo.toml | cargo-dependency |
+| dependency | yazi-shared | yazi-shim | yazi-shared/Cargo.toml | cargo-dependency |
+| dependency | yazi-shared | yazi-term | yazi-shared/Cargo.toml | cargo-dependency |
+| dependency | yazi-shim | yazi-codegen | yazi-shim/Cargo.toml | cargo-dependency |
+| dependency | yazi-shim | yazi-macro | yazi-shim/Cargo.toml | cargo-dependency |
+| dependency | yazi-term | yazi-macro | yazi-term/Cargo.toml | cargo-dependency |
+| dependency | yazi-term | yazi-shim | yazi-term/Cargo.toml | cargo-dependency |
+| dependency | yazi-term | yazi-tty | yazi-term/Cargo.toml | cargo-dependency |
+| dependency | yazi-tty | yazi-ffi | yazi-tty/Cargo.toml | cargo-dependency |
+| dependency | yazi-tty | yazi-macro | yazi-tty/Cargo.toml | cargo-dependency |
+| dependency | yazi-tty | yazi-shim | yazi-tty/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-config | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-emulator | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-macro | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-shared | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-shim | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-term | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-tui | yazi-tty | yazi-tui/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-binding | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-config | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-fs | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-macro | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-runner | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-sftp | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-shared | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-shim | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-vfs | yazi-widgets | yazi-vfs/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-binding | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-dds | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-fs | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-macro | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-shared | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-shim | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-watcher | yazi-vfs | yazi-watcher/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-binding | yazi-widgets/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-macro | yazi-widgets/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-shared | yazi-widgets/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-shim | yazi-widgets/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-term | yazi-widgets/Cargo.toml | cargo-dependency |
+| dependency | yazi-widgets | yazi-tty | yazi-widgets/Cargo.toml | cargo-dependency |
 
 ## 8. External services and projects
 

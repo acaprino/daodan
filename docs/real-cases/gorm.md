@@ -41,7 +41,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | Model schema and SQL clauses | funzionalità |  | GORM | Parses model metadata and assembles statement clauses and variables. | schema, clause, statement.go | `[{"at": "callbacks.go:111", "has": "stmt.Parse"}]` |  |  |  |  |
 | Result scanner | funzionalità |  | GORM | Maps result rows from the configured database into the supplied Go destination. | scan.go | `[{"at": "callbacks/query.go:27", "has": "gorm.Scan(rows, db, 0)"}]` |  |  |  |  |
 | Schema migrator | funzionalità |  | GORM | Applies model schema changes through the dialect migrator. | migrator.go, migrator | `[{"at": "migrator.go:24", "has": "db.Migrator().AutoMigrate"}]` |  |  |  |  |
-| Integration test harness | funzionalità |  |  | Separate Go module selects and validates database engines with test models and migrations. | tests, tests/go.mod, tests/compose.yml | `[{"at": "tests/tests_test.go:52", "has": "func OpenTestConnection"}]` |  |  |  |  |
+| Integration test harness | funzionalità |  | GORM | Separate Go module selects and validates database engines with test models and migrations. | tests, tests/go.mod, tests/compose.yml | `[{"at": "tests/tests_test.go:52", "has": "func OpenTestConnection"}]` |  |  |  |  |
 | Calling Go application | attore | external |  | Caller that embeds GORM and supplies a dialect, models and operations. |  | `[{"at": "gorm.go:138", "has": "func Open(dialector Dialector"}]` |  |  |  |  |
 | Configured SQL database | database | external |  | Caller-configured SQL database behind the dialect and connection interface. |  | `[{"at": "interfaces.go:34", "has": "ExecContext"}]` | provider | Application persistence | SQL driver |  |
 | Github Actions | servizio o API | external |  | Runs the pinned Go/database integration workflow. |  | `[{"at": ".github/workflows/tests.yml:39", "has": "./tests/tests_all.sh"}]` | provider | CI matrix | CI workflow | github.actions |
@@ -257,16 +257,16 @@ None.
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gorm.io/gorm | library | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.18", "declared_in": "go.mod:3"}]` | Go, GORM, database/sql | no | Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration. |
-| gorm.io/gorm/tests | test | tests | go | tests/go.mod |  | go, shell, yaml | `[{"tool": "go", "version": "1.24.0", "declared_in": "tests/go.mod:3"}, {"tool": "go", "version": "stable or oldstable", "declared_in": ".github/workflows/tests.yml:19"}]` | Go, GORM, Testify, Docker Compose, SQLite, Mysql, Postgres, Microsoft SQL Server, TiDB, openGauss | no | Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gorm.io/gorm | module | library |  | no | . | go | go.mod | go.sum | go | `[{"tool": "go", "version": "1.18", "declared_in": "go.mod:3"}]` | Go, GORM, database/sql | Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration. |
+| gorm.io/gorm/tests | support | test |  | no | tests | go | tests/go.mod |  | go, shell, yaml | `[{"tool": "go", "version": "1.24.0", "declared_in": "tests/go.mod:3"}, {"tool": "go", "version": "stable or oldstable", "declared_in": ".github/workflows/tests.yml:19"}]` | Go, GORM, Testify, Docker Compose, SQLite, Mysql, Postgres, Microsoft SQL Server, TiDB, openGauss | Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss. |
 
 ## 7. Edges between modules
 
-| kind | from | to | what | at |
-| --- | --- | --- | --- | --- |
-| replace | gorm.io/gorm/tests | gorm.io/gorm | Integration tests use the local GORM module instead of the published version. | tests/go.mod:40 |
+| kind | from | to | what | at | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | gorm.io/gorm/tests | gorm.io/gorm | Integration tests use the local GORM module instead of the published version. | tests/go.mod:40 | replace |
 
 ## 8. External services and projects
 

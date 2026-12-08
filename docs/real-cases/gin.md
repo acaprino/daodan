@@ -402,7 +402,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | # | from | to | data | kind | cite | has |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | API consumer | Request logger | HTTP request | attiva | logger.go:274 | start := time.Now() |
+| 1 | API consumer | Request logger | HTTP request | attiva | logger.go:277 | start := time.Now() |
 | 2 | Request logger | Request context | rest of the handler chain | chiama | logger.go:279 | c.Next() |
 | 3 | Request context | Request logger | status, size, client IP and private errors | legge | logger.go:299 | c.Writer.Status() |
 
@@ -606,9 +606,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | build_tags | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/gin-gonic/gin | library | . | go | go.mod | go.sum | go, makefile, protocol buffer, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "^1", "declared_in": ".github/workflows/gin.yml:25"}, {"tool": "go", "version": "1.26", "declared_in": ".github/workflows/gin.yml:39"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/gin.yml:39"}, {"tool": "go", "version": "^1", "declared_in": ".github/workflows/goreleaser.yml:22"}]` | go, net/http, quic-go/http3, golang.org/x/net/http2/h2c, encoding/json, json-iterator, goccy/go-json, bytedance/sonic, go-playground/validator, ugorji/go msgpack, protobuf, mongo-driver bson, goccy/go-yaml, pelletier/go-toml, gin-contrib/sse, html/template, mattn/go-isatty, testify, make, github-actions, golangci-lint, goreleaser, codeql, trivy, codecov, dependabot | `[{"tag": "nomsgpack", "declared_in": "binding/binding_nomsgpack.go:5"}, {"tag": "jsoniter", "declared_in": "codec/json/jsoniter.go:5"}, {"tag": "go_json", "declared_in": "codec/json/go_json.go:5"}, {"tag": "sonic", "declared_in": "codec/json/sonic.go:5"}, {"tag": "appengine", "declared_in": "context_appengine.go:5"}]` | `{"command": "make test", "declared_in": ".github/workflows/gin.yml:81", "runner": "go test", "source": "ci"}` | no | Gin, an HTTP web framework for Go: router, context, middleware, request binding and rendering. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | build_tags | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/gin-gonic/gin | module | library |  | no | . | go | go.mod | go.sum | go, makefile, protocol buffer, yaml | `[{"tool": "go", "version": "1.26.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "^1", "declared_in": ".github/workflows/gin.yml:25"}, {"tool": "go", "version": "1.26", "declared_in": ".github/workflows/gin.yml:39"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/gin.yml:39"}, {"tool": "go", "version": "^1", "declared_in": ".github/workflows/goreleaser.yml:22"}]` | go, net/http, quic-go/http3, golang.org/x/net/http2/h2c, encoding/json, json-iterator, goccy/go-json, bytedance/sonic, go-playground/validator, ugorji/go msgpack, protobuf, mongo-driver bson, goccy/go-yaml, pelletier/go-toml, gin-contrib/sse, html/template, mattn/go-isatty, testify, make, github.actions, golangci-lint, goreleaser, codeql, trivy, codecov, dependabot | `[{"tag": "nomsgpack", "declared_in": "binding/binding_nomsgpack.go:5"}, {"tag": "jsoniter", "declared_in": "codec/json/jsoniter.go:5"}, {"tag": "go_json", "declared_in": "codec/json/go_json.go:5"}, {"tag": "sonic", "declared_in": "codec/json/sonic.go:5"}, {"tag": "appengine", "declared_in": "context_appengine.go:5"}]` | `{"command": "make test", "declared_in": ".github/workflows/gin.yml:81", "runner": "go test", "source": "ci"}` | Gin, an HTTP web framework for Go: router, context, middleware, request binding and rendering. |
 
 ## 7. Edges between modules
 

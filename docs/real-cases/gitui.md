@@ -1,4 +1,4 @@
-# GitUI terminal app (`gitui`)
+# GitUI (`gitui`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/gitui/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 3 |
 | flow steps | 11 |
 | modules | 7 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | registry | family | role | mode |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GitUI terminal app | applicazione |  | Initializes the TTY and renders tabs for Git state and actions. | src/main.rs, src/gitui.rs, src/app.rs, src/components | `[{"at": "src/main.rs:344", "has": "Terminal::new(backend)"}]` |  |  |  |  |
-| Asynchronous Git operations | funzionalità |  | Reads repository status and applies Git index updates outside the UI presentation code. | asyncgit/src | `[{"at": "asyncgit/src/sync/status.rs:155", "has": "repo.statuses"}]` |  |  |  |  |
-| Key bindings and themes | funzionalità |  | Loads custom key mappings and symbols with fallback configuration. | src/keys | `[{"at": "src/keys/key_config.rs:13", "has": "key_bindings.ron"}]` |  |  |  |  |
-| Build and test automation | altro |  | Builds native and cross-compiled artifacts and runs workspace Nextest suites. | .github/workflows, Makefile, Cargo.toml, build.rs | `[{"at": ".github/workflows/ci.yml:66", "has": "make test"}]` |  |  |  |  |
-| Repository user | attore | external | Starts GitUI in a terminal to see a local repository. |  | `[{"at": "src/main.rs:164", "has": "process_cmdline"}]` |  |  |  |  |
-| Terminal device | dispositivo | external | Provides a terminal supporting raw mode and alternate-screen rendering. |  | `[{"at": "src/main.rs:239", "has": "enable_raw_mode"}]` |  |  |  |  |
-| Local Git repository | filesystem | external | Holds the working tree, metadata and staging index. |  | `[{"at": "asyncgit/src/sync/staging/stage_tracked.rs:56", "has": "index.write()"}]` |  |  |  |  |
-| User configuration files | filesystem | external | Hold custom RON key bindings and symbols if supplied. |  | `[{"at": "src/keys/key_config.rs:25", "has": "join(KEY_LIST_FILENAME)"}]` |  |  |  |  |
-| Github Actions | servizio o API | external | Builds and tests the project on its platform and Rust matrix. |  | `[{"at": ".github/workflows/ci.yml:73", "has": "make build-release"}]` | github.actions | provider | CI platform builds and tests | GitHub Actions workflow |
+| name | type | position | inside | what | members | proof | registry | family | role | mode |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GitUI | altro |  |  | Terminal user interface for Git written in Rust. | . | `[{"at": "src/main.rs:344", "has": "Terminal::new(backend)"}]` |  |  |  |  |
+| GitUI terminal app | applicazione |  | GitUI | Initializes the TTY and renders tabs for Git state and actions. | src/main.rs, src/gitui.rs, src/app.rs, src/components | `[{"at": "src/main.rs:344", "has": "Terminal::new(backend)"}]` |  |  |  |  |
+| Asynchronous Git operations | funzionalità |  | GitUI | Reads repository status and applies Git index updates outside the UI presentation code. | asyncgit/src | `[{"at": "asyncgit/src/sync/status.rs:155", "has": "repo.statuses"}]` |  |  |  |  |
+| Key bindings and themes | funzionalità |  | GitUI | Loads custom key mappings and symbols with fallback configuration. | src/keys | `[{"at": "src/keys/key_config.rs:13", "has": "key_bindings.ron"}]` |  |  |  |  |
+| Build and test automation | altro |  | GitUI | Builds native and cross-compiled artifacts and runs workspace Nextest suites. | .github/workflows, Makefile, Cargo.toml, build.rs | `[{"at": ".github/workflows/ci.yml:66", "has": "make test"}]` |  |  |  |  |
+| Repository user | attore | external |  | Starts GitUI in a terminal to see a local repository. |  | `[{"at": "src/main.rs:164", "has": "process_cmdline"}]` |  |  |  |  |
+| Terminal device | dispositivo | external |  | Provides a terminal supporting raw mode and alternate-screen rendering. |  | `[{"at": "src/main.rs:239", "has": "enable_raw_mode"}]` |  |  |  |  |
+| Local Git repository | filesystem | external |  | Holds the working tree, metadata and staging index. |  | `[{"at": "asyncgit/src/sync/staging/stage_tracked.rs:56", "has": "index.write()"}]` |  |  |  |  |
+| User configuration files | filesystem | external |  | Hold custom RON key bindings and symbols if supplied. |  | `[{"at": "src/keys/key_config.rs:25", "has": "join(KEY_LIST_FILENAME)"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Builds and tests the project on its platform and Rust matrix. |  | `[{"at": ".github/workflows/ci.yml:73", "has": "make build-release"}]` | github.actions | provider | CI platform builds and tests | GitHub Actions workflow |
 
 ## 4. Flows
 
@@ -157,28 +158,28 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gitui | tui | . | cargo | Cargo.toml | Cargo.lock | rust | rust, cargo, ratatui, crossterm | yes | Terminal interface for Git, built on Ratatui and Crossterm. |
-| asyncgit | library | asyncgit | cargo | asyncgit/Cargo.toml | Cargo.lock | rust | rust, cargo, git2, gix | no | Runs git2 operations asynchronously for the interface. |
-| filetreelist | library | filetreelist | cargo | filetreelist/Cargo.toml | Cargo.lock | rust | rust, cargo | no | File tree over a sorted path list, with navigation, folding and scrolling. |
-| git2-hooks | library | git2-hooks | cargo | git2-hooks/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Runs Git hooks on top of git2. |
-| git2-testing | test | git2-testing | cargo | git2-testing/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Helpers to write unit tests on top of git2. |
-| scopetime | library | scopetime | cargo | scopetime/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Logs the run time of a scope. |
-| invalidstring | test | invalidstring | cargo | invalidstring/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Invalid string data for the tests of asyncgit. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gitui | module | app | tui | yes | . | cargo | Cargo.toml | Cargo.lock | rust | rust, cargo, ratatui, crossterm | Terminal interface for Git, built on Ratatui and Crossterm. |
+| asyncgit | module | library |  | no | asyncgit | cargo | asyncgit/Cargo.toml | Cargo.lock | rust | rust, cargo, git2, gix | Runs git2 operations asynchronously for the interface. |
+| filetreelist | module | library |  | no | filetreelist | cargo | filetreelist/Cargo.toml | Cargo.lock | rust | rust, cargo | File tree over a sorted path list, with navigation, folding and scrolling. |
+| git2-hooks | module | library |  | no | git2-hooks | cargo | git2-hooks/Cargo.toml | Cargo.lock | rust | rust, cargo | Runs Git hooks on top of git2. |
+| git2-testing | support | test |  | no | git2-testing | cargo | git2-testing/Cargo.toml | Cargo.lock | rust | rust, cargo | Helpers to write unit tests on top of git2. |
+| scopetime | module | library |  | no | scopetime | cargo | scopetime/Cargo.toml | Cargo.lock | rust | rust, cargo | Logs the run time of a scope. |
+| invalidstring | support | test |  | no | invalidstring | cargo | invalidstring/Cargo.toml | Cargo.lock | rust | rust, cargo | Invalid string data for the tests of asyncgit. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | scope |
-| --- | --- | --- | --- | --- |
-| cargo-path-dependency | gitui | asyncgit | Cargo.toml | runtime |
-| cargo-path-dependency | gitui | filetreelist | Cargo.toml | runtime |
-| cargo-path-dependency | gitui | scopetime | Cargo.toml | runtime |
-| cargo-path-dependency | gitui | git2-testing | Cargo.toml | dev |
-| cargo-path-dependency | asyncgit | git2-hooks | asyncgit/Cargo.toml | runtime |
-| cargo-path-dependency | asyncgit | scopetime | asyncgit/Cargo.toml | runtime |
-| cargo-path-dependency | asyncgit | invalidstring | asyncgit/Cargo.toml | dev |
-| cargo-path-dependency | git2-hooks | git2-testing | git2-hooks/Cargo.toml | dev |
+| kind | from | to | at | scope | via |
+| --- | --- | --- | --- | --- | --- |
+| dependency | gitui | asyncgit | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | gitui | filetreelist | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | gitui | scopetime | Cargo.toml | runtime | cargo-path-dependency |
+| dependency | gitui | git2-testing | Cargo.toml | dev | cargo-path-dependency |
+| dependency | asyncgit | git2-hooks | asyncgit/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | asyncgit | scopetime | asyncgit/Cargo.toml | runtime | cargo-path-dependency |
+| dependency | asyncgit | invalidstring | asyncgit/Cargo.toml | dev | cargo-path-dependency |
+| dependency | git2-hooks | git2-testing | git2-hooks/Cargo.toml | dev | cargo-path-dependency |
 
 ## 8. External services and projects
 

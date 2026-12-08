@@ -158,9 +158,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | web | . | pip | requirements.txt |  | python |  | python, streamlit, pandas, numpy, pydeck, altair, mapbox, github | `{"command": "streamlit run https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py", "declared_in": "README.md:11", "port": null, "note": "README runs the remote raw GitHub URL; locally the checked-out script runs via streamlit run streamlit_app.py"}` |  | yes | Streamlit app that explores Uber pickups in New York City with hexagon maps and hourly histograms. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | module | app | web | yes | . | pip | requirements.txt |  | python |  | python, streamlit, pandas, numpy, pydeck, altair, mapbox, github | `{"command": "streamlit run https://raw.githubusercontent.com/streamlit/demo-uber-nyc-pickups/main/streamlit_app.py", "declared_in": "README.md:11", "port": null, "note": "README runs the remote raw GitHub URL; locally the checked-out script runs via streamlit run streamlit_app.py"}` |  | Streamlit app that explores Uber pickups in New York City with hexagon maps and hourly histograms. |
 
 ## 7. Edges between modules
 

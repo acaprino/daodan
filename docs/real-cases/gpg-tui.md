@@ -1,4 +1,4 @@
-# GPG TUI app (`gpg-tui`)
+# gpg-tui (`gpg-tui`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/gpg-tui/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 9 |
+| nodes | 10 |
 | flows | 3 |
 | flow steps | 9 |
 | modules | 1 |
@@ -32,17 +32,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | members | proof | family | role | mode | registry |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GPG TUI app | applicazione |  | Terminal event loop and rendered key metadata lists. | src/main.rs, src/args.rs, src/app, src/term, src/widget | `[{"at": "src/main.rs:76", "has": "tui.draw(&mut app)"}]` |  |  |  |  |
-| Configuration loader | funzionalità |  | Loads TOML settings and merges them into the CLI arguments. | src/config.rs, config | `[{"at": "src/config.rs:193", "has": "toml::from_str"}]` |  |  |  |  |
-| GPGME adapter | funzionalità |  | Creates an OpenPGP context and maps local results into display metadata. | src/gpg | `[{"at": "src/gpg/context.rs:39", "has": "Context::from_protocol(Protocol::OpenPgp)"}]` |  |  |  |  |
-| Build and test automation | altro |  | Builds native and container artifacts and runs enabled test suites with a dedicated fixture environment. | .github/workflows, Cargo.toml, prepare-test-env.sh, Dockerfile, src/bin/completions.rs | `[{"at": ".github/workflows/ci.yml:72", "has": "cargo tarpaulin"}]` |  |  |  |  |
-| Terminal user | attore | external | Starts the app and uses its terminal interface. |  | `[{"at": "README.md:290", "has": "gpg-tui [OPTIONS]"}]` |  |  |  |  |
-| Terminal device | dispositivo | external | Shows the Ratatui-rendered output. |  | `[{"at": "src/main.rs:68", "has": "CrosstermBackend::new"}]` |  |  |  |  |
-| GnuPG local runtime | servizio o API | external | The OS-installed OpenPGP engine serving queries through GPGME. |  | `[{"at": "README.md:109", "has": "gpgme>=1.12.0"}]` | piattaforma di integrazione | Local OpenPGP metadata operations | GPGME native library |  |
-| User configuration files | filesystem | external | Holds the optional TOML configuration. |  | `[{"at": "src/config.rs:192", "has": "read_to_string"}]` |  |  |  |  |
-| Github Actions | servizio o API | external | Runs builds, tests and packaging workflows. |  | `[{"at": ".github/workflows/ci.yml:1", "has": "name: Continuous Integration"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gpg-tui | altro |  |  | Terminal user interface for managing GnuPG keys. | . | `[{"at": "src/main.rs:76", "has": "tui.draw(&mut app)"}]` |  |  |  |  |
+| GPG TUI app | applicazione |  | gpg-tui | Terminal event loop and rendered key metadata lists. | src/main.rs, src/args.rs, src/app, src/term, src/widget | `[{"at": "src/main.rs:76", "has": "tui.draw(&mut app)"}]` |  |  |  |  |
+| Configuration loader | funzionalità |  | gpg-tui | Loads TOML settings and merges them into the CLI arguments. | src/config.rs, config | `[{"at": "src/config.rs:193", "has": "toml::from_str"}]` |  |  |  |  |
+| GPGME adapter | funzionalità |  | gpg-tui | Creates an OpenPGP context and maps local results into display metadata. | src/gpg | `[{"at": "src/gpg/context.rs:39", "has": "Context::from_protocol(Protocol::OpenPgp)"}]` |  |  |  |  |
+| Build and test automation | altro |  | gpg-tui | Builds native and container artifacts and runs enabled test suites with a dedicated fixture environment. | .github/workflows, Cargo.toml, prepare-test-env.sh, Dockerfile, src/bin/completions.rs | `[{"at": ".github/workflows/ci.yml:72", "has": "cargo tarpaulin"}]` |  |  |  |  |
+| Terminal user | attore | external |  | Starts the app and uses its terminal interface. |  | `[{"at": "README.md:290", "has": "gpg-tui [OPTIONS]"}]` |  |  |  |  |
+| Terminal device | dispositivo | external |  | Shows the Ratatui-rendered output. |  | `[{"at": "src/main.rs:68", "has": "CrosstermBackend::new"}]` |  |  |  |  |
+| GnuPG local runtime | servizio o API | external |  | The OS-installed OpenPGP engine serving queries through GPGME. |  | `[{"at": "README.md:109", "has": "gpgme>=1.12.0"}]` | piattaforma di integrazione | Local OpenPGP metadata operations | GPGME native library |  |
+| User configuration files | filesystem | external |  | Holds the optional TOML configuration. |  | `[{"at": "src/config.rs:192", "has": "read_to_string"}]` |  |  |  |  |
+| Github Actions | servizio o API | external |  | Runs builds, tests and packaging workflows. |  | `[{"at": ".github/workflows/ci.yml:1", "has": "name: Continuous Integration"}]` | provider | CI and distribution automation | GitHub Actions workflow | github.actions |
 
 ## 4. Flows
 
@@ -149,9 +150,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpg-tui | tui | . | cargo | Cargo.toml | Cargo.lock | rust | rust, cargo, ratatui, crossterm, gpgme | yes | gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gpg-tui | module | app | tui | yes | . | cargo | Cargo.toml | Cargo.lock | rust | rust, cargo, ratatui, crossterm, gpgme | gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions. |
 
 ## 7. Edges between modules
 

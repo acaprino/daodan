@@ -221,9 +221,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/jesseduffield/lazydocker | tui | . | go | go.mod | go.sum | go | go, docker, docker compose, gocui, flaggy, goreleaser | yes | Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/jesseduffield/lazydocker | module | app | tui | yes | . | go | go.mod | go.sum | go | go, docker, docker compose, gocui, flaggy, goreleaser | Terminal interface for Docker and Docker Compose: containers, services, images, volumes, their logs and statistics. |
 
 ## 7. Edges between modules
 

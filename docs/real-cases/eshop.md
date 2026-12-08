@@ -1381,88 +1381,88 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | sdk | languages | toolchains | technologies | runnable | description | targets |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| eShop.AppHost | service | src/eShop.AppHost | dotnet | src/eShop.AppHost/eShop.AppHost.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-aspire, yarp, postgresql, redis, rabbitmq, azure.containerapps, azure.openai, ollama | yes | Aspire AppHost that starts the whole system: the services, the web apps, the mobile BFF and their PostgreSQL, Redis and RabbitMQ containers. |  |
-| Basket.API | service | src/Basket.API | dotnet | src/Basket.API/Basket.API.csproj |  | Microsoft.NET.Sdk.Web | csharp, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, grpc, protobuf, redis, rabbitmq, jwt-bearer, dotnet-aspire | yes | gRPC service that keeps the shopping baskets in Redis. |  |
-| Catalog.API | service | src/Catalog.API | dotnet | src/Catalog.API/Catalog.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, entity-framework-core, postgresql, pgvector, rabbitmq, openapi, azure.openai, ollama, dotnet-aspire | yes | HTTP API of the product catalog, with semantic search, backed by PostgreSQL. |  |
-| eShop.ServiceDefaults | library | src/eShop.ServiceDefaults | dotnet | src/eShop.ServiceDefaults/eShop.ServiceDefaults.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, opentelemetry, openapi, scalar, jwt-bearer | no | Shared service defaults: health checks, OpenTelemetry, service discovery and authentication setup for every service. |  |
-| EventBus | library | src/EventBus | dotnet | src/EventBus/EventBus.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet | no | Abstractions of the integration-event bus: events, handlers and subscriptions. |  |
-| EventBusRabbitMQ | library | src/EventBusRabbitMQ | dotnet | src/EventBusRabbitMQ/EventBusRabbitMQ.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | rabbitmq, opentelemetry, polly, dotnet-aspire | no | RabbitMQ implementation of the integration-event bus. |  |
-| Identity.API | web | src/Identity.API | dotnet | src/Identity.API/Identity.API.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css, javascript | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, duende-identityserver, aspnetcore-identity, entity-framework-core, postgresql, libman, jquery, bootstrap, dotnet-aspire | yes | Identity server with login pages, issuing OpenID Connect tokens to the apps and services. |  |
-| IntegrationEventLogEF | library | src/IntegrationEventLogEF | dotnet | src/IntegrationEventLogEF/IntegrationEventLogEF.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | entity-framework-core, postgresql | no | Entity Framework log of integration events, for publishing them reliably with the service's transaction. |  |
-| Ordering.API | service | src/Ordering.API | dotnet | src/Ordering.API/Ordering.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, mediatr, fluentvalidation, entity-framework-core, postgresql, rabbitmq, jwt-bearer, openapi, dotnet-aspire | yes | HTTP API that creates and manages orders. |  |
-| OrderProcessor | worker | src/OrderProcessor | dotnet | src/OrderProcessor/OrderProcessor.csproj |  | Microsoft.NET.Sdk.Worker | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, npgsql, postgresql, rabbitmq, dotnet-aspire | yes | Background worker that moves orders through their grace period and publishes the resulting events. |  |
-| Ordering.Domain | library | src/Ordering.Domain | dotnet | src/Ordering.Domain/Ordering.Domain.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mediatr | no | Domain model of orders and buyers: aggregates, entities and domain events. |  |
-| Ordering.Infrastructure | library | src/Ordering.Infrastructure | dotnet | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | entity-framework-core, postgresql | no | Entity Framework persistence of the ordering domain: context, repositories and migrations. |  |
-| PaymentProcessor | worker | src/PaymentProcessor | dotnet | src/PaymentProcessor/PaymentProcessor.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, rabbitmq | yes | Event-driven worker that simulates payment of orders whose stock is confirmed. |  |
-| WebApp | web | src/WebApp | dotnet | src/WebApp/WebApp.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css, javascript, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, blazor, grpc, protobuf, yarp, rabbitmq, openid-connect, azure.openai, ollama, dotnet-aspire | yes | Blazor online store: catalog, basket, checkout, orders and chat assistant. |  |
-| WebhookClient | web | src/WebhookClient | dotnet | src/WebhookClient/WebhookClient.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, blazor, openid-connect, quickgrid | yes | Blazor web app that registers webhooks and shows the order notifications it receives. |  |
-| Webhooks.API | service | src/Webhooks.API | dotnet | src/Webhooks.API/Webhooks.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, entity-framework-core, postgresql, rabbitmq, jwt-bearer, openapi, dotnet-aspire | yes | HTTP API that stores webhook subscriptions and calls them on integration events. |  |
-| WebAppComponents | library | src/WebAppComponents | dotnet | src/WebAppComponents/WebAppComponents.csproj |  | Microsoft.NET.Sdk.Razor | csharp, razor, css | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | blazor | no | Razor component library of the catalog, shared by the online store and the hybrid app. |  |
-| HybridApp | android | src/HybridApp | dotnet | src/HybridApp/HybridApp.csproj |  | Microsoft.NET.Sdk.Razor | csharp, razor, xaml, css, markup | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-maui, blazor | yes | .NET MAUI Blazor hybrid app that shows the store's catalog with the shared Razor components. | net10.0-android, net10.0-ios, net10.0-maccatalyst, net10.0-windows10.0.19041.0 |
-| ClientApp | android | src/ClientApp | dotnet | src/ClientApp/ClientApp.csproj |  | Microsoft.NET.Sdk | csharp, xaml, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-maui, grpc, protobuf, openid-connect, communitytoolkit-mvvm, communitytoolkit-maui, maui-maps | yes | .NET MAUI mobile client of the store: catalog, basket, orders and campaigns. | net10.0-android, net10.0-ios, net10.0-maccatalyst, net10.0, net10.0-windows10.0.19041.0 |
-| Basket.UnitTests | test | tests/Basket.UnitTests | dotnet | tests/Basket.UnitTests/Basket.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | no | Unit tests of the basket service. |  |
-| Basket.FunctionalTests | test | tests/Basket.FunctionalTests | dotnet | tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, redis | no | Functional tests of the basket service against a Redis container started by Aspire. |  |
-| Application.UnitTests | test | tests/Application.UnitTests | dotnet | tests/Application.UnitTests/Application.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | no | Unit tests of the catalog AI, identity configuration, processors and webhooks. |  |
-| Catalog.FunctionalTests | test | tests/Catalog.FunctionalTests | dotnet | tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql | no | Functional tests of the catalog API against a PostgreSQL container started by Aspire. |  |
-| Ordering.FunctionalTests | test | tests/Ordering.FunctionalTests | dotnet | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql | no | Functional tests of the ordering API against containers started by Aspire. |  |
-| Ordering.UnitTests | test | tests/Ordering.UnitTests | dotnet | tests/Ordering.UnitTests/Ordering.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | no | Unit tests of the ordering API, domain and infrastructure. |  |
-| Webhooks.FunctionalTests | test | tests/Webhooks.FunctionalTests | dotnet | tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql, rabbitmq | no | Functional tests of the webhooks API against containers started by Aspire. |  |
-| eShop.AppHost.UnitTests | test | tests/eShop.AppHost.UnitTests | dotnet | tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, dotnet-aspire | no | Unit tests of the AppHost's resource model. |  |
-| ClientApp.UnitTests | test | tests/ClientApp.UnitTests | dotnet | tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, dotnet-maui | no | Unit tests of the mobile client's services and view models. |  |
-| eshop | test | . | npm | package.json | package-lock.json |  | typescript | `[{"tool": "node", "version": "lts/*", "declared_in": ".github/workflows/playwright.yml"}, {"tool": "node", "version": "20.x", "declared_in": ".github/workflows/markdownlint.yml"}, {"tool": "dotnet", "version": "10.0.x", "declared_in": ".github/workflows/playwright.yml"}]` | playwright, typescript, dotenv | no | npm root of the Playwright end-to-end tests of the online store. |  |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | sdk | languages | toolchains | technologies | description | targets |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| eShop.AppHost | module | service |  | yes | src/eShop.AppHost | dotnet | src/eShop.AppHost/eShop.AppHost.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-aspire, yarp, postgresql, redis, rabbitmq, azure.containerapps, azure.openai, ollama | Aspire AppHost that starts the whole system: the services, the web apps, the mobile BFF and their PostgreSQL, Redis and RabbitMQ containers. |  |
+| Basket.API | module | service |  | yes | src/Basket.API | dotnet | src/Basket.API/Basket.API.csproj |  | Microsoft.NET.Sdk.Web | csharp, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, grpc, protobuf, redis, rabbitmq, jwt-bearer, dotnet-aspire | gRPC service that keeps the shopping baskets in Redis. |  |
+| Catalog.API | module | service |  | yes | src/Catalog.API | dotnet | src/Catalog.API/Catalog.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, entity-framework-core, postgresql, pgvector, rabbitmq, openapi, azure.openai, ollama, dotnet-aspire | HTTP API of the product catalog, with semantic search, backed by PostgreSQL. |  |
+| eShop.ServiceDefaults | module | library |  | no | src/eShop.ServiceDefaults | dotnet | src/eShop.ServiceDefaults/eShop.ServiceDefaults.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, opentelemetry, openapi, scalar, jwt-bearer | Shared service defaults: health checks, OpenTelemetry, service discovery and authentication setup for every service. |  |
+| EventBus | module | library |  | no | src/EventBus | dotnet | src/EventBus/EventBus.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet | Abstractions of the integration-event bus: events, handlers and subscriptions. |  |
+| EventBusRabbitMQ | module | library |  | no | src/EventBusRabbitMQ | dotnet | src/EventBusRabbitMQ/EventBusRabbitMQ.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | rabbitmq, opentelemetry, polly, dotnet-aspire | RabbitMQ implementation of the integration-event bus. |  |
+| Identity.API | module | app | web | yes | src/Identity.API | dotnet | src/Identity.API/Identity.API.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css, javascript | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, duende-identityserver, aspnetcore-identity, entity-framework-core, postgresql, libman, jquery, bootstrap, dotnet-aspire | Identity server with login pages, issuing OpenID Connect tokens to the apps and services. |  |
+| IntegrationEventLogEF | module | library |  | no | src/IntegrationEventLogEF | dotnet | src/IntegrationEventLogEF/IntegrationEventLogEF.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | entity-framework-core, postgresql | Entity Framework log of integration events, for publishing them reliably with the service's transaction. |  |
+| Ordering.API | module | service |  | yes | src/Ordering.API | dotnet | src/Ordering.API/Ordering.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, mediatr, fluentvalidation, entity-framework-core, postgresql, rabbitmq, jwt-bearer, openapi, dotnet-aspire | HTTP API that creates and manages orders. |  |
+| OrderProcessor | module | worker |  | yes | src/OrderProcessor | dotnet | src/OrderProcessor/OrderProcessor.csproj |  | Microsoft.NET.Sdk.Worker | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, npgsql, postgresql, rabbitmq, dotnet-aspire | Background worker that moves orders through their grace period and publishes the resulting events. |  |
+| Ordering.Domain | module | library |  | no | src/Ordering.Domain | dotnet | src/Ordering.Domain/Ordering.Domain.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mediatr | Domain model of orders and buyers: aggregates, entities and domain events. |  |
+| Ordering.Infrastructure | module | library |  | no | src/Ordering.Infrastructure | dotnet | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj |  | Microsoft.NET.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | entity-framework-core, postgresql | Entity Framework persistence of the ordering domain: context, repositories and migrations. |  |
+| PaymentProcessor | module | worker |  | yes | src/PaymentProcessor | dotnet | src/PaymentProcessor/PaymentProcessor.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, rabbitmq | Event-driven worker that simulates payment of orders whose stock is confirmed. |  |
+| WebApp | module | app | web | yes | src/WebApp | dotnet | src/WebApp/WebApp.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css, javascript, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, blazor, grpc, protobuf, yarp, rabbitmq, openid-connect, azure.openai, ollama, dotnet-aspire | Blazor online store: catalog, basket, checkout, orders and chat assistant. |  |
+| WebhookClient | module | app | web | yes | src/WebhookClient | dotnet | src/WebhookClient/WebhookClient.csproj |  | Microsoft.NET.Sdk.Web | csharp, razor, css | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, blazor, openid-connect, quickgrid | Blazor web app that registers webhooks and shows the order notifications it receives. |  |
+| Webhooks.API | module | service |  | yes | src/Webhooks.API | dotnet | src/Webhooks.API/Webhooks.API.csproj |  | Microsoft.NET.Sdk.Web | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | aspnetcore, asp-versioning, entity-framework-core, postgresql, rabbitmq, jwt-bearer, openapi, dotnet-aspire | HTTP API that stores webhook subscriptions and calls them on integration events. |  |
+| WebAppComponents | module | library |  | no | src/WebAppComponents | dotnet | src/WebAppComponents/WebAppComponents.csproj |  | Microsoft.NET.Sdk.Razor | csharp, razor, css | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | blazor | Razor component library of the catalog, shared by the online store and the hybrid app. |  |
+| HybridApp | module | app | android | yes | src/HybridApp | dotnet | src/HybridApp/HybridApp.csproj |  | Microsoft.NET.Sdk.Razor | csharp, razor, xaml, css, markup | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-maui, blazor | .NET MAUI Blazor hybrid app that shows the store's catalog with the shared Razor components. | net10.0-android, net10.0-ios, net10.0-maccatalyst, net10.0-windows10.0.19041.0 |
+| ClientApp | module | app | android | yes | src/ClientApp | dotnet | src/ClientApp/ClientApp.csproj |  | Microsoft.NET.Sdk | csharp, xaml, protobuf | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | dotnet-maui, grpc, protobuf, openid-connect, communitytoolkit-mvvm, communitytoolkit-maui, maui-maps | .NET MAUI mobile client of the store: catalog, basket, orders and campaigns. | net10.0-android, net10.0-ios, net10.0-maccatalyst, net10.0, net10.0-windows10.0.19041.0 |
+| Basket.UnitTests | support | test |  | no | tests/Basket.UnitTests | dotnet | tests/Basket.UnitTests/Basket.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | Unit tests of the basket service. |  |
+| Basket.FunctionalTests | support | test |  | no | tests/Basket.FunctionalTests | dotnet | tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, redis | Functional tests of the basket service against a Redis container started by Aspire. |  |
+| Application.UnitTests | support | test |  | no | tests/Application.UnitTests | dotnet | tests/Application.UnitTests/Application.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | Unit tests of the catalog AI, identity configuration, processors and webhooks. |  |
+| Catalog.FunctionalTests | support | test |  | no | tests/Catalog.FunctionalTests | dotnet | tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql | Functional tests of the catalog API against a PostgreSQL container started by Aspire. |  |
+| Ordering.FunctionalTests | support | test |  | no | tests/Ordering.FunctionalTests | dotnet | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql | Functional tests of the ordering API against containers started by Aspire. |  |
+| Ordering.UnitTests | support | test |  | no | tests/Ordering.UnitTests | dotnet | tests/Ordering.UnitTests/Ordering.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, nsubstitute | Unit tests of the ordering API, domain and infrastructure. |  |
+| Webhooks.FunctionalTests | support | test |  | no | tests/Webhooks.FunctionalTests | dotnet | tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj |  | Aspire.AppHost.Sdk/13.6.0 | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | xunit, dotnet-aspire, postgresql, rabbitmq | Functional tests of the webhooks API against containers started by Aspire. |  |
+| eShop.AppHost.UnitTests | support | test |  | no | tests/eShop.AppHost.UnitTests | dotnet | tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, dotnet-aspire | Unit tests of the AppHost's resource model. |  |
+| ClientApp.UnitTests | support | test |  | no | tests/ClientApp.UnitTests | dotnet | tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj |  | MSTest.Sdk | csharp | `[{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]` | mstest, dotnet-maui | Unit tests of the mobile client's services and view models. |  |
+| eshop | support | test |  | no | . | npm | package.json | package-lock.json |  | typescript | `[{"tool": "node", "version": "lts/*", "declared_in": ".github/workflows/playwright.yml"}, {"tool": "node", "version": "20.x", "declared_in": ".github/workflows/markdownlint.yml"}, {"tool": "dotnet", "version": "10.0.x", "declared_in": ".github/workflows/playwright.yml"}]` | playwright, typescript, dotenv | npm root of the Playwright end-to-end tests of the online store. |  |
 
 ## 7. Edges between modules
 
 | kind | from | to | declared_in | at | via |
 | --- | --- | --- | --- | --- | --- |
-| project reference | Basket.API | eShop.ServiceDefaults |  | src/Basket.API/Basket.API.csproj:17 |  |
-| project reference | Basket.API | EventBusRabbitMQ |  | src/Basket.API/Basket.API.csproj:18 |  |
-| project reference | Catalog.API | EventBusRabbitMQ |  | src/Catalog.API/Catalog.API.csproj:40 |  |
-| project reference | Catalog.API | IntegrationEventLogEF |  | src/Catalog.API/Catalog.API.csproj:41 |  |
-| project reference | Catalog.API | eShop.ServiceDefaults |  | src/Catalog.API/Catalog.API.csproj:42 |  |
-| project reference | EventBusRabbitMQ | EventBus |  | src/EventBusRabbitMQ/EventBusRabbitMQ.csproj:19 |  |
-| project reference | IntegrationEventLogEF | EventBus |  | src/IntegrationEventLogEF/IntegrationEventLogEF.csproj:14 |  |
-| project reference | Identity.API | eShop.ServiceDefaults |  | src/Identity.API/Identity.API.csproj:45 |  |
-| project reference | OrderProcessor | eShop.ServiceDefaults |  | src/OrderProcessor/OrderProcessor.csproj:14 |  |
-| project reference | OrderProcessor | EventBusRabbitMQ |  | src/OrderProcessor/OrderProcessor.csproj:15 |  |
-| project reference | PaymentProcessor | eShop.ServiceDefaults |  | src/PaymentProcessor/PaymentProcessor.csproj:8 |  |
-| project reference | PaymentProcessor | EventBusRabbitMQ |  | src/PaymentProcessor/PaymentProcessor.csproj:9 |  |
-| project reference | Ordering.API | EventBusRabbitMQ |  | src/Ordering.API/Ordering.API.csproj:19 |  |
-| project reference | Ordering.API | IntegrationEventLogEF |  | src/Ordering.API/Ordering.API.csproj:20 |  |
-| project reference | Ordering.API | eShop.ServiceDefaults |  | src/Ordering.API/Ordering.API.csproj:21 |  |
-| project reference | Ordering.API | Ordering.Domain |  | src/Ordering.API/Ordering.API.csproj:22 |  |
-| project reference | Ordering.API | Ordering.Infrastructure |  | src/Ordering.API/Ordering.API.csproj:23 |  |
-| project reference | Ordering.Infrastructure | IntegrationEventLogEF |  | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:9 |  |
-| project reference | Ordering.Infrastructure | Ordering.Domain |  | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:10 |  |
-| project reference | WebApp | eShop.ServiceDefaults |  | src/WebApp/WebApp.csproj:14 |  |
-| project reference | WebApp | EventBusRabbitMQ |  | src/WebApp/WebApp.csproj:15 |  |
-| project reference | WebApp | WebAppComponents |  | src/WebApp/WebApp.csproj:16 |  |
-| project reference | WebhookClient | eShop.ServiceDefaults |  | src/WebhookClient/WebhookClient.csproj:11 |  |
-| project reference | Webhooks.API | EventBusRabbitMQ |  | src/Webhooks.API/Webhooks.API.csproj:22 |  |
-| project reference | Webhooks.API | IntegrationEventLogEF |  | src/Webhooks.API/Webhooks.API.csproj:23 |  |
-| project reference | Webhooks.API | eShop.ServiceDefaults |  | src/Webhooks.API/Webhooks.API.csproj:24 |  |
-| project reference | HybridApp | WebAppComponents |  | src/HybridApp/HybridApp.csproj:74 |  |
-| project reference | Application.UnitTests | Catalog.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:22 |  |
-| project reference | Application.UnitTests | Identity.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:23 |  |
-| project reference | Application.UnitTests | OrderProcessor |  | tests/Application.UnitTests/Application.UnitTests.csproj:24 |  |
-| project reference | Application.UnitTests | PaymentProcessor |  | tests/Application.UnitTests/Application.UnitTests.csproj:25 |  |
-| project reference | Application.UnitTests | WebhookClient |  | tests/Application.UnitTests/Application.UnitTests.csproj:26 |  |
-| project reference | Application.UnitTests | Webhooks.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:27 |  |
-| project reference | Basket.FunctionalTests | Basket.API |  | tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj:19 |  |
-| project reference | Basket.UnitTests | Basket.API |  | tests/Basket.UnitTests/Basket.UnitTests.csproj:22 |  |
-| project reference | Catalog.FunctionalTests | Catalog.API |  | tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj:20 |  |
-| project reference | ClientApp.UnitTests | ClientApp |  | tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj:22 |  |
-| project reference | Ordering.FunctionalTests | Ordering.API |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:20 |  |
-| project reference | Ordering.FunctionalTests | Identity.API |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:21 |  |
-| project reference | Ordering.FunctionalTests | Ordering.Domain |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:22 |  |
-| project reference | Ordering.FunctionalTests | Ordering.Infrastructure |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:23 |  |
-| project reference | Ordering.UnitTests | Ordering.API |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:20 |  |
-| project reference | Ordering.UnitTests | Ordering.Domain |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:21 |  |
-| project reference | Ordering.UnitTests | Ordering.Infrastructure |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:22 |  |
-| project reference | Webhooks.FunctionalTests | Webhooks.API |  | tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj:23 |  |
-| project reference | eShop.AppHost.UnitTests | eShop.AppHost |  | tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj:13 |  |
+| project-reference | Basket.API | eShop.ServiceDefaults |  | src/Basket.API/Basket.API.csproj:17 | project reference |
+| project-reference | Basket.API | EventBusRabbitMQ |  | src/Basket.API/Basket.API.csproj:18 | project reference |
+| project-reference | Catalog.API | EventBusRabbitMQ |  | src/Catalog.API/Catalog.API.csproj:40 | project reference |
+| project-reference | Catalog.API | IntegrationEventLogEF |  | src/Catalog.API/Catalog.API.csproj:41 | project reference |
+| project-reference | Catalog.API | eShop.ServiceDefaults |  | src/Catalog.API/Catalog.API.csproj:42 | project reference |
+| project-reference | EventBusRabbitMQ | EventBus |  | src/EventBusRabbitMQ/EventBusRabbitMQ.csproj:19 | project reference |
+| project-reference | IntegrationEventLogEF | EventBus |  | src/IntegrationEventLogEF/IntegrationEventLogEF.csproj:14 | project reference |
+| project-reference | Identity.API | eShop.ServiceDefaults |  | src/Identity.API/Identity.API.csproj:45 | project reference |
+| project-reference | OrderProcessor | eShop.ServiceDefaults |  | src/OrderProcessor/OrderProcessor.csproj:14 | project reference |
+| project-reference | OrderProcessor | EventBusRabbitMQ |  | src/OrderProcessor/OrderProcessor.csproj:15 | project reference |
+| project-reference | PaymentProcessor | eShop.ServiceDefaults |  | src/PaymentProcessor/PaymentProcessor.csproj:8 | project reference |
+| project-reference | PaymentProcessor | EventBusRabbitMQ |  | src/PaymentProcessor/PaymentProcessor.csproj:9 | project reference |
+| project-reference | Ordering.API | EventBusRabbitMQ |  | src/Ordering.API/Ordering.API.csproj:19 | project reference |
+| project-reference | Ordering.API | IntegrationEventLogEF |  | src/Ordering.API/Ordering.API.csproj:20 | project reference |
+| project-reference | Ordering.API | eShop.ServiceDefaults |  | src/Ordering.API/Ordering.API.csproj:21 | project reference |
+| project-reference | Ordering.API | Ordering.Domain |  | src/Ordering.API/Ordering.API.csproj:22 | project reference |
+| project-reference | Ordering.API | Ordering.Infrastructure |  | src/Ordering.API/Ordering.API.csproj:23 | project reference |
+| project-reference | Ordering.Infrastructure | IntegrationEventLogEF |  | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:9 | project reference |
+| project-reference | Ordering.Infrastructure | Ordering.Domain |  | src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:10 | project reference |
+| project-reference | WebApp | eShop.ServiceDefaults |  | src/WebApp/WebApp.csproj:14 | project reference |
+| project-reference | WebApp | EventBusRabbitMQ |  | src/WebApp/WebApp.csproj:15 | project reference |
+| project-reference | WebApp | WebAppComponents |  | src/WebApp/WebApp.csproj:16 | project reference |
+| project-reference | WebhookClient | eShop.ServiceDefaults |  | src/WebhookClient/WebhookClient.csproj:11 | project reference |
+| project-reference | Webhooks.API | EventBusRabbitMQ |  | src/Webhooks.API/Webhooks.API.csproj:22 | project reference |
+| project-reference | Webhooks.API | IntegrationEventLogEF |  | src/Webhooks.API/Webhooks.API.csproj:23 | project reference |
+| project-reference | Webhooks.API | eShop.ServiceDefaults |  | src/Webhooks.API/Webhooks.API.csproj:24 | project reference |
+| project-reference | HybridApp | WebAppComponents |  | src/HybridApp/HybridApp.csproj:74 | project reference |
+| project-reference | Application.UnitTests | Catalog.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:22 | project reference |
+| project-reference | Application.UnitTests | Identity.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:23 | project reference |
+| project-reference | Application.UnitTests | OrderProcessor |  | tests/Application.UnitTests/Application.UnitTests.csproj:24 | project reference |
+| project-reference | Application.UnitTests | PaymentProcessor |  | tests/Application.UnitTests/Application.UnitTests.csproj:25 | project reference |
+| project-reference | Application.UnitTests | WebhookClient |  | tests/Application.UnitTests/Application.UnitTests.csproj:26 | project reference |
+| project-reference | Application.UnitTests | Webhooks.API |  | tests/Application.UnitTests/Application.UnitTests.csproj:27 | project reference |
+| project-reference | Basket.FunctionalTests | Basket.API |  | tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj:19 | project reference |
+| project-reference | Basket.UnitTests | Basket.API |  | tests/Basket.UnitTests/Basket.UnitTests.csproj:22 | project reference |
+| project-reference | Catalog.FunctionalTests | Catalog.API |  | tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj:20 | project reference |
+| project-reference | ClientApp.UnitTests | ClientApp |  | tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj:22 | project reference |
+| project-reference | Ordering.FunctionalTests | Ordering.API |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:20 | project reference |
+| project-reference | Ordering.FunctionalTests | Identity.API |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:21 | project reference |
+| project-reference | Ordering.FunctionalTests | Ordering.Domain |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:22 | project reference |
+| project-reference | Ordering.FunctionalTests | Ordering.Infrastructure |  | tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:23 | project reference |
+| project-reference | Ordering.UnitTests | Ordering.API |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:20 | project reference |
+| project-reference | Ordering.UnitTests | Ordering.Domain |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:21 | project reference |
+| project-reference | Ordering.UnitTests | Ordering.Infrastructure |  | tests/Ordering.UnitTests/Ordering.UnitTests.csproj:22 | project reference |
+| project-reference | Webhooks.FunctionalTests | Webhooks.API |  | tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj:23 | project reference |
+| project-reference | eShop.AppHost.UnitTests | eShop.AppHost |  | tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj:13 | project reference |
 | launches | eShop.AppHost | Identity.API |  | src/eShop.AppHost/AppHost.cs:25 | AddDotnetProject("identity-api", "../Identity.API"): a folder path, no project reference |
 | launches | eShop.AppHost | Basket.API |  | src/eShop.AppHost/AppHost.cs:32 | AddDotnetProject("basket-api", "../Basket.API") |
 | launches | eShop.AppHost | Catalog.API |  | src/eShop.AppHost/AppHost.cs:38 | AddDotnetProject("catalog-api", "../Catalog.API") |
@@ -1472,43 +1472,43 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | launches | eShop.AppHost | Webhooks.API |  | src/eShop.AppHost/AppHost.cs:56 | AddDotnetProject("webhooks-api", "../Webhooks.API") |
 | launches | eShop.AppHost | WebhookClient |  | src/eShop.AppHost/AppHost.cs:67 | AddDotnetProject("webhooksclient", "../WebhookClient") |
 | launches | eShop.AppHost | WebApp |  | src/eShop.AppHost/AppHost.cs:71 | AddDotnetProject("webapp", "../WebApp") |
-| http proxy | eShop.AppHost | Catalog.API |  | src/eShop.AppHost/Extensions.cs:95 | YARP resource mobile-bff, cluster of catalog-api |
-| http proxy | eShop.AppHost | Ordering.API |  | src/eShop.AppHost/Extensions.cs:146 | YARP resource mobile-bff, /api/orders/{*any} |
-| http proxy | eShop.AppHost | Identity.API |  | src/eShop.AppHost/Extensions.cs:150 | YARP resource mobile-bff, /identity/{*any} |
-| grpc | WebApp | Basket.API | src/eShop.AppHost/AppHost.cs:74 | src/WebApp/Extensions/Extensions.cs:31 | http://basket-api, resolved by service discovery |
+| http | eShop.AppHost | Catalog.API |  | src/eShop.AppHost/Extensions.cs:95 | YARP resource mobile-bff, cluster of catalog-api |
+| http | eShop.AppHost | Ordering.API |  | src/eShop.AppHost/Extensions.cs:146 | YARP resource mobile-bff, /api/orders/{*any} |
+| http | eShop.AppHost | Identity.API |  | src/eShop.AppHost/Extensions.cs:150 | YARP resource mobile-bff, /identity/{*any} |
+| rpc | WebApp | Basket.API | src/eShop.AppHost/AppHost.cs:74 | src/WebApp/Extensions/Extensions.cs:31 | http://basket-api, resolved by service discovery |
 | http | WebApp | Catalog.API | src/eShop.AppHost/AppHost.cs:75 | src/WebApp/Extensions/Extensions.cs:34 | https+http://catalog-api, resolved by service discovery |
 | http | WebApp | Ordering.API | src/eShop.AppHost/AppHost.cs:76 | src/WebApp/Extensions/Extensions.cs:38 | https+http://ordering-api, resolved by service discovery |
-| openid connect | WebApp | Identity.API | src/eShop.AppHost/AppHost.cs:79 | src/WebApp/Extensions/Extensions.cs:75 | IdentityUrl |
+| dependency | WebApp | Identity.API | src/eShop.AppHost/AppHost.cs:79 | src/WebApp/Extensions/Extensions.cs:75 | IdentityUrl |
 | http | WebhookClient | Webhooks.API | src/eShop.AppHost/AppHost.cs:68 | src/WebhookClient/Extensions/Extensions.cs:19 | http://webhooks-api, resolved by service discovery |
-| openid connect | WebhookClient | Identity.API | src/eShop.AppHost/AppHost.cs:69 | src/WebhookClient/Extensions/Extensions.cs:51 | IdentityUrl |
+| dependency | WebhookClient | Identity.API | src/eShop.AppHost/AppHost.cs:69 | src/WebhookClient/Extensions/Extensions.cs:51 | IdentityUrl |
 | http | Webhooks.API | WebhookClient | src/WebhookClient/Components/Pages/AddWebhook.razor:45 | src/Webhooks.API/Services/WebhooksSender.cs:32 | the DestUrl of a stored subscription, which WebhookClient registers with its own address |
-| jwt authority | Basket.API | Identity.API | src/eShop.AppHost/AppHost.cs:35 | src/Basket.API/Extensions/Extensions.cs:12 | Identity__Url |
-| jwt authority | Ordering.API | Identity.API | src/eShop.AppHost/AppHost.cs:46 | src/Ordering.API/Extensions/Extensions.cs:10 | Identity__Url |
-| jwt authority | Webhooks.API | Identity.API | src/eShop.AppHost/AppHost.cs:59 | src/Webhooks.API/Extensions/Extensions.cs:5 | Identity__Url |
+| dependency | Basket.API | Identity.API | src/eShop.AppHost/AppHost.cs:35 | src/Basket.API/Extensions/Extensions.cs:12 | Identity__Url |
+| dependency | Ordering.API | Identity.API | src/eShop.AppHost/AppHost.cs:46 | src/Ordering.API/Extensions/Extensions.cs:10 | Identity__Url |
+| dependency | Webhooks.API | Identity.API | src/eShop.AppHost/AppHost.cs:59 | src/Webhooks.API/Extensions/Extensions.cs:5 | Identity__Url |
 | http | ClientApp | eShop.AppHost | src/ClientApp/ViewModels/SettingsViewModel.cs:58, src/ClientApp/ViewModels/SettingsViewModel.cs:68 | src/ClientApp/Services/Catalog/CatalogService.cs:38 | the YARP resource mobile-bff at http://localhost:11632 (10.0.2.2 on Android), the default of the settings screen |
-| grpc | ClientApp | Basket.API | src/ClientApp/ViewModels/SettingsViewModel.cs:63, src/Basket.API/Properties/launchSettings.json:6 | src/ClientApp/Services/Basket/BasketService.cs:125 | http://localhost:5221, the default of the settings screen and the http profile of Basket.API |
-| openid connect | ClientApp | Identity.API | src/ClientApp/ViewModels/SettingsViewModel.cs:53, src/Identity.API/Properties/launchSettings.json:14 | src/ClientApp/Services/Identity/IdentityService.cs:137 | https://localhost:5243, the default of the settings screen and the https profile of Identity.API |
+| rpc | ClientApp | Basket.API | src/ClientApp/ViewModels/SettingsViewModel.cs:63, src/Basket.API/Properties/launchSettings.json:6 | src/ClientApp/Services/Basket/BasketService.cs:125 | http://localhost:5221, the default of the settings screen and the http profile of Basket.API |
+| dependency | ClientApp | Identity.API | src/ClientApp/ViewModels/SettingsViewModel.cs:53, src/Identity.API/Properties/launchSettings.json:14 | src/ClientApp/Services/Identity/IdentityService.cs:137 | https://localhost:5243, the default of the settings screen and the https profile of Identity.API |
 | http | HybridApp | eShop.AppHost | src/HybridApp/MauiProgram.cs:9 | src/HybridApp/MauiProgram.cs:30 | the YARP resource mobile-bff at http://localhost:11632/ (10.0.2.2 on Android) |
 | database | OrderProcessor | Ordering.Infrastructure | src/eShop.AppHost/AppHost.cs:50 | src/OrderProcessor/Services/GracePeriodOrdersRepository.cs:26 | SQL on ordering.orders in orderingdb, the table of OrderingContext, with no project reference |
-| event | Ordering.API | Basket.API |  | src/Basket.API/Extensions/Extensions.cs:19 | OrderStartedIntegrationEvent |
-| event | Ordering.API | Catalog.API |  | src/Catalog.API/Extensions/Extensions.cs:32 | OrderStatusChangedToAwaitingValidationIntegrationEvent |
-| event | Ordering.API | Catalog.API |  | src/Catalog.API/Extensions/Extensions.cs:33 | OrderStatusChangedToPaidIntegrationEvent |
-| event | Ordering.API | PaymentProcessor |  | src/PaymentProcessor/Program.cs:6 | OrderStatusChangedToStockConfirmedIntegrationEvent |
-| event | Ordering.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:22 | OrderStatusChangedToShippedIntegrationEvent |
-| event | Ordering.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:23 | OrderStatusChangedToPaidIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:45 | OrderStatusChangedToAwaitingValidationIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:46 | OrderStatusChangedToPaidIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:47 | OrderStatusChangedToStockConfirmedIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:48 | OrderStatusChangedToShippedIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:49 | OrderStatusChangedToCancelledIntegrationEvent |
-| event | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:50 | OrderStatusChangedToSubmittedIntegrationEvent |
-| event | Catalog.API | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:56 | OrderStockConfirmedIntegrationEvent |
-| event | Catalog.API | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:57 | OrderStockRejectedIntegrationEvent |
-| event | Catalog.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:21 | ProductPriceChangedIntegrationEvent |
-| event | PaymentProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:58 | OrderPaymentFailedIntegrationEvent |
-| event | PaymentProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:59 | OrderPaymentSucceededIntegrationEvent |
-| event | OrderProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:55 | GracePeriodConfirmedIntegrationEvent |
-| starts | eshop | eShop.AppHost |  | playwright.config.ts:87 | webServer: dotnet run --project src/eShop.AppHost/eShop.AppHost.csproj |
+| message | Ordering.API | Basket.API |  | src/Basket.API/Extensions/Extensions.cs:19 | OrderStartedIntegrationEvent |
+| message | Ordering.API | Catalog.API |  | src/Catalog.API/Extensions/Extensions.cs:32 | OrderStatusChangedToAwaitingValidationIntegrationEvent |
+| message | Ordering.API | Catalog.API |  | src/Catalog.API/Extensions/Extensions.cs:33 | OrderStatusChangedToPaidIntegrationEvent |
+| message | Ordering.API | PaymentProcessor |  | src/PaymentProcessor/Program.cs:6 | OrderStatusChangedToStockConfirmedIntegrationEvent |
+| message | Ordering.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:22 | OrderStatusChangedToShippedIntegrationEvent |
+| message | Ordering.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:23 | OrderStatusChangedToPaidIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:45 | OrderStatusChangedToAwaitingValidationIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:46 | OrderStatusChangedToPaidIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:47 | OrderStatusChangedToStockConfirmedIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:48 | OrderStatusChangedToShippedIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:49 | OrderStatusChangedToCancelledIntegrationEvent |
+| message | Ordering.API | WebApp |  | src/WebApp/Extensions/Extensions.cs:50 | OrderStatusChangedToSubmittedIntegrationEvent |
+| message | Catalog.API | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:56 | OrderStockConfirmedIntegrationEvent |
+| message | Catalog.API | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:57 | OrderStockRejectedIntegrationEvent |
+| message | Catalog.API | Webhooks.API |  | src/Webhooks.API/Extensions/Extensions.cs:21 | ProductPriceChangedIntegrationEvent |
+| message | PaymentProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:58 | OrderPaymentFailedIntegrationEvent |
+| message | PaymentProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:59 | OrderPaymentSucceededIntegrationEvent |
+| message | OrderProcessor | Ordering.API |  | src/Ordering.API/Extensions/Extensions.cs:55 | GracePeriodConfirmedIntegrationEvent |
+| launches | eshop | eShop.AppHost |  | playwright.config.ts:87 | webServer: dotnet run --project src/eShop.AppHost/eShop.AppHost.csproj |
 | http | eshop | WebApp | src/WebApp/Properties/launchSettings.json:8 | playwright.config.ts:24 | baseURL http://localhost:5045, the http profile of WebApp |
 
 ## 8. External services and projects

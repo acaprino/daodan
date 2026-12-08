@@ -1107,18 +1107,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | build | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/dexidp/dex | web | . | go | go.mod | go.sum | go, html, css, yaml, protobuf, shell | `[{"tool": "go", "version": "1.27.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.27.4-alpine3.24", "declared_in": "Dockerfile:5"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yaml:110"}]` | golang, gorilla-mux, grpc, protobuf, cobra, go-oidc, go-jose, go-ldap, gokrb5, goxmldsig, go-webauthn, otp, cel-go, sprig, entgo, sqlite, postgresql, mysql, etcd, openbao, prometheus, go-sundheit, testify, gotestsum, golangci-lint, docker, gomplate | `{"command": "dex serve /etc/dex/config.docker.yaml", "declared_in": "Dockerfile:85", "port": 5556}` | `{"command": "make testall", "declared_in": ".github/workflows/ci.yaml:131", "runner": "go test", "source": "ci"}` | `{"command": "make build", "declared_in": "Makefile:34"}` | yes | Dex, an OpenID Connect identity provider: the dex server with its OAuth2/OIDC endpoints, login, consent and device pages, gRPC management API, upstream connectors and storage backends. |
-| github.com/dexidp/dex/api/v2 | library | api/v2 | go | api/v2/go.mod | api/v2/go.sum | go, protobuf | `[{"tool": "go", "version": "1.26.0", "declared_in": "api/v2/go.mod:3"}]` | golang, grpc, protobuf |  |  |  | no | Generated Go gRPC client and messages of Dex's management API (api.proto). |
-| github.com/dexidp/dex/examples | example | examples | go | examples/go.mod | examples/go.sum | go, html, javascript, css, yaml, shell | `[{"tool": "go", "version": "1.26.0", "declared_in": "examples/go.mod:3"}]` | golang, go-oidc, oauth2, grpc, cobra |  |  | `{"command": "make examples", "declared_in": "Makefile:36"}` | no | Example clients of Dex: an OIDC web app, a gRPC API client, and sample configurations for Kubernetes, LDAP and the OIDC conformance suite. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | build | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/dexidp/dex | module | app | web | yes | . | go | go.mod | go.sum | go, html, css, yaml, protobuf, shell | `[{"tool": "go", "version": "1.27.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "1.27.4-alpine3.24", "declared_in": "Dockerfile:5"}, {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yaml:110"}]` | golang, gorilla-mux, grpc, protobuf, cobra, go-oidc, go-jose, go-ldap, gokrb5, goxmldsig, go-webauthn, otp, cel-go, sprig, entgo, sqlite, postgresql, mysql, etcd, openbao, prometheus, go-sundheit, testify, gotestsum, golangci-lint, docker, gomplate | `{"command": "dex serve /etc/dex/config.docker.yaml", "declared_in": "Dockerfile:85", "port": 5556}` | `{"command": "make testall", "declared_in": ".github/workflows/ci.yaml:131", "runner": "go test", "source": "ci"}` | `{"command": "make build", "declared_in": "Makefile:34"}` | Dex, an OpenID Connect identity provider: the dex server with its OAuth2/OIDC endpoints, login, consent and device pages, gRPC management API, upstream connectors and storage backends. |
+| github.com/dexidp/dex/api/v2 | module | library |  | no | api/v2 | go | api/v2/go.mod | api/v2/go.sum | go, protobuf | `[{"tool": "go", "version": "1.26.0", "declared_in": "api/v2/go.mod:3"}]` | golang, grpc, protobuf |  |  |  | Generated Go gRPC client and messages of Dex's management API (api.proto). |
+| github.com/dexidp/dex/examples | support | example |  | no | examples | go | examples/go.mod | examples/go.sum | go, html, javascript, css, yaml, shell | `[{"tool": "go", "version": "1.26.0", "declared_in": "examples/go.mod:3"}]` | golang, go-oidc, oauth2, grpc, cobra |  |  | `{"command": "make examples", "declared_in": "Makefile:36"}` | Example clients of Dex: an OIDC web app, a gRPC API client, and sample configurations for Kubernetes, LDAP and the OIDC conformance suite. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| local-replace | github.com/dexidp/dex | github.com/dexidp/dex/api/v2 | go.mod:154 |
-| local-replace | github.com/dexidp/dex/examples | github.com/dexidp/dex/api/v2 | examples/go.mod:27 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | github.com/dexidp/dex | github.com/dexidp/dex/api/v2 | go.mod:154 | local-replace |
+| dependency | github.com/dexidp/dex/examples | github.com/dexidp/dex/api/v2 | examples/go.mod:27 | local-replace |
 
 ## 8. External services and projects
 

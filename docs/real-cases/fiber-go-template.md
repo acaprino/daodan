@@ -688,9 +688,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/create-go-app/fiber-go-template | service | . | go | go.mod | go.sum | go, sql | `[{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.24.1", "declared_in": "go.mod:5"}, {"tool": "go", "version": "golang:1.23-alpine", "declared_in": "Dockerfile:1"}]` | fiber, sqlx, testify, pgx, go-sql-driver/mysql, go-redis, golang-jwt, gofiber/contrib/jwt, gofiber/swagger, swag, go-playground/validator, godotenv, bcrypt, uuid, postgresql, mysql, redis, docker, make, golang-migrate, gocritic, gosec, golangci-lint | yes | A Fiber REST API template in Go: JWT sign-up, sign-in and token renewal, CRUD of books on PostgreSQL or MySQL, Redis for tokens and a Swagger page. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/create-go-app/fiber-go-template | module | service |  | yes | . | go | go.mod | go.sum | go, sql | `[{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.24.1", "declared_in": "go.mod:5"}, {"tool": "go", "version": "golang:1.23-alpine", "declared_in": "Dockerfile:1"}]` | fiber, sqlx, testify, pgx, go-sql-driver/mysql, go-redis, golang-jwt, gofiber/contrib/jwt, gofiber/swagger, swag, go-playground/validator, godotenv, bcrypt, uuid, postgresql, mysql, redis, docker, make, golang-migrate, gocritic, gosec, golangci-lint | A Fiber REST API template in Go: JWT sign-up, sign-in and token renewal, CRUD of books on PostgreSQL or MySQL, Redis for tokens and a Swagger page. |
 
 ## 7. Edges between modules
 

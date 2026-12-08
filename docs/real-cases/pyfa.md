@@ -307,9 +307,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pyfa | desktop | . | uv | pyproject.toml | uv.lock | python | python, uv, wxpython, sqlalchemy, sqlite, matplotlib, pyinstaller, pytest | yes | Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pyfa | module | app | desktop | yes | . | uv | pyproject.toml | uv.lock | python | python, uv, wxpython, sqlalchemy, sqlite, matplotlib, pyinstaller, pytest | Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data. |
 
 ## 7. Edges between modules
 

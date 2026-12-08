@@ -662,9 +662,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | note | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| frogmouth | tui | . | poetry | pyproject.toml | poetry.lock | python, toml, yaml, ini, makefile, markdown | `[{"tool": "python", "version": "^3.8", "declared_in": "pyproject.toml:30"}]` | python, textual, textual-dev, httpx, xdg, typing-extensions, markdown-it-py, mdit-py-plugins, rich, poetry, poetry-core, pylint, mypy, pre-commit, black, isort, make | `{"command": "$(python) -m $(package)", "declared_in": "Makefile:16", "surface": "tui"}` |  | One flat Poetry package (`packages = [{include = "frogmouth"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI. | yes | Textual terminal Markdown browser that opens local files, URLs and forge README files, with history and bookmarks. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | note | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| frogmouth | module | app | tui | yes | . | poetry | pyproject.toml | poetry.lock | python, toml, yaml, ini, makefile, markdown | `[{"tool": "python", "version": "^3.8", "declared_in": "pyproject.toml:30"}]` | python, textual, textual-dev, httpx, xdg, typing-extensions, markdown-it-py, mdit-py-plugins, rich, poetry, poetry-core, pylint, mypy, pre-commit, black, isort, make | `{"command": "$(python) -m $(package)", "declared_in": "Makefile:16", "surface": "tui"}` |  | One flat Poetry package (`packages = [{include = "frogmouth"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI. | Textual terminal Markdown browser that opens local files, URLs and forge README files, with history and bookmarks. |
 
 ## 7. Edges between modules
 

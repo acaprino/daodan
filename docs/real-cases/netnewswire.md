@@ -906,132 +906,132 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NetNewsWire | desktop | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c, javascript, html, css, applescript, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}, {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml:43"}]` | swift, objective-c, appkit, swiftui, webkit, usernotifications, sparkle, plcrashreporter, zip, applescript, sqlite | yes | The macOS feed reader app (RSS, Atom, JSON Feed), an AppKit application with AppleScript support and Sparkle updates. |
-| NetNewsWireTests | test | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, applescript | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, xctest, swift-testing, applescript | no | XCTest bundle of the macOS app: article rendering, formatting, timeline layout, sharing, theme and AppleScript tests. |
-| NetNewsWire-iOS | ios | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c, javascript, html, css, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}, {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml:88"}]` | swift, objective-c, uikit, swiftui, webkit, safariservices, widgetkit, backgroundtasks, appintents, usernotifications, zip, sqlite | yes | The iOS feed reader app, a UIKit application with background refresh, App Intents and embedded Share and Widget extensions. |
-| NetNewsWire-iOSTests | test | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, swift-testing, uikit | no | Swift Testing bundle of the iOS app: activity item sources, defaults migration and label sizing. |
-| Subscribe to Feed | plugin | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, safariservices | no | Safari app extension of the macOS app that subscribes to the feed of the current page. |
-| NetNewsWire Share Extension | plugin | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, appkit | no | macOS Share extension that adds a shared page's feed to an account of NetNewsWire. |
-| NetNewsWire iOS Share Extension | plugin | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, uikit | no | iOS Share extension that adds a shared page's feed to an account and folder of NetNewsWire. |
-| NetNewsWire iOS Widget Extension | plugin | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, widgetkit, swiftui | no | WidgetKit extension of the iOS app that shows unread, today and starred articles on the home screen. |
-| Account | library | Modules/Account | swift | Modules/Account/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Account/Package.swift:1"}]` | swift, swiftpm, cloudkit, authenticationservices, sqlite, xctest, swift-testing | no | Accounts, feeds and folders, with the sync delegates for local, CloudKit, Feedbin, Feedly, NewsBlur and Reader-compatible services. |
-| ActivityLog | library | Modules/ActivityLog | swift | Modules/ActivityLog/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ActivityLog/Package.swift:1"}]` | swift, swiftpm, swift-testing | no | Records the app's activities (kind, owner, state, data size) for display. |
-| Articles | library | Modules/Articles | swift | Modules/Articles/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Articles/Package.swift:1"}]` | swift, swiftpm, swift-testing | no | The article model: Article, ArticleStatus, Author and Attachment. |
-| ArticlesDatabase | library | Modules/ArticlesDatabase | swift | Modules/ArticlesDatabase/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ArticlesDatabase/Package.swift:1"}]` | swift, swiftpm, sqlite, fts4, swift-testing | no | SQLite store of articles, statuses, authors and full-text search for an account. |
-| CloudKitSync | library | Modules/CloudKitSync | swift | Modules/CloudKitSync/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/CloudKitSync/Package.swift:1"}]` | swift, swiftpm, cloudkit, xctest | no | CloudKit zone operations, error handling and logging shared by iCloud sync. |
-| ErrorLog | library | Modules/ErrorLog | swift | Modules/ErrorLog/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ErrorLog/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | no | SQLite-backed log of the errors the app shows to the user. |
-| FeedFinder | library | Modules/FeedFinder | swift | Modules/FeedFinder/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/FeedFinder/Package.swift:1"}]` | swift, swiftpm, xctest | no | Finds the feeds of a web page from its URL and HTML. |
-| HTMLMetadata | library | Modules/HTMLMetadata | swift | Modules/HTMLMetadata/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/HTMLMetadata/Package.swift:1"}]` | swift, swiftpm, sqlite | no | Downloads and caches in SQLite the HTML metadata of web pages. |
-| Images | library | Modules/Images | swift | Modules/Images/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Images/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | no | Downloads and caches favicons, feed icons, author avatars and article thumbnails. |
-| NewsBlur | library | Modules/NewsBlur | swift | Modules/NewsBlur/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/NewsBlur/Package.swift:1"}]` | swift, swiftpm, xctest, swift-testing | no | Client of the NewsBlur API and its models. |
-| RSCore | library | Modules/RSCore | swift | Modules/RSCore/Package.swift |  | swift, objective-c | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSCore/Package.swift:1"}]` | swift, objective-c, swiftpm, xctest, swift-testing | no | Shared Foundation, AppKit and UIKit utilities used by every other module. |
-| RSDatabase | library | Modules/RSDatabase | swift | Modules/RSDatabase/Package.swift |  | swift, objective-c | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSDatabase/Package.swift:1"}]` | swift, objective-c, swiftpm, sqlite, fmdb, swift-testing | no | SQLite database queue and table helpers on top of FMDB. |
-| RSParser | library | Modules/RSParser | swift | Modules/RSParser/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSParser/Package.swift:1"}]` | swift, swiftpm, tidemark, rss, atom, jsonfeed, opml, xctest, swift-testing | no | Parsers for RSS, Atom, JSON Feed, OPML and HTML metadata. |
-| RSTree | library | Modules/RSTree | swift | Modules/RSTree/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSTree/Package.swift:1"}]` | swift, swiftpm | no | Tree of nodes and a tree controller for outline views such as the sidebar. |
-| RSWeb | library | Modules/RSWeb | swift | Modules/RSWeb/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSWeb/Package.swift:1"}]` | swift, swiftpm, xctest, swift-testing | no | HTTP downloading with conditional GET, caching and rate-limit handling. |
-| Secrets | library | Modules/Secrets | swift | Modules/Secrets/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Secrets/Package.swift:1"}]` | swift, swiftpm, security-keychain, gyb | no | Credentials in the keychain and the service API keys generated at build time from a GYB template. |
-| SyncDatabase | library | Modules/SyncDatabase | swift | Modules/SyncDatabase/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/SyncDatabase/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | no | SQLite store of the article statuses that wait to be sent to a sync service. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NetNewsWire | module | app | desktop | yes | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c, javascript, html, css, applescript, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}, {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml:43"}]` | swift, objective-c, appkit, swiftui, webkit, usernotifications, sparkle, plcrashreporter, zip, applescript, sqlite | The macOS feed reader app (RSS, Atom, JSON Feed), an AppKit application with AppleScript support and Sparkle updates. |
+| NetNewsWireTests | support | test |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, applescript | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, xctest, swift-testing, applescript | XCTest bundle of the macOS app: article rendering, formatting, timeline layout, sharing, theme and AppleScript tests. |
+| NetNewsWire-iOS | module | app | ios | yes | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, objective-c, javascript, html, css, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}, {"tool": "xcode", "version": "26.6", "declared_in": ".github/workflows/ci.yml:88"}]` | swift, objective-c, uikit, swiftui, webkit, safariservices, widgetkit, backgroundtasks, appintents, usernotifications, zip, sqlite | The iOS feed reader app, a UIKit application with background refresh, App Intents and embedded Share and Widget extensions. |
+| NetNewsWire-iOSTests | support | test |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, swift-testing, uikit | Swift Testing bundle of the iOS app: activity item sources, defaults migration and label sizing. |
+| Subscribe to Feed | module | plugin |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, safariservices | Safari app extension of the macOS app that subscribes to the feed of the current page. |
+| NetNewsWire Share Extension | module | plugin |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, appkit | macOS Share extension that adds a shared page's feed to an account of NetNewsWire. |
+| NetNewsWire iOS Share Extension | module | plugin |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, javascript, xml | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, uikit | iOS Share extension that adds a shared page's feed to an account and folder of NetNewsWire. |
+| NetNewsWire iOS Widget Extension | module | plugin |  | no | . | xcodebuild | NetNewsWire.xcodeproj/project.pbxproj | NetNewsWire.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved | swift, xml, json | `[{"tool": "swift", "version": "6.2", "declared_in": "xcconfig/NetNewsWire_project.xcconfig:54"}]` | swift, widgetkit, swiftui | WidgetKit extension of the iOS app that shows unread, today and starred articles on the home screen. |
+| Account | module | library |  | no | Modules/Account | swift | Modules/Account/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Account/Package.swift:1"}]` | swift, swiftpm, cloudkit, authenticationservices, sqlite, xctest, swift-testing | Accounts, feeds and folders, with the sync delegates for local, CloudKit, Feedbin, Feedly, NewsBlur and Reader-compatible services. |
+| ActivityLog | module | library |  | no | Modules/ActivityLog | swift | Modules/ActivityLog/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ActivityLog/Package.swift:1"}]` | swift, swiftpm, swift-testing | Records the app's activities (kind, owner, state, data size) for display. |
+| Articles | module | library |  | no | Modules/Articles | swift | Modules/Articles/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Articles/Package.swift:1"}]` | swift, swiftpm, swift-testing | The article model: Article, ArticleStatus, Author and Attachment. |
+| ArticlesDatabase | module | library |  | no | Modules/ArticlesDatabase | swift | Modules/ArticlesDatabase/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ArticlesDatabase/Package.swift:1"}]` | swift, swiftpm, sqlite, fts4, swift-testing | SQLite store of articles, statuses, authors and full-text search for an account. |
+| CloudKitSync | module | library |  | no | Modules/CloudKitSync | swift | Modules/CloudKitSync/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/CloudKitSync/Package.swift:1"}]` | swift, swiftpm, cloudkit, xctest | CloudKit zone operations, error handling and logging shared by iCloud sync. |
+| ErrorLog | module | library |  | no | Modules/ErrorLog | swift | Modules/ErrorLog/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/ErrorLog/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | SQLite-backed log of the errors the app shows to the user. |
+| FeedFinder | module | library |  | no | Modules/FeedFinder | swift | Modules/FeedFinder/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/FeedFinder/Package.swift:1"}]` | swift, swiftpm, xctest | Finds the feeds of a web page from its URL and HTML. |
+| HTMLMetadata | module | library |  | no | Modules/HTMLMetadata | swift | Modules/HTMLMetadata/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/HTMLMetadata/Package.swift:1"}]` | swift, swiftpm, sqlite | Downloads and caches in SQLite the HTML metadata of web pages. |
+| Images | module | library |  | no | Modules/Images | swift | Modules/Images/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Images/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | Downloads and caches favicons, feed icons, author avatars and article thumbnails. |
+| NewsBlur | module | library |  | no | Modules/NewsBlur | swift | Modules/NewsBlur/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/NewsBlur/Package.swift:1"}]` | swift, swiftpm, xctest, swift-testing | Client of the NewsBlur API and its models. |
+| RSCore | module | library |  | no | Modules/RSCore | swift | Modules/RSCore/Package.swift |  | swift, objective-c | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSCore/Package.swift:1"}]` | swift, objective-c, swiftpm, xctest, swift-testing | Shared Foundation, AppKit and UIKit utilities used by every other module. |
+| RSDatabase | module | library |  | no | Modules/RSDatabase | swift | Modules/RSDatabase/Package.swift |  | swift, objective-c | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSDatabase/Package.swift:1"}]` | swift, objective-c, swiftpm, sqlite, fmdb, swift-testing | SQLite database queue and table helpers on top of FMDB. |
+| RSParser | module | library |  | no | Modules/RSParser | swift | Modules/RSParser/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSParser/Package.swift:1"}]` | swift, swiftpm, tidemark, rss, atom, jsonfeed, opml, xctest, swift-testing | Parsers for RSS, Atom, JSON Feed, OPML and HTML metadata. |
+| RSTree | module | library |  | no | Modules/RSTree | swift | Modules/RSTree/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSTree/Package.swift:1"}]` | swift, swiftpm | Tree of nodes and a tree controller for outline views such as the sidebar. |
+| RSWeb | module | library |  | no | Modules/RSWeb | swift | Modules/RSWeb/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/RSWeb/Package.swift:1"}]` | swift, swiftpm, xctest, swift-testing | HTTP downloading with conditional GET, caching and rate-limit handling. |
+| Secrets | module | library |  | no | Modules/Secrets | swift | Modules/Secrets/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/Secrets/Package.swift:1"}]` | swift, swiftpm, security-keychain, gyb | Credentials in the keychain and the service API keys generated at build time from a GYB template. |
+| SyncDatabase | module | library |  | no | Modules/SyncDatabase | swift | Modules/SyncDatabase/Package.swift |  | swift | `[{"tool": "swift", "version": "6.2", "declared_in": "Modules/SyncDatabase/Package.swift:1"}]` | swift, swiftpm, sqlite, swift-testing | SQLite store of the article statuses that wait to be sent to a sync service. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| xcode-target-dependency | NetNewsWire | Subscribe to Feed | NetNewsWire.xcodeproj/project.pbxproj:1235 |
-| xcode-target-dependency | NetNewsWire | NetNewsWire Share Extension | NetNewsWire.xcodeproj/project.pbxproj:1220 |
-| xcode-target-dependency | NetNewsWireTests | NetNewsWire | NetNewsWire.xcodeproj/project.pbxproj:1240 |
-| xcode-target-dependency | NetNewsWire-iOS | NetNewsWire iOS Share Extension | NetNewsWire.xcodeproj/project.pbxproj:1225 |
-| xcode-target-dependency | NetNewsWire-iOS | NetNewsWire iOS Widget Extension | NetNewsWire.xcodeproj/project.pbxproj:1215 |
-| xcode-target-dependency | NetNewsWire-iOSTests | NetNewsWire-iOS | NetNewsWire.xcodeproj/project.pbxproj:1230 |
-| xcode-local-package-dependency | NetNewsWire | Account | NetNewsWire.xcodeproj/project.pbxproj:817 |
-| xcode-local-package-dependency | NetNewsWire | ErrorLog | NetNewsWire.xcodeproj/project.pbxproj:818 |
-| xcode-local-package-dependency | NetNewsWire | Secrets | NetNewsWire.xcodeproj/project.pbxproj:819 |
-| xcode-local-package-dependency | NetNewsWire | Articles | NetNewsWire.xcodeproj/project.pbxproj:822 |
-| xcode-local-package-dependency | NetNewsWire | ArticlesDatabase | NetNewsWire.xcodeproj/project.pbxproj:823 |
-| xcode-local-package-dependency | NetNewsWire | SyncDatabase | NetNewsWire.xcodeproj/project.pbxproj:824 |
-| xcode-local-package-dependency | NetNewsWire | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:826 |
-| xcode-local-package-dependency | NetNewsWire | HTMLMetadata | NetNewsWire.xcodeproj/project.pbxproj:827 |
-| xcode-local-package-dependency | NetNewsWire | ActivityLog | NetNewsWire.xcodeproj/project.pbxproj:828 |
-| xcode-local-package-dependency | NetNewsWire | Images | NetNewsWire.xcodeproj/project.pbxproj:829 |
-| xcode-local-package-dependency | NetNewsWire | RSParser | NetNewsWire.xcodeproj/project.pbxproj:830 |
-| xcode-local-package-dependency | NetNewsWire | RSCore | NetNewsWire.xcodeproj/project.pbxproj:831 |
-| xcode-local-package-dependency | NetNewsWire | RSTree | NetNewsWire.xcodeproj/project.pbxproj:833 |
-| xcode-local-package-dependency | NetNewsWire | RSDatabase | NetNewsWire.xcodeproj/project.pbxproj:834 |
-| xcode-local-package-dependency | NetNewsWire-iOS | Account | NetNewsWire.xcodeproj/project.pbxproj:772 |
-| xcode-local-package-dependency | NetNewsWire-iOS | ErrorLog | NetNewsWire.xcodeproj/project.pbxproj:773 |
-| xcode-local-package-dependency | NetNewsWire-iOS | Articles | NetNewsWire.xcodeproj/project.pbxproj:774 |
-| xcode-local-package-dependency | NetNewsWire-iOS | ArticlesDatabase | NetNewsWire.xcodeproj/project.pbxproj:775 |
-| xcode-local-package-dependency | NetNewsWire-iOS | Secrets | NetNewsWire.xcodeproj/project.pbxproj:776 |
-| xcode-local-package-dependency | NetNewsWire-iOS | SyncDatabase | NetNewsWire.xcodeproj/project.pbxproj:777 |
-| xcode-local-package-dependency | NetNewsWire-iOS | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:779 |
-| xcode-local-package-dependency | NetNewsWire-iOS | HTMLMetadata | NetNewsWire.xcodeproj/project.pbxproj:780 |
-| xcode-local-package-dependency | NetNewsWire-iOS | ActivityLog | NetNewsWire.xcodeproj/project.pbxproj:781 |
-| xcode-local-package-dependency | NetNewsWire-iOS | Images | NetNewsWire.xcodeproj/project.pbxproj:782 |
-| xcode-local-package-dependency | NetNewsWire-iOS | RSParser | NetNewsWire.xcodeproj/project.pbxproj:783 |
-| xcode-local-package-dependency | NetNewsWire-iOS | RSCore | NetNewsWire.xcodeproj/project.pbxproj:784 |
-| xcode-local-package-dependency | NetNewsWire-iOS | RSTree | NetNewsWire.xcodeproj/project.pbxproj:785 |
-| xcode-local-package-dependency | NetNewsWire-iOS | RSDatabase | NetNewsWire.xcodeproj/project.pbxproj:786 |
-| xcode-local-package-dependency | NetNewsWire Share Extension | Account | NetNewsWire.xcodeproj/project.pbxproj:682 |
-| xcode-local-package-dependency | NetNewsWire Share Extension | RSCore | NetNewsWire.xcodeproj/project.pbxproj:683 |
-| xcode-local-package-dependency | NetNewsWire iOS Share Extension | Account | NetNewsWire.xcodeproj/project.pbxproj:705 |
-| xcode-local-package-dependency | NetNewsWire iOS Share Extension | RSCore | NetNewsWire.xcodeproj/project.pbxproj:706 |
-| xcode-local-package-dependency | NetNewsWire iOS Share Extension | RSTree | NetNewsWire.xcodeproj/project.pbxproj:707 |
-| xcode-local-package-dependency | NetNewsWire iOS Share Extension | Images | NetNewsWire.xcodeproj/project.pbxproj:708 |
-| xcode-local-package-dependency | NetNewsWire iOS Widget Extension | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:661 |
-| xcode-local-package-dependency | NetNewsWireTests | Articles | NetNewsWire.xcodeproj/project.pbxproj:860 |
-| xcode-local-package-dependency | NetNewsWireTests | RSCore | NetNewsWire.xcodeproj/project.pbxproj:861 |
-| xcode-local-package-dependency | NetNewsWireTests | RSParser | NetNewsWire.xcodeproj/project.pbxproj:862 |
-| swift-package-path-dependency | Account | ActivityLog | Modules/Account/Package.swift:14 |
-| swift-package-path-dependency | Account | Articles | Modules/Account/Package.swift:15 |
-| swift-package-path-dependency | Account | ArticlesDatabase | Modules/Account/Package.swift:16 |
-| swift-package-path-dependency | Account | CloudKitSync | Modules/Account/Package.swift:17 |
-| swift-package-path-dependency | Account | FeedFinder | Modules/Account/Package.swift:18 |
-| swift-package-path-dependency | Account | Secrets | Modules/Account/Package.swift:19 |
-| swift-package-path-dependency | Account | ErrorLog | Modules/Account/Package.swift:20 |
-| swift-package-path-dependency | Account | SyncDatabase | Modules/Account/Package.swift:21 |
-| swift-package-path-dependency | Account | RSWeb | Modules/Account/Package.swift:22 |
-| swift-package-path-dependency | Account | RSParser | Modules/Account/Package.swift:23 |
-| swift-package-path-dependency | Account | RSCore | Modules/Account/Package.swift:24 |
-| swift-package-path-dependency | Account | RSDatabase | Modules/Account/Package.swift:25 |
-| swift-package-path-dependency | Account | NewsBlur | Modules/Account/Package.swift:26 |
-| swift-package-path-dependency | Articles | RSCore | Modules/Articles/Package.swift:14 |
-| swift-package-path-dependency | ArticlesDatabase | Articles | Modules/ArticlesDatabase/Package.swift:14 |
-| swift-package-path-dependency | ArticlesDatabase | RSCore | Modules/ArticlesDatabase/Package.swift:15 |
-| swift-package-path-dependency | ArticlesDatabase | RSParser | Modules/ArticlesDatabase/Package.swift:16 |
-| swift-package-path-dependency | ArticlesDatabase | RSDatabase | Modules/ArticlesDatabase/Package.swift:17 |
-| swift-package-path-dependency | CloudKitSync | RSCore | Modules/CloudKitSync/Package.swift:14 |
-| swift-package-path-dependency | ErrorLog | RSCore | Modules/ErrorLog/Package.swift:14 |
-| swift-package-path-dependency | ErrorLog | RSDatabase | Modules/ErrorLog/Package.swift:15 |
-| swift-package-path-dependency | FeedFinder | RSWeb | Modules/FeedFinder/Package.swift:14 |
-| swift-package-path-dependency | FeedFinder | RSParser | Modules/FeedFinder/Package.swift:15 |
-| swift-package-path-dependency | FeedFinder | RSCore | Modules/FeedFinder/Package.swift:16 |
-| swift-package-path-dependency | FeedFinder | ActivityLog | Modules/FeedFinder/Package.swift:17 |
-| swift-package-path-dependency | HTMLMetadata | RSCore | Modules/HTMLMetadata/Package.swift:14 |
-| swift-package-path-dependency | HTMLMetadata | RSDatabase | Modules/HTMLMetadata/Package.swift:15 |
-| swift-package-path-dependency | HTMLMetadata | RSParser | Modules/HTMLMetadata/Package.swift:16 |
-| swift-package-path-dependency | HTMLMetadata | RSWeb | Modules/HTMLMetadata/Package.swift:17 |
-| swift-package-path-dependency | HTMLMetadata | ActivityLog | Modules/HTMLMetadata/Package.swift:18 |
-| swift-package-path-dependency | Images | RSCore | Modules/Images/Package.swift:14 |
-| swift-package-path-dependency | Images | RSDatabase | Modules/Images/Package.swift:15 |
-| swift-package-path-dependency | Images | RSParser | Modules/Images/Package.swift:16 |
-| swift-package-path-dependency | Images | RSWeb | Modules/Images/Package.swift:17 |
-| swift-package-path-dependency | Images | Account | Modules/Images/Package.swift:18 |
-| swift-package-path-dependency | Images | Articles | Modules/Images/Package.swift:19 |
-| swift-package-path-dependency | Images | HTMLMetadata | Modules/Images/Package.swift:20 |
-| swift-package-path-dependency | Images | ActivityLog | Modules/Images/Package.swift:21 |
-| swift-package-path-dependency | NewsBlur | Secrets | Modules/NewsBlur/Package.swift:14 |
-| swift-package-path-dependency | NewsBlur | RSWeb | Modules/NewsBlur/Package.swift:15 |
-| swift-package-path-dependency | NewsBlur | RSParser | Modules/NewsBlur/Package.swift:16 |
-| swift-package-path-dependency | NewsBlur | RSCore | Modules/NewsBlur/Package.swift:17 |
-| swift-package-path-dependency | RSParser | RSCore | Modules/RSParser/Package.swift:15 |
-| swift-package-path-dependency | RSWeb | RSParser | Modules/RSWeb/Package.swift:14 |
-| swift-package-path-dependency | RSWeb | RSCore | Modules/RSWeb/Package.swift:15 |
-| swift-package-path-dependency | Secrets | ErrorLog | Modules/Secrets/Package.swift:15 |
-| swift-package-path-dependency | Secrets | RSCore | Modules/Secrets/Package.swift:16 |
-| swift-package-path-dependency | SyncDatabase | Articles | Modules/SyncDatabase/Package.swift:14 |
-| swift-package-path-dependency | SyncDatabase | RSCore | Modules/SyncDatabase/Package.swift:15 |
-| swift-package-path-dependency | SyncDatabase | RSDatabase | Modules/SyncDatabase/Package.swift:16 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| project-reference | NetNewsWire | Subscribe to Feed | NetNewsWire.xcodeproj/project.pbxproj:1235 | xcode-target-dependency |
+| project-reference | NetNewsWire | NetNewsWire Share Extension | NetNewsWire.xcodeproj/project.pbxproj:1220 | xcode-target-dependency |
+| project-reference | NetNewsWireTests | NetNewsWire | NetNewsWire.xcodeproj/project.pbxproj:1240 | xcode-target-dependency |
+| project-reference | NetNewsWire-iOS | NetNewsWire iOS Share Extension | NetNewsWire.xcodeproj/project.pbxproj:1225 | xcode-target-dependency |
+| project-reference | NetNewsWire-iOS | NetNewsWire iOS Widget Extension | NetNewsWire.xcodeproj/project.pbxproj:1215 | xcode-target-dependency |
+| project-reference | NetNewsWire-iOSTests | NetNewsWire-iOS | NetNewsWire.xcodeproj/project.pbxproj:1230 | xcode-target-dependency |
+| project-reference | NetNewsWire | Account | NetNewsWire.xcodeproj/project.pbxproj:817 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | ErrorLog | NetNewsWire.xcodeproj/project.pbxproj:818 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | Secrets | NetNewsWire.xcodeproj/project.pbxproj:819 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | Articles | NetNewsWire.xcodeproj/project.pbxproj:822 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | ArticlesDatabase | NetNewsWire.xcodeproj/project.pbxproj:823 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | SyncDatabase | NetNewsWire.xcodeproj/project.pbxproj:824 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:826 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | HTMLMetadata | NetNewsWire.xcodeproj/project.pbxproj:827 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | ActivityLog | NetNewsWire.xcodeproj/project.pbxproj:828 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | Images | NetNewsWire.xcodeproj/project.pbxproj:829 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | RSParser | NetNewsWire.xcodeproj/project.pbxproj:830 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | RSCore | NetNewsWire.xcodeproj/project.pbxproj:831 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | RSTree | NetNewsWire.xcodeproj/project.pbxproj:833 | xcode-local-package-dependency |
+| project-reference | NetNewsWire | RSDatabase | NetNewsWire.xcodeproj/project.pbxproj:834 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | Account | NetNewsWire.xcodeproj/project.pbxproj:772 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | ErrorLog | NetNewsWire.xcodeproj/project.pbxproj:773 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | Articles | NetNewsWire.xcodeproj/project.pbxproj:774 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | ArticlesDatabase | NetNewsWire.xcodeproj/project.pbxproj:775 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | Secrets | NetNewsWire.xcodeproj/project.pbxproj:776 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | SyncDatabase | NetNewsWire.xcodeproj/project.pbxproj:777 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:779 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | HTMLMetadata | NetNewsWire.xcodeproj/project.pbxproj:780 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | ActivityLog | NetNewsWire.xcodeproj/project.pbxproj:781 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | Images | NetNewsWire.xcodeproj/project.pbxproj:782 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | RSParser | NetNewsWire.xcodeproj/project.pbxproj:783 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | RSCore | NetNewsWire.xcodeproj/project.pbxproj:784 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | RSTree | NetNewsWire.xcodeproj/project.pbxproj:785 | xcode-local-package-dependency |
+| project-reference | NetNewsWire-iOS | RSDatabase | NetNewsWire.xcodeproj/project.pbxproj:786 | xcode-local-package-dependency |
+| project-reference | NetNewsWire Share Extension | Account | NetNewsWire.xcodeproj/project.pbxproj:682 | xcode-local-package-dependency |
+| project-reference | NetNewsWire Share Extension | RSCore | NetNewsWire.xcodeproj/project.pbxproj:683 | xcode-local-package-dependency |
+| project-reference | NetNewsWire iOS Share Extension | Account | NetNewsWire.xcodeproj/project.pbxproj:705 | xcode-local-package-dependency |
+| project-reference | NetNewsWire iOS Share Extension | RSCore | NetNewsWire.xcodeproj/project.pbxproj:706 | xcode-local-package-dependency |
+| project-reference | NetNewsWire iOS Share Extension | RSTree | NetNewsWire.xcodeproj/project.pbxproj:707 | xcode-local-package-dependency |
+| project-reference | NetNewsWire iOS Share Extension | Images | NetNewsWire.xcodeproj/project.pbxproj:708 | xcode-local-package-dependency |
+| project-reference | NetNewsWire iOS Widget Extension | RSWeb | NetNewsWire.xcodeproj/project.pbxproj:661 | xcode-local-package-dependency |
+| project-reference | NetNewsWireTests | Articles | NetNewsWire.xcodeproj/project.pbxproj:860 | xcode-local-package-dependency |
+| project-reference | NetNewsWireTests | RSCore | NetNewsWire.xcodeproj/project.pbxproj:861 | xcode-local-package-dependency |
+| project-reference | NetNewsWireTests | RSParser | NetNewsWire.xcodeproj/project.pbxproj:862 | xcode-local-package-dependency |
+| project-reference | Account | ActivityLog | Modules/Account/Package.swift:14 | swift-package-path-dependency |
+| project-reference | Account | Articles | Modules/Account/Package.swift:15 | swift-package-path-dependency |
+| project-reference | Account | ArticlesDatabase | Modules/Account/Package.swift:16 | swift-package-path-dependency |
+| project-reference | Account | CloudKitSync | Modules/Account/Package.swift:17 | swift-package-path-dependency |
+| project-reference | Account | FeedFinder | Modules/Account/Package.swift:18 | swift-package-path-dependency |
+| project-reference | Account | Secrets | Modules/Account/Package.swift:19 | swift-package-path-dependency |
+| project-reference | Account | ErrorLog | Modules/Account/Package.swift:20 | swift-package-path-dependency |
+| project-reference | Account | SyncDatabase | Modules/Account/Package.swift:21 | swift-package-path-dependency |
+| project-reference | Account | RSWeb | Modules/Account/Package.swift:22 | swift-package-path-dependency |
+| project-reference | Account | RSParser | Modules/Account/Package.swift:23 | swift-package-path-dependency |
+| project-reference | Account | RSCore | Modules/Account/Package.swift:24 | swift-package-path-dependency |
+| project-reference | Account | RSDatabase | Modules/Account/Package.swift:25 | swift-package-path-dependency |
+| project-reference | Account | NewsBlur | Modules/Account/Package.swift:26 | swift-package-path-dependency |
+| project-reference | Articles | RSCore | Modules/Articles/Package.swift:14 | swift-package-path-dependency |
+| project-reference | ArticlesDatabase | Articles | Modules/ArticlesDatabase/Package.swift:14 | swift-package-path-dependency |
+| project-reference | ArticlesDatabase | RSCore | Modules/ArticlesDatabase/Package.swift:15 | swift-package-path-dependency |
+| project-reference | ArticlesDatabase | RSParser | Modules/ArticlesDatabase/Package.swift:16 | swift-package-path-dependency |
+| project-reference | ArticlesDatabase | RSDatabase | Modules/ArticlesDatabase/Package.swift:17 | swift-package-path-dependency |
+| project-reference | CloudKitSync | RSCore | Modules/CloudKitSync/Package.swift:14 | swift-package-path-dependency |
+| project-reference | ErrorLog | RSCore | Modules/ErrorLog/Package.swift:14 | swift-package-path-dependency |
+| project-reference | ErrorLog | RSDatabase | Modules/ErrorLog/Package.swift:15 | swift-package-path-dependency |
+| project-reference | FeedFinder | RSWeb | Modules/FeedFinder/Package.swift:14 | swift-package-path-dependency |
+| project-reference | FeedFinder | RSParser | Modules/FeedFinder/Package.swift:15 | swift-package-path-dependency |
+| project-reference | FeedFinder | RSCore | Modules/FeedFinder/Package.swift:16 | swift-package-path-dependency |
+| project-reference | FeedFinder | ActivityLog | Modules/FeedFinder/Package.swift:17 | swift-package-path-dependency |
+| project-reference | HTMLMetadata | RSCore | Modules/HTMLMetadata/Package.swift:14 | swift-package-path-dependency |
+| project-reference | HTMLMetadata | RSDatabase | Modules/HTMLMetadata/Package.swift:15 | swift-package-path-dependency |
+| project-reference | HTMLMetadata | RSParser | Modules/HTMLMetadata/Package.swift:16 | swift-package-path-dependency |
+| project-reference | HTMLMetadata | RSWeb | Modules/HTMLMetadata/Package.swift:17 | swift-package-path-dependency |
+| project-reference | HTMLMetadata | ActivityLog | Modules/HTMLMetadata/Package.swift:18 | swift-package-path-dependency |
+| project-reference | Images | RSCore | Modules/Images/Package.swift:14 | swift-package-path-dependency |
+| project-reference | Images | RSDatabase | Modules/Images/Package.swift:15 | swift-package-path-dependency |
+| project-reference | Images | RSParser | Modules/Images/Package.swift:16 | swift-package-path-dependency |
+| project-reference | Images | RSWeb | Modules/Images/Package.swift:17 | swift-package-path-dependency |
+| project-reference | Images | Account | Modules/Images/Package.swift:18 | swift-package-path-dependency |
+| project-reference | Images | Articles | Modules/Images/Package.swift:19 | swift-package-path-dependency |
+| project-reference | Images | HTMLMetadata | Modules/Images/Package.swift:20 | swift-package-path-dependency |
+| project-reference | Images | ActivityLog | Modules/Images/Package.swift:21 | swift-package-path-dependency |
+| project-reference | NewsBlur | Secrets | Modules/NewsBlur/Package.swift:14 | swift-package-path-dependency |
+| project-reference | NewsBlur | RSWeb | Modules/NewsBlur/Package.swift:15 | swift-package-path-dependency |
+| project-reference | NewsBlur | RSParser | Modules/NewsBlur/Package.swift:16 | swift-package-path-dependency |
+| project-reference | NewsBlur | RSCore | Modules/NewsBlur/Package.swift:17 | swift-package-path-dependency |
+| project-reference | RSParser | RSCore | Modules/RSParser/Package.swift:15 | swift-package-path-dependency |
+| project-reference | RSWeb | RSParser | Modules/RSWeb/Package.swift:14 | swift-package-path-dependency |
+| project-reference | RSWeb | RSCore | Modules/RSWeb/Package.swift:15 | swift-package-path-dependency |
+| project-reference | Secrets | ErrorLog | Modules/Secrets/Package.swift:15 | swift-package-path-dependency |
+| project-reference | Secrets | RSCore | Modules/Secrets/Package.swift:16 | swift-package-path-dependency |
+| project-reference | SyncDatabase | Articles | Modules/SyncDatabase/Package.swift:14 | swift-package-path-dependency |
+| project-reference | SyncDatabase | RSCore | Modules/SyncDatabase/Package.swift:15 | swift-package-path-dependency |
+| project-reference | SyncDatabase | RSDatabase | Modules/SyncDatabase/Package.swift:16 | swift-package-path-dependency |
 
 ## 8. External services and projects
 

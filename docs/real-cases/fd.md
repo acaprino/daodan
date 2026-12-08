@@ -153,9 +153,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| fd-find | cli | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.90.0", "declared_in": "Cargo.toml:21"}]` | rust, cargo, clap, ignore, crossbeam-channel, regex, globset | yes | fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fd-find | module | cli |  | yes | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.90.0", "declared_in": "Cargo.toml:21"}]` | rust, cargo, clap, ignore, crossbeam-channel, regex, globset | fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns. |
 
 ## 7. Edges between modules
 

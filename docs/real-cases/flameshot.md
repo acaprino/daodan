@@ -676,18 +676,18 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| flameshot | desktop | . | cmake | CMakeLists.txt |  | c++, cmake, xml, shell, fish, nix, makefile, rpm-spec | `[{"tool": "cmake", "version": "3.22", "declared_in": "CMakeLists.txt:1"}, {"tool": "cmake", "version": ">= 3.22~", "declared_in": "packaging/debian/control:6"}, {"tool": "c++", "version": "20", "declared_in": "CMakeLists.txt:106"}, {"tool": "qt", "version": "6", "declared_in": "CMakeLists.txt:20"}, {"tool": "qt", "version": "6.9.3", "declared_in": ".github/workflows/build_cmake.yml:99"}, {"tool": "qt", "version": "6.9.3", "declared_in": ".github/workflows/Windows-pack.yml:39"}, {"tool": "qt", "version": "6.9.3", "declared_in": "appveyor.yml:6"}, {"tool": "qt", "version": ">= 6.2.4~", "declared_in": "packaging/debian/control:8"}, {"tool": "qt", "version": ">= 6.2.4", "declared_in": "packaging/rpm/flameshot.spec:27"}, {"tool": "clang-format", "version": "11", "declared_in": ".github/workflows/clang-format.yml:36"}]` | c++20, cmake, ctest, qt6, qt-core, qt-gui, qt-widgets, qt-network, qt-svg, qt-dbus, qt-linguist, kf6-guiaddons, qt-color-widgets, kdsingleapplication, qhotkey, openssl, xdg-desktop-portal, dbus, wayland, x11, win32, coregraphics, ninja, vcpkg, ccache, cpack, wix, nix, direnv, flatpak, snapcraft, appimage, debian, rpm, docker, github-actions, appveyor, signpath, clang-format, clang-tidy, cppcheck | `{"command": "flameshot", "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:40", "port": null}` | `{"command": "sh tests/action_options.sh", "declared_in": "tests/action_options.sh:1", "runner": "sh", "source": "project"}` | yes | Flameshot, a Qt desktop screenshot and annotation application with a tray daemon and command line subcommands. |
-| flameshot-cli | cli | src | cmake | src/CMakeLists.txt |  | c++, cmake | `[{"tool": "cmake", "version": "3.22", "declared_in": "CMakeLists.txt:1"}]` | c++, cmake, win32, msvc | `{"command": "flameshot-cli.exe", "declared_in": "README.md:165", "port": null}` |  | yes | Windows console wrapper around flameshot.exe that runs its command line and prints its output to the console. |
-|  | docs | docs/dev | make | docs/dev/Makefile |  | makefile, shell, markdown |  | make, python, pip, mkdocs, mkdocs-material, mkdoxy, doxygen, bash, github-actions, github-pages | `{"command": "make serve", "declared_in": "docs/dev/Makefile:1", "port": 8080}` |  | no | MkDocs and Doxygen developer documentation site of Flameshot. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| flameshot | module | app | desktop | yes | . | cmake | CMakeLists.txt |  | c++, cmake, xml, shell, fish, nix, makefile, rpm-spec | `[{"tool": "cmake", "version": "3.22", "declared_in": "CMakeLists.txt:1"}, {"tool": "cmake", "version": ">= 3.22~", "declared_in": "packaging/debian/control:6"}, {"tool": "c++", "version": "20", "declared_in": "CMakeLists.txt:106"}, {"tool": "qt", "version": "6", "declared_in": "CMakeLists.txt:20"}, {"tool": "qt", "version": "6.9.3", "declared_in": ".github/workflows/build_cmake.yml:99"}, {"tool": "qt", "version": "6.9.3", "declared_in": ".github/workflows/Windows-pack.yml:39"}, {"tool": "qt", "version": "6.9.3", "declared_in": "appveyor.yml:6"}, {"tool": "qt", "version": ">= 6.2.4~", "declared_in": "packaging/debian/control:8"}, {"tool": "qt", "version": ">= 6.2.4", "declared_in": "packaging/rpm/flameshot.spec:27"}, {"tool": "clang-format", "version": "11", "declared_in": ".github/workflows/clang-format.yml:36"}]` | c++20, cmake, ctest, qt6, qt-core, qt-gui, qt-widgets, qt-network, qt-svg, qt-dbus, qt-linguist, kf6-guiaddons, qt-color-widgets, kdsingleapplication, qhotkey, openssl, xdg-desktop-portal, dbus, wayland, x11, win32, coregraphics, ninja, vcpkg, ccache, cpack, wix, nix, direnv, flatpak, snapcraft, appimage, debian, rpm, docker, github.actions, appveyor, signpath, clang-format, clang-tidy, cppcheck | `{"command": "flameshot", "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:40", "port": null}` | `{"command": "sh tests/action_options.sh", "declared_in": "tests/action_options.sh:1", "runner": "sh", "source": "project"}` | Flameshot, a Qt desktop screenshot and annotation application with a tray daemon and command line subcommands. |
+| flameshot-cli | module | cli |  | yes | src | cmake | src/CMakeLists.txt |  | c++, cmake | `[{"tool": "cmake", "version": "3.22", "declared_in": "CMakeLists.txt:1"}]` | c++, cmake, win32, msvc | `{"command": "flameshot-cli.exe", "declared_in": "README.md:165", "port": null}` |  | Windows console wrapper around flameshot.exe that runs its command line and prints its output to the console. |
+|  | support | docs |  | no | docs/dev | make | docs/dev/Makefile |  | makefile, shell, markdown |  | make, python, pip, mkdocs, mkdocs-material, mkdoxy, doxygen, bash, github.actions, github-pages | `{"command": "make serve", "declared_in": "docs/dev/Makefile:1", "port": 8080}` |  | MkDocs and Doxygen developer documentation site of Flameshot. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at | note |
-| --- | --- | --- | --- | --- |
-| process_spawn | flameshot-cli | flameshot | src/windows-cli.cpp:92 | Windows console wrapper launches sibling flameshot.exe via CreateProcessW and relays stdout/stderr and exit code. |
-| docs_source | docs/dev | flameshot | docs/dev/mkdocs.yml:21 | MkDoxy reads C++ headers and sources from ../../src/ to generate API documentation pages. |
+| kind | from | to | at | note | via |
+| --- | --- | --- | --- | --- | --- |
+| launches | flameshot-cli | flameshot | src/windows-cli.cpp:92 | Windows console wrapper launches sibling flameshot.exe via CreateProcessW and relays stdout/stderr and exit code. | process_spawn |
+| docs | docs/dev | flameshot | docs/dev/mkdocs.yml:21 | MkDoxy reads C++ headers and sources from ../../src/ to generate API documentation pages. | docs_source |
 
 ## 8. External services and projects
 
@@ -797,7 +797,7 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | external | url | caller | at | note |
+| kind | method | to | url | caller | at | note |
 | --- | --- | --- | --- | --- | --- | --- |
 | http | POST | Imgur | https://api.imgur.com/3/image | src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload | src/tools/imgupload/storages/imgur/imguruploader.cpp:98 | Compiled only when ENABLE_IMGUR=ON; authenticates via Authorization: Client-ID header from ConfigHandler::uploadClientSecret(). |
 | browser_open |  | Imgur | https://imgur.com/delete/%1 | src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage | src/tools/imgupload/storages/imgur/imguruploader.cpp:105 |  |

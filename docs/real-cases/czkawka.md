@@ -19,7 +19,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | nodes | 41 |
 | flows | 22 |
 | flow steps | 101 |
-| modules | 14 |
+| modules | 15 |
 | entry points | 81 |
 | routes joined to callers | 0 |
 | external calls | 20 |
@@ -775,36 +775,37 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| czkawka_core | library | czkawka_core | cargo | czkawka_core/Cargo.toml | Cargo.lock | rust, fluent | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_core/Cargo.toml:6"}]` | rust, cargo, rayon, crossbeam-channel, serde, bincode, serde-json, image, image-hasher, fast-image-resize, rawler, jxl-oxide, imgalifier-heif, imgalifier-avif, symphonia, rusty-chromaprint, lofty, blake3, xxhash-rust, similario-core, little-exif, zip, lopdf, sevenz-rust2, usvg, infer, mime-guess, i18n-embed, fluent, trash, ashpd, criterion, ffmpeg, ffprobe | no | Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end. |
-| czkawka_cli | cli | czkawka_cli | cargo | czkawka_cli/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_cli/Cargo.toml:6"}]` | rust, cargo, clap, clap-complete, indicatif, crossbeam-channel, ctrlc | yes | Command-line front end of Czkawka. |
-| czkawka_gui | desktop | czkawka_gui | cargo | czkawka_gui/Cargo.toml | Cargo.lock | rust, xml, fluent | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_gui/Cargo.toml:6"}]` | rust, cargo, gtk4, gdk4, glib, cambalache, rayon, crossbeam-channel, serde, serde-json, image, resvg, i18n-embed, fluent, open, winapi | yes | GTK 4 desktop front end of Czkawka. |
-| krokiet | desktop | krokiet | cargo | krokiet/Cargo.toml | Cargo.lock | rust, slint, fluent | `[{"tool": "rust", "version": "1.94.1", "declared_in": "krokiet/Cargo.toml:6"}]` | rust, cargo, slint, slint-build, winit, femtovg, wgpu, vello, fontique, rfd, rodio, notify-rust, arboard, rayon, crossbeam-channel, serde, serde-json, image, i18n-embed, fluent, open | yes | Slint desktop front end of Czkawka Core. |
-| cedinia | android | cedinia | cargo | cedinia/Cargo.toml | Cargo.lock | rust, slint, java, xml, fluent | `[{"tool": "rust", "version": "1.94.1", "declared_in": "cedinia/Cargo.toml:6"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` | rust, cargo, cargo-apk, slint, slint-build, winit, femtovg, java, android, android-activity, jni-high, android-build, android-logger, rfd, trash, notify-rust, crossbeam-channel, serde, serde-json, image, xxhash-rust, i18n-embed, fluent | yes | Touch-friendly Android front end of Czkawka Core, written with Slint. |
-| ci_tester | test | ci_tester | cargo | ci_tester/Cargo.toml |  | rust |  | rust, cargo, rayon, zip, handsome-logger | no | Regression test runner that drives a compiled czkawka_cli binary over a set of test files. |
-| e2e | test | e2e | cargo | e2e/Cargo.toml |  | rust |  | rust, cargo, x11rb, xvfb, imagemagick | no | End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11. |
-| add_icon_exe | config | misc/add_icon_exe | cargo | misc/add_icon_exe/Cargo.toml |  |  |  | rust, cargo, editpe | no | Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it. |
-| test_compilation_speed_size | benchmark | misc/test_compilation_speed_size | cargo | misc/test_compilation_speed_size/Cargo.toml |  | rust, python |  | rust, cargo, plotters, serde, serde-json, walkdir, strum, python, pandas, matplotlib | no | Developer tool that measures the compilation time and binary size of a Rust project under different configurations. |
-| test_image_perf | benchmark | misc/test_image_perf | cargo | misc/test_image_perf/Cargo.toml |  | rust |  | rust, cargo, image-hasher, rayon, walkdir, strum | no | Developer benchmark of image decoding, resizing and hashing over a folder of images. |
-| test_read_perf | benchmark | misc/test_read_perf | cargo | misc/test_read_perf/Cargo.toml |  | rust |  | rust, cargo, rayon, walkdir, strum | no | Developer benchmark of file read throughput with different buffer strategies. |
-| : | workspace | cedinia/android | gradle | cedinia/android/build.gradle.kts |  | kotlin, shell | `[{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` | gradle, android-gradle-plugin, kotlin | no | Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app. |
-| :app | tooling | cedinia/android/app | gradle | cedinia/android/app/build.gradle.kts |  | kotlin, xml | `[{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` | gradle, android, android-gradle-plugin, kotlin | no | Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle. |
-| test | tooling | misc | uv | misc/pyproject.toml |  | python, shell, batchfile, nix, dockerfile | `[{"tool": "python", "version": "==3.13.*", "declared_in": "misc/pyproject.toml:4"}]` | python, uv, ruff, mypy, ty, fluent, ollama, fonttools, nix, docker, flatpak, bash | no | Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | languages | technologies | description | lockfile | toolchains |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+|  | support | workspace |  | no | . | cargo | Cargo.toml | rust |  | Cargo workspace root aggregating the crates of czkawka. |  |  |
+| czkawka_core | module | library |  | no | czkawka_core | cargo | czkawka_core/Cargo.toml | rust, fluent | rust, cargo, rayon, crossbeam-channel, serde, bincode, serde-json, image, image-hasher, fast-image-resize, rawler, jxl-oxide, imgalifier-heif, imgalifier-avif, symphonia, rusty-chromaprint, lofty, blake3, xxhash-rust, similario-core, little-exif, zip, lopdf, sevenz-rust2, usvg, infer, mime-guess, i18n-embed, fluent, trash, ashpd, criterion, ffmpeg, ffprobe | Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end. | Cargo.lock | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_core/Cargo.toml:6"}]` |
+| czkawka_cli | module | cli |  | yes | czkawka_cli | cargo | czkawka_cli/Cargo.toml | rust | rust, cargo, clap, clap-complete, indicatif, crossbeam-channel, ctrlc | Command-line front end of Czkawka. | Cargo.lock | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_cli/Cargo.toml:6"}]` |
+| czkawka_gui | module | app | desktop | yes | czkawka_gui | cargo | czkawka_gui/Cargo.toml | rust, xml, fluent | rust, cargo, gtk4, gdk4, glib, cambalache, rayon, crossbeam-channel, serde, serde-json, image, resvg, i18n-embed, fluent, open, winapi | GTK 4 desktop front end of Czkawka. | Cargo.lock | `[{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_gui/Cargo.toml:6"}]` |
+| krokiet | module | app | desktop | yes | krokiet | cargo | krokiet/Cargo.toml | rust, slint, fluent | rust, cargo, slint, slint-build, winit, femtovg, wgpu, vello, fontique, rfd, rodio, notify-rust, arboard, rayon, crossbeam-channel, serde, serde-json, image, i18n-embed, fluent, open | Slint desktop front end of Czkawka Core. | Cargo.lock | `[{"tool": "rust", "version": "1.94.1", "declared_in": "krokiet/Cargo.toml:6"}]` |
+| cedinia | module | app | android | yes | cedinia | cargo | cedinia/Cargo.toml | rust, slint, java, xml, fluent | rust, cargo, cargo-apk, slint, slint-build, winit, femtovg, java, android, android-activity, jni-high, android-build, android-logger, rfd, trash, notify-rust, crossbeam-channel, serde, serde-json, image, xxhash-rust, i18n-embed, fluent | Touch-friendly Android front end of Czkawka Core, written with Slint. | Cargo.lock | `[{"tool": "rust", "version": "1.94.1", "declared_in": "cedinia/Cargo.toml:6"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` |
+| ci_tester | support | test |  | no | ci_tester | cargo | ci_tester/Cargo.toml | rust | rust, cargo, rayon, zip, handsome-logger | Regression test runner that drives a compiled czkawka_cli binary over a set of test files. |  |  |
+| e2e | support | test |  | no | e2e | cargo | e2e/Cargo.toml | rust | rust, cargo, x11rb, xvfb, imagemagick | End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11. |  |  |
+| add_icon_exe | support | config |  | no | misc/add_icon_exe | cargo | misc/add_icon_exe/Cargo.toml |  | rust, cargo, editpe | Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it. |  |  |
+| test_compilation_speed_size | support | benchmark |  | no | misc/test_compilation_speed_size | cargo | misc/test_compilation_speed_size/Cargo.toml | rust, python | rust, cargo, plotters, serde, serde-json, walkdir, strum, python, pandas, matplotlib | Developer tool that measures the compilation time and binary size of a Rust project under different configurations. |  |  |
+| test_image_perf | support | benchmark |  | no | misc/test_image_perf | cargo | misc/test_image_perf/Cargo.toml | rust | rust, cargo, image-hasher, rayon, walkdir, strum | Developer benchmark of image decoding, resizing and hashing over a folder of images. |  |  |
+| test_read_perf | support | benchmark |  | no | misc/test_read_perf | cargo | misc/test_read_perf/Cargo.toml | rust | rust, cargo, rayon, walkdir, strum | Developer benchmark of file read throughput with different buffer strategies. |  |  |
+| : | support | workspace |  | no | cedinia/android | gradle | cedinia/android/build.gradle.kts | kotlin, shell | gradle, android-gradle-plugin, kotlin | Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app. |  | `[{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` |
+| :app | support | tooling |  | no | cedinia/android/app | gradle | cedinia/android/app/build.gradle.kts | kotlin, xml | gradle, android, android-gradle-plugin, kotlin | Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle. |  | `[{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}]` |
+| test | support | tooling |  | no | misc | uv | misc/pyproject.toml | python, shell, batchfile, nix, dockerfile | python, uv, ruff, mypy, ty, fluent, ollama, fonttools, nix, docker, flatpak, bash | Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation. |  | `[{"tool": "python", "version": "==3.13.*", "declared_in": "misc/pyproject.toml:4"}]` |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in |
-| --- | --- | --- | --- |
-| path dependency | czkawka_cli | czkawka_core | czkawka_cli/Cargo.toml:16 |
-| path dependency | czkawka_gui | czkawka_core | czkawka_gui/Cargo.toml:33 |
-| path dependency | krokiet | czkawka_core | krokiet/Cargo.toml:13 |
-| path dependency | cedinia | czkawka_core | cedinia/Cargo.toml:19 |
-| path dependency | test_image_perf | czkawka_core | misc/test_image_perf/Cargo.toml:7 |
-| path dependency | test_read_perf | czkawka_core | misc/test_read_perf/Cargo.toml:7 |
-| subprocess test target | ci_tester | czkawka_cli | ci_tester/src/main.rs:205 |
-| subprocess test target | e2e | krokiet | e2e/src/krokiet.rs:34 |
-| prebuilt cdylib packaging (libcedinia.so) | :app | cedinia | cedinia/android/app/build.gradle.kts:6 |
+| kind | from | to | declared_in | via |
+| --- | --- | --- | --- | --- |
+| dependency | czkawka_cli | czkawka_core | czkawka_cli/Cargo.toml:16 | path dependency |
+| dependency | czkawka_gui | czkawka_core | czkawka_gui/Cargo.toml:33 | path dependency |
+| dependency | krokiet | czkawka_core | krokiet/Cargo.toml:13 | path dependency |
+| dependency | cedinia | czkawka_core | cedinia/Cargo.toml:19 | path dependency |
+| dependency | test_image_perf | czkawka_core | misc/test_image_perf/Cargo.toml:7 | path dependency |
+| dependency | test_read_perf | czkawka_core | misc/test_read_perf/Cargo.toml:7 | path dependency |
+| launches | ci_tester | czkawka_cli | ci_tester/src/main.rs:205 | subprocess test target |
+| launches | e2e | krokiet | e2e/src/krokiet.rs:34 | subprocess test target |
+| dependency | :app | cedinia | cedinia/android/app/build.gradle.kts:6 | prebuilt cdylib packaging (libcedinia.so) |
 
 ## 8. External services and projects
 

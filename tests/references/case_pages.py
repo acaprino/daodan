@@ -21,7 +21,7 @@ import real_references  # noqa: E402
 
 PAGES = HERE.parents[1] / "docs/real-cases"
 # The columns that come first in a table, in this order, where a record has them; the others follow as they appear.
-FIRST = ("#", "name", "store", "kind", "unit", "interface", "module", "method", "path", "from", "to", "node", "type", "position",
+FIRST = ("#", "name", "store", "category", "kind", "surfaces", "runnable", "unit", "interface", "module", "method", "path", "from", "to", "node", "type", "position",
          "inside", "on", "root", "tool", "manifest", "argv", "source", "grade", "declared_in", "has", "what", "why")
 
 

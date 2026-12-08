@@ -23,7 +23,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | entry points | 524 |
 | routes joined to callers | 245 |
 | external calls | 37 |
-| stores | 36 |
+| stores | 42 |
 | declared commands | 41 |
 | proposed commands | 2 |
 | environment variables | 108 |
@@ -2025,11 +2025,11 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | lint | runnable | description | build |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ctfd | web | . | uv | pyproject.toml | uv.lock | python, markup, javascript, shell | `[{"tool": "python", "version": ">=3.11,<3.12", "declared_in": "pyproject.toml:7"}, {"tool": "python", "version": "3.11", "declared_in": ".python-version"}, {"tool": "python", "version": "3.11", "declared_in": "Dockerfile:1"}]` | flask, sqlalchemy, marshmallow, pydantic, jinja, alembic, gunicorn, redis, boto3, pillow, babel, pytest, ruff, uv, docker, docker-compose | `{"command": "gunicorn 'CTFd:create_app()' --bind '0.0.0.0:8000' --workers $WORKERS --worker-tmp-dir \"$WORKER_TEMP_DIR\" --worker-class \"$WORKER_CLASS\" --access-logfile \"$ACCESS_LOG\" --error-logfile \"$ERROR_LOG\"", "declared_in": "docker-entrypoint.sh:33", "port": 8000}` | `{"command": "uv run make test", "declared_in": ".github/workflows/sqlite.yml:36"}` | `{"command": "ruff check CTFd/ migrations/ tests/", "declared_in": "Makefile:4"}` | yes | Flask Capture The Flag platform that serves the competition site, the admin panel and the REST API. |  |
-| admin | plugin | CTFd/themes/admin | yarn | CTFd/themes/admin/package.json | CTFd/themes/admin/yarn.lock | javascript, vue, css, markup | `[{"tool": "node", "version": "20.19", "declared_in": ".node-version"}]` | vue, vite, bootstrap, alpinejs, codemirror, fontawesome, prettier, eslint, yarn |  |  | `{"command": "eslint assets/ && prettier --check assets/", "declared_in": "CTFd/themes/admin/package.json:10"}` | no | Admin panel theme of CTFd: Jinja templates and Vite-built Vue and Alpine assets that the server loads and serves. | `{"command": "vite build", "declared_in": "CTFd/themes/admin/package.json:8"}` |
-| core-beta | plugin | CTFd/themes/core | yarn | CTFd/themes/core/package.json | CTFd/themes/core/yarn.lock | javascript, css, markup | `[{"tool": "node", "version": "20.19", "declared_in": ".node-version"}, {"tool": "node", "version": "16.x", "declared_in": "CTFd/themes/core/.github/workflows/build.yml:19"}]` | vue, vite, bootstrap, alpinejs, fontawesome, prettier, yarn |  |  | `{"command": "prettier --check assets/", "declared_in": "CTFd/themes/core/package.json:9"}` | no | Default competition theme of CTFd: Jinja templates and Vite-built assets that the server loads and serves. | `{"command": "vite build", "declared_in": "CTFd/themes/core/package.json:7"}` |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | lint | description | build |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ctfd | module | app | web | yes | . | uv | pyproject.toml | uv.lock | python, markup, javascript, shell | `[{"tool": "python", "version": ">=3.11,<3.12", "declared_in": "pyproject.toml:7"}, {"tool": "python", "version": "3.11", "declared_in": ".python-version"}, {"tool": "python", "version": "3.11", "declared_in": "Dockerfile:1"}]` | flask, sqlalchemy, marshmallow, pydantic, jinja, alembic, gunicorn, redis, boto3, pillow, babel, pytest, ruff, uv, docker, docker-compose | `{"command": "gunicorn 'CTFd:create_app()' --bind '0.0.0.0:8000' --workers $WORKERS --worker-tmp-dir \"$WORKER_TEMP_DIR\" --worker-class \"$WORKER_CLASS\" --access-logfile \"$ACCESS_LOG\" --error-logfile \"$ERROR_LOG\"", "declared_in": "docker-entrypoint.sh:33", "port": 8000}` | `{"command": "uv run make test", "declared_in": ".github/workflows/sqlite.yml:36"}` | `{"command": "ruff check CTFd/ migrations/ tests/", "declared_in": "Makefile:4"}` | Flask Capture The Flag platform that serves the competition site, the admin panel and the REST API. |  |
+| admin | module | plugin |  | no | CTFd/themes/admin | yarn | CTFd/themes/admin/package.json | CTFd/themes/admin/yarn.lock | javascript, vue, css, markup | `[{"tool": "node", "version": "20.19", "declared_in": ".node-version"}]` | vue, vite, bootstrap, alpinejs, codemirror, fontawesome, prettier, eslint, yarn |  |  | `{"command": "eslint assets/ && prettier --check assets/", "declared_in": "CTFd/themes/admin/package.json:10"}` | Admin panel theme of CTFd: Jinja templates and Vite-built Vue and Alpine assets that the server loads and serves. | `{"command": "vite build", "declared_in": "CTFd/themes/admin/package.json:8"}` |
+| core-beta | module | plugin |  | no | CTFd/themes/core | yarn | CTFd/themes/core/package.json | CTFd/themes/core/yarn.lock | javascript, css, markup | `[{"tool": "node", "version": "20.19", "declared_in": ".node-version"}, {"tool": "node", "version": "16.x", "declared_in": "CTFd/themes/core/.github/workflows/build.yml:19"}]` | vue, vite, bootstrap, alpinejs, fontawesome, prettier, yarn |  |  | `{"command": "prettier --check assets/", "declared_in": "CTFd/themes/core/package.json:9"}` | Default competition theme of CTFd: Jinja templates and Vite-built assets that the server loads and serves. | `{"command": "vite build", "declared_in": "CTFd/themes/core/package.json:7"}` |
 
 ## 7. Edges between modules
 
@@ -2037,12 +2037,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | --- | --- | --- | --- | --- |
 | http | admin | ctfd | CTFd/themes/admin/assets/js/compat/CTFd.js:35 | same origin, urlRoot + /api/v1 |
 | http | core-beta | ctfd | CTFd/themes/core/assets/js/index.js:21 | same origin, the client @ctfdio/ctfd-js started with window.init |
-| templates and built files | ctfd | admin | CTFd/__init__.py:215 | ThemeLoader of the admin theme; the built files come from its manifest |
-| templates and built files | ctfd | core-beta | CTFd/__init__.py:213 | ThemeLoader of DEFAULT_THEME; the built files come from its manifest |
-| build files served | ctfd | admin | CTFd/views.py:525 | /themes/<theme>/static/<path:path> |
-| build files served | ctfd | core-beta | CTFd/views.py:525 | /themes/<theme>/static/<path:path> |
-| code generation | ctfd | core-beta | CTFd/cli/__init__.py:24 | flask build jsenums writes assets/js/constants.js, a file that is not in the repository |
-| alias | admin | core-beta | CTFd/themes/admin/vite.config.js:12 | the alias core points at ../core/assets/js/; no file of the admin theme imports through it |
+| assets | ctfd | admin | CTFd/__init__.py:215 | ThemeLoader of the admin theme; the built files come from its manifest |
+| assets | ctfd | core-beta | CTFd/__init__.py:213 | ThemeLoader of DEFAULT_THEME; the built files come from its manifest |
+| assets | ctfd | admin | CTFd/views.py:525 | /themes/<theme>/static/<path:path> |
+| assets | ctfd | core-beta | CTFd/views.py:525 | /themes/<theme>/static/<path:path> |
+| codegen | ctfd | core-beta | CTFd/cli/__init__.py:24 | flask build jsenums writes assets/js/constants.js, a file that is not in the repository |
+| dependency | admin | core-beta | CTFd/themes/admin/vite.config.js:12 | the alias core points at ../core/assets/js/; no file of the admin theme imports through it |
 
 ## 8. External services and projects
 
@@ -2970,6 +2970,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | filesystem/theme manifests | manifest.json of each theme's static folder | CTFd/themes/core/static/manifest.json, CTFd/themes/admin/static/manifest.json | filesystem | CTFd/themes/core/vite.config.js:15, CTFd/themes/admin/vite.config.js:17 | CTFd/constants/assets.py, CTFd/utils/__init__.py::_get_asset_json |
 | cookies/session | cookie with the signed session id | CTFd/utils/sessions/__init__.py:67 | entità | CTFd/utils/sessions/__init__.py::CachingSessionInterface.save_session | CTFd/utils/sessions/__init__.py::CachingSessionInterface.open_session |
 | cookies/language | cookie, with a copy in localStorage | CTFd/themes/core/assets/js/components/language.js:7 | entità | CTFd/themes/core/assets/js/components/language.js:7 | CTFd/utils/user/__init__.py::get_locale |
+| database/admins | relational table (with admins, joined) | CTFd/models/__init__.py:401 | entità |  |  |
+| database/challenge_topics | relational table (with admins, joined) | CTFd/models/__init__.py:291 | entità |  |  |
+| database/solves | relational table (with admins, joined) | CTFd/models/__init__.py:880 | entità |  |  |
+| database/field_entries | relational table (with admins, joined) | CTFd/models/__init__.py:1116 | entità |  |  |
+| database/audience_members | relational table (with admins, joined) | CTFd/models/__init__.py:1184 | entità |  |  |
+| database/module_audience_access | relational table (with admins, joined) | CTFd/models/__init__.py:1235 | entità |  |  |
 
 ## 13. Configuration
 

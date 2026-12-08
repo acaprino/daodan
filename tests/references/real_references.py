@@ -423,7 +423,8 @@ def registry() -> str:
     found = {case: commands for case in cases() if (commands := _commands(case))}
     code = lambda text: f"`{text}`" if text else ""
     places = lambda value: ", ".join(map(code, value)) if isinstance(value, list) else code(value)
-    said = lambda one: code(" ".join(one["argv"]) or one.get("launcher", {}).get("type", ""))
+    launcher_text = lambda one: (one["launcher"].get("type", "") if isinstance(one.get("launcher"), dict) else str(one.get("launcher") or ""))
+    said = lambda one: code(" ".join(one["argv"]) or launcher_text(one))
     unit = lambda one: "whole system" if one.get("whole_system") else one.get("unit") or ""
     each = lambda field: [(case, one) for case, commands in found.items() for one in commands.get(field, [])]
     declared = [(case, one) for case, one in each("commands") if one["source"] != "proposal"]

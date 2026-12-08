@@ -1,4 +1,4 @@
-# Gum command dispatcher (`gum`)
+# Gum (`gum`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/gum/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 10 |
+| nodes | 11 |
 | flows | 4 |
 | flow steps | 10 |
 | modules | 1 |
@@ -32,18 +32,19 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | inside | what | proof | members | family | role | mode | registry |
+| name | type | position | inside | what | members | proof | family | role | mode | registry |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gum command dispatcher | applicazione |  |  | Reads CLI arguments and dispatches subcommands with Kong. | `[{"at": "main.go:75", "has": "ctx.Run()"}]` | main.go, gum.go |  |  |  |  |
-| Choice and input prompts | funzionalità |  | Gum command dispatcher | Provides interactive choice and input prompts using Bubble Tea. | `[{"at": "input/command.go:65", "has": "tea.NewProgram("}]` | choose, input |  |  |  |  |
-| Shell result output | funzionalità |  | Gum command dispatcher | Reports submitted values or formatted text on stdout for shell scripts. | `[{"at": "input/command.go:79", "has": "fmt.Println(m.textinput.Value())"}]` | input/command.go, choose/command.go, format/command.go |  |  |  |  |
-| Spinner execution | funzionalità |  | Gum command dispatcher | Displays progress during execution of a caller-selected program. | `[{"at": "spin/command.go:40", "has": "tea.NewProgram("}]` | spin |  |  |  |  |
-| Text formatting | funzionalità |  | Gum command dispatcher | Formats Markdown, code, templates and emoji as terminal output. | `[{"at": "format/command.go:22", "has": "func (o Options) Run()"}]` | format |  |  |  |  |
-| Script user | attore | external |  | Invokes commands in scripts or directly in a shell. | `[{"at": "README.md:188", "has": "gum input"}]` |  |  |  |  |  |
-| Interactive terminal | dispositivo | external |  | Shows the UI, while shell stdout carries the result. | `[{"at": "input/command.go:67", "has": "tea.WithOutput(os.Stderr)"}]` |  |  |  |  |  |
-| Caller-selected child command | servizio o API | external |  | Program provided explicitly by the caller to the spinner. | `[{"at": "spin/spin.go:75", "has": "exec.CommandContext"}]` |  | provider | local subprocess | child process |  |
-| Github Actions | servizio o API | external |  | Runs the project build through a reusable workflow. | `[{"at": ".github/workflows/build.yml:11", "has": "uses: charmbracelet/meta/.github/workflows/build.yml"}]` |  | provider | continuous integration | repository events | github.actions |
-| Build automation | altro |  |  | Delegates the build to the shared GitHub Actions workflow. | `[{"at": ".github/workflows/build.yml:11", "has": "uses: charmbracelet/meta/.github/workflows/build.yml"}]` | .github/workflows |  |  |  |  |
+| Gum | altro |  |  | CLI toolkit for interactive shell script components. | . | `[{"at": "main.go:75", "has": "ctx.Run()"}]` |  |  |  |  |
+| Gum command dispatcher | applicazione |  | Gum | Reads CLI arguments and dispatches subcommands with Kong. | main.go, gum.go | `[{"at": "main.go:75", "has": "ctx.Run()"}]` |  |  |  |  |
+| Choice and input prompts | funzionalità |  | Gum command dispatcher | Provides interactive choice and input prompts using Bubble Tea. | choose, input | `[{"at": "input/command.go:65", "has": "tea.NewProgram("}]` |  |  |  |  |
+| Shell result output | funzionalità |  | Gum command dispatcher | Reports submitted values or formatted text on stdout for shell scripts. | input/command.go, choose/command.go, format/command.go | `[{"at": "input/command.go:79", "has": "fmt.Println(m.textinput.Value())"}]` |  |  |  |  |
+| Spinner execution | funzionalità |  | Gum command dispatcher | Displays progress during execution of a caller-selected program. | spin | `[{"at": "spin/command.go:40", "has": "tea.NewProgram("}]` |  |  |  |  |
+| Text formatting | funzionalità |  | Gum command dispatcher | Formats Markdown, code, templates and emoji as terminal output. | format | `[{"at": "format/command.go:22", "has": "func (o Options) Run()"}]` |  |  |  |  |
+| Script user | attore | external |  | Invokes commands in scripts or directly in a shell. |  | `[{"at": "README.md:188", "has": "gum input"}]` |  |  |  |  |
+| Interactive terminal | dispositivo | external |  | Shows the UI, while shell stdout carries the result. |  | `[{"at": "input/command.go:67", "has": "tea.WithOutput(os.Stderr)"}]` |  |  |  |  |
+| Caller-selected child command | servizio o API | external |  | Program provided explicitly by the caller to the spinner. |  | `[{"at": "spin/spin.go:75", "has": "exec.CommandContext"}]` | provider | local subprocess | child process |  |
+| Github Actions | servizio o API | external |  | Runs the project build through a reusable workflow. |  | `[{"at": ".github/workflows/build.yml:11", "has": "uses: charmbracelet/meta/.github/workflows/build.yml"}]` | provider | continuous integration | repository events | github.actions |
+| Build automation | altro |  | Gum | Delegates the build to the shared GitHub Actions workflow. | .github/workflows | `[{"at": ".github/workflows/build.yml:11", "has": "uses: charmbracelet/meta/.github/workflows/build.yml"}]` |  |  |  |  |
 
 ## 4. Flows
 
@@ -176,9 +177,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/gum/v2 | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.7", "declared_in": "go.mod:3"}]` | Go, Kong, Bubble Tea, Bubbles, Glamour, Lip Gloss | yes | Command-line tool of interactive prompts, pickers, spinners and text formatting for shell scripts, built on Bubble Tea and Lip Gloss. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/gum/v2 | module | app | tui | yes | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.26.7", "declared_in": "go.mod:3"}]` | Go, Kong, Bubble Tea, Bubbles, Glamour, Lip Gloss | Command-line tool of interactive prompts, pickers, spinners and text formatting for shell scripts, built on Bubble Tea and Lip Gloss. |
 
 ## 7. Edges between modules
 

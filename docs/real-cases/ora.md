@@ -368,9 +368,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ora | library | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:16"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, typescript declarations, chalk, cli-cursor, cli-spinners, is-interactive, is-unicode-supported, log-symbols, stdin-discarder, string-width, node:test, xo, get-stream, @types/node, github-actions | `{"command": "xo && NODE_ENV=test node --test test.js", "declared_in": "package.json:19", "runner": "node:test", "source": "project"}` | no | ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ora | module | library |  | no | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:16"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, typescript declarations, chalk, cli-cursor, cli-spinners, is-interactive, is-unicode-supported, log-symbols, stdin-discarder, string-width, node:test, xo, get-stream, @types/node, github.actions | `{"command": "xo && NODE_ENV=test node --test test.js", "declared_in": "package.json:19", "runner": "node:test", "source": "project"}` | ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper. |
 
 ## 7. Edges between modules
 

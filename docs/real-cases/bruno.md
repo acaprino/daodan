@@ -424,68 +424,68 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| usebruno | workspace | . | npm | package.json | package-lock.json | javascript, typescript, shell | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | npm-workspaces, lerna-lite, playwright, jest, eslint, husky | `{"command": "node ./scripts/dev.js", "declared_in": "package.json:63", "port": 3000}` | `{"command": "playwright test --project=default --project=system-pac --project=mock-server", "declared_in": "package.json:93", "runner": "playwright", "source": "project"}` | no | npm workspace root: the scripts, lint and Playwright end-to-end configuration of the Bruno packages. |
-| @usebruno/app | web | packages/bruno-app | npm | packages/bruno-app/package.json | package-lock.json | javascript, css | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | react, redux-toolkit, rsbuild, rspack, tailwindcss, styled-components, codemirror, storybook, jest, posthog-node | `{"command": "rsbuild dev", "declared_in": "packages/bruno-app/package.json:7", "port": 3000}` | `{"command": "jest", "declared_in": "packages/bruno-app/package.json:11", "runner": "jest", "source": "project"}` | yes | The React user interface of Bruno, served by Rsbuild in development and loaded by the Electron window. |
-| bruno | webview | packages/bruno-electron | npm | packages/bruno-electron/package.json | package-lock.json | javascript, css, nsis | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | electron, electron-builder, electron-store, chokidar, simple-git, node-pty, vercel-ai-sdk, axios, jest | `{"command": "electron .", "declared_in": "packages/bruno-electron/package.json:15", "port": null}` | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-electron/package.json:25", "runner": "jest", "source": "project"}` | yes | The Electron desktop app of Bruno, an open-source API client for exploring and testing APIs. |
-| @usebruno/cli | cli | packages/bruno-cli | npm | packages/bruno-cli/package.json | package-lock.json | javascript, dockerfile, html | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}, {"tool": "node", "version": "24.22.3-alpine", "declared_in": "packages/bruno-cli/docker/images/alpine/Dockerfile:1"}, {"tool": "node", "version": "24.22.3-slim", "declared_in": "packages/bruno-cli/docker/images/debian/Dockerfile:1"}]` | nodejs, yargs, axios, jest, docker |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-cli/package.json:40", "runner": "jest", "source": "project"}` | yes | The bru command line, which runs API collections from a terminal or a CI pipeline. |
-| @usebruno/common | library | packages/bruno-common | npm | packages/bruno-common/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-common/package.json:32", "runner": "jest", "source": "project"}` | no | Common utilities used across the Bruno app, Electron and CLI packages. |
-| @usebruno/converters | library | packages/bruno-converters | npm | packages/bruno-converters/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest, js-yaml |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --colors --collectCoverage", "declared_in": "packages/bruno-converters/package.json:15", "runner": "jest", "source": "project"}` | no | Converts collections of other formats (Postman, Insomnia, OpenAPI) to and from Bruno collections. |
-| @usebruno/filestore | library | packages/bruno-filestore | npm | packages/bruno-filestore/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-filestore/package.json:18", "runner": "jest", "source": "project"}` | no | Generic file storage and parsing of Bruno collections. |
-| @usebruno/graphql-docs | library | packages/bruno-graphql-docs | npm | packages/bruno-graphql-docs/package.json | package-lock.json | typescript, css |  | react, graphql, typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-graphql-docs/package.json:14", "runner": "jest", "source": "project"}` | no | GraphQL docs explorer React component forked from GraphiQL. |
-| @usebruno/io | library | packages/bruno-io | npm | packages/bruno-io/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-io/package.json:18", "runner": "jest", "source": "project"}` | no | Writes a converted collection to disk. |
-| @usebruno/js | library | packages/bruno-js | npm | packages/bruno-js/package.json | package-lock.json | javascript, typescript |  | nodejs, quickjs, rollup, typescript, jest |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathIgnorePatterns test.js", "declared_in": "packages/bruno-js/package.json:13", "runner": "jest", "source": "project"}` | no | The script, test, vars and assert runtimes of Bruno requests. |
-| @usebruno/lang | library | packages/bruno-lang | npm | packages/bruno-lang/package.json | package-lock.json | javascript |  | ohm-js, jest |  | `{"command": "jest", "declared_in": "packages/bruno-lang/package.json:13", "runner": "jest", "source": "project"}` | no | Language utilities to parse and write .bru files. |
-| @usebruno/mock-server | library | packages/bruno-mock-server | npm | packages/bruno-mock-server/package.json | package-lock.json | javascript |  | express, cors, jest |  | `{"command": "node ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-mock-server/package.json:12", "runner": "jest", "source": "project"}` | no | Mock server runtime and workspace mock server storage, shared by the Bruno app and CLI. |
-| @usebruno/query | library | packages/bruno-query | npm | packages/bruno-query/package.json | package-lock.json | typescript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-query/package.json:17", "runner": "jest", "source": "project"}` | no | Query of response data with deep navigation, filter and map support. |
-| @usebruno/requests | library | packages/bruno-requests | npm | packages/bruno-requests/package.json | package-lock.json | typescript, javascript |  | axios, grpc, ws, typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-requests/package.json:18", "runner": "jest", "source": "project"}` | no | Request clients of Bruno (HTTP, gRPC, WebSocket) and their helpers. |
-| @usebruno/schema | library | packages/bruno-schema | npm | packages/bruno-schema/package.json | package-lock.json | javascript |  | yup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-schema/package.json:11", "runner": "jest", "source": "project"}` | no | Yup schema definitions that validate collections and requests. |
-| @usebruno/schema-types | library | packages/bruno-schema-types | npm | packages/bruno-schema-types/package.json | package-lock.json | typescript |  | typescript |  |  | no | TypeScript types for the Bruno schema. |
-| @usebruno/sqlite | library | packages/bruno-sqlite | npm | packages/bruno-sqlite/package.json | package-lock.json | typescript, sql |  | node-sqlite, typescript, rollup, tsx, jest |  | `{"command": "cross-env NODE_OPTIONS=\"--experimental-sqlite\" jest", "declared_in": "packages/bruno-sqlite/package.json:34", "runner": "jest", "source": "project"}` | no | SQLite storage for the Electron main process, compiled from TypeScript migrations and SQL statements. |
-| @usebruno/tests | test | packages/bruno-tests | npm | packages/bruno-tests/package.json | package-lock.json | javascript, protocol-buffer, yaml | `[{"tool": "node", "version": "v22.23.5", "declared_in": "packages/bruno-tests/.nvmrc"}]` | express, graphql, grpc, ws | `{"command": "node .", "declared_in": "packages/bruno-tests/package.json:15", "port": 8081}` |  | no | Local test servers (HTTP, GraphQL, WebSocket, gRPC) and fixture collections used to test the Bruno CLI and app. |
-| @usebruno/toml | library | packages/bruno-toml | npm | packages/bruno-toml/package.json | package-lock.json | javascript |  | nodejs, jest |  | `{"command": "jest", "declared_in": "packages/bruno-toml/package.json:12", "runner": "jest", "source": "project"}` | no | Thin wrapper over @iarna/toml to read and write TOML collections. |
-| @usebruno/docs | config | packages/bruno-docs | npm | packages/bruno-docs/package.json |  |  |  |  |  |  | no | Placeholder package for generating hosted HTML documentation of a collection: only a manifest and a readme. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| usebruno | support | workspace |  | no | . | npm | package.json | package-lock.json | javascript, typescript, shell | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | npm-workspaces, lerna-lite, playwright, jest, eslint, husky | `{"command": "node ./scripts/dev.js", "declared_in": "package.json:63", "port": 3000}` | `{"command": "playwright test --project=default --project=system-pac --project=mock-server", "declared_in": "package.json:93", "runner": "playwright", "source": "project"}` | npm workspace root: the scripts, lint and Playwright end-to-end configuration of the Bruno packages. |
+| @usebruno/app | module | app | web | yes | packages/bruno-app | npm | packages/bruno-app/package.json | package-lock.json | javascript, css | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | react, redux-toolkit, rsbuild, rspack, tailwind, styled-components, codemirror, storybook, jest, posthog-node | `{"command": "rsbuild dev", "declared_in": "packages/bruno-app/package.json:7", "port": 3000}` | `{"command": "jest", "declared_in": "packages/bruno-app/package.json:11", "runner": "jest", "source": "project"}` | The React user interface of Bruno, served by Rsbuild in development and loaded by the Electron window. |
+| bruno | module | app | webview | yes | packages/bruno-electron | npm | packages/bruno-electron/package.json | package-lock.json | javascript, css, nsis | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}]` | electron, electron-builder, electron-store, chokidar, simple-git, node-pty, vercel-ai-sdk, axios, jest | `{"command": "electron .", "declared_in": "packages/bruno-electron/package.json:15", "port": null}` | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-electron/package.json:25", "runner": "jest", "source": "project"}` | The Electron desktop app of Bruno, an open-source API client for exploring and testing APIs. |
+| @usebruno/cli | module | cli |  | yes | packages/bruno-cli | npm | packages/bruno-cli/package.json | package-lock.json | javascript, dockerfile, html | `[{"tool": "node", "version": "v24.22.3", "declared_in": ".nvmrc"}, {"tool": "node", "version": "24.22.3-alpine", "declared_in": "packages/bruno-cli/docker/images/alpine/Dockerfile:1"}, {"tool": "node", "version": "24.22.3-slim", "declared_in": "packages/bruno-cli/docker/images/debian/Dockerfile:1"}]` | nodejs, yargs, axios, jest, docker |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-cli/package.json:40", "runner": "jest", "source": "project"}` | The bru command line, which runs API collections from a terminal or a CI pipeline. |
+| @usebruno/common | module | library |  | no | packages/bruno-common | npm | packages/bruno-common/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-common/package.json:32", "runner": "jest", "source": "project"}` | Common utilities used across the Bruno app, Electron and CLI packages. |
+| @usebruno/converters | module | library |  | no | packages/bruno-converters | npm | packages/bruno-converters/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest, js-yaml |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --colors --collectCoverage", "declared_in": "packages/bruno-converters/package.json:15", "runner": "jest", "source": "project"}` | Converts collections of other formats (Postman, Insomnia, OpenAPI) to and from Bruno collections. |
+| @usebruno/filestore | module | library |  | no | packages/bruno-filestore | npm | packages/bruno-filestore/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-filestore/package.json:18", "runner": "jest", "source": "project"}` | Generic file storage and parsing of Bruno collections. |
+| @usebruno/graphql-docs | module | library |  | no | packages/bruno-graphql-docs | npm | packages/bruno-graphql-docs/package.json | package-lock.json | typescript, css |  | react, graphql, typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-graphql-docs/package.json:14", "runner": "jest", "source": "project"}` | GraphQL docs explorer React component forked from GraphiQL. |
+| @usebruno/io | module | library |  | no | packages/bruno-io | npm | packages/bruno-io/package.json | package-lock.json | typescript, javascript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-io/package.json:18", "runner": "jest", "source": "project"}` | Writes a converted collection to disk. |
+| @usebruno/js | module | library |  | no | packages/bruno-js | npm | packages/bruno-js/package.json | package-lock.json | javascript, typescript |  | nodejs, quickjs, rollup, typescript, jest |  | `{"command": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --testPathIgnorePatterns test.js", "declared_in": "packages/bruno-js/package.json:13", "runner": "jest", "source": "project"}` | The script, test, vars and assert runtimes of Bruno requests. |
+| @usebruno/lang | module | library |  | no | packages/bruno-lang | npm | packages/bruno-lang/package.json | package-lock.json | javascript |  | ohm-js, jest |  | `{"command": "jest", "declared_in": "packages/bruno-lang/package.json:13", "runner": "jest", "source": "project"}` | Language utilities to parse and write .bru files. |
+| @usebruno/mock-server | module | library |  | no | packages/bruno-mock-server | npm | packages/bruno-mock-server/package.json | package-lock.json | javascript |  | express, cors, jest |  | `{"command": "node ../../node_modules/jest/bin/jest.js", "declared_in": "packages/bruno-mock-server/package.json:12", "runner": "jest", "source": "project"}` | Mock server runtime and workspace mock server storage, shared by the Bruno app and CLI. |
+| @usebruno/query | module | library |  | no | packages/bruno-query | npm | packages/bruno-query/package.json | package-lock.json | typescript |  | typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-query/package.json:17", "runner": "jest", "source": "project"}` | Query of response data with deep navigation, filter and map support. |
+| @usebruno/requests | module | library |  | no | packages/bruno-requests | npm | packages/bruno-requests/package.json | package-lock.json | typescript, javascript |  | axios, grpc, ws, typescript, rollup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-requests/package.json:18", "runner": "jest", "source": "project"}` | Request clients of Bruno (HTTP, gRPC, WebSocket) and their helpers. |
+| @usebruno/schema | module | library |  | no | packages/bruno-schema | npm | packages/bruno-schema/package.json | package-lock.json | javascript |  | yup, jest |  | `{"command": "jest", "declared_in": "packages/bruno-schema/package.json:11", "runner": "jest", "source": "project"}` | Yup schema definitions that validate collections and requests. |
+| @usebruno/schema-types | module | library |  | no | packages/bruno-schema-types | npm | packages/bruno-schema-types/package.json | package-lock.json | typescript |  | typescript |  |  | TypeScript types for the Bruno schema. |
+| @usebruno/sqlite | module | library |  | no | packages/bruno-sqlite | npm | packages/bruno-sqlite/package.json | package-lock.json | typescript, sql |  | node-sqlite, typescript, rollup, tsx, jest |  | `{"command": "cross-env NODE_OPTIONS=\"--experimental-sqlite\" jest", "declared_in": "packages/bruno-sqlite/package.json:34", "runner": "jest", "source": "project"}` | SQLite storage for the Electron main process, compiled from TypeScript migrations and SQL statements. |
+| @usebruno/tests | support | test |  | no | packages/bruno-tests | npm | packages/bruno-tests/package.json | package-lock.json | javascript, protocol-buffer, yaml | `[{"tool": "node", "version": "v22.23.5", "declared_in": "packages/bruno-tests/.nvmrc"}]` | express, graphql, grpc, ws | `{"command": "node .", "declared_in": "packages/bruno-tests/package.json:15", "port": 8081}` |  | Local test servers (HTTP, GraphQL, WebSocket, gRPC) and fixture collections used to test the Bruno CLI and app. |
+| @usebruno/toml | module | library |  | no | packages/bruno-toml | npm | packages/bruno-toml/package.json | package-lock.json | javascript |  | nodejs, jest |  | `{"command": "jest", "declared_in": "packages/bruno-toml/package.json:12", "runner": "jest", "source": "project"}` | Thin wrapper over @iarna/toml to read and write TOML collections. |
+| @usebruno/docs | support | config |  | no | packages/bruno-docs | npm | packages/bruno-docs/package.json |  |  |  |  |  |  | Placeholder package for generating hosted HTML documentation of a collection: only a manifest and a readme. |
 
 ## 7. Edges between modules
 
-| kind | from | to | declared_in | note |
-| --- | --- | --- | --- | --- |
-| electron-ipc | @usebruno/app | bruno | packages/bruno-electron/src/preload.js:32, packages/bruno-app/src/utils/network/index.js:52, packages/bruno-electron/src/ipc/network/index.js:1398 | Renderer invokes 264 main-process IPC channels exposed via contextBridge in preload.js. |
-| embedded-assets | bruno | @usebruno/app | packages/bruno-electron/src/utils/trusted-url.js:10, scripts/build-electron.js:78 | Electron loads Rsbuild dev server on port 3000 in development and packaged packages/bruno-app/dist copied into packages/bruno-electron/web in production. |
-| workspace-dependency | @usebruno/app | @usebruno/common | packages/bruno-app/package.json |  |
-| workspace-dependency | @usebruno/app | @usebruno/graphql-docs | packages/bruno-app/package.json |  |
-| workspace-dependency | @usebruno/app | @usebruno/schema | packages/bruno-app/package.json |  |
-| workspace-dependency | bruno | @usebruno/common | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/converters | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/filestore | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/js | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/mock-server | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/requests | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/schema | packages/bruno-electron/package.json |  |
-| workspace-dependency | bruno | @usebruno/sqlite | packages/bruno-electron/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/common | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/converters | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/filestore | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/io | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/js | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/lang | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/cli | @usebruno/requests | packages/bruno-cli/package.json |  |
-| workspace-dependency | @usebruno/converters | @usebruno/common | packages/bruno-converters/package.json |  |
-| workspace-dependency | @usebruno/converters | @usebruno/schema | packages/bruno-converters/package.json |  |
-| workspace-dependency | @usebruno/converters | @usebruno/schema-types | packages/bruno-converters/package.json |  |
-| workspace-dependency | @usebruno/filestore | @usebruno/common | packages/bruno-filestore/package.json |  |
-| workspace-dependency | @usebruno/filestore | @usebruno/lang | packages/bruno-filestore/package.json |  |
-| workspace-dependency | @usebruno/filestore | @usebruno/schema-types | packages/bruno-filestore/package.json |  |
-| workspace-dependency | @usebruno/io | @usebruno/common | packages/bruno-io/package.json |  |
-| workspace-dependency | @usebruno/io | @usebruno/filestore | packages/bruno-io/package.json |  |
-| workspace-dependency | @usebruno/io | @usebruno/schema-types | packages/bruno-io/package.json |  |
-| workspace-dependency | @usebruno/js | @usebruno/common | packages/bruno-js/package.json |  |
-| workspace-dependency | @usebruno/js | @usebruno/query | packages/bruno-js/package.json |  |
-| workspace-dependency | @usebruno/js | @usebruno/requests | packages/bruno-js/package.json |  |
-| workspace-dependency | @usebruno/mock-server | @usebruno/common | packages/bruno-mock-server/package.json |  |
-| workspace-dependency | @usebruno/mock-server | @usebruno/filestore | packages/bruno-mock-server/package.json |  |
-| workspace-dependency | @usebruno/requests | @usebruno/common | packages/bruno-requests/package.json |  |
+| kind | from | to | declared_in | note | via |
+| --- | --- | --- | --- | --- | --- |
+| ipc | @usebruno/app | bruno | packages/bruno-electron/src/preload.js:32, packages/bruno-app/src/utils/network/index.js:52, packages/bruno-electron/src/ipc/network/index.js:1398 | Renderer invokes 264 main-process IPC channels exposed via contextBridge in preload.js. | electron-ipc |
+| embeds | bruno | @usebruno/app | packages/bruno-electron/src/utils/trusted-url.js:10, scripts/build-electron.js:78 | Electron loads Rsbuild dev server on port 3000 in development and packaged packages/bruno-app/dist copied into packages/bruno-electron/web in production. | embedded-assets |
+| dependency | @usebruno/app | @usebruno/common | packages/bruno-app/package.json |  | workspace-dependency |
+| dependency | @usebruno/app | @usebruno/graphql-docs | packages/bruno-app/package.json |  | workspace-dependency |
+| dependency | @usebruno/app | @usebruno/schema | packages/bruno-app/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/common | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/converters | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/filestore | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/js | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/mock-server | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/requests | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/schema | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | bruno | @usebruno/sqlite | packages/bruno-electron/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/common | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/converters | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/filestore | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/io | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/js | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/lang | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/cli | @usebruno/requests | packages/bruno-cli/package.json |  | workspace-dependency |
+| dependency | @usebruno/converters | @usebruno/common | packages/bruno-converters/package.json |  | workspace-dependency |
+| dependency | @usebruno/converters | @usebruno/schema | packages/bruno-converters/package.json |  | workspace-dependency |
+| dependency | @usebruno/converters | @usebruno/schema-types | packages/bruno-converters/package.json |  | workspace-dependency |
+| dependency | @usebruno/filestore | @usebruno/common | packages/bruno-filestore/package.json |  | workspace-dependency |
+| dependency | @usebruno/filestore | @usebruno/lang | packages/bruno-filestore/package.json |  | workspace-dependency |
+| dependency | @usebruno/filestore | @usebruno/schema-types | packages/bruno-filestore/package.json |  | workspace-dependency |
+| dependency | @usebruno/io | @usebruno/common | packages/bruno-io/package.json |  | workspace-dependency |
+| dependency | @usebruno/io | @usebruno/filestore | packages/bruno-io/package.json |  | workspace-dependency |
+| dependency | @usebruno/io | @usebruno/schema-types | packages/bruno-io/package.json |  | workspace-dependency |
+| dependency | @usebruno/js | @usebruno/common | packages/bruno-js/package.json |  | workspace-dependency |
+| dependency | @usebruno/js | @usebruno/query | packages/bruno-js/package.json |  | workspace-dependency |
+| dependency | @usebruno/js | @usebruno/requests | packages/bruno-js/package.json |  | workspace-dependency |
+| dependency | @usebruno/mock-server | @usebruno/common | packages/bruno-mock-server/package.json |  | workspace-dependency |
+| dependency | @usebruno/mock-server | @usebruno/filestore | packages/bruno-mock-server/package.json |  | workspace-dependency |
+| dependency | @usebruno/requests | @usebruno/common | packages/bruno-requests/package.json |  | workspace-dependency |
 
 ## 8. External services and projects
 
@@ -611,20 +611,20 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 11. Calls to external services
 
-| method | external | at | url |
-| --- | --- | --- | --- |
-| GET | Openai API | packages/bruno-electron/src/ipc/ai/providers.js:32 | https://api.openai.com/v1/models |
-| GET | Anthropic API | packages/bruno-electron/src/ipc/ai/providers.js:43 | https://api.anthropic.com/v1/models |
-| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/utils/github-device-flow.js:33 | https://github.com/login/device/code |
-| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/utils/github-device-flow.js:77 | https://github.com/login/oauth/access_token |
-| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/ipc/ai/copilot.js:279 | https://api.githubcopilot.com |
-| POST | PostHog Analytics | packages/bruno-app/src/providers/App/useTelemetry.js:56 | https://us.i.posthog.com |
-| GET | Bruno App Info API | packages/bruno-electron/src/ipc/notifications.js:7 | https://appinfo.usebruno.com |
-| GET | Remote OpenAPI Spec Host | packages/bruno-electron/src/ipc/openapi-sync.js:222 | user-configured OpenAPI URL |
-| ANY | Target API Server | packages/bruno-electron/src/ipc/network/index.js:1087 | user-configured request URL |
-| ANY | Target API Server | packages/bruno-cli/src/runner/run-single-request.js:751 | user-configured request URL |
-| GET | Vault Secrets Server | packages/bruno-requests/src/utils/node-vault.ts:271 | VAULT_ADDR/v1/* |
-| POST | Apple Notary Service | packages/bruno-electron/notarize.js:23 | Apple Notary API via @electron/notarize |
+| method | to | at | url | caller |
+| --- | --- | --- | --- | --- |
+| GET | Openai API | packages/bruno-electron/src/ipc/ai/providers.js:32 | https://api.openai.com/v1/models | packages/bruno-electron/src/ipc/ai/providers.js:32 |
+| GET | Anthropic API | packages/bruno-electron/src/ipc/ai/providers.js:43 | https://api.anthropic.com/v1/models | packages/bruno-electron/src/ipc/ai/providers.js:43 |
+| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/utils/github-device-flow.js:33 | https://github.com/login/device/code | packages/bruno-electron/src/utils/github-device-flow.js:33 |
+| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/utils/github-device-flow.js:77 | https://github.com/login/oauth/access_token | packages/bruno-electron/src/utils/github-device-flow.js:77 |
+| POST | GitHub Copilot and OAuth | packages/bruno-electron/src/ipc/ai/copilot.js:279 | https://api.githubcopilot.com | packages/bruno-electron/src/ipc/ai/copilot.js:279 |
+| POST | PostHog Analytics | packages/bruno-app/src/providers/App/useTelemetry.js:56 | https://us.i.posthog.com | packages/bruno-app/src/providers/App/useTelemetry.js:56 |
+| GET | Bruno App Info API | packages/bruno-electron/src/ipc/notifications.js:7 | https://appinfo.usebruno.com | packages/bruno-electron/src/ipc/notifications.js:7 |
+| GET | Remote OpenAPI Spec Host | packages/bruno-electron/src/ipc/openapi-sync.js:222 | user-configured OpenAPI URL | packages/bruno-electron/src/ipc/openapi-sync.js:222 |
+| ANY | Target API Server | packages/bruno-electron/src/ipc/network/index.js:1087 | user-configured request URL | packages/bruno-electron/src/ipc/network/index.js:1087 |
+| ANY | Target API Server | packages/bruno-cli/src/runner/run-single-request.js:751 | user-configured request URL | packages/bruno-cli/src/runner/run-single-request.js:751 |
+| GET | Vault Secrets Server | packages/bruno-requests/src/utils/node-vault.ts:271 | VAULT_ADDR/v1/* | packages/bruno-requests/src/utils/node-vault.ts:271 |
+| POST | Apple Notary Service | packages/bruno-electron/notarize.js:23 | Apple Notary API via @electron/notarize | packages/bruno-electron/notarize.js:23 |
 
 ## 12. Stores
 

@@ -1,4 +1,4 @@
-# Playground web app (`radix-themes`)
+# Radix Themes (`radix-themes`)
 
 Written by `python tests/references/case_pages.py` from the references in `examples/radix-themes/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
@@ -16,7 +16,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | what | count |
 | --- | --- |
-| nodes | 6 |
+| nodes | 7 |
 | flows | 3 |
 | flow steps | 7 |
 | modules | 3 |
@@ -32,14 +32,15 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 3. System nodes
 
-| name | type | position | what | proof | members |
-| --- | --- | --- | --- | --- | --- |
-| Contributor | attore | external | Explores components or runs workspace tasks. | `[{"at": ".github/CONTRIBUTING.md:104", "has": "pnpm dev"}]` |  |
-| Playground web app | applicazione |  | Next.js app demonstrates local workspace component variants. | `[{"at": "apps/playground/app/layout.tsx:4", "has": "@radix-ui/themes/styles.css"}]` | apps/playground/app |
-| Theme provider | funzionalità |  | Provides an inherited theme context and renders attributes used by CSS. | `[{"at": "packages/radix-ui-themes/src/components/theme.tsx:159", "has": "ThemeContext.Provider"}]` | packages/radix-ui-themes/src/components/theme.tsx |
-| Themed Button | schermata |  | Renders the button variants under the standard Radix styling. | `[{"at": "packages/radix-ui-themes/src/components/button.tsx:10", "has": "<BaseButton"}]` | packages/radix-ui-themes/src/components/button.tsx, apps/playground/app/(themeable)/sink/button/page.tsx |
-| Playwright visual suite | funzionalità |  | Navigates into demo routes and checks screenshot snapshots. | `[{"at": "apps/playground/tests/visual-regression.spec.ts:270", "has": "toHaveScreenshot("}]` | apps/playground/tests/visual-regression.spec.ts, apps/playground/playwright.config.ts |
-| Workspace package build | funzionalità |  | Builds package JavaScript, definitions and CSS. | `[{"at": "packages/radix-ui-themes/package.json:80", "has": "pnpm build:js && pnpm build:css"}]` | packages/radix-ui-themes/scripts, turbo.json |
+| name | type | position | inside | what | members | proof |
+| --- | --- | --- | --- | --- | --- | --- |
+| Radix Themes | altro |  |  | Pre-styled React component library, theme provider, and playground. | . | `[{"at": "apps/playground/app/layout.tsx:4", "has": "@radix-ui/themes/styles.css"}]` |
+| Contributor | attore | external |  | Explores components or runs workspace tasks. |  | `[{"at": ".github/CONTRIBUTING.md:104", "has": "pnpm dev"}]` |
+| Playground web app | applicazione |  | Radix Themes | Next.js app demonstrates local workspace component variants. | apps/playground/app | `[{"at": "apps/playground/app/layout.tsx:4", "has": "@radix-ui/themes/styles.css"}]` |
+| Theme provider | funzionalità |  | Radix Themes | Provides an inherited theme context and renders attributes used by CSS. | packages/radix-ui-themes/src/components/theme.tsx | `[{"at": "packages/radix-ui-themes/src/components/theme.tsx:159", "has": "ThemeContext.Provider"}]` |
+| Themed Button | schermata |  | Radix Themes | Renders the button variants under the standard Radix styling. | packages/radix-ui-themes/src/components/button.tsx, apps/playground/app/(themeable)/sink/button/page.tsx | `[{"at": "packages/radix-ui-themes/src/components/button.tsx:10", "has": "<BaseButton"}]` |
+| Playwright visual suite | funzionalità |  | Radix Themes | Navigates into demo routes and checks screenshot snapshots. | apps/playground/tests/visual-regression.spec.ts, apps/playground/playwright.config.ts | `[{"at": "apps/playground/tests/visual-regression.spec.ts:270", "has": "toHaveScreenshot("}]` |
+| Workspace package build | funzionalità |  | Radix Themes | Builds package JavaScript, definitions and CSS. | packages/radix-ui-themes/scripts, turbo.json | `[{"at": "packages/radix-ui-themes/package.json:80", "has": "pnpm build:js && pnpm build:css"}]` |
 
 ## 4. Flows
 
@@ -146,17 +147,17 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| monorepo | workspace | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo | no | pnpm and Turborepo workspace root that builds, lints and tests the package and the playground. |
-| playground | example | apps/playground | pnpm | apps/playground/package.json | pnpm-lock.yaml | typescript | Next.js, Playwright | no | Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite. |
-| @radix-ui/themes | library | packages/radix-ui-themes | pnpm | packages/radix-ui-themes/package.json | pnpm-lock.yaml | typescript | React, esbuild, PostCSS | no | React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| monorepo | support | workspace |  | no | . | pnpm | package.json | pnpm-lock.yaml | typescript | pnpm, Turborepo | pnpm and Turborepo workspace root that builds, lints and tests the package and the playground. |
+| playground | support | example |  | no | apps/playground | pnpm | apps/playground/package.json | pnpm-lock.yaml | typescript | Next.js, Playwright | Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite. |
+| @radix-ui/themes | module | library |  | no | packages/radix-ui-themes | pnpm | packages/radix-ui-themes/package.json | pnpm-lock.yaml | typescript | React, esbuild, PostCSS | React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS. |
 
 ## 7. Edges between modules
 
-| kind | from | to | at |
-| --- | --- | --- | --- |
-| workspace-dependency | playground | @radix-ui/themes | apps/playground/package.json:17 |
+| kind | from | to | at | via |
+| --- | --- | --- | --- | --- |
+| dependency | playground | @radix-ui/themes | apps/playground/package.json:17 | workspace-dependency |
 
 ## 8. External services and projects
 

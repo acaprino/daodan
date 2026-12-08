@@ -212,9 +212,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| charm.land/glow/v3 | tui | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.27.4", "declared_in": "go.mod:3"}]` | Go, Cobra, Viper, Glamour, Bubble Tea, Bubbles, Lip Gloss | yes | Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| charm.land/glow/v3 | module | app | tui | yes | . | go | go.mod |  | go, yaml | `[{"tool": "go", "version": "1.27.4", "declared_in": "go.mod:3"}]` | Go, Cobra, Viper, Glamour, Bubble Tea, Bubbles, Lip Gloss | Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files. |
 
 ## 7. Edges between modules
 

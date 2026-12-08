@@ -814,9 +814,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| github.com/supersonic-app/supersonic | desktop | . | go | go.mod | go.sum | go, c, objective-c, shell, makefile, toml, yaml, json, inno-setup, dockerfile, xml | `[{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/ci.yml:22"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/release.yml:31"}, {"tool": "go", "version": "1.24", "declared_in": ".github/workflows/release.yml:144"}, {"tool": "go", "version": "1.24", "declared_in": ".golangci.yml:3"}, {"tool": "go", "version": "1.24", "declared_in": ".devcontainer/Dockerfile:1"}, {"tool": "golangci-lint", "version": "v2.8", "declared_in": ".github/workflows/ci.yml:28"}, {"tool": "fyne", "version": "latest", "declared_in": ".github/workflows/ci.yml:57"}, {"tool": "fyne", "version": "latest", "declared_in": ".github/workflows/release.yml:37"}, {"tool": "fyne", "version": "latest", "declared_in": ".devcontainer/Dockerfile:7"}, {"tool": "xcode", "version": "latest", "declared_in": ".github/workflows/ci.yml:96"}, {"tool": "xcode", "version": "latest", "declared_in": ".github/workflows/release.yml:76"}]` | go, cgo, fyne, fyne-cli, libmpv, go-mpv, go-subsonic, opensubsonic, go-jellyfin, go-upnpcast, upnp, dlna, ssdp, go-mpris-server, mpris, dbus, go-keyring, go-toml, go-retryablehttp, go-winio, windows-named-pipe, unix-socket, smtc, mediaplayer-framework, cocoa, objective-c, go-audio-wav, configdir, net-http, golangci-lint, github-actions, msys2, inno-setup, appimage, dylibbundler, homebrew, devcontainer, vnc, fyne-lyrics, fyne-tooltip, fyne-advanced-list, imaging, dominantcolor, google-uuid, make | `{"command": "./supersonic", "declared_in": ".devcontainer/DEVCONTAINER.md:3", "port": null}` | `{"command": "go test ./...", "declared_in": "go.mod", "runner": "go test", "source": "convention"}` | yes | Supersonic: a cross-platform Go and Fyne desktop music player for Subsonic-compatible and Jellyfin servers, with libmpv playback, DLNA casting and command-line options that control a running instance. |
+| name | category | kind | surfaces | runnable | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| github.com/supersonic-app/supersonic | module | app | desktop | yes | . | go | go.mod | go.sum | go, c, objective-c, shell, makefile, toml, yaml, json, inno-setup, dockerfile, xml | `[{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/ci.yml:22"}, {"tool": "go", "version": "stable", "declared_in": ".github/workflows/release.yml:31"}, {"tool": "go", "version": "1.24", "declared_in": ".github/workflows/release.yml:144"}, {"tool": "go", "version": "1.24", "declared_in": ".golangci.yml:3"}, {"tool": "go", "version": "1.24", "declared_in": ".devcontainer/Dockerfile:1"}, {"tool": "golangci-lint", "version": "v2.8", "declared_in": ".github/workflows/ci.yml:28"}, {"tool": "fyne", "version": "latest", "declared_in": ".github/workflows/ci.yml:57"}, {"tool": "fyne", "version": "latest", "declared_in": ".github/workflows/release.yml:37"}, {"tool": "fyne", "version": "latest", "declared_in": ".devcontainer/Dockerfile:7"}, {"tool": "xcode", "version": "latest", "declared_in": ".github/workflows/ci.yml:96"}, {"tool": "xcode", "version": "latest", "declared_in": ".github/workflows/release.yml:76"}]` | go, cgo, fyne, fyne-cli, libmpv, go-mpv, go-subsonic, opensubsonic, go-jellyfin, go-upnpcast, upnp, dlna, ssdp, go-mpris-server, mpris, dbus, go-keyring, go-toml, go-retryablehttp, go-winio, windows-named-pipe, unix-socket, smtc, mediaplayer-framework, cocoa, objective-c, go-audio-wav, configdir, net-http, golangci-lint, github.actions, msys2, inno-setup, appimage, dylibbundler, homebrew, devcontainer, vnc, fyne-lyrics, fyne-tooltip, fyne-advanced-list, imaging, dominantcolor, google-uuid, make | `{"command": "./supersonic", "declared_in": ".devcontainer/DEVCONTAINER.md:3", "port": null}` | `{"command": "go test ./...", "declared_in": "go.mod", "runner": "go test", "source": "convention"}` | Supersonic: a cross-platform Go and Fyne desktop music player for Subsonic-compatible and Jellyfin servers, with libmpv playback, DLNA casting and command-line options that control a running instance. |
 
 ## 7. Edges between modules
 
@@ -1001,43 +1001,43 @@ None.
 
 ## 11. Calls to external services
 
-| kind | method | what | external | caller | at | note | url |
+| kind | method | to | what | caller | at | note | url |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| sdk |  | ping | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicserver.go::Login | backend/mediaprovider/subsonic/subsonicserver.go:15 | go-subsonic; JSON API switched to XML for Funkwhale |  |
-| sdk |  | authentication with the password (token or legacy auth) | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicserver.go::Login | backend/mediaprovider/subsonic/subsonicserver.go:27 |  |  |
-| sdk |  | getAlbum | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetAlbum | backend/mediaprovider/subsonic/subsonicmediaprovider.go:131 |  |  |
-| sdk |  | getCoverArt | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetCoverArt | backend/mediaprovider/subsonic/subsonicmediaprovider.go:197 |  |  |
-| sdk |  | stream URL handed to mpv, the audio cache or the DLNA proxy | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetStreamURL | backend/mediaprovider/subsonic/subsonicmediaprovider.go:293 |  |  |
-| sdk |  | now-playing scrobble | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackBeganPlayback | backend/mediaprovider/subsonic/subsonicmediaprovider.go:323 |  |  |
-| sdk |  | scrobble submission | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackEndedPlayback | backend/mediaprovider/subsonic/subsonicmediaprovider.go:333 |  |  |
-| sdk |  | star and unstar | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::SetFavorite | backend/mediaprovider/subsonic/subsonicmediaprovider.go:347 |  |  |
-| sdk |  | updatePlaylist | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::AddPlaylistTracks | backend/mediaprovider/subsonic/subsonicmediaprovider.go:114 |  |  |
-| sdk |  | download | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::DownloadTrack | backend/mediaprovider/subsonic/subsonicmediaprovider.go:401 |  |  |
-| sdk |  | startScan | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::RescanLibrary | backend/mediaprovider/subsonic/subsonicmediaprovider.go:405 |  |  |
-| sdk |  | getLyricsBySongId | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetLyrics | backend/mediaprovider/subsonic/subsonicmediaprovider.go:419 |  |  |
-| sdk |  | savePlayQueue | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::SavePlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go:498 |  |  |
-| sdk |  | getPlayQueue | Subsonic-compatible server | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetPlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go:502 |  |  |
-| sdk |  | search3 | Subsonic-compatible server | backend/mediaprovider/subsonic/searchall.go::SearchAll | backend/mediaprovider/subsonic/searchall.go:34 |  |  |
-| sdk |  | jukeboxControl | Subsonic-compatible server | backend/mediaprovider/subsonic/jukebox.go::JukeboxStart | backend/mediaprovider/subsonic/jukebox.go:13 | unreachable: no code constructs the jukebox player |  |
-| http | GET | download of an upcoming track by stream URL | Subsonic-compatible server | backend/audiocache.go::cacheFile | backend/audiocache.go:131 |  |  |
-| http |  | stream request proxied for the DLNA renderer | Subsonic-compatible server | backend/player/dlna/dlnaplayer.go::handleRequest | backend/player/dlna/dlnaplayer.go:616 |  |  |
-| sdk |  | user login | Jellyfin server | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::Login | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:30 | go-jellyfin |  |
-| sdk |  | album | Jellyfin server | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetAlbum | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:124 |  |  |
-| sdk |  | stream URL | Jellyfin server | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetStreamURL | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:371 |  |  |
-| sdk |  | playback start report | Jellyfin server | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackBeganPlayback | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:389 |  |  |
-| sdk |  | playback stop report | Jellyfin server | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackEndedPlayback | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:393 |  |  |
-| http | GET | lyrics by track name, artist, album and duration | LRCLIB | backend/lrclib.go::fetchFromServer | backend/lrclib.go:106 |  | https://lrclib.net/api/get |
-| http | HEAD | latest release tag from the redirect | GitHub releases | backend/updatechecker.go::CheckLatestVersionTag | backend/updatechecker.go:69 |  | https://github.com/supersonic-app/supersonic/releases/latest |
-| http | GET | AutoEq INDEX.md | GitHub raw content (AutoEq) | backend/autoeq.go::fetchIndexFromNetwork | backend/autoeq.go:177 |  | https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/INDEX.md |
-| http | GET | headphone profile | GitHub raw content (AutoEq) | backend/autoeq.go::fetchProfileFromNetwork | backend/autoeq.go:372 |  |  |
-| http | GET | artist image | Artist image host | backend/imagemanager.go::fetchRemoteArtistImage | backend/imagemanager.go:220 |  |  |
-| ssdp |  | search for AVTransport and RenderingControl renderers | DLNA media renderer | backend/playbackmanager.go::scanRemotePlayers | backend/playbackmanager.go:257 |  |  |
-| upnp |  | AVTransport Play | DLNA media renderer | backend/player/dlna/dlnaplayer.go::playAVTransportMedia | backend/player/dlna/dlnaplayer.go:244 |  |  |
-| dbus |  | MPRIS server on the session bus | OS media controls | backend/mpris.go::Start | backend/mpris.go:123 |  |  |
-| dll |  | load smtc.dll | OS media controls | backend/windows/smtc.go::InitSMTCForWindow | backend/windows/smtc.go:52 |  |  |
-| keyring |  | store a server password | OS keyring | backend/servermanager.go::SetServerPassword | backend/servermanager.go:174 |  |  |
-| keyring |  | read a server password | OS keyring | backend/servermanager.go::GetServerPassword | backend/servermanager.go:167 |  |  |
-| browser_open |  | release page link | MusicBrainz | ui/dialogs/albuminfodialog.go | ui/dialogs/albuminfodialog.go:21 |  | https://musicbrainz.org/release |
+| sdk |  | Subsonic-compatible server | ping | backend/mediaprovider/subsonic/subsonicserver.go::Login | backend/mediaprovider/subsonic/subsonicserver.go:15 | go-subsonic; JSON API switched to XML for Funkwhale |  |
+| sdk |  | Subsonic-compatible server | authentication with the password (token or legacy auth) | backend/mediaprovider/subsonic/subsonicserver.go::Login | backend/mediaprovider/subsonic/subsonicserver.go:27 |  |  |
+| sdk |  | Subsonic-compatible server | getAlbum | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetAlbum | backend/mediaprovider/subsonic/subsonicmediaprovider.go:131 |  |  |
+| sdk |  | Subsonic-compatible server | getCoverArt | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetCoverArt | backend/mediaprovider/subsonic/subsonicmediaprovider.go:197 |  |  |
+| sdk |  | Subsonic-compatible server | stream URL handed to mpv, the audio cache or the DLNA proxy | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetStreamURL | backend/mediaprovider/subsonic/subsonicmediaprovider.go:293 |  |  |
+| sdk |  | Subsonic-compatible server | now-playing scrobble | backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackBeganPlayback | backend/mediaprovider/subsonic/subsonicmediaprovider.go:323 |  |  |
+| sdk |  | Subsonic-compatible server | scrobble submission | backend/mediaprovider/subsonic/subsonicmediaprovider.go::TrackEndedPlayback | backend/mediaprovider/subsonic/subsonicmediaprovider.go:333 |  |  |
+| sdk |  | Subsonic-compatible server | star and unstar | backend/mediaprovider/subsonic/subsonicmediaprovider.go::SetFavorite | backend/mediaprovider/subsonic/subsonicmediaprovider.go:347 |  |  |
+| sdk |  | Subsonic-compatible server | updatePlaylist | backend/mediaprovider/subsonic/subsonicmediaprovider.go::AddPlaylistTracks | backend/mediaprovider/subsonic/subsonicmediaprovider.go:114 |  |  |
+| sdk |  | Subsonic-compatible server | download | backend/mediaprovider/subsonic/subsonicmediaprovider.go::DownloadTrack | backend/mediaprovider/subsonic/subsonicmediaprovider.go:401 |  |  |
+| sdk |  | Subsonic-compatible server | startScan | backend/mediaprovider/subsonic/subsonicmediaprovider.go::RescanLibrary | backend/mediaprovider/subsonic/subsonicmediaprovider.go:405 |  |  |
+| sdk |  | Subsonic-compatible server | getLyricsBySongId | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetLyrics | backend/mediaprovider/subsonic/subsonicmediaprovider.go:419 |  |  |
+| sdk |  | Subsonic-compatible server | savePlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go::SavePlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go:498 |  |  |
+| sdk |  | Subsonic-compatible server | getPlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go::GetPlayQueue | backend/mediaprovider/subsonic/subsonicmediaprovider.go:502 |  |  |
+| sdk |  | Subsonic-compatible server | search3 | backend/mediaprovider/subsonic/searchall.go::SearchAll | backend/mediaprovider/subsonic/searchall.go:34 |  |  |
+| sdk |  | Subsonic-compatible server | jukeboxControl | backend/mediaprovider/subsonic/jukebox.go::JukeboxStart | backend/mediaprovider/subsonic/jukebox.go:13 | unreachable: no code constructs the jukebox player |  |
+| http | GET | Subsonic-compatible server | download of an upcoming track by stream URL | backend/audiocache.go::cacheFile | backend/audiocache.go:131 |  |  |
+| http |  | Subsonic-compatible server | stream request proxied for the DLNA renderer | backend/player/dlna/dlnaplayer.go::handleRequest | backend/player/dlna/dlnaplayer.go:616 |  |  |
+| sdk |  | Jellyfin server | user login | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::Login | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:30 | go-jellyfin |  |
+| sdk |  | Jellyfin server | album | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetAlbum | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:124 |  |  |
+| sdk |  | Jellyfin server | stream URL | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::GetStreamURL | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:371 |  |  |
+| sdk |  | Jellyfin server | playback start report | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackBeganPlayback | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:389 |  |  |
+| sdk |  | Jellyfin server | playback stop report | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go::TrackEndedPlayback | backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:393 |  |  |
+| http | GET | LRCLIB | lyrics by track name, artist, album and duration | backend/lrclib.go::fetchFromServer | backend/lrclib.go:106 |  | https://lrclib.net/api/get |
+| http | HEAD | GitHub releases | latest release tag from the redirect | backend/updatechecker.go::CheckLatestVersionTag | backend/updatechecker.go:69 |  | https://github.com/supersonic-app/supersonic/releases/latest |
+| http | GET | GitHub raw content (AutoEq) | AutoEq INDEX.md | backend/autoeq.go::fetchIndexFromNetwork | backend/autoeq.go:177 |  | https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/INDEX.md |
+| http | GET | GitHub raw content (AutoEq) | headphone profile | backend/autoeq.go::fetchProfileFromNetwork | backend/autoeq.go:372 |  |  |
+| http | GET | Artist image host | artist image | backend/imagemanager.go::fetchRemoteArtistImage | backend/imagemanager.go:220 |  |  |
+| ssdp |  | DLNA media renderer | search for AVTransport and RenderingControl renderers | backend/playbackmanager.go::scanRemotePlayers | backend/playbackmanager.go:257 |  |  |
+| upnp |  | DLNA media renderer | AVTransport Play | backend/player/dlna/dlnaplayer.go::playAVTransportMedia | backend/player/dlna/dlnaplayer.go:244 |  |  |
+| dbus |  | OS media controls | MPRIS server on the session bus | backend/mpris.go::Start | backend/mpris.go:123 |  |  |
+| dll |  | OS media controls | load smtc.dll | backend/windows/smtc.go::InitSMTCForWindow | backend/windows/smtc.go:52 |  |  |
+| keyring |  | OS keyring | store a server password | backend/servermanager.go::SetServerPassword | backend/servermanager.go:174 |  |  |
+| keyring |  | OS keyring | read a server password | backend/servermanager.go::GetServerPassword | backend/servermanager.go:167 |  |  |
+| browser_open |  | MusicBrainz | release page link | ui/dialogs/albuminfodialog.go | ui/dialogs/albuminfodialog.go:21 |  | https://musicbrainz.org/release |
 
 ## 12. Stores
 
