@@ -340,8 +340,8 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
                     problems.append(f"{where}: ambiguous unit {unit_ref!r}; use unit_key")
             else:
                 mod = by_key[resolved]
-                if one.get("kind") == "starts" and mod.get("category") == "support":
-                    problems.append(f"{where}: support unit ({mod.get('kind')}) cannot own a 'starts' command; use whole_system or targets")
+                if one.get("kind") == "starts" and mod.get("kind") == "workspace":
+                    problems.append(f"{where}: workspace unit cannot own a 'starts' command; use whole_system or targets")
         for tgt in one.get("targets") or ():
             if _resolve_unit_key(tgt, modules) is None:
                 problems.append(f"{where}: target {tgt!r} is unresolved or ambiguous")

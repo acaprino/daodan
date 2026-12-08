@@ -38,8 +38,10 @@
         "port": 17191
       },
       "runnable": true,
-      "type": "service",
-      "description": "The .NET Aspire AppHost that starts the whole system: PostgreSQL, Qdrant, Redis, Ollama, Azurite, the Python inference service, the backend, the identity server and both web UIs."
+      "description": "The .NET Aspire AppHost that starts the whole system: PostgreSQL, Qdrant, Redis, Ollama, Azurite, the Python inference service, the backend, the identity server and both web UIs.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "Backend",
@@ -80,8 +82,10 @@
         "port": 7223
       },
       "runnable": true,
-      "type": "service",
-      "description": "ASP.NET Core minimal API that serves tickets, products, manuals and the AI support assistant."
+      "description": "ASP.NET Core minimal API that serves tickets, products, manuals and the AI support assistant.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "CustomerWebUI",
@@ -116,8 +120,12 @@
         "port": 7220
       },
       "runnable": true,
-      "type": "web",
-      "description": "Blazor server-rendered site where customers open and follow support tickets."
+      "description": "Blazor server-rendered site where customers open and follow support tickets.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "StaffWebUI",
@@ -158,8 +166,12 @@
         "port": 7273
       },
       "runnable": true,
-      "type": "web",
-      "description": "Interactive Blazor app where support staff triage tickets with the AI assistant."
+      "description": "Interactive Blazor app where support staff triage tickets with the AI assistant.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "IdentityServer",
@@ -198,8 +210,12 @@
         "port": 7275
       },
       "runnable": true,
-      "type": "web",
-      "description": "Duende IdentityServer that signs in customers and staff through OpenID Connect."
+      "description": "Duende IdentityServer that signs in customers and staff through OpenID Connect.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "ServiceDefaults",
@@ -231,8 +247,10 @@
         "http-resilience"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared Aspire service defaults, telemetry, AI client setup and typed backend clients."
+      "description": "Shared Aspire service defaults, telemetry, AI client setup and typed backend clients.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DataIngestor",
@@ -259,8 +277,10 @@
         "aspire"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Offline pipeline that turns the generated sample data into the seed JSON files the backend imports."
+      "description": "Offline pipeline that turns the generated sample data into the seed JSON files the backend imports.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "Evaluator",
@@ -286,8 +306,10 @@
         "microsoft-extensions-ai"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Console program that scores the AI assistant's answers against evaluation questions."
+      "description": "Console program that scores the AI assistant's answers against evaluation questions.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "PythonInference",
@@ -321,8 +343,10 @@
         "port": 62394
       },
       "runnable": true,
-      "type": "service",
-      "description": "FastAPI service that runs the classification and embedding models used by the backend."
+      "description": "FastAPI service that runs the classification and embedding models used by the backend.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "DataGenerator",
@@ -350,8 +374,10 @@
         "smart-components"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Console program that generates the fictional sample products, manuals, customers and tickets with an LLM."
+      "description": "Console program that generates the fictional sample products, manuals, customers and tickets with an LLM.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "E2ETest",
@@ -384,8 +410,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end tests that start the system through the AppHost and drive the staff web UI."
+      "description": "Playwright end-to-end tests that start the system through the AppHost and drive the staff web UI.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "EvaluationTests",
@@ -419,8 +447,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests that evaluate the backend assistant's answers with Microsoft.Extensions.AI.Evaluation."
+      "description": "xUnit tests that evaluate the backend assistant's answers with Microsoft.Extensions.AI.Evaluation.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -451,8 +481,9 @@
     {
       "from": "AppHost",
       "to": "PythonInference",
-      "kind": "aspire-resource",
-      "declared_in": "src/AppHost/Program.cs:46"
+      "kind": "dependency",
+      "declared_in": "src/AppHost/Program.cs:46",
+      "via": "aspire-resource"
     },
     {
       "from": "Backend",

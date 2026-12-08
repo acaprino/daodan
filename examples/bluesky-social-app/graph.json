@@ -73,8 +73,14 @@
         "pnpm"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "The Bluesky social client, one Expo React Native app for Android, iOS and the web."
+      "description": "The Bluesky social client, one Expo React Native app for Android, iOS and the web.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android",
+        "ios",
+        "web"
+      ]
     },
     {
       "name": "@bsky.app/bottom-sheet",
@@ -94,8 +100,10 @@
         "react-native"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Native bottom sheet Expo module used by the app."
+      "description": "Native bottom sheet Expo module used by the app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/expo-background-notification-handler",
@@ -113,8 +121,10 @@
         "expo-modules"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Expo native module that handles push notifications received in the background."
+      "description": "Expo native module that handles push notifications received in the background.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/expo-bluesky-gif-view",
@@ -132,8 +142,10 @@
         "expo-modules"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Expo native view that plays GIFs in the app."
+      "description": "Expo native view that plays GIFs in the app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/expo-bluesky-image-compressor",
@@ -151,8 +163,10 @@
         "expo-modules"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Expo native module that compresses images before upload."
+      "description": "Expo native module that compresses images before upload.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/expo-bluesky-swiss-army",
@@ -170,8 +184,10 @@
         "expo-modules"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Expo native module with assorted platform helpers (shared prefs, referrer, app info, visibility view)."
+      "description": "Expo native module with assorted platform helpers (shared prefs, referrer, app info, visibility view).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/expo-emoji-picker",
@@ -189,8 +205,10 @@
         "expo-modules"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Expo native emoji picker view used by the composer."
+      "description": "Expo native emoji picker view used by the composer.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@bsky.app/react-native-scroll-forwarder",
@@ -211,8 +229,10 @@
         "cocoapods"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React Native native component that forwards scrolls for Bluesky profile headers."
+      "description": "React Native native component that forwards scrolls for Bluesky profile headers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "bskylink",
@@ -257,8 +277,10 @@
         "http-terminator"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Node Express link-shortener and redirect service backed by Postgres."
+      "description": "Node Express link-shortener and redirect service backed by Postgres.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "bskyogcard",
@@ -298,8 +320,10 @@
         "http-terminator"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Node service that renders Open Graph social card images for posts and profiles."
+      "description": "Node service that renders Open Graph social card images for posts and profiles.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "bskyembed",
@@ -338,8 +362,12 @@
         "typescript"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Preact pages and snippet for embedding Bluesky posts in other websites."
+      "description": "Preact pages and snippet for embedding Bluesky posts in other websites.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "dev-env",
@@ -367,8 +395,10 @@
         "typescript"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Mock atproto server with test Postgres and Redis used by the end-to-end tests."
+      "description": "Mock atproto server with test Postgres and Redis used by the end-to-end tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "github.com/bluesky-social/social-app/bskyweb",
@@ -413,8 +443,12 @@
         "docker"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Go web servers that serve the Bluesky web app (bskyweb) and the post embeds (embedr)."
+      "description": "Go web servers that serve the Bluesky web app (bskyweb) and the post embeds (embedr).",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -436,8 +470,10 @@
         "cocoapods"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Gemfile that pins CocoaPods for the generated iOS project."
+      "description": "Gemfile that pins CocoaPods for the generated iOS project.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -493,21 +529,21 @@
     {
       "from": "bsky.app",
       "to": "bskyogcard",
-      "kind": "url",
+      "kind": "http",
       "via": "ogcard.cdn.bsky.app/start image URLs",
       "at": "src/lib/strings/starter-pack.ts:88"
     },
     {
       "from": "bsky.app",
       "to": "github.com/bluesky-social/social-app/bskyweb",
-      "kind": "build output",
+      "kind": "build-dependency",
       "via": "post-web-build.js copies the web export into bskyweb/static and writes bskyweb/templates/scripts.html, embedded with go:embed",
       "at": "scripts/post-web-build.js:8"
     },
     {
       "from": "bskyembed",
       "to": "github.com/bluesky-social/social-app/bskyweb",
-      "kind": "build output",
+      "kind": "build-dependency",
       "via": "post-embed-build.js copies the bskyembed build into bskyweb/embedr-static and bskyweb/embedr-templates",
       "at": "scripts/post-embed-build.js:10"
     },
@@ -528,7 +564,7 @@
     {
       "from": "github.com/bluesky-social/social-app/bskyweb",
       "to": "bskyogcard",
-      "kind": "url",
+      "kind": "http",
       "via": "og:image URLs of starter packs and chat invites on OGCARD_HOST",
       "at": "bskyweb/cmd/bskyweb/server.go:810"
     },
@@ -2477,7 +2513,7 @@
     },
     {
       "caller": "src/features/profileLinks/safelink.ts:15",
-      "to": "bskylink",
+      "to": "bsky.link",
       "what": "go.bsky.app safelink check (own service)"
     },
     {

@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -110,7 +110,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -169,7 +169,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Public signing pages",
       "surface": "web",
       "root": ".",
@@ -229,7 +229,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -283,7 +283,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Public signing pages",
       "surface": "web",
       "root": ".",
@@ -355,7 +355,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "puma",
@@ -382,7 +382,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -407,7 +407,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@bundler",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
@@ -603,7 +603,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -624,7 +624,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -646,7 +646,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "docuseal",
       "root": ".",
       "argv": [
         "apk",
@@ -672,7 +672,6 @@
       "declared_in": ".github/workflows/ci.yml:133",
       "has": "apk add --no-cache build-base",
       "targets": [
-        ".",
         "docuseal"
       ],
       "what": "Installs the system packages of the specs on Alpine.",
@@ -680,7 +679,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "gem",
@@ -701,7 +700,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -723,7 +722,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -766,7 +765,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "wget",
@@ -784,7 +783,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "unzip",
@@ -802,7 +801,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "cp",
@@ -818,7 +817,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -852,7 +851,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -886,7 +885,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/setup"
@@ -900,7 +899,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -916,7 +915,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bundle",
@@ -935,7 +934,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/rails",
@@ -959,7 +958,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/rails",
@@ -976,7 +975,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "bin/rails",
@@ -992,7 +991,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "gem",
@@ -1011,7 +1010,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "apk",
@@ -1030,7 +1029,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@bundler",
       "root": ".",
       "argv": [
         "apk",
@@ -1095,7 +1094,7 @@
       "name": "RAILS_ENV",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests",
@@ -1156,7 +1155,7 @@
       "name": "DATABASE_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests",
@@ -1190,7 +1189,7 @@
       "name": "DATABASE_HOST",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1212,7 +1211,7 @@
       "name": "DATABASE_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1234,7 +1233,7 @@
       "name": "DATABASE_USER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1256,7 +1255,7 @@
       "name": "DATABASE_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1278,7 +1277,7 @@
       "name": "DATABASE_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1300,7 +1299,7 @@
       "name": "DATABASE_SEARCH_PATH",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1316,7 +1315,7 @@
       "name": "SECRET_KEY_BASE",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1337,7 +1336,7 @@
       "name": "ENCRYPTION_SECRET",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1352,7 +1351,7 @@
       "name": "AWS_SECRET_MANAGER_ID",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1368,7 +1367,7 @@
       "name": "RUBY_YJIT_ENABLE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1384,7 +1383,7 @@
       "name": "WORKDIR",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1405,7 +1404,7 @@
       "name": "REDIS_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1426,7 +1425,7 @@
       "name": "LOCAL_REDIS_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1447,7 +1446,7 @@
       "name": "PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1468,7 +1467,7 @@
       "name": "RAILS_MAX_THREADS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1483,7 +1482,7 @@
       "name": "RAILS_MIN_THREADS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1498,7 +1497,7 @@
       "name": "WEB_CONCURRENCY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1513,7 +1512,7 @@
       "name": "WEB_CONCURRENCY_AUTO",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1529,7 +1528,7 @@
       "name": "SIDEKIQ_THREADS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1544,7 +1543,7 @@
       "name": "SIDEKIQ_BASIC_AUTH_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1560,7 +1559,7 @@
       "name": "MULTITENANT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1576,7 +1575,7 @@
       "name": "DEMO",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1592,7 +1591,7 @@
       "name": "HOST",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1619,7 +1618,7 @@
       "name": "FORCE_SSL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1641,7 +1640,7 @@
       "name": "APP_URL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1656,7 +1655,7 @@
       "name": "PRODUCT_EMAIL_URL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1671,7 +1670,7 @@
       "name": "EMAIL_HOST",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1686,7 +1685,7 @@
       "name": "CERTS",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1701,7 +1700,7 @@
       "name": "TRUSTED_CERTS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1717,7 +1716,7 @@
       "name": "TIMESERVER_URL",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1733,7 +1732,7 @@
       "name": "PDF_FORMAT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1749,7 +1748,7 @@
       "name": "ACTIVE_STORAGE_PUBLIC",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1765,7 +1764,7 @@
       "name": "AWS_ACCESS_KEY_ID",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1781,7 +1780,7 @@
       "name": "AWS_SECRET_ACCESS_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1797,7 +1796,7 @@
       "name": "AWS_REGION",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1812,7 +1811,7 @@
       "name": "S3_ATTACHMENTS_BUCKET",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1828,7 +1827,7 @@
       "name": "S3_ENDPOINT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1844,7 +1843,7 @@
       "name": "GCS_CREDENTIALS",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1860,7 +1859,7 @@
       "name": "GCS_PROJECT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1876,7 +1875,7 @@
       "name": "GCS_BUCKET",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1892,7 +1891,7 @@
       "name": "AZURE_STORAGE_ACCOUNT_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1908,7 +1907,7 @@
       "name": "AZURE_STORAGE_ACCESS_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1924,7 +1923,7 @@
       "name": "AZURE_CONTAINER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1940,7 +1939,7 @@
       "name": "PRESIGNED_URLS_EXPIRE_MINUTES",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1955,7 +1954,7 @@
       "name": "FILE_URLS_EXPIRE_MINUTES",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1970,7 +1969,7 @@
       "name": "SMTP_ADDRESS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -1986,7 +1985,7 @@
       "name": "SMTP_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2001,7 +2000,7 @@
       "name": "SMTP_DOMAIN",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2017,7 +2016,7 @@
       "name": "SMTP_USERNAME",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2033,7 +2032,7 @@
       "name": "SMTP_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2049,7 +2048,7 @@
       "name": "SMTP_SSL_VERIFY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2064,7 +2063,7 @@
       "name": "SMTP_AUTHENTICATION",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2079,7 +2078,7 @@
       "name": "SMTP_ENABLE_STARTTLS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2094,7 +2093,7 @@
       "name": "SMTP_ENABLE_SSL",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2109,7 +2108,7 @@
       "name": "SMTP_ENABLE_TLS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2124,7 +2123,7 @@
       "name": "SMTP_OPEN_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2139,7 +2138,7 @@
       "name": "SMTP_READ_TIMEOUT",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2154,7 +2153,7 @@
       "name": "SMTP_FROM",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2170,7 +2169,7 @@
       "name": "LOG_FORMATTER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2186,7 +2185,7 @@
       "name": "ROLLBAR_CLIENT_TOKEN",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2202,7 +2201,7 @@
       "name": "SESSION_REMEMBER_DAYS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2217,7 +2216,7 @@
       "name": "RUN_MIGRATIONS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2232,7 +2231,7 @@
       "name": "VIPS_MAX_COORD",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2272,7 +2271,7 @@
       "name": "PAGE_QUALITY",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2363,7 +2362,7 @@
       "name": "BUNDLE_GEMFILE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts",
@@ -2380,7 +2379,7 @@
       "name": "BUNDLER_VERSION",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "starts"
@@ -2411,7 +2410,7 @@
       "name": "ANNOTATERB_SKIP_ON_DB_TASKS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares"
@@ -2426,7 +2425,7 @@
       "name": "TZ",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -2441,7 +2440,7 @@
       "name": "COVERAGE",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -2463,7 +2462,7 @@
       "name": "HEADLESS",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "tests"
@@ -2610,7 +2609,7 @@
   "logins": [
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "app/views/devise/sessions/new.html.erb:5",
       "has": "session_path(resource_name)",
@@ -2631,7 +2630,7 @@
     },
     {
       "interface": "Web app",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "app/views/devise/sessions/new.html.erb:5",
       "has": "session_path(resource_name)",
@@ -2648,7 +2647,7 @@
     },
     {
       "interface": "Public signing pages",
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "form",
       "at": "app/views/submit_form/email_2fa.html.erb:34",
       "has": "submit_form_email_2fa_path",
@@ -2665,7 +2664,7 @@
     },
     {
       "interface": null,
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "api key",
       "at": "app/controllers/api/api_base_controller.rb:90",
       "has": "X-Auth-Token",
@@ -2685,7 +2684,7 @@
     },
     {
       "interface": null,
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "token",
       "at": "app/controllers/mcp/mcp_base_controller.rb:72",
       "has": "Bearer",
@@ -2704,7 +2703,7 @@
     },
     {
       "interface": null,
-      "unit": ".",
+      "unit": ".@bundler",
       "method": "basic",
       "at": "config/initializers/sidekiq.rb:6",
       "has": "Rack::Auth::Basic",
@@ -2729,7 +2728,7 @@
     },
     {
       "class": "no_debug",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "no debug command",
       "why": "the gems debug and pry-rails are in the development group (Gemfile:54, Gemfile:58) and no file declares a debug start"
     },
@@ -2741,7 +2740,7 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "bundle exec rubocop, bundle exec erb_lint ./app, bundle exec brakeman -q --exit-on-warn (.github/workflows/ci.yml:29, :54, :109); the build and push of the image (.github/workflows/docker.yml:44); the cleanup rm -rf of the CI (:158)",
       "why": "lint, security scan, release and cleanup"
     },
@@ -2753,49 +2752,49 @@
     },
     {
       "class": "port_not_declared",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "the port of the page under test in the system specs, and the port of the Procfile",
       "why": "Capybara picks a free port (spec/rails_helper.rb:20) and the Procfile takes $PORT from the platform"
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "the database password written in DATABASE_URL and POSTGRES_PASSWORD: docker-compose.yml:13, docker-compose.yml:21, .github/workflows/ci.yml:123, .github/workflows/ci.yml:164",
       "why": "a literal of a local or test database"
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "the Active Record encryption keys of development and test: config/environments/development.rb:81, config/environments/test.rb:65",
       "why": "literals of the two environments; production derives them from ENCRYPTION_SECRET"
     },
     {
       "class": "no_test_account",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "no account exists for a local start of the Web app before a person fills the setup form",
       "why": "the project seeds no user; app/controllers/setup_controller.rb:31 makes the first one, and only DEMO=true signs a visitor in without a form (app/controllers/application_controller.rb:128), in the specs a factory does"
     },
     {
       "class": "outside_repository",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "the specs, routes and jobs of the Pro and multitenant editions, and the published image the documented docker commands run",
       "why": "load hooks (spec/rails_helper.rb:86, config/routes.rb:132, config/routes.rb:227) and docker-compose.yml:6"
     },
     {
       "class": "external_account_required",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "a Docker Hub account to release the image",
       "why": ".github/workflows/docker.yml:40 takes the user and the token from the secrets of the repository"
     },
     {
       "class": "not_established",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "how libpdfium, the ONNX model (tmp/model.onnx) and the fonts of /fonts are installed for a local start",
       "why": "only the Dockerfile (:5 to :12) and, for PDFium, the CI (:155) download them; no file of the project says it for development"
     },
     {
       "class": "not_established",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "a start and a ui test per screen",
       "why": "the 29 screens of system.json are pages of the two applications Web app and Public signing pages, which have their entries; the screens have no command of their own"
     }

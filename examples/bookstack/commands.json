@@ -353,7 +353,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -398,7 +398,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "jest"
@@ -422,7 +422,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "jest",
@@ -691,7 +691,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm-run-all",
@@ -712,7 +712,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "node",
@@ -730,7 +730,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "/app/dev/docker/entrypoint.node.sh"
@@ -747,7 +747,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -769,7 +769,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm-run-all",
@@ -785,7 +785,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm-run-all",
@@ -801,7 +801,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "sass",
@@ -817,7 +817,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "sass",
@@ -834,7 +834,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "sass",
@@ -851,7 +851,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "node",
@@ -866,7 +866,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "node",
@@ -1486,7 +1486,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1513,7 +1513,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1529,7 +1529,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1546,7 +1546,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -1563,7 +1563,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "targets": [
         "bookstackapp/bookstack"
       ],
@@ -6728,7 +6728,7 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@npm",
       "what": "lint and fix (eslint), ts:lint (tsc --noEmit); in CI npm run lint and npm run ts:lint",
       "why": "lint and type check"
     },
@@ -6800,7 +6800,7 @@
     },
     {
       "class": "not_established",
-      "unit": ".",
+      "unit": ".@npm",
       "what": "whether npm rebuild node-sass in the node container's script still succeeds",
       "why": "package.json has sass and not node-sass, and nothing was run"
     }

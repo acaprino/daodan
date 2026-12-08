@@ -72,7 +72,9 @@
         "docker",
         "docker-compose",
         "apache",
-        "xdebug"
+        "xdebug",
+        "codemirror",
+        "lexicaleditor"
       ],
       "start": {
         "command": "apache2-foreground",
@@ -88,8 +90,12 @@
         "declared_in": "composer.json:75"
       },
       "runnable": true,
-      "type": "web",
-      "description": "BookStack, a Laravel wiki and documentation platform: shelves, books, chapters and pages, with editors, search, permissions, a REST API and single sign-on."
+      "description": "BookStack, a Laravel wiki and documentation platform: shelves, books, chapters and pages, with editors, search, permissions, a REST API and single sign-on.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -151,14 +157,16 @@
         "declared_in": "package.json:15"
       },
       "runnable": false,
-      "type": "library",
-      "description": "BookStack's browser code: the TypeScript and JavaScript components, the WYSIWYG and Markdown editors and the Sass styles, bundled with esbuild into public/dist for the pages."
+      "description": "BookStack's browser code: the TypeScript and JavaScript components, the WYSIWYG and Markdown editors and the Sass styles, bundled with esbuild into public/dist for the pages.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "bookstackapp/bookstack",
-      "to": ".",
+      "to": ".@npm",
       "kind": "assets",
       "at": "resources/views/layouts/base.blade.php:67",
       "via": "the pages load public/dist/app.js and, on demand, code, legacy-modes, markdown and wysiwyg, the bundles of dev/build/esbuild.mjs, and the styles Sass writes to public/dist",
@@ -168,7 +176,7 @@
       ]
     },
     {
-      "from": ".",
+      "from": ".@npm",
       "to": "bookstackapp/bookstack",
       "kind": "http",
       "at": "resources/js/services/http.ts:106",
@@ -493,16 +501,6 @@
       "used_by": []
     },
     {
-      "registry": "laravel",
-      "type": "servizio o API",
-      "declared_in": [
-        "composer.json:25"
-      ],
-      "used_by": [
-        "bootstrap/app.php:14"
-      ]
-    },
-    {
       "registry": "phpunit",
       "type": "altro",
       "declared_in": [
@@ -550,26 +548,6 @@
       ],
       "used_by": [
         "eslint.config.mjs"
-      ]
-    },
-    {
-      "registry": "codemirror",
-      "type": "schermata",
-      "declared_in": [
-        "package.json:54"
-      ],
-      "used_by": [
-        "resources/js/code/index.mjs"
-      ]
-    },
-    {
-      "registry": "lexicaleditor",
-      "type": "schermata",
-      "declared_in": [
-        "resources/js/wysiwyg/lexical"
-      ],
-      "used_by": [
-        "resources/js/wysiwyg/index.ts"
       ]
     }
   ],
@@ -4689,32 +4667,32 @@
         "how": "a built PHP archive run by itself"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "resources/js/app.ts",
         "how": "the bundle app.js of every page"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "resources/js/code/index.mjs",
         "how": "the bundle code.js, loaded on demand"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "resources/js/code/legacy-modes.mjs",
         "how": "the bundle legacy-modes.js, loaded on demand"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "resources/js/markdown/index.mts",
         "how": "the bundle markdown.js, loaded by the Markdown editor"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "resources/js/wysiwyg/index.ts",
         "how": "the bundle wysiwyg.js, loaded by the WYSIWYG editor and the comments"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "symbol": "dev/build/esbuild.mjs",
         "how": "node, the build and its watch"
       }
@@ -5104,30 +5082,30 @@
         "files": 3
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "at": "resources/js/services/__tests__/translations.test.ts",
         "runner": "jest"
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "at": "resources/js/wysiwyg/api/__tests__",
         "runner": "jest",
         "files": 2
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "at": "resources/js/wysiwyg/services/__tests__",
         "runner": "jest",
         "files": 4
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "at": "resources/js/wysiwyg/utils/__tests__",
         "runner": "jest",
         "files": 2
       },
       {
-        "module": ".",
+        "module": "bookstackapp/bookstack",
         "at": "resources/js/wysiwyg/lexical",
         "runner": "jest",
         "files": 41
@@ -6648,12 +6626,34 @@
     },
     {
       "caller": "app/Access/SocialAuthService.php:35",
-      "to": "google.oauth, github.oauth, facebook, slack, twitter, microsoft-entra-oauth, okta.oauth, gitlab.oauth, twitch.oauth, discord.oauth",
+      "to": [
+        "google.oauth",
+        "github.oauth",
+        "facebook",
+        "slack",
+        "twitter",
+        "microsoft-entra-oauth",
+        "okta.oauth",
+        "gitlab.oauth",
+        "twitch.oauth",
+        "discord.oauth"
+      ],
       "what": "OAuth redirect of Socialite's driver"
     },
     {
       "caller": "app/Access/SocialAuthService.php:97",
-      "to": "google.oauth, github.oauth, facebook, slack, twitter, microsoft-entra-oauth, okta.oauth, gitlab.oauth, twitch.oauth, discord.oauth",
+      "to": [
+        "google.oauth",
+        "github.oauth",
+        "facebook",
+        "slack",
+        "twitter",
+        "microsoft-entra-oauth",
+        "okta.oauth",
+        "gitlab.oauth",
+        "twitch.oauth",
+        "discord.oauth"
+      ],
       "what": "token exchange and profile, by Socialite's driver"
     },
     {

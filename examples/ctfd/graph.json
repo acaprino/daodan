@@ -63,8 +63,12 @@
         "declared_in": "Makefile:4"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Flask Capture The Flag platform that serves the competition site, the admin panel and the REST API."
+      "description": "Flask Capture The Flag platform that serves the competition site, the admin panel and the REST API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "admin",
@@ -107,8 +111,10 @@
         "declared_in": "CTFd/themes/admin/package.json:10"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Admin panel theme of CTFd: Jinja templates and Vite-built Vue and Alpine assets that the server loads and serves."
+      "description": "Admin panel theme of CTFd: Jinja templates and Vite-built Vue and Alpine assets that the server loads and serves.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "core-beta",
@@ -153,8 +159,10 @@
         "declared_in": "CTFd/themes/core/package.json:9"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Default competition theme of CTFd: Jinja templates and Vite-built assets that the server loads and serves."
+      "description": "Default competition theme of CTFd: Jinja templates and Vite-built assets that the server loads and serves.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -175,42 +183,42 @@
     {
       "from": "ctfd",
       "to": "admin",
-      "kind": "templates and built files",
+      "kind": "assets",
       "at": "CTFd/__init__.py:215",
       "via": "ThemeLoader of the admin theme; the built files come from its manifest"
     },
     {
       "from": "ctfd",
       "to": "core-beta",
-      "kind": "templates and built files",
+      "kind": "assets",
       "at": "CTFd/__init__.py:213",
       "via": "ThemeLoader of DEFAULT_THEME; the built files come from its manifest"
     },
     {
       "from": "ctfd",
       "to": "admin",
-      "kind": "build files served",
+      "kind": "assets",
       "at": "CTFd/views.py:525",
       "via": "/themes/<theme>/static/<path:path>"
     },
     {
       "from": "ctfd",
       "to": "core-beta",
-      "kind": "build files served",
+      "kind": "assets",
       "at": "CTFd/views.py:525",
       "via": "/themes/<theme>/static/<path:path>"
     },
     {
       "from": "ctfd",
       "to": "core-beta",
-      "kind": "code generation",
+      "kind": "codegen",
       "at": "CTFd/cli/__init__.py:24",
       "via": "flask build jsenums writes assets/js/constants.js, a file that is not in the repository"
     },
     {
       "from": "admin",
       "to": "core-beta",
-      "kind": "alias",
+      "kind": "dependency",
       "at": "CTFd/themes/admin/vite.config.js:12",
       "via": "the alias core points at ../core/assets/js/; no file of the admin theme imports through it"
     }

@@ -8,7 +8,7 @@
       "tool": "cargo",
       "manifest": "Cargo.toml",
       "lockfile": "Cargo.lock",
-      "kind": "virtual workspace",
+      "kind": "workspace",
       "members": [
         "crates/*"
       ],
@@ -48,7 +48,7 @@
         "nix",
         "devenv",
         "buildkite",
-        "github-actions",
+        "github.actions",
         "kubernetes",
         "systemd",
         "cargo-deny",
@@ -66,8 +66,9 @@
         "declared_in": "devenv.nix"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files."
+      "description": "Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files.",
+      "category": "support",
+      "surfaces": []
     },
     {
       "name": "atuin",
@@ -119,8 +120,12 @@
         "declared_in": "crates/atuin/tests/README.md"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands."
+      "description": "The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "atuin-ai",
@@ -165,8 +170,10 @@
         "declared_in": "crates/atuin-ai/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open."
+      "description": "AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-client",
@@ -216,8 +223,10 @@
         "declared_in": "crates/atuin-client/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Client library of Atuin: settings, the local history database, records and sync."
+      "description": "Client library of Atuin: settings, the local history database, records and sync.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-common",
@@ -261,8 +270,10 @@
         "declared_in": "crates/atuin-common/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Common library of Atuin: shared types, records, encryption and helpers."
+      "description": "Common library of Atuin: shared types, records, encryption and helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-daemon",
@@ -307,8 +318,10 @@
         "declared_in": ".buildkite/pipeline.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The daemon crate of Atuin: the gRPC background service that atuin daemon start runs."
+      "description": "The daemon crate of Atuin: the gRPC background service that atuin daemon start runs.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-domain",
@@ -344,8 +357,10 @@
         "declared_in": "crates/atuin-domain/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Core domain and API types shared across Atuin's client, daemon and server."
+      "description": "Core domain and API types shared across Atuin's client, daemon and server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-dotfiles",
@@ -377,8 +392,10 @@
         "declared_in": "crates/atuin-dotfiles/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The dotfiles crate of Atuin: synced shell aliases and variables."
+      "description": "The dotfiles crate of Atuin: synced shell aliases and variables.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-history",
@@ -407,8 +424,10 @@
         "declared_in": "crates/atuin-history/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The history crate of Atuin: statistics and sorting of the shell history."
+      "description": "The history crate of Atuin: statistics and sorting of the shell history.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-kv",
@@ -442,8 +461,10 @@
         "declared_in": "crates/atuin-kv/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The key-value store crate of Atuin."
+      "description": "The key-value store crate of Atuin.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-octavo",
@@ -483,8 +504,10 @@
         "declared_in": "crates/atuin-octavo/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Client for the Atuin hub's gRPC API."
+      "description": "Client for the Atuin hub's gRPC API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-pty-proxy",
@@ -519,8 +542,10 @@
         "declared_in": "crates/atuin-pty-proxy/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "A PTY proxy for Atuin, run by the atuin pty-proxy subcommand."
+      "description": "A PTY proxy for Atuin, run by the atuin pty-proxy subcommand.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-scripts",
@@ -557,8 +582,10 @@
         "declared_in": "crates/atuin-scripts/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The scripts crate of Atuin: stored and templated shell scripts."
+      "description": "The scripts crate of Atuin: stored and templated shell scripts.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "atuin-server",
@@ -608,8 +635,10 @@
         "declared_in": "crates/atuin-server/Cargo.toml"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Axum sync server of Atuin, with the atuin-server binary and its administration commands."
+      "description": "Axum sync server of Atuin, with the atuin-server binary and its administration commands.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "axoasset",
@@ -617,7 +646,7 @@
       "tool": "cargo",
       "manifest": "vendor/axoasset/Cargo.toml",
       "lockfile": "vendor/axoasset/Cargo.lock",
-      "kind": "vendored crate, outside the workspace, patched in by the root manifest",
+      "kind": "library",
       "languages": [
         "rust"
       ],
@@ -641,8 +670,9 @@
         "declared_in": "vendor/axoasset/Cargo.toml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Vendored copy of the axoasset crate, patched in by the root manifest: reads, writes and copies local and remote assets."
+      "description": "Vendored copy of the axoasset crate, patched in by the root manifest: reads, writes and copies local and remote assets.",
+      "category": "module",
+      "surfaces": []
     },
     {
       "name": "atuin-cli-docs",
@@ -682,280 +712,326 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "Atuin CLI documentation, a MkDocs Material site."
+      "description": "Atuin CLI documentation, a MkDocs Material site.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "atuin",
       "to": "atuin-ai",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin/Cargo.toml:93",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-client",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin/Cargo.toml:97",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:98"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:98",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-daemon",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin/Cargo.toml:99",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:100"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:100",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-dotfiles",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:101"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:101",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-history",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:102"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:102",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-kv",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:104"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:104",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-octavo",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin/Cargo.toml:105",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-pty-proxy",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin/Cargo.toml:106",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-scripts",
-      "kind": "cargo",
-      "at": "crates/atuin/Cargo.toml:107"
+      "kind": "dependency",
+      "at": "crates/atuin/Cargo.toml:107",
+      "via": "cargo"
     },
     {
       "from": "atuin",
       "to": "atuin-server",
-      "kind": "cargo dev-dependency",
-      "at": "crates/atuin/Cargo.toml:186"
+      "kind": "dev-dependency",
+      "at": "crates/atuin/Cargo.toml:186",
+      "via": "cargo dev-dependency"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-ai/Cargo.toml:21"
+      "kind": "dependency",
+      "at": "crates/atuin-ai/Cargo.toml:21",
+      "via": "cargo"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-ai/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "crates/atuin-ai/Cargo.toml:22",
+      "via": "cargo"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-daemon",
-      "kind": "cargo",
-      "at": "crates/atuin-ai/Cargo.toml:23"
+      "kind": "dependency",
+      "at": "crates/atuin-ai/Cargo.toml:23",
+      "via": "cargo"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-ai/Cargo.toml:24"
+      "kind": "dependency",
+      "at": "crates/atuin-ai/Cargo.toml:24",
+      "via": "cargo"
     },
     {
       "from": "atuin-client",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-client/Cargo.toml:29"
+      "kind": "dependency",
+      "at": "crates/atuin-client/Cargo.toml:29",
+      "via": "cargo"
     },
     {
       "from": "atuin-client",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-client/Cargo.toml:30"
+      "kind": "dependency",
+      "at": "crates/atuin-client/Cargo.toml:30",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:19"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:19",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:20"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:20",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:21"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:21",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-history",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:22",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-kv",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:23"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:23",
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-octavo",
-      "kind": "cargo",
+      "kind": "dependency",
       "at": "crates/atuin-daemon/Cargo.toml:24",
-      "optional": true
+      "optional": true,
+      "via": "cargo"
     },
     {
       "from": "atuin-daemon",
       "to": "atuin-scripts",
-      "kind": "cargo",
-      "at": "crates/atuin-daemon/Cargo.toml:25"
+      "kind": "dependency",
+      "at": "crates/atuin-daemon/Cargo.toml:25",
+      "via": "cargo"
     },
     {
       "from": "atuin-domain",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-domain/Cargo.toml:15"
+      "kind": "dependency",
+      "at": "crates/atuin-domain/Cargo.toml:15",
+      "via": "cargo"
     },
     {
       "from": "atuin-dotfiles",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-dotfiles/Cargo.toml:15"
+      "kind": "dependency",
+      "at": "crates/atuin-dotfiles/Cargo.toml:15",
+      "via": "cargo"
     },
     {
       "from": "atuin-dotfiles",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-dotfiles/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "crates/atuin-dotfiles/Cargo.toml:16",
+      "via": "cargo"
     },
     {
       "from": "atuin-dotfiles",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-dotfiles/Cargo.toml:17"
+      "kind": "dependency",
+      "at": "crates/atuin-dotfiles/Cargo.toml:17",
+      "via": "cargo"
     },
     {
       "from": "atuin-history",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-history/Cargo.toml:15"
+      "kind": "dependency",
+      "at": "crates/atuin-history/Cargo.toml:15",
+      "via": "cargo"
     },
     {
       "from": "atuin-kv",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-kv/Cargo.toml:15"
+      "kind": "dependency",
+      "at": "crates/atuin-kv/Cargo.toml:15",
+      "via": "cargo"
     },
     {
       "from": "atuin-kv",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-kv/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "crates/atuin-kv/Cargo.toml:16",
+      "via": "cargo"
     },
     {
       "from": "atuin-kv",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-kv/Cargo.toml:17"
+      "kind": "dependency",
+      "at": "crates/atuin-kv/Cargo.toml:17",
+      "via": "cargo"
     },
     {
       "from": "atuin-octavo",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-octavo/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "crates/atuin-octavo/Cargo.toml:16",
+      "via": "cargo"
     },
     {
       "from": "atuin-octavo",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-octavo/Cargo.toml:17"
+      "kind": "dependency",
+      "at": "crates/atuin-octavo/Cargo.toml:17",
+      "via": "cargo"
     },
     {
       "from": "atuin-octavo",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-octavo/Cargo.toml:18"
+      "kind": "dependency",
+      "at": "crates/atuin-octavo/Cargo.toml:18",
+      "via": "cargo"
     },
     {
       "from": "atuin-pty-proxy",
       "to": "atuin-client",
-      "kind": "cargo, Unix only",
-      "at": "crates/atuin-pty-proxy/Cargo.toml:19"
+      "kind": "dependency",
+      "at": "crates/atuin-pty-proxy/Cargo.toml:19",
+      "via": "cargo, Unix only"
     },
     {
       "from": "atuin-pty-proxy",
       "to": "atuin-common",
-      "kind": "cargo, Unix only",
-      "at": "crates/atuin-pty-proxy/Cargo.toml:20"
+      "kind": "dependency",
+      "at": "crates/atuin-pty-proxy/Cargo.toml:20",
+      "via": "cargo, Unix only"
     },
     {
       "from": "atuin-scripts",
       "to": "atuin-client",
-      "kind": "cargo",
-      "at": "crates/atuin-scripts/Cargo.toml:15"
+      "kind": "dependency",
+      "at": "crates/atuin-scripts/Cargo.toml:15",
+      "via": "cargo"
     },
     {
       "from": "atuin-scripts",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-scripts/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "crates/atuin-scripts/Cargo.toml:16",
+      "via": "cargo"
     },
     {
       "from": "atuin-scripts",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-scripts/Cargo.toml:17"
+      "kind": "dependency",
+      "at": "crates/atuin-scripts/Cargo.toml:17",
+      "via": "cargo"
     },
     {
       "from": "atuin-server",
       "to": "atuin-common",
-      "kind": "cargo",
-      "at": "crates/atuin-server/Cargo.toml:33"
+      "kind": "dependency",
+      "at": "crates/atuin-server/Cargo.toml:33",
+      "via": "cargo"
     },
     {
       "from": "atuin-server",
       "to": "atuin-domain",
-      "kind": "cargo",
-      "at": "crates/atuin-server/Cargo.toml:34"
+      "kind": "dependency",
+      "at": "crates/atuin-server/Cargo.toml:34",
+      "via": "cargo"
     },
     {
       "from": "atuin-server",
       "to": "atuin-client",
-      "kind": "cargo dev-dependency",
-      "at": "crates/atuin-server/Cargo.toml:71"
+      "kind": "dev-dependency",
+      "at": "crates/atuin-server/Cargo.toml:71",
+      "via": "cargo dev-dependency"
     },
     {
       "from": "atuin-client",
@@ -967,14 +1043,14 @@
     {
       "from": "atuin",
       "to": "atuin-daemon",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "crates/atuin/src/command/client/daemon.rs:120",
       "via": "Unix socket, or a TCP port on Windows"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-daemon",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "crates/atuin-ai/src/tools/session/mod.rs:24",
       "via": "Unix socket, or a TCP port on Windows"
     }

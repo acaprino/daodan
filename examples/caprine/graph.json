@@ -77,7 +77,7 @@
         "bash",
         "rpm",
         "snapcraft",
-        "github-actions",
+        "github.actions",
         "dependabot"
       ],
       "start": {
@@ -92,8 +92,12 @@
         "note": "npm test runs tsc, xo, and stylelint only; there are no automated unit or UI tests"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "Electron desktop client for Facebook Messenger and Workplace Chat with privacy, theming and native menu and tray features."
+      "description": "Electron desktop client for Facebook Messenger and Workplace Chat with privacy, theming and native menu and tray features.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [],

@@ -34,7 +34,7 @@
         "pkg-browser",
         "goreleaser",
         "taskfile",
-        "github-actions",
+        "github.actions",
         "appimage",
         "nsis"
       ],
@@ -50,8 +50,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "Go and Wails desktop app that finds Discord installations and installs, repairs or removes BetterDiscord by injecting into app.asar on Windows, macOS, Linux and WSL."
+      "description": "Go and Wails desktop app that finds Discord installations and installs, repairs or removes BetterDiscord by injecting into app.asar on Windows, macOS, Linux and WSL.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "betterdiscord-installer",
@@ -98,32 +102,38 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "Svelte and SvelteKit installer wizard interface that the Wails web view loads and that calls the Go backend bindings."
+      "description": "Svelte and SvelteKit installer wizard interface that the Wails web view loads and that calls the Go backend bindings.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "betterdiscord-installer",
       "to": "installer",
-      "kind": "wails-ipc-binding",
+      "kind": "ipc",
       "declared_in": [
         "main.go:52",
         "wails.json:9",
         "frontend/svelte.config.js:13"
       ],
-      "note": "Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate)."
+      "note": "Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate).",
+      "via": "wails-ipc-binding"
     },
     {
       "from": "installer",
       "to": "betterdiscord-installer",
-      "kind": "embedded-assets",
+      "kind": "embeds",
       "declared_in": [
         "main.go:17",
         "wails.json:6",
         "scripts/build-frontend.sh:7"
       ],
-      "note": "Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build."
+      "note": "Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build.",
+      "via": "embedded-assets"
     }
   ],
   "externals": [

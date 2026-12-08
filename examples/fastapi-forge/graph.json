@@ -69,7 +69,7 @@
         "docker",
         "docker-compose",
         "make",
-        "github-actions",
+        "github.actions",
         "twine"
       ],
       "start": {
@@ -84,8 +84,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "FastAPI project generator with a NiceGUI web designer and a Click command line that render Cookiecutter templates from a project specification."
+      "description": "FastAPI project generator with a NiceGUI web designer and a Click command line that render Cookiecutter templates from a project specification.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

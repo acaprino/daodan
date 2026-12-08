@@ -162,13 +162,17 @@
         "proplib",
         "lowdown",
         "snapcraft",
-        "github-actions",
+        "github.actions",
         "zizmor",
         "renovate"
       ],
       "runnable": true,
-      "type": "tui",
-      "description": "Interactive terminal resource monitor that shows CPU, memory, disks, network, GPUs and processes."
+      "description": "Interactive terminal resource monitor that shows CPU, memory, disks, network, GPUs and processes.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "igt",
@@ -205,8 +209,10 @@
         "igt-gpu-tools"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "C object library adapted from intel_gpu_top that reads Intel GPU PMU counters for btop on Linux."
+      "description": "C object library adapted from intel_gpu_top that reads Intel GPU PMU counters for btop on Linux.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "btop_test",
@@ -247,22 +253,26 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "GoogleTest suite of btop's CPU name and tools helpers, linked against libbtop."
+      "description": "GoogleTest suite of btop's CPU name and tools helpers, linked against libbtop.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "btop",
       "to": "igt",
-      "kind": "add_subdirectory and $<TARGET_OBJECTS:igt> linked into libbtop on Linux when BTOP_GPU is ON (and compiled via Makefile:255 on linux x86_64 non-static builds)",
-      "declared_in": "CMakeLists.txt:80"
+      "kind": "build-dependency",
+      "declared_in": "CMakeLists.txt:80",
+      "via": "add_subdirectory and $<TARGET_OBJECTS:igt> linked into libbtop on Linux when BTOP_GPU is ON (and compiled via Makefile:255 on linux x86_64 non-static builds)"
     },
     {
       "from": "btop_test",
       "to": "btop",
-      "kind": "add_subdirectory(tests) when BUILD_TESTING is ON; libbtop_test links libbtop and includes src/",
-      "declared_in": "tests/CMakeLists.txt:14"
+      "kind": "tests",
+      "declared_in": "tests/CMakeLists.txt:14",
+      "via": "add_subdirectory(tests) when BUILD_TESTING is ON; libbtop_test links libbtop and includes src/"
     }
   ],
   "externals": [

@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "prepares",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "npm",
@@ -32,7 +32,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "corepack",
@@ -48,7 +48,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -210,7 +210,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -307,7 +307,7 @@
     },
     {
       "kind": "starts",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -354,7 +354,7 @@
     },
     {
       "kind": "starts",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -531,7 +531,7 @@
     },
     {
       "kind": "builds",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -812,7 +812,7 @@
     },
     {
       "kind": "tests",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -857,7 +857,7 @@
     },
     {
       "kind": "tests",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -898,7 +898,7 @@
     },
     {
       "kind": "tests",
-      "unit": "clash-verge",
+      "unit": "clash-verge@src-tauri",
       "root": "src-tauri",
       "argv": [
         "cargo",
@@ -1111,7 +1111,7 @@
       "read_in": "package.json:7",
       "default_in": "package.json:7",
       "units": [
-        "clash-verge"
+        "clash-verge@."
       ],
       "used_for": [
         "starts",
@@ -1133,7 +1133,7 @@
       "read_in": "package.json:9",
       "default_in": "package.json:9",
       "units": [
-        "clash-verge"
+        "clash-verge@."
       ],
       "used_for": [
         "builds"
@@ -1150,7 +1150,7 @@
   ],
   "logins": [
     {
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "interface": "React webview",
       "external": "WebDAV server",
       "method": "external provider",
@@ -1171,7 +1171,7 @@
     },
     {
       "class": "not_established",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "what": "The clean and portable commands in CONTRIBUTING.md have no corresponding package scripts.",
       "why": "The guide lists pnpm clean and pnpm portable, but the pinned package.json does not declare either script."
     },
@@ -1183,7 +1183,7 @@
     },
     {
       "class": "external_account_required",
-      "unit": "clash-verge",
+      "unit": "clash-verge@.",
       "what": "Optional remote backup requires WebDAV connection settings.",
       "why": "save_webdav_config receives settings through the UI rather than bootstrap environment variables; a standard local dev run does not require an account."
     },
@@ -1192,6 +1192,12 @@
       "unit": null,
       "what": "Linters, formatting, publication, and signing are distinct from the lifecycle commands; so is pnpm gen:contract --check (.github/workflows/contract-parity.yml:80), which checks that the generated IPC bindings are up to date.",
       "why": "package.json and release workflows declare these tasks; they are outside starts, prepares, builds, tests, and debug."
+    },
+    {
+      "class": "not_started",
+      "unit": "clash-verge@src-tauri",
+      "what": "No dedicated starts command declared for clash-verge@src-tauri.",
+      "why": "Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared."
     }
   ]
 }

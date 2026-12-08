@@ -30,8 +30,10 @@
         "ollama"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Aspire AppHost that starts the whole system: the services, the web apps, the mobile BFF and their PostgreSQL, Redis and RabbitMQ containers."
+      "description": "Aspire AppHost that starts the whole system: the services, the web apps, the mobile BFF and their PostgreSQL, Redis and RabbitMQ containers.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "Basket.API",
@@ -61,8 +63,10 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "gRPC service that keeps the shopping baskets in Redis."
+      "description": "gRPC service that keeps the shopping baskets in Redis.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "Catalog.API",
@@ -94,8 +98,10 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "HTTP API of the product catalog, with semantic search, backed by PostgreSQL."
+      "description": "HTTP API of the product catalog, with semantic search, backed by PostgreSQL.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "eShop.ServiceDefaults",
@@ -123,8 +129,10 @@
         "jwt-bearer"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared service defaults: health checks, OpenTelemetry, service discovery and authentication setup for every service."
+      "description": "Shared service defaults: health checks, OpenTelemetry, service discovery and authentication setup for every service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "EventBus",
@@ -147,8 +155,10 @@
         "dotnet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Abstractions of the integration-event bus: events, handlers and subscriptions."
+      "description": "Abstractions of the integration-event bus: events, handlers and subscriptions.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "EventBusRabbitMQ",
@@ -174,8 +184,10 @@
         "dotnet-aspire"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "RabbitMQ implementation of the integration-event bus."
+      "description": "RabbitMQ implementation of the integration-event bus.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Identity.API",
@@ -209,8 +221,12 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Identity server with login pages, issuing OpenID Connect tokens to the apps and services."
+      "description": "Identity server with login pages, issuing OpenID Connect tokens to the apps and services.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "IntegrationEventLogEF",
@@ -234,8 +250,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework log of integration events, for publishing them reliably with the service's transaction."
+      "description": "Entity Framework log of integration events, for publishing them reliably with the service's transaction.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Ordering.API",
@@ -267,8 +285,10 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "HTTP API that creates and manages orders."
+      "description": "HTTP API that creates and manages orders.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "OrderProcessor",
@@ -295,8 +315,10 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Background worker that moves orders through their grace period and publishes the resulting events."
+      "description": "Background worker that moves orders through their grace period and publishes the resulting events.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "Ordering.Domain",
@@ -319,8 +341,10 @@
         "mediatr"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Domain model of orders and buyers: aggregates, entities and domain events."
+      "description": "Domain model of orders and buyers: aggregates, entities and domain events.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Ordering.Infrastructure",
@@ -344,8 +368,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Entity Framework persistence of the ordering domain: context, repositories and migrations."
+      "description": "Entity Framework persistence of the ordering domain: context, repositories and migrations.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "PaymentProcessor",
@@ -369,8 +395,10 @@
         "rabbitmq"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Event-driven worker that simulates payment of orders whose stock is confirmed."
+      "description": "Event-driven worker that simulates payment of orders whose stock is confirmed.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "WebApp",
@@ -407,8 +435,12 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Blazor online store: catalog, basket, checkout, orders and chat assistant."
+      "description": "Blazor online store: catalog, basket, checkout, orders and chat assistant.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "WebhookClient",
@@ -437,8 +469,12 @@
         "quickgrid"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Blazor web app that registers webhooks and shows the order notifications it receives."
+      "description": "Blazor web app that registers webhooks and shows the order notifications it receives.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "Webhooks.API",
@@ -468,8 +504,10 @@
         "dotnet-aspire"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "HTTP API that stores webhook subscriptions and calls them on integration events."
+      "description": "HTTP API that stores webhook subscriptions and calls them on integration events.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "WebAppComponents",
@@ -494,8 +532,10 @@
         "blazor"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Razor component library of the catalog, shared by the online store and the hybrid app."
+      "description": "Razor component library of the catalog, shared by the online store and the hybrid app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "HybridApp",
@@ -529,8 +569,12 @@
         "blazor"
       ],
       "runnable": true,
-      "type": "android",
-      "description": ".NET MAUI Blazor hybrid app that shows the store's catalog with the shared Razor components."
+      "description": ".NET MAUI Blazor hybrid app that shows the store's catalog with the shared Razor components.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "ClientApp",
@@ -568,8 +612,12 @@
         "maui-maps"
       ],
       "runnable": true,
-      "type": "android",
-      "description": ".NET MAUI mobile client of the store: catalog, basket, orders and campaigns."
+      "description": ".NET MAUI mobile client of the store: catalog, basket, orders and campaigns.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "Basket.UnitTests",
@@ -593,8 +641,10 @@
         "nsubstitute"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Unit tests of the basket service."
+      "description": "Unit tests of the basket service.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Basket.FunctionalTests",
@@ -619,8 +669,10 @@
         "redis"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Functional tests of the basket service against a Redis container started by Aspire."
+      "description": "Functional tests of the basket service against a Redis container started by Aspire.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Application.UnitTests",
@@ -644,8 +696,10 @@
         "nsubstitute"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Unit tests of the catalog AI, identity configuration, processors and webhooks."
+      "description": "Unit tests of the catalog AI, identity configuration, processors and webhooks.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Catalog.FunctionalTests",
@@ -670,8 +724,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Functional tests of the catalog API against a PostgreSQL container started by Aspire."
+      "description": "Functional tests of the catalog API against a PostgreSQL container started by Aspire.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Ordering.FunctionalTests",
@@ -696,8 +752,10 @@
         "postgresql"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Functional tests of the ordering API against containers started by Aspire."
+      "description": "Functional tests of the ordering API against containers started by Aspire.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Ordering.UnitTests",
@@ -721,8 +779,10 @@
         "nsubstitute"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Unit tests of the ordering API, domain and infrastructure."
+      "description": "Unit tests of the ordering API, domain and infrastructure.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Webhooks.FunctionalTests",
@@ -748,8 +808,10 @@
         "rabbitmq"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Functional tests of the webhooks API against containers started by Aspire."
+      "description": "Functional tests of the webhooks API against containers started by Aspire.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "eShop.AppHost.UnitTests",
@@ -773,8 +835,10 @@
         "dotnet-aspire"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Unit tests of the AppHost's resource model."
+      "description": "Unit tests of the AppHost's resource model.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ClientApp.UnitTests",
@@ -798,8 +862,10 @@
         "dotnet-maui"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Unit tests of the mobile client's services and view models."
+      "description": "Unit tests of the mobile client's services and view models.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "eshop",
@@ -833,286 +899,334 @@
         "dotenv"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "npm root of the Playwright end-to-end tests of the online store."
+      "description": "npm root of the Playwright end-to-end tests of the online store.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "Basket.API",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Basket.API/Basket.API.csproj:17"
+      "kind": "project-reference",
+      "at": "src/Basket.API/Basket.API.csproj:17",
+      "via": "project reference"
     },
     {
       "from": "Basket.API",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/Basket.API/Basket.API.csproj:18"
+      "kind": "project-reference",
+      "at": "src/Basket.API/Basket.API.csproj:18",
+      "via": "project reference"
     },
     {
       "from": "Catalog.API",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/Catalog.API/Catalog.API.csproj:40"
+      "kind": "project-reference",
+      "at": "src/Catalog.API/Catalog.API.csproj:40",
+      "via": "project reference"
     },
     {
       "from": "Catalog.API",
       "to": "IntegrationEventLogEF",
-      "kind": "project reference",
-      "at": "src/Catalog.API/Catalog.API.csproj:41"
+      "kind": "project-reference",
+      "at": "src/Catalog.API/Catalog.API.csproj:41",
+      "via": "project reference"
     },
     {
       "from": "Catalog.API",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Catalog.API/Catalog.API.csproj:42"
+      "kind": "project-reference",
+      "at": "src/Catalog.API/Catalog.API.csproj:42",
+      "via": "project reference"
     },
     {
       "from": "EventBusRabbitMQ",
       "to": "EventBus",
-      "kind": "project reference",
-      "at": "src/EventBusRabbitMQ/EventBusRabbitMQ.csproj:19"
+      "kind": "project-reference",
+      "at": "src/EventBusRabbitMQ/EventBusRabbitMQ.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "IntegrationEventLogEF",
       "to": "EventBus",
-      "kind": "project reference",
-      "at": "src/IntegrationEventLogEF/IntegrationEventLogEF.csproj:14"
+      "kind": "project-reference",
+      "at": "src/IntegrationEventLogEF/IntegrationEventLogEF.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "Identity.API",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Identity.API/Identity.API.csproj:45"
+      "kind": "project-reference",
+      "at": "src/Identity.API/Identity.API.csproj:45",
+      "via": "project reference"
     },
     {
       "from": "OrderProcessor",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/OrderProcessor/OrderProcessor.csproj:14"
+      "kind": "project-reference",
+      "at": "src/OrderProcessor/OrderProcessor.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "OrderProcessor",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/OrderProcessor/OrderProcessor.csproj:15"
+      "kind": "project-reference",
+      "at": "src/OrderProcessor/OrderProcessor.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "PaymentProcessor",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/PaymentProcessor/PaymentProcessor.csproj:8"
+      "kind": "project-reference",
+      "at": "src/PaymentProcessor/PaymentProcessor.csproj:8",
+      "via": "project reference"
     },
     {
       "from": "PaymentProcessor",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/PaymentProcessor/PaymentProcessor.csproj:9"
+      "kind": "project-reference",
+      "at": "src/PaymentProcessor/PaymentProcessor.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "Ordering.API",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/Ordering.API/Ordering.API.csproj:19"
+      "kind": "project-reference",
+      "at": "src/Ordering.API/Ordering.API.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "Ordering.API",
       "to": "IntegrationEventLogEF",
-      "kind": "project reference",
-      "at": "src/Ordering.API/Ordering.API.csproj:20"
+      "kind": "project-reference",
+      "at": "src/Ordering.API/Ordering.API.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "Ordering.API",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Ordering.API/Ordering.API.csproj:21"
+      "kind": "project-reference",
+      "at": "src/Ordering.API/Ordering.API.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Ordering.API",
       "to": "Ordering.Domain",
-      "kind": "project reference",
-      "at": "src/Ordering.API/Ordering.API.csproj:22"
+      "kind": "project-reference",
+      "at": "src/Ordering.API/Ordering.API.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Ordering.API",
       "to": "Ordering.Infrastructure",
-      "kind": "project reference",
-      "at": "src/Ordering.API/Ordering.API.csproj:23"
+      "kind": "project-reference",
+      "at": "src/Ordering.API/Ordering.API.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Ordering.Infrastructure",
       "to": "IntegrationEventLogEF",
-      "kind": "project reference",
-      "at": "src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:9"
+      "kind": "project-reference",
+      "at": "src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:9",
+      "via": "project reference"
     },
     {
       "from": "Ordering.Infrastructure",
       "to": "Ordering.Domain",
-      "kind": "project reference",
-      "at": "src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:10"
+      "kind": "project-reference",
+      "at": "src/Ordering.Infrastructure/Ordering.Infrastructure.csproj:10",
+      "via": "project reference"
     },
     {
       "from": "WebApp",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/WebApp/WebApp.csproj:14"
+      "kind": "project-reference",
+      "at": "src/WebApp/WebApp.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "WebApp",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/WebApp/WebApp.csproj:15"
+      "kind": "project-reference",
+      "at": "src/WebApp/WebApp.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "WebApp",
       "to": "WebAppComponents",
-      "kind": "project reference",
-      "at": "src/WebApp/WebApp.csproj:16"
+      "kind": "project-reference",
+      "at": "src/WebApp/WebApp.csproj:16",
+      "via": "project reference"
     },
     {
       "from": "WebhookClient",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/WebhookClient/WebhookClient.csproj:11"
+      "kind": "project-reference",
+      "at": "src/WebhookClient/WebhookClient.csproj:11",
+      "via": "project reference"
     },
     {
       "from": "Webhooks.API",
       "to": "EventBusRabbitMQ",
-      "kind": "project reference",
-      "at": "src/Webhooks.API/Webhooks.API.csproj:22"
+      "kind": "project-reference",
+      "at": "src/Webhooks.API/Webhooks.API.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Webhooks.API",
       "to": "IntegrationEventLogEF",
-      "kind": "project reference",
-      "at": "src/Webhooks.API/Webhooks.API.csproj:23"
+      "kind": "project-reference",
+      "at": "src/Webhooks.API/Webhooks.API.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Webhooks.API",
       "to": "eShop.ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Webhooks.API/Webhooks.API.csproj:24"
+      "kind": "project-reference",
+      "at": "src/Webhooks.API/Webhooks.API.csproj:24",
+      "via": "project reference"
     },
     {
       "from": "HybridApp",
       "to": "WebAppComponents",
-      "kind": "project reference",
-      "at": "src/HybridApp/HybridApp.csproj:74"
+      "kind": "project-reference",
+      "at": "src/HybridApp/HybridApp.csproj:74",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "Catalog.API",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "Identity.API",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "OrderProcessor",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:24"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:24",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "PaymentProcessor",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:25"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "WebhookClient",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:26"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "Webhooks.API",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:27"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "Basket.FunctionalTests",
       "to": "Basket.API",
-      "kind": "project reference",
-      "at": "tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj:19"
+      "kind": "project-reference",
+      "at": "tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj:19",
+      "via": "project reference"
     },
     {
       "from": "Basket.UnitTests",
       "to": "Basket.API",
-      "kind": "project reference",
-      "at": "tests/Basket.UnitTests/Basket.UnitTests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Basket.UnitTests/Basket.UnitTests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Catalog.FunctionalTests",
       "to": "Catalog.API",
-      "kind": "project reference",
-      "at": "tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj:20"
+      "kind": "project-reference",
+      "at": "tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "ClientApp.UnitTests",
       "to": "ClientApp",
-      "kind": "project reference",
-      "at": "tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Ordering.FunctionalTests",
       "to": "Ordering.API",
-      "kind": "project reference",
-      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:20"
+      "kind": "project-reference",
+      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "Ordering.FunctionalTests",
       "to": "Identity.API",
-      "kind": "project reference",
-      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Ordering.FunctionalTests",
       "to": "Ordering.Domain",
-      "kind": "project reference",
-      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Ordering.FunctionalTests",
       "to": "Ordering.Infrastructure",
-      "kind": "project reference",
-      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Ordering.UnitTests",
       "to": "Ordering.API",
-      "kind": "project reference",
-      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:20"
+      "kind": "project-reference",
+      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:20",
+      "via": "project reference"
     },
     {
       "from": "Ordering.UnitTests",
       "to": "Ordering.Domain",
-      "kind": "project reference",
-      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:21"
+      "kind": "project-reference",
+      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:21",
+      "via": "project reference"
     },
     {
       "from": "Ordering.UnitTests",
       "to": "Ordering.Infrastructure",
-      "kind": "project reference",
-      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:22"
+      "kind": "project-reference",
+      "at": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj:22",
+      "via": "project reference"
     },
     {
       "from": "Webhooks.FunctionalTests",
       "to": "Webhooks.API",
-      "kind": "project reference",
-      "at": "tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "eShop.AppHost.UnitTests",
       "to": "eShop.AppHost",
-      "kind": "project reference",
-      "at": "tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj:13"
+      "kind": "project-reference",
+      "at": "tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj:13",
+      "via": "project reference"
     },
     {
       "from": "eShop.AppHost",
@@ -1180,28 +1294,28 @@
     {
       "from": "eShop.AppHost",
       "to": "Catalog.API",
-      "kind": "http proxy",
+      "kind": "http",
       "at": "src/eShop.AppHost/Extensions.cs:95",
       "via": "YARP resource mobile-bff, cluster of catalog-api"
     },
     {
       "from": "eShop.AppHost",
       "to": "Ordering.API",
-      "kind": "http proxy",
+      "kind": "http",
       "at": "src/eShop.AppHost/Extensions.cs:146",
       "via": "YARP resource mobile-bff, /api/orders/{*any}"
     },
     {
       "from": "eShop.AppHost",
       "to": "Identity.API",
-      "kind": "http proxy",
+      "kind": "http",
       "at": "src/eShop.AppHost/Extensions.cs:150",
       "via": "YARP resource mobile-bff, /identity/{*any}"
     },
     {
       "from": "WebApp",
       "to": "Basket.API",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/WebApp/Extensions/Extensions.cs:31",
       "via": "http://basket-api, resolved by service discovery",
       "declared_in": [
@@ -1231,7 +1345,7 @@
     {
       "from": "WebApp",
       "to": "Identity.API",
-      "kind": "openid connect",
+      "kind": "dependency",
       "at": "src/WebApp/Extensions/Extensions.cs:75",
       "via": "IdentityUrl",
       "declared_in": [
@@ -1251,7 +1365,7 @@
     {
       "from": "WebhookClient",
       "to": "Identity.API",
-      "kind": "openid connect",
+      "kind": "dependency",
       "at": "src/WebhookClient/Extensions/Extensions.cs:51",
       "via": "IdentityUrl",
       "declared_in": [
@@ -1271,7 +1385,7 @@
     {
       "from": "Basket.API",
       "to": "Identity.API",
-      "kind": "jwt authority",
+      "kind": "dependency",
       "at": "src/Basket.API/Extensions/Extensions.cs:12",
       "via": "Identity__Url",
       "declared_in": [
@@ -1281,7 +1395,7 @@
     {
       "from": "Ordering.API",
       "to": "Identity.API",
-      "kind": "jwt authority",
+      "kind": "dependency",
       "at": "src/Ordering.API/Extensions/Extensions.cs:10",
       "via": "Identity__Url",
       "declared_in": [
@@ -1291,7 +1405,7 @@
     {
       "from": "Webhooks.API",
       "to": "Identity.API",
-      "kind": "jwt authority",
+      "kind": "dependency",
       "at": "src/Webhooks.API/Extensions/Extensions.cs:5",
       "via": "Identity__Url",
       "declared_in": [
@@ -1312,7 +1426,7 @@
     {
       "from": "ClientApp",
       "to": "Basket.API",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/ClientApp/Services/Basket/BasketService.cs:125",
       "via": "http://localhost:5221, the default of the settings screen and the http profile of Basket.API",
       "declared_in": [
@@ -1323,7 +1437,7 @@
     {
       "from": "ClientApp",
       "to": "Identity.API",
-      "kind": "openid connect",
+      "kind": "dependency",
       "at": "src/ClientApp/Services/Identity/IdentityService.cs:137",
       "via": "https://localhost:5243, the default of the settings screen and the https profile of Identity.API",
       "declared_in": [
@@ -1354,133 +1468,133 @@
     {
       "from": "Ordering.API",
       "to": "Basket.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Basket.API/Extensions/Extensions.cs:19",
       "via": "OrderStartedIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "Catalog.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Catalog.API/Extensions/Extensions.cs:32",
       "via": "OrderStatusChangedToAwaitingValidationIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "Catalog.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Catalog.API/Extensions/Extensions.cs:33",
       "via": "OrderStatusChangedToPaidIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "PaymentProcessor",
-      "kind": "event",
+      "kind": "message",
       "at": "src/PaymentProcessor/Program.cs:6",
       "via": "OrderStatusChangedToStockConfirmedIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "Webhooks.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Webhooks.API/Extensions/Extensions.cs:22",
       "via": "OrderStatusChangedToShippedIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "Webhooks.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Webhooks.API/Extensions/Extensions.cs:23",
       "via": "OrderStatusChangedToPaidIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:45",
       "via": "OrderStatusChangedToAwaitingValidationIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:46",
       "via": "OrderStatusChangedToPaidIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:47",
       "via": "OrderStatusChangedToStockConfirmedIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:48",
       "via": "OrderStatusChangedToShippedIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:49",
       "via": "OrderStatusChangedToCancelledIntegrationEvent"
     },
     {
       "from": "Ordering.API",
       "to": "WebApp",
-      "kind": "event",
+      "kind": "message",
       "at": "src/WebApp/Extensions/Extensions.cs:50",
       "via": "OrderStatusChangedToSubmittedIntegrationEvent"
     },
     {
       "from": "Catalog.API",
       "to": "Ordering.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Ordering.API/Extensions/Extensions.cs:56",
       "via": "OrderStockConfirmedIntegrationEvent"
     },
     {
       "from": "Catalog.API",
       "to": "Ordering.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Ordering.API/Extensions/Extensions.cs:57",
       "via": "OrderStockRejectedIntegrationEvent"
     },
     {
       "from": "Catalog.API",
       "to": "Webhooks.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Webhooks.API/Extensions/Extensions.cs:21",
       "via": "ProductPriceChangedIntegrationEvent"
     },
     {
       "from": "PaymentProcessor",
       "to": "Ordering.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Ordering.API/Extensions/Extensions.cs:58",
       "via": "OrderPaymentFailedIntegrationEvent"
     },
     {
       "from": "PaymentProcessor",
       "to": "Ordering.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Ordering.API/Extensions/Extensions.cs:59",
       "via": "OrderPaymentSucceededIntegrationEvent"
     },
     {
       "from": "OrderProcessor",
       "to": "Ordering.API",
-      "kind": "event",
+      "kind": "message",
       "at": "src/Ordering.API/Extensions/Extensions.cs:55",
       "via": "GracePeriodConfirmedIntegrationEvent"
     },
     {
       "from": "eshop",
       "to": "eShop.AppHost",
-      "kind": "starts",
+      "kind": "launches",
       "at": "playwright.config.ts:87",
       "via": "webServer: dotnet run --project src/eShop.AppHost/eShop.AppHost.csproj"
     },

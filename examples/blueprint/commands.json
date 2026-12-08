@@ -2171,7 +2171,7 @@
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Documentation site",
       "root": ".",
       "argv": [
@@ -2197,11 +2197,12 @@
         "@blueprintjs/core",
         "@blueprintjs/icons",
         "@blueprintjs/docs-app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Documentation site",
       "root": ".",
       "argv": [
@@ -2225,11 +2226,12 @@
       "targets": [
         "@blueprintjs/docs-app",
         "@blueprintjs/docs-theme"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Documentation site",
       "root": ".",
       "argv": [
@@ -2255,11 +2257,12 @@
         "@blueprintjs/datetime",
         "@blueprintjs/datetime2",
         "@blueprintjs/docs-app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Documentation site",
       "root": ".",
       "argv": [
@@ -2283,11 +2286,12 @@
       "targets": [
         "@blueprintjs/select",
         "@blueprintjs/docs-app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Table dev app",
       "root": ".",
       "argv": [
@@ -2311,11 +2315,12 @@
       "targets": [
         "@blueprintjs/table",
         "@blueprintjs/table-dev-app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Demo app",
       "root": ".",
       "argv": [
@@ -2334,7 +2339,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@blueprintjs/demo-app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2475,7 +2481,7 @@
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Storybook",
       "root": ".",
       "argv": [
@@ -2500,11 +2506,12 @@
         ]
       },
       "what": "Starts Storybook on the library sources through Vite aliases.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Landing page",
       "root": ".",
       "argv": [
@@ -2532,11 +2539,12 @@
       },
       "what": "Cleans site/, copies the landing, docs and Storybook builds into it and serves it with http-server.",
       "note": "8080 is http-server's default, named only by the README",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "@blueprintjs/root",
+      "unit": null,
       "interface": "Landing page",
       "root": ".",
       "argv": [
@@ -2552,7 +2560,8 @@
       "port_in": "README.md:140",
       "surface": "web",
       "what": "Serves the staged site folder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",

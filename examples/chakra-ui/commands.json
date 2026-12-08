@@ -1072,7 +1072,7 @@
     },
     {
       "kind": "starts",
-      "unit": "chakra-ui",
+      "unit": null,
       "interface": "Storybook",
       "root": ".",
       "argv": [
@@ -1093,11 +1093,12 @@
       "targets": [
         "@chakra-ui/react",
         "@chakra-ui/compositions"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "chakra-ui",
+      "unit": null,
       "interface": "Storybook",
       "root": ".",
       "argv": [
@@ -1120,7 +1121,8 @@
         ]
       },
       "what": "Serves the built static Storybook.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",

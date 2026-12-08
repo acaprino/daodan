@@ -45,7 +45,7 @@
         "eslint",
         "docker",
         "docker-compose",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "yarn dev",
@@ -58,8 +58,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Root package of AnythingLLM: the scripts that set up, start, test and lint the server, the frontend and the collector, with the Jest tests run from here."
+      "description": "Root package of AnythingLLM: the scripts that set up, start, test and lint the server, the frontend and the collector, with the Jest tests run from here.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "anything-llm-server",
@@ -127,8 +129,10 @@
         "port": 3001
       },
       "runnable": true,
-      "type": "service",
-      "description": "Express and Prisma API server of AnythingLLM: endpoints to process or create content for chatting, workspaces, agents and vector storage."
+      "description": "Express and Prisma API server of AnythingLLM: endpoints to process or create content for chatting, workspaces, agents and vector storage.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "anything-llm-frontend",
@@ -153,7 +157,7 @@
         "react",
         "react-router-dom",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "postcss",
         "i18next",
         "recharts",
@@ -170,8 +174,12 @@
         "port": 3000
       },
       "runnable": true,
-      "type": "web",
-      "description": "React and Vite web interface of AnythingLLM."
+      "description": "React and Vite web interface of AnythingLLM.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "anything-llm-document-collector",
@@ -217,8 +225,10 @@
         "port": 8888
       },
       "runnable": true,
-      "type": "service",
-      "description": "Document collector server: Express endpoints that parse files and links into documents for the server."
+      "description": "Document collector server: Express endpoints that parse files and links into documents for the server.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "anythingllm",
@@ -236,8 +246,10 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys the AnythingLLM container on Kubernetes."
+      "description": "Helm chart that deploys the AnythingLLM container on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": null,
@@ -260,28 +272,33 @@
         "digitalocean"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Terraform configuration that creates a DigitalOcean droplet running the AnythingLLM container."
+      "description": "Terraform configuration that creates a DigitalOcean droplet running the AnythingLLM container.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "anything-llm",
       "to": "anything-llm-server",
-      "kind": "orchestrates",
-      "declared_in": "package.json:26"
+      "kind": "dependency",
+      "declared_in": "package.json:26",
+      "via": "orchestrates"
     },
     {
       "from": "anything-llm",
       "to": "anything-llm-frontend",
-      "kind": "orchestrates",
-      "declared_in": "package.json:28"
+      "kind": "dependency",
+      "declared_in": "package.json:28",
+      "via": "orchestrates"
     },
     {
       "from": "anything-llm",
       "to": "anything-llm-document-collector",
-      "kind": "orchestrates",
-      "declared_in": "package.json:27"
+      "kind": "dependency",
+      "declared_in": "package.json:27",
+      "via": "orchestrates"
     },
     {
       "from": "anything-llm",
@@ -298,20 +315,23 @@
     {
       "from": "anything-llm-frontend",
       "to": "anything-llm-server",
-      "kind": "http-and-websocket-client",
-      "declared_in": "frontend/src/utils/constants.js:1"
+      "kind": "ipc",
+      "declared_in": "frontend/src/utils/constants.js:1",
+      "via": "http-and-websocket-client"
     },
     {
       "from": "anything-llm-frontend",
       "to": "anything-llm-server",
-      "kind": "build-assets-target",
-      "declared_in": "docker/Dockerfile:173"
+      "kind": "assets",
+      "declared_in": "docker/Dockerfile:173",
+      "via": "build-assets-target"
     },
     {
       "from": "anything-llm-server",
       "to": "anything-llm-document-collector",
-      "kind": "http-client",
-      "declared_in": "server/utils/collectorApi/index.js:54"
+      "kind": "http",
+      "declared_in": "server/utils/collectorApi/index.js:54",
+      "via": "http-client"
     },
     {
       "from": "anything-llm-server",

@@ -98,8 +98,12 @@
         "declared_in": "Makefile"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Wagtail demo site of a fictional bakery on Django, with its page models, content fixture, search and admin."
+      "description": "Wagtail demo site of a fictional bakery on Django, with its page models, content fixture, search and admin.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "bakerydemo",
@@ -135,15 +139,17 @@
         "declared_in": "package.json"
       },
       "runnable": false,
-      "type": "tooling",
-      "description": "npm manifest that carries the ESLint, Stylelint and Prettier scripts that lint and format the site's JavaScript and CSS."
+      "description": "npm manifest that carries the ESLint, Stylelint and Prettier scripts that lint and format the site's JavaScript and CSS.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": ".",
+      "from": ".@pip",
       "to": "bakerydemo",
-      "kind": "script",
+      "kind": "build-dependency",
       "at": "Makefile:14",
       "via": "make lint-client and format-client call the npm scripts that lint and format the CSS and JavaScript of the site",
       "declared_in": [
@@ -312,7 +318,7 @@
   "entry_points": {
     "route": [
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "ANY",
         "path": "/django-admin/",
         "literal": "django-admin/",
@@ -321,7 +327,7 @@
         "at": "bakerydemo/urls.py:17"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "ANY",
         "path": "/admin/",
         "literal": "admin/",
@@ -330,7 +336,7 @@
         "at": "bakerydemo/urls.py:18"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/documents/",
         "literal": "documents/",
@@ -339,7 +345,7 @@
         "at": "bakerydemo/urls.py:19"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/images/{signature}/{id}/{filter}/{filename}",
         "literal": "^images/",
@@ -349,7 +355,7 @@
         "at": "bakerydemo/urls.py:21"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/search/",
         "literal": "search/",
@@ -358,7 +364,7 @@
         "at": "bakerydemo/urls.py:25"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/sitemap.xml",
         "literal": "sitemap.xml",
@@ -367,7 +373,7 @@
         "at": "bakerydemo/urls.py:26"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/",
         "literal": "api/v2/",
@@ -376,7 +382,7 @@
         "at": "bakerydemo/urls.py:27"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/pages/",
         "literal": "\"pages\"",
@@ -385,7 +391,7 @@
         "at": "bakerydemo/api.py:16"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/images/",
         "literal": "\"images\"",
@@ -394,7 +400,7 @@
         "at": "bakerydemo/api.py:17"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/documents/",
         "literal": "\"documents\"",
@@ -403,7 +409,7 @@
         "at": "bakerydemo/api.py:18"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/redirects/",
         "literal": "\"redirects\"",
@@ -412,7 +418,7 @@
         "at": "bakerydemo/api.py:19"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/api/v2/persons/",
         "literal": "\"persons\"",
@@ -420,7 +426,7 @@
         "at": "bakerydemo/api.py:20"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "ANY",
         "path": "/api/v3-preview/",
         "literal": "api/v3-preview/",
@@ -429,7 +435,7 @@
         "at": "bakerydemo/urls.py:28"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "ANY",
         "path": "/__debug__/",
         "literal": "__debug__/",
@@ -438,7 +444,7 @@
         "at": "bakerydemo/urls.py:29"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/static/*",
         "literal": "staticfiles_urlpatterns()",
@@ -447,7 +453,7 @@
         "at": "bakerydemo/urls.py:40"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/media/*",
         "literal": "settings.MEDIA_URL",
@@ -456,7 +462,7 @@
         "at": "bakerydemo/urls.py:41"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/favicon.ico",
         "literal": "favicon.ico",
@@ -465,7 +471,7 @@
         "at": "bakerydemo/urls.py:44"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/test404/",
         "literal": "test404/",
@@ -475,7 +481,7 @@
         "at": "bakerydemo/urls.py:51"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/test500/",
         "literal": "test500/",
@@ -485,7 +491,7 @@
         "at": "bakerydemo/urls.py:52"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "ANY",
         "path": "/*",
         "literal": "wagtail_urls",
@@ -494,7 +500,7 @@
         "at": "bakerydemo/urls.py:56"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "{blog index page}/tags/",
         "literal": "^tags/$",
@@ -504,7 +510,7 @@
         "at": "bakerydemo/blog/models.py:212"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "{blog index page}/tags/{tag}/",
         "literal": "^tags/([\\w-]+)/$",
@@ -514,7 +520,7 @@
         "at": "bakerydemo/blog/models.py:213"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/robots.txt",
         "literal": "\"public\"",
@@ -523,7 +529,7 @@
         "at": "bakerydemo/settings/base.py:195"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "method": "GET",
         "path": "/media/*",
         "literal": "static-map=/media/",
@@ -533,7 +539,7 @@
     ],
     "page": [
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/home_page.html",
         "rendered_by": "bakerydemo/base/models.py::HomePage",
         "at": "bakerydemo/base/models.py:270",
@@ -542,7 +548,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/standard_page.html",
         "rendered_by": "bakerydemo/base/models.py::StandardPage",
         "at": "bakerydemo/base/models.py:234",
@@ -551,7 +557,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/gallery_page.html",
         "rendered_by": "bakerydemo/base/models.py::GalleryPage",
         "at": "bakerydemo/base/models.py:467",
@@ -563,7 +569,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/form_page.html",
         "rendered_by": "bakerydemo/base/models.py::FormPage",
         "at": "bakerydemo/base/models.py:532",
@@ -573,7 +579,7 @@
         "landing_template": "bakerydemo/templates/base/form_page_landing.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/blog/blog_index_page.html",
         "title": "Blog",
         "rendered_by": "bakerydemo/blog/models.py::BlogIndexPage",
@@ -584,7 +590,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/blog/blog_page.html",
         "rendered_by": "bakerydemo/blog/models.py::BlogPage",
         "at": "bakerydemo/blog/models.py:53",
@@ -593,7 +599,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/breads/breads_index_page.html",
         "rendered_by": "bakerydemo/breads/models.py::BreadsIndexPage",
         "at": "bakerydemo/breads/models.py:202",
@@ -605,7 +611,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/breads/bread_page.html",
         "rendered_by": "bakerydemo/breads/models.py::BreadPage",
         "at": "bakerydemo/breads/models.py:116",
@@ -614,7 +620,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/locations/locations_index_page.html",
         "rendered_by": "bakerydemo/locations/models.py::LocationsIndexPage",
         "at": "bakerydemo/locations/models.py:112",
@@ -623,7 +629,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/locations/location_page.html",
         "rendered_by": "bakerydemo/locations/models.py::LocationPage",
         "at": "bakerydemo/locations/models.py:157",
@@ -635,7 +641,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/people/people_index_page.html",
         "rendered_by": "bakerydemo/people/models.py::PeopleIndexPage",
         "at": "bakerydemo/people/models.py:132",
@@ -647,7 +653,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/people/person_page.html",
         "rendered_by": "bakerydemo/people/models.py::PersonPage",
         "at": "bakerydemo/people/models.py:51",
@@ -656,7 +662,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/recipes/recipe_index_page.html",
         "rendered_by": "bakerydemo/recipes/models.py::RecipeIndexPage",
         "at": "bakerydemo/recipes/models.py:150",
@@ -665,7 +671,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/recipes/recipe_page.html",
         "rendered_by": "bakerydemo/recipes/models.py::RecipePage",
         "at": "bakerydemo/recipes/models.py:46",
@@ -674,7 +680,7 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/search/search_results.html",
         "title": "Search results",
         "rendered_by": "bakerydemo/search/views.py::search",
@@ -683,41 +689,41 @@
         "extends": "bakerydemo/templates/base.html"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/404.html",
         "title": "Page not found",
         "at": "bakerydemo/urls.py:51",
         "route": "/test404/ with DEBUG, and Django's handler of a missing page"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/500.html",
         "title": "Internal server error",
         "at": "bakerydemo/urls.py:52",
         "route": "/test500/ with DEBUG, and Django's handler of a server error"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/basic_auth.html",
         "title": "Authentication Required",
         "at": "bakerydemo/settings/production.py:248",
         "route": "every path, as the answer of the basic auth middleware when BASIC_AUTH_ENABLED is true"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/preview/person.html",
         "rendered_by": "bakerydemo/base/models.py::Person.get_preview_template",
         "at": "bakerydemo/base/models.py:153",
         "route": "admin preview of a Person snippet"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/base/preview/static_embed_block.html",
         "at": "bakerydemo/base/blocks.py:174",
         "route": "admin preview of the embed block"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "template": "bakerydemo/templates/wagtailcore/shared/block_preview.html",
         "at": "bakerydemo/templates/wagtailcore/shared/block_preview.html:1",
         "route": "admin preview of a block: the file overrides Wagtail's template of the same path"
@@ -901,24 +907,24 @@
     ],
     "main": [
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "manage.py",
         "how": "Django's command line: loads .env with python-dotenv, defaults DJANGO_SETTINGS_MODULE to bakerydemo.settings.dev, then runs the command given"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/wsgi.py::application",
         "how": "WSGI callable: uWSGI loads it (wsgi-file in etc/uwsgi.ini) and WSGI_APPLICATION names it for runserver"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "docker-entrypoint.sh",
         "how": "ENTRYPOINT of the image: waits for Postgres, migrates only when the first argument is /venv/bin/uwsgi, loads the demo data when DJANGO_LOAD_INITIAL_DATA is on, then runs the command"
       }
     ],
     "command": [
       {
-        "module": ".",
+        "module": ".@pip",
         "name": "load_initial_data",
         "symbol": "bakerydemo/base/management/commands/load_initial_data.py::Command.handle",
         "at": "bakerydemo/base/management/commands/load_initial_data.py:25",
@@ -930,14 +936,14 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "name": "reset_demo",
         "symbol": "bakerydemo/base/management/commands/reset_demo.py::Command.handle",
         "at": "bakerydemo/base/management/commands/reset_demo.py:13",
         "used_by": []
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "name": "reset_admin_password",
         "symbol": "bakerydemo/base/management/commands/reset_admin_password.py::Command.handle",
         "at": "bakerydemo/base/management/commands/reset_admin_password.py:7",
@@ -946,7 +952,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "name": "create_random_data",
         "symbol": "bakerydemo/base/management/commands/create_random_data.py::Command.handle",
         "at": "bakerydemo/base/management/commands/create_random_data.py:172",
@@ -960,55 +966,55 @@
     ],
     "hook": [
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/wagtail_hooks.py::register_icons",
         "at": "bakerydemo/base/wagtail_hooks.py:27",
         "runs": "Wagtail hook register_icons: adds two Font Awesome icons to the admin"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/wagtail_hooks.py::replace_userbar_accessibility_item",
         "at": "bakerydemo/base/wagtail_hooks.py:39",
         "runs": "Wagtail hook construct_wagtail_userbar: replaces the accessibility checker item of the user bar on public pages"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/wagtail_hooks.py::BakerySnippetViewSetGroup",
         "at": "bakerydemo/base/wagtail_hooks.py:94",
         "runs": "register_snippet: admin menu Bakery Misc with the Person and FooterText viewsets"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/breads/wagtail_hooks.py::BreadMenuGroup",
         "at": "bakerydemo/breads/wagtail_hooks.py:112",
         "runs": "register_snippet: admin menu Breads with the bread page listing and the BreadIngredient, BreadType and Country viewsets"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/models.py::GenericSettings",
         "at": "bakerydemo/base/models.py:580",
         "runs": "register_setting: a settings form in the admin"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/models.py::SiteSettings",
         "at": "bakerydemo/base/models.py:601",
         "runs": "register_setting: a per-site settings form in the admin"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/models.py::UserApprovalTask",
         "at": "bakerydemo/base/models.py:619",
         "runs": "a workflow task type of Wagtail: found by the framework as a subclass of Task"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/settings/base.py",
         "at": "bakerydemo/settings/base.py:292",
         "runs": "appends the CSP middleware, report only, when CSP_DEFAULT_SRC is in the environment"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/settings/production.py",
         "at": "bakerydemo/settings/production.py:232",
         "runs": "puts the basic auth middleware first when BASIC_AUTH_ENABLED is true"
@@ -1016,7 +1022,7 @@
     ],
     "template_tag": [
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/templatetags/navigation_tags.py::get_site_root",
         "at": "bakerydemo/base/templatetags/navigation_tags.py:11",
         "used_by": [
@@ -1024,7 +1030,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/templatetags/navigation_tags.py::top_menu",
         "at": "bakerydemo/base/templatetags/navigation_tags.py:30",
         "template": "bakerydemo/templates/tags/top_menu.html",
@@ -1034,7 +1040,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/templatetags/navigation_tags.py::breadcrumbs",
         "at": "bakerydemo/base/templatetags/navigation_tags.py:50",
         "template": "bakerydemo/templates/tags/breadcrumbs.html",
@@ -1043,7 +1049,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/templatetags/navigation_tags.py::get_footer_text",
         "at": "bakerydemo/base/templatetags/navigation_tags.py:64",
         "template": "bakerydemo/templates/base/include/footer_text.html",
@@ -1052,7 +1058,7 @@
         ]
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "symbol": "bakerydemo/base/templatetags/gallery_tags.py::gallery",
         "at": "bakerydemo/base/templatetags/gallery_tags.py:9",
         "template": "bakerydemo/templates/tags/gallery.html",
@@ -1108,17 +1114,17 @@
     ],
     "test": [
       {
-        "module": ".",
+        "module": ".@pip",
         "at": "bakerydemo/base/tests/test_home_page.py:9",
         "runner": "django test"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "at": "bakerydemo/base/tests/test_seo.py:21",
         "runner": "django test"
       },
       {
-        "module": ".",
+        "module": ".@pip",
         "at": "bakerydemo/base/tests/test_seo.py:102",
         "runner": "django test"
       }

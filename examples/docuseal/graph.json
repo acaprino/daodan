@@ -58,8 +58,12 @@
         "declared_in": ".github/workflows/ci.yml:169"
       },
       "runnable": true,
-      "type": "web",
-      "description": "DocuSeal Rails web app for creating, filling and signing PDF documents, with Sidekiq jobs and an API."
+      "description": "DocuSeal Rails web app for creating, filling and signing PDF documents, with Sidekiq jobs and an API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "docuseal",
@@ -106,36 +110,38 @@
       },
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Vue, Turbo and Catalyst front end of DocuSeal (template builder, signing form, web components), bundled by Shakapacker and served by the Rails app."
+      "description": "Vue, Turbo and Catalyst front end of DocuSeal (template builder, signing form, web components), bundled by Shakapacker and served by the Rails app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "docuseal",
-      "kind": "serves the webpack bundle",
+      "kind": "assets",
       "at": "app/views/layouts/application.html.erb:14",
       "via": "javascript_pack_tag of the packs rollbar, application, form and draw, compiled into public/packs"
     },
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "docuseal",
-      "kind": "builds",
+      "kind": "build-dependency",
       "at": "config/shakapacker.yml:8",
       "via": "shakapacker_precompile: rake assets:precompile compiles app/javascript"
     },
     {
       "from": "docuseal",
-      "to": ".",
+      "to": ".@bundler",
       "kind": "http",
       "at": "app/javascript/template_builder/builder.vue:3853",
       "via": "same-origin fetch of the Rails routes; baseUrl is empty in the app and set when embedded"
     },
     {
       "from": "docuseal",
-      "to": ".",
-      "kind": "reads sources",
+      "to": ".@bundler",
+      "kind": "dependency",
       "at": "tailwind.application.config.js:7",
       "via": "Tailwind scans the ERB views for class names"
     }
@@ -357,7 +363,7 @@
   "entry_points": {
     "route": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/",
         "handler": "app/controllers/dashboard_controller.rb::DashboardController.index",
@@ -365,7 +371,7 @@
         "literal": "root 'dashboard#index'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/up",
         "at": "config/routes.rb:14",
@@ -373,7 +379,7 @@
         "served_by": "rails/health#show (Rails)"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/manifest",
         "handler": "app/controllers/pwa_controller.rb",
@@ -381,7 +387,7 @@
         "literal": "get 'manifest'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "ANY",
         "path": "/letter_opener",
         "at": "config/routes.rb:4",
@@ -390,7 +396,7 @@
         "only": "development"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "ANY",
         "path": "/jobs",
         "at": "config/routes.rb:8",
@@ -399,7 +405,7 @@
         "only": "a signed-in administrator, not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/sign_in",
         "handler": "app/controllers/sessions_controller.rb",
@@ -407,7 +413,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/sign_in",
         "handler": "app/controllers/sessions_controller.rb::SessionsController.create",
@@ -415,7 +421,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/sign_out",
         "handler": "app/controllers/sessions_controller.rb",
@@ -423,7 +429,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/password/new",
         "handler": "app/controllers/passwords_controller.rb",
@@ -431,7 +437,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/password",
         "handler": "app/controllers/passwords_controller.rb::PasswordsController.create",
@@ -439,7 +445,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/password/edit",
         "handler": "app/controllers/passwords_controller.rb",
@@ -447,7 +453,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/password",
         "handler": "app/controllers/passwords_controller.rb::PasswordsController.update",
@@ -455,7 +461,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/password",
         "handler": "app/controllers/passwords_controller.rb::PasswordsController.update",
@@ -463,7 +469,7 @@
         "literal": "devise_for :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/invitation",
         "handler": "app/controllers/invitations_controller.rb",
@@ -471,7 +477,7 @@
         "literal": "get '' => :edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/invitation",
         "handler": "app/controllers/invitations_controller.rb::InvitationsController.update",
@@ -479,7 +485,7 @@
         "literal": "resource :invitation"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/invitation",
         "handler": "app/controllers/invitations_controller.rb::InvitationsController.update",
@@ -487,7 +493,7 @@
         "literal": "resource :invitation"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/user",
         "handler": "app/controllers/api/users_controller.rb::Api::UsersController.show",
@@ -495,7 +501,7 @@
         "literal": "resource :user"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/submitter_form_views",
         "handler": "app/controllers/api/submitter_form_views_controller.rb::Api::SubmitterFormViewsController.create",
@@ -503,7 +509,7 @@
         "literal": "resources :submitter_form_views"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/submitters",
         "handler": "app/controllers/api/submitters_controller.rb::Api::SubmittersController.index",
@@ -511,7 +517,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/submitters/:id",
         "handler": "app/controllers/api/submitters_controller.rb::Api::SubmittersController.show",
@@ -519,7 +525,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/api/submitters/:id",
         "handler": "app/controllers/api/submitters_controller.rb::Api::SubmittersController.update",
@@ -527,7 +533,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/api/submitters/:id",
         "handler": "app/controllers/api/submitters_controller.rb::Api::SubmittersController.update",
@@ -535,7 +541,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/submissions",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index",
@@ -543,7 +549,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/submissions",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create",
@@ -551,7 +557,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/submissions/:id",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.show",
@@ -559,7 +565,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/api/submissions/:id",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update",
@@ -567,7 +573,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/api/submissions/:id",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.update",
@@ -575,7 +581,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/api/submissions/:id",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.destroy",
@@ -583,7 +589,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/submissions/:submission_id/documents",
         "handler": "app/controllers/api/submission_documents_controller.rb::Api::SubmissionDocumentsController.index",
@@ -591,7 +597,7 @@
         "literal": "resources :documents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/submissions/init",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create",
@@ -599,7 +605,7 @@
         "literal": "resources :init"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/submissions/emails",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create",
@@ -607,7 +613,7 @@
         "literal": "resources :emails"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/templates",
         "handler": "app/controllers/api/templates_controller.rb::Api::TemplatesController.index",
@@ -615,7 +621,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/templates/:id",
         "handler": "app/controllers/api/templates_controller.rb::Api::TemplatesController.show",
@@ -623,7 +629,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/api/templates/:id",
         "handler": "app/controllers/api/templates_controller.rb::Api::TemplatesController.update",
@@ -631,7 +637,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/api/templates/:id",
         "handler": "app/controllers/api/templates_controller.rb::Api::TemplatesController.update",
@@ -639,7 +645,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/api/templates/:id",
         "handler": "app/controllers/api/templates_controller.rb::Api::TemplatesController.destroy",
@@ -647,7 +653,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/templates/:template_id/clone",
         "handler": "app/controllers/api/templates_clone_controller.rb::Api::TemplatesCloneController.create",
@@ -655,7 +661,7 @@
         "literal": "resources :clone"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/templates/:template_id/submissions",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.index",
@@ -663,7 +669,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/templates/:template_id/submissions",
         "handler": "app/controllers/api/submissions_controller.rb::Api::SubmissionsController.create",
@@ -671,7 +677,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/tools/merge",
         "handler": "app/controllers/api/tools_controller.rb::Api::ToolsController.merge",
@@ -679,7 +685,7 @@
         "literal": "post :merge"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/api/tools/verify",
         "handler": "app/controllers/api/tools_controller.rb::Api::ToolsController.verify",
@@ -687,7 +693,7 @@
         "literal": "post :verify"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/events/form/:type",
         "handler": "app/controllers/api/form_events_controller.rb::Api::FormEventsController.index",
@@ -695,7 +701,7 @@
         "literal": "form/:type"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/api/events/submission/:type",
         "handler": "app/controllers/api/submission_events_controller.rb::Api::SubmissionEventsController.index",
@@ -703,7 +709,7 @@
         "literal": "submission/:type"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/verify_pdf_signature",
         "handler": "app/controllers/verify_pdf_signature_controller.rb::VerifyPdfSignatureController.create",
@@ -711,7 +717,7 @@
         "literal": "resources :verify_pdf_signature"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/mfa_setup",
         "handler": "app/controllers/mfa_setup_controller.rb::MfaSetupController.show",
@@ -719,7 +725,7 @@
         "literal": "resource :mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/mfa_setup/new",
         "handler": "app/controllers/mfa_setup_controller.rb::MfaSetupController.new",
@@ -727,7 +733,7 @@
         "literal": "resource :mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/mfa_setup/edit",
         "handler": "app/controllers/mfa_setup_controller.rb::MfaSetupController.edit",
@@ -735,7 +741,7 @@
         "literal": "resource :mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/mfa_setup",
         "handler": "app/controllers/mfa_setup_controller.rb::MfaSetupController.create",
@@ -743,7 +749,7 @@
         "literal": "resource :mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/mfa_setup",
         "handler": "app/controllers/mfa_setup_controller.rb::MfaSetupController.destroy",
@@ -751,7 +757,7 @@
         "literal": "resource :mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/account_configs",
         "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create",
@@ -759,7 +765,7 @@
         "literal": "resources :account_configs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/account_configs/:id",
         "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.destroy",
@@ -767,7 +773,7 @@
         "literal": "resources :account_configs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/account_custom_fields",
         "handler": "app/controllers/account_custom_fields_controller.rb::AccountCustomFieldsController.create",
@@ -775,7 +781,7 @@
         "literal": "resources :account_custom_fields"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/user_configs",
         "handler": "app/controllers/user_configs_controller.rb::UserConfigsController.create",
@@ -783,7 +789,7 @@
         "literal": "resources :user_configs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/encrypted_user_configs/:id",
         "handler": "app/controllers/encrypted_user_configs_controller.rb::EncryptedUserConfigsController.destroy",
@@ -791,7 +797,7 @@
         "literal": "resources :encrypted_user_configs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/timestamp_server",
         "handler": "app/controllers/timestamp_server_controller.rb::TimestampServerController.create",
@@ -800,7 +806,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/dashboard",
         "handler": "app/controllers/dashboard_controller.rb::DashboardController.index",
@@ -808,7 +814,7 @@
         "literal": "resources :dashboard"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/search",
         "handler": "app/controllers/search_controller.rb::SearchController.index",
@@ -816,7 +822,7 @@
         "literal": "resources :search"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/setup",
         "handler": "app/controllers/setup_controller.rb::SetupController.index",
@@ -824,7 +830,7 @@
         "literal": "resources :setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/setup",
         "handler": "app/controllers/setup_controller.rb::SetupController.create",
@@ -832,7 +838,7 @@
         "literal": "resources :setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/newsletter",
         "handler": "app/controllers/newsletters_controller.rb::NewslettersController.show",
@@ -840,7 +846,7 @@
         "literal": "resource :newsletter"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/newsletter",
         "handler": "app/controllers/newsletters_controller.rb::NewslettersController.update",
@@ -848,7 +854,7 @@
         "literal": "resource :newsletter"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/newsletter",
         "handler": "app/controllers/newsletters_controller.rb::NewslettersController.update",
@@ -856,7 +862,7 @@
         "literal": "resource :newsletter"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/new",
         "handler": "app/controllers/users_controller.rb::UsersController.new",
@@ -864,7 +870,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/users",
         "handler": "app/controllers/users_controller.rb::UsersController.create",
@@ -872,7 +878,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/users/:id/edit",
         "handler": "app/controllers/users_controller.rb::UsersController.edit",
@@ -880,7 +886,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/users/:id",
         "handler": "app/controllers/users_controller.rb::UsersController.update",
@@ -888,7 +894,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/users/:id",
         "handler": "app/controllers/users_controller.rb::UsersController.update",
@@ -896,7 +902,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/users/:id",
         "handler": "app/controllers/users_controller.rb::UsersController.destroy",
@@ -904,7 +910,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/users/:user_id/send_reset_password",
         "handler": "app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update",
@@ -912,7 +918,7 @@
         "literal": "resource :send_reset_password"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/users/:user_id/send_reset_password",
         "handler": "app/controllers/users_send_reset_password_controller.rb::UsersSendResetPasswordController.update",
@@ -920,7 +926,7 @@
         "literal": "resource :send_reset_password"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/user_signature/edit",
         "handler": "app/controllers/user_signatures_controller.rb::UserSignaturesController.edit",
@@ -928,7 +934,7 @@
         "literal": "resource :user_signature"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/user_signature",
         "handler": "app/controllers/user_signatures_controller.rb::UserSignaturesController.update",
@@ -936,7 +942,7 @@
         "literal": "resource :user_signature"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/user_signature",
         "handler": "app/controllers/user_signatures_controller.rb::UserSignaturesController.update",
@@ -944,7 +950,7 @@
         "literal": "resource :user_signature"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/user_signature",
         "handler": "app/controllers/user_signatures_controller.rb::UserSignaturesController.destroy",
@@ -952,7 +958,7 @@
         "literal": "resource :user_signature"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/user_initials/edit",
         "handler": "app/controllers/user_initials_controller.rb::UserInitialsController.edit",
@@ -960,7 +966,7 @@
         "literal": "resource :user_initials"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/user_initials",
         "handler": "app/controllers/user_initials_controller.rb::UserInitialsController.update",
@@ -968,7 +974,7 @@
         "literal": "resource :user_initials"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/user_initials",
         "handler": "app/controllers/user_initials_controller.rb::UserInitialsController.update",
@@ -976,7 +982,7 @@
         "literal": "resource :user_initials"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/user_initials",
         "handler": "app/controllers/user_initials_controller.rb::UserInitialsController.destroy",
@@ -984,7 +990,7 @@
         "literal": "resource :user_initials"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions/archived",
         "handler": "app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index",
@@ -992,7 +998,7 @@
         "literal": "submissions/archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions",
         "handler": "app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index",
@@ -1000,7 +1006,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions/:id",
         "handler": "app/controllers/submissions_controller.rb::SubmissionsController.show",
@@ -1008,7 +1014,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/submissions/:id",
         "handler": "app/controllers/submissions_controller.rb::SubmissionsController.destroy",
@@ -1016,7 +1022,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/submissions/:submission_id/unarchive",
         "handler": "app/controllers/submissions_unarchive_controller.rb::SubmissionsUnarchiveController.create",
@@ -1024,7 +1030,7 @@
         "literal": "resources :unarchive"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions/:submission_id/events",
         "handler": "app/controllers/submission_events_controller.rb::SubmissionEventsController.index",
@@ -1032,7 +1038,7 @@
         "literal": "resources :events"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions/:submission_id/download",
         "handler": "app/controllers/submissions_download_controller.rb::SubmissionsDownloadController.index",
@@ -1040,7 +1046,7 @@
         "literal": "resources :download"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/submissions/:submission_id/resend_email",
         "handler": "app/controllers/submissions_resend_email_controller.rb::SubmissionsResendEmailController.create",
@@ -1048,7 +1054,7 @@
         "literal": "resources :resend_email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions/:id/:tab",
         "handler": "app/controllers/submissions_controller.rb::SubmissionsController.show",
@@ -1056,7 +1062,7 @@
         "literal": ":tab"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submitters/:id/edit",
         "handler": "app/controllers/submitters_controller.rb::SubmittersController.edit",
@@ -1064,7 +1070,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/submitters/:id",
         "handler": "app/controllers/submitters_controller.rb::SubmittersController.update",
@@ -1072,7 +1078,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/submitters/:id",
         "handler": "app/controllers/submitters_controller.rb::SubmittersController.update",
@@ -1080,7 +1086,7 @@
         "literal": "resources :submitters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/console_redirect",
         "handler": "app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index",
@@ -1088,7 +1094,7 @@
         "literal": "resources :console_redirect"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/upgrade",
         "handler": "app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index",
@@ -1096,7 +1102,7 @@
         "literal": "resources :upgrade"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/manage",
         "handler": "app/controllers/console_redirect_controller.rb::ConsoleRedirectController.index",
@@ -1104,7 +1110,7 @@
         "literal": "resources :manage"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/testing_account",
         "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.create",
@@ -1112,7 +1118,7 @@
         "literal": "resource :testing_account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/testing_account",
         "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy",
@@ -1120,7 +1126,7 @@
         "literal": "resource :testing_account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/testing_api_settings",
         "handler": "app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index",
@@ -1128,7 +1134,7 @@
         "literal": "resources :testing_api_settings"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submitters_autocomplete",
         "handler": "app/controllers/submitters_autocomplete_controller.rb::SubmittersAutocompleteController.index",
@@ -1136,7 +1142,7 @@
         "literal": "resources :submitters_autocomplete"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/submitters_resubmit/:id",
         "handler": "app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update",
@@ -1144,7 +1150,7 @@
         "literal": "resources :submitters_resubmit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/submitters_resubmit/:id",
         "handler": "app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update",
@@ -1152,7 +1158,7 @@
         "literal": "resources :submitters_resubmit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/template_folders_autocomplete",
         "handler": "app/controllers/template_folders_autocomplete_controller.rb::TemplateFoldersAutocompleteController.index",
@@ -1160,7 +1166,7 @@
         "literal": "resources :template_folders_autocomplete"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/webhook_secret/:id",
         "handler": "app/controllers/webhook_secret_controller.rb::WebhookSecretController.show",
@@ -1168,7 +1174,7 @@
         "literal": "resources :webhook_secret"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/webhook_secret/:id",
         "handler": "app/controllers/webhook_secret_controller.rb::WebhookSecretController.update",
@@ -1176,7 +1182,7 @@
         "literal": "resources :webhook_secret"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/webhook_secret/:id",
         "handler": "app/controllers/webhook_secret_controller.rb::WebhookSecretController.update",
@@ -1184,7 +1190,7 @@
         "literal": "resources :webhook_secret"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/webhook_hmac/:id",
         "handler": "app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show",
@@ -1192,7 +1198,7 @@
         "literal": "resources :webhook_hmac"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/webhook_preferences/:id",
         "handler": "app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update",
@@ -1200,7 +1206,7 @@
         "literal": "resources :webhook_preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/webhook_preferences/:id",
         "handler": "app/controllers/webhook_preferences_controller.rb::WebhookPreferencesController.update",
@@ -1208,7 +1214,7 @@
         "literal": "resources :webhook_preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates_upload",
         "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create",
@@ -1216,7 +1222,7 @@
         "literal": "resource :templates_upload"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/new",
         "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show",
@@ -1225,7 +1231,7 @@
         "only": "a signed-in user"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/archived",
         "handler": "app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index",
@@ -1233,7 +1239,7 @@
         "literal": "templates/archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/shared",
         "handler": "app/controllers/templates_shared_controller.rb::TemplatesSharedController.index",
@@ -1241,7 +1247,7 @@
         "literal": "templates/shared"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/folders/:id",
         "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.show",
@@ -1249,7 +1255,7 @@
         "literal": "resources :folders"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/folders/:id/edit",
         "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.edit",
@@ -1257,7 +1263,7 @@
         "literal": "resources :folders"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/folders/:id",
         "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.update",
@@ -1265,7 +1271,7 @@
         "literal": "resources :folders"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/folders/:id",
         "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.update",
@@ -1273,7 +1279,7 @@
         "literal": "resources :folders"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/template_sharings_testing",
         "handler": "app/controllers/template_sharings_testing_controller.rb::TemplateSharingsTestingController.create",
@@ -1281,7 +1287,7 @@
         "literal": "resources :template_sharings_testing"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates",
         "handler": "app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index",
@@ -1289,7 +1295,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submissions_filters/:name",
         "handler": "app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show",
@@ -1297,7 +1303,7 @@
         "literal": "resources :submissions_filters"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/new",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.new",
@@ -1305,7 +1311,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.create",
@@ -1313,7 +1319,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:id/edit",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.edit",
@@ -1321,7 +1327,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/templates/:id",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.update",
@@ -1329,7 +1335,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/templates/:id",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.update",
@@ -1337,7 +1343,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:id",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.show",
@@ -1345,7 +1351,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/templates/:id",
         "handler": "app/controllers/templates_controller.rb::TemplatesController.destroy",
@@ -1353,7 +1359,7 @@
         "literal": "resources :templates"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/clone/new",
         "handler": "app/controllers/templates_clone_controller.rb::TemplatesCloneController.new",
@@ -1361,7 +1367,7 @@
         "literal": "resources :clone"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/clone",
         "handler": "app/controllers/templates_clone_controller.rb::TemplatesCloneController.create",
@@ -1369,7 +1375,7 @@
         "literal": "resources :clone"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/debug",
         "handler": "app/controllers/templates_debug_controller.rb::TemplatesDebugController.show",
@@ -1378,7 +1384,7 @@
         "only": "development"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/documents",
         "handler": "app/controllers/template_documents_controller.rb::TemplateDocumentsController.index",
@@ -1386,7 +1392,7 @@
         "literal": "resources :documents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/documents",
         "handler": "app/controllers/template_documents_controller.rb::TemplateDocumentsController.create",
@@ -1394,7 +1400,7 @@
         "literal": "resources :documents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/documents_modify",
         "handler": "app/controllers/template_documents_modify_controller.rb::TemplateDocumentsModifyController.create",
@@ -1402,7 +1408,7 @@
         "literal": "resources :documents_modify"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/documents_page_objects",
         "handler": "app/controllers/template_documents_page_objects_controller.rb::TemplateDocumentsPageObjectsController.index",
@@ -1410,7 +1416,7 @@
         "literal": "resources :documents_page_objects"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/documents_crop",
         "handler": "app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.index",
@@ -1418,7 +1424,7 @@
         "literal": "resources :documents_crop"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/documents_crop",
         "handler": "app/controllers/template_documents_crop_controller.rb::TemplateDocumentsCropController.create",
@@ -1426,7 +1432,7 @@
         "literal": "resources :documents_crop"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/clone_and_replace",
         "handler": "app/controllers/templates_clone_and_replace_controller.rb::TemplatesCloneAndReplaceController.create",
@@ -1434,7 +1440,7 @@
         "literal": "resources :clone_and_replace"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/detect_fields",
         "handler": "app/controllers/templates_detect_fields_controller.rb::TemplatesDetectFieldsController.create",
@@ -1443,7 +1449,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/restore",
         "handler": "app/controllers/templates_restore_controller.rb::TemplatesRestoreController.create",
@@ -1451,7 +1457,7 @@
         "literal": "resources :restore"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/archived",
         "handler": "app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index",
@@ -1459,7 +1465,7 @@
         "literal": "resources :archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/submissions/new",
         "handler": "app/controllers/submissions_controller.rb::SubmissionsController.new",
@@ -1467,7 +1473,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/submissions",
         "handler": "app/controllers/submissions_controller.rb::SubmissionsController.create",
@@ -1475,7 +1481,7 @@
         "literal": "resources :submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/folder/edit",
         "handler": "app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit",
@@ -1483,7 +1489,7 @@
         "literal": "resource :folder"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/templates/:template_id/folder",
         "handler": "app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update",
@@ -1491,7 +1497,7 @@
         "literal": "resource :folder"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/templates/:template_id/folder",
         "handler": "app/controllers/templates_folders_controller.rb::TemplatesFoldersController.update",
@@ -1499,7 +1505,7 @@
         "literal": "resource :folder"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/preview",
         "handler": "app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show",
@@ -1507,7 +1513,7 @@
         "literal": "resource :preview"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/form",
         "handler": "app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show",
@@ -1515,7 +1521,7 @@
         "literal": "resource :form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/code_modal",
         "handler": "app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show",
@@ -1523,7 +1529,7 @@
         "literal": "resource :code_modal"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/preferences",
         "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show",
@@ -1531,7 +1537,7 @@
         "literal": "resource :preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/preferences",
         "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create",
@@ -1539,7 +1545,7 @@
         "literal": "resource :preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/templates/:template_id/preferences",
         "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy",
@@ -1547,7 +1553,7 @@
         "literal": "resource :preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/versions",
         "handler": "app/controllers/templates_versions_controller.rb::TemplatesVersionsController.index",
@@ -1555,7 +1561,7 @@
         "literal": "resources :versions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/versions/:id",
         "handler": "app/controllers/templates_versions_controller.rb::TemplatesVersionsController.show",
@@ -1563,7 +1569,7 @@
         "literal": "resources :versions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/versions",
         "handler": "app/controllers/templates_versions_controller.rb::TemplatesVersionsController.create",
@@ -1571,7 +1577,7 @@
         "literal": "resources :versions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/share_link",
         "handler": "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show",
@@ -1579,7 +1585,7 @@
         "literal": "resource :share_link"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/share_link",
         "handler": "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create",
@@ -1587,7 +1593,7 @@
         "literal": "resource :share_link"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/share_link_qr",
         "handler": "app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show",
@@ -1595,7 +1601,7 @@
         "literal": "resource :share_link_qr"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/recipients",
         "handler": "app/controllers/templates_recipients_controller.rb::TemplatesRecipientsController.create",
@@ -1603,7 +1609,7 @@
         "literal": "resources :recipients"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/templates/:template_id/prefillable_fields",
         "handler": "app/controllers/templates_prefillable_fields_controller.rb::TemplatesPrefillableFieldsController.create",
@@ -1611,7 +1617,7 @@
         "literal": "resources :prefillable_fields"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/submissions_export",
         "handler": "app/controllers/submissions_export_controller.rb::SubmissionsExportController.index",
@@ -1619,7 +1625,7 @@
         "literal": "resources :submissions_export"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/templates/:template_id/submissions_export/new",
         "handler": "app/controllers/submissions_export_controller.rb::SubmissionsExportController.new",
@@ -1627,7 +1633,7 @@
         "literal": "resources :submissions_export"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/preview/:signed_key/:id",
         "handler": "app/controllers/preview_document_page_controller.rb::PreviewDocumentPageController.show",
@@ -1635,21 +1641,21 @@
         "literal": "/preview/:signed_key"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/file/:signed_uuid/*filename",
         "handler": "app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show",
         "at": "config/routes.rb:123"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/blobs_proxy/:signed_uuid/*filename",
         "handler": "app/controllers/api/active_storage_blobs_proxy_controller.rb::Api::ActiveStorageBlobsProxyController.show",
         "at": "config/routes.rb:125"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/disk/:encoded_key/*filename",
         "at": "config/routes.rb:129",
@@ -1657,7 +1663,7 @@
         "only": "not multitenant, or a local environment"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/d/:slug",
         "handler": "app/controllers/start_form_controller.rb::StartFormController.show",
@@ -1665,7 +1671,7 @@
         "literal": "resources :start_form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/d/:slug",
         "handler": "app/controllers/start_form_controller.rb::StartFormController.update",
@@ -1673,7 +1679,7 @@
         "literal": "resources :start_form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/d/:slug",
         "handler": "app/controllers/start_form_controller.rb::StartFormController.update",
@@ -1681,7 +1687,7 @@
         "literal": "resources :start_form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/d/:start_form_slug/completed",
         "handler": "app/controllers/start_form_controller.rb::StartFormController.completed",
@@ -1689,7 +1695,7 @@
         "literal": "get :completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/resubmit_form",
         "handler": "app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update",
@@ -1697,7 +1703,7 @@
         "literal": "resource :resubmit_form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/resubmit_form",
         "handler": "app/controllers/start_form_resubmit_controller.rb::StartFormResubmitController.update",
@@ -1705,7 +1711,7 @@
         "literal": "resource :resubmit_form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/start_form_self/:id",
         "handler": "app/controllers/start_form_self_controller.rb::StartFormSelfController.update",
@@ -1713,7 +1719,7 @@
         "literal": "resources :start_form_self"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/start_form_self/:id",
         "handler": "app/controllers/start_form_self_controller.rb::StartFormSelfController.update",
@@ -1721,7 +1727,7 @@
         "literal": "resources :start_form_self"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/submit_form_email_2fa",
         "handler": "app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.create",
@@ -1729,7 +1735,7 @@
         "literal": "resource :submit_form_email_2fa"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/submit_form_email_2fa",
         "handler": "app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update",
@@ -1737,7 +1743,7 @@
         "literal": "resource :submit_form_email_2fa"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/submit_form_email_2fa",
         "handler": "app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update",
@@ -1745,7 +1751,7 @@
         "literal": "resource :submit_form_email_2fa"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/start_form_email_2fa_send",
         "handler": "app/controllers/start_form_email_2fa_send_controller.rb::StartFormEmail2faSendController.create",
@@ -1753,7 +1759,7 @@
         "literal": "resources :start_form_email_2fa_send"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/success",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.success",
@@ -1761,7 +1767,7 @@
         "literal": "get :success"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:slug",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.show",
@@ -1769,7 +1775,7 @@
         "literal": "path: 's', param: 'slug'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/s/:slug",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.update",
@@ -1777,7 +1783,7 @@
         "literal": "path: 's', param: 'slug'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/s/:slug",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.update",
@@ -1785,7 +1791,7 @@
         "literal": "path: 's', param: 'slug'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/values",
         "handler": "app/controllers/submit_form_values_controller.rb::SubmitFormValuesController.index",
@@ -1793,7 +1799,7 @@
         "literal": "resources :values"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/download",
         "handler": "app/controllers/submit_form_download_controller.rb::SubmitFormDownloadController.index",
@@ -1801,7 +1807,7 @@
         "literal": "resources :download"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/documents",
         "handler": "app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index",
@@ -1809,7 +1815,7 @@
         "literal": "resources :documents"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/decline",
         "handler": "app/controllers/submit_form_decline_controller.rb::SubmitFormDeclineController.create",
@@ -1817,7 +1823,7 @@
         "literal": "resources :decline"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/delegate",
         "handler": "app/controllers/submit_form_delegate_controller.rb::SubmitFormDelegateController.create",
@@ -1825,7 +1831,7 @@
         "literal": "resources :delegate"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/invite",
         "handler": "app/controllers/submit_form_invite_controller.rb::SubmitFormInviteController.create",
@@ -1833,7 +1839,7 @@
         "literal": "resources :invite"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/metadata",
         "handler": "app/controllers/submit_form_metadata_controller.rb::SubmitFormMetadataController.index",
@@ -1841,7 +1847,7 @@
         "literal": "resources :metadata"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/click_email",
         "handler": "app/controllers/submit_form_click_email_controller.rb::SubmitFormClickEmailController.create",
@@ -1849,7 +1855,7 @@
         "literal": "resource :click_email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/view",
         "handler": "app/controllers/submit_form_view_controller.rb::SubmitFormViewController.create",
@@ -1857,7 +1863,7 @@
         "literal": "resources :view"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/upload",
         "handler": "app/controllers/submit_form_upload_controller.rb::SubmitFormUploadController.create",
@@ -1865,7 +1871,7 @@
         "literal": "resources :upload"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/s/:submit_form_slug/prefill_attachments",
         "handler": "app/controllers/submit_form_prefill_attachments_controller.rb::SubmitFormPrefillAttachmentsController.create",
@@ -1873,7 +1879,7 @@
         "literal": "resources :prefill_attachments"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/debug",
         "handler": "app/controllers/submissions_debug_controller.rb::SubmissionsDebugController.index",
@@ -1882,7 +1888,7 @@
         "only": "development"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/completed",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.completed",
@@ -1890,7 +1896,7 @@
         "literal": "get :completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/s/:submit_form_slug/delegated",
         "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.delegated",
@@ -1898,7 +1904,7 @@
         "literal": "get :delegated"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/p/:slug",
         "handler": "app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show",
@@ -1906,7 +1912,7 @@
         "literal": "path: 'p'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/e/:slug",
         "handler": "app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.show",
@@ -1914,7 +1920,7 @@
         "literal": "path: 'e'"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/e/:submissions_preview_slug/completed",
         "handler": "app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed",
@@ -1922,7 +1928,7 @@
         "literal": "get :completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/e/:submissions_preview_slug/download",
         "handler": "app/controllers/submissions_preview_download_controller.rb::SubmissionsPreviewDownloadController.index",
@@ -1930,7 +1936,7 @@
         "literal": "resources :download"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/send_submission_email",
         "handler": "app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create",
@@ -1938,7 +1944,7 @@
         "literal": "resources :send_submission_email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submitters/:submitter_id/download",
         "handler": "app/controllers/submitters_download_controller.rb::SubmittersDownloadController.index",
@@ -1947,7 +1953,7 @@
         "only": "a numeric id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/submitters/:submitter_id/send_email",
         "handler": "app/controllers/submitters_send_email_controller.rb::SubmittersSendEmailController.create",
@@ -1955,7 +1961,7 @@
         "literal": "resources :send_email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/submitters/:submitter_slug/download",
         "handler": "app/controllers/submit_form_completed_download_controller.rb::SubmitFormCompletedDownloadController.index",
@@ -1963,7 +1969,7 @@
         "literal": "resources :download"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings",
         "handler": "app/controllers/settings_controller.rb::SettingsController.index",
@@ -1971,7 +1977,7 @@
         "literal": "resources :settings"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/storage",
         "handler": "app/controllers/storage_settings_controller.rb::StorageSettingsController.index",
@@ -1980,7 +1986,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/storage",
         "handler": "app/controllers/storage_settings_controller.rb::StorageSettingsController.create",
@@ -1989,7 +1995,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/search_entries_reindex",
         "handler": "app/controllers/search_entries_reindex_controller.rb::SearchEntriesReindexController.create",
@@ -1998,7 +2004,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/sms",
         "handler": "app/controllers/sms_settings_controller.rb::SmsSettingsController.index",
@@ -2007,7 +2013,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/mcp",
         "handler": "app/controllers/mcp_settings_controller.rb::McpSettingsController.index",
@@ -2016,7 +2022,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/mcp/new",
         "handler": "app/controllers/mcp_settings_controller.rb",
@@ -2025,7 +2031,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/mcp",
         "handler": "app/controllers/mcp_settings_controller.rb::McpSettingsController.create",
@@ -2034,7 +2040,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/settings/mcp/:id",
         "handler": "app/controllers/mcp_settings_controller.rb::McpSettingsController.destroy",
@@ -2043,7 +2049,7 @@
         "only": "not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/api",
         "handler": "app/controllers/api_settings_controller.rb::ApiSettingsController.index",
@@ -2052,7 +2058,7 @@
         "only": "demo or not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/api",
         "handler": "app/controllers/api_settings_controller.rb::ApiSettingsController.create",
@@ -2061,7 +2067,7 @@
         "only": "demo or not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/reveal_access_token",
         "handler": "app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show",
@@ -2070,7 +2076,7 @@
         "only": "demo or not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/reveal_access_token",
         "handler": "app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.create",
@@ -2079,7 +2085,7 @@
         "only": "demo or not multitenant"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/email",
         "handler": "app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index",
@@ -2087,7 +2093,7 @@
         "literal": "resources :email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/email",
         "handler": "app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.create",
@@ -2095,7 +2101,7 @@
         "literal": "resources :email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/settings/email/:id",
         "handler": "app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.destroy",
@@ -2103,7 +2109,7 @@
         "literal": "resources :email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/sso",
         "handler": "app/controllers/sso_settings_controller.rb::SsoSettingsController.index",
@@ -2111,7 +2117,7 @@
         "literal": "resources :sso"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/notifications",
         "handler": "app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index",
@@ -2119,7 +2125,7 @@
         "literal": "resources :notifications"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/notifications",
         "handler": "app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.create",
@@ -2127,7 +2133,7 @@
         "literal": "resources :notifications"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/esign",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.show",
@@ -2135,7 +2141,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/esign/new",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.new",
@@ -2143,7 +2149,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/esign",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.create",
@@ -2151,7 +2157,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/settings/esign",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.update",
@@ -2159,7 +2165,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/settings/esign",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.update",
@@ -2167,7 +2173,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/settings/esign",
         "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.destroy",
@@ -2175,7 +2181,7 @@
         "literal": "resource :esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/users",
         "handler": "app/controllers/users_controller.rb::UsersController.index",
@@ -2183,7 +2189,7 @@
         "literal": "resources :users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/users/:status",
         "handler": "app/controllers/users_controller.rb::UsersController.index",
@@ -2191,7 +2197,7 @@
         "literal": "users/:status"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/personalization",
         "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show",
@@ -2199,7 +2205,7 @@
         "literal": "resource :personalization"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/personalization",
         "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create",
@@ -2207,7 +2213,7 @@
         "literal": "resource :personalization"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/webhooks",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index",
@@ -2215,7 +2221,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/webhooks/new",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new",
@@ -2223,7 +2229,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/webhooks",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.create",
@@ -2231,7 +2237,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/webhooks/:id",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show",
@@ -2239,7 +2245,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/settings/webhooks/:id",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update",
@@ -2247,7 +2253,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/settings/webhooks/:id",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update",
@@ -2255,7 +2261,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/settings/webhooks/:id",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.destroy",
@@ -2263,7 +2269,7 @@
         "literal": "resources :webhooks"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/webhooks/:webhook_id/resend",
         "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.resend",
@@ -2271,7 +2277,7 @@
         "literal": "post :resend"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/webhooks/:webhook_id/events/:id",
         "handler": "app/controllers/webhook_events_controller.rb::WebhookEventsController.show",
@@ -2279,7 +2285,7 @@
         "literal": "resources :events"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/webhooks/:webhook_id/events/:id/resend",
         "handler": "app/controllers/webhook_events_controller.rb::WebhookEventsController.resend",
@@ -2287,7 +2293,7 @@
         "literal": "post :resend"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/settings/webhooks/:webhook_id/events/:id/refresh",
         "handler": "app/controllers/webhook_events_controller.rb::WebhookEventsController.refresh",
@@ -2295,7 +2301,7 @@
         "literal": "post :refresh"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/account",
         "handler": "app/controllers/accounts_controller.rb::AccountsController.show",
@@ -2303,7 +2309,7 @@
         "literal": "resource :account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/settings/account",
         "handler": "app/controllers/accounts_controller.rb::AccountsController.update",
@@ -2311,7 +2317,7 @@
         "literal": "resource :account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PUT",
         "path": "/settings/account",
         "handler": "app/controllers/accounts_controller.rb::AccountsController.update",
@@ -2319,7 +2325,7 @@
         "literal": "resource :account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "DELETE",
         "path": "/settings/account",
         "handler": "app/controllers/accounts_controller.rb::AccountsController.destroy",
@@ -2327,7 +2333,7 @@
         "literal": "resource :account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/settings/profile",
         "handler": "app/controllers/profile_controller.rb::ProfileController.index",
@@ -2335,7 +2341,7 @@
         "literal": "resources :profile"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/settings/profile/update_contact",
         "handler": "app/controllers/profile_controller.rb::ProfileController.update_contact",
@@ -2343,7 +2349,7 @@
         "literal": "patch :update_contact"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "PATCH",
         "path": "/settings/profile/update_password",
         "handler": "app/controllers/profile_controller.rb::ProfileController.update_password",
@@ -2351,21 +2357,21 @@
         "literal": "patch :update_password"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/mcp",
         "handler": "app/controllers/mcp_controller.rb::McpController.call",
         "at": "config/routes.rb:223"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "POST",
         "path": "/mcp",
         "handler": "app/controllers/mcp_controller.rb::McpController.call",
         "at": "config/routes.rb:223"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "method": "GET",
         "path": "/js/:filename",
         "handler": "app/controllers/embed_scripts_controller.rb::EmbedScriptsController.show",
@@ -2374,465 +2380,465 @@
     ],
     "page": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/pages/landing.html.erb",
         "rendered_by": "app/controllers/dashboard_controller.rb::DashboardController.maybe_render_landing",
         "route": "/"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_dashboard/index.html.erb",
         "rendered_by": "app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.index",
         "route": "/templates",
         "also": "/ and /dashboard"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions_dashboard/index.html.erb",
         "rendered_by": "app/controllers/submissions_dashboard_controller.rb::SubmissionsDashboardController.index",
         "route": "/submissions",
         "also": "/ when the cookie dashboard_view is submissions"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/sessions/new.html.erb",
         "rendered_by": "app/controllers/sessions_controller.rb",
         "route": "/sign_in"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/sessions/otp.html.erb",
         "rendered_by": "app/controllers/sessions_controller.rb::SessionsController.create",
         "route": "/sign_in"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/passwords/new.html.erb",
         "rendered_by": "app/controllers/passwords_controller.rb",
         "route": "/password/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/devise/passwords/edit.html.erb",
         "rendered_by": "app/controllers/passwords_controller.rb",
         "route": "/password/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/invitations/edit.html.erb",
         "rendered_by": "app/controllers/invitations_controller.rb",
         "route": "/invitation"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/setup/index.html.erb",
         "rendered_by": "app/controllers/setup_controller.rb::SetupController.index",
         "route": "/setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/newsletters/show.html.erb",
         "rendered_by": "app/controllers/newsletters_controller.rb::NewslettersController.show",
         "route": "/newsletter"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/mfa_setup/show.html.erb",
         "rendered_by": "app/controllers/mfa_setup_controller.rb::MfaSetupController.show",
         "route": "/mfa_setup"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/mfa_setup/new.html.erb",
         "rendered_by": "app/controllers/mfa_setup_controller.rb::MfaSetupController.new",
         "route": "/mfa_setup/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/mfa_setup/edit.html.erb",
         "rendered_by": "app/controllers/mfa_setup_controller.rb::MfaSetupController.edit",
         "route": "/mfa_setup/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/search/index.html.erb",
         "rendered_by": "app/controllers/search_controller.rb::SearchController.index",
         "route": "/search"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates/new.html.erb",
         "rendered_by": "app/controllers/templates_controller.rb::TemplatesController.new",
         "route": "/templates/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates/show.html.erb",
         "rendered_by": "app/controllers/templates_controller.rb::TemplatesController.show",
         "route": "/templates/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates/edit.html.erb",
         "rendered_by": "app/controllers/templates_controller.rb::TemplatesController.edit",
         "route": "/templates/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_archived/index.html.erb",
         "rendered_by": "app/controllers/templates_archived_controller.rb::TemplatesArchivedController.index",
         "route": "/templates/archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_shared/index.html.erb",
         "rendered_by": "app/controllers/templates_shared_controller.rb::TemplatesSharedController.index",
         "route": "/templates/shared"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_archived_submissions/index.html.erb",
         "rendered_by": "app/controllers/templates_archived_submissions_controller.rb::TemplatesArchivedSubmissionsController.index",
         "route": "/templates/:template_id/archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_clone/new.html.erb",
         "rendered_by": "app/controllers/templates_clone_controller.rb::TemplatesCloneController.new",
         "route": "/templates/:template_id/clone/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_code_modal/show.html.erb",
         "rendered_by": "app/controllers/templates_code_modal_controller.rb::TemplatesCodeModalController.show",
         "route": "/templates/:template_id/code_modal"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_folders/edit.html.erb",
         "rendered_by": "app/controllers/templates_folders_controller.rb::TemplatesFoldersController.edit",
         "route": "/templates/:template_id/folder/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_form_preview/show.html.erb",
         "rendered_by": "app/controllers/templates_form_preview_controller.rb::TemplatesFormPreviewController.show",
         "route": "/templates/:template_id/form"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_preferences/show.html.erb",
         "rendered_by": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.show",
         "route": "/templates/:template_id/preferences"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_preview/show.html.erb",
         "rendered_by": "app/controllers/templates_preview_controller.rb::TemplatesPreviewController.show",
         "route": "/templates/:template_id/preview"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_share_link/show.html.erb",
         "rendered_by": "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.show",
         "route": "/templates/:template_id/share_link"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_share_link_qr/show.html.erb",
         "rendered_by": "app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show",
         "route": "/templates/:template_id/share_link_qr"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_share_link_qr/disabled.html.erb",
         "rendered_by": "app/controllers/templates_share_link_qr_controller.rb::TemplatesShareLinkQrController.show",
         "route": "/templates/:template_id/share_link_qr"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/templates_uploads/show.html.erb",
         "rendered_by": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.show",
         "route": "/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/template_folders/show.html.erb",
         "rendered_by": "app/controllers/template_folders_controller.rb::TemplateFoldersController.show",
         "route": "/folders/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/template_folders/edit.html.erb",
         "rendered_by": "app/controllers/template_folders_controller.rb::TemplateFoldersController.edit",
         "route": "/folders/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions/new.html.erb",
         "rendered_by": "app/controllers/submissions_controller.rb::SubmissionsController.new",
         "route": "/templates/:template_id/submissions/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions/show.html.erb",
         "rendered_by": "app/controllers/submissions_controller.rb::SubmissionsController.show",
         "route": "/submissions/:id",
         "also": "/e/:slug, rendered by SubmissionsPreviewController"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions_archived/index.html.erb",
         "rendered_by": "app/controllers/submissions_archived_controller.rb::SubmissionsArchivedController.index",
         "route": "/submissions/archived"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions_export/new.html.erb",
         "rendered_by": "app/controllers/submissions_export_controller.rb::SubmissionsExportController.new",
         "route": "/templates/:template_id/submissions_export/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions_filters/status.html.erb",
         "rendered_by": "app/controllers/submissions_filters_controller.rb::SubmissionsFiltersController.show",
         "route": "/submissions_filters/:name",
         "also": "author, completed_at, created_at and folder, by the name of the path"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submission_events/index.html.erb",
         "rendered_by": "app/controllers/submission_events_controller.rb::SubmissionEventsController.index",
         "route": "/submissions/:submission_id/events"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submitters/edit.html.erb",
         "rendered_by": "app/controllers/submitters_controller.rb::SubmittersController.edit",
         "route": "/submitters/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/settings/index.html.erb",
         "rendered_by": "app/controllers/settings_controller.rb::SettingsController.index",
         "route": "/settings"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/profile/index.html.erb",
         "rendered_by": "app/controllers/profile_controller.rb::ProfileController.index",
         "route": "/settings/profile"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/accounts/show.html.erb",
         "rendered_by": "app/controllers/accounts_controller.rb::AccountsController.show",
         "route": "/settings/account"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/email_smtp_settings/index.html.erb",
         "rendered_by": "app/controllers/email_smtp_settings_controller.rb::EmailSmtpSettingsController.index",
         "route": "/settings/email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/storage_settings/index.html.erb",
         "rendered_by": "app/controllers/storage_settings_controller.rb::StorageSettingsController.index",
         "route": "/settings/storage"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/notifications_settings/index.html.erb",
         "rendered_by": "app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.index",
         "route": "/settings/notifications"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/esign_settings/show.html.erb",
         "rendered_by": "app/controllers/esign_settings_controller.rb::EsignSettingsController.show",
         "route": "/settings/esign"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/esign_settings/new.html.erb",
         "rendered_by": "app/controllers/esign_settings_controller.rb::EsignSettingsController.new",
         "route": "/settings/esign/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/personalization_settings/show.html.erb",
         "rendered_by": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.show",
         "route": "/settings/personalization"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/users/index.html.erb",
         "rendered_by": "app/controllers/users_controller.rb::UsersController.index",
         "route": "/settings/users"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/users/new.html.erb",
         "rendered_by": "app/controllers/users_controller.rb::UsersController.new",
         "route": "/users/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/users/edit.html.erb",
         "rendered_by": "app/controllers/users_controller.rb::UsersController.edit",
         "route": "/users/:id/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/user_signatures/edit.html.erb",
         "rendered_by": "app/controllers/user_signatures_controller.rb::UserSignaturesController.edit",
         "route": "/user_signature/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/user_initials/edit.html.erb",
         "rendered_by": "app/controllers/user_initials_controller.rb::UserInitialsController.edit",
         "route": "/user_initials/edit"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/api_settings/index.html.erb",
         "rendered_by": "app/controllers/api_settings_controller.rb::ApiSettingsController.index",
         "route": "/settings/api"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/reveal_access_token/show.html.erb",
         "rendered_by": "app/controllers/reveal_access_token_controller.rb::RevealAccessTokenController.show",
         "route": "/settings/reveal_access_token"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/testing_api_settings/index.html.erb",
         "rendered_by": "app/controllers/testing_api_settings_controller.rb::TestingApiSettingsController.index",
         "route": "/testing_api_settings"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_settings/index.html.erb",
         "rendered_by": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.index",
         "route": "/settings/webhooks",
         "only": "with more than one webhook URL"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_settings/show.html.erb",
         "rendered_by": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.show",
         "route": "/settings/webhooks/:id",
         "also": "/settings/webhooks with at most one URL"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_settings/new.html.erb",
         "rendered_by": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.new",
         "route": "/settings/webhooks/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_events/show.html.erb",
         "rendered_by": "app/controllers/webhook_events_controller.rb::WebhookEventsController.show",
         "route": "/settings/webhooks/:webhook_id/events/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_secret/show.erb",
         "rendered_by": "app/controllers/webhook_secret_controller.rb::WebhookSecretController.show",
         "route": "/webhook_secret/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/webhook_hmac/show.html.erb",
         "rendered_by": "app/controllers/webhook_hmac_controller.rb::WebhookHmacController.show",
         "route": "/webhook_hmac/:id"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/sso_settings/index.html.erb",
         "rendered_by": "app/controllers/sso_settings_controller.rb::SsoSettingsController.index",
         "route": "/settings/sso"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/sms_settings/index.html.erb",
         "rendered_by": "app/controllers/sms_settings_controller.rb::SmsSettingsController.index",
         "route": "/settings/sms"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/mcp_settings/index.html.erb",
         "rendered_by": "app/controllers/mcp_settings_controller.rb::McpSettingsController.index",
         "route": "/settings/mcp"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/mcp_settings/new.html.erb",
         "rendered_by": "app/controllers/mcp_settings_controller.rb",
         "route": "/settings/mcp/new"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/start_form/show.html.erb",
         "rendered_by": "app/controllers/start_form_controller.rb::StartFormController.show",
         "route": "/d/:slug",
         "also": "private, email_verification and error, by its state"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/start_form/completed.html.erb",
         "rendered_by": "app/controllers/start_form_controller.rb::StartFormController.completed",
         "route": "/d/:start_form_slug/completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submit_form/show.html.erb",
         "rendered_by": "app/controllers/submit_form_controller.rb::SubmitFormController.show",
         "route": "/s/:slug",
         "also": "email_2fa, awaiting, archived, expired and declined, by its state"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submit_form/completed.html.erb",
         "rendered_by": "app/controllers/submit_form_controller.rb::SubmitFormController.completed",
         "route": "/s/:submit_form_slug/completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submit_form/delegated.html.erb",
         "rendered_by": "app/controllers/submit_form_controller.rb::SubmitFormController.delegated",
         "route": "/s/:submit_form_slug/delegated"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submit_form/success.html.erb",
         "rendered_by": "app/controllers/submit_form_controller.rb::SubmitFormController.success",
         "route": "/success"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/send_submission_email/success.html.erb",
         "rendered_by": "app/controllers/send_submission_email_controller.rb::SendSubmissionEmailController.create",
         "route": "/send_submission_email"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submit_form_draw_signature/show.html.erb",
         "rendered_by": "app/controllers/submit_form_draw_signature_controller.rb::SubmitFormDrawSignatureController.show",
         "route": "/p/:slug"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/submissions_preview/completed.html.erb",
         "rendered_by": "app/controllers/submissions_preview_controller.rb::SubmissionsPreviewController.completed",
         "route": "/e/:submissions_preview_slug/completed"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "template": "app/views/pwa/manifest.json.erb",
         "rendered_by": "app/controllers/pwa_controller.rb",
         "route": "/manifest"
@@ -3112,22 +3118,22 @@
     ],
     "main": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "config.ru",
         "how": "Rack entry: puma -C config/puma.rb, or rails s"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "config/puma.rb",
         "how": "the Puma configuration loads config/dotenv.rb and the redis_server and sidekiq_embed plugins"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/puma/plugin/sidekiq_embed.rb::start_sidekiq!",
         "how": "Sidekiq embedded in the Puma process"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "Rakefile",
         "how": "rake tasks of Rails and shakapacker"
       },
@@ -3159,21 +3165,21 @@
     ],
     "scheduled": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "ProcessSubmissionExpiredJob at the submission's expire_at",
         "symbol": "app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform",
         "at": "lib/submissions/create_from_submitters.rb:185",
         "every": "once per submission (perform_at); also from lib/submissions.rb, lib/submitters/start_form.rb and the submissions API"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "retry of a webhook delivery after 2^attempt minutes",
         "symbol": "app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform",
         "at": "app/jobs/send_form_completed_webhook_request_job.rb:35",
         "every": "perform_in, in each of the 11 webhook jobs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "check that the forked redis-server is alive",
         "symbol": "lib/puma/plugin/redis_server.rb::monitor_redis",
         "at": "lib/puma/plugin/redis_server.rb:29",
@@ -3182,127 +3188,127 @@
     ],
     "event": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.perform",
         "at": "lib/submitters/submit_values.rb:41"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/process_submission_expired_job.rb::ProcessSubmissionExpiredJob.perform",
         "at": "lib/submissions.rb:140"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/send_submitter_invitation_email_job.rb::SendSubmitterInvitationEmailJob.perform",
         "at": "lib/submitters.rb:195"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/send_submitter_verification_email_job.rb::SendSubmitterVerificationEmailJob.perform",
         "at": "app/controllers/submit_form_email_2fas_controller.rb:45"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/send_confirmation_instructions_job.rb::SendConfirmationInstructionsJob.perform",
         "at": "app/controllers/profile_controller.rb:13"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/reindex_all_search_entries_job.rb::ReindexAllSearchEntriesJob.perform",
         "at": "app/controllers/search_entries_reindex_controller.rb:7"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue",
         "symbol": "app/jobs/reindex_search_entry_job.rb::ReindexSearchEntryJob.perform",
         "at": "lib/search_entries.rb:23"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "Sidekiq job of the default queue, without retry",
         "symbol": "app/jobs/send_test_webhook_request_job.rb::SendTestWebhookRequestJob.perform",
         "at": "app/controllers/webhook_settings_controller.rb:71"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, form.started",
         "symbol": "app/jobs/send_form_started_webhook_request_job.rb::SendFormStartedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:5"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, form.completed",
         "symbol": "app/jobs/send_form_completed_webhook_request_job.rb::SendFormCompletedWebhookRequestJob.perform",
         "at": "app/jobs/process_submitter_completion_job.rb:105"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, form.declined",
         "symbol": "app/jobs/send_form_declined_webhook_request_job.rb::SendFormDeclinedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:7"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, form.viewed",
         "symbol": "app/jobs/send_form_viewed_webhook_request_job.rb::SendFormViewedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:8"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, submission.created",
         "symbol": "app/jobs/send_submission_created_webhook_request_job.rb::SendSubmissionCreatedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:9"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, submission.completed",
         "symbol": "app/jobs/send_submission_completed_webhook_request_job.rb::SendSubmissionCompletedWebhookRequestJob.perform",
         "at": "app/jobs/process_submitter_completion_job.rb:114"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, submission.expired",
         "symbol": "app/jobs/send_submission_expired_webhook_request_job.rb::SendSubmissionExpiredWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:11"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, submission.archived",
         "symbol": "app/jobs/send_submission_archived_webhook_request_job.rb::SendSubmissionArchivedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:12"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, template.created",
         "symbol": "app/jobs/send_template_created_webhook_request_job.rb::SendTemplateCreatedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:13"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, template.updated",
         "symbol": "app/jobs/send_template_updated_webhook_request_job.rb::SendTemplateUpdatedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:14"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "webhooks queue, template.archived",
         "symbol": "app/jobs/send_template_archived_webhook_request_job.rb::SendTemplateArchivedWebhookRequestJob.perform",
         "at": "lib/webhook_urls.rb:15"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "deliver_later! of the mailers (queue mailers)",
         "symbol": "app/mailers/application_mailer.rb::ApplicationMailer",
         "at": "app/jobs/process_submitter_completion_job.rb:139"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "what": "migrations at each production boot, unless RUN_MIGRATIONS is false",
         "at": "config/initializers/migrate.rb:4"
       },
@@ -3321,61 +3327,61 @@
     ],
     "hook": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/application_controller.rb::ApplicationController.maybe_redirect_to_setup",
         "at": "app/controllers/application_controller.rb:13",
         "runs": "before an action of a visitor who is not signed in: to /setup while no user exists"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/application_controller.rb::ApplicationController",
         "at": "app/controllers/application_controller.rb:14",
         "runs": "Devise authenticate_user! before every action that does not skip it"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/api/api_base_controller.rb::Api::ApiBaseController.authenticate_user!",
         "at": "app/controllers/api/api_base_controller.rb:15",
         "runs": "before every API action that does not skip it"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/mcp/mcp_base_controller.rb::Mcp::McpBaseController.verify_mcp_enabled!",
         "at": "app/controllers/mcp/mcp_base_controller.rb:8",
         "runs": "before every MCP request"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/normalize_client_ip_middleware.rb::NormalizeClientIpMiddleware",
         "at": "config/application.rb:56",
         "runs": "Rack middleware on every request"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/api_path_consider_json_middleware.rb::ApiPathConsiderJsonMiddleware",
         "at": "config/application.rb:57",
         "runs": "Rack middleware on every request"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "app/controllers/errors_controller.rb::ErrorsController.show",
         "at": "config/application.rb:48",
         "runs": "exceptions_app of an unhandled error"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/action_mailer_configs_interceptor.rb::ActionMailerConfigsInterceptor.delivering_email",
         "at": "app/mailers/application_mailer.rb:7",
         "runs": "before every e-mail"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/action_mailer_events_observer.rb::ActionMailerEventsObserver.delivered_email",
         "at": "app/mailers/application_mailer.rb:11",
         "runs": "after every e-mail"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "symbol": "lib/load_active_storage_configs.rb::LoadActiveStorageConfigs.call",
         "at": "config/initializers/active_storage.rb:70",
         "runs": "at boot: the storage service of the settings"
@@ -3383,53 +3389,53 @@
     ],
     "test": [
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/jobs/process_submission_expired_job_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/jobs/process_submitter_completion_job_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/jobs/send_form_completed_webhook_request_job_spec.rb",
         "runner": "rspec",
         "also": "10 more spec files of the webhook jobs in spec/jobs"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/lib/params/base_validator_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/requests/forms_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/requests/submissions_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/requests/submitters_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/requests/templates_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/requests/tools_spec.rb",
         "runner": "rspec"
       },
       {
-        "module": ".",
+        "module": ".@bundler",
         "at": "spec/system/sign_in_spec.rb",
         "runner": "rspec",
         "drives": "the pages, with Capybara and Cuprite; 21 more spec files in spec/system"

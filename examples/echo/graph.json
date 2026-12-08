@@ -58,7 +58,7 @@
         "testify",
         "golang.org/x/net",
         "make",
-        "github-actions",
+        "github.actions",
         "codecov",
         "golint",
         "staticcheck",
@@ -74,8 +74,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Echo, a Go web framework library: router, context and binding, HTTP server, middleware and test helpers."
+      "description": "Echo, a Go web framework library: router, context and binding, HTTP server, middleware and test helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

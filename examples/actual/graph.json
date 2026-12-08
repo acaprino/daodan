@@ -56,8 +56,10 @@
         "declared_in": "package.json"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Yarn workspace root of Actual Budget with the lage, lint and packaging scripts for its packages."
+      "description": "Yarn workspace root of Actual Budget with the lage, lint and packaging scripts for its packages.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@actual-app/api",
@@ -91,8 +93,10 @@
         "declared_in": "packages/api/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Node API package that loads the Actual engine to read and change budgets from code."
+      "description": "Node API package that loads the Actual engine to read and change budgets from code.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@actual-app/ci-actions",
@@ -118,8 +122,10 @@
         "declared_in": "packages/ci-actions/package.json"
       },
       "runnable": false,
-      "type": "tooling",
-      "description": "Scripts of the repository's CI workflows: release notes, migration checks, package versions and bundle stats."
+      "description": "Scripts of the repository's CI workflows: release notes, migration checks, package versions and bundle stats.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@actual-app/cli",
@@ -152,8 +158,10 @@
         "declared_in": "packages/cli/package.json"
       },
       "runnable": true,
-      "type": "cli",
-      "description": "Command line of Actual Budget that reads and changes budgets on a sync server through the API."
+      "description": "Command line of Actual Budget that reads and changes budgets on a sync server through the API.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@actual-app/components",
@@ -192,8 +200,10 @@
         "declared_in": "packages/component-library/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "React component library of the Actual interface, with its icons and Storybook catalogue."
+      "description": "React component library of the Actual interface, with its icons and Storybook catalogue.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@actual-app/crdt",
@@ -220,8 +230,10 @@
         "declared_in": "packages/crdt/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "CRDT primitives of Actual's sync: Merkle trie, timestamps and protobuf messages."
+      "description": "CRDT primitives of Actual's sync: Merkle trie, timestamps and protobuf messages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@actual-app/web",
@@ -273,8 +285,12 @@
         "declared_in": "packages/desktop-client/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React web client of Actual Budget, also the page loaded by the desktop and mobile shells."
+      "description": "React web client of Actual Budget, also the page loaded by the desktop and mobile shells.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "desktop-electron",
@@ -312,8 +328,12 @@
         "declared_in": "packages/desktop-electron/package.json"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "Electron desktop shell of Actual that runs the engine and the embedded server and loads the web client."
+      "description": "Electron desktop shell of Actual that runs the engine and the embedded server and loads the web client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "docs",
@@ -343,8 +363,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "Docusaurus documentation site of Actual Budget."
+      "description": "Docusaurus documentation site of Actual Budget.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "eslint-plugin-actual",
@@ -367,8 +389,10 @@
         "declared_in": "packages/eslint-plugin-actual/package.json"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "Custom lint rules of the repository for ESLint and oxlint."
+      "description": "Custom lint rules of the repository for ESLint and oxlint.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@actual-app/core",
@@ -408,8 +432,10 @@
         "declared_in": "packages/loot-core/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Budgeting engine of Actual (loot-core): database, sync, rules, importers and the server handlers the clients call."
+      "description": "Budgeting engine of Actual (loot-core): database, sync, rules, importers and the server handlers the clients call.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "mobile-client",
@@ -432,9 +458,14 @@
         "port": 3001
       },
       "test": null,
-      "runnable": false,
-      "type": "workspace",
-      "description": "Capacitor project that stages the web client and holds the Android and iOS native shells with their scripts."
+      "runnable": true,
+      "description": "Capacitor project that stages the web client and holds the Android and iOS native shells with their scripts.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android",
+        "ios"
+      ]
     },
     {
       "name": null,
@@ -465,8 +496,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle project of the Android shell."
+      "description": "Root Gradle project of the Android shell.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "app",
@@ -496,8 +529,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "android",
-      "description": "Android app of Actual: the Capacitor activity that hosts the web client."
+      "description": "Android app of Actual: the Capacitor activity that hosts the web client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": null,
@@ -527,8 +564,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "iOS app of Actual: the Capacitor Xcode project that hosts the web client."
+      "description": "iOS app of Actual: the Capacitor Xcode project that hosts the web client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "plugins-service",
@@ -548,8 +589,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
-      "description": "Service worker loaded by the web client to serve plugin files."
+      "description": "Service worker loaded by the web client to serve plugin files.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@actual-app/sync-server",
@@ -608,8 +651,12 @@
         "declared_in": "packages/sync-server/package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Express sync server of Actual that stores budget files, syncs changes, links banks and serves the web client."
+      "description": "Express sync server of Actual that stores budget files, syncs changes, links banks and serves the web client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@actual-app/vite-plugin-peggy",
@@ -628,124 +675,145 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "plugin",
-      "description": "Vite plugin that compiles Peggy grammars into ES modules."
+      "description": "Vite plugin that compiles Peggy grammars into ES modules.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@actual-app/api",
       "to": "@actual-app/core",
-      "kind": "workspace dependency",
-      "at": "packages/api/package.json:58"
+      "kind": "dependency",
+      "at": "packages/api/package.json:58",
+      "via": "workspace dependency"
     },
     {
       "from": "@actual-app/api",
       "to": "@actual-app/crdt",
-      "kind": "workspace dependency",
-      "at": "packages/api/package.json:59"
+      "kind": "dependency",
+      "at": "packages/api/package.json:59",
+      "via": "workspace dependency"
     },
     {
       "from": "@actual-app/api",
       "to": "@actual-app/vite-plugin-peggy",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/api/package.json:65"
+      "kind": "dev-dependency",
+      "at": "packages/api/package.json:65",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "@actual-app/cli",
       "to": "@actual-app/api",
-      "kind": "workspace dependency",
-      "at": "packages/cli/package.json:35"
+      "kind": "dependency",
+      "at": "packages/cli/package.json:35",
+      "via": "workspace dependency"
     },
     {
       "from": "@actual-app/web",
       "to": "@actual-app/components",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/desktop-client/package.json:153"
+      "kind": "dev-dependency",
+      "at": "packages/desktop-client/package.json:153",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "@actual-app/web",
       "to": "@actual-app/core",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/desktop-client/package.json:154"
+      "kind": "dev-dependency",
+      "at": "packages/desktop-client/package.json:154",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "@actual-app/web",
       "to": "plugins-service",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/desktop-client/package.json:204"
+      "kind": "dev-dependency",
+      "at": "packages/desktop-client/package.json:204",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/sync-server",
-      "kind": "workspace dependency",
-      "at": "packages/desktop-electron/package.json:21"
+      "kind": "dependency",
+      "at": "packages/desktop-electron/package.json:21",
+      "via": "workspace dependency"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/core",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/desktop-electron/package.json:25"
+      "kind": "dev-dependency",
+      "at": "packages/desktop-electron/package.json:25",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/web",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/desktop-electron/package.json:26"
+      "kind": "dev-dependency",
+      "at": "packages/desktop-electron/package.json:26",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "docs",
       "to": "@actual-app/ci-actions",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/docs/package.json:33"
+      "kind": "dev-dependency",
+      "at": "packages/docs/package.json:33",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "@actual-app/core",
       "to": "@actual-app/crdt",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/loot-core/package.json:218"
+      "kind": "dev-dependency",
+      "at": "packages/loot-core/package.json:218",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "@actual-app/core",
       "to": "@actual-app/vite-plugin-peggy",
-      "kind": "workspace dependency (dev)",
-      "at": "packages/loot-core/package.json:219"
+      "kind": "dev-dependency",
+      "at": "packages/loot-core/package.json:219",
+      "via": "workspace dependency (dev)"
     },
     {
       "from": "mobile-client",
       "to": "@actual-app/web",
-      "kind": "workspace dependency",
-      "at": "packages/mobile-client/package.json:21"
+      "kind": "dependency",
+      "at": "packages/mobile-client/package.json:21",
+      "via": "workspace dependency"
     },
     {
       "from": "@actual-app/sync-server",
       "to": "@actual-app/crdt",
-      "kind": "workspace dependency",
-      "at": "packages/sync-server/package.json:91"
+      "kind": "dependency",
+      "at": "packages/sync-server/package.json:91",
+      "via": "workspace dependency"
     },
     {
       "from": "@actual-app/sync-server",
       "to": "@actual-app/web",
-      "kind": "workspace dependency (its build is the web root)",
-      "at": "packages/sync-server/package.json:92"
+      "kind": "dependency",
+      "at": "packages/sync-server/package.json:92",
+      "via": "workspace dependency (its build is the web root)"
     },
     {
       "from": "actual",
       "to": "eslint-plugin-actual",
-      "kind": "lint plugin by path",
-      "at": ".oxlintrc.json:7"
+      "kind": "build-dependency",
+      "at": ".oxlintrc.json:7",
+      "via": "lint plugin by path"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/sync-server",
-      "kind": "process",
-      "at": "packages/desktop-electron/index.ts:464"
+      "kind": "launches",
+      "at": "packages/desktop-electron/index.ts:464",
+      "via": "process"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/core",
-      "kind": "process",
-      "at": "packages/desktop-electron/server.ts:74"
+      "kind": "launches",
+      "at": "packages/desktop-electron/server.ts:74",
+      "via": "process"
     },
     {
       "from": "@actual-app/core",
@@ -756,32 +824,37 @@
     {
       "from": "@actual-app/web",
       "to": "@actual-app/core",
-      "kind": "message (Web Worker)",
-      "at": "packages/loot-core/src/platform/client/connection/index.ts:177"
+      "kind": "message",
+      "at": "packages/loot-core/src/platform/client/connection/index.ts:177",
+      "via": "message (Web Worker)"
     },
     {
       "from": "desktop-electron",
       "to": "@actual-app/core",
-      "kind": "message (utility process)",
-      "at": "packages/desktop-electron/index.ts:875"
+      "kind": "message",
+      "at": "packages/desktop-electron/index.ts:875",
+      "via": "message (utility process)"
     },
     {
       "from": "packages/mobile-client/android",
       "to": "app",
-      "kind": "gradle include",
-      "at": "packages/mobile-client/android/settings.gradle:1"
+      "kind": "dependency",
+      "at": "packages/mobile-client/android/settings.gradle:1",
+      "via": "gradle include"
     },
     {
       "from": "mobile-client",
       "to": "packages/mobile-client/android",
-      "kind": "capacitor platform",
-      "at": "packages/mobile-client/package.json:11"
+      "kind": "dependency",
+      "at": "packages/mobile-client/package.json:11",
+      "via": "capacitor platform"
     },
     {
       "from": "mobile-client",
       "to": "packages/mobile-client/ios/App",
-      "kind": "capacitor platform",
-      "at": "packages/mobile-client/package.json:10"
+      "kind": "dependency",
+      "at": "packages/mobile-client/package.json:10",
+      "via": "capacitor platform"
     }
   ],
   "externals": [

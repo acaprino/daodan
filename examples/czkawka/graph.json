@@ -3,6 +3,21 @@
   "case": "czkawka",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of czkawka."
+    },
+    {
       "name": "czkawka_core",
       "root": "czkawka_core",
       "tool": "cargo",
@@ -56,8 +71,10 @@
         "ffprobe"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end."
+      "description": "Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "czkawka_cli",
@@ -85,8 +102,10 @@
         "ctrlc"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line front end of Czkawka."
+      "description": "Command-line front end of Czkawka.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "czkawka_gui",
@@ -125,8 +144,12 @@
         "winapi"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "GTK 4 desktop front end of Czkawka."
+      "description": "GTK 4 desktop front end of Czkawka.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "krokiet",
@@ -170,8 +193,12 @@
         "open"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Slint desktop front end of Czkawka Core."
+      "description": "Slint desktop front end of Czkawka Core.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "cedinia",
@@ -224,8 +251,12 @@
         "fluent"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Touch-friendly Android front end of Czkawka Core, written with Slint."
+      "description": "Touch-friendly Android front end of Czkawka Core, written with Slint.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": "ci_tester",
@@ -245,8 +276,10 @@
         "handsome-logger"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Regression test runner that drives a compiled czkawka_cli binary over a set of test files."
+      "description": "Regression test runner that drives a compiled czkawka_cli binary over a set of test files.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "e2e",
@@ -266,8 +299,10 @@
         "imagemagick"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11."
+      "description": "End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "add_icon_exe",
@@ -283,8 +318,10 @@
         "editpe"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it."
+      "description": "Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "test_compilation_speed_size",
@@ -310,8 +347,10 @@
         "matplotlib"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Developer tool that measures the compilation time and binary size of a Rust project under different configurations."
+      "description": "Developer tool that measures the compilation time and binary size of a Rust project under different configurations.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "test_image_perf",
@@ -332,8 +371,10 @@
         "strum"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Developer benchmark of image decoding, resizing and hashing over a folder of images."
+      "description": "Developer benchmark of image decoding, resizing and hashing over a folder of images.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "test_read_perf",
@@ -353,8 +394,10 @@
         "strum"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Developer benchmark of file read throughput with different buffer strategies."
+      "description": "Developer benchmark of file read throughput with different buffer strategies.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": ":",
@@ -379,8 +422,10 @@
         "kotlin"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app."
+      "description": "Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -406,8 +451,10 @@
         "kotlin"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle."
+      "description": "Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "test",
@@ -444,64 +491,75 @@
         "bash"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation."
+      "description": "Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "czkawka_cli",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "czkawka_cli/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "czkawka_cli/Cargo.toml:16",
+      "via": "path dependency"
     },
     {
       "from": "czkawka_gui",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "czkawka_gui/Cargo.toml:33"
+      "kind": "dependency",
+      "declared_in": "czkawka_gui/Cargo.toml:33",
+      "via": "path dependency"
     },
     {
       "from": "krokiet",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "krokiet/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "krokiet/Cargo.toml:13",
+      "via": "path dependency"
     },
     {
       "from": "cedinia",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "cedinia/Cargo.toml:19"
+      "kind": "dependency",
+      "declared_in": "cedinia/Cargo.toml:19",
+      "via": "path dependency"
     },
     {
       "from": "test_image_perf",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "misc/test_image_perf/Cargo.toml:7"
+      "kind": "dependency",
+      "declared_in": "misc/test_image_perf/Cargo.toml:7",
+      "via": "path dependency"
     },
     {
       "from": "test_read_perf",
       "to": "czkawka_core",
-      "kind": "path dependency",
-      "declared_in": "misc/test_read_perf/Cargo.toml:7"
+      "kind": "dependency",
+      "declared_in": "misc/test_read_perf/Cargo.toml:7",
+      "via": "path dependency"
     },
     {
       "from": "ci_tester",
       "to": "czkawka_cli",
-      "kind": "subprocess test target",
-      "declared_in": "ci_tester/src/main.rs:205"
+      "kind": "launches",
+      "declared_in": "ci_tester/src/main.rs:205",
+      "via": "subprocess test target"
     },
     {
       "from": "e2e",
       "to": "krokiet",
-      "kind": "subprocess test target",
-      "declared_in": "e2e/src/krokiet.rs:34"
+      "kind": "launches",
+      "declared_in": "e2e/src/krokiet.rs:34",
+      "via": "subprocess test target"
     },
     {
       "from": ":app",
       "to": "cedinia",
-      "kind": "prebuilt cdylib packaging (libcedinia.so)",
-      "declared_in": "cedinia/android/app/build.gradle.kts:6"
+      "kind": "dependency",
+      "declared_in": "cedinia/android/app/build.gradle.kts:6",
+      "via": "prebuilt cdylib packaging (libcedinia.so)"
     }
   ],
   "externals": [

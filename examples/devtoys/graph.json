@@ -34,8 +34,10 @@
         "nuget"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Extension SDK of DevToys: the contracts and GUI and CLI primitives that tools and plugins are written against."
+      "description": "Extension SDK of DevToys: the contracts and GUI and CLI primitives that tools and plugins are written against.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DevToys.Core",
@@ -68,8 +70,10 @@
         "system-text-json"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared runtime of DevToys: MEF plugin loading, tool discovery, settings and logging."
+      "description": "Shared runtime of DevToys: MEF plugin loading, tool discovery, settings and logging.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DevToys.Localization",
@@ -101,8 +105,10 @@
         "mef"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Localized string resources of DevToys with generated accessors."
+      "description": "Localized string resources of DevToys with generated accessors.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DevToys.Business",
@@ -134,8 +140,10 @@
         "mef"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "View models and business logic of the DevToys GUI."
+      "description": "View models and business logic of the DevToys GUI.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DevToys.Blazor",
@@ -177,8 +185,10 @@
         "gulp"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Razor class library with the Blazor user interface of DevToys, hosted in the web view of each desktop shell."
+      "description": "Razor class library with the Blazor user interface of DevToys, hosted in the web view of each desktop shell.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "devtoys",
@@ -213,8 +223,10 @@
         "split-grid"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "npm, Gulp, Rollup and Sass pipeline that compiles the JavaScript and CSS assets of DevToys.Blazor."
+      "description": "npm, Gulp, Rollup and Sass pipeline that compiles the JavaScript and CSS assets of DevToys.Blazor.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "DevToys.Windows",
@@ -255,8 +267,12 @@
         "declared_in": ".vscode/tasks.json:119"
       },
       "runnable": true,
-      "type": "windows",
-      "description": "Windows desktop shell of DevToys: a WPF window hosting the Blazor UI in WebView2."
+      "description": "Windows desktop shell of DevToys: a WPF window hosting the Blazor UI in WebView2.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "DevToys.MacOS",
@@ -299,8 +315,12 @@
         "declared_in": ".vscode/tasks.json:104"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "macOS desktop shell of DevToys: an AppKit window hosting the Blazor UI in WKWebView."
+      "description": "macOS desktop shell of DevToys: an AppKit window hosting the Blazor UI in WKWebView.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "DevToys.Linux",
@@ -338,8 +358,12 @@
         "declared_in": ".vscode/tasks.json:89"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Linux desktop shell of DevToys: a GTK4 window hosting the Blazor UI in WebKitGTK."
+      "description": "Linux desktop shell of DevToys: a GTK4 window hosting the Blazor UI in WebKitGTK.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "DevToys.CLI",
@@ -370,8 +394,10 @@
         "mef"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Command line of DevToys that runs the command-line tools of the loaded extensions."
+      "description": "Command line of DevToys that runs the command-line tools of the loaded extensions.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "DevToys.UnitTests",
@@ -410,8 +436,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the DevToys API, core, business logic, Blazor components and CLI."
+      "description": "xUnit tests of the DevToys API, core, business logic, Blazor components and CLI.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "ResxHelperGenerator",
@@ -440,8 +468,10 @@
         "roslyn-source-generator"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Roslyn source generator that writes strongly typed accessors for the .resx resources."
+      "description": "Roslyn source generator that writes strongly typed accessors for the .resx resources.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "_build",
@@ -471,8 +501,10 @@
         "serilog"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "NUKE build project that restores, builds, tests, packs and publishes DevToys."
+      "description": "NUKE build project that restores, builds, tests, packs and publishes DevToys.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -497,8 +529,9 @@
     {
       "from": "DevToys.Localization",
       "to": "ResxHelperGenerator",
-      "kind": "analyzer-assembly",
-      "declared_in": "src/app/dev/DevToys.Localization/DevToys.Localization.csproj:87"
+      "kind": "dependency",
+      "declared_in": "src/app/dev/DevToys.Localization/DevToys.Localization.csproj:87",
+      "via": "analyzer-assembly"
     },
     {
       "from": "DevToys.Business",
@@ -545,8 +578,9 @@
     {
       "from": "DevToys.Blazor",
       "to": "devtoys",
-      "kind": "msbuild-exec",
-      "declared_in": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124"
+      "kind": "launches",
+      "declared_in": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj:124",
+      "via": "msbuild-exec"
     },
     {
       "from": "DevToys.Windows",
@@ -575,8 +609,9 @@
     {
       "from": "DevToys.MacOS",
       "to": "DevToys.Windows",
-      "kind": "linked-content",
-      "declared_in": "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj:75"
+      "kind": "dependency",
+      "declared_in": "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj:75",
+      "via": "linked-content"
     },
     {
       "from": "DevToys.Linux",
@@ -593,8 +628,9 @@
     {
       "from": "DevToys.Linux",
       "to": "DevToys.Windows",
-      "kind": "linked-content",
-      "declared_in": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj:29"
+      "kind": "dependency",
+      "declared_in": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj:29",
+      "via": "linked-content"
     },
     {
       "from": "DevToys.CLI",

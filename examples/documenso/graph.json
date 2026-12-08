@@ -78,8 +78,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "npm workspace root that holds the apps and packages, with turbo scripts for development, database setup, translations and the end-to-end run."
+      "description": "npm workspace root that holds the apps and packages, with turbo scripts for development, database setup, translations and the end-to-end run.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@documenso/docs",
@@ -115,8 +117,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "Next.js and Fumadocs documentation site of Documenso."
+      "description": "Next.js and Fumadocs documentation site of Documenso.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "@documenso/openpage-api",
@@ -145,8 +149,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Next.js API that serves Documenso's public open-page statistics on port 3003."
+      "description": "Next.js API that serves Documenso's public open-page statistics on port 3003.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@documenso/remix",
@@ -190,8 +196,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "The Documenso web application: React Router pages served with a Hono server for signing documents."
+      "description": "The Documenso web application: React Router pages served with a Hono server for signing documents.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@documenso/api",
@@ -212,8 +222,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "ts-rest contract and Hono handlers of Documenso's public REST API, mounted in the server."
+      "description": "ts-rest contract and Hono handlers of Documenso's public REST API, mounted in the server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/app-tests",
@@ -235,8 +247,10 @@
         "needs": "a running server with a seeded database"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end tests that drive the web app, its API and tRPC routes against a seeded database."
+      "description": "Playwright end-to-end tests that drive the web app, its API and tRPC routes against a seeded database.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@documenso/assets",
@@ -249,8 +263,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Shared static files: images, fonts, icons and PDF fixtures."
+      "description": "Shared static files: images, fonts, icons and PDF fixtures.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@documenso/auth",
@@ -269,8 +285,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Hono authentication routes and session handling, including email, passkey and OAuth/OIDC sign-in."
+      "description": "Hono authentication routes and session handling, including email, passkey and OAuth/OIDC sign-in.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/ee",
@@ -293,8 +311,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Enterprise-edition server code: billing with Stripe, licensing and qualified remote signing."
+      "description": "Enterprise-edition server code: billing with Stripe, licensing and qualified remote signing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/email",
@@ -324,8 +344,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "React Email templates, renderer and mail transports that send Documenso's e-mails, with a preview app."
+      "description": "React Email templates, renderer and mail transports that send Documenso's e-mails, with a preview app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/lib",
@@ -364,8 +386,10 @@
         "declared_in": "packages/lib/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Core server and client library of Documenso: documents, envelopes, jobs, PDF handling and shared utilities."
+      "description": "Core server and client library of Documenso: documents, envelopes, jobs, PDF handling and shared utilities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/prisma",
@@ -394,8 +418,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Prisma schema, migrations, generated client and seed scripts of the Postgres database."
+      "description": "Prisma schema, migrations, generated client and seed scripts of the Postgres database.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/signing",
@@ -419,8 +445,10 @@
         "needs": "nothing to run: the package has no test file and does not declare vitest"
       },
       "runnable": false,
-      "type": "library",
-      "description": "PDF signing transports: local certificate and Google Cloud KMS signing."
+      "description": "PDF signing transports: local certificate and Google Cloud KMS signing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/tailwind-config",
@@ -439,8 +467,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Shared Tailwind CSS preset of the workspace."
+      "description": "Shared Tailwind CSS preset of the workspace.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@documenso/trpc",
@@ -462,8 +492,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "tRPC routers and client of the web app's internal API."
+      "description": "tRPC routers and client of the web app's internal API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@documenso/tsconfig",
@@ -480,8 +512,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Shared TypeScript configurations of the workspace."
+      "description": "Shared TypeScript configurations of the workspace.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@documenso/ui",
@@ -514,118 +548,138 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Shared React UI components built on Radix UI and Tailwind."
+      "description": "Shared React UI components built on Radix UI and Tailwind.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@documenso/root",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "package.json:107"
+      "kind": "dependency",
+      "at": "package.json:107",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/openpage-api",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "apps/openpage-api/package.json:13"
+      "kind": "dependency",
+      "at": "apps/openpage-api/package.json:13",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/api",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:18"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:18",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/assets",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:19"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:19",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/auth",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:20"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:20",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/ee",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:21"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:21",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:22"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:22",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:23"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:23",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/tailwind-config",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:24"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:24",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/trpc",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:25"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:25",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/remix",
       "to": "@documenso/ui",
-      "kind": "npm workspace dependency",
-      "at": "apps/remix/package.json:26"
+      "kind": "dependency",
+      "at": "apps/remix/package.json:26",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/api/package.json:16"
+      "kind": "dependency",
+      "at": "packages/api/package.json:16",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/api/package.json:17"
+      "kind": "dependency",
+      "at": "packages/api/package.json:17",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/api/v1/implementation.ts:1"
+      "kind": "dependency",
+      "at": "packages/api/v1/implementation.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/remix",
-      "kind": "type import without a declared dependency",
-      "at": "packages/api/hono.ts:9"
+      "kind": "dependency",
+      "at": "packages/api/hono.ts:9",
+      "via": "type import without a declared dependency"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/trpc",
-      "kind": "import without a declared dependency",
-      "at": "packages/api/v1/contract.ts:4"
+      "kind": "dependency",
+      "at": "packages/api/v1/contract.ts:4",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/app-tests/package.json:15"
+      "kind": "dependency",
+      "at": "packages/app-tests/package.json:15",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/app-tests/package.json:16"
+      "kind": "dependency",
+      "at": "packages/app-tests/package.json:16",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/app-tests",
@@ -637,278 +691,324 @@
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/auth",
-      "kind": "import without a declared dependency",
-      "at": "packages/app-tests/e2e/api/v2/unauthorized-api-access/api-access-content-image.spec.ts:1"
+      "kind": "dependency",
+      "at": "packages/app-tests/e2e/api/v2/unauthorized-api-access/api-access-content-image.spec.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/trpc",
-      "kind": "import without a declared dependency",
-      "at": "packages/app-tests/e2e/api/trpc/create-embedding-envelope-contents.spec.ts:13"
+      "kind": "dependency",
+      "at": "packages/app-tests/e2e/api/trpc/create-embedding-envelope-contents.spec.ts:13",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/app-tests/e2e/envelopes/envelope-contents-tsp-anchors-on-send.spec.ts:1"
+      "kind": "dependency",
+      "at": "packages/app-tests/e2e/envelopes/envelope-contents-tsp-anchors-on-send.spec.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/ui",
-      "kind": "import without a declared dependency",
-      "at": "packages/app-tests/constants/field-meta-pdf.ts:5"
+      "kind": "dependency",
+      "at": "packages/app-tests/constants/field-meta-pdf.ts:5",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/auth",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/auth/package.json:11"
+      "kind": "dependency",
+      "at": "packages/auth/package.json:11",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/auth",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/auth/package.json:12"
+      "kind": "dependency",
+      "at": "packages/auth/package.json:12",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/auth",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:1"
+      "kind": "dependency",
+      "at": "packages/auth/server/lib/utils/handle-oauth-organisation-callback-url.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/ee",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/ee/package.json:17"
+      "kind": "dependency",
+      "at": "packages/ee/package.json:17",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/ee",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/ee/package.json:18"
+      "kind": "dependency",
+      "at": "packages/ee/package.json:18",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/ee",
       "to": "@documenso/auth",
-      "kind": "import without a declared dependency",
-      "at": "packages/ee/server-only/lib/link-organisation-account.ts:1"
+      "kind": "dependency",
+      "at": "packages/ee/server-only/lib/link-organisation-account.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/ee",
       "to": "@documenso/email",
-      "kind": "import without a declared dependency",
-      "at": "packages/ee/server-only/lib/send-organisation-account-link-confirmation-email.ts:1"
+      "kind": "dependency",
+      "at": "packages/ee/server-only/lib/send-organisation-account-link-confirmation-email.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/email",
       "to": "@documenso/tailwind-config",
-      "kind": "npm workspace dependency",
-      "at": "packages/email/package.json:21"
+      "kind": "dependency",
+      "at": "packages/email/package.json:21",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/email",
       "to": "@documenso/tsconfig",
-      "kind": "npm workspace dependency",
-      "at": "packages/email/package.json:28"
+      "kind": "dependency",
+      "at": "packages/email/package.json:28",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/email",
       "to": "@documenso/lib",
-      "kind": "import without a declared dependency",
-      "at": "packages/email/mailer.ts:1"
+      "kind": "dependency",
+      "at": "packages/email/mailer.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/assets",
-      "kind": "npm workspace dependency",
-      "at": "packages/lib/package.json:27"
+      "kind": "dependency",
+      "at": "packages/lib/package.json:27",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/email",
-      "kind": "npm workspace dependency",
-      "at": "packages/lib/package.json:28"
+      "kind": "dependency",
+      "at": "packages/lib/package.json:28",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/lib/package.json:29"
+      "kind": "dependency",
+      "at": "packages/lib/package.json:29",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/signing",
-      "kind": "npm workspace dependency",
-      "at": "packages/lib/package.json:30"
+      "kind": "dependency",
+      "at": "packages/lib/package.json:30",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/auth",
-      "kind": "import without a declared dependency",
-      "at": "packages/lib/client-only/hooks/use-embed-popup-auth.ts:1"
+      "kind": "dependency",
+      "at": "packages/lib/client-only/hooks/use-embed-popup-auth.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/lib/jobs/definitions/internal/seal-document.handler.ts:3"
+      "kind": "dependency",
+      "at": "packages/lib/jobs/definitions/internal/seal-document.handler.ts:3",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/trpc",
-      "kind": "import without a declared dependency",
-      "at": "packages/lib/client-only/hooks/use-copy-share-link.ts:1"
+      "kind": "dependency",
+      "at": "packages/lib/client-only/hooks/use-copy-share-link.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/ui",
-      "kind": "import without a declared dependency",
-      "at": "packages/lib/advanced-fields-validation/validate-checkbox.ts:1"
+      "kind": "dependency",
+      "at": "packages/lib/advanced-fields-validation/validate-checkbox.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/remix",
-      "kind": "type import without a declared dependency",
-      "at": "packages/lib/universal/upload/put-file.ts:1"
+      "kind": "dependency",
+      "at": "packages/lib/universal/upload/put-file.ts:1",
+      "via": "type import without a declared dependency"
     },
     {
       "from": "@documenso/prisma",
       "to": "@documenso/lib",
-      "kind": "import without a declared dependency",
-      "at": "packages/prisma/seed/initial-seed.ts:12"
+      "kind": "dependency",
+      "at": "packages/prisma/seed/initial-seed.ts:12",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/prisma",
       "to": "@documenso/trpc",
-      "kind": "import without a declared dependency",
-      "at": "packages/prisma/seed/analytics-seed.ts:6"
+      "kind": "dependency",
+      "at": "packages/prisma/seed/analytics-seed.ts:6",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/prisma",
       "to": "@documenso/app-tests",
-      "kind": "import without a declared dependency",
-      "at": "packages/prisma/seed/initial-seed.ts:8"
+      "kind": "dependency",
+      "at": "packages/prisma/seed/initial-seed.ts:8",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/signing",
       "to": "@documenso/tsconfig",
-      "kind": "npm workspace dependency",
-      "at": "packages/signing/package.json:20"
+      "kind": "dependency",
+      "at": "packages/signing/package.json:20",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/signing",
       "to": "@documenso/lib",
-      "kind": "import without a declared dependency",
-      "at": "packages/signing/helpers/tsa.ts:1"
+      "kind": "dependency",
+      "at": "packages/signing/helpers/tsa.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/trpc/package.json:11"
+      "kind": "dependency",
+      "at": "packages/trpc/package.json:11",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/prisma",
-      "kind": "npm workspace dependency",
-      "at": "packages/trpc/package.json:12"
+      "kind": "dependency",
+      "at": "packages/trpc/package.json:12",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/auth",
-      "kind": "import without a declared dependency",
-      "at": "packages/trpc/server/context.ts:1"
+      "kind": "dependency",
+      "at": "packages/trpc/server/context.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/trpc/server/admin-router/create-stripe-customer.ts:1"
+      "kind": "dependency",
+      "at": "packages/trpc/server/admin-router/create-stripe-customer.ts:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/remix",
-      "kind": "type import without a declared dependency",
-      "at": "packages/trpc/server/context.ts:8"
+      "kind": "dependency",
+      "at": "packages/trpc/server/context.ts:8",
+      "via": "type import without a declared dependency"
     },
     {
       "from": "@documenso/ui",
       "to": "@documenso/tailwind-config",
-      "kind": "npm workspace dependency",
-      "at": "packages/ui/package.json:18"
+      "kind": "dependency",
+      "at": "packages/ui/package.json:18",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/ui",
       "to": "@documenso/tsconfig",
-      "kind": "npm workspace dependency",
-      "at": "packages/ui/package.json:19"
+      "kind": "dependency",
+      "at": "packages/ui/package.json:19",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/ui",
       "to": "@documenso/lib",
-      "kind": "npm workspace dependency",
-      "at": "packages/ui/package.json:27"
+      "kind": "dependency",
+      "at": "packages/ui/package.json:27",
+      "via": "npm workspace dependency"
     },
     {
       "from": "@documenso/ui",
       "to": "@documenso/ee",
-      "kind": "import without a declared dependency",
-      "at": "packages/ui/primitives/document-flow/add-signers.tsx:1"
+      "kind": "dependency",
+      "at": "packages/ui/primitives/document-flow/add-signers.tsx:1",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/ui",
       "to": "@documenso/trpc",
-      "kind": "import without a declared dependency",
-      "at": "packages/ui/components/document/document-share-button.tsx:5"
+      "kind": "dependency",
+      "at": "packages/ui/components/document/document-share-button.tsx:5",
+      "via": "import without a declared dependency"
     },
     {
       "from": "@documenso/tailwind-config",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/tailwind-config/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/tailwind-config/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/api",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/api/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/api/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/app-tests",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/app-tests/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/app-tests/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/auth",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/auth/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/auth/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/ee",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/ee/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/ee/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/lib",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/lib/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/lib/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/prisma",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/prisma/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/prisma/tsconfig.json:2",
+      "via": "tsconfig extends"
     },
     {
       "from": "@documenso/trpc",
       "to": "@documenso/tsconfig",
-      "kind": "tsconfig extends",
-      "at": "packages/trpc/tsconfig.json:2"
+      "kind": "config",
+      "at": "packages/trpc/tsconfig.json:2",
+      "via": "tsconfig extends"
     }
   ],
   "externals": [

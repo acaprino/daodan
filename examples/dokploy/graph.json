@@ -42,12 +42,14 @@
         "dotenv",
         "lint-staged",
         "docker",
-        "github-actions",
+        "github.actions",
         "bash"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "pnpm workspace root: the scripts that filter to the apps and the server package, Biome and the Dockerfiles."
+      "description": "pnpm workspace root: the scripts that filter to the apps and the server package, Biome and the Dockerfiles.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "dokploy",
@@ -81,7 +83,7 @@
         "react",
         "trpc",
         "trpc-openapi",
-        "tailwindcss",
+        "tailwind",
         "radix-ui",
         "shadcn",
         "drizzle-orm",
@@ -118,8 +120,12 @@
         "rclone"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The Dokploy web application: a Next.js interface on a custom HTTP and WebSocket server with the tRPC and OpenAPI API."
+      "description": "The Dokploy web application: a Next.js interface on a custom HTTP and WebSocket server with the tRPC and OpenAPI API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@dokploy/api",
@@ -155,8 +161,10 @@
         "docker"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Hono API of the cloud deployment queue, which runs the deployments as Inngest functions."
+      "description": "Hono API of the cloud deployment queue, which runs the deployments as Inngest functions.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@dokploy/schedules",
@@ -195,8 +203,10 @@
         "docker"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Hono API and BullMQ worker that schedule and run backups and other recurring jobs."
+      "description": "Hono API and BullMQ worker that schedule and run backups and other recurring jobs.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "@dokploy/server",
@@ -249,8 +259,10 @@
         "vector"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared server library of Dokploy: database schema, services, Docker, Traefik and provider utilities used by the apps."
+      "description": "Shared server library of Dokploy: database schema, services, Docker, Traefik and provider utilities used by the apps.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "emails",
@@ -267,11 +279,13 @@
         "typescript",
         "react",
         "react-email",
-        "tailwindcss"
+        "tailwind"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React Email templates of Dokploy's notifications, rendered by the server package when it sends them, with the React Email preview and export scripts."
+      "description": "React Email templates of Dokploy's notifications, rendered by the server package when it sends them, with the React Email preview and export scripts.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "github.com/mauriciogm/dokploy/apps/monitoring",
@@ -305,58 +319,68 @@
         "docker-cli"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Go Fiber monitoring agent that collects server and container metrics into SQLite and serves them over HTTP."
+      "description": "Go Fiber monitoring agent that collects server and container metrics into SQLite and serves them over HTTP.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "apps/dokploy",
       "to": "@dokploy/server",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/dokploy/package.json:70"
+      "kind": "dependency",
+      "declared_in": "apps/dokploy/package.json:70",
+      "via": "workspace-dependency"
     },
     {
       "from": "@dokploy/api",
       "to": "@dokploy/server",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/api/package.json:14"
+      "kind": "dependency",
+      "declared_in": "apps/api/package.json:14",
+      "via": "workspace-dependency"
     },
     {
       "from": "@dokploy/schedules",
       "to": "@dokploy/server",
-      "kind": "workspace-dependency",
-      "declared_in": "apps/schedules/package.json:11"
+      "kind": "dependency",
+      "declared_in": "apps/schedules/package.json:11",
+      "via": "workspace-dependency"
     },
     {
       "from": "@dokploy/server",
       "to": "emails",
-      "kind": "source-import",
-      "declared_in": "packages/server/src/verification/send-verification-email.tsx:1"
+      "kind": "dependency",
+      "declared_in": "packages/server/src/verification/send-verification-email.tsx:1",
+      "via": "source-import"
     },
     {
       "from": "apps/dokploy",
       "to": "@dokploy/api",
-      "kind": "http-call",
-      "declared_in": "apps/dokploy/server/utils/deploy.ts:11"
+      "kind": "http",
+      "declared_in": "apps/dokploy/server/utils/deploy.ts:11",
+      "via": "http-call"
     },
     {
       "from": "apps/dokploy",
       "to": "@dokploy/schedules",
-      "kind": "http-call",
-      "declared_in": "apps/dokploy/server/utils/backup.ts:30"
+      "kind": "http",
+      "declared_in": "apps/dokploy/server/utils/backup.ts:30",
+      "via": "http-call"
     },
     {
       "from": "apps/dokploy",
       "to": "github.com/mauriciogm/dokploy/apps/monitoring",
-      "kind": "http-call",
-      "declared_in": "apps/dokploy/server/api/routers/server.ts:750"
+      "kind": "http",
+      "declared_in": "apps/dokploy/server/api/routers/server.ts:750",
+      "via": "http-call"
     },
     {
       "from": "github.com/mauriciogm/dokploy/apps/monitoring",
       "to": "apps/dokploy",
-      "kind": "http-call",
-      "declared_in": "apps/monitoring/monitoring/monitor.go:191"
+      "kind": "http",
+      "declared_in": "apps/monitoring/monitoring/monitor.go:191",
+      "via": "http-call"
     }
   ],
   "externals": [
@@ -1066,7 +1090,7 @@
   "entry_points": {
     "route": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "*",
         "path": "/api/trpc/[trpc]",
         "literal": "createNextApiHandler",
@@ -1074,7 +1098,7 @@
         "at": "apps/dokploy/pages/api/trpc/[trpc].ts:6"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "*",
         "path": "/api/[...trpc]",
         "literal": "createOpenApiNextHandler",
@@ -1082,7 +1106,7 @@
         "at": "apps/dokploy/pages/api/[...trpc].ts:76"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "*",
         "path": "/api/auth/[...all]",
         "literal": "toNodeHandler",
@@ -1090,7 +1114,7 @@
         "at": "apps/dokploy/pages/api/auth/[...all].ts:9"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/health",
         "literal": "export default async function handler",
@@ -1098,7 +1122,7 @@
         "at": "apps/dokploy/pages/api/health.ts:3"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/connect/[token]",
         "literal": "req.method === \"GET\"",
@@ -1106,7 +1130,7 @@
         "at": "apps/dokploy/pages/api/connect/[token].ts:25"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/connect/[token]",
         "literal": "req.method === \"POST\"",
@@ -1114,7 +1138,7 @@
         "at": "apps/dokploy/pages/api/connect/[token].ts:74"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/deploy/[refreshToken]",
         "literal": "export default async function handler",
@@ -1122,7 +1146,7 @@
         "at": "apps/dokploy/pages/api/deploy/[refreshToken].ts:43"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/deploy/compose/[refreshToken]",
         "literal": "export default async function handler",
@@ -1130,7 +1154,7 @@
         "at": "apps/dokploy/pages/api/deploy/compose/[refreshToken].ts:26"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/deploy/github",
         "literal": "export default async function handler",
@@ -1138,7 +1162,7 @@
         "at": "apps/dokploy/pages/api/deploy/github.ts:51"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/providers/github/setup",
         "literal": "export default async function handler",
@@ -1146,7 +1170,7 @@
         "at": "apps/dokploy/pages/api/providers/github/setup.ts:22"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/providers/github/webhook",
         "literal": "export default async function handler",
@@ -1154,7 +1178,7 @@
         "at": "apps/dokploy/pages/api/providers/github/webhook.ts:3"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/providers/gitlab/authorize",
         "literal": "export default async function handler",
@@ -1162,7 +1186,7 @@
         "at": "apps/dokploy/pages/api/providers/gitlab/authorize.ts:9"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/providers/gitlab/callback",
         "literal": "export default async function handler",
@@ -1170,7 +1194,7 @@
         "at": "apps/dokploy/pages/api/providers/gitlab/callback.ts:9"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/providers/gitea/authorize",
         "literal": "export default async function handler",
@@ -1178,7 +1202,7 @@
         "at": "apps/dokploy/pages/api/providers/gitea/authorize.ts:6"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "GET",
         "path": "/api/providers/gitea/callback",
         "literal": "export default async function handler",
@@ -1186,7 +1210,7 @@
         "at": "apps/dokploy/pages/api/providers/gitea/callback.ts:34"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "POST",
         "path": "/api/stripe/webhook",
         "literal": "export default async function handler",
@@ -1194,49 +1218,49 @@
         "at": "apps/dokploy/pages/api/stripe/webhook.ts:47"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/drawer-logs",
         "handler": "apps/dokploy/server/wss/drawer-logs.ts::setupDrawerLogsWebSocketServer",
         "at": "apps/dokploy/server/wss/drawer-logs.ts:29"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/listen-deployment",
         "handler": "apps/dokploy/server/wss/listen-deployment.ts::setupDeploymentLogsWebSocketServer",
         "at": "apps/dokploy/server/wss/listen-deployment.ts:31"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/docker-container-logs",
         "handler": "apps/dokploy/server/wss/docker-container-logs.ts::setupDockerContainerLogsWebSocketServer",
         "at": "apps/dokploy/server/wss/docker-container-logs.ts:32"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/docker-container-terminal",
         "handler": "apps/dokploy/server/wss/docker-container-terminal.ts::setupDockerContainerTerminalWebSocketServer",
         "at": "apps/dokploy/server/wss/docker-container-terminal.ts:31"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/terminal",
         "handler": "apps/dokploy/server/wss/terminal.ts::setupTerminalWebSocketServer",
         "at": "apps/dokploy/server/wss/terminal.ts:87"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/sandbox-exec",
         "handler": "apps/dokploy/server/wss/sandbox-exec.ts::setupSandboxExecWebSocketServer",
         "at": "apps/dokploy/server/wss/sandbox-exec.ts:40"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "method": "WS",
         "path": "/listen-docker-stats-monitoring",
         "handler": "apps/dokploy/server/wss/docker-stats.ts::setupDockerStatsMonitoringSocketServer",
@@ -1351,337 +1375,337 @@
     ],
     "page": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/accept-invitation/[accept-invitation].tsx",
         "route": "/accept-invitation/[accept-invitation]",
         "at": "apps/dokploy/pages/accept-invitation/[accept-invitation].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/deployments.tsx",
         "route": "/dashboard/deployments",
         "at": "apps/dokploy/pages/dashboard/deployments.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/docker.tsx",
         "route": "/dashboard/docker",
         "at": "apps/dokploy/pages/dashboard/docker.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/home.tsx",
         "route": "/dashboard/home",
         "at": "apps/dokploy/pages/dashboard/home.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/monitoring.tsx",
         "route": "/dashboard/monitoring",
         "at": "apps/dokploy/pages/dashboard/monitoring.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/networks.tsx",
         "route": "/dashboard/networks",
         "at": "apps/dokploy/pages/dashboard/networks.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/overview.tsx",
         "route": "/dashboard/overview",
         "at": "apps/dokploy/pages/dashboard/overview.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/application/[applicationId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/application/[applicationId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/application/[applicationId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/compose/[composeId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/compose/[composeId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/compose/[composeId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/libsql/[libsqlId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/libsql/[libsqlId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/libsql/[libsqlId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mariadb/[mariadbId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/mariadb/[mariadbId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mariadb/[mariadbId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mongo/[mongoId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/mongo/[mongoId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mongo/[mongoId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mysql/[mysqlId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/mysql/[mysqlId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/mysql/[mysqlId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/postgres/[postgresId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/postgres/[postgresId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/postgres/[postgresId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/redis/[redisId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]/services/redis/[redisId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId]/services/redis/[redisId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId].tsx",
         "route": "/dashboard/project/[projectId]/environment/[environmentId]",
         "at": "apps/dokploy/pages/dashboard/project/[projectId]/environment/[environmentId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/projects.tsx",
         "route": "/dashboard/projects",
         "at": "apps/dokploy/pages/dashboard/projects.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/requests.tsx",
         "route": "/dashboard/requests",
         "at": "apps/dokploy/pages/dashboard/requests.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/sandboxes/[sandboxId].tsx",
         "route": "/dashboard/sandboxes/[sandboxId]",
         "at": "apps/dokploy/pages/dashboard/sandboxes/[sandboxId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/sandboxes/index.tsx",
         "route": "/dashboard/sandboxes",
         "at": "apps/dokploy/pages/dashboard/sandboxes/index.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/schedules.tsx",
         "route": "/dashboard/schedules",
         "at": "apps/dokploy/pages/dashboard/schedules.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/ai.tsx",
         "route": "/dashboard/settings/ai",
         "at": "apps/dokploy/pages/dashboard/settings/ai.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/audit-logs.tsx",
         "route": "/dashboard/settings/audit-logs",
         "at": "apps/dokploy/pages/dashboard/settings/audit-logs.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/billing.tsx",
         "route": "/dashboard/settings/billing",
         "at": "apps/dokploy/pages/dashboard/settings/billing.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/certificates.tsx",
         "route": "/dashboard/settings/certificates",
         "at": "apps/dokploy/pages/dashboard/settings/certificates.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/cloud-servers.tsx",
         "route": "/dashboard/settings/cloud-servers",
         "at": "apps/dokploy/pages/dashboard/settings/cloud-servers.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/deployments.tsx",
         "route": "/dashboard/settings/deployments",
         "at": "apps/dokploy/pages/dashboard/settings/deployments.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/destinations.tsx",
         "route": "/dashboard/settings/destinations",
         "at": "apps/dokploy/pages/dashboard/settings/destinations.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/dns/[dnsProviderId]/[zoneId].tsx",
         "route": "/dashboard/settings/dns/[dnsProviderId]/[zoneId]",
         "at": "apps/dokploy/pages/dashboard/settings/dns/[dnsProviderId]/[zoneId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/dns/[dnsProviderId].tsx",
         "route": "/dashboard/settings/dns/[dnsProviderId]",
         "at": "apps/dokploy/pages/dashboard/settings/dns/[dnsProviderId].tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/dns.tsx",
         "route": "/dashboard/settings/dns",
         "at": "apps/dokploy/pages/dashboard/settings/dns.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/git-providers.tsx",
         "route": "/dashboard/settings/git-providers",
         "at": "apps/dokploy/pages/dashboard/settings/git-providers.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/invoices.tsx",
         "route": "/dashboard/settings/invoices",
         "at": "apps/dokploy/pages/dashboard/settings/invoices.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/license.tsx",
         "route": "/dashboard/settings/license",
         "at": "apps/dokploy/pages/dashboard/settings/license.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/logs-and-metrics.tsx",
         "route": "/dashboard/settings/logs-and-metrics",
         "at": "apps/dokploy/pages/dashboard/settings/logs-and-metrics.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/notifications.tsx",
         "route": "/dashboard/settings/notifications",
         "at": "apps/dokploy/pages/dashboard/settings/notifications.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/profile.tsx",
         "route": "/dashboard/settings/profile",
         "at": "apps/dokploy/pages/dashboard/settings/profile.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/registry.tsx",
         "route": "/dashboard/settings/registry",
         "at": "apps/dokploy/pages/dashboard/settings/registry.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/secrets.tsx",
         "route": "/dashboard/settings/secrets",
         "at": "apps/dokploy/pages/dashboard/settings/secrets.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/server.tsx",
         "route": "/dashboard/settings/server",
         "at": "apps/dokploy/pages/dashboard/settings/server.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/servers.tsx",
         "route": "/dashboard/settings/servers",
         "at": "apps/dokploy/pages/dashboard/settings/servers.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/sessions.tsx",
         "route": "/dashboard/settings/sessions",
         "at": "apps/dokploy/pages/dashboard/settings/sessions.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/ssh-keys.tsx",
         "route": "/dashboard/settings/ssh-keys",
         "at": "apps/dokploy/pages/dashboard/settings/ssh-keys.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/sso.tsx",
         "route": "/dashboard/settings/sso",
         "at": "apps/dokploy/pages/dashboard/settings/sso.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/tags.tsx",
         "route": "/dashboard/settings/tags",
         "at": "apps/dokploy/pages/dashboard/settings/tags.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/users.tsx",
         "route": "/dashboard/settings/users",
         "at": "apps/dokploy/pages/dashboard/settings/users.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/settings/whitelabeling.tsx",
         "route": "/dashboard/settings/whitelabeling",
         "at": "apps/dokploy/pages/dashboard/settings/whitelabeling.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/swarm.tsx",
         "route": "/dashboard/swarm",
         "at": "apps/dokploy/pages/dashboard/swarm.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/dashboard/traefik.tsx",
         "route": "/dashboard/traefik",
         "at": "apps/dokploy/pages/dashboard/traefik.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/index.tsx",
         "route": "/",
         "at": "apps/dokploy/pages/index.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/invitation.tsx",
         "route": "/invitation",
         "at": "apps/dokploy/pages/invitation.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/ownership-transfer.tsx",
         "route": "/ownership-transfer",
         "at": "apps/dokploy/pages/ownership-transfer.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/register.tsx",
         "route": "/register",
         "at": "apps/dokploy/pages/register.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/reset-password.tsx",
         "route": "/reset-password",
         "at": "apps/dokploy/pages/reset-password.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/send-reset-password.tsx",
         "route": "/send-reset-password",
         "at": "apps/dokploy/pages/send-reset-password.tsx:1"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "template": "apps/dokploy/pages/swagger.tsx",
         "route": "/swagger",
         "at": "apps/dokploy/pages/swagger.tsx:1"
@@ -1689,391 +1713,391 @@
     ],
     "trpc_router": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "admin",
         "symbol": "apps/dokploy/server/api/routers/admin.ts::adminRouter",
         "at": "apps/dokploy/server/api/root.ts:74"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "application",
         "symbol": "apps/dokploy/server/api/routers/application.ts::applicationRouter",
         "at": "apps/dokploy/server/api/root.ts:75"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "backup",
         "symbol": "apps/dokploy/server/api/routers/backup.ts::backupRouter",
         "at": "apps/dokploy/server/api/root.ts:76"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "bitbucket",
         "symbol": "apps/dokploy/server/api/routers/bitbucket.ts::bitbucketRouter",
         "at": "apps/dokploy/server/api/root.ts:77"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "network",
         "symbol": "apps/dokploy/server/api/routers/network.ts::networkRouter",
         "at": "apps/dokploy/server/api/root.ts:78"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "certificates",
         "symbol": "apps/dokploy/server/api/routers/certificate.ts::certificateRouter",
         "at": "apps/dokploy/server/api/root.ts:79"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "cluster",
         "symbol": "apps/dokploy/server/api/routers/cluster.ts::clusterRouter",
         "at": "apps/dokploy/server/api/root.ts:80"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "compose",
         "symbol": "apps/dokploy/server/api/routers/compose.ts::composeRouter",
         "at": "apps/dokploy/server/api/root.ts:81"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "deployment",
         "symbol": "apps/dokploy/server/api/routers/deployment.ts::deploymentRouter",
         "at": "apps/dokploy/server/api/root.ts:82"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "destination",
         "symbol": "apps/dokploy/server/api/routers/destination.ts::destinationRouter",
         "at": "apps/dokploy/server/api/root.ts:83"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "dnsProvider",
         "symbol": "apps/dokploy/server/api/routers/dns-provider.ts::dnsProviderRouter",
         "at": "apps/dokploy/server/api/root.ts:84"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "docker",
         "symbol": "apps/dokploy/server/api/routers/docker.ts::dockerRouter",
         "at": "apps/dokploy/server/api/root.ts:85"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "dockerDiskUsage",
         "symbol": "apps/dokploy/server/api/routers/docker-disk-usage.ts::dockerDiskUsageRouter",
         "at": "apps/dokploy/server/api/root.ts:86"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "dockerImage",
         "symbol": "apps/dokploy/server/api/routers/docker-image.ts::dockerImageRouter",
         "at": "apps/dokploy/server/api/root.ts:87"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "dockerVolume",
         "symbol": "apps/dokploy/server/api/routers/docker-volume.ts::dockerVolumeRouter",
         "at": "apps/dokploy/server/api/root.ts:88"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "domain",
         "symbol": "apps/dokploy/server/api/routers/domain.ts::domainRouter",
         "at": "apps/dokploy/server/api/root.ts:89"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "gitea",
         "symbol": "apps/dokploy/server/api/routers/gitea.ts::giteaRouter",
         "at": "apps/dokploy/server/api/root.ts:90"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "gitProvider",
         "symbol": "apps/dokploy/server/api/routers/git-provider.ts::gitProviderRouter",
         "at": "apps/dokploy/server/api/root.ts:91"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "github",
         "symbol": "apps/dokploy/server/api/routers/github.ts::githubRouter",
         "at": "apps/dokploy/server/api/root.ts:92"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "gitlab",
         "symbol": "apps/dokploy/server/api/routers/gitlab.ts::gitlabRouter",
         "at": "apps/dokploy/server/api/root.ts:93"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "libsql",
         "symbol": "apps/dokploy/server/api/routers/libsql.ts::libsqlRouter",
         "at": "apps/dokploy/server/api/root.ts:94"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "telemetryProvider",
         "symbol": "apps/dokploy/server/api/routers/telemetry-provider.ts::telemetryProviderRouter",
         "at": "apps/dokploy/server/api/root.ts:95"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "mariadb",
         "symbol": "apps/dokploy/server/api/routers/mariadb.ts::mariadbRouter",
         "at": "apps/dokploy/server/api/root.ts:96"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "mongo",
         "symbol": "apps/dokploy/server/api/routers/mongo.ts::mongoRouter",
         "at": "apps/dokploy/server/api/root.ts:97"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "mounts",
         "symbol": "apps/dokploy/server/api/routers/mount.ts::mountRouter",
         "at": "apps/dokploy/server/api/root.ts:98"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "mysql",
         "symbol": "apps/dokploy/server/api/routers/mysql.ts::mysqlRouter",
         "at": "apps/dokploy/server/api/root.ts:99"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "notification",
         "symbol": "apps/dokploy/server/api/routers/notification.ts::notificationRouter",
         "at": "apps/dokploy/server/api/root.ts:100"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "port",
         "symbol": "apps/dokploy/server/api/routers/port.ts::portRouter",
         "at": "apps/dokploy/server/api/root.ts:101"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "postgres",
         "symbol": "apps/dokploy/server/api/routers/postgres.ts::postgresRouter",
         "at": "apps/dokploy/server/api/root.ts:102"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "previewDeployment",
         "symbol": "apps/dokploy/server/api/routers/preview-deployment.ts::previewDeploymentRouter",
         "at": "apps/dokploy/server/api/root.ts:103"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "project",
         "symbol": "apps/dokploy/server/api/routers/project.ts::projectRouter",
         "at": "apps/dokploy/server/api/root.ts:104"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "redirects",
         "symbol": "apps/dokploy/server/api/routers/redirects.ts::redirectsRouter",
         "at": "apps/dokploy/server/api/root.ts:105"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "redis",
         "symbol": "apps/dokploy/server/api/routers/redis.ts::redisRouter",
         "at": "apps/dokploy/server/api/root.ts:106"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "registry",
         "symbol": "apps/dokploy/server/api/routers/registry.ts::registryRouter",
         "at": "apps/dokploy/server/api/root.ts:107"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "security",
         "symbol": "apps/dokploy/server/api/routers/security.ts::securityRouter",
         "at": "apps/dokploy/server/api/root.ts:108"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "server",
         "symbol": "apps/dokploy/server/api/routers/server.ts::serverRouter",
         "at": "apps/dokploy/server/api/root.ts:109"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "serverSecurity",
         "symbol": "apps/dokploy/server/api/routers/server-security.ts::serverSecurityRouter",
         "at": "apps/dokploy/server/api/root.ts:110"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "settings",
         "symbol": "apps/dokploy/server/api/routers/settings.ts::settingsRouter",
         "at": "apps/dokploy/server/api/root.ts:111"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "sshKey",
         "symbol": "apps/dokploy/server/api/routers/ssh-key.ts::sshRouter",
         "at": "apps/dokploy/server/api/root.ts:112"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "stripe",
         "symbol": "apps/dokploy/server/api/routers/stripe.ts::stripeRouter",
         "at": "apps/dokploy/server/api/root.ts:113"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "swarm",
         "symbol": "apps/dokploy/server/api/routers/swarm.ts::swarmRouter",
         "at": "apps/dokploy/server/api/root.ts:114"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "user",
         "symbol": "apps/dokploy/server/api/routers/user.ts::userRouter",
         "at": "apps/dokploy/server/api/root.ts:115"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "vaultProvider",
         "symbol": "apps/dokploy/server/api/routers/vault-provider.ts::vaultProviderRouter",
         "at": "apps/dokploy/server/api/root.ts:116"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "ai",
         "symbol": "apps/dokploy/server/api/routers/ai.ts::aiRouter",
         "at": "apps/dokploy/server/api/root.ts:117"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "organization",
         "symbol": "apps/dokploy/server/api/routers/organization.ts::organizationRouter",
         "at": "apps/dokploy/server/api/root.ts:118"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "ownershipTransfer",
         "symbol": "apps/dokploy/server/api/routers/ownership-transfer.ts::ownershipTransferRouter",
         "at": "apps/dokploy/server/api/root.ts:119"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "sensitiveAction",
         "symbol": "apps/dokploy/server/api/routers/sensitive-action.ts::sensitiveActionRouter",
         "at": "apps/dokploy/server/api/root.ts:120"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "licenseKey",
         "symbol": "apps/dokploy/server/api/routers/proprietary/license-key.ts::licenseKeyRouter",
         "at": "apps/dokploy/server/api/root.ts:121"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "sso",
         "symbol": "apps/dokploy/server/api/routers/proprietary/sso.ts::ssoRouter",
         "at": "apps/dokploy/server/api/root.ts:122"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "scim",
         "symbol": "apps/dokploy/server/api/routers/proprietary/scim.ts::scimRouter",
         "at": "apps/dokploy/server/api/root.ts:123"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "forwardAuth",
         "symbol": "apps/dokploy/server/api/routers/proprietary/forward-auth.ts::forwardAuthRouter",
         "at": "apps/dokploy/server/api/root.ts:124"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "whitelabeling",
         "symbol": "apps/dokploy/server/api/routers/proprietary/whitelabeling.ts::whitelabelingRouter",
         "at": "apps/dokploy/server/api/root.ts:125"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "customRole",
         "symbol": "apps/dokploy/server/api/routers/proprietary/custom-role.ts::customRoleRouter",
         "at": "apps/dokploy/server/api/root.ts:126"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "auditLog",
         "symbol": "apps/dokploy/server/api/routers/proprietary/audit-log.ts::auditLogRouter",
         "at": "apps/dokploy/server/api/root.ts:127"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "schedule",
         "symbol": "apps/dokploy/server/api/routers/schedule.ts::scheduleRouter",
         "at": "apps/dokploy/server/api/root.ts:128"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "rollback",
         "symbol": "apps/dokploy/server/api/routers/rollbacks.ts::rollbackRouter",
         "at": "apps/dokploy/server/api/root.ts:129"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "volumeBackups",
         "symbol": "apps/dokploy/server/api/routers/volume-backups.ts::volumeBackupsRouter",
         "at": "apps/dokploy/server/api/root.ts:130"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "environment",
         "symbol": "apps/dokploy/server/api/routers/environment.ts::environmentRouter",
         "at": "apps/dokploy/server/api/root.ts:131"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "tag",
         "symbol": "apps/dokploy/server/api/routers/tag.ts::tagRouter",
         "at": "apps/dokploy/server/api/root.ts:132"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "patch",
         "symbol": "apps/dokploy/server/api/routers/patch.ts::patchRouter",
         "at": "apps/dokploy/server/api/root.ts:133"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "overview",
         "symbol": "apps/dokploy/server/api/routers/overview.ts::overviewRouter",
         "at": "apps/dokploy/server/api/root.ts:134"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "transfer",
         "symbol": "apps/dokploy/server/api/routers/transfer.ts::transferRouter",
         "at": "apps/dokploy/server/api/root.ts:135"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "sandbox",
         "symbol": "apps/dokploy/server/api/routers/sandbox.ts::sandboxRouter",
         "at": "apps/dokploy/server/api/root.ts:136"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "projectExportImport",
         "symbol": "apps/dokploy/server/api/routers/project-export-import.ts::projectExportImportRouter",
         "at": "apps/dokploy/server/api/root.ts:137"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "namespace": "cloudServer",
         "symbol": "apps/dokploy/server/api/routers/proprietary/cloud-server.ts::cloudServerRouter",
         "at": "apps/dokploy/server/api/root.ts:138"
@@ -2081,61 +2105,61 @@
     ],
     "main": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/server/server.ts",
         "at": "apps/dokploy/server/server.ts:70",
         "how": "Custom Next.js HTTP and WebSocket server listening on PORT (default 3000)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/setup.ts",
         "at": "apps/dokploy/setup.ts:15",
         "how": "Local/server bootstrap initializing directories, Swarm, network, Traefik, and Postgres"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/migration.ts",
         "at": "apps/dokploy/migration.ts:9",
         "how": "Drizzle migration runner"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/wait-for-postgres.ts",
         "at": "apps/dokploy/wait-for-postgres.ts:57",
         "how": "TCP readiness probe waiting for PostgreSQL before migrations"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/reset-password.ts",
         "at": "apps/dokploy/reset-password.ts:6",
         "how": "CLI script to reset owner or user password"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/reset-2fa.ts",
         "at": "apps/dokploy/reset-2fa.ts:6",
         "how": "CLI script to disable owner 2FA"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/transfer-ownership.ts",
         "at": "apps/dokploy/transfer-ownership.ts:9",
         "how": "CLI script to transfer instance ownership"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/scripts/generate-openapi.ts",
         "at": "apps/dokploy/scripts/generate-openapi.ts:1",
         "how": "Generates root openapi.json from tRPC appRouter"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/scripts/migrate-auth-secret.ts",
         "at": "apps/dokploy/scripts/migrate-auth-secret.ts:43",
         "how": "Re-encrypts 2FA records on BETTER_AUTH_SECRET rotation"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "symbol": "apps/dokploy/scripts/reset-onboarding.ts",
         "at": "apps/dokploy/scripts/reset-onboarding.ts:52",
         "how": "Dev utility to reset test account onboarding state"
@@ -2161,7 +2185,7 @@
     ],
     "job": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Self-hosted in-memory deployment worker",
         "symbol": "apps/dokploy/server/queues/deployments-queue.ts::processDeploymentJob",
         "at": "apps/dokploy/server/queues/deployments-queue.ts:18"
@@ -2181,37 +2205,37 @@
     ],
     "scheduled": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Cloud server payment reminders (0 2 * * *)",
         "symbol": "apps/dokploy/server/utils/cloud-server-billing.ts::initCloudServerCrons",
         "at": "apps/dokploy/server/utils/cloud-server-billing.ts:907"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Cloud server bandwidth check (0 1 * * *)",
         "symbol": "apps/dokploy/server/utils/cloud-server-billing.ts::initCloudServerCrons",
         "at": "apps/dokploy/server/utils/cloud-server-billing.ts:913"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Cloud server suspension cleanup (0 * * * *)",
         "symbol": "apps/dokploy/server/utils/cloud-server-billing.ts::initCloudServerCrons",
         "at": "apps/dokploy/server/utils/cloud-server-billing.ts:919"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Cloud server interrupted provisioning recovery (*/10 * * * *)",
         "symbol": "apps/dokploy/server/utils/cloud-server-billing.ts::initCloudServerCrons",
         "at": "apps/dokploy/server/utils/cloud-server-billing.ts:928"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Inactive account deactivation (30 3 * * *)",
         "symbol": "apps/dokploy/server/utils/inactive-accounts.ts::initInactiveAccountsJob",
         "at": "apps/dokploy/server/utils/inactive-accounts.ts:49"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "what": "Onboarding return emails (*/10 * * * *) and trial prompts (5 * * * *)",
         "symbol": "apps/dokploy/server/utils/onboarding-emails.ts::initOnboardingEmailJobs",
         "at": "apps/dokploy/server/utils/onboarding-emails.ts:135"
@@ -2350,49 +2374,49 @@
     ],
     "test": [
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/vitest.config.ts:9",
         "runner": "vitest",
         "scope": "unit",
         "what": "Vitest configuration running 221 unit/mock *.test.ts files under apps/dokploy/__test__ (excluding *.real.test.ts; 1 *.test.tsx file is not matched by the .test.ts glob)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/backups/backup-retention.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",
         "what": "Docker-backed real integration test (backup-retention.real.test.ts)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/compose/env-file-literals.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",
         "what": "Docker-backed real integration test (env-file-literals.real.test.ts)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/deploy/application.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",
         "what": "Docker-backed real integration test (application.real.test.ts)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/logs-and-metrics/vector-validate.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",
         "what": "Docker-backed real integration test (vector-validate.real.test.ts)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/setup/monitoring-setup.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",
         "what": "Docker-backed real integration test (monitoring-setup.real.test.ts)"
       },
       {
-        "module": "dokploy",
+        "module": "dokploy@.",
         "at": "apps/dokploy/__test__/traefik/certificate-reload.real.test.ts:1",
         "runner": "vitest",
         "scope": "integration",

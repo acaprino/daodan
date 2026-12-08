@@ -2009,7 +2009,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "bsky.app",
       "root": ".",
       "argv": [
         "bundle",

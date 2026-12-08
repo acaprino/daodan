@@ -34,8 +34,10 @@
         "codespell"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Virtual uv project that pins the Python dependencies and the lint, format and type-check tools of the development environment; it holds no code of its own."
+      "description": "Virtual uv project that pins the Python dependencies and the lint, format and type-check tools of the development environment; it holds no code of its own.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "dialect",
@@ -122,8 +124,12 @@
         "desktop-file-utils"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Dialect, a GTK4 and libadwaita translation app built with Meson, with its GNOME Shell search provider and pluggable web translation providers."
+      "description": "Dialect, a GTK4 and libadwaita translation app built with Meson, with its GNOME Shell search provider and pluggable web translation providers.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [],

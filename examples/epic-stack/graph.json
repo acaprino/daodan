@@ -101,8 +101,12 @@
         "declared_in": "package.json:21"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Epic Stack: a full-stack React Router web app on Express with Prisma, SQLite and LiteFS, authentication, notes and user settings."
+      "description": "The Epic Stack: a full-stack React Router web app on Express with Prisma, SQLite and LiteFS, authentication, notes and user settings.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "remix.init",
@@ -128,17 +132,20 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Setup script the project generator runs once to turn the template into a new project and optionally configure its deployment."
+      "description": "Setup script the project generator runs once to turn the template into a new project and optionally configure its deployment.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "remix.init",
       "to": "epic-stack-template",
-      "kind": "runs its scripts and rewrites its files",
+      "kind": "launches",
       "at": "remix.init/index.mjs:100",
-      "what": "main runs npm run setup and npm run format in the root, rewrites fly.toml, package.json and .env and deletes some files; no import joins the two packages"
+      "what": "main runs npm run setup and npm run format in the root, rewrites fly.toml, package.json and .env and deletes some files; no import joins the two packages",
+      "via": "runs its scripts and rewrites its files"
     }
   ],
   "externals": [

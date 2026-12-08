@@ -514,12 +514,20 @@ def _graph(
         if strict and (not raw_targets or not raw_callers):
             raise ValueError(f"external_calls[{number}]: missing 'to' or 'caller'")
         for target_name in raw_targets:
-            t_str = str(target_name)
+            t_str = str(target_name).strip() if target_name is not None else ""
+            if not t_str or ", " in t_str:
+                if strict:
+                    raise ValueError(f"external_calls[{number}]: invalid external target {target_name!r}")
+                continue
             target = (externals.get(t_str.casefold())
                       or externals.get(system_map.key(t_str))
                       or by_sys_name.get(system_map.key(t_str)))
-            if target is None and strict:
-                raise ValueError(f"external_calls[{number}]: unknown external target {target_name!r}")
+            if target is None and not strict:
+                pass
+            elif target is None:
+                # Dynamic/unlisted external endpoint (e.g. DNS, runtime URL): create external node instead of dropping.
+                target = rows.node(f"external:{t_str}", t_str, FILE_SPECIES[0], position="esterno")
+                externals[t_str.casefold()] = target
             for caller in raw_callers:
                 source = rows.place(caller, folders)
                 if source is None and strict:

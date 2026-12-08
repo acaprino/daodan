@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -46,7 +46,7 @@
     },
     {
       "kind": "tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "vitest",
@@ -74,7 +74,7 @@
     },
     {
       "kind": "tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "vitest"
@@ -92,7 +92,7 @@
     },
     {
       "kind": "tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "root": "src-tauri",
       "argv": [
         "cargo",
@@ -136,7 +136,7 @@
     },
     {
       "kind": "tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "root": "src-tauri",
       "argv": [
         "cargo",
@@ -157,7 +157,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -194,7 +194,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -209,7 +209,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "node",
@@ -224,7 +224,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "sh",
@@ -239,7 +239,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "sh",
@@ -255,7 +255,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "node",
@@ -271,7 +271,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -289,7 +289,7 @@
       "kind": "prepares",
       "unit": "codex-monitor_iOS",
       "targets": [
-        "codex-monitor",
+        "codex-monitor@.",
         "codex-monitor_iOS"
       ],
       "root": ".",
@@ -318,7 +318,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "tsc",
@@ -348,7 +348,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -381,7 +381,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -430,7 +430,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -462,7 +462,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -494,7 +494,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -526,7 +526,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -557,7 +557,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "npm",
@@ -590,7 +590,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "tauri",
@@ -618,7 +618,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "root": "src-tauri",
       "argv": [
         "cargo",
@@ -638,7 +638,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "root": "src-tauri",
       "argv": [
         "cargo",
@@ -658,7 +658,7 @@
     },
     {
       "kind": "builds",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "root": ".",
       "argv": [
         "nix",
@@ -806,7 +806,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "interface": "Web UI",
       "root": ".",
       "argv": [
@@ -836,7 +836,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "interface": "Web UI",
       "root": ".",
       "argv": [
@@ -865,7 +865,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "interface": "Tauri shell",
       "root": ".",
       "argv": [
@@ -912,7 +912,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "interface": "Tauri shell",
       "root": ".",
       "argv": [
@@ -1095,7 +1095,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "interface": "Remote daemon",
       "root": "src-tauri",
       "argv": [
@@ -1140,7 +1140,7 @@
     },
     {
       "kind": "starts",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@src-tauri",
       "interface": "Remote daemon",
       "root": "src-tauri",
       "argv": [
@@ -1167,7 +1167,7 @@
     },
     {
       "kind": "debug",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "interface": "Web UI",
       "root": ".",
       "argv": [
@@ -1203,7 +1203,7 @@
       "name": "VITE_SENTRY_DSN",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts",
@@ -1220,7 +1220,7 @@
       "name": "TAURI_DEV_HOST",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1236,7 +1236,7 @@
       "name": "CODEX_HOME",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts",
@@ -1256,7 +1256,7 @@
       "name": "CODEX_MONITOR_DAEMON_TOKEN",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1275,7 +1275,7 @@
       "name": "CODEX_MONITOR_DAEMON_PATH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1291,7 +1291,7 @@
       "name": "NO_STRIP",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1313,7 +1313,7 @@
       "name": "LIBCLANG_PATH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds",
@@ -1362,7 +1362,7 @@
       "name": "SOURCE_DATE_EPOCH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1378,7 +1378,7 @@
       "name": "GIT_COMMIT",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1394,7 +1394,7 @@
       "name": "CI_COMMIT_SHA",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1410,7 +1410,7 @@
       "name": "GIT_BRANCH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1426,7 +1426,7 @@
       "name": "CI_COMMIT_REF_NAME",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "builds"
@@ -1442,7 +1442,7 @@
       "name": "__NV_PRIME_RENDER_OFFLOAD",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1458,7 +1458,7 @@
       "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1474,7 +1474,7 @@
       "name": "WEBKIT_DISABLE_COMPOSITING_MODE",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "starts"
@@ -1534,7 +1534,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1559,7 +1559,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY_B64",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1584,7 +1584,7 @@
       "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1609,7 +1609,7 @@
       "name": "APPLE_CERTIFICATE_P12",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1630,7 +1630,7 @@
       "name": "APPLE_CERTIFICATE_PASSWORD",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1651,7 +1651,7 @@
       "name": "APPLE_API_KEY_ID",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1672,7 +1672,7 @@
       "name": "APPLE_API_ISSUER_ID",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1693,7 +1693,7 @@
       "name": "APPLE_API_PRIVATE_KEY_B64",
       "secret": true,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1714,7 +1714,7 @@
       "name": "CODESIGN_IDENTITY",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1738,7 +1738,7 @@
       "name": "NOTARY_PROFILE_NAME",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1762,7 +1762,7 @@
       "name": "APPLE_TEAM_ID",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1784,7 +1784,7 @@
       "name": "ENTITLEMENTS_PATH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1799,7 +1799,7 @@
       "name": "DAEMON_BINARY_PATH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -1814,7 +1814,7 @@
       "name": "DAEMONCTL_BINARY_PATH",
       "secret": false,
       "units": [
-        "codex-monitor"
+        "codex-monitor@."
       ],
       "used_for": [
         "release"
@@ -2187,7 +2187,7 @@
     },
     {
       "interface": "Mobile server setup",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "method": "token",
       "at": "src/features/mobile/components/MobileServerSetupWizard.tsx:71",
       "has": "id=\"mobile-setup-token\"",
@@ -2206,7 +2206,7 @@
     },
     {
       "interface": "Settings",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "method": "token",
       "at": "src/features/settings/components/sections/SettingsServerSection.tsx:376",
       "has": "placeholder=\"Token (required)\"",
@@ -2233,13 +2233,13 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "no end-to-end browser, Tauri WebDriver, or iOS UI test suite",
       "why": "src/ tests run in Vitest node/jsdom and src-tauri tests run via cargo test; neither drives a live Tauri webview or iOS Simulator"
     },
     {
       "class": "no_debug",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "no declared debug launch configuration for the Rust Tauri host, daemon, or daemonctl",
       "why": "the repository has no .vscode/launch.json or cargo/lldb debug script; webview devtools are enabled in src-tauri/tauri.conf.json:29"
     },
@@ -2251,25 +2251,25 @@
     },
     {
       "class": "port_not_declared",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "port of vite preview",
       "why": "package.json:27 and vite.config.ts configure server.port 1420 for dev only and declare no preview.port"
     },
     {
       "class": "secret_in_source",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "a default fallback Sentry DSN is written at src/main.tsx:9",
       "why": "used when VITE_SENTRY_DSN is unset; its literal value was not copied"
     },
     {
       "class": "external_account_required",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "external accounts required for full runtime and release flows",
       "why": "running Codex agents requires an authenticated OpenAI/ChatGPT Codex CLI account; GitHub Issues/PRs require gh CLI authentication; mobile remote mode requires Tailscale; macOS notarization and TestFlight release require Apple Developer and App Store Connect credentials"
     },
     {
       "class": "other_kind",
-      "unit": "codex-monitor",
+      "unit": "codex-monitor@.",
       "what": "lint, lint:ds, typecheck, codemod:modal-shell, codemod:panel-shell, codemod:toast-shell, codemod:ds:dry, codemod:ds, tauri passthrough (package.json:17-28), cargo check (.codex/environments/environment.toml:15), scripts/macos-fix-openssl.sh, scripts/release_testflight_ios.sh release upload, and codex_monitor_daemonctl status/stop/command-preview (README.md:121-130)",
       "why": "linting, typechecking, codemods, release signing/uploading, and daemon inspection/shutdown are outside the five command kinds"
     }

@@ -1363,7 +1363,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1381,11 +1381,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1405,11 +1406,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1429,7 +1431,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -1541,7 +1544,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1556,11 +1559,12 @@
       "declared_in": "Dockerfile:11",
       "has": "./bin/docker-start",
       "what": "Starts the client in the development container, installing the dependencies when they are missing.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1579,7 +1583,8 @@
       "has": "BROWSER=0 yarn start:browser",
       "inside": "bin/docker-start",
       "what": "The line of the container script that starts the client.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -1649,7 +1654,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1669,11 +1674,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/sync-server"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "root": ".",
       "argv": [
         "yarn",
@@ -1692,7 +1698,8 @@
       "surface": "web",
       "targets": [
         "@actual-app/sync-server"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -1870,7 +1877,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Desktop app",
       "root": ".",
       "argv": [
@@ -1890,11 +1897,12 @@
         "desktop-electron",
         "@actual-app/web",
         "@actual-app/core"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Desktop app",
       "root": ".",
       "argv": [
@@ -1914,11 +1922,12 @@
       "in_daodan": "not measured",
       "targets": [
         "desktop-electron"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Web client",
       "root": ".",
       "argv": [
@@ -1938,7 +1947,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -1977,7 +1987,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Android app",
       "root": ".",
       "argv": [
@@ -1995,7 +2005,8 @@
       "in_daodan": "not measured",
       "targets": [
         "app"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2039,7 +2050,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "iOS app",
       "root": ".",
       "argv": [
@@ -2057,7 +2068,8 @@
       "surface": "ios",
       "targets": [
         "packages/mobile-client/ios/App"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2134,7 +2146,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Component catalogue",
       "root": ".",
       "argv": [
@@ -2154,7 +2166,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@actual-app/components"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -2179,7 +2192,7 @@
     },
     {
       "kind": "starts",
-      "unit": "actual",
+      "unit": null,
       "interface": "Documentation site",
       "root": ".",
       "argv": [
@@ -2198,7 +2211,8 @@
       "in_daodan": "not measured",
       "targets": [
         "docs"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
@@ -6110,6 +6124,12 @@
       "unit": "packages/mobile-client/ios/App",
       "what": "The iOS app has no interface tests.",
       "why": "The Xcode project has no test target; the mobile layouts are tested in a browser by the *.mobile.test.ts files."
+    },
+    {
+      "class": "no_tests",
+      "unit": "mobile-client",
+      "what": "No dedicated tests command declared for mobile-client.",
+      "why": "Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared."
     }
   ]
 }

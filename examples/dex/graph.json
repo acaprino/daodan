@@ -78,8 +78,12 @@
         "declared_in": "Makefile:34"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Dex, an OpenID Connect identity provider: the dex server with its OAuth2/OIDC endpoints, login, consent and device pages, gRPC management API, upstream connectors and storage backends."
+      "description": "Dex, an OpenID Connect identity provider: the dex server with its OAuth2/OIDC endpoints, login, consent and device pages, gRPC management API, upstream connectors and storage backends.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "github.com/dexidp/dex/api/v2",
@@ -104,8 +108,10 @@
         "protobuf"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Generated Go gRPC client and messages of Dex's management API (api.proto)."
+      "description": "Generated Go gRPC client and messages of Dex's management API (api.proto).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "github.com/dexidp/dex/examples",
@@ -140,22 +146,26 @@
         "declared_in": "Makefile:36"
       },
       "runnable": false,
-      "type": "example",
-      "description": "Example clients of Dex: an OIDC web app, a gRPC API client, and sample configurations for Kubernetes, LDAP and the OIDC conformance suite."
+      "description": "Example clients of Dex: an OIDC web app, a gRPC API client, and sample configurations for Kubernetes, LDAP and the OIDC conformance suite.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "github.com/dexidp/dex",
       "to": "github.com/dexidp/dex/api/v2",
-      "kind": "local-replace",
-      "declared_in": "go.mod:154"
+      "kind": "dependency",
+      "declared_in": "go.mod:154",
+      "via": "local-replace"
     },
     {
       "from": "github.com/dexidp/dex/examples",
       "to": "github.com/dexidp/dex/api/v2",
-      "kind": "local-replace",
-      "declared_in": "examples/go.mod:27"
+      "kind": "dependency",
+      "declared_in": "examples/go.mod:27",
+      "via": "local-replace"
     }
   ],
   "externals": [

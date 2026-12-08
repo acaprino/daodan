@@ -55,12 +55,14 @@
         "husky",
         "docker-compose",
         "mkdocs-material",
-        "github-actions",
+        "github.actions",
         "mise"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Private pnpm workspace root: scripts that delegate to the studio app and the UI kit, husky hooks and shared configuration."
+      "description": "Private pnpm workspace root: scripts that delegate to the studio app and the UI kit, husky hooks and shared configuration.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "beekeeper-studio",
@@ -131,8 +133,12 @@
         "eslint"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines."
+      "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "@beekeeperstudio/ui-kit",
@@ -175,8 +181,10 @@
         "happy-dom"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "UI components library for Beekeeper Studio, as Vue components and web components."
+      "description": "UI components library for Beekeeper Studio, as Vue components and web components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "html",
@@ -203,8 +211,10 @@
         "html"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite example page that uses the UI kit's web components from plain HTML."
+      "description": "Vite example page that uses the UI kit's web components from plain HTML.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "react",
@@ -235,17 +245,20 @@
         "web-components"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vite and React example app that uses the UI kit's web components."
+      "description": "Vite and React example app that uses the UI kit's web components.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "bks-root",
       "to": "beekeeper-studio",
-      "kind": "dev_dependency",
+      "kind": "dev-dependency",
       "at": "package.json:34",
-      "note": "workspace:* link in root devDependencies; root scripts delegate via pnpm -F"
+      "note": "workspace:* link in root devDependencies; root scripts delegate via pnpm -F",
+      "via": "dev_dependency"
     },
     {
       "from": "beekeeper-studio",

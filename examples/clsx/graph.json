@@ -29,8 +29,10 @@
         "uvu"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Tiny utility library that builds className strings conditionally, with a full and a lite entry."
+      "description": "Tiny utility library that builds className strings conditionally, with a full and a lite entry.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -49,15 +51,17 @@
         "npm"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Benchmark.js script that compares the local clsx builds with published clsx and classnames versions."
+      "description": "Benchmark.js script that compares the local clsx builds with published clsx and classnames versions.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "bench",
       "to": "clsx",
-      "kind": "relative-require",
+      "kind": "dependency",
       "declared_in": [
         "bench/index.js:4",
         "bench/index.js:6"
@@ -65,7 +69,8 @@
       "at": [
         "bench/index.js:4",
         "bench/index.js:6"
-      ]
+      ],
+      "via": "relative-require"
     }
   ],
   "externals": [

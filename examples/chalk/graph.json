@@ -46,7 +46,7 @@
         "execa",
         "color-convert",
         "log-update",
-        "github-actions"
+        "github.actions"
       ],
       "test": {
         "command": "xo && c8 node --test 'test/[!_]*.js' && tsc --noEmit --types node source/index.d.ts",
@@ -55,8 +55,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Chalk: an ESM npm library for terminal string styling with ANSI escape codes, with vendored ansi-styles and supports-color."
+      "description": "Chalk: an ESM npm library for terminal string styling with ANSI escape codes, with vendored ansi-styles and supports-color.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],
