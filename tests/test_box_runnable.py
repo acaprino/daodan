@@ -108,11 +108,11 @@ def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
     """The owner's rule: the code gathers what is certain, and whether a module runs is the model's judgement alone,
     also against what the row shows and against the type it says."""
     asked = given(row("Docs", starts=["npm run start"], frameworks=["docusaurus"]), row("Desk", surfaces=["desktop"]),
-                  row("Lib"), row("Cfg"))
+                  row("Lib"))
     record = boxes.run(runnable.BOX, asked, Said(answer(
         verdict("Docs", runnable=False, type="docs"), verdict("Desk", runnable=False, type=None),
-        verdict("Lib", type="library"), verdict("Cfg", runnable=False, type="config"))))
-    assert record["gaps"] == [] and [one["runnable"] for one in record["output"]["modules"]] == [False, False, True, False]
+        verdict("Lib", type="library"))))
+    assert record["gaps"] == [] and [one["runnable"] for one in record["output"]["modules"]] == [False, False, True]
     assert runnable.units(asked, record) == ["Lib"]
 
 

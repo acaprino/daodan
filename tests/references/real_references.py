@@ -12,9 +12,9 @@ system map with its flows, checked by `reference.py`) and `graph.json`. The grap
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their
 callers, the calls to externals, the stores and the gaps. A module is a unit the build tool declares, as `find_modules`
 gives it; it carries what the box `runnable` says of it (`runnable`, `type`, `description`: the label of its case). Its type
-says whether it is an active module of the software, one with code and a role in the flows (an interface or one of
-`runnable.KINDS`), or a support unit outside them (`runnable.SUPPORT`, never runnable): the owner's rule, 7 December
-2026. In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
+says whether it is an active module of the software, one with code and a role in the flows (`runnable.TYPES`), or a
+support unit outside them (`SUPPORT`, never runnable): the owner's rule, 7 December 2026. In a checkout a cited `path` exists, a `path:line` is a
+line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
@@ -38,7 +38,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
 from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
-from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, SUPPORT, TYPES  # noqa: E402 - a module's `type`, in the box's words
+from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, TYPES  # noqa: E402 - a module's `type`, in the box's words
 from reference import Project  # noqa: E402
 
 FIXTURES = HERE.parents[1] / "examples"
@@ -53,7 +53,9 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
 # A support unit: a build unit outside the flows, never runnable. `config`: configuration alone, or a manifest with no
 # code; `workspace`: a root or an orchestrator of the others with no product code of its own; `test`: a suite that
 # exercises other units; `benchmark`; `example`: an example, demo, playground or sample of the delivered modules.
+SUPPORT = ("workspace", "config", "tooling", "test", "benchmark", "example", "docs")
 NOT_STARTED = (*MODULE_TYPES[MODULE_TYPES.index("library"):], *SUPPORT)  # the types of a unit that does not start
+UNIT_TYPES = (*TYPES, *SUPPORT)
 MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
@@ -89,10 +91,10 @@ def shape(case: str) -> list[str]:
                  for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
     names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
     problems += [f"{case}: module {m['name'] or m['root']}: runnable (true or false), a description, and a type among "
-                 f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
+                 f"{', '.join(UNIT_TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
                  for m in graph.get("modules", [])
                  if not (isinstance(m.get("runnable"), bool) and m.get("description")
-                         and m.get("type") in TYPES and (m["type"] in NOT_STARTED) != m["runnable"])]
+                         and m.get("type") in UNIT_TYPES and (m["type"] in NOT_STARTED) != m["runnable"])]
     problems += [f"{case}: {entry.get('module')} is not a module" for entries in graph.get("entry_points", {}).values()
                  for entry in entries if entry.get("module") is not None and entry["module"] not in names]
     return problems
