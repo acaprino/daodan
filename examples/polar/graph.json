@@ -1688,13 +1688,6 @@
   },
   {
    "from": "web",
-   "to": "web",
-   "kind": "assets",
-   "at": "clients/apps/web/package.json:6",
-   "via": "copy-aup copies the policy page next to the description check"
-  },
-  {
-   "from": "web",
    "to": "polar@clients",
    "kind": "assets",
    "at": ".github/workflows/deploy.yml:249",

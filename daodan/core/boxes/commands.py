@@ -171,16 +171,16 @@ def _graph(manifest: Path) -> dict:
 
 
 def unit(module: dict, modules) -> str:
-    """A module's unit: its name, then ` @` and its folder where another of `modules` has the same name (two with the
-    same name and folder hold the same files, and are one unit)."""
-    twins = sum(one["name"] == module["name"] for one in modules)
-    return module["name"] if twins == 1 else f"{module['name']} @{module['root']}"
+    """Canonical `unit_key` for a module: `name`, `name@root`, or `name@root@tool` on cross-ecosystem same-root folders."""
+    from daodan.core.module_taxonomy import unit_key
+    return unit_key(module.get("name"), module.get("root"), module.get("tool"), all_units=list(modules))
 
 
 def _units(graph: dict) -> dict:
     """The unit of each module a file can belong to (`modules.owners_of`), by the graph's id."""
     from daodan.core import modules
-    found = [{"id": one["id"], "name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0]}
+    found = [{"id": one["id"], "name": one.get("name") or one["id"],
+              "root": (one.get("paths") or ["."])[0], "tool": one.get("tool") or one.get("manager")}
              for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
     return {one["id"]: unit(one, found) for one in found}
 

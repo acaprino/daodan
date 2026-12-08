@@ -2851,7 +2851,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | workspace-member | @polar-sh/nuxt | @polar-sh/adapter-utils |  | clients/adapters/nuxt/package.json:50 | workspace |
 | workspace-member | @polar-sh/tanstack-start | @polar-sh/adapter-utils |  | clients/adapters/tanstack-start/package.json:41 | workspace |
 | workspace-member | example | @polar-sh/better-auth |  | clients/adapters/better-auth/example/package.json:11 | workspace |
-| assets | web | web |  | clients/apps/web/package.json:6 | copy-aup copies the policy page next to the description check |
 | assets | web | polar@clients |  | .github/workflows/deploy.yml:249 | the policy page is copied into server/polar/organization_review at deployment |
 
 ## 8. External services and projects

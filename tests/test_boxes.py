@@ -240,15 +240,18 @@ def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monk
                          {"id": "web@.", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]},
                          {"id": "web@.+", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]}]}
     assert box.entries(tmp_path / "manifest.sqlite", graph) == {
-        "app @app": ["app/src/main.rs:1 bin"], "app @app/android": ["app/android/build.gradle apk"]}
+        "app@app": ["app/src/main.rs:1 bin"], "app@app/android": ["app/android/build.gradle apk"]}
     asked = {**given(modules=()), "modules": [{"name": "app", "root": "app"}, {"name": "app", "root": "app/android"}],
-             "evidence": {"app @app/android": {"package.json": len(PACKAGE)}}}
-    assert box.header(asked, "app @app/android").startswith("UNIT: app @app/android\nroot=app/android")
+             "evidence": {"app@app/android": {"package.json": len(PACKAGE)}}}
+    assert box.header(asked, "app@app/android").startswith("UNIT: app@app/android\nroot=app/android")
     there = box.Project(frozenset({"package.json"}), frozenset({"."}), {"package.json": PACKAGE}.get)
     output = box.asked(asked, lambda system, schema, text: {"files": ["package.json"]} if schema == box.PICKED
                        else answer(command()), there)
-    assert [one["unit"] for one in output["commands"]] == ["app @app/android"]  # the call's unit
+    assert [one["unit"] for one in output["commands"]] == ["app@app/android"]  # the call's unit
     assert box.check(asked, output, there)[0]["commands"] == output["commands"]
+    # Cross-ecosystem same-root disambiguation via module_taxonomy.unit_key
+    cross = [{"name": "app", "root": ".", "tool": "cargo"}, {"name": "app", "root": ".", "tool": "npm"}]
+    assert [box.unit(m, cross) for m in cross] == ["app@.@cargo", "app@.@npm"]
 
 
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):

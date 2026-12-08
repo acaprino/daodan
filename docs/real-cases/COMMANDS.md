@@ -1,6 +1,6 @@
 # Register of the commands of the corpus
 
-Written by `python ../system-map/real_references.py registry` from the `commands.json` of the real cases ([`commands-brief.md`](../system-map/commands-brief.md)): never edited by hand.
+Written by `python tests/references/real_references.py registry` from the `commands.json` of the real cases: never edited by hand.
 
 These are references written by reading the source, not outputs of Daodan: no command was run (`in_daodan` is «not measured» everywhere). Of a secret there is the name and the line, never the value.
 

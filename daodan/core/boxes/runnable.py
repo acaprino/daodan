@@ -41,8 +41,6 @@ from daodan.core.boxes import commands
 from daodan.core.module_taxonomy import (
     ALL_KINDS,
     CATEGORIES,
-    MODULE_KINDS,
-    SUPPORT_KINDS,
     SURFACES,
     validate_module_classification,
 )

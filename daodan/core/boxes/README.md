@@ -53,8 +53,8 @@ suo lettore ufficiale e dà avvii e test. Il modello conferma quei comandi per o
 dai file del modulo quelli che mancano.
 
 - **Ingresso** (`daodan/box/commands-input/v3`), nulla del progetto eseguito: `modules`, i moduli del grafo a cui un
-  file può appartenere, ognuno un'unità (il nome e, se un altro modulo ha lo stesso nome, la cartella, come
-  `cedinia @cedinia/android`) con cartella, manifest e strumenti; `entries`, i processi che avviano ogni modulo (binari,
+  file può appartenere, ognuno un'unità (`unit_key`: il nome e, se un altro modulo ha lo stesso nome o la stessa
+  cartella in un altro ecosistema, `@root` o `@root@tool`, come `cedinia@cedinia/android`) con cartella, manifest e strumenti; `entries`, i processi che avviano ogni modulo (binari,
   script, servizi: una riga ciascuno, nessuna rotta, al più 8 per modulo e il conto degli altri); `found`, gli avvii e
   i test della pre-mappa come parole; `calls`, le invocazioni rilevate dal tool con cartella e fonte;
   `evidence`, l'indice dei file che possono scrivere un comando, per unità (o il

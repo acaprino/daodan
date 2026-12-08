@@ -187,6 +187,16 @@ def test_l4_verifier_falls_back_to_raw_on_truncated_graphql_blob(tmp_path):
     errs = verify_corpus.check_l4_veracity("bigfile", fetcher, fixtures=tmp_path)
     assert any("empty line" in e for e in errs)
 
+    # Important #5: `has` without `:line` must not be silently skipped by L4
+    system["nodes"][0]["proof"] = [{"at": big_path, "has": "public void Save()"}]
+    _write_case(tmp_path, "bigfile", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    errs = verify_corpus.check_l4_veracity("bigfile", fetcher, fixtures=tmp_path)
+    assert any("requires a line number" in e for e in errs)
+
+    # Important #4: self-loop in module_edges must be rejected by strict_shape
+    graph["module_edges"] = [{"from": "demo", "to": "demo", "kind": "dependency"}]
+    assert any("self-loop" in e for e in real_references.strict_shape("bigfile", graph))
+
 
 def test_place_parser_handles_spaces_and_nested_symbols_in_checkers(tmp_path):
     """Review Focus #3: both `reference.py` and `real_references.py` accept spaces in paths and reject empty lines."""

@@ -19,10 +19,8 @@ from __future__ import annotations
 import argparse
 import json
 import posixpath
-import re
 import subprocess
 import sys
-import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -41,7 +39,6 @@ import project_rows  # noqa: E402
 import real_references  # noqa: E402
 import reference  # noqa: E402
 import service_registry  # noqa: E402
-import system_map  # noqa: E402
 
 NEAR = reference.NEAR
 APP_ID = 0x44414F44
@@ -180,9 +177,10 @@ def check_l2_coherence(
                 if sname not in stores:
                     errors.append(f"{case} [L2]: system node {node['name']!r} cites {member!r} missing from graph.stores")
 
-    # Externals & species parity against service-registry.json and across system.json <-> graph.json
+    # Externals: valid external species, no framework/library registry ids, sys_ext_regs <= graph_ext_regs,
+    # and species agreement across system.json <-> graph.json for shared registry ids.
     reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
-    sys_ext_types: dict[str, str] = {}
+    sys_ext_types: dict[str, set[str]] = {}
     for node in system.get("nodes", []):
         if node.get("position") != "external":
             continue
@@ -196,9 +194,9 @@ def check_l2_coherence(
             if cat in ("framework", "library"):
                 errors.append(f"{case} [L2]: system external {node['name']!r} uses {cat} registry id {reg!r}")
             elif ntype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(ntype, str):
-                sys_ext_types[reg] = ntype
+                sys_ext_types.setdefault(reg, set()).add(ntype)
 
-    graph_ext_types: dict[str, str] = {}
+    graph_ext_types: dict[str, set[str]] = {}
     for ext in graph.get("externals", []):
         etype = ext.get("type")
         if etype not in VALID_EXTERNAL_SPECIES:
@@ -207,16 +205,16 @@ def check_l2_coherence(
             )
         reg = ext.get("registry")
         if reg and reg in reg_entries and etype not in NON_SERVICE_EXTERNAL_SPECIES and isinstance(etype, str):
-            graph_ext_types[reg] = etype
+            graph_ext_types.setdefault(reg, set()).add(etype)
 
     only_sys = sorted(set(sys_ext_types) - set(graph_ext_types))
     if only_sys:
         errors.append(f"{case} [L2]: external registry ids in system.json missing from graph.json: {only_sys}")
     for reg in sorted(set(sys_ext_types) & set(graph_ext_types)):
-        if sys_ext_types[reg] != graph_ext_types[reg]:
+        if not (graph_ext_types[reg] <= sys_ext_types[reg]):
             errors.append(
-                f"{case} [L2]: external {reg!r} species disagree between system.json ({sys_ext_types[reg]!r}) "
-                f"and graph.json ({graph_ext_types[reg]!r})"
+                f"{case} [L2]: external {reg!r} species disagree between system.json ({sorted(sys_ext_types[reg])!r}) "
+                f"and graph.json ({sorted(graph_ext_types[reg])!r})"
             )
 
     # Zero silent drops in project_files.rows_of(strict=True)
@@ -483,14 +481,19 @@ def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -
             routes.append((f"route {route.get('path')}", route["at"], lit))
 
     if commands:
-        for place in real_references._places(commands, None, real_references.COMMAND_PLACES):
-            citations.append(("commands", place, None))
+        # Exclude `declared_in` and `at` on top-level commands/logins from the generic pass to avoid double-checking them.
+        cmd_with_has: set[str] = set()
         for idx, cmd in enumerate(commands.get("commands", [])):
             if cmd.get("declared_in"):
                 citations.append((f"command[{idx}]", cmd["declared_in"], cmd.get("has")))
+                cmd_with_has.add(cmd["declared_in"])
         for idx, login in enumerate(commands.get("logins", [])):
             if login.get("at"):
                 citations.append((f"login[{idx}]", login["at"], login.get("has")))
+                cmd_with_has.add(login["at"])
+        for place in real_references._places(commands, None, real_references.COMMAND_PLACES):
+            if place not in cmd_with_has:
+                citations.append(("commands", place, None))
 
     for where, place, _ in citations:
         parsed = real_references.parse_place(place)
@@ -561,7 +564,11 @@ def check_l4_veracity(
             continue
         rel, line, _ = parsed
         rel = rel.rstrip("/")
-        if line is None or rel not in lines_by_file:
+        if line is None:
+            if has:
+                errors.append(f"{case} [L4] {where}: {place!r} requires a line number to verify has={has!r}")
+            continue
+        if rel not in lines_by_file:
             continue
         lines = lines_by_file[rel]
         if not (1 <= line <= len(lines)):

@@ -66,7 +66,7 @@ class Project:
         if not line:
             return [f"{where}: {at} needs a line to hold «{has}»"] if has else []
         lines = self.text(rel)
-        if not line.isdigit() or not 1 <= int(line) <= len(lines):
+        if not (line.isascii() and line.isdigit()) or not 1 <= int(line) <= len(lines):
             return [f"{where}: {at} is outside the file ({len(lines)} lines)"]
         if has and has not in "\n".join(lines[max(0, int(line) - 1 - NEAR):int(line) + NEAR]):
             return [f"{where}: «{has}» is not within {NEAR} lines of {at}"]

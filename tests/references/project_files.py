@@ -422,8 +422,9 @@ def _graph(
 
     by_id, _, _ = _registry_lookup()
     by_registry = {node["registry"]: keys[system_map.key(node["name"])]
-                   for node in system["nodes"] if node.get("registry")}
-    by_sys_name = {system_map.key(node["name"]): keys[system_map.key(node["name"])] for node in system["nodes"]}
+                   for node in system["nodes"] if node.get("registry") and node.get("position", "internal") != "internal"}
+    by_sys_name = {system_map.key(node["name"]): keys[system_map.key(node["name"])]
+                   for node in system["nodes"] if node.get("position", "internal") != "internal"}
     externals: dict[str, str] = {}
     for external in graph["externals"]:
         reg = external.get("registry")
@@ -446,7 +447,7 @@ def _graph(
                 externals[str(alias).casefold()] = key
                 externals[system_map.key(str(alias))] = key
         for user in external.get("used_by", []):
-            if user in ambiguous_names or user in ambiguous_roots:
+            if user not in by_unit_key and (user in ambiguous_names or user in ambiguous_roots):
                 if strict:
                     raise ValueError(f"external {label!r} used_by: ambiguous module reference {user!r}")
                 continue
@@ -480,6 +481,8 @@ def _graph(
         source = resolve_module(edge.get("from"), f"module_edges[{idx}].from")
         target = resolve_module(edge.get("to"), f"module_edges[{idx}].to")
         if source and target:
+            if strict and source == target:
+                raise ValueError(f"module_edges[{idx}]: self-loop on module {source!r}")
             rows.edge(source, target, edge["kind"], at=_as_list(edge.get("at")), tag=str(edge.get("at", "")), attributes={
                 k: value for k, value in edge.items() if k not in ("from", "to", "kind", "at")})
 

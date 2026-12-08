@@ -862,7 +862,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | dev-dependency | @blueprintjs/select | @blueprintjs/test-commons | packages/select/package.json:59 |  | workspace dev dependency |
 | dependency | @blueprintjs/stylelint-plugin | @blueprintjs/colors | packages/stylelint-plugin/package.json:14 |  | workspace dependency |
 | dev-dependency | @blueprintjs/stylelint-plugin | @blueprintjs/node-build-scripts | packages/stylelint-plugin/package.json:24 |  | workspace dev dependency |
-| dev-dependency | @blueprintjs/stylelint-plugin | @blueprintjs/stylelint-plugin | packages/stylelint-plugin/package.json:25 |  | workspace dev dependency |
 | dependency | @blueprintjs/table-dev-app | @blueprintjs/colors | packages/table-dev-app/package.json:19 |  | workspace dependency |
 | dependency | @blueprintjs/table-dev-app | @blueprintjs/core | packages/table-dev-app/package.json:20 |  | workspace dependency |
 | dependency | @blueprintjs/table-dev-app | @blueprintjs/icons | packages/table-dev-app/package.json:21 |  | workspace dependency |

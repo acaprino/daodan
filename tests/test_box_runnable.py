@@ -216,7 +216,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
                                                        premap_record=found)["modules"]}
-    assert list(rows) == ["core @libs/core", "desk", "shop", "tool @tools/a", "tool @tools/b"]
+    assert list(rows) == ["core@libs/core", "desk", "shop", "tool@tools/a", "tool@tools/b"]
     assert rows["desk"] == {
         "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
         "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
@@ -225,7 +225,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     shop = rows["shop"]
     assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
     assert shop["surfaces"] == [] and shop["starts"] == ["npm start"] and shop["commands"] == ["up"]
-    core = rows["core @libs/core"]
+    core = rows["core@libs/core"]
     assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
 
 

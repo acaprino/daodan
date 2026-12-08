@@ -11,10 +11,9 @@ A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 system map with its flows, checked by `reference.py`) and `graph.json`. The graph (`daodan/real-graph-expected/v1`)
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their
 callers, the calls to externals, the stores and the gaps. A module is a unit the build tool declares, as `find_modules`
-gives it; it carries what the box `runnable` says of it (`runnable`, `type`, `description`: the label of its case). Its type
-says whether it is an active module of the software, one with code and a role in the flows (an interface or one of
-`runnable.KINDS`), or a support unit outside them (`runnable.SUPPORT`, never runnable): the owner's rule, 7 December
-2026. In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
+gives it; it carries the orthogonal classification from `daodan.core.module_taxonomy` (`category`, `kind`, `surfaces`,
+`runnable`, `description`): active product modules (`category == "module"`) participate in flows, while support units
+(`category == "support"`, never runnable) stay outside them (owner's rule, 7 December 2026). In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
@@ -29,7 +28,6 @@ command counts for a module when it is its own (`unit`) or names it among its `t
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -48,8 +46,6 @@ FIXTURES = HERE.parents[1] / "examples"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"
 GRAPH_FIELDS = {"schema", "case", "modules", "module_edges", "externals", "entry_points", "routes", "external_calls",
                 "stores", "config", "gaps"}
-# A cited place, on text that has no grammar (a reference's own strings): `path`, `path:line` or `path::Symbol`.
-PLACE = re.compile(r"(?P<path>[^:\s]+?)(?::(?P<line>\d+)|::(?P<symbol>\S+))?")
 
 
 def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
@@ -68,7 +64,7 @@ def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
         return path, None, symbol
     if ":" in place:
         path, _, line_str = place.rpartition(":")
-        if not path or ":" in path or not line_str.isdigit():
+        if not path or ":" in path or not (line_str.isascii() and line_str.isdigit()):
             return None
         line = int(line_str)
         return (path, line, None) if line >= 1 else None
@@ -269,9 +265,14 @@ def strict_shape(case: str, graph: dict | None = None) -> list[str]:
     for idx, edge in enumerate(graph.get("module_edges", [])):
         if edge.get("kind") not in MODULE_EDGE_KINDS:
             problems.append(f"{case}: module_edges[{idx}]: kind {edge.get('kind')!r} not in MODULE_EDGE_KINDS")
-        for side in ("from", "to"):
-            if _lookup_ref(edge.get(side), ref_to_key) is None:
-                problems.append(f"{case}: module_edges[{idx}].{side}: unresolved or ambiguous module {edge.get(side)!r}")
+        src = _lookup_ref(edge.get("from"), ref_to_key)
+        dst = _lookup_ref(edge.get("to"), ref_to_key)
+        if src is None:
+            problems.append(f"{case}: module_edges[{idx}].from: unresolved or ambiguous module {edge.get('from')!r}")
+        if dst is None:
+            problems.append(f"{case}: module_edges[{idx}].to: unresolved or ambiguous module {edge.get('to')!r}")
+        if src is not None and src == dst:
+            problems.append(f"{case}: module_edges[{idx}]: self-loop on module {src!r}")
 
     for ext in graph.get("externals", []):
         reg = ext.get("registry")
@@ -292,7 +293,7 @@ def strict_shape(case: str, graph: dict | None = None) -> list[str]:
 
 
 def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dict | None = None, system: dict | None = None) -> list[str]:
-    """Canonical protocol validation for `commands.json` (unambiguous unit keys, no support starts)."""
+    """Canonical protocol validation for `commands.json` (unambiguous unit keys, no workspace `starts`)."""
     commands = _commands(case) if commands is None else commands
     if commands is None:
         return []
@@ -439,8 +440,7 @@ def registry() -> str:
     )
     count = lambda case, pairs, kind=None: sum(1 for c, one in pairs if c == case and kind in (None, one["kind"]))
     lines = ["# Register of the commands of the corpus", "",
-             "Written by `python ../system-map/real_references.py registry` from the `commands.json` of the real cases "
-             "([`commands-brief.md`](../system-map/commands-brief.md)): never edited by hand.", "",
+             "Written by `python tests/references/real_references.py registry` from the `commands.json` of the real cases: never edited by hand.", "",
              "These are references written by reading the source, not outputs of Daodan: no command was run "
              "(`in_daodan` is «not measured» everywhere). Of a secret there is the name and the line, never the value.", "",
              f"{len(found)} cases, {len(declared)} declared commands, {len(proposed)} proposed, "

@@ -3143,11 +3143,6 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 |  | servizio o API | crowdin.yml:1, .forgejo/workflows/sync-translations.yml:23 | crowdin |  |
 |  | servizio o API | .forgejo/workflows/update-snyk.yml:22 | snyk |  |
 |  | altro | docker-compose.yml:7 | docker-compose |  |
-|  | altro | composer.json:50 | phpunit | phpunit.xml:2 |
-|  | altro | composer.json:49 | phpstan | phpstan.neon.dist:2 |
-|  | altro | package.json:28 | esbuild | dev/build/esbuild.mjs:3 |
-|  | altro | package.json:31 | jest | jest.config.ts |
-|  | altro | package.json:29 | eslint | eslint.config.mjs |
 
 ## 9. Entry points
 

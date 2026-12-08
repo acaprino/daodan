@@ -418,3 +418,36 @@ def test_multi_surface_and_library_with_aux_cli_round_trip(tmp_path):
             shown["module:root"]["surfaces"], shown["module:root"]["runnable"]) == (
         "support", "workspace", [], False
     )
+
+
+def test_visual_inputs_stamp_invalidates_when_runnable_box_changes(tmp_path):
+    """Important #1: ViewCache stamp includes runnable-box.json so module classification updates are never stale."""
+    from daodan.core import visual
+    from daodan.core.boxes import runnable
+
+    run_dir = tmp_path / "run1"
+    snap = run_dir / "snapshot"
+    snap.mkdir(parents=True)
+    manifest = snap / "manifest.sqlite"
+    manifest.write_bytes(b"")
+    (run_dir / "state.json").write_text("{}", encoding="utf-8")
+
+    stamp_before = visual.inputs_stamp(run_dir)
+    rpath = runnable.path(manifest)
+    rpath.write_text(json.dumps({"state": "ran", "output": {"modules": []}}), encoding="utf-8")
+    stamp_after_create = visual.inputs_stamp(run_dir)
+    assert stamp_after_create != stamp_before
+
+    rpath.write_text(
+        json.dumps({
+            "state": "ran",
+            "output": {
+                "modules": [
+                    {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "description": "Web."}
+                ]
+            },
+        }),
+        encoding="utf-8",
+    )
+    stamp_after_edit = visual.inputs_stamp(run_dir)
+    assert stamp_after_edit != stamp_after_create
