@@ -1255,6 +1255,24 @@ l'input della scatola (`results/runnable-given-static.json`), così la v5 (`deve
 righe. `selection.py ask` chiede due corse per versione e modello. `selection.py gate` somma le due corse e applica la
 regola sopra.
 
+Risultati (8 dicembre 2026, `results/selection-v5-*.json`, `results/selection-v7-*.json`, `results/selection-gate-*.json`;
+72 unità rilevanti e 98 irrilevanti sulle due corse). Prima della misura `tests/test_box_runnable.py` passa su Modal
+(10 su 10).
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 | – |
+| Sonnet | v7 | 68 / 72 | 29 / 98 | 75 / 92 | regge |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 | – |
+| Haiku | v7 | 67 / 72 | 29 / 98 | 75 / 92 | non regge: un rilevante in meno |
+
+- **La v7 non entra.** Con Haiku perde un'unità rilevante: `project`, la radice di biff (`clj -M:run`), nella prima
+  corsa. Nella seconda corsa la tiene. Il 90% regge con entrambi i modelli; cade la condizione «nessuno in meno».
+  `runnable` resta alla v5 in `develop`.
+- La v7 fa passare meno irrilevanti (da 38 e 44 a 29) e dice il tipo giusto più spesso (da 51-52 a 75 su 92).
+- La prima corsa v5 con Sonnet aveva due chiamate fallite su otel-demo, con le quattro corse in parallelo. La
+  chiamata, rifatta da sola, risponde. La corsa v5 con Sonnet è stata rifatta per intero, da sola: è quella riportata.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
