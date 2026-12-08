@@ -50,6 +50,29 @@ GRAPH_FIELDS = {"schema", "case", "modules", "module_edges", "externals", "entry
                 "stores", "config", "gaps"}
 # A cited place, on text that has no grammar (a reference's own strings): `path`, `path:line` or `path::Symbol`.
 PLACE = re.compile(r"(?P<path>[^:\s]+?)(?::(?P<line>\d+)|::(?P<symbol>\S+))?")
+
+
+def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
+    """Parse `path`, `path:line`, or `path::Symbol`, allowing internal spaces in paths and `::` in symbols.
+
+    Returns `(path, line, symbol)` or None when malformed (empty, URL, wildcard, non-positive line, or bad `:`).
+    """
+    if not isinstance(place, str) or not place or place != place.strip():
+        return None
+    if any(ch in place for ch in ("\r", "\n", "\t", "*")) or "://" in place:
+        return None
+    if "::" in place:
+        path, _, symbol = place.partition("::")
+        if not path or not symbol or ":" in path or any(ch.isspace() for ch in symbol):
+            return None
+        return path, None, symbol
+    if ":" in place:
+        path, _, line_str = place.rpartition(":")
+        if not path or ":" in path or not line_str.isdigit():
+            return None
+        line = int(line_str)
+        return (path, line, None) if line >= 1 else None
+    return place, None, None
 # The fields of a graph whose strings are places; the others are words (a method, a label, a sentence).
 PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middleware", "used_by", "template", "in",
           "rendered_by", "symbol", "static", "reads", "writes"}
@@ -121,20 +144,21 @@ def _places(value, field: str | None = None, places=PLACES):
 
 
 def _place_problem(place: str, checkout: Path) -> str | None:
-    found = PLACE.fullmatch(place)
-    if not found:
+    parsed = parse_place(place)
+    if parsed is None:
         return f"{place}: not a path, a path:line or a path::Symbol"
-    target = checkout / found["path"]
+    rel, line, symbol = parsed
+    target = checkout / rel
     if not target.exists():
-        return f"{place}: {found['path']} is not in the checkout"
-    if found["line"] or found["symbol"]:
+        return f"{place}: {rel} is not in the checkout"
+    if line or symbol:
         if not target.is_file():
-            return f"{place}: {found['path']} is not a file"
+            return f"{place}: {rel} is not a file"
         lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
-        if found["line"] and not (0 < int(found["line"]) <= len(lines) and lines[int(found["line"]) - 1].strip()):
+        if line and not (0 < line <= len(lines) and lines[line - 1].strip()):
             return f"{place}: no such line, or an empty one"
-        if found["symbol"] and not any(found["symbol"].rsplit(".", 1)[-1] in line for line in lines):
-            return f"{place}: {found['symbol']} is not written in the file"
+        if symbol and not any(symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] in text for text in lines):
+            return f"{place}: {symbol} is not written in the file"
     return None
 
 
@@ -143,10 +167,12 @@ def cited(case: str, checkout: Path) -> list[str]:
     graph = _load(case)
     problems = [f"{case}: {p}" for p in (_place_problem(place, checkout) for place in _places(graph)) if p]
     for route in graph["entry_points"].get("route", []):
-        path, at = route["path"].split("*")[0].rstrip("/") or "/", PLACE.fullmatch(route["at"])
-        if at and at["line"] and (checkout / at["path"]).is_file():
-            lines = (checkout / at["path"]).read_text(encoding="utf-8", errors="replace").splitlines()
-            if int(at["line"]) <= len(lines) and route.get("literal", path) not in lines[int(at["line"]) - 1]:
+        path = route["path"].split("*")[0].rstrip("/") or "/"
+        parsed = parse_place(route["at"])
+        if parsed and parsed[1] and (checkout / parsed[0]).is_file():
+            rel, line_no, _ = parsed
+            lines = (checkout / rel).read_text(encoding="utf-8", errors="replace").splitlines()
+            if line_no <= len(lines) and route.get("literal", path) not in lines[line_no - 1]:
                 problems.append(f"{case}: route {route['path']}: line {route['at']} does not hold {route.get('literal', path)}")
     return problems
 

@@ -93,3 +93,213 @@ def test_technology_resolution_guards_ecosystems_and_avoids_redundant_manifest_e
     member_edges = [(r["fields"]["source_id"], r["fields"]["target_id"]) for r in rows
                     if r["kind"] == "edge" and r["fields"]["kind"] == "member" and r["fields"]["target_id"] == "module:web"]
     assert member_edges == [("directory:web", "module:web")]
+
+
+def test_ambiguous_duplicate_module_name_is_rejected_not_miswired():
+    """Review Focus #2: duplicate module names across folders never miswire into self-loops; strict rejects bare names."""
+    import pytest
+
+    base_sys = {**SYSTEM, "nodes": [SYSTEM["nodes"][0]], "flows": [], "gaps": []}
+    graph = {
+        **GRAPH,
+        "modules": [
+            {"name": "codex-monitor", "root": ".", "tool": "npm", "manifest": "package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": ["typescript"],
+             "technologies": []},
+            {"name": "codex-monitor", "root": "src-tauri", "tool": "cargo", "manifest": "src-tauri/Cargo.toml",
+             "category": "module", "kind": "app", "surfaces": ["webview"], "runnable": True, "languages": ["rust"],
+             "technologies": []},
+        ],
+        "module_edges": [{"from": "codex-monitor", "to": "codex-monitor", "kind": "ipc", "at": ["src/ipc.ts:1"]}],
+        "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": [],
+    }
+    with pytest.raises(ValueError, match="ambiguous"):
+        project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, graph, {"gaps": []}, strict=True)
+
+    # Even with strict=False, ambiguous bare names never emit a bogus self-loop edge.
+    non_strict = project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, graph, {"gaps": []}, strict=False)
+    assert not [r for r in non_strict if r["kind"] == "edge" and r["fields"]["kind"] == "ipc"]
+
+    # Qualified unit_keys emit the exact inter-module edge between distinct nodes.
+    qualified = {
+        **graph,
+        "module_edges": [{"from": "codex-monitor@.", "to": "codex-monitor@src-tauri", "kind": "ipc", "at": ["src/ipc.ts:1"]}],
+    }
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, qualified, {"gaps": []}, strict=True)
+    ipc = [r for r in rows if r["kind"] == "edge" and r["fields"]["kind"] == "ipc"]
+    assert len(ipc) == 1
+    assert (ipc[0]["fields"]["source_id"], ipc[0]["fields"]["target_id"]) == (
+        "module:codex-monitor@.", "module:codex-monitor@src-tauri"
+    )
+
+
+def test_same_root_module_identity_and_merging():
+    """Review Focus #1: multi-ecosystem same-root units stay distinct; same-ecosystem duplicates fail strict."""
+    import pytest
+
+    base_sys = {**SYSTEM, "nodes": [SYSTEM["nodes"][0]], "flows": [], "gaps": []}
+    multi_eco = {
+        **GRAPH,
+        "modules": [
+            {"name": "bookstack", "root": ".", "tool": "composer", "manifest": "composer.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": ["php"],
+             "technologies": []},
+            {"name": None, "root": ".", "tool": "npm", "manifest": "package.json",
+             "category": "support", "kind": "tooling", "surfaces": [], "runnable": False, "languages": ["javascript"],
+             "technologies": []},
+        ],
+        "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": [],
+    }
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, multi_eco, {"gaps": []}, strict=True)
+    mod_keys = sorted(r["key"] for r in rows if r["kind"] == "node" and r["fields"]["species"] == "modulo")
+    assert mod_keys == ["module:.@npm", "module:bookstack"]
+
+    same_eco_dup = {
+        **multi_eco,
+        "modules": [
+            {"name": "jhipster", "root": ".", "tool": "npm", "manifest": "package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": [], "technologies": []},
+            {"name": "jhipster", "root": ".", "tool": "angular", "manifest": "angular.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": [], "technologies": []},
+        ],
+    }
+    with pytest.raises(ValueError, match="duplicate same-ecosystem"):
+        project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, same_eco_dup, {"gaps": []}, strict=True)
+
+
+def test_root_dot_module_owns_its_files_in_app_view(tmp_path):
+    """Files outside submodules under root '.' belong to the root module so app_view leaves 0 unassigned."""
+    from daodan.core import app_view
+
+    base_sys = {
+        **SYSTEM,
+        "nodes": [
+            {"name": "Demo", "type": "altro", "what": "w", "members": ["src/index.ts", "apps/web/App.tsx"],
+             "proof": [{"at": "src/index.ts:1", "has": "x"}]},
+        ],
+        "flows": [], "gaps": [],
+    }
+    graph = {
+        **GRAPH,
+        "modules": [
+            {"name": "core", "root": ".", "tool": "npm", "manifest": "package.json",
+             "category": "module", "kind": "library", "surfaces": [], "runnable": False, "languages": ["typescript"],
+             "technologies": []},
+            {"name": "web", "root": "apps/web", "tool": "npm", "manifest": "apps/web/package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": ["typescript"],
+             "technologies": []},
+        ],
+        "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": [],
+    }
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, graph, {"gaps": []},
+                                 frozenset({"src", "apps", "apps/web"}), strict=True)
+    path = tmp_path / "root_files.daodan"
+    project_file.create(path, name="Demo", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": "r", "git_commit": "c" * 40},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        view = app_view.view(project_rows.to_envelope(db))
+    assert view["unassigned"]["count"] == 0
+    by_id = {n["id"]: n for n in view["nodes"]}
+    assert "src/index.ts" in by_id["module:core"]["files"]
+    assert "apps/web/App.tsx" in by_id["module:web"]["files"]
+
+
+def test_place_parser_handles_spaces_and_nested_symbols():
+    """Review Focus #3: spaces in paths, `:line`, nested `.` and `::` in symbols parse cleanly; bad strings reject."""
+    rr = project_files.real_references
+    assert rr.parse_place("MonitorControl/View Controllers/Main.swift:12") == (
+        "MonitorControl/View Controllers/Main.swift", 12, None
+    )
+    assert rr.parse_place("src/A.cs::Outer.Inner.Run") == ("src/A.cs", None, "Outer.Inner.Run")
+    assert rr.parse_place("lib/a.rb::Api::UsersController.show") == ("lib/a.rb", None, "Api::UsersController.show")
+    assert rr.parse_place("https://example.com/a") is None
+    assert rr.parse_place("src/*.py") is None
+    assert rr.parse_place("src/a.py:0") is None
+    assert rr.parse_place("") is None
+
+    rows = project_files.Rows()
+    assert rows.place("MonitorControl/View Controllers/Main.swift:12") == "file:MonitorControl/View Controllers/Main.swift"
+    assert rows.place("src/A.cs::Outer.Inner.Run") == "file:src/A.cs"
+    ev = rows.evidence(["MonitorControl/View Controllers/Main.swift:12", "src/A.cs::Outer.Inner.Run"])
+    assert ev == [
+        {"kind": "source", "locator": "MonitorControl/View Controllers/Main.swift", "start_line": 12},
+        {"kind": "source", "locator": "src/A.cs", "symbol": "Outer.Inner.Run"},
+    ]
+
+
+def test_static_routes_and_tech_aliases_and_no_framework_externals():
+    import pytest
+
+    base_sys = {
+        **SYSTEM,
+        "nodes": [
+            {"name": "Shop", "type": "altro", "what": "w", "members": ["."], "proof": PROOF},
+            {"name": "Orders", "type": "servizio o API", "inside": "shop", "what": "w",
+             "members": ["app.py::buy"], "proof": PROOF},
+        ],
+        "flows": [], "gaps": [],
+    }
+    graph = {
+        **GRAPH,
+        "modules": [{"name": "app", "root": ".", "tool": "npm", "manifest": "package.json",
+                     "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True,
+                     "languages": ["typescript"], "technologies": ["github-actions", "tailwindcss", "junit5"]}],
+        "module_edges": [],
+        "externals": [],
+        "routes": [
+            {"caller": "web/nav.ts:5", "method": "GET", "path": "/assets/logo.svg", "static": "public/logo.svg"},
+            {"caller": None, "method": "GET", "path": "/health", "handler": "app.py::health"},
+        ],
+        "external_calls": [], "stores": {}, "gaps": [],
+    }
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, graph, {"gaps": []},
+                                 frozenset({"web", "public"}), strict=True)
+    by_key = {r["key"]: r for r in rows}
+    # Case-insensitive inside lookup via system_map.key()
+    assert by_key["node:Orders"]["fields"]["parent_id"] == "node:Shop"
+    # Aliases resolved into canonical technology nodes
+    tech_ids = {r["fields"]["catalog_id"] for r in rows if r["kind"] == "node" and r["fields"]["species"] == "tecnologia"}
+    assert {"github.actions", "tailwind", "junit"} <= tech_ids
+    # Static route creates route edge to public/logo.svg
+    route_edges = [(r["fields"]["source_id"], r["fields"]["target_id"]) for r in rows
+                   if r["kind"] == "edge" and r["fields"]["kind"] == "route"]
+    assert ("file:web/nav.ts", "file:public/logo.svg") in route_edges
+    # Callerless route preserved on target file attributes
+    assert any(r["path"] == "/health" for r in by_key["file:app.py"]["fields"]["attributes"].get("routes", []))
+
+    # Framework in externals rejected under strict=True
+    bad_ext = {**graph, "externals": [{"registry": "laravel", "type": "altro", "declared_in": ["composer.json"]}]}
+    with pytest.raises(ValueError, match="frameworks and libraries"):
+        project_files.rows_of({"repo": "r", "commit": "c"}, base_sys, bad_ext, {"gaps": []}, strict=True)
+
+
+def test_step_transitions_connects_terminal_reads_and_parallel_entries():
+    sys_read = {
+        **SYSTEM,
+        "nodes": [
+            {"name": "User", "type": "attore", "position": "external", "what": "w", "proof": PROOF},
+            {"name": "API", "type": "servizio o API", "what": "w", "members": ["app.py"], "proof": PROOF},
+            {"name": "DB", "type": "database", "position": "external", "registry": "postgresql", "what": "w", "proof": PROOF},
+            {"name": "Queue", "type": "coda", "position": "external", "registry": "redis", "what": "w", "proof": PROOF},
+        ],
+        "flows": [
+            {"name": "ReadOnly", "area": "a", "types": ["funzionale"], "nodes": ["User", "API", "DB"],
+             "entries": [{"node": "User", "kind": "rotta", "what": "GET /x"}], "effects": [],
+             "arrows": [
+                 {"from": "User", "to": "API", "data": "req", "kind": "chiama", "cite": "app.py:1", "has": "x"},
+                 {"from": "DB", "to": "API", "data": "rows", "kind": "legge", "cite": "app.py:2", "has": "y"},
+             ]},
+            {"name": "FanOut", "area": "a", "types": ["funzionale"], "nodes": ["API", "DB", "Queue"],
+             "entries": [{"node": "API", "kind": "rotta", "what": "POST /y"}], "effects": [],
+             "arrows": [
+                 {"from": "API", "to": "DB", "data": "save", "kind": "scrive", "cite": "app.py:3", "has": "z"},
+                 {"from": "API", "to": "Queue", "data": "emit", "kind": "chiama", "cite": "app.py:4", "has": "w"},
+             ]},
+        ],
+        "gaps": [],
+    }
+    graph = {**GRAPH, "modules": [], "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": []}
+    rows = {r["key"]: r for r in project_files.rows_of({"repo": "r", "commit": "c"}, sys_read, graph, {"gaps": []})}
+    assert rows["flow:ReadOnly#step:0"]["transitions"] == [{"to_step_id": "flow:ReadOnly#step:1"}]
+    assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
