@@ -571,7 +571,7 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     from daodan.core import node_preparation
-    if spec.needs_container and os.name == "nt" and node_preparation.child_environment():
+    if spec.needs_container and node_preparation.child_environment():
         from daodan.core import container
         try:
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process

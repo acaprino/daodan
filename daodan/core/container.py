@@ -42,12 +42,14 @@ The engine is reached only through a Docker-compatible command line (`create`, `
 `start`, `rm`, `network`, `volume`). On every system it is always and only Daodan's own: Kiri at
 a pinned version, never through Kiri's own app or installer, never the user's Docker, Podman or
 Kiri, nor any other engine. Today it runs on Windows, in a WSL 2 distribution of its own under
-the shared directory. Every WSL distribution shares the VM's network namespace, where a Kiri
-builds and removes its nftables table; Daodan's daemon runs in a namespace of its own, which
-pasta joins to the outside with sockets, so it starts beside another Kiri and changes nothing
-of that shared namespace. Elsewhere every run is a gap (`NO_KIRI_HERE`) until Daodan's Kiri
-runs there, and `DAODAN_CONTAINER=off` leaves every run without an engine, a gap at once (the
-test suites): `unavailable` says both.
+the shared directory, and on Linux as root, in isolated namespaces of its own (`kiri_linux`,
+with `pivot_root`, a `daemon` cgroup leaf and a copy of `/etc/resolv.conf`). Every WSL
+distribution shares the VM's network namespace, where a Kiri builds and removes its nftables
+table; Daodan's daemon runs in a namespace of its own, which pasta joins to the outside with
+sockets, so it starts beside another Kiri and changes nothing of that shared namespace. On Linux
+without root (`NO_KIRI_LINUX_USER`) and on macOS (`NO_KIRI_HERE`), every run is a gap until
+Daodan's Kiri runs there, and `DAODAN_CONTAINER=off` leaves every run without an engine, a gap at
+once (the test suites): `unavailable` says each.
 
 Standard library only.
 """
@@ -406,9 +408,14 @@ LXSS = r"Software\Microsoft\Windows\CurrentVersion\Lxss"
 ENGINE_DISK_MIN = 2**30
 WSL_ENABLE = "enable WSL 2 once, as administrator: wsl --install --no-distribution, then restart Windows"
 # Where Daodan's Kiri does not run yet (`unavailable`): a gap, never another engine in its place.
-NO_KIRI_HERE = ("Daodan's container engine, its own Kiri, runs only on Windows today; no code of the project runs "
-                "here, and Daodan never uses the user's Docker, Podman or Kiri",
-                "run the analysis on Windows with WSL 2")
+NO_KIRI_HERE = ("Daodan's container engine, its own Kiri, runs only on Windows and on Linux as root today; no code of "
+                "the project runs here, and Daodan never uses the user's Docker, Podman or Kiri",
+                "run the analysis on Windows with WSL 2 or on Linux as root")
+NO_KIRI_LINUX_USER = ("Daodan's container engine, its own Kiri, runs on Linux only as root today (rootless Linux is "
+                      "not measured yet); no code of the project runs here, and Daodan never uses the user's Docker, "
+                      "Podman or Kiri",
+                      "run the analysis as root on Linux (without preserving a user's XDG_CACHE_HOME), "
+                      "or on Windows with WSL 2")
 
 
 class Gap(Exception):
@@ -420,14 +427,17 @@ class Gap(Exception):
 
 
 class Engine(NamedTuple):
-    """A Docker-compatible command line: its name in records, the argv prefix, what ends it."""
+    """A Docker-compatible command line: its name in records, the argv prefix, what ends it, and an optional
+    pre-entry check (PID identity on Linux Kiri)."""
     name: str
     argv: tuple[str, ...]
     stop: Callable[[], None] = lambda: None
+    check: Callable[[], None] = lambda: None
 
 
 def cli(engine: Engine, *args: str, stdin=None, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         timeout: float | None = 300) -> subprocess.CompletedProcess:
+    engine.check()
     return subprocess.run([*engine.argv, *args], stdin=stdin or subprocess.DEVNULL, stdout=stdout,
                           stderr=stderr, timeout=timeout)
 
@@ -508,12 +518,17 @@ def same_folder(one: str | Path, other: str | Path) -> bool:
 
 def unavailable() -> Gap | None:
     """Why no engine can be asked for here, said before anything is looked for or started: `DAODAN_CONTAINER=off`
-    (the test suites, which start no container), or a system where Daodan's Kiri does not run yet; None otherwise."""
+    (the test suites, which start no container), Linux without root (B4, unmeasured), or a system where Daodan's
+    Kiri does not run yet (macOS); None on Windows and on Linux as root."""
     if os.environ.get("DAODAN_CONTAINER") == "off":
         return Gap(OFF_CAUSE, "unset DAODAN_CONTAINER to run in a container")
-    if os.name != "nt":
-        return Gap(*NO_KIRI_HERE)
-    return None
+    if os.name == "nt":
+        return None
+    if sys.platform == "linux":
+        if getattr(os, "geteuid", lambda: -1)() == 0:
+            return None
+        return Gap(*NO_KIRI_LINUX_USER)
+    return Gap(*NO_KIRI_HERE)
 
 
 def find_engine() -> Engine:
@@ -653,9 +668,15 @@ def distro_argv() -> tuple[str, ...]:
 
 
 def own_engine() -> Engine:
-    """Daodan's Kiri in its WSL distribution, its daemon started for one operation in a network namespace of its own
-    (`DAEMON`), whatever else runs in WSL; a Gap where it cannot run."""
+    """Daodan's Kiri, its daemon started for one operation in namespaces of its own (`DAEMON`): in its WSL 2
+    distribution on Windows, or in isolated mount/PID/cgroup/UTS/IPC/network namespaces as root on Linux
+    (`kiri_linux.start`); a Gap where it cannot run."""
     if os.name != "nt":
+        if sys.platform == "linux":
+            if getattr(os, "geteuid", lambda: -1)() != 0:
+                raise Gap(*NO_KIRI_LINUX_USER)
+            from daodan.core import kiri_linux
+            return kiri_linux.start()
         raise Gap(*NO_KIRI_HERE)
     wsl_program()  # a Gap without WSL, before anything is downloaded
     home = engine_home()
@@ -1375,6 +1396,7 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
     `paused`, the seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so
     the person's time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process
     ended."""
+    engine.check()
     argv = [*engine.argv, "start", "-a", box]
     process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     reader = threading.Thread(target=logged, args=(process.stdout, handle), daemon=True)
@@ -1453,6 +1475,7 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
     missing."""
     with tempfile.TemporaryFile() as archive:
         deadline = time.monotonic() + OUTPUT_COPY_TIMEOUT
+        engine.check()
         process = subprocess.Popen([*engine.argv, "cp", f"{box}:{path}", "-"], stdin=subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         errors: list[Exception] = []
@@ -2706,9 +2729,11 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             with copy.open("rb") as handle:
                 checked(cli(found, "cp", "-", f"{bctl_box}:/", stdin=handle, timeout=180), "cp of the copy")
 
+            found.check()
             bctl_proc = subprocess.Popen([*found.argv, "start", "-a", bctl_box], stdin=subprocess.DEVNULL,
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
+                found.check()
                 load_proc = subprocess.Popen([*found.argv, "load"], stdin=bctl_proc.stdout,
                                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             except BaseException:

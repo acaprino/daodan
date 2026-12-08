@@ -197,7 +197,12 @@ I file in `results/` si chiamano `<root-mode>-<cgroup>-<corsa>.json`.
 
 **Esito.** Per la regola, il percorso Linux come root può entrare nel codice con `--root-mode pivot` e `--cgroup leaf`:
 due passi che il piano non aveva, `pivot_root` con lo smontaggio della vecchia radice e la foglia `daemon` del cgroup.
-Poi vale il punto 2 della regola (`RealEngineSmokeTest` e il test di namespace generalizzato in due corse).
+Implementato in `daodan/core/kiri_linux.py` (con `tests/modal_engine_pytest.py` passato a Kiri) e verificato secondo il
+punto 2 della regola (`RealEngineSmokeTest` e `test_own_engine_leaves_the_host_network_as_it_was` su due VM Sandbox Modal
+separate, l'8 dicembre 2026):
+
+- Corsa 1 (`ap-twBJHmjD7Fo3nHPQ94Lxpj`): 5 passati, 2 saltati (WSL Windows), 0 falliti in 15,01 s.
+- Corsa 2 (`ap-eJFy8K9bTpCRptZjGVL7Rb`): 5 passati, 2 saltati (WSL Windows), 0 falliti in 14,63 s.
 
 **Che cosa la sonda ha trovato e il codice deve fare.**
 - **DNS.** In tutte le corse il pull riesce solo dopo aver copiato il `resolv.conf` dell'host nella radice: pasta legge

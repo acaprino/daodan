@@ -149,6 +149,21 @@ def test_without_wsl_nothing_named_wsl_is_started(searched):
 
 
 @marked
+def test_without_unshare_or_nsenter_on_absolute_path_nothing_of_the_project_is_started(searched):
+    """Host namespace tools (`unshare`, `nsenter`) for Linux Kiri are resolved only from absolute PATH entries,
+    never from the analyzed project's working directory (AGENTS.md inviolable rule)."""
+    from daodan.core import kiri_linux
+    project, _tools, ran, _own = searched
+    for name in ("unshare", "nsenter"):
+        _marked(project, name, ran)
+    assert kiri_linux.host_tool("unshare") is None
+    assert kiri_linux.host_tool("nsenter") is None
+    with pytest.raises(container.Gap, match="util-linux"):
+        kiri_linux.check_tools()
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+
+
+@marked
 def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_project_s(searched):
     """A project's own `rg` or `grep` would also choose the answer: here each says there is no match."""
     project, tools, ran, own = searched

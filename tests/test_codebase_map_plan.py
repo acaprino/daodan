@@ -348,17 +348,31 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
 
 
 def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_cause_elsewhere(monkeypatch):
-    """The plan's engine is what `container.unavailable` says, never the user's: Daodan's Kiri on Windows, and
-    elsewhere none with the cause and remedy of `NO_KIRI_HERE`; the plan looks for no engine to say it."""
+    """The plan's engine is what `container.unavailable` says, never the user's: Daodan's Kiri on Windows and on
+    Linux as root, and elsewhere none with the cause and remedy; the plan looks for no engine to say it."""
     monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
     policy = {}
+    cases = (
+        ("windows", "nt", "win32", 0),
+        ("linux-root", "posix", "linux", 0),
+        ("linux-user", "posix", "linux", 1000),
+        ("macos", "posix", "darwin", 0),
+    )
     with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")):
         _planning()._policy(None)  # imports plan, egress and project_file first: no Path is made under the patch
-        for system in ("nt", "posix"):
-            with mock.patch.object(container.os, "name", system):  # `_policy` alone: a Path is not made under it
-                policy[system] = _planning()._policy(None)["container"]
+        for label, system, platform_name, euid in cases:
+            with mock.patch.object(container.os, "name", system), \
+                    mock.patch.object(container.sys, "platform", platform_name), \
+                    mock.patch.object(container.os, "geteuid", return_value=euid, create=True):
+                policy[label] = _planning()._policy(None)["container"]
     cause, remedy = container.NO_KIRI_HERE
-    assert policy == {"nt": {"engine": "daodan"}, "posix": {"engine": "off", "cause": cause, "remedy": remedy}}
+    user_cause, user_remedy = container.NO_KIRI_LINUX_USER
+    assert policy == {
+        "windows": {"engine": "daodan"},
+        "linux-root": {"engine": "daodan"},
+        "linux-user": {"engine": "off", "cause": user_cause, "remedy": user_remedy},
+        "macos": {"engine": "off", "cause": cause, "remedy": remedy},
+    }
 
 
 def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shared):
