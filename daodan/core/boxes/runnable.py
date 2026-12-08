@@ -254,11 +254,22 @@ def units(given: dict, record: dict | None) -> list[str]:
 
 
 def registry(given: dict, record: dict | None) -> list[dict]:
-    """The modules with all that is known of each: its row and the model's words (`SAID`), None where it said
-    nothing."""
+    """The modules with all that is known of each: its row (preserving manifest `kind` and stack `surfaces`) plus
+    the model's classification (`module_category`, `module_kind`, `module_surfaces`, `runnable`, `description`),
+    None where it said nothing."""
     said = _said(record)
-    return [{**row, **{field: said.get(row["id"], {}).get(field) for field in SAID}}
-            for row in given.get("modules") or ()]
+    out = []
+    for row in given.get("modules") or ():
+        verdict = said.get(row["id"], {})
+        out.append({
+            **row,
+            "module_category": verdict.get("category"),
+            "module_kind": verdict.get("kind"),
+            "module_surfaces": verdict.get("surfaces"),
+            "runnable": verdict.get("runnable"),
+            "description": verdict.get("description"),
+        })
+    return out
 
 
 def path(manifest: Path) -> Path:

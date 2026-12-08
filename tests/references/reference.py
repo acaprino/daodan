@@ -34,6 +34,29 @@ SECRETS = re.compile(r"(^|/)(secrets?\.json|\.env(\.[\w-]+)?|.*\.(pem|key|p12|ke
 TEMPLATES = re.compile(r"\.env\.(example|sample|template|dist)$")
 
 
+def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
+    """Parse `path`, `path:line`, or `path::Symbol`, allowing internal spaces in paths and `::` in symbols.
+
+    Returns `(path, line, symbol)` or None when malformed (empty, URL, wildcard, non-positive line, or bad `:`).
+    """
+    if not isinstance(place, str) or not place or place != place.strip():
+        return None
+    if any(ch in place for ch in ("\r", "\n", "\t", "*")) or "://" in place:
+        return None
+    if "::" in place:
+        path, _, symbol = place.partition("::")
+        if not path or not symbol or ":" in path or any(ch.isspace() for ch in symbol):
+            return None
+        return path, None, symbol
+    if ":" in place:
+        path, _, line_str = place.rpartition(":")
+        if not path or ":" in path or not (line_str.isascii() and line_str.isdigit()):
+            return None
+        line = int(line_str)
+        return (path, line, None) if line >= 1 else None
+    return place, None, None
+
+
 class Project:
     """The project's files, read once each."""
 
@@ -53,31 +76,40 @@ class Project:
         """What is wrong with the citation `path` or `path:line`, and with the text it must hold."""
         if not isinstance(at, str) or not at.strip():
             return [f"{where}: an empty citation"]
-        if ":" in at and "::" not in at:
-            rel, _, line = at.rpartition(":")
-        else:
-            rel, line = at, ""
-        if not rel:
-            return [f"{where}: an empty citation"]
+        parsed = parse_place(at)
+        if parsed is None:
+            # Preserve distinct error for `path:0` / non-numeric line vs empty path
+            if ":" in at and "::" not in at:
+                rel, _, bad = at.rpartition(":")
+                if not rel:
+                    return [f"{where}: an empty citation"]
+                if self.kind(rel) == "file":
+                    return [f"{where}: {at} is outside the file ({len(self.text(rel))} lines)"]
+                return [f"{where}: {rel} is not a file of the project"]
+            return [f"{where}: {at} is not a valid citation"]
+        rel, line, _ = parsed
         if SECRETS.search(rel) and not TEMPLATES.search(rel):
             return [f"{where}: {rel} is a file of secrets: cite the code that reads it"]
         if self.kind(rel) != "file":
-            return [f"{where}: {rel} is not a file of the project"] if not (self.kind(rel) and not line) else []
-        if not line:
+            return [f"{where}: {rel} is not a file of the project"] if not (self.kind(rel) and line is None) else []
+        if line is None:
             return [f"{where}: {at} needs a line to hold «{has}»"] if has else []
         lines = self.text(rel)
-        if not (line.isascii() and line.isdigit()) or not 1 <= int(line) <= len(lines):
+        if not 1 <= line <= len(lines):
             return [f"{where}: {at} is outside the file ({len(lines)} lines)"]
-        if has and has not in "\n".join(lines[max(0, int(line) - 1 - NEAR):int(line) + NEAR]):
+        if has and has not in "\n".join(lines[max(0, line - 1 - NEAR):line + NEAR]):
             return [f"{where}: «{has}» is not within {NEAR} lines of {at}"]
-        if has and not lines[int(line) - 1].strip():
+        if has and not lines[line - 1].strip():
             return [f"{where}: {at} points to an empty line"]
         return []
 
     def member(self, member: str, where: str) -> list[str]:
         if member.startswith(("store:", "module:")):
             return []
-        rel, _, symbol = member.partition("::")
+        parsed = parse_place(member)
+        if parsed is None:
+            return [f"{where}: member {member} is not in the project"]
+        rel, _, symbol = parsed
         if not rel or not self.kind(rel):
             return [f"{where}: member {rel} is not in the project"]
         ident = symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] if symbol else ""
@@ -268,16 +300,19 @@ def pin(value: dict, root: Path, commit: str | dict) -> dict:
     cited = [(proof, "at") for node in value.get("nodes", []) for proof in node.get("proof", [])]
     cited += [(arrow, "cite") for flow in value.get("flows", []) for arrow in flow.get("arrows", [])]
     for item, key in cited:
-        rel, _, line = str(item.get(key, "")).partition(":")
+        parsed = parse_place(item.get(key, ""))
         has = item.get("has")
-        if not (has and line.isdigit() and project.kind(rel) == "file") or SECRETS.search(rel) and not TEMPLATES.search(rel):
+        if parsed is None or parsed[1] is None:
+            continue
+        rel, line, _ = parsed
+        if not (has and project.kind(rel) == "file") or (SECRETS.search(rel) and not TEMPLATES.search(rel)):
             continue
         if not project.cited(item[key], has, ""):
             continue
         lines, span = project.text(rel), has.count("\n") + 1
         holds = [n for n in range(1, len(lines) + 1) if has in "\n".join(lines[n - 1:n - 1 + span])]
         if holds:
-            item[key] = f"{rel}:{min(holds, key=lambda n: abs(n - int(line)))}"
+            item[key] = f"{rel}:{min(holds, key=lambda n: abs(n - line))}"
             moved += 1
     value["commit"] = commit
     return {**check(value, root), "moved": moved}

@@ -231,7 +231,13 @@ def test_l1_verifies_generated_daodan_and_catches_sync_drift(tmp_path, monkeypat
     project_files.write_from_tree("okcase", blobs, "2026-12-08T12:00:00Z", trees=trees, strict=True)
     assert verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path) == []
 
-    # Mutate graph.json without regenerating .daodan -> L1 must flag out-of-sync
+    # Mutate module taxonomy attributes without changing node UUIDs -> L1 attribute sync must flag it
+    graph["modules"][0]["description"] = "Changed description without regenerating."
+    (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
+    errs_attr = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)
+    assert any("node attributes out of sync" in e for e in errs_attr)
+
+    # Mutate graph.json adding a new store -> L1 UUID sync must flag out-of-sync
     graph["stores"]["db/items"] = {"node_type": "entità", "writes": [], "reads": []}
     (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
     errs = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)

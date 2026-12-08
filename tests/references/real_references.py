@@ -38,7 +38,7 @@ from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KIN
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
                                          norm_root, unit_key, validate_module_classification)
-from reference import Project  # noqa: E402
+from reference import Project, parse_place  # noqa: E402
 
 TECH_ALIASES = {"github-actions": "github.actions", "tailwindcss": "tailwind", "junit4": "junit", "junit5": "junit"}
 
@@ -46,29 +46,6 @@ FIXTURES = HERE.parents[1] / "examples"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"
 GRAPH_FIELDS = {"schema", "case", "modules", "module_edges", "externals", "entry_points", "routes", "external_calls",
                 "stores", "config", "gaps"}
-
-
-def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
-    """Parse `path`, `path:line`, or `path::Symbol`, allowing internal spaces in paths and `::` in symbols.
-
-    Returns `(path, line, symbol)` or None when malformed (empty, URL, wildcard, non-positive line, or bad `:`).
-    """
-    if not isinstance(place, str) or not place or place != place.strip():
-        return None
-    if any(ch in place for ch in ("\r", "\n", "\t", "*")) or "://" in place:
-        return None
-    if "::" in place:
-        path, _, symbol = place.partition("::")
-        if not path or not symbol or ":" in path or any(ch.isspace() for ch in symbol):
-            return None
-        return path, None, symbol
-    if ":" in place:
-        path, _, line_str = place.rpartition(":")
-        if not path or ":" in path or not (line_str.isascii() and line_str.isdigit()):
-            return None
-        line = int(line_str)
-        return (path, line, None) if line >= 1 else None
-    return place, None, None
 # The fields of a graph whose strings are places; the others are words (a method, a label, a sentence).
 PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middleware", "used_by", "template", "in",
           "rendered_by", "symbol", "static", "reads", "writes"}

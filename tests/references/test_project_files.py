@@ -442,3 +442,22 @@ def test_externals_never_attach_to_internal_system_node_and_accept_canonical_uni
     with pytest.raises(ValueError, match="self-loop"):
         project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_loop, {}, frozenset({"ui"}),
                               files=files, strict=True)
+
+    # Minor #4: strict=True without `files=` must reject bare module typos in externals.used_by while allowing Dockerfile
+    graph_typo = {
+        **graph,
+        "externals": [
+            {"registry": "redis", "name": "Redis", "type": "database", "declared_in": ["ui/app.ts:1"], "used_by": ["nonexistentmod"]},
+        ],
+    }
+    with pytest.raises(ValueError, match="unresolved reference 'nonexistentmod'"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_typo, {}, frozenset({"ui"}), strict=True)
+
+    graph_docker = {
+        **graph,
+        "externals": [
+            {"registry": "redis", "name": "Redis", "type": "database", "declared_in": ["ui/app.ts:1"], "used_by": ["Dockerfile"]},
+        ],
+    }
+    rows_docker = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_docker, {}, frozenset({"ui"}), strict=True)
+    assert any(r["key"] == "file:Dockerfile" for r in rows_docker)

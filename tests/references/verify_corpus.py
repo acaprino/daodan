@@ -118,25 +118,44 @@ def check_l1_sqlite(
                 expected_rows = project_files.rows_of(
                     source, system, graph, commands or {}, folders, files=blobs, strict=True
                 )
-                id_to_key = {
-                    str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")): r["key"]
+                all_kinds = ("node", "edge", "flow", "variant", "step", "gap")
+                id_to_row = {
+                    str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")): r
                     for r in expected_rows
-                    if r["kind"] in ("node", "edge", "flow")
+                    if r["kind"] in all_kinds
                 }
-                expected_ids = set(id_to_key)
+                expected_ids = set(id_to_row)
                 actual_state = project_file.state(db, head)
                 actual_ids = {
                     oid for oid, r in actual_state.items()
-                    if r["kind"] in ("node", "edge", "flow")
+                    if r["kind"] in all_kinds
                 }
                 missing_ids = sorted(expected_ids - actual_ids)
                 extra_ids = sorted(actual_ids - expected_ids)
                 if missing_ids or extra_ids:
-                    missing_sample = [id_to_key[oid] for oid in missing_ids[:3]]
+                    missing_sample = [id_to_row[oid]["key"] for oid in missing_ids[:3]]
                     errors.append(
                         f"{case} [L1]: .daodan out of sync with generator "
                         f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
                     )
+                else:
+                    drifted_nodes: list[str] = []
+                    for oid, exp_row in id_to_row.items():
+                        if exp_row["kind"] != "node":
+                            continue
+                        exp_f = exp_row["fields"]
+                        act_f = actual_state[oid]["fields"]
+                        if (
+                            act_f.get("name") != exp_f.get("name")
+                            or act_f.get("species") != exp_f.get("species")
+                            or (act_f.get("attributes") or {}) != (exp_f.get("attributes") or {})
+                        ):
+                            drifted_nodes.append(exp_row["key"])
+                    if drifted_nodes:
+                        errors.append(
+                            f"{case} [L1]: .daodan node attributes out of sync with generator "
+                            f"({len(drifted_nodes)} nodes e.g. {drifted_nodes[:3]})"
+                        )
     except Exception as exc:
         errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")
     return errors

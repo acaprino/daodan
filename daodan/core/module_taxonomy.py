@@ -82,7 +82,7 @@ def norm_root(root: object) -> str:
     if not isinstance(root, str) or not root.strip():
         return "."
     cleaned = posixpath.normpath(root.strip().replace("\\", "/"))
-    return "." if cleaned in ("", ".") else cleaned.lstrip("./") if cleaned.startswith("./") else cleaned
+    return "." if cleaned in ("", ".") else cleaned
 
 
 def _clean_text(value: object) -> str | None:
@@ -237,9 +237,10 @@ def unit_key(
 
 
 def duplicate_unit_identities(units: Sequence[Mapping[str, object]]) -> list[str]:
-    """Detect same-root same-ecosystem duplicates and unit_key collisions across a project's units."""
+    """Detect same-root same-ecosystem duplicates (including unnamed overlays) and unit_key collisions."""
     errors: list[str] = []
     seen_eco: dict[tuple[str, str, str | None], int] = {}
+    seen_root_eco: dict[tuple[str, str], list[tuple[int, str | None]]] = {}
     seen_keys: dict[str, int] = {}
 
     for idx, item in enumerate(units):
@@ -250,13 +251,26 @@ def duplicate_unit_identities(units: Sequence[Mapping[str, object]]) -> list[str
 
         if fam is not None:
             sig = (root, fam, name)
+            peers = seen_root_eco.setdefault((root, fam), [])
             if sig in seen_eco:
                 errors.append(
                     f"duplicate same-ecosystem unit at root={root!r} ecosystem={fam!r} name={name!r} "
                     f"(entries {seen_eco[sig]} and {idx}; merge manifests of the same ecosystem)"
                 )
+            elif name is None and peers:
+                errors.append(
+                    f"duplicate same-ecosystem unnamed overlay at root={root!r} ecosystem={fam!r} "
+                    f"(entries {peers[0][0]} and {idx}; merge manifests of the same ecosystem)"
+                )
+            elif name is not None and any(peer_name is None for _, peer_name in peers):
+                first_unnamed = next(peer_idx for peer_idx, peer_name in peers if peer_name is None)
+                errors.append(
+                    f"duplicate same-ecosystem unnamed overlay at root={root!r} ecosystem={fam!r} "
+                    f"(entries {first_unnamed} and {idx}; merge manifests of the same ecosystem)"
+                )
             else:
                 seen_eco[sig] = idx
+            peers.append((idx, name))
 
         key = unit_key(name, root, tool, all_units=units)
         if key in seen_keys:

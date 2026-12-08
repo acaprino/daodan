@@ -296,6 +296,27 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
     return keys
 
 
+# Known extensionless root build/script files accepted as `used_by` file places when no repo file tree is passed.
+KNOWN_BARE_FILES = frozenset({
+    "BUILD", "Containerfile", "Dockerfile", "Gemfile", "Jenkinsfile", "Justfile",
+    "Makefile", "Procfile", "Rakefile", "Tiltfile", "Vagrantfile", "WORKSPACE",
+    "gradlew", "mvnw",
+})
+
+
+def _looks_like_file_place(parsed: tuple[str, int | None, str | None], folders: frozenset) -> bool:
+    rel, line, sym = parsed
+    rel_clean = rel.rstrip("/")
+    return (
+        "/" in rel_clean
+        or "." in rel_clean
+        or line is not None
+        or sym is not None
+        or rel_clean in folders
+        or rel_clean in KNOWN_BARE_FILES
+    )
+
+
 def _assign_root_files(rows: Rows, module_entries: list[tuple[str, str, dict]]) -> None:
     """Assign `file:<path>` nodes whose deepest owning module has `root == "."` via `member` edges."""
     root_modules = [(key, mod) for root, key, mod in module_entries if root == "."]
@@ -454,7 +475,15 @@ def _graph(
             source = resolve_module(user, f"external {label!r} used_by", allow_missing=True)
             if source is None:
                 parsed_user = real_references.parse_place(user)
-                if parsed_user is not None and (not files or parsed_user[0].rstrip("/") in files or parsed_user[0].rstrip("/") in folders):
+                in_tree = (
+                    parsed_user is not None
+                    and (
+                        (parsed_user[0].rstrip("/") in files or parsed_user[0].rstrip("/") in folders)
+                        if files
+                        else _looks_like_file_place(parsed_user, folders)
+                    )
+                )
+                if in_tree:
                     source = rows.place(user, folders)
                 elif strict:
                     raise ValueError(f"external {label!r} used_by: unresolved reference {user!r}")
