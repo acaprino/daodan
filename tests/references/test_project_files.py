@@ -306,3 +306,27 @@ def test_step_transitions_connects_terminal_reads_and_parallel_entries():
     rows = {r["key"]: r for r in project_files.rows_of({"repo": "r", "commit": "c"}, sys_read, graph, {"gaps": []})}
     assert rows["flow:ReadOnly#step:0"]["transitions"] == [{"to_step_id": "flow:ReadOnly#step:1"}]
     assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
+
+
+def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_externals(tmp_path):
+    """Task 6: system-map nodes with file members lift to their visible group so app_view.flow() matches the view edge."""
+    from daodan.core import app_view
+
+    rows = project_files.rows_of({"repo": "r", "commit": "c"}, SYSTEM, GRAPH, COMMANDS, frozenset({"web"}))
+    path = tmp_path / "flow_match.daodan"
+    project_file.create(path, name="Shop", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": "r", "git_commit": "c" * 40},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        env = project_rows.to_envelope(db)
+    view = app_view.view(env)
+    view_edge_ids = {e["id"] for e in view["edges"]}
+    fl = app_view.flow(env, "flow:Purchase")
+    # Step 3 is Orders -> Stripe (app.py:5); Orders lifts to its visible group and matches an actual edge in view.
+    orders_to_stripe = next(s for s in fl["steps"] if s["relation"]["source"] == "node:Orders" and s["relation"]["target"] == "external:stripe")
+    assert orders_to_stripe["edge"] is not None
+    assert orders_to_stripe["edge"] in view_edge_ids
+    assert "edge_reason" not in orders_to_stripe
+    # Step 2 is Billing (unseen) -> Orders; Billing has no code members so its reason stays accurate.
+    billing_step = next(s for s in fl["steps"] if s["relation"]["source"] == "node:Billing")
+    assert billing_step["edge"] is None and billing_step["edge_reason"] == "estremo fuori dalla vista"
