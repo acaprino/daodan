@@ -493,11 +493,12 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     assert claude["argv"][claude["argv"].index("--allowedTools") + 1].split(",") == [
         f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     assert "--allow-tools" in claude["cfg"]["mcpServers"][engines.SERVER]["args"]
-    assert "--strict-mcp-config" in claude_none["argv"] and "--allowedTools" not in claude_none["argv"]  # none named, none allowed
+    assert "--no-tools" in claude_none["argv"] and "--mcp-config" not in claude_none["argv"] and "--allowedTools" not in claude_none["argv"]  # fail closed: none named, none allowed
     assert [codex["argv"][i + 1] for i, w in enumerate(codex["argv"]) if w == "--disable"] == ["shell_tool", "unified_exec"]
     assert codex["argv"][codex["argv"].index("--sandbox") + 1] == "read-only"
     assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex["argv"]
-    assert f"mcp_servers.{engines.SERVER}.enabled_tools=[]" in codex_none["argv"]
+    assert all(not w.startswith(f"mcp_servers.{engines.SERVER}.") for w in codex_none["argv"])
+    assert codex_none["argv"][codex_none["argv"].index("--sandbox") + 1] == "read-only"
 
 
 def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
