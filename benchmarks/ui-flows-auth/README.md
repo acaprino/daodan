@@ -1,0 +1,117 @@
+# Grafo UI e accessi: la misura prima del codice (Fase A)
+
+Cancello della Fase A di [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../../docs/specs/2026-11-29-accessi-e-credenziali.md)
+(«Rollout, impatto DDL e cancello anti-overfitting»). Per «Niente overfitting» di `AGENTS.md` gli archi `attiva`
+(Fase D) e i rilevatori degli accessi (Fasi B e C) entrano solo per un'esigenza misurata su più progetti reali, con la
+regola scritta prima della misura.
+
+**Domande.**
+1. Grafo UI: su progetti web reali, quante pressioni di `explore.cjs` danno una schermata di arrivo (`navigated`),
+   quante un gestore collocato nello snapshot (`handler_id`), quante entrambi e quante nessuno dei due?
+2. Accessi: quante schermate restano dietro un login, e le lacune che Daodan emette oggi nominano la causa giusta?
+
+## Corpus (scelto prima della misura)
+
+Progetti di `examples/`, al commit di `source.json` salvo dove detto. Ognuno gira con il percorso del prodotto: nessun
+codice di un progetto gira fuori dal container di Daodan.
+
+**Grafo UI** (la spec chiede almeno 4 app web/webview; ne servono 4 esplorate su 5):
+
+| Progetto | Perché | Verificato su |
+| --- | --- | --- |
+| `astro-paper` | Astro, sito di pagine e link, nessun login | `commands.json`: `astro dev` (`package.json:9`), superficie `web`, `logins` vuoto |
+| `solid-hackernews` | SPA SolidJS con router lato client, API remota (Hacker News) | `commands.json`: avvio di `package.json:8`, `logins` vuoto |
+| `spring-petclinic` | Java, pagine e form generati dal server: il contrasto con le SPA, dove una pressione può navigare senza un gestore del progetto | `commands.json`: `./mvnw spring-boot:run` (`README.md:28`) senza servizi, `logins` vuoto |
+| `healthchecks` | Django con dialoghi JavaScript e un login | `commands.json`: `./manage.py runserver` (`README.md:132`); login a `templates/accounts/login.html:73` |
+| `sveltekit-realworld` | SvelteKit; già esplorato una volta (sotto) | `benchmarks/project-model/README.md`: 3 pagine, 16 pressioni |
+
+**Accessi** (la spec chiede 4 progetti, uno per caso):
+
+| Caso della spec | Progetto | Verificato su | Causa attesa (vocabolario della spec) |
+| --- | --- | --- | --- |
+| Setup Playwright | `full-stack-fastapi` | `frontend/playwright.config.ts:37` (progetto `setup`), `:43` (`storageState`), `:45` (`dependencies: ['setup']`), letto su GitHub al commit fissato | `login_not_passed` (form di `frontend/src/routes/login.tsx:35`) |
+| Servizio auth/DB in Compose | `umami` | `docker-compose.yml` al commit fissato: `db` `postgres:15-alpine` con `POSTGRES_PASSWORD`, `umami` con `DATABASE_URL` e `APP_SECRET: ${APP_SECRET:?...}`; l'avvio `next dev` chiede `DATABASE_URL` e `APP_SECRET` (`commands.json`) | `secret_not_given` (`DATABASE_URL`, `APP_SECRET`) |
+| IdP remoto | `auth0-go` | `01-Login/main.go:15-21` (esce senza `.env`), `01-Login/platform/authenticator/auth.go:20-23` (`oidc.NewProvider` su `https://$AUTH0_DOMAIN/` all'avvio) | `secret_not_given` (`AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_CALLBACK_URL`) |
+| Senza test di login | `sveltekit-realworld` | `commands.json`: un solo login, `registration` (`src/routes/login/+page.svelte:23`, verificato dall'API RealWorld), nessun `fixture` | `login_not_passed` (form) |
+
+- `sveltekit-realworld` gira al commit `ce36ca4f4c`, non a quello di `source.json` (`df79670804`): lì `pnpm-lock.yaml`
+  ha una chiave duplicata e l'installazione fallisce (`restore_failed`, misurato in `benchmarks/project-model/README.md`).
+- L'esplorazione già misurata di `sveltekit-realworld` girava su Docker, non sul Kiri di Daodan: nessun progetto di
+  questo corpus è stato ancora esplorato sul Kiri.
+- **Punti aperti.** Nessuna app webview del corpus è verificata: l'unica provata (`actual`, Electron) resta
+  `build_failed`, quindi il grafo UI è solo `web`. Che `healthchecks` (senza `migrate` prima dell'avvio),
+  `solid-hackernews` (avvio composto con `&`) e `auth0-go` (Go con `.env` mancante) partano o meno, e quale avvio sceglie
+  la preselezione di `full-stack-fastapi` e `umami`, lo dice solo la corsa: un progetto che non parte conta come non
+  esplorato, con la sua lacuna.
+
+## Parametri
+
+Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`modal_measure.py`):
+
+- **Pressioni** (`presses`): premute (`state: pressed`, comprese quelle rivelate), con `navigated`, con `handler_id`,
+  con entrambi, con nessuno dei due (`neither`). `handler_id` c'è solo quando `dynamic/app.py` colloca il gestore preso
+  da `explore.cjs` (`handler`) su una dichiarazione dello snapshot.
+- **Schermate raggiunte prima** (`screens`): pagine raggiunte come se stesse (non `redirected`, non `left_the_app`) e,
+  fra queste, quelle che mostrano un login (`login` di `login_wall.cjs`); `login_pages` le elenca, per leggere a mano i
+  falsi positivi.
+- **Lacune**: quelle di `run_and_observe`, con tipo e dettaglio; `expected` e `missing` confrontano i tipi con la causa
+  attesa della tabella.
+- **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte da questa politica: ciò che chiede uno
+  strumento diverso dall'app è permesso una volta; ciò che chiede l'app è permesso solo per gli host di installazione
+  (gli stessi di `benchmarks/project-model`) e rifiutato altrimenti, così un'API o un IdP remoto resta fuori portata.
+- **Fissati**: `run_commands="preselected"`, `LIMITS` di `explore.cjs` invariati, una VM Sandbox di Modal per progetto
+  (4 CPU, 16 GiB, al più 60 minuti), motore `container.find_engine()` (il Kiri di Daodan come root).
+
+## Che cosa non si misura oggi
+
+- **Schermate raggiunte dopo**: misurabili solo dopo la Fase C (raccolta e riuso della sessione, elementi 12-14).
+- **Lacune con la causa nuova** (`secret_not_given`, `db_auth_failed`, `api_auth_required`, `service_auth_failed`,
+  `session_not_harvested`, `login_rejected`): il codice di oggi non le emette, quindi la corsa di oggi dà la linea di
+  base (`missing`); la causa giusta è misurabile solo dopo la Fase B.
+- **Richieste di credenziali alla persona**: misurabili solo dopo la Fase E (finestra delle credenziali, elementi 24-28).
+- **Falsi positivi sui controlli non di login**: nessun dato di riferimento per pagina; si leggono in `login_pages`.
+
+## Regola di decisione
+
+### Proposta, da confermare dal proprietario prima della corsa
+
+Gli stessi numeri sono costanti di `modal_measure.py`: si cambiano insieme. Un progetto è **esplorato** se ha almeno
+10 pressioni (sotto, l'esplorazione non dice nulla sugli archi).
+
+**Grafo UI (Fase D).**
+1. La misura vale se almeno 4 dei 5 progetti UI sono esplorati. *Perché:* è il minimo della spec; sotto si dichiara la
+   lacuna e la Fase D non parte.
+2. L'arco `schermata --attiva--> schermata` entra se in almeno 3 progetti esplorati almeno il 10% delle pressioni ha
+   `navigated`. *Perché:* tre stack diversi escludono il caso di un solo progetto; sotto una pressione su dieci l'arco
+   aggiunge poco alle rotte che Daodan già conosce.
+3. L'arco `schermata --attiva--> simbolo` entra se in almeno 3 progetti esplorati almeno il 10% delle pressioni ha
+   `handler_id`. *Perché:* stesso motivo; un tipo d'arco che non passa resta una lacuna con la causa, l'altro entra da
+   solo.
+
+**Accessi (Fasi B, C, E).**
+4. Il riuso della sessione (Fase C) entra se in almeno 2 dei 4 progetti d'accesso almeno un terzo delle pagine
+   raggiunte mostra un login. *Perché:* raccogliere una sessione costa una corsa di setup, e ripaga solo dove il login
+   nasconde una parte grande dell'app in più di un progetto.
+5. Un tipo di lacuna nuovo (Fase B) entra solo se è la causa attesa e mancante in almeno 2 progetti d'accesso; gli altri
+   restano lacune con la causa. *Perché:* «più progetti» di `AGENTS.md`; con il corpus di sopra la regola prevede solo
+   `secret_not_given`, e nessun rilevatore DB o API, finché un'altra misura non li chiede.
+6. Dopo le Fasi C ed E, sulla stessa corsa: le schermate senza login dopo sono più di quelle prima in
+   `full-stack-fastapi`, e le richieste di credenziali sono 0 dove il setup Playwright o Compose dà l'accesso
+   (`full-stack-fastapi`, `umami` se parte con Compose) e al più 1 per progetto altrove. *Perché:* è la metrica 4 della
+   spec, con una soglia.
+
+## Comando
+
+```sh
+modal run benchmarks/ui-flows-auth/modal_measure.py
+modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,umami --parallel 2
+```
+
+Da una sessione cloud serve `pip install 'modal[api-proxy-support]'`. Il risultato va in
+[`measure.json`](measure.json), accanto a questo file: una riga per progetto (scritta appena finisce) e `decision`,
+la regola applicata. I conteggi si provano senza Modal con `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
+Ogni corsa costa una VM per progetto.
+
+## Risultati
+
+La misura non è ancora stata eseguita.

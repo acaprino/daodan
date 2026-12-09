@@ -1,0 +1,42 @@
+"""The counts of `modal_measure.py` on a hand-made `observed-controls.json`, without Modal.
+
+    python -m pytest benchmarks/ui-flows-auth/test_measure.py -q
+"""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("ui_flows_auth_measure", Path(__file__).with_name("modal_measure.py"))
+measure = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(measure)
+
+OBSERVED = {"apps": [{"root": ".", "pages": [
+    {"url": "http://localhost:5173/", "controls": [
+        {"role": "link", "name": "Sign in", "state": "pressed", "navigated": "http://localhost:5173/login"},
+        {"role": "button", "name": "Menu", "state": "pressed", "handler_id": "s1", "revealed": [
+            {"role": "menuitem", "name": "Settings", "state": "pressed", "navigated": "http://localhost:5173/settings",
+             "handler_id": "s2"},
+            {"role": "menuitem", "name": "Help", "state": "failed", "reason": "not_found_again"},
+        ]},
+        {"role": "button", "name": "Theme", "state": "pressed", "handler": {"name": "toggle"}},
+        {"role": "textbox", "name": "Search", "state": "skipped", "reason": "needs_value"},
+    ]},
+    {"url": "http://localhost:5173/login", "login": {"kind": "form", "marked": True}, "controls": [
+        {"role": "button", "name": "Log in", "state": "pressed"},
+    ]},
+    {"url": "http://localhost:5173/admin", "redirected": "http://localhost:5173/login", "controls": []},
+]}]}
+
+
+def test_presses_count_each_pressed_control_once_with_the_revealed():
+    assert measure.presses(OBSERVED) == {"pressed": 5, "navigated": 2, "handler_id": 2, "both": 1, "neither": 2}
+
+
+def test_screens_count_the_pages_reached_as_themselves():
+    assert measure.screens(OBSERVED) == {"reached": 2, "with_login": 1}
+
+
+def test_no_exploration_counts_nothing():
+    assert measure.presses({"apps": []})["pressed"] == 0
+    assert measure.screens({}) == {"reached": 0, "with_login": 0}
