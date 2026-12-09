@@ -57,7 +57,7 @@ export type Source = { file: string; loading?: boolean; error?: string; text?: s
 
 export type EngineDraft = Partial<Engine> & { api_key: string };
 export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models';
-export type Asked = { run: string; question: string; state: string; text: string; tools: string[]; cause: string | null };
+export type Asked = { run: string; question: string; state: string; text: string; tools: string[]; cause: string | null; ms?: number };
 
 export type Snapshot = Readonly<{
   kept: Kept;

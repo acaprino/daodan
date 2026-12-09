@@ -25,8 +25,10 @@ const PROTOCOL: Record<string, string> = {
 const HARNESS_ALIAS: Record<string, string> = { claude: 'claude_code' };
 export const canonicalHarness = (engine: string | null | undefined) => (engine ? HARNESS_ALIAS[engine] ?? engine : '');
 export const engineLabel = (engine: string | null | undefined) => (engine && engine !== NO_ENGINE ? ENGINE[engine] ?? engine : 'Non scelto');
-export const engineOptions = (engines: readonly string[] = []) =>
-  [{ value: NO_ENGINE, label: 'Nessuno' }, ...engines.map(value => ({ value, label: ENGINE[value] ?? value }))];
+export const engineOptions = (engines: readonly string[] = [], selected?: string | null) => {
+  const list = selected && selected !== NO_ENGINE && !engines.includes(selected) ? [...engines, selected] : engines;
+  return [{ value: NO_ENGINE, label: 'Nessuno' }, ...list.map(value => ({ value, label: ENGINE[value] ?? value }))];
+};
 // Endpoints take an address, a model and a key; local harnesses take optional model, effort and Vago installation.
 export const needsEndpoint = (engine: string | null | undefined) => engine === 'openai' || engine === 'remote';
 export const needsProtocol = (engine: string | null | undefined) => engine === 'remote';
@@ -40,9 +42,9 @@ export const harnessInstallOptions = (
   selectedTarget?: string,
 ) => {
   const wanted = canonicalHarness(engine);
-  const matching = (harnesses?.installations ?? []).filter(
-    item => item.selectable && Boolean(item.target) && (!wanted || item.harness === wanted),
-  );
+  const matching = wanted
+    ? (harnesses?.installations ?? []).filter(item => item.selectable && Boolean(item.target) && item.harness === wanted)
+    : [];
   const options = [
     { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
     ...matching.map(item => ({
@@ -52,15 +54,17 @@ export const harnessInstallOptions = (
   ];
   const current = (selectedTarget ?? '').trim();
   if (current && !options.some(option => option.value === current)) {
-    options.push({ value: current, label: `${current} (non trovata)` });
+    const missing = Boolean(harnesses?.available && !harnesses.error);
+    options.push({ value: current, label: missing ? `${current} (non trovata)` : current });
   }
   return options;
 };
 export const modelChoiceOptions = (models: ModelCatalog | null | undefined, engine: string | null | undefined) => {
   const wanted = needsEndpoint(engine) ? 'remote' : canonicalHarness(engine);
   if (!models?.ok || !wanted || models.harness !== wanted) return [];
+  const seen = new Set<string>();
   return models.models
-    .filter(item => !item.hidden)
+    .filter(item => !item.hidden && Boolean(item.spec.trim()) && !seen.has(item.spec) && Boolean(seen.add(item.spec)))
     .map(item => ({
       value: item.spec,
       label: item.name && item.name !== item.spec ? `${item.name} (${item.spec})` : item.spec,
@@ -72,6 +76,7 @@ export const effortChoiceOptions = (
   selectedModel: string | undefined,
   selectedEffort?: string,
 ) => {
+  if (!needsProtocol(engine) && !isLocalHarness(engine)) return [];
   let available: string[] = [];
   if (engine === 'remote') {
     available = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -79,15 +84,15 @@ export const effortChoiceOptions = (
     const wanted = canonicalHarness(engine);
     if (models?.ok && wanted && models.harness === wanted) {
       const chosen = (selectedModel ?? '').trim();
-      const match = models.models.find(item => !item.hidden && item.spec === chosen)
+      const match = (chosen ? models.models.find(item => item.spec === chosen) : undefined)
         ?? models.models.find(item => !item.hidden && item.efforts.length > 0);
       if (match) available = match.efforts;
     }
   }
   const current = (selectedEffort ?? '').trim();
-  if (available.length === 0 && !current) return [];
-  const values = current && !available.includes(current) ? [...available, current] : available;
-  return [{ value: DEFAULT_CHOICE, label: 'Predefinito' }, ...values.map(value => ({ value, label: value }))];
+  const extra = current && current !== DEFAULT_CHOICE && !available.includes(current) ? [current] : [];
+  if (available.length === 0 && extra.length === 0) return [];
+  return [{ value: DEFAULT_CHOICE, label: 'Predefinito' }, ...[...available, ...extra].map(value => ({ value, label: value }))];
 };
 export const hasKey = (engine: Pick<Engine, 'api_key'> | undefined) => engine?.api_key === 'set';
 export const keyHelp = (engine: Pick<Engine, 'api_key'> | undefined) =>
@@ -117,6 +122,13 @@ const ASKED: Record<string, string> = {
 };
 export const askedWord = (state: string) => ASKED[state] ?? state;
 export const askFailed = (state: string | undefined) => state !== undefined && state !== 'running' && state !== 'done';
+export const responseStreamStatus = (state: string): 'streaming' | 'stopped' | 'failed' | 'done' =>
+  (state === 'running' ? 'streaming' : state === 'cancelled' ? 'stopped' : state === 'done' ? 'done' : 'failed');
+export const responseAgent = (engine: string | null | undefined) => {
+  const id = engine && engine !== NO_ENGINE ? engine : 'motore';
+  const label = engineLabel(engine);
+  return { id, name: label === 'Non scelto' ? 'Motore' : label };
+};
 
 // Why a question cannot be asked now; empty when it can.
 export const askReason = (s: Pick<Snapshot, 'server'> & Partial<Pick<Snapshot, 'question'>>) =>

@@ -132,6 +132,7 @@ class App:
         self._harnesses: dict | None = None
         self._saving = threading.Lock()  # one `configure` at a time: the folder, the deposit and `engine` agree
         self.asked = {"state": "idle", "question": "", "text": "", "events": [], "cause": None}
+        self._ask_cancel: threading.Event | None = None
         self.linked = {"state": "idle", "cause": None}  # the links between modules: see `link`
         self.mapped = {"state": "idle", "cause": None}  # the system map: see `map`
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
@@ -854,6 +855,8 @@ class App:
                 current["protocol"] = "openai-chat"
         chosen = {**current, **{key: body[key] for key in fields if key in body}}
         if "api_key" in body:
+            if not isinstance(body["api_key"], str):
+                raise ValueError("api_key must be a string")
             chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_OPENAI_API_KEY")
                                  or engines.general_key(self.environment, chosen["base_url"]))
         elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(current.get("base_url"), str):
@@ -907,8 +910,9 @@ class App:
         if cached is not None:
             return cached
         found = engines.discover_harnesses(self.environment)
-        with self._lock:
-            self._harnesses = found
+        if found.get("error") is None:
+            with self._lock:
+                self._harnesses = found
         return found
 
     def engine_models(self, body: dict) -> dict:
@@ -980,7 +984,8 @@ class App:
                                                    "next_question", "effect_offset") if key in a})),
         ]
 
-    def _engage(self, held: str, busy: str, running: dict, start, beside: tuple = (), next_prompt=None, before_engine=None) -> None:
+    def _engage(self, held: str, busy: str, running: dict, start, beside: tuple = (), next_prompt=None,
+                before_engine=None, cancel: threading.Event | None = None) -> None:
         """The engine's work kept in `held` (asked, linked, mapped), one at a time: it is `running` until it ends, and
         another asked meanwhile, or while a work `beside` names runs, is refused with `busy`. `start()` gives its end at
         once, or its task, what is said while the engine runs and what the engine's outcome ends as; the engine runs in
@@ -990,6 +995,8 @@ class App:
             if any(getattr(self, name)["state"] == "running" for name in (held, *beside)):
                 raise ValueError(busy)
             setattr(self, held, running)
+            if held == "asked":
+                self._ask_cancel = cancel
 
         def failed(error: Exception) -> dict:
             return {**running, "state": "failed", "cause": _cause(error)}
@@ -997,6 +1004,8 @@ class App:
         def set_held(value: dict) -> None:
             with self._lock:
                 setattr(self, held, value)
+                if held == "asked" and self._ask_cancel is cancel:
+                    self._ask_cancel = None
 
         try:
             begun = start()
@@ -1018,10 +1027,12 @@ class App:
             set_held(failed(error))
             return
 
+        is_cancelled = (lambda: self._stop.is_set() or cancel.is_set()) if cancel is not None else self._stop.is_set
+
         def work():
             try:
                 outcome = llm_orchestrator.run_task(
-                    engine, task, said, self._stop.is_set,
+                    engine, task, said, is_cancelled,
                     next_prompt=next_prompt, before_engine=before_engine,
                 )
             except Exception as error:  # noqa: BLE001 - the page reads why the engine failed
@@ -1040,7 +1051,9 @@ class App:
             raise ValueError("the question is text")
         engines.configured(self.engine, self.environment)  # without an engine the question is refused, before anything starts
         _, run = self._active()
-        asked = {"state": "running", "question": question, "text": "", "events": [], "cause": None}
+        started = time.monotonic()
+        cancel = threading.Event()
+        asked = {"state": "running", "question": question, "text": "", "events": [], "cause": None, "elapsed_ms": None}
 
         def said(kind, **data):
             with self._lock:
@@ -1049,14 +1062,24 @@ class App:
                     asked["text"] += data["text"]
 
         def ended(outcome):
+            elapsed_ms = int((time.monotonic() - started) * 1000)
             with self._lock:
                 return {**asked, "events": list(asked["events"]), "state": outcome["state"],
-                        "cause": outcome["cause"], "text": outcome["text"] or asked["text"]}
+                        "cause": outcome["cause"], "text": outcome["text"] or asked["text"],
+                        "elapsed_ms": elapsed_ms}
 
         self._engage("asked", "the engine is answering: wait for it", asked, lambda: (
-            {"system": SYSTEM, "prompt": f"The run is `{run}`.\n\n{question}"}, said, ended))
+            {"system": SYSTEM, "prompt": f"The run is `{run}`.\n\n{question}"}, said, ended), cancel=cancel)
         with self._lock:
             return {"state": self.asked["state"]}
+
+    def stop_ask(self, body: dict) -> dict:
+        """Cancel an in-flight question cleanly, if one is running."""
+        with self._lock:
+            cancel = self._ask_cancel
+        if cancel is not None:
+            cancel.set()
+        return {"stopping": cancel is not None}
 
     def answer(self, query: dict) -> dict:
         after = int(query.get("after", 0))
@@ -1064,6 +1087,9 @@ class App:
             events = list(self.asked["events"][after:])
             total = len(self.asked["events"])
             summary = {key: self.asked[key] for key in ("state", "question", "text", "cause")}
+            elapsed_ms = self.asked.get("elapsed_ms")
+        if elapsed_ms is not None:
+            summary["elapsed_ms"] = elapsed_ms
         return {**summary, "events": events, "next": total}
 
     def link(self, body: dict) -> dict:
@@ -1262,7 +1288,7 @@ class App:
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
-                   "/api/app/probe": self.probe, "/api/app/ask": self.ask,
+                   "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,

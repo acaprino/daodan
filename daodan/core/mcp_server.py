@@ -343,7 +343,12 @@ def main(argv: list[str] | None = None) -> None:
         if not allow_tools:
             parser.error("--allow-tools must name at least one tool")
     try:
-        server = create_server(launch_project(args.project), args.store, allow_tools=allow_tools)
+        project = launch_project(args.project)
+        server = (
+            create_server(project, args.store, allow_tools=allow_tools)
+            if allow_tools is not None
+            else create_server(project, args.store)
+        )
     except ValueError as exc:
         parser.error(str(exc))
     server.run(transport="stdio")

@@ -4,7 +4,7 @@ import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text } fr
 import { Dialog, FormField, Note } from '@acaprino/sigrid/components';
 import type { NoteTone } from '@acaprino/sigrid/components';
 import {
-  DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions, harnessInstallOptions, hasKey,
+  canonicalHarness, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions, harnessInstallOptions, hasKey,
   isLocalHarness, keyHelp, modelChoiceOptions, needsEndpoint, needsProtocol, NO_ENGINE, protocolOptions,
 } from './engine.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -37,7 +37,8 @@ export function EngineForm() {
       model.editEngine({ harness_target: '', harness_exe: '', harness_root: '' });
       return;
     }
-    const found = s.harnesses?.installations.find(item => item.target === target);
+    const wanted = canonicalHarness(draft?.engine);
+    const found = s.harnesses?.installations.find(item => item.selectable && item.harness === wanted && item.target === target);
     model.editEngine({
       harness_target: target,
       harness_exe: found?.executable ?? '',
@@ -56,12 +57,13 @@ export function EngineForm() {
     <form noValidate onSubmit={event => { event.preventDefault(); model.saveEngine(); }}>
       <Column gap="md">
         <FormField label="Motore">
-          <Select value={draft?.engine ?? NO_ENGINE} options={engineOptions(engine?.engines)}
+          <Select value={draft?.engine ?? NO_ENGINE} options={engineOptions(engine?.engines, draft?.engine)}
             onValueChange={value => model.editEngine({
               engine: value === NO_ENGINE ? null : value,
               model: '',
               effort: '',
               protocol: '',
+              api_key: '',
               harness_target: '',
               harness_exe: '',
               harness_root: '',
@@ -82,7 +84,7 @@ export function EngineForm() {
         </>}
         {activeEngine && <>
           {modelChoices.length > 0 && <FormField label="Modelli disponibili (Mukade)">
-            <Select value={draft?.model ?? ''} options={modelChoices} placeholder="Seleziona un modello…"
+            <Select value={draft?.model?.trim() ?? ''} options={modelChoices} placeholder="Seleziona un modello…"
               onValueChange={pickModel} />
           </FormField>}
           <FormField label="Modello">

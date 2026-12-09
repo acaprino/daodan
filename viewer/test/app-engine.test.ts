@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   askedWord, askFailed, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
   harnessInstallOptions, hasKey, isLocalHarness, keyHelp, lastQuestion, mcpFacts, modelChoiceOptions, needsEndpoint,
-  needsProtocol, NO_ENGINE, protocolOptions, toolUse,
+  needsProtocol, NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, toolUse,
 } from '../app/engine.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
@@ -78,11 +78,19 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
     { value: 'claude_code@native', label: 'claude_code@native · 2.1.340' },
     { value: 'claude_code@gone', label: 'claude_code@gone (non trovata)' },
   ]);
+  assert.deepEqual(harnessInstallOptions(null, 'claude', 'claude_code@portable'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
+    { value: 'claude_code@portable', label: 'claude_code@portable' },
+  ]);
+  assert.deepEqual(harnessInstallOptions(harnesses, null), [{ value: DEFAULT_CHOICE, label: 'Predefinita di sistema' }]);
+  assert.deepEqual(engineOptions(['claude'], 'claude_code').at(-1), { value: 'claude_code', label: 'Claude Code' });
   const models = {
     ok: true, harness: 'claude_code', source: 'catalog', note: null, error: null,
     models: [
       { spec: 'sonnet', name: 'Sonnet', efforts: ['low', 'high'], hidden: false },
-      { spec: 'old', name: 'Old', efforts: ['legacy'], hidden: true },
+      { spec: 'sonnet', name: 'Dup', efforts: ['low'], hidden: false },
+      { spec: '  ', name: 'Blank', efforts: [], hidden: false },
+      { spec: 'old', name: 'Old', efforts: [], hidden: true },
     ],
   };
   assert.deepEqual(modelChoiceOptions(models, 'claude'), [
@@ -90,6 +98,8 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
   ]);
   assert.deepEqual(modelChoiceOptions(models, null), []);
   assert.deepEqual(effortChoiceOptions(models, null, ''), []);
+  assert.deepEqual(effortChoiceOptions(models, 'openai', 'gpt-4o', 'high'), []);
+  assert.deepEqual(effortChoiceOptions(models, 'claude', 'old'), []);
   assert.deepEqual(effortChoiceOptions(models, 'claude', 'sonnet'), [
     { value: DEFAULT_CHOICE, label: 'Predefinito' },
     { value: 'low', label: 'low' },
@@ -114,4 +124,13 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
     { engine: 'claude', engines: ['claude'], harness_exe: '/a/claude' },
     { engine: 'claude', harness_exe: '/b/claude', api_key: '' },
   ), true);
+  assert.deepEqual(['running', 'cancelled', 'done', 'failed', 'no_engine', 'other'].map(responseStreamStatus), [
+    'streaming', 'stopped', 'done', 'failed', 'failed', 'failed',
+  ]);
+  assert.deepEqual([responseAgent('claude'), responseAgent(null), responseAgent(NO_ENGINE), responseAgent('custom')], [
+    { id: 'claude', name: 'Claude Code (riga di comando)' },
+    { id: 'motore', name: 'Motore' },
+    { id: 'motore', name: 'Motore' },
+    { id: 'custom', name: 'custom' },
+  ]);
 });

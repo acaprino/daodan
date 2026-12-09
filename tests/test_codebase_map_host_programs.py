@@ -357,6 +357,9 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
         "    {'target': 'claude_code@vscode', 'harness': 'claude_code', 'display': 'Claude Code', 'name': 'claude_code@vscode',\n"
         "     'kind': 'system', 'bundled': True, 'status': 'ok', 'active': False, 'version': '2.1.330',\n"
         "     'executable': {'path': '/opt/vscode/claude'}, 'home': {'path': '/home/u/.claude'}},\n"
+        "    {'target': 'opencode@portable', 'harness': 'opencode', 'display': 'OpenCode', 'name': 'opencode@portable',\n"
+        "     'kind': 'portable', 'bundled': False, 'status': 'ok', 'active': False, 'version': '1.0',\n"
+        "     'folder': '/portables/oc-box', 'executable': {'path': '/portables/oc-box/opencode'}, 'home': {'path': '/portables/oc-box/home'}},\n"
         "]}))\n",
         encoding="utf-8",
     )
@@ -398,8 +401,9 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
 
     env = {"DAODAN_TOOLS_DIR": str(tools), "PATH": os.pathsep.join([".", str(tools)])}
     found = engines.discover_harnesses(env)
-    assert found["available"] is True and len(found["installations"]) == 2
-    assert [row["selectable"] for row in found["installations"]] == [True, False]
+    assert found["available"] is True and len(found["installations"]) == 3
+    assert [row["selectable"] for row in found["installations"]] == [True, False, True]
+    assert found["installations"][2]["home"] == "/portables/oc-box"  # portable folder (marker dir), not /home
 
     listed_local = engines.list_models("claude", exe="/opt/claude", root="/home/u/.claude", environment=env)
     assert listed_local["ok"] is True and listed_local["models"][0]["spec"] == "sonnet"
@@ -455,6 +459,14 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
         say=lambda kind, **data: events.append((kind, data)),
     )
     assert r_mcp["state"] == "done" and any(k == "tool" and d["name"] == "codebase_map_read" for k, d in events)
+    # Fail-closed MCP perimeter: console-script daodan mcp gets --allow-tools, empty tools on Daodan MCP falls back to --no-tools,
+    # non-Daodan / HTTP MCP refuses an unenforced tools allowlist, empty schema {} is omitted, and MukadeHarness rejects URL MCP.
+    script_mcp = {"command": "/usr/local/bin/daodan", "args": ["mcp", "--project", "/tmp/p"]}
+    assert remote_eng.run({"prompt": "hi", "mcp": script_mcp, "tools": tools_spec, "schema": {}})["state"] == "done"
+    assert remote_eng.run({"prompt": "hi", "mcp": mcp})["state"] == "done"
+    assert remote_eng.run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp", "tools": tools_spec})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "mcp": {"command": "/usr/bin/other"}, "tools": tools_spec})["state"] == "failed"
+    assert engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp"})["state"] == "failed"
     # Probe: remote uses mukade directly (tools=None via MCP); opencode reports tools=False; missing mukade fails
     probed_remote = engines.probe(remote_eng, tmp_path)
     assert probed_remote["reachable"] is True and probed_remote["tools"] is None
@@ -492,6 +504,11 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert daodan_mcp_args[-2:] == ["--allow-tools", "codebase_map_read"]
     assert not Path(remote_mcp_call["argv"][remote_mcp_call["argv"].index("--mcp") + 1]).exists()
     assert not Path(remote_mcp_call["argv"][remote_mcp_call["argv"].index("--schema") + 1]).exists()
+    script_mcp_call = next(c for c in mukade_calls if c["mcp_cfg"] and c["mcp_cfg"]["mcpServers"]["daodan"].get("command") == "/usr/local/bin/daodan")
+    assert script_mcp_call["mcp_cfg"]["mcpServers"]["daodan"]["args"][-2:] == ["--allow-tools", "codebase_map_read"]
+    assert "--schema" not in script_mcp_call["argv"]
+    empty_tools_remote = [c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--no-tools" in c["argv"] and c["stdin"] == "hi"]
+    assert len(empty_tools_remote) >= 1  # empty task["tools"] with Daodan MCP fails closed to --no-tools
     claude_mcp_call = next(c for c in mukade_calls if "--mcp-config" in c["argv"])
     assert "--strict-mcp-config" in claude_mcp_call["argv"] and "--allowedTools" in claude_mcp_call["argv"]
     assert not Path(claude_mcp_call["argv"][claude_mcp_call["argv"].index("--mcp-config") + 1]).exists()

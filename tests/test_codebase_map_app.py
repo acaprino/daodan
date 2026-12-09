@@ -420,6 +420,7 @@ def test_vago_mukade_settings_persist_upgrade_legacy_store_and_drop_key_on_origi
         {"harness_exe": "relative/claude"},
         {"harness_root": "relative/.claude"},
         {"model": "bad\x00model"},
+        {"api_key": None},
     ):
         with pytest.raises(ValueError):
             app._chosen(bad)
@@ -1465,7 +1466,7 @@ def test_an_engine_that_records_no_valid_rules_fails_with_the_cause(tmp_path, en
     told = settled(app)
     assert told["state"] == "failed" and "link must be one of" in told["cause"]  # the service's own reason
     answered = {"type": "result", "result": "all linked", "is_error": False, "session_id": "s1"}
-    monkeypatch.setattr(engines, "configured", lambda chosen: scripted(tmp_path, [answered]))
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: scripted(tmp_path, [answered]))
     app.link({})
     told = settled(app)
     assert told["state"] == "failed" and "no rules" in told["cause"]  # its words are no result
@@ -1483,7 +1484,7 @@ def test_the_links_and_the_map_run_once_at_a_time_and_stop_with_the_app(tmp_path
             return {"state": "cancelled" if cancelled() else "done", "text": "", "session": None, "cause": None}
 
     engine = Waiting()
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     app = linking(tmp_path)
     assert getattr(app, action)({})[shown]["state"] == "running"
     with pytest.raises(ValueError, match="wait"):
@@ -1569,6 +1570,31 @@ def test_a_question_runs_as_the_links_do_and_without_an_engine_is_refused(tmp_pa
     assert "needs_rules" in found["text"] and Endpoint.seen[0][2]["messages"][0]["content"] == launcher.SYSTEM
 
 
+def test_a_running_question_stops_cleanly_and_reports_elapsed_ms(tmp_path, monkeypatch):
+    entered, release = threading.Event(), threading.Event()
+
+    class Waiting:
+        def run(self, task, say, cancelled):
+            say("text", text="parziale")
+            entered.set()
+            while not cancelled():
+                if release.wait(0.01):
+                    break
+            return {"state": "cancelled" if cancelled() else "done", "text": "", "session": None, "cause": None}
+
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: Waiting())
+    app = linking(tmp_path)
+    assert app.stop_ask({}) == {"stopping": False}
+    assert app.ask({"question": "where?"}) == {"state": "running"}
+    assert entered.wait(5)
+    assert app.stop_ask({}) == {"stopping": True}
+    settled(app, "asked")
+    found = app.answer({})
+    assert found["state"] == "cancelled" and found["text"] == "parziale"
+    assert isinstance(found["elapsed_ms"], int) and found["elapsed_ms"] >= 0
+    assert app.stop_ask({}) == {"stopping": False}
+
+
 def test_a_refused_proposal_ends_the_map_with_the_service_s_cause(tmp_path, endpoint, monkeypatch):
     monkeypatch.setattr(Endpoint, "call", ("codebase_map_flows", json.dumps({"map": {"flows": []}})))
     app = linking(tmp_path, openai(endpoint))
@@ -1646,7 +1672,7 @@ def test_when_the_pass_ends_fresh_the_links_and_then_the_map_start_by_themselves
     service = Passing(("running", "running", "failed"), ("running", "fresh"))
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     recorded = []
     monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(
         (context["project"], self.mapped["state"])))
@@ -1675,7 +1701,7 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     app._prepare("https://github.com/o/n", "main")
     assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
     assert app.linked["state"] == "done" and engine.started == []
@@ -1723,7 +1749,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     recorded = []
     monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
     app._prepare("https://github.com/o/n", "main")
@@ -1758,7 +1784,7 @@ def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_whi
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     recorded = []
     monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
     app._prepare("https://github.com/o/n", "main")
@@ -1802,7 +1828,7 @@ def test_a_stale_record_gets_one_automatic_recheck_and_the_result_is_visible(tmp
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     original = service.system_map
     pending = {"flows": {"count": 1, "ids": ["payment"]}}
 
@@ -1850,7 +1876,7 @@ def test_links_that_are_not_found_leave_the_map_not_started_with_their_cause(tmp
     service = Passing(("fresh",))
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app, cause="the model is not reached")
-    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     app._prepare("https://github.com/o/n", "main")
     assert ended(app, "mapped") == {"state": "failed", "cause": "the links are not found: the model is not reached"}
     assert app.linked == {"state": "failed", "cause": "the model is not reached"}
@@ -2005,7 +2031,7 @@ def test_entry_questions_resume_after_the_run_budget_with_one_context_per_event(
             return {"state": "done", "cause": None,
                     "text": json.dumps({"disposition": "unresolved", "reason": "no evidence after the handler"})}
 
-    monkeypatch.setattr(engines, "configured", lambda _: Engine())
+    monkeypatch.setattr(engines, "configured", lambda *_: Engine())
     monkeypatch.setattr(secret_mask, "masked", lambda text, name: {
         "text": text.replace("SecretFixture", "*************"), "found": text.count("SecretFixture"), "kinds": []})
     try:
@@ -2061,7 +2087,7 @@ def test_last_accepted_event_still_requests_the_system_structure_once(tmp_path, 
             return {"state": "done", "text": "{}", "cause": None}
 
     app.service = Service()
-    monkeypatch.setattr(engines, "configured", lambda _: Engine())
+    monkeypatch.setattr(engines, "configured", lambda *_: Engine())
     try:
         app.map({})
         assert settled(app, "mapped")["state"] == "done"
@@ -2097,7 +2123,7 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
             decisions.append(decision)
             return {"state": "done", "cause": None, "text": json.dumps(decision)}
 
-    monkeypatch.setattr(engines, "configured", lambda _: Engine())
+    monkeypatch.setattr(engines, "configured", lambda *_: Engine())
     try:
         app.map({})
         state = settled(app, "mapped")
@@ -2128,7 +2154,7 @@ def test_zero_budget_also_stops_the_first_structural_question_after_reopening(tm
             asked.append(task["prompt"])
             return {"state": "done", "cause": None, "text": ""}
 
-    monkeypatch.setattr(engines, "configured", lambda _: Engine())
+    monkeypatch.setattr(engines, "configured", lambda *_: Engine())
     try:
         for options in ({"question_budget": 0}, {}):
             app.service = mcp_service.MapService(project)

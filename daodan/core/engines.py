@@ -314,8 +314,10 @@ def _run_tool_json(
     needs_intents = mukade_dirs and (
         not child_env.get("MUKADE_INTENT_DIR") or not Path(child_env["MUKADE_INTENT_DIR"]).is_absolute()
     )
-    with tempfile.TemporaryDirectory(prefix="daodan-tool-") as empty_dir, (
-        tempfile.TemporaryDirectory(prefix="daodan-mukade-") if (needs_data or needs_intents) else nullcontext(None)
+    with tempfile.TemporaryDirectory(prefix="daodan-tool-", ignore_cleanup_errors=True) as empty_dir, (
+        tempfile.TemporaryDirectory(prefix="daodan-mukade-", ignore_cleanup_errors=True)
+        if (needs_data or needs_intents)
+        else nullcontext(None)
     ) as mukade_dir:
         if needs_data and mukade_dir:
             child_env["MUKADE_DATA_DIR"] = str(Path(mukade_dir) / "data")
@@ -413,7 +415,9 @@ def _ask_outcome(state: str, code: int | None, payload: dict | None, stderr: str
     return _outcome("failed", cause=stderr or f"mukade exited with code {code}")
 
 
-def _is_daodan_mcp(args: list[str]) -> bool:
+def _is_daodan_mcp(command, args: list[str]) -> bool:
+    if isinstance(command, str) and Path(command).stem.lower() == "daodan" and "mcp" in args:
+        return True
     for i, word in enumerate(args):
         if word == "daodan.core.mcp_server":
             return True
@@ -422,9 +426,13 @@ def _is_daodan_mcp(args: list[str]) -> bool:
     return False
 
 
-def _mcp_entry(task: dict) -> dict:
+def _has_allow_tools_flag(args: list[str]) -> bool:
+    return any(isinstance(word, str) and (word == "--allow-tools" or word.startswith("--allow-tools=")) for word in args)
+
+
+def _mcp_entry(task: dict) -> tuple[dict, bool, bool]:
     """Build a Mukade-compatible MCP server entry from `task["mcp"]`, appending server-side
-    `--allow-tools` when starting Daodan's own MCP server so the tool perimeter is enforced on both sides."""
+    `--allow-tools` when starting Daodan's own MCP server. Returns `(entry, is_daodan, has_allow_flag)`."""
     raw = task["mcp"]
     entry = {
         key: value for key, value in raw.items()
@@ -432,11 +440,14 @@ def _mcp_entry(task: dict) -> dict:
     }
     allowed = _allowed(task)
     args = list(entry.get("args") or ())
-    if allowed and "command" in entry and _is_daodan_mcp(args) and "--allow-tools" not in args:
+    is_daodan = "command" in entry and _is_daodan_mcp(entry.get("command"), args)
+    has_allow_flag = _has_allow_tools_flag(args)
+    if allowed and is_daodan and not has_allow_flag:
         entry["args"] = [*args, "--allow-tools", ",".join(allowed)]
+        has_allow_flag = True
     elif "args" in entry:
         entry["args"] = args
-    return entry
+    return entry, is_daodan, has_allow_flag
 
 
 def discover_harnesses(environment=None, timeout: int = 60) -> dict:
@@ -460,6 +471,9 @@ def discover_harnesses(environment=None, timeout: int = 60) -> dict:
             continue
         exe_path = (rec.get("executable") or {}).get("path") if isinstance(rec.get("executable"), dict) else None
         home_path = (rec.get("home") or {}).get("path") if isinstance(rec.get("home"), dict) else None
+        kind = rec.get("kind") or "system"
+        folder_path = rec.get("folder") if isinstance(rec.get("folder"), str) and rec.get("folder") else None
+        root_path = folder_path if kind == "portable" and folder_path else home_path
         harness = rec["harness"]
         bundled = bool(rec.get("bundled"))
         status = rec.get("status") or "unknown"
@@ -468,13 +482,13 @@ def discover_harnesses(environment=None, timeout: int = 60) -> dict:
             "harness": harness,
             "display": rec.get("display") or harness,
             "name": rec.get("name") or harness,
-            "kind": rec.get("kind") or "system",
+            "kind": kind,
             "bundled": bundled,
             "status": status,
             "active": bool(rec.get("active")),
             "version": rec.get("version"),
             "executable": exe_path,
-            "home": home_path,
+            "home": root_path,
             "selectable": (
                 not bundled
                 and bool(exe_path)
@@ -631,7 +645,7 @@ class MukadeHarness:
             return _outcome("failed", cause="mukade is not installed")
         given_cwd = task.get("cwd")
         with (nullcontext(given_cwd) if given_cwd
-              else tempfile.TemporaryDirectory(prefix="daodan-engine-")) as raw_folder:
+              else tempfile.TemporaryDirectory(prefix="daodan-engine-", ignore_cleanup_errors=True)) as raw_folder:
             folder = Path(raw_folder).resolve()
             argv = [mukade, "ask", self.mukade_harness, "-", "--json",
                     "--timeout", str(self.seconds), "--cwd", str(folder)]
@@ -647,15 +661,18 @@ class MukadeHarness:
                 argv += ["--root", self.root]
             if self.exe and self.mukade_harness in MUKADE_EXE_FLAGS:
                 argv += [MUKADE_EXE_FLAGS[self.mukade_harness], self.exe]
-            with (tempfile.TemporaryDirectory(prefix="daodan-mcp-") if task.get("mcp") and self.mukade_harness == "claude_code"
+            with (tempfile.TemporaryDirectory(prefix="daodan-mcp-", ignore_cleanup_errors=True)
+                  if task.get("mcp") and self.mukade_harness == "claude_code"
                   else nullcontext(None)) as mcp_dir:
                 if task.get("mcp"):
                     # shortcut: mukade v0.1.0 has no native --mcp flag yet; pass isolated MCP flags via `--`
                     # and fail closed for harnesses whose native tools are not verified disabled with MCP.
                     # Also note: mukade v0.1.0 runs claude with `--output-format json` and does not inspect
                     # `mcp_servers` init status; remove this shortcut once mukade adds native `--mcp` verification.
+                    if not isinstance(task["mcp"], dict) or not isinstance(task["mcp"].get("command"), str):
+                        return _outcome("failed", cause="local harness MCP requires a stdio server dict with 'command'")
                     if self.mukade_harness == "claude_code":
-                        mcp_entry = _mcp_entry(task)
+                        mcp_entry, _, _ = _mcp_entry(task)
                         config = Path(mcp_dir) / f"mcp-{secrets.token_hex(4)}.json"
                         config.write_text(json.dumps({"mcpServers": {SERVER: mcp_entry}}), encoding="utf-8")
                         extra = ["--strict-mcp-config", "--mcp-config", str(config)]
@@ -664,7 +681,7 @@ class MukadeHarness:
                         extra += ["--tools", ""]
                         argv += ["--", *extra]
                     elif self.mukade_harness == "codex":
-                        mcp_entry = _mcp_entry(task)
+                        mcp_entry, _, _ = _mcp_entry(task)
                         argv += [
                             "--", "--sandbox", "read-only",
                             "--disable", "shell_tool", "--disable", "unified_exec",
@@ -740,7 +757,25 @@ class MukadeRemote:
         if mukade is None:
             return _outcome("failed", cause="mukade is not installed")
         has_mcp = bool(task.get("mcp"))
-        has_schema = isinstance(task.get("schema"), dict)
+        mcp_payload: dict | str | None = None
+        if has_mcp:
+            raw_mcp = task["mcp"]
+            if isinstance(raw_mcp, str):
+                if _allowed(task):
+                    return _outcome("failed", cause="cannot enforce task['tools'] allowlist on HTTP MCP URL")
+                mcp_payload = raw_mcp
+            elif isinstance(raw_mcp, dict):
+                entry, is_daodan, has_allow_flag = _mcp_entry(task)
+                if is_daodan and not _allowed(task) and not has_allow_flag:
+                    # Fail closed: none named, none allowed (matches ClaudeCode/Codex perimeter).
+                    has_mcp = False
+                elif _allowed(task) and not is_daodan:
+                    return _outcome("failed", cause="cannot enforce task['tools'] allowlist on non-Daodan MCP server")
+                else:
+                    mcp_payload = entry
+            else:
+                return _outcome("failed", cause="task['mcp'] must be a server dict or http(s) URL")
+        has_schema = isinstance(task.get("schema"), dict) and bool(task["schema"])
         argv = [
             mukade, "ask", "remote", "-", "--json", "--ephemeral",
             "--timeout", str(self.seconds), "--base-url", self.base_url,
@@ -758,27 +793,20 @@ class MukadeRemote:
         system = task.get("system") or ""
         prompt = task["prompt"]
         is_batch = os.name == "nt" and mukade.lower().endswith((".cmd", ".bat"))
-        if (
-            system
-            and len(system) <= 8000
-            and "\x00" not in system
-            and not system.startswith("--")
-            and (not is_batch or ("\n" not in system and "\r" not in system))
-        ):
+        if system and len(system) <= 8000 and "\x00" not in system and not system.startswith("--") and not is_batch:
             argv += ["--system", system]
         elif system:
             prompt = f"{system}\n\n{prompt}"
-        with (tempfile.TemporaryDirectory(prefix="daodan-remote-") if (has_mcp or has_schema)
+        with (tempfile.TemporaryDirectory(prefix="daodan-remote-", ignore_cleanup_errors=True)
+              if (has_mcp or has_schema)
               else nullcontext(None)) as cfg_dir:
             if has_mcp:
-                if isinstance(task["mcp"], str):
-                    argv += ["--mcp", task["mcp"], "--max-tool-rounds", str(TURNS)]
-                elif isinstance(task["mcp"], dict):
+                if isinstance(mcp_payload, str):
+                    argv += ["--mcp", mcp_payload, "--max-tool-rounds", str(TURNS)]
+                elif isinstance(mcp_payload, dict):
                     mcp_path = Path(cfg_dir) / f"mcp-{secrets.token_hex(4)}.json"
-                    mcp_path.write_text(json.dumps({"mcpServers": {SERVER: _mcp_entry(task)}}, ensure_ascii=False), encoding="utf-8")
+                    mcp_path.write_text(json.dumps({"mcpServers": {SERVER: mcp_payload}}, ensure_ascii=False), encoding="utf-8")
                     argv += ["--mcp", str(mcp_path), "--max-tool-rounds", str(TURNS)]
-                else:
-                    return _outcome("failed", cause="task['mcp'] must be a server dict or http(s) URL")
             if has_schema:
                 schema_path = Path(cfg_dir) / f"schema-{secrets.token_hex(4)}.json"
                 schema_path.write_text(json.dumps(task["schema"], ensure_ascii=False), encoding="utf-8")
@@ -1213,10 +1241,15 @@ def probe(engine, folder: Path, seconds: int = 120) -> dict:
             "parameters": {"type": "object", "properties": {"value": {"type": "string"}}, "required": ["value"]},
             "call": lambda arguments: called.append(arguments.get("value")) or {"value": arguments.get("value")}}
     own = isinstance(engine, OpenAICompatible)
+    previous_seconds = getattr(engine, "seconds", None)
     engine.seconds = seconds
     prompt = (f"Call the tool daodan_echo with the value {word}, then answer with the value it returned and "
               "nothing else." if own else f"Answer with this word and nothing else: {word}")
-    outcome = engine.run({"prompt": prompt, "tools": [echo] if own else [], "cwd": str(folder)})
+    try:
+        outcome = engine.run({"prompt": prompt, "tools": [echo] if own else [], "cwd": str(folder)})
+    finally:
+        if previous_seconds is not None:
+            engine.seconds = previous_seconds
     reachable = outcome["state"] == "done" and word in outcome["text"]
     tools_ok: bool | None = (word in called) if own else None
     detail = outcome["cause"] or ("" if reachable else f"the answer was not the word: {outcome['text'][:200]}")

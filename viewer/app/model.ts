@@ -13,7 +13,7 @@ import {
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { isAsking, isLocalHarness, needsProtocol, NO_ENGINE } from './engine.ts';
+import { isAsking, isLocalHarness, needsEndpoint, needsProtocol, NO_ENGINE } from './engine.ts';
 import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -30,7 +30,7 @@ import type { Kept, Place, Stage } from './storage.ts';
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
 
-type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; next: number; state: string; text: string; cause: string | null };
+type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; next: number; state: string; text: string; cause: string | null; elapsed_ms?: number };
 export type Model = ReturnType<typeof createModel>;
 
 export function createModel(host: Host) {
@@ -609,16 +609,17 @@ export function createModel(host: Host) {
     const draft: EngineDraft = now.engineDraft ?? { api_key: '' };
     const saved = now.server?.engine;
     const engine = draft.engine && draft.engine !== NO_ENGINE ? draft.engine : null;
-    const key = draft.api_key.trim();
-    const protocol = needsProtocol(engine) ? (draft.protocol ?? '').trim() : '';
-    const effort = (draft.effort ?? '').trim();
+    const endpoint = needsEndpoint(engine);
     const local = isLocalHarness(engine);
+    const key = endpoint ? draft.api_key.trim() : '';
+    const protocol = needsProtocol(engine) ? (draft.protocol ?? '').trim() : '';
+    const effort = (needsProtocol(engine) || local) ? (draft.effort ?? '').trim() : '';
     const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
     const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
     const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';
     return {
       engine,
-      base_url: (draft.base_url ?? '').trim(),
+      ...(endpoint ? { base_url: (draft.base_url ?? '').trim() } : {}),
       model: (draft.model ?? '').trim(),
       ...(protocol || saved?.protocol ? { protocol } : {}),
       ...(effort || saved?.effort ? { effort } : {}),
@@ -634,7 +635,7 @@ export function createModel(host: Host) {
     if (resetsModels) modelsAsked += 1;
     set({
       engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch },
-      ...(resetsModels ? { models: null } : {}),
+      ...(resetsModels ? { models: null, engineBusy: now.engineBusy.filter(work => work !== 'models') } : {}),
     });
   };
   // Before the first frame there is no state to put it in: the engine comes with the frame.
@@ -684,25 +685,33 @@ export function createModel(host: Host) {
       engineTone: found ? 'good' : '',
     };
   });
-  const loadModels = () => engineWork('models', async () => {
+  async function loadModels(): Promise<void> {
+    if (now.engineBusy.includes('models')) return;
     const mine = ++modelsAsked;
+    set({ engineBusy: [...now.engineBusy, 'models'] });
     let models: ModelCatalog;
     try {
       models = await post<ModelCatalog>('/api/app/engine/models', engineBody());
     } catch (error) {
-      if (mine !== modelsAsked) return {};
-      return { models: null, engineSaid: causeOf(error), engineTone: 'bad' };
+      if (mine !== modelsAsked) return;
+      set({ models: null, engineSaid: causeOf(error), engineTone: 'bad', engineBusy: now.engineBusy.filter(work => work !== 'models') });
+      return;
     }
-    if (mine !== modelsAsked) return {};
-    if (!models.ok) return { models, engineSaid: models.error || 'Impossibile caricare i modelli.', engineTone: 'bad' };
+    if (mine !== modelsAsked) return;
+    const doneBusy = now.engineBusy.filter(work => work !== 'models');
+    if (!models.ok) {
+      set({ models, engineSaid: models.error || 'Impossibile caricare i modelli.', engineTone: 'bad', engineBusy: doneBusy });
+      return;
+    }
     const visible = models.models.filter(item => !item.hidden).length;
-    return {
+    set({
       models,
       engineSaid: visible === 1 ? 'Trovato 1 modello.'
         : visible ? `Trovati ${visible} modelli.` : 'Nessun modello restituito.',
       engineTone: visible ? 'good' : '',
-    };
-  });
+      engineBusy: doneBusy,
+    });
+  }
 
   // A question joins the conversation of the run in view; an answer that comes after the run changed is not written in another's.
   async function ask(question = now.question): Promise<void> {
@@ -713,18 +722,25 @@ export function createModel(host: Host) {
       asked = { ...asked, ...patch };
       if ((ctx(now)?.run_id ?? '') === run) set({ asked: now.asked.map((item, index) => (index === at ? asked : item)) });
     };
-    set({ asked: [...now.asked, asked], question: '' });
+    set({ asked: [...now.asked, asked], ...(question.trim() === now.question.trim() ? { question: '' } : {}) });
     try {
       await post('/api/app/ask', { question });
       for (let after = 0; ;) {
         const found = (await whenFree(() => get<Answer>(`/api/app/answer?after=${after}`), sayBusy))!;
         after = found.next;
         const tools = found.events.filter(e => e.kind === 'tool').map(e => `${e.name} ${typeof e.arguments === 'string' ? e.arguments : JSON.stringify(e.arguments ?? '')}`);
-        show({ state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools] });
+        show({
+          state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools],
+          ...(found.elapsed_ms !== undefined ? { ms: found.elapsed_ms } : {}),
+        });
         if (found.state !== 'running' || (ctx(now)?.run_id ?? '') !== run) break;
         await new Promise(resolve => setTimeout(resolve, ANSWER_MS));
       }
     } catch (error) { show({ state: 'failed', cause: causeOf(error) }); }
+  }
+  async function stopAsk(): Promise<void> {
+    if (!isAsking(now)) return;
+    try { await post('/api/app/ask/stop', {}); } catch (error) { say(causeOf(error), 'error'); }
   }
 
   // -- the hosts the project's tools asked to reach -------------------------------------------------------------------
@@ -873,7 +889,7 @@ export function createModel(host: Host) {
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
-    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask,
+    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,

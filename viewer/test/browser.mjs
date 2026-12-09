@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  askRequests, stopAskRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
   releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
@@ -1377,15 +1377,20 @@ try {
     assert.deepEqual([askRequests.length, await question.inputValue()], [1, 'E chi lo verifica?']);
     await serve({ asked: { state: 'done', question: 'Dove si firma il token?' } });
     await working.waitFor({ state: 'detached' });
-    // An engine at work, then one that failed: the state in words, and the cause.
+    // An engine at work (stoppable), then one that failed: ResponseStream shows waiting text, stop control, cause, and retry.
     let leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'running', text: '', cause: null } }));
     await ask.click();
-    await answer.getByRole('progressbar', { name: 'In attesa del motore…' }).waitFor();
+    await answer.getByText('Scrittura in corso…', { exact: true }).waitFor();
+    const stopped = page.waitForResponse(response => new URL(response.url()).pathname === '/api/app/ask/stop');
+    await answer.getByRole('button', { name: /^Interrompi/ }).click();
+    await stopped;
+    assert.equal(stopAskRequests.length, 1);
     await answer.getByText('E chi lo verifica?', { exact: true }).waitFor();
     const leaveWorking = leave;
     leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'failed', text: '', cause: 'il motore si è fermato' } }));
-    await wrong('Domanda non riuscita.').filter({ hasText: 'il motore si è fermato' }).waitFor();
-    assert.match(await answer.innerText(), /non riuscita/);
+    await answer.getByText('il motore si è fermato', { exact: true }).waitFor();
+    await answer.getByRole('button', { name: 'Riprova', exact: true }).waitFor();
+    assert.match(await answer.innerText(), /il motore si è fermato[\s\S]*Errore/);
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
