@@ -1,7 +1,7 @@
 # ADR: visualizzazione originale per Codebase Map
 
 **Stato:** approvata l'8 novembre 2026. **Data:** 7 novembre 2026.
-**Requisiti:** [FRD](../frd/2026-11-07-codebase-explorer.md). **Proprietario:** `codebase-map`.
+**Requisiti:** [architettura](../specs/architettura.md) (FRD originale nella storia di git: `git show 2b8fe847a:docs/frd/2026-11-07-codebase-explorer.md`). **Proprietario:** `codebase-map`.
 
 **Aggiornamento del 24 novembre 2026.** L'app di analisi e l'esploratore disegnano e navigano i grafi con `GraphCanvas` di `@acaprino/sigrid/graph`, che usa React Flow: i nodi sono componenti di Sigrid. Nell'esploratore ELK calcola posizioni e percorsi in un Web Worker, anche dei gruppi aperti sul posto; nell'app li dispone `GraphCanvas`. La valutazione di React Flow riportata qui documenta la scelta precedente.
 
