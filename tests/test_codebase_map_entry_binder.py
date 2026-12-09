@@ -164,13 +164,13 @@ def test_a_row_bound_to_a_function_with_no_node_is_a_gap_never_a_row_with_no_sym
     assert gap["symbol"] and "has no node" in gap["gap"] and "handler_source" not in gap
 
 
-def test_a_source_that_names_the_function_itself_binds_by_its_name_only():
-    """Flask, Django and FastAPI give the function they introspect, with its place: a lambda or another function at that line is not it."""
+def test_a_source_other_than_noir_binds_by_the_name_at_its_place_only():
+    """Only Noir's row, a citation, falls back on the function that starts at the line: for another source a lambda or another function there is not it."""
     from daodan.core import binder
     functions = [{"id": "app.py::(lambda)", "name": "(lambda)", "qualified_name": "(lambda)", "line": 3, "end": 3, "span": [3, 0, 3, 20]}]
-    row = {"reader": "fastapi", "shape": "route", "site": "app.py:3", "symbol": "app.py::<module>", "path": "/lambda", "method": "GET", "kind": "rotta", "handler": "<lambda>"}
+    row = {"reader": "tool", "shape": "route", "site": "app.py:3", "symbol": "app.py::<module>", "path": "/lambda", "method": "GET", "kind": "rotta", "handler": "<lambda>"}
     [gap] = binder.bind([row], types.SimpleNamespace(functions={"app.py": functions}, node=lambda ident: ident), resolver=None)
-    assert gap["gap"] == "fastapi reports this entry without a unique snapshot handler at its site"
+    assert gap["gap"] == "tool reports this entry without a unique snapshot handler at its site"
 
 
 def test_no_source_of_the_entries_tuple_binds_a_row_itself():

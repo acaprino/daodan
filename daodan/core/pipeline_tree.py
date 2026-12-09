@@ -207,8 +207,6 @@ def tree(decl: dict) -> dict:
         row("s5", "p5", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
     row("s5", "p5", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
     row("s5", "p5", "express", "entry_points/express.py", "lettore", "host", "Albero sintattico (tree-sitter, metodo GitNexus) per Express e Hono", "Rotte e handler di Express e Hono senza container. Sulle app misurate Noir ne lega di più.", langs=JS, fam=["npm"], fw=["backend"], status="scritto, non collegato")
-    for name, tool in (("django", "L'URLconf caricato da Django"), ("fastapi", "Il loader e gli oggetti rotta di FastAPI"), ("flask", "La url_map dell'applicazione Flask")):
-        row("s5", "p5", name, f"entry_points/{name}_app.py", "comando", "container", tool, "Le rotte con la funzione che le serve. Sulle app misurate Noir dava lo stesso.", langs=["python"], fw=["backend"], status="scritto, non collegato")
     row("after", "p5", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
     row("s5", "p5", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
 
@@ -310,7 +308,7 @@ def tree(decl: dict) -> dict:
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container", "express": "mai: non è collegato",
-            "django": "mai: non è collegato", "fastapi": "mai: non è collegato", "flask": "mai: non è collegato", "lettori degli ingressi": "per ogni file letto",
+            "lettori degli ingressi": "per ogni file letto",
             "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS, "menzioni di host": "per ogni URL nei sorgenti",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",

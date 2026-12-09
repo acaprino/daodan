@@ -161,11 +161,6 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                                         f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/astro_templates.mjs \"$@\"' > {T}/bin/daodan-astro"
                                         f" && chmod 755 {T}/bin/daodan-astro"],
               "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
-    # Daodan's script (beside this module) loads the application with the project's own Flask, run by the Python of the environment
-    # the setup restores for each folder (`_python`, `entry_points/flask_app.py`); measured on Modal, `benchmarks/flask-routes/README.md`, which
-    # says why the source is not in `entry_points.SOURCES`
-    "flask": {"files": [(None, None, "flask_routes.py")], "setup": [f"cp {IN}/flask_routes.py {T}/flask_routes.py"],
-              "registries": True, "restores": "python", "memory": 3},
     # `named`: the hosts an answer names that its run did not reach (`reach`): a preset the project's config extends
     "renovate": {"files": [NODE], "setup": [UNPACK["node"], _npm("renovate@44.239.1")], "registries": True,
                  "named": renovate.asked},
@@ -260,25 +255,6 @@ def _node(project: Path, refused=()) -> dict:
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
 
 
-def _python(project: Path) -> dict:
-    """The restore of the Python environments the copy of the project holds, one per folder (`preparation.restores`, the
-    family `python`: uv, Poetry or pip by the folder's lockfile), as the Node packages are restored: `{lines, needs, hosts, gaps}`,
-    the lines that make each folder's environment under `preparation.VENVS`, the tools they need, the hosts beside the registries."""
-    files = preparation.perimeter_files(project)
-    # shortcut: no VCS requirement is overridden (`preparation.python_vcs`, `without`) and no host a project declares is added
-    # (`preparation.declared`), which ask the user (`egress`): a folder whose install needs them is a `restore_failed` gap; when one is met, take them as the analyzers do
-    # a folder whose restore would install a local dependency outside the copy does not restore: a gap
-    planned = preparation.python_restores(files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
-    managers = planned["restores"]
-    # measured on Modal (`benchmarks/flask-routes/results/venv-dir.json`): `uv venv "<venvs>/."`, the root folder's environment, fails
-    # when `<venvs>` is not there (`uv venv <venvs>/api` makes it): the setup makes `tools/bin` and `home`, not `venvs`
-    return {"lines": [f"mkdir -p {preparation.VENVS}", *(preparation.restore(manager, folders) for manager, folders in managers.items())]
-            if managers else [],
-            "needs": [n for manager in managers for n in preparation.RESTORES[manager].get("needs", ())],
-            "hosts": tuple(dict.fromkeys(h for manager in managers for h in preparation.RESTORES[manager]["hosts"])),
-            "gaps": planned["gaps"]}
-
-
 def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
     """`runner(commands, toolchains) -> results` for `premap.derive`: see the module's docstring. `toolchains`,
     entries of the pre-map's facet, are installed by mise first where the tool runs on them; `toolchains` given
@@ -303,8 +279,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         if any("/" in name or name in ("", ".", "..") for name in carried):
             raise ValueError(f"a file a command carries is a name, not a path: {sorted(carried)}")
         commands = [{k: v for k, v in c.items() if k != "inputs"} for c in commands]
-        restored = (_node(project, refused) if spec.get("restores") == "node" else _python(project)
-                    if spec.get("restores") == "python" else {"lines": [], "hosts": (), "gaps": []})
+        restored = _node(project, refused) if spec.get("restores") == "node" else {"lines": [], "hosts": (), "gaps": []}
         restore_lines, shared = (node_preparation.options(restored, toolchains) if spec.get("restores") == "node"
                                  else (restored["lines"], {}))
         first, files, hosts, gaps, tools = plan(tool, commands, toolchains, restore_lines, restored.get("needs", ()))

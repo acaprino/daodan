@@ -41,9 +41,9 @@ FRAMEWORK_SOURCES = (nextjs, react_router, nuxt, sveltekit)
 # record is fresh for the `NAME@VERSION` that made it, and the version goes with the script (each one's test of the recorded print).
 TEMPLATE_SOURCES = (angular, astro)
 # The readers of the snapshot's trees, on the host and with no container (spec «Strumenti nativi»): their rows are routes of their own,
-# beside those of `FRAMEWORK_SOURCES` in the union with Noir (`one_entry`), each with the span of its handler for the binder. Not yet
-# run by the step: on four Express applications it binds 342 routes where Noir binds 842 (`benchmarks/express-routes/README.md`, `T1.C.9`),
-# on Hono 47 where Noir binds 103 (`benchmarks/hono-routes/README.md`, `T1.C.10`).
+# beside those of `FRAMEWORK_SOURCES` in the union with Noir (`one_entry`), each with the span of its handler for the binder. Not
+# run by the step: as a complement of Noir it fails the rule of `benchmarks/route-sources/README.md` (9 December 2026), on Express with one
+# wrong binding in the sample of 20 (a middleware taken for the handler), on Hono with the mount prefixes lost (0 paths right of 20).
 TREE_SOURCES = (express,)
 IDENTITY = {  # individual observations: no two rows are one fact
     "noir_entries": (),  # of a single scanner

@@ -583,7 +583,7 @@ def test_canonical_daodan_core_imports_and_single_module_identity():
         item.name for item in core.iterdir()
         if item.is_dir() and (item / "__init__.py").is_file()
     }
-    allowed_syspath = {"dynamic/callgrind_sites.py", "entry_points/django_routes.py"}
+    allowed_syspath = {"dynamic/callgrind_sites.py"}
     bare_imports = []
     syspath_inserts = []
 

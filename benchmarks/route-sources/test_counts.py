@@ -53,20 +53,18 @@ def test_sample_is_fixed_by_its_seed():
     assert first == second and len(first) == counts.SAMPLE
 
 
-def test_verdict_reads_one_condition_of_real_applications():
+def test_verdict_reads_one_condition_of_the_applications_of_a_framework():
     compared = counts.compare([row("GET", "/a", "f"), row("GET", "/b", "g")], [row("GET", "/a", "f")], schema)
-    results = {"ctfd": {"framework": "flask", "static": {"loaded": False}, "resolved": {"loaded": True, "compare": compared},
-                        "dynamic": {"loaded": True, "compare": compared}},
-               "redash": {"framework": "flask", "static": {"loaded": False}, "resolved": {"loaded": False}, "dynamic": {"loaded": False}},
-               "flask-fixture": {"framework": "flask", "dynamic": {"loaded": True, "compare": compared}}}
-    assert counts.verdict(results, "flask", apps.REAL, "resolved") == {
-        "framework": "flask", "condition": "resolved", "applications": 2, "loaded": 1, "noir_bound": 1, "only_source": 1,
+    results = {"juice-shop": {"framework": "express", "tree": {"loaded": True, "compare": compared}},
+               "tududi": {"framework": "express", "tree": {"loaded": False}},
+               "ramen-api": {"framework": "hono", "tree": {"loaded": True, "compare": compared}},
+               "not-listed": {"framework": "express", "tree": {"loaded": True, "compare": compared}}}
+    assert counts.verdict(results, "express", tuple(apps.APPS), "tree") == {
+        "framework": "express", "condition": "tree", "applications": 2, "loaded": 1, "noir_bound": 1, "only_source": 1,
         "share": 1.0, "other_path": 0}
-    assert counts.verdict(results, "flask", apps.REAL, "static")["loaded"] == 0
+    assert counts.verdict(results, "express", tuple(apps.APPS), "static")["loaded"] == 0
 
 
-def test_every_real_application_has_a_pinned_commit():
-    for name in apps.REAL:
-        framework, repository, commit, licence, folder, values = apps.APPS[name]
-        assert framework in (*apps.PYTHON, apps.EXPRESS, apps.HONO) and "/" in repository and len(commit) == 40 and licence
-        assert all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
+def test_every_application_has_a_pinned_commit():
+    for framework, repository, commit, licence, folder in apps.APPS.values():
+        assert framework in (apps.EXPRESS, apps.HONO) and "/" in repository and len(commit) == 40 and licence and folder

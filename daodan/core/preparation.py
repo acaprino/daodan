@@ -1104,7 +1104,7 @@ def refusal(rel: str, entry: str, folder: str, path: str) -> dict | None:
 
 def refusals(record: dict) -> list[dict]:
     """The `local_dependency_refused` gaps of the pre-map `record` that `node_prepare` takes as `stated`: those of a
-    `yarn.lock` (`premap/renovate.py`, read with Yarn's parser); the Python ones are `python_restores`' own."""
+    `yarn.lock` (`premap/renovate.py`, read with Yarn's parser); the Python ones are read where the restore is planned (`dynamic/python.py`)."""
     return [gap for gap in record.get("gaps") or () if gap.get("kind") == "local_dependency_refused"
             and posixpath.basename(gap.get("file") or "") == "yarn.lock"]
 
@@ -1114,17 +1114,6 @@ def refused(folders, gaps: list[dict]) -> set[str]:
     `local_dependency_refused` gap (`local_dependencies`), whose restore would install it."""
     held = [gap["path"] for gap in gaps if gap["kind"] == "local_dependency_refused"]
     return {folder for folder in folders if any(_inside(path, folder) for path in held)}
-
-
-def python_restores(files, read) -> dict:
-    """`{restores, gaps}`: per Python manager the folders its restore runs in (`restores`), less those `refused`
-    for a local dependency outside the copy, with their `local_dependency_refused` gaps."""
-    gaps = local_dependencies(files, read, "python")
-    plan = {manager: folders for manager, folders in restores(files).items() if RESTORES[manager].get("family") == "python"}
-    blocked = refused({f for folders in plan.values() for f in folders}, gaps)
-    plan = {manager: kept for manager, folders in plan.items() for kept in [[f for f in folders if f not in blocked]]
-            if kept}
-    return {"restores": plan, "gaps": gaps}
 
 
 def without(names: list[str]) -> str:

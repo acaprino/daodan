@@ -98,7 +98,7 @@ Left as they are, with the reason:
 - `languages/python.py` and `semantic_store._slice_names` walk Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
 - A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
 - `languages/comments.py` picks comments by type but is given the tree and not the grammar's name, which a query needs.
-- A recursive descent that carries state down the path is the reader itself, not a walk that picks nodes: the enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`, `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`, a route prefix in `entry_points/` (`express.py`, `django_routes.py`, `fastapi_routes.py`).
+- A recursive descent that carries state down the path is the reader itself, not a walk that picks nodes: the enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`, `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`, a route prefix in `entry_points/express.py`.
 - Other trees are not syntax trees and are walked beside their data: PyYAML nodes (`premap/compose.py`, `premap/command_nodes.py`, `registry_hosts.py`), the component tree of stack-analyser (`stack_recognition.py`, `daodan/ui/__init__.py`), folders (`stack_recognition.py`, `tree_scope.py`), the tree of observed calls (`observed_entries.py`).
 
 ## Module collaboration flow

@@ -1,5 +1,9 @@
 # Le sorgenti di rotte scritte e spente, contro Noir, nelle condizioni del passo dinamico
 
+**Stato (9 dicembre 2026):** le sorgenti di Flask, FastAPI e Django sono state tolte dopo questa misura, come dice la regola sotto. Il
+testo resta quello della misura. `measure.py` e `apps.py` di oggi misurano solo il lettore di Express e Hono; la parte delle sorgenti
+Python (le tre condizioni, le loro applicazioni, le fixture) è quella del commit `c2b1c175` e si riesegue da lì.
+
 ## Domanda
 
 Daodan ha cinque lettori di rotte scritti, provati e non eseguiti dal passo `find_entry_points`: le sorgenti di Flask, FastAPI e Django
@@ -92,11 +96,13 @@ variabili, `.env` esportati, nomi dei valori della persona, passi della CI), gli
 | `source_gaps` | lacune della sorgente per causa |
 
 `measure.py` stampa a fine corsa, per framework e condizione, i numeri dei punti 1 e 2 (`counts.verdict`). I campioni si leggono con
-`measure.py <work> --sample report.json --condition <condizione>`, sulla stessa macchina della corsa.
+`measure.py <work> --sample report.json`, sulla stessa macchina della corsa (per le sorgenti Python, a `c2b1c175`, con
+`--condition <condizione>`).
 
 ## Comandi
 
-Su Modal, con il motore di Daodan (Kiri) in una VM: un gruppo per corsa, perché una corsa dura al più 55 minuti.
+Su Modal, con il motore di Daodan (Kiri) in una VM: un gruppo per corsa, perché una corsa dura al più 55 minuti. Le prime tre righe
+valgono al commit `c2b1c175`, dove le sorgenti Python ci sono ancora.
 
 ```
 modal run tests/modal_engine_pytest.py --command "python benchmarks/route-sources/measure.py /tmp/routes ctfd redash microblog-api shhh flask-fixture --out benchmarks/route-sources/results/flask.json" --fetch benchmarks/route-sources/results/flask.json
@@ -158,6 +164,10 @@ rotte; `dynamic` non fa caricare nessuna applicazione in più. Quello che ferma 
 `defectdojo`), il modo in cui il progetto dichiara le dipendenze (`bakerydemo`, `fastapi-users`) e i file d'ambiente che non arrivano
 (`microblog-api`, `fastapi-template`).
 
+**Tolto il 9 dicembre 2026**, dopo `c2b1c175`: i sette moduli di `daodan/core/entry_points/` (`flask_app.py`, `flask_routes.py`,
+`fastapi_app.py`, `fastapi_routes.py`, `python_script.py`, `django_app.py`, `django_routes.py`), i loro test e le loro fixture, e ciò
+che serviva solo a loro (`container_runner.TOOLS["flask"]` con il ripristino Python del runner, `preparation.python_restores`).
+
 ### Lettore di Express e Hono
 
 | Applicazione | Lettore | Noir | Stesse | Stessa funzione, percorso diverso | Solo lettore | Solo Noir |
@@ -191,7 +201,7 @@ Campioni letti a mano sui sorgenti ai commit fissati (seme 24):
 ### Trovato a parte
 
 - **La fixture di FastAPI era rotta dal 30 novembre:** `bb68716f` aveva riscritto `from app import` in `from daodan.core.app import` nei
-  file del progetto analizzato (`tests/fixtures/benchmarks/fastapi-routes/fixture/app/`). Corretto in questo ramo.
+  file del progetto analizzato (`tests/fixtures/benchmarks/fastapi-routes/fixture/app/`). Corretto in `d7e26497`, poi tolta con la sorgente.
 - **`.flaskenv` è un file di segreti** (`c2178fb6`, `daodan/secrets/data/secret-files.json`): Flask lo documenta come il file pubblico
   delle variabili del comando `flask`, da tenere nel repository. Con il segnaposto, `FLASK_APP` non arriva a nessun comando del progetto.
 - **Il risolutore offre il valore di un `.env` tracciato solo per le variabili che Compose o un Dockerfile nominano**

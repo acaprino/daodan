@@ -8,8 +8,7 @@ function of that name whose lines hold the line; failing that, for Noir's row (a
 citations), the one function that starts at the line (the outermost, when a closure holds others on it and has a name) if the name agrees
 with it (`_agrees`). The place alone cannot tell a handler from the function that registers it, nor the name alone a function among those of its
 name: each is an equality of two data. A row with no name is no such row (`noir.rows` reads the name only where Noir cites the handler's
-place; without it the place is the registration's). The sources that name the function itself (Flask, Django, FastAPI) bind by the
-name only. A row of another form passes unchanged.
+place; without it the place is the registration's). A row of another form passes unchanged.
 
 It runs in the step of the entry points, with no rule, once the snapshot is read (`entry_points.bound`), and again in the links when
 the rules of the session name a handler written in place, or the step ran before the reading (`flows.bind_declared`).

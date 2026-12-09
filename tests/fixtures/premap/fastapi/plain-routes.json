@@ -1,5 +1,0 @@
-{
- "returncode": 3,
- "stdout": "",
- "stderr": "ModuleNotFoundError: No module named 'fastapi_cli'\n"
-}
