@@ -16,7 +16,10 @@ Le misure che li hanno spenti (24-28 novembre 2026, README cancellati con `831bf
 
 Il primo motivo non vale più per il passo dinamico. Dal 30 novembre 2026 (`a9ca53d6`) un comando di avvio riceve i valori veri dei `.env`
 scelti (`dotenv_env`), i valori scritti dalla persona (`secret_env`), i servizi di Compose e della CI accanto (`container.beside`) e i
-passi della CI. Questa misura rifà tutte le prove nelle due condizioni e decide con una regola scritta prima della corsa.
+passi della CI. Il risolutore delle variabili non esegue niente: legge la pre-mappa, i file tracciati e i valori che la persona ha
+scritto, e la pre-mappa è già un ingresso di `find_entry_points`. Le variabili possono quindi arrivare anche al passo 5; i servizi e i
+passi della CI sono esecuzioni e restano del passo dinamico. Questa misura rifà tutte le prove nelle tre condizioni e decide con una regola
+scritta prima della corsa.
 
 Il secondo motivo cambia lettura. Le regole del 28 novembre trattavano ogni lettore come sostituto di Noir: «almeno quanto Noir in ogni
 applicazione». Da `T1.C.4` l'unione è `entry_points.one_entry`: una rotta di Noir e una del lettore con lo stesso schema nello stesso file
@@ -27,7 +30,8 @@ sono un ingresso solo. Un lettore entra quindi come complemento, e la domanda gi
 | Condizione | Che cosa ha il container | Dove si applica |
 | --- | --- | --- |
 | `static` | quello che `find_entry_points` gli darebbe oggi (`container_runner.runner`): i `.env` tracciati con i segnaposto `./daodan-dotenv-...`, nessun servizio, nessun valore della persona | sorgenti Python |
-| `dynamic` | lo stesso runner dentro `container.beside` con ciò che il passo dinamico dà ai suoi comandi di avvio (`dynamic.runner.beside` sulla pre-mappa): servizi, variabili del posto `starts` con i valori dei `.env`, passi della CI, valori della persona (`apps.py`, `values`, tenuti con `commands.set_env_values` come li tiene l'App) | sorgenti Python |
+| `resolved` | lo stesso runner con le sole variabili del posto `starts` che dà il risolutore (`dynamic.variables_of` e `resolve_env`, attraverso `dynamic.runner.beside`): valori della CI e dei `.env` d'esempio, valori veri dei `.env` tracciati, valori della persona (`apps.py`, `values`, tenuti con `commands.set_env_values` come li tiene l'App). Nessun servizio, nessun passo della CI | sorgenti Python |
+| `dynamic` | le stesse variabili, più i servizi di Compose e della CI e i passi della CI, dentro `container.beside`, come il passo dinamico li dà ai comandi di avvio | sorgenti Python |
 | `tree` | il lettore sugli alberi dello snapshot, sull'host, senza container | Express, Hono |
 
 Noir gira com'è nel passo (`pipeline.run` fino a `find_entry_points`, comandi del container accesi). Le righe di ciascuno sono legate dal
@@ -51,8 +55,9 @@ I valori della persona (`values`) sono solo quelli che l'applicazione documenta 
 
 ## Regola di decisione (scritta il 9 dicembre 2026, prima della corsa)
 
-**Sorgenti Python**, per ogni framework, sulle sue applicazioni vere, nella condizione `dynamic`. Si collega come complemento di Noir
-(`FRAMEWORK_SOURCES`) nel passo dinamico, `run_and_observe`, che ha i servizi e i valori, non nel passo 5, solo se tutte e tre valgono:
+**Sorgenti Python**, per ogni framework, sulle sue applicazioni vere. Una condizione passa se valgono tutti e tre i punti sotto. Se
+passa `resolved`, la sorgente si collega come complemento di Noir (`FRAMEWORK_SOURCES`) nel passo 5, con le variabili del risolutore. Se
+passa solo `dynamic`, si collega nel passo dinamico, `run_and_observe`, che ha anche i servizi. Altrimenti resta fuori:
 
 1. la sorgente dà righe in almeno metà delle applicazioni vere del framework;
 2. le rotte che lega a una funzione che Noir non lega con quel metodo (`only_source`), sommate, sono almeno il 5% delle rotte che Noir lega;
@@ -70,11 +75,12 @@ I valori della persona (`values`) sono solo quelli che l'applicazione documenta 
 Una sorgente che non passa resta fuori, con la causa scritta qui. Se nessuna delle tre sorgenti Python passa i punti 1 e 2, il loro codice
 si toglie, come propone `docs/backlog.md` («Codice morto in `daodan/core/entry_points/`»).
 
-Gli stessi numeri nella condizione `static` dicono quanto pesano le condizioni; non entrano nella regola.
+I numeri della condizione `static` dicono quanto pesano le variabili e i servizi; non entrano nella regola. Il campione si legge nella
+condizione che decide (`--condition`).
 
 ## Parametri misurati
 
-Per applicazione (`report.json`): per ogni condizione `loaded`, i secondi, che cosa il container ha avuto (`given`: servizi, nomi delle
+Per applicazione (`report.json`): per ogni condizione (`static`, `resolved`, `dynamic` o `tree`) `loaded`, i secondi, che cosa il container ha avuto (`given`: servizi, nomi delle
 variabili, `.env` esportati, nomi dei valori della persona, passi della CI), gli stati e le lacune della sorgente, e `compare`:
 
 | Campo | Che cosa conta |
@@ -85,8 +91,8 @@ variabili, `.env` esportati, nomi dei valori della persona, passi della CI), gli
 | `only_source`, `only_noir` | funzioni legate con quel metodo da uno solo |
 | `source_gaps` | lacune della sorgente per causa |
 
-`measure.py` stampa a fine corsa, per framework, i numeri dei punti 1 e 2 (`counts.verdict`). I campioni si leggono con
-`measure.py <work> --sample report.json`, sulla stessa macchina della corsa.
+`measure.py` stampa a fine corsa, per framework e condizione, i numeri dei punti 1 e 2 (`counts.verdict`). I campioni si leggono con
+`measure.py <work> --sample report.json --condition <condizione>`, sulla stessa macchina della corsa.
 
 ## Comandi
 
@@ -107,6 +113,8 @@ modal run tests/modal_pytest.py --args "benchmarks/route-sources/test_counts.py 
   `fastapi-cli`, `manage.py shell -c`), non con l'`argv` del comando di avvio. Un modulo dell'applicazione scritto solo nell'`argv`
   (`uvicorn app.app:app` di fastapi-users) non lo raggiungono: resta una lacuna con la causa, non una regola nuova.
 - I servizi partono come per i test (`dynamic.services`); il caricamento non chiede che il servizio risponda a una richiesta.
+- Nel passo 5 i valori della persona ci sono solo se li ha già scritti, nell'App o in un'analisi precedente: alla prima analisi di un
+  progetto `resolved` vale senza di loro. Per le applicazioni senza `values`, tutte tranne `redash` e `shhh`, le due cose coincidono.
 - La corsa gira su Kiri in una VM Linux di Modal, non sul Docker di un utente.
 
 ## Risultati

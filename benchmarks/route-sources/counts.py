@@ -52,15 +52,14 @@ def sample(compared: dict[str, dict], field: str, count: int = SAMPLE, seed: int
     return every[:count]
 
 
-def verdict(results: dict[str, dict], framework: str, real: tuple) -> dict:
-    """The numbers of the README's rule for one framework, over its real applications (`real`) in `results` (name -> answer of
-    `measure.run`). The hand-read samples are not here: a person reads them (`measure.py --sample`) and writes the answer in the README."""
-    mine = {name: answer for name, answer in results.items() if answer.get("framework") == framework and name in real}
-    compared = {name: answer["dynamic"]["compare"] for name, answer in mine.items() if (answer.get("dynamic") or {}).get("compare")}
-    loaded = sum(1 for answer in mine.values() if (answer.get("dynamic") or {}).get("loaded"))
-    loaded_static = sum(1 for answer in mine.values() if (answer.get("static") or {}).get("loaded"))
-    noir = sum(c["noir_bound"] for c in compared.values())
-    only = sum(len(c["only_source"]) for c in compared.values())
-    return {"framework": framework, "applications": len(mine), "loaded_static": loaded_static, "loaded_dynamic": loaded,
-            "noir_bound": noir, "only_source": only, "share": round(only / noir, 4) if noir else None,
-            "other_path": sum(c["same_function_other_path"] for c in compared.values())}
+def verdict(results: dict[str, dict], framework: str, real: tuple, condition: str) -> dict:
+    """The numbers of the README's rule for one framework in one condition, over its real applications (`real`) in `results` (name ->
+    answer of `measure.run`, a condition per key). The hand-read samples are not here: a person reads them (`measure.py --sample`) and
+    writes the answer in the README."""
+    mine = {name: answer.get(condition) or {} for name, answer in results.items() if answer.get("framework") == framework and name in real}
+    compared = [found["compare"] for found in mine.values() if found.get("compare")]
+    noir = sum(c["noir_bound"] for c in compared)
+    only = sum(len(c["only_source"]) for c in compared)
+    return {"framework": framework, "condition": condition, "applications": len(mine),
+            "loaded": sum(1 for found in mine.values() if found.get("loaded")), "noir_bound": noir, "only_source": only,
+            "share": round(only / noir, 4) if noir else None, "other_path": sum(c["same_function_other_path"] for c in compared)}

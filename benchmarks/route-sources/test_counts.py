@@ -47,14 +47,16 @@ def test_sample_is_fixed_by_its_seed():
     assert first == second and len(first) == counts.SAMPLE
 
 
-def test_verdict_reads_the_dynamic_condition_of_real_applications():
+def test_verdict_reads_one_condition_of_real_applications():
     compared = counts.compare([row("GET", "/a", "f"), row("GET", "/b", "g")], [row("GET", "/a", "f")], schema)
-    results = {"ctfd": {"framework": "flask", "static": {"loaded": False}, "dynamic": {"loaded": True, "compare": compared}},
-               "redash": {"framework": "flask", "static": {"loaded": False}, "dynamic": {"loaded": False}},
+    results = {"ctfd": {"framework": "flask", "static": {"loaded": False}, "resolved": {"loaded": True, "compare": compared},
+                        "dynamic": {"loaded": True, "compare": compared}},
+               "redash": {"framework": "flask", "static": {"loaded": False}, "resolved": {"loaded": False}, "dynamic": {"loaded": False}},
                "flask-fixture": {"framework": "flask", "dynamic": {"loaded": True, "compare": compared}}}
-    found = counts.verdict(results, "flask", apps.REAL)
-    assert found == {"framework": "flask", "applications": 2, "loaded_static": 0, "loaded_dynamic": 1, "noir_bound": 1,
-                     "only_source": 1, "share": 1.0, "other_path": 0}
+    assert counts.verdict(results, "flask", apps.REAL, "resolved") == {
+        "framework": "flask", "condition": "resolved", "applications": 2, "loaded": 1, "noir_bound": 1, "only_source": 1,
+        "share": 1.0, "other_path": 0}
+    assert counts.verdict(results, "flask", apps.REAL, "static")["loaded"] == 0
 
 
 def test_every_real_application_has_a_pinned_commit():
