@@ -468,12 +468,14 @@ export function createModel(host: Host) {
     }
   }
 
+  // What an analysis that starts is told of its dynamic step: nothing, so it runs, or that the person turned it off.
+  const dynamicOff = () => (now.kept.dynamicStep ? {} : { run_commands: 'none' });
   async function selectRepository(): Promise<void> {
     if (!accessible(now) || now.selecting) return;
     choosing = true;
     set({ selecting: true, selectError: '' });  // before the request: a second press asks nothing
     try {
-      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch });
+      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...dynamicOff() });
       set({ server, ...dropRun() });
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
@@ -841,7 +843,7 @@ export function createModel(host: Host) {
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
-    try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
+    try { await act('/api/app/retry', dynamicOff()); } finally { set({ retrying: false }); }
   }
   async function askSource(file: string): Promise<void> {
     const asked: Source = { file, loading: true };

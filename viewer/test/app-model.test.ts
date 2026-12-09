@@ -411,6 +411,27 @@ test('a check that fails says the words of the server, or its status', async () 
   assert.equal(now().checkError, 'Daodan è occupato');
 });
 
+test('an analysis runs the project unless the person turned that off before it starts', async () => {
+  const preparing = { ...none, job: { state: 'preparing', step: 'checkout', detail: 'main' } };
+  const { model, sources, asked, keptNow } = setup({
+    '/api/app/check': () => ({ state: 'accessible', repository: context.repository, default: 'main',
+      branches: [{ name: 'main', commit: context.commit }] }),
+    '/api/app/select': () => preparing, '/api/app/retry': () => none,
+  });
+  model.start();
+  sources[0].send('app', none);
+  model.setRepositoryUrl('https://github.com/demo/shop');
+  await model.verifyRepositoryUrl();
+  await model.analyseAgain();
+  assert.deepEqual(asked('/api/app/retry')[0].body, {});  // nothing said: the dynamic step runs
+  model.keep({ dynamicStep: false });
+  assert.equal(keptNow().dynamicStep, false);  // kept for the next start
+  await model.analyseAgain();
+  await model.selectRepository();
+  assert.deepEqual([asked('/api/app/retry')[1].body, asked('/api/app/select')[0].body],
+    [{ run_commands: 'none' }, { url: 'https://github.com/demo/shop', branch: 'main', run_commands: 'none' }]);
+});
+
 test('a branch chosen is prepared, and the pre-map opens when its context is ready', async () => {
   const preparing = { ...none, job: { state: 'preparing', step: 'checkout', detail: 'main' } };
   let refused = true;

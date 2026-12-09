@@ -1798,7 +1798,7 @@ def cmd_write(args: argparse.Namespace) -> int:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
     if not getattr(args, "no_engine", False):
-        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"))
+        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", None))
         if engine["state"] in ("running", "fresh"):
             print(f"engine: {engine['state']} -> {engine['edges_store']}")
         else:
@@ -2042,9 +2042,11 @@ def _add_tree_commands(sub) -> None:
                                    "derives beside the manifest")
     write_parser.add_argument("--no-engine", action="store_true",
                               help="skip the call-resolution engine pass that write starts in the background")
-    write_parser.add_argument("--run-commands", choices=("none", "preselected"), default="none",
-                              help="what the pass's dynamic step runs in Daodan's container: nothing (the default) "
-                                   "or each folder's preselected test and start command, which costs time and memory")
+    write_parser.add_argument("--run-commands", choices=("none", "preselected"), default=None,
+                              help="what the pass's dynamic step runs in Daodan's container, where it always runs "
+                                   "the project's tests and starts its apps: not given, the person's choice or each "
+                                   "folder's preselected command; preselected, that command whatever the choice; "
+                                   "none turns the step off for this analysis")
     write_parser.set_defaults(func=cmd_write)
 
     index_parser = sub.add_parser("index", help="build or repair the lexical index beside a manifest")

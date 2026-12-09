@@ -33,6 +33,8 @@ answers «always» and «block» (`egress`); those of a file received from someo
 (`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
 file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
 before.
+An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
+each slot's preselection); only the person turns that off, before it starts (`_off`).
 """
 from __future__ import annotations
 
@@ -117,6 +119,16 @@ def _mcp_launch(context: dict | None) -> dict | None:
                                                 "--project", Path(context["path"]).parent.as_posix()]}
 
 
+def _off(body: dict) -> dict:
+    """What `MapService` is told of the dynamic step for the analysis `body` starts: nothing, so it runs, or
+    `{"run_commands": "none"}` where the person turned it off before the start (`{"run_commands": "none"}` in the
+    body); any other word is refused."""
+    asked = body.get("run_commands")
+    if asked not in (None, "none"):
+        raise ValueError('run_commands is "none", which turns the dynamic step off for this analysis, or absent')
+    return {"run_commands": asked} if asked else {}
+
+
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
@@ -148,8 +160,9 @@ class App:
         return repository.branches(body["url"], self.work)
 
     def select(self, body: dict) -> dict:
-        """Start preparing `branch` of the repository at `url`; the state says how it goes."""
-        found, branch = repository.parse(body["url"]), body["branch"]
+        """Start preparing `branch` of the repository at `url`; the state says how it goes. Its analysis runs the
+        project's commands unless the person turned that off (`_off`)."""
+        found, branch, off = repository.parse(body["url"]), body["branch"], _off(body)
         if not isinstance(branch, str):
             raise ValueError("the branch is a name")
         with self._lock:
@@ -162,10 +175,10 @@ class App:
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
             self.mcp_ready = "not prepared"
-        threading.Thread(target=self._prepare, args=(found["url"], branch), daemon=True).start()
+        threading.Thread(target=self._prepare, args=(found["url"], branch, off), daemon=True).start()
         return self.state({})
 
-    def _prepare(self, url: str, branch: str) -> None:
+    def _prepare(self, url: str, branch: str, off: dict | None = None) -> None:
         try:
             checked = repository.checkout(url, branch, self.work)
             with self._lock:
@@ -174,9 +187,9 @@ class App:
             service = MapService(checkout.parent)  # the analysis beside the checkout, never inside the project
             run_id = f"app-{checked['commit'][:12]}"
             if run_id not in [run["run_id"] for run in service.runs()["runs"]]:
-                service.create_run(checkout.name, run_id)
+                service.create_run(checkout.name, run_id, **(off or {}))
             else:
-                service.index(run_id)  # a run already there: a pass that failed starts again
+                service.index(run_id, **(off or {}))  # a run already there: a pass that failed starts again
             with self._lock:
                 self.service, self.context = service, {**checked, "run_id": run_id,
                                                        "project": str(repository.project_path(checkout))}
@@ -190,10 +203,13 @@ class App:
 
     def retry(self, body: dict) -> dict:
         """Make the selected run's analysis again, whatever the end of the last one: what did not change is reused, and
-        what the person chose to run runs again, so the graph keeps what a run observes. Refused while it runs."""
+        what the person chose to run runs again (each slot's preselection where they chose nothing), so the graph
+        keeps what a run observes; nothing of the project runs where they turned that off (`_off`). Refused while it
+        runs."""
         service, run_id = self._active()
+        how = _off(body) or {"run_commands": "chosen"}
         self._idle("start it again when it ends")
-        self._start(service.index(run_id, run_commands="chosen", again=True)["engine"])
+        self._start(service.index(run_id, **how, again=True)["engine"])
         return self.state({})
 
     def _idle(self, what: str) -> None:
@@ -361,7 +377,8 @@ class App:
         keeps the person's choice (`commands.choose`, `source` null for none in that slot; only variable source ids
         enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
         `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
-        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
+        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing:
+        the next analysis runs each slot's preselection.
         Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
         (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
         and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""

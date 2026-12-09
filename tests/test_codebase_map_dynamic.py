@@ -345,10 +345,10 @@ class Container:
         return {"state": "done", "exit_code": 0, "outputs": []}
 
 
-def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",)), run_commands: str = "preselected") \
-        -> tuple[dict, list[dict], mock.Mock]:
+def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",)),
+         run_commands: str | None = "preselected") -> tuple[dict, list[dict], mock.Mock]:
     """The dynamic step alone, with `box` as the container (none may start without one) and `engine` found; it runs
-    each slot's preselection unless told otherwise (`run_commands`)."""
+    each slot's preselection unless told otherwise (`run_commands`; None, nothing said: `dynamic.DEFAULT`)."""
     seen: list[dict] = []
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
@@ -447,20 +447,19 @@ def test_observed_edges_need_the_static_graph_they_answer(tmp_path):
     assert result["languages"]["python"]["state"] == "no-static-graph"
 
 
-@pytest.mark.parametrize("run_commands, said", [("none", "run_commands=none"),
-                                                 ("chosen", "no command was chosen")])
-def test_off_or_with_nothing_chosen_the_step_runs_nothing_and_says_why(tmp_path, run_commands, said):
-    """The step is off by default: no engine is asked, no container starts, nothing is explored, and the result says
-    why and how to turn it on; `chosen` with no choice the person made is the same."""
+def test_turned_off_the_step_runs_nothing_and_says_why(tmp_path):
+    """Only `none`, the person's word before the analysis starts, turns the step off: no engine is asked, no
+    container starts, nothing is explored, and the result says why and how to turn it on."""
     from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
     static_store(manifest)
     with mock.patch.object(app, "explore", side_effect=AssertionError("the app was explored")), \
             mock.patch("daodan.core.egress.preflight", side_effect=AssertionError("a host was asked for")):
-        result, seen, asked = step(manifest, run_commands=run_commands)
+        result, seen, asked = step(manifest, run_commands="none")
     assert asked.call_count == 0 and seen == []
-    assert result["languages"] == {} and said in result["skipped"] and "the graph stays static" in result["skipped"]
-    assert "run_commands=preselected" in result["remedy"] and "App" in result["remedy"]
+    assert result["languages"] == {} and "run_commands=none" in result["skipped"] \
+        and "the graph stays static" in result["skipped"]
+    assert "without run_commands=none" in result["remedy"] and "App" in result["remedy"]
     # planning runs nothing: the alternatives are written all the same, for the plan and the App
     found = dynamic.offered_of(manifest)[observer.NAME]
     assert {(one["kind"], one["runner"]) for one in found} == {("tests", "pytest")}
@@ -516,6 +515,29 @@ def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
     result, seen, asked = step(manifest)  # a container that started would raise
     assert result["app"] == {"state": "ran", "apps": 0, "kept": 0} and len(gaps(seen, "no_start_command")) == 1
     assert not [event for event in seen if event.get("analyzer") == dynamic.APP and event["kind"] != "gap"]
+
+
+def test_with_nothing_said_the_step_runs_the_preselection_until_the_person_chooses(tmp_path):
+    """The step always runs: nothing said is `dynamic.DEFAULT`, the person's choice, and where they chose nothing yet
+    each slot's preselection, as `preselected` gives it; nothing is skipped."""
+    from daodan.core import commands
+    from daodan.core import premap
+    from daodan.core.dynamic import app
+    project, manifest = write_project(tmp_path, APP_FILES)
+    starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+               "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
+              for root in ("web", "api")]
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1, "gaps": []})
+    assert dynamic.DEFAULT == "chosen"
+    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+            mock.patch.object(app, "explore", explored):
+        for said in (None, "chosen", "preselected"):
+            result, _seen, _asked = step(manifest, run_commands=said)
+            assert "skipped" not in result and result["app"]["state"] == "ran"
+        offered = dynamic.offered_of(manifest)[dynamic.APP]
+        commands.choose(str(project.resolve()), [offered[1]])
+        step(manifest, run_commands=None)
+    assert [call.kwargs["picked"] for call in explored.call_args_list] == [offered, offered, offered, [offered[1]]]
 
 
 def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):

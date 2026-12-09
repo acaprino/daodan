@@ -32,7 +32,7 @@ Rules shared across model touchpoints (exceptions are noted on individual touchp
 | [Engine adapters](#engine-adapters) | Shared service | `MukadeRemote` (`remote`), `MukadeHarness` (`claude_code`, `codex`, …) | Answers to callers | Caller decides (`engine` adapter name in box records) | No |
 | [Commands box](#commands-box) | `run_and_observe` | Box setting's engine | `commands-box.json` (v5): start/test commands | `by: assistant`, `proposto` | No |
 | [Commands an assistant sets](#commands-an-assistant-sets-over-mcp) | MCP → `run_and_observe` | Person's assistant | Command row in `.daodan` / `commands.HELD` | `stated_by: assistant`, `proposto` | Tool always available |
-| [Preselection asked by an assistant](#preselection-asked-by-an-assistant) | MCP → `run_and_observe` | Person's assistant | Choice to run `preselected` slots | Not recorded | No (`none`) |
+| [The dynamic step started or turned off by an assistant](#the-dynamic-step-started-or-turned-off-by-an-assistant) | MCP → `run_and_observe` | Person's assistant | Whether the step runs (`none` turns it off) and the choice to run `preselected` slots | Not recorded | Yes (runs unless `none`) |
 | [Recorded link rules in route union](#recorded-link-rules-in-the-route-union) | `assemble_graph` | Writer of `flow-rules.json` | Route counts, `routes-not-joined`, verdict | Not marked on counts/gap | When file exists |
 | [Link rules](#link-rules-written-by-a-model) | After pipeline (`flows.py`) | App engine or MCP assistant | `flow-rules.json`, store/route/action links | Origin `dedotto`, emitted `confirmed` | Auto with App engine |
 | [Entry-shape classifications](#entry-shape-classifications) | After pipeline (`flows.py`, `entries.py`) | App engine or MCP assistant | Entries, flows, path cards | `source: modello`, lost in cards/flows | Auto with App engine |
@@ -96,9 +96,9 @@ Rules shared across model touchpoints (exceptions are noted on individual touchp
 - **Where & model:** MCP `codebase_map_set_command` (`MapService.set_command`) writes to `.daodan` `commands` table (or in-process `commands.HELD` outside App checkout); read by `pipeline/plan.py` and [07 · `run_and_observe`](../steps/07-run-and-observe.md) via `commands.merged`. Not exposed to App engines (`App._tools` / `engines._allowed` expose 6 tools only).
 - **Produces, marks & guards:** inserts `stated_by: assistant`, grade `proposto`, `author = egress.person()` (local user label, not assistant name); refuses to overwrite a user's command (`commands.set`). Validated by `commands.entry` and `project_schema.sql` CHECK constraints. Runs only after human confirmation (`commands.confirm`) or explicit `App.run` tick matching argv (`dynamic._same`). Matches `architettura.md` row «L'assistente»; CLI enforcement against running `proposto` is unverified.
 
-#### Preselection asked by an assistant
-- **Where & model:** MCP `codebase_map_create_run` and `codebase_map_index` accept `run_commands='preselected'` (default `'none'`; `'chosen'` belongs to the App).
-- **Produces & gaps:** runs `dynamic.preselected` (which excludes `proposto`) inside Daodan's container without recording who requested it in `state.json`. Known gap: the human-confirmation requirement («ask the person first») exists only as prose in tool docstrings and `plugins/codebase-map/skills/map/references/mcp.md`, not in code (`architettura.md` says «quando la chiede» the person).
+#### The dynamic step started or turned off by an assistant
+- **Where & model:** MCP `codebase_map_create_run` and `codebase_map_index` take `run_commands`: not given, the pass's dynamic step runs (`dynamic.DEFAULT`: the person's choice, else each slot's preselection); `'preselected'` runs the preselection whatever the choice; `'none'` turns it off for that start (`'chosen'` by name belongs to the App).
+- **Produces & gaps:** runs the person's choice or `dynamic.preselected` (which excludes `proposto`) inside Daodan's container without recording who asked in `state.json`. Known gap: that only the person turns the step off («lo spegne solo la persona, prima dell'avvio», `architettura.md`) exists only as prose in tool docstrings and `plugins/codebase-map/skills/map/references/mcp.md`, not in code: an assistant can pass `run_commands='none'` by itself.
 
 ### Step 8 · `assemble_graph`
 
@@ -200,7 +200,7 @@ Departures from [`docs/specs/architettura.md`](../../specs/architettura.md) acro
 - **No silent grade promotion («Identità e storia»):** `visual._link_relations` emits links from model-written rules as `confirmed`, and `visual._ui_nodes` emits the UI model's app-uses-module relation as `confirmed`.
 - **Tool-only route union («Chiamate HTTP e punti di connessione»):** `AssembleGraph.routes` applies model-written `flow-rules.json` alongside tool routes.
 - **`commands` black box scope («Un modello (black box `commands` e `runnable`)»):** `box_commands.ASKED` asks only starts and tests (not builds/preparations/debug), `_module` omits module edges, and file-pick runs only above 24,000 characters.
-- **Human-only preselection («Strumenti nativi, Noir e sorgenti dedicate»):** an MCP assistant can pass `run_commands='preselected'` without a mechanical human gate.
+- **Human-only switch (`run_and_observe` sempre eseguito):** an MCP assistant can pass `run_commands='none'` without a mechanical human gate.
 - **Human-named system map («Che cos'è un nodo»):** `system_map.record` stores model-authored names as `accepted` with no provenance field.
 - **Registry model scope («Le tecnologie come nodi»):** names model provenance for types only, while code also takes names, kinds, sites, and categories from model records.
 - **Engine-agnostic steps («Principi» 3):** `ui_context.ensure` inside `find_modules` instantiates `LlamaServerModel` directly.

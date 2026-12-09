@@ -64,8 +64,8 @@ test('memory that lacks is said in words, with what to do', () => {
 });
 
 test('a step that ran nothing says why and what to do, not that it is up to date', () => {
-  const cause = 'no command was chosen to run for this project (run_commands=chosen): no command of the project runs, the graph stays static';
-  const remedy = 'choose the commands to run in the App, or analyze with run_commands=preselected';
+  const cause = 'the dynamic step was turned off for this analysis (run_commands=none): no command of the project runs, the graph stays static';
+  const remedy = 'start the analysis again with the dynamic step on: in the App, or without run_commands=none';
   const left = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state: 'skipped' as const, cause, remedy } : step)) };
   const row = planSteps(of(left)).find(step => step.id === 'run_and_observe')!;
   assert.deepEqual([row.status, row.said, row.tone, row.why], ['skipped', 'Saltata', undefined, `${cause} · Rimedio: ${remedy}`]);

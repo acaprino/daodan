@@ -33,8 +33,10 @@ its input; the six others are its steps (`STEPS`):
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
    the pipeline goes on. The same step starts the app the project declares and explores it in a browser: the controls
-   it pressed are entries of the links (`dynamic/app.py`). It runs only what the context asks (`run_commands`,
-   `dynamic.RUN_COMMANDS`): with `none`, the default, it is `step.skipped` with its cause and the graph stays static.
+   it pressed are entries of the links (`dynamic/app.py`). It always runs what the context says (`run_commands`,
+   `dynamic.RUN_COMMANDS`; nothing said is `dynamic.DEFAULT`, the person's choice or each slot's preselection): only
+   with `none`, which the person says before the analysis starts, it is `step.skipped` with its cause and the graph
+   stays static.
 8. `assemble_graph`: the graphs of the technologies as the complete graph. Until the connection points exist, it is
    the store of each technology's graph: it says what a run observed (the sites, the holes closed) and what stayed
    unobserved (a language with no observed edge, the tests that did not run, the files no test executed, an
@@ -70,7 +72,7 @@ class Context:
     report_path: Path | None = None  # the analysis's report, beside the snapshot by default
     fast_scan: bool = False  # reader-only scan without container commands, for interactive/hook callers
     runner: object = None  # the container runner of `find_modules` and `find_entry_points` (`_runner`), None with `fast_scan`
-    run_commands: str = "none"  # what `run_and_observe` runs (`dynamic.RUN_COMMANDS`): nothing unless asked
+    run_commands: str | None = None  # what `run_and_observe` runs (`dynamic.RUN_COMMANDS`): None, `dynamic.DEFAULT`
     results: dict = field(default_factory=dict)  # each step's result by its name, for the steps after it
 
 
@@ -280,7 +282,7 @@ class RunAndObserve:
     def run(context: Context) -> dict:
         from daodan.core import dynamic
         RunAndObserve.commands_box(context)
-        return dynamic.run(context.manifest, context.bus, context.run_commands)
+        return dynamic.run(context.manifest, context.bus, context.run_commands or dynamic.DEFAULT)
 
     @staticmethod
     def commands_box(context: Context) -> None:
@@ -469,7 +471,7 @@ class StepFailed(Exception):
 
 
 def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
-        report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none") -> dict:
+        report_path: Path | None = None, fast_scan: bool = False, run_commands: str | None = None) -> dict:
     """`_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
     from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
     "once" or "no" serves every step of the next analysis and ends with it."""
@@ -485,7 +487,8 @@ def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | N
                     run_commands=run_commands)
 
 
-def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool, run_commands: str = "none") -> dict:
+def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool,
+         run_commands: str | None = None) -> dict:
     """The steps in order on the snapshot `manifest`, from `start` through `stop` (default: all), with
     `listeners` on the bus and the journal beside it; each step's result by its name. A step that fails says
     why and stops the ones after it: its result is `{"failed": cause, "remedy": ...}`. One the others can do
@@ -495,7 +498,7 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     names no step is refused before any event. A step whose records are fresh (`_fresh`) is not run: its
     `step.skipped` carries its `outputs`, and its result is the one its records give; a step whose result says
     `skipped` ends with `step.skipped`, with that `cause` and its `remedy`. `run_commands` is what `run_and_observe`
-    runs (`Context`)."""
+    runs (`Context`): the person's choice or the preselection unless said, and nothing only with `none`."""
     names = [step.NAME for step in STEPS]
     for asked in (start, stop):
         if asked is not None and asked not in names:

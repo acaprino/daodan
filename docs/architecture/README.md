@@ -19,7 +19,7 @@ Daodan splits codebase analysis across eight sequential pipeline steps (`steps/`
 | 4 | `find_modules` | [04 · Module discovery](steps/04-find-modules.md) | `daodan/core/premap/`, `modules.py`, `build_units.py`, `module_taxonomy.py`, `technologies.py`, `ui_context.py` | Container (build tools) | Package in `daodan/core/` + standalone `daodan.ui` |
 | 5 | `find_entry_points` | [05 · Entry points](steps/05-find-entry-points.md) | `daodan/core/entry_points/`, `binder.py`, `entries.py` | Container (framework tools + Noir) | Package in `daodan/core/` |
 | 6 | `link_calls` | [06 · Call resolution](steps/06-link-calls.md) | `daodan/core/indexers/`, `engine_pass.py`, `resolve_edges.py`, `code_graph.py`, `edge_store.py`, `edge_view.py` | Container (all 9 analyzers) | Package in `daodan/core/` |
-| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | `daodan/core/dynamic/`, `commands.py`, `observed_entries.py`, `boxes/commands.py` | Container (opt-in) | Package in `daodan/core/` |
+| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | `daodan/core/dynamic/`, `commands.py`, `observed_entries.py`, `boxes/commands.py` | Container (always, unless the person turns it off before the start) | Package in `daodan/core/` |
 | 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | `daodan/core/pipeline/__init__.py` (`AssembleGraph`), `modules.py`, `flows.py`, `entries.py`, `http_wrappers.py`, `link_types.py`, `link_strategies.py`, `node_model.py`, `visual.py`, `project_file.py` | No (host) | In `daodan/core/` |
 
 ## Cross-cutting services (`services/`) and standalone packages
@@ -47,7 +47,7 @@ Where today's code contradicts [`architettura.md`](../specs/architettura.md). Ve
 | `assemble_graph` | No dedicated record file (`flow-links.json` is a shared cache whose digest omits `link_strategies.py`); Tauri is named in link code (`link_strategies.IpcCommandAdapter`, `flows.link_facts`); model-written `flow-rules.json` enters the route union | [08 · `assemble_graph`](steps/08-assemble-graph.md#contract-departures) |
 | Container & egress | Image pulls and `docker_build.pinned` `HEAD` leave outside the proxy; most container phases still run as default root user | [Container & Egress](services/container-and-egress.md#isolation-gaps-and-limits) |
 | Secrets & masking | Unwired `content_scanner` at inventory; `ui_context.build_packet`, explorer live routes, `edit-impact`, `.daodan` export, and direct plugin reads bypass Secretlint | [Secrets & Masking](services/secrets-and-masking.md#known-secret-holes) |
-| AI touchpoints | Several model outputs lose `modello` provenance or promote silently to `confirmed`/`accepted`; MCP assistants can request `run_commands='preselected'` without a mechanical gate; `commands` box covers starts/tests only | [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
+| AI touchpoints | Several model outputs lose `modello` provenance or promote silently to `confirmed`/`accepted`; MCP assistants can turn the dynamic step off (`run_commands='none'`) without a mechanical gate; `commands` box covers starts/tests only | [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
 
 ## Graph algorithms
 

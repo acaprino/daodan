@@ -156,7 +156,7 @@ Le 4 scelte di politica ereditate dalla proposta del 2026-11-29 restano aperte e
   | + DSN RFC 3986 / Compose auth envs  |      | + gRPC auth metadata      |             |
   +------------------+------------------+      +-------------+-------------+             |
                      |                                       |                           |
-=====================|=== STEP 7: run_and_observe (opt-in, SOLO CONTAINER + egress) =====|==========
+=====================|=== STEP 7: run_and_observe (sempre, SOLO CONTAINER + egress) =====|==========
                      v                                       v                           v
   +------------------------------------------------------------------------------------------------+
   | 7.0 Canale IA script (`commands`, ASKED: prepares/builds/starts/tests, grado `proposto`)       |
@@ -513,7 +513,7 @@ Questa sezione raccoglie le scelte architetturali scartate durante la progettazi
 - **Cancello di misura prima del codice (`AGENTS.md`, «Niente overfitting»):** prima di scrivere codice per gli archi `attiva` o per i rilevatori DB/API, si definisce ed esegue su Modal in `benchmarks/` la misura multi-progetto con regola di decisione scritta in anticipo:
   1. *Grafo UI:* su almeno 4 progetti web/webview reali del corpus, contare per progetto quante pressioni di `explore.cjs` danno `navigated`, quante `handler_id`, quante entrambi e quante nessun effetto, verificando l'utilità degli archi prima di materializzarli.
   2. *Accessi API/DB/UI:* su almeno 4 progetti reali (1 con setup Playwright, 1 con servizio auth/DB in Compose, 1 con IdP remoto, 1 senza test di login), misurare schermate raggiunte prima/dopo, lacune emesse con causa corretta e numero di richieste alla persona (meno sono, meglio è).
-- **Opt-in e rollback:** `run_and_observe` resta spento di default (`run_commands = "none"`); la Passata 2 spider IA resta disattivata se nessun motore è configurato; ogni adattatore fallito emette una lacuna senza bloccare il grafo statico.
+- **Rollback:** `run_and_observe` gira a ogni analisi e lo spegne solo la persona, prima dell'avvio (`run_commands = "none"`); la Passata 2 spider IA resta disattivata se nessun motore è configurato; ogni adattatore fallito emette una lacuna senza bloccare il grafo statico.
 
 --------------------------------------------------------------------------------
 

@@ -85,7 +85,7 @@ flowchart TD
 | 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](architecture/steps/04-find-modules.md) |
 | 5/8 | `find_entry_points` | Where do HTTP requests and UI actions enter, and into which function? | Container | `entry-points.json` | [05 · Entry points](architecture/steps/05-find-entry-points.md) |
 | 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite`, `engine-report.json` | [06 · Call resolution](architecture/steps/06-link-calls.md) |
-| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic observation](architecture/steps/07-run-and-observe.md) |
+| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (always, unless turned off before the start) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic observation](architecture/steps/07-run-and-observe.md) |
 | 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Module edges in `modules.json`, the gap ledger and `graph.ready` (the links stay in the cache `flow-links.json`) | [08 · Graph assembly](architecture/steps/08-assemble-graph.md) |
 
 ---
@@ -297,11 +297,11 @@ In `shop/`:
 
 ---
 
-## Step 7 of 8 · `run_and_observe`: observe real tests and live UI (opt-in)
+## Step 7 of 8 · `run_and_observe`: observe real tests and live UI
 
 The static call graph is complete, while dynamic dispatch holes and runtime-wired UI buttons remain unproven. Running declared tests and pressing live app controls inside a container records what executes at runtime.
 
-- **Input:** Step 2 snapshot, Step 4 `premap.json`, Step 6 `engine-edges.sqlite`, and the `run_commands` setting (`none` by default, `preselected`, or `chosen`).
+- **Input:** Step 2 snapshot, Step 4 `premap.json`, Step 6 `engine-edges.sqlite`, and the `run_commands` setting (`chosen` by default: the person's choice, else each slot's preselection; `preselected`; or `none`, which only the person says, before the analysis starts).
 - **Module:** [07 · `run_and_observe`](architecture/steps/07-run-and-observe.md) (`daodan/core/dynamic/`, `daodan/core/boxes/`, `commands.py`). Always runs project code inside the container.
 - **Output:** `commands-box.json` and `dynamic-runs/offered.json` (always); observed edges in `engine-edges.sqlite`, `dynamic-runs/stages/stages.json`, and `observed-controls.json` (when enabled).
 - **On failure (or when off):** Ends as `step.skipped` or logs the gap; the static graph stays intact.
@@ -311,7 +311,7 @@ The static call graph is complete, while dynamic dispatch holes and runtime-wire
 | Substep | Where | What it does |
 |---|---|---|
 | **7.1 · Propose missing commands** | Host | Runs the `commands` box (`commands-box.json`) to confirm, correct, or add start and test commands (a stub record when no engine is set). |
-| **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) when `run_commands="none"`, or `"chosen"` with no saved choice. |
+| **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) only when `run_commands="none"`. |
 | **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
 | **7.4 · Run observed tests** | Container | Runs picked test commands under language call recorders and stores observed calls in `engine-edges.sqlite`. |
 | **7.5 · Run CI Dockerfile tests** | Container | Builds test stages named by CI steps (`--target`) via BuildKit and saves results to `stages.json`. |

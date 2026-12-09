@@ -1,22 +1,22 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.boxes`](../../../daodan/core/boxes/README.md) · [AI touchpoints](../services/ai-touchpoints.md#commands-box)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.boxes`](../../../daodan/core/boxes/README.md) · [AI touchpoints](../services/ai-touchpoints.md#commands-box)
 
 ## Responsibility
 
-Plan every runnable test command and application start declared by the project. Only when explicitly enabled, execute selected test suites under exact call recorders and explore started web/webview apps in an isolated container pod to close static call holes and prove UI control handlers.
+Plan every runnable test command and application start declared by the project, then execute the selected test suites under exact call recorders and explore started web/webview apps in an isolated container pod to close static call holes and prove UI control handlers. It runs at every analysis; only the person turns it off, before the analysis starts.
 
 ## Contract
 
 | Aspect | Value |
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
-| **Inputs** | `RunAndObserve.INPUTS`: Step 2 `snapshot`, Step 4 `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies` and `modules`, Step 5 `entry_points`, Step 6 `edges` (`engine-edges.sqlite`); also user/assistant commands (`commands.py`), `run_commands` mode (`none` \| `preselected` \| `chosen`) |
+| **Inputs** | `RunAndObserve.INPUTS`: Step 2 `snapshot`, Step 4 `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies` and `modules`, Step 5 `entry_points`, Step 6 `edges` (`engine-edges.sqlite`); also user/assistant commands (`commands.py`), `run_commands` mode (`none` \| `preselected` \| `chosen`; not given, `dynamic.DEFAULT`, which is `chosen`) |
 | **Outputs** | Before anything runs, writes the `commands` box's record `commands-box.json` (`RunAndObserve.commands_box`, version 5, a stub until an engine is set for it); always writes `dynamic-runs/offered.json`; when enabled, writes observed edges into `engine-edges.sqlite` (`code_graph.write_observed`), Dockerfile test stage results into `dynamic-runs/stages/stages.json`, and UI control traces into `observed-controls.json` |
 | **Executes project code** | Always only inside Daodan's container (`EXECUTES = "container"` via `container.run_in_container` + pod services) |
 | **Failure policy** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
-| **Default behavior** | Opt-in (`run_commands = "none"`): plans all alternatives without starting containers, then ends with `step.skipped` |
+| **Default behavior** | Always on (`dynamic.DEFAULT = "chosen"`): runs what the person chose in the App, and each slot's preselection where they chose nothing yet. Only `run_commands = "none"`, the person's word before the analysis starts (the App's switch, `--run-commands none`, the MCP argument), turns it off: it plans all alternatives without starting containers, then ends with `step.skipped` |
 
 ## Source modules and catalogs
 
@@ -34,13 +34,13 @@ Plan every runnable test command and application start declared by the project. 
 
 ## Mechanics
 
-1. Every run plans alternatives and executes only on opt-in. Each observer plans before its own picked commands run, and the planning itself executes nothing.
+1. Every run plans alternatives and then executes the picked ones, unless the person turned the step off. Each observer plans before its own picked commands run, and the planning itself executes nothing.
    - It calls `plan()` of each observer that has a language with a fresh static graph. When the step runs, a language with a fresh graph and no observer is the gap `no-observer`, and an observer's language with no fresh graph is the gap `no-static-graph`. A run that only plans says neither.
    - It lists the app starts as they are.
    - After the observers it writes every slot's runnable alternatives into `dynamic-runs/offered.json`, before the Dockerfile stage tests and the app start.
    - Command order (`dynamic.SOURCES`): user, assistant, CI workflow step, project file script, build-tool convention (`dynamic.PRECEDENCE` is its first three: who states a command). A proposal (the assistant's or another author's, grade `proposto`) is offered and never preselected until the person confirms it in the App (`commands.confirm`), which makes it the user's (`confermato`). So the preselected command is the first of user, CI, project, convention. Commands are never guessed.
    - Generic project scripts (`./scripts/check.sh`) run verbatim with recorder hooks injected via environment in supported languages (Python, JS/TS, Go, Rust, C/C++, Java/Kotlin).
-   - With `run_commands = "none"` (default), execution stops here as `step.skipped`. With `"preselected"` or `"chosen"`, only selected slots launch containers; `chosen` with no saved choice ends as `step.skipped` too.
+   - With `run_commands = "none"`, execution stops here as `step.skipped`. Otherwise only selected slots launch containers: `"chosen"` (the default) picks what the person chose and, with no saved choice, each slot's preselection; `"preselected"` picks each slot's preselection whatever they chose. A choice saved with nothing ticked runs nothing.
 2. Before running tests or an app:
    - Daodan starts any CI service containers (`premap`'s `services`, e.g. Postgres/Redis from GitHub Actions, GitLab CI, or Compose) in a shared network namespace (`container.start_pod`, reachable on `localhost` or service name, outbound restricted to the egress proxy).
    - Daodan executes CI pre-test steps (`ci_steps`) at the end of preparation.

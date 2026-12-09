@@ -365,7 +365,7 @@ def tree(decl: dict) -> dict:
                        ("s4", "Moduli", "find_modules", "Moduli, pre-mappa (le sorgenti in build-tools.json solo se trovate al passo 3) e tecnologie per modulo."),
                        ("s5", "Punti di ingresso", "find_entry_points", "Noir e gli strumenti dei framework trovati al passo 3; lega le rotte alle funzioni dello snapshot."),
                        ("s6", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
-                       ("s7", "Esecuzione", "run_and_observe", "Facoltativo (spento di partenza): test e app scelti nel container, ciò che viene chiamato davvero."),
+                       ("s7", "Esecuzione", "run_and_observe", "Sempre, salvo chi lo spegne prima dell'avvio: i test e le app del progetto nel container, ciò che viene chiamato davvero."),
                        ("s8", "Grafo finale", "assemble_graph", "Unisce archi fra moduli, legami HTTP statici, copertura osservata e dice cosa manca."),
                        ("after", "Dopo la pipeline", "flussi, schede e file .daodan", "Ingressi tree-sitter, flussi, schede del modello, mascheratura segreti, file .daodan."),
                        ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")],
@@ -375,7 +375,7 @@ def tree(decl: dict) -> dict:
                       ("p4", "Moduli", "4_find_modules", "Per ogni strumento di build trovato al 3, il suo adattatore dà moduli, dipendenze, comandi."),
                       ("p5", "Punti di ingresso", "5_find_entry_points", "Per ogni framework trovato al 3, il suo strumento dà rotte, pagine ed eventi, legati alle funzioni."),
                       ("p6", "Chiamate", "6_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
-                      ("p7", "Esecuzione", "7_run_and_observe", "Facoltativo: test e app scelti nel container, ciò che viene chiamato davvero."),
+                      ("p7", "Esecuzione", "7_run_and_observe", "Sempre, salvo chi lo spegne prima dell'avvio: i test e le app del progetto nel container, ciò che viene chiamato davvero."),
                       ("p8", "Grafo finale", "8_assemble_graph", "Unisce e dice cosa manca."),
                       ("pafter", "Dopo la pipeline", "flussi, schede e file .daodan", "Flussi, schede del modello e file .daodan, sul grafo completo."),
                       ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")]}

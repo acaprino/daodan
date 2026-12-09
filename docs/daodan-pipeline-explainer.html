@@ -1952,7 +1952,7 @@
                 <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                 <span>Container isolato</span>
               </button>
-              <button type="button" class="switch-btn" id="sw-dynamic" role="switch" aria-checked="false">
+              <button type="button" class="switch-btn" id="sw-dynamic" role="switch" aria-checked="true">
                 <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                 <span>Step 7 (test e app)</span>
               </button>
@@ -2088,9 +2088,9 @@
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
                     </span>
                     <button type="button" class="step-card" data-step="6">
-                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">07 · SPENTO</span></span>
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">07 · CONTAINER</span></span>
                       <span class="step-card-name">run_and_observe</span>
-                      <span class="step-card-sub">run_commands=none</span>
+                      <span class="step-card-sub">test e app</span>
                     </button>
                   </div>
                 </div>
@@ -2251,9 +2251,9 @@
             <article class="engine-card">
               <div class="engine-head">
                 <h2 class="engine-title">3 · Osservazione runtime</h2>
-                <span class="badge badge-warning" id="eng-s7-badge">Step 7 · spento</span>
+                <span class="badge badge-info" id="eng-s7-badge">Step 7 · container</span>
               </div>
-              <p>Spento di default (<code>run_commands="none"</code>). Quando attivo, esegue test e app nel container con registratori e Playwright <code>1.64.1</code>.</p>
+              <p>Sempre eseguito: test e app nel container con registratori e Playwright <code>1.64.1</code>. Lo spegne solo la persona, prima dell'avvio (<code>run_commands="none"</code>).</p>
               <p>Limite: copre solo i rami esercitati davvero durante la corsa.</p>
             </article>
           </div>
@@ -2517,9 +2517,9 @@
           id: 'run_and_observe', num: '07', artifact: 'observed-controls.json',
           question: "Che cosa viene chiamato davvero durante test e azioni sull'interfaccia?",
           fail: 'Prosegue (grafo statico)',
-          doText: 'Pianifica le alternative (offered.json); esegue test e app nel container solo quando run_commands è attivo.',
-          ref: 'daodan/core/dynamic/__init__.py:L1000-L1004', sym: 'dynamic.run',
-          code: `skipped = None\nif run_commands == "none" or (run_commands == "chosen" and choices is None):\n    skipped = ("the dynamic step is off (run_commands=none)" if run_commands == "none" else\n               "no command was chosen to run for this project (run_commands=chosen)")\n    bus = events.Bus()`
+          doText: 'Pianifica le alternative (offered.json), poi esegue test e app nel container: la scelta della persona, o la preselezione. Solo run_commands=none, detto dalla persona prima dell\'avvio, lo spegne.',
+          ref: 'daodan/core/dynamic/__init__.py:L1149-L1152', sym: 'dynamic.run',
+          code: `skipped = None\nif run_commands == "none":\n    skipped = "the dynamic step was turned off for this analysis (run_commands=none)"\n    bus = events.Bus()`
         },
         {
           id: 'assemble_graph', num: '08', artifact: 'graph.ready',
@@ -2536,7 +2536,7 @@
         stack: 'nextjs',
         step: 0,
         containerOn: true,
-        dynamicOn: false,
+        dynamicOn: true,
         lowRamOn: false,
         isWindows: true,
         fileQuery: 'app/api/orders/route.ts',
@@ -2798,7 +2798,7 @@
             status: 'skipped', env: 'SPENTO', sub: 'run_commands=none',
             inp: 'Snapshot, pre-mappa, archi statici e scelta utente',
             bannerKind: 'warn',
-            bannerText: 'Spento di default (step.skipped): Daodan pianifica i comandi in offered.json, ma non esegue nulla finché non attivi lo step 7.',
+            bannerText: 'Spento dalla persona prima dell\'avvio (step.skipped): Daodan pianifica i comandi in offered.json, ma non esegue nulla in questa analisi.',
             tools: s.observers.map(o => ({ ...o, state: 'skipped' }))
           });
         } else if (!boxOn()) {
@@ -3427,7 +3427,7 @@
         state.dynamicOn = !state.dynamicOn;
         saveState();
         render();
-        toast(state.dynamicOn ? 'Step 7 (test e app) attivato.' : 'Step 7 spento (comportamento di default).');
+        toast(state.dynamicOn ? 'Step 7 (test e app) attivo: il comportamento di default.' : 'Step 7 spento dalla persona prima dell\'avvio.');
       });
 
       document.getElementById('sw-oom').addEventListener('click', () => {

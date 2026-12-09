@@ -1,7 +1,7 @@
-// The repository: its address, whether it can be read, and the branch to analyse; the project in use; and what the analysis may do.
+// The repository: its address, whether it can be read, the branch to analyse and whether its analysis runs the project's commands; the project in use; and what the analysis may do.
 import type { ReactNode } from 'react';
-import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Text } from '@acaprino/sigrid/primitives';
-import { DescriptionList, FormField, Note } from '@acaprino/sigrid/components';
+import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Switch, Text } from '@acaprino/sigrid/primitives';
+import { DescriptionList, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import { Listed } from '../src/listed.tsx';
 import { Failed } from '../src/states.tsx';
 import { MORE, plural } from '../src/words.ts';
@@ -78,6 +78,10 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
                   <Select disabled={busy} value={s.branch} onValueChange={model.setBranch}
                     options={repo.branches.map(b => ({ value: b.name, label: `${b.name} · ${short(b.commit)}` }))} />
                 </FormField>}
+                <SettingRow label="Esegui i test e le app del progetto"
+                  description="Nel container di Daodan, mai su questo computer: l’analisi osserva le chiamate dei test e preme i controlli delle app. Spento prima dell’avvio, il grafo resta quello statico."
+                  control={<Switch aria-label="Esegui i test e le app del progetto" disabled={busy} checked={s.kept.dynamicStep}
+                    onCheckedChange={dynamicStep => model.keep({ dynamicStep })} />} />
               </Column>
             </form>
             {same && !repo && repositorySlug(s.kept.repositoryUrl) !== null && <Cluster>

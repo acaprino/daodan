@@ -450,12 +450,12 @@ def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[s
             "--engine", spec.name, "--compact", "--report-out", str(report_path)]
 
 
-def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
+def engine_command(manifest: Path, report_path: Path, run_commands: str | None = None) -> list[str]:
     """The detached pass: this interpreter runs one stage per engine, one after another, and the dynamic step runs
-    `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default."""
+    `run_commands` (`dynamic.RUN_COMMANDS`), said only when given: the pass's own is `dynamic.DEFAULT`."""
     return [sys.executable, "-B", "-X", "faulthandler", "-m", "daodan.core.resolve_edges", str(manifest),
             "--pass", "--report-out", str(report_path),
-            *(["--run-commands", run_commands] if run_commands != "none" else [])]
+            *(["--run-commands", run_commands] if run_commands is not None else [])]
 
 
 def _unparsed_needs(connection) -> dict[str, str]:
@@ -930,23 +930,27 @@ def _write_report(path: Path, report: dict) -> None:
     _write_json_atomic(path, report)
 
 
-def checked_run_commands(value: str) -> str:
-    """`value`, one of `dynamic.RUN_COMMANDS`, refused here: the detached pass would refuse it where nobody reads it."""
+def checked_run_commands(value: str | None) -> str | None:
+    """`value`, one of `dynamic.RUN_COMMANDS` or None (nothing said: the pass's own, `dynamic.DEFAULT`), refused here:
+    the detached pass would refuse it where nobody reads it."""
     from daodan.core import dynamic
-    if value not in dynamic.RUN_COMMANDS:
+    if value is not None and value not in dynamic.RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {value!r}")
     return value
 
 
-def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none", again: bool = False) -> dict:
+def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str | None = None,
+                 again: bool = False) -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
     and leaves the store, its report and a log beside the manifest, so a run is
     usable at once and its graph gains each language's edges as its stage lands.
     `fresh`, `running`, `stopped` and `unavailable` start nothing: only a new
-    snapshot reopens them. Asked to run commands (`run_commands` other than `none`,
-    `dynamic.RUN_COMMANDS`), a `fresh` store starts the pass too: its static steps
+    snapshot reopens them. A pass that starts always runs its dynamic step
+    (`dynamic.DEFAULT` with `run_commands` None), unless `run_commands` is `none`,
+    the person's word before it starts. Asked by name to run commands (`preselected`
+    or `chosen`, `dynamic.RUN_COMMANDS`), a `fresh` store starts the pass too: its static steps
     answer fresh and its dynamic step runs what is picked. Asked `again`, as the
     person does, every pass that is over starts another, which reuses what is fresh;
     one `running` is never started twice. When no stage could start, the report says so and no
@@ -962,7 +966,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
         if premap.state(manifest, runner=True)["state"] == "stale" or entry_points.state(manifest, runner=True)["state"] == "stale":
             before = {**before, "state": "stale", "reason": "the pre-map or the entry points have model commands to retry"}
     settled = ("running",) if again else \
-        ("running", "stopped", "unavailable") + (("fresh",) if run_commands == "none" else ())
+        ("running", "stopped", "unavailable") + (("fresh",) if run_commands in (None, "none") else ())
     if before["state"] in settled or before.get("format") == "json":
         return {**before, "action": "none"}
     if check:

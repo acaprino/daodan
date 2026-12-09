@@ -41,10 +41,11 @@ a run where no test ran (`not-run`) and one that placed no row of a language (`n
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
 analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
 the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
-The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`); it
-runs only what it is asked (`RUN_COMMANDS`, `picked`): each slot's preselection, or what the person chose
-(`commands.chosen`), a choice the project no longer offers being a `chosen_command_gone` gap. With `none`, or
-`chosen` and nothing the person chose, it runs nothing and says why (`skipped`).
+The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`); then
+it always runs (`RUN_COMMANDS`, `picked`): what the person chose (`commands.chosen`, the `DEFAULT`), a choice the
+project no longer offers being a `chosen_command_gone` gap, and each slot's preselection where they chose nothing
+yet. Only `none`, which the person says before the analysis starts, turns it off: it runs nothing and says why
+(`skipped`).
 
 Every plan also gets `declared` (`preparation.declared`): the hosts the project declares for its dependencies,
 which the observer's preparation reaches beside the registries, as a CI does; a failed restore whose words name one
@@ -101,6 +102,7 @@ OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's
 EXAMPLES = 20
 TESTS = ("ran", "timeout", "killed", "not_started", "no_tests")  # how a run's tests ended; the first three ran
 RUN_COMMANDS = ("none", "preselected", "chosen")  # what `run` runs: nothing, each slot's preselection, the person's
+DEFAULT = "chosen"  # what it runs when nobody says: the person's choice, each slot's preselection where there is none
 
 
 def stopped(exit_code: int | None, seconds: int | None, limit: int) -> str | None:
@@ -1091,10 +1093,11 @@ def _batch_result(results: list) -> dict:
     return {**valid[0], "gaps": gaps} if valid else results[0]
 
 
-def run(manifest: Path, bus, run_commands: str = "none") -> dict:
+def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
     """The step on the snapshot `manifest`, said on `bus` (`pipeline.events`): `{"languages": {language: outcome}}`.
-    It runs only when asked (`run_commands`, one of `RUN_COMMANDS`): with `none`, or `chosen` where the person chose
-    nothing yet, it only plans the alternatives, no engine is asked and no container starts, and the result is
+    It always runs (`run_commands`, one of `RUN_COMMANDS`; `chosen` where the person chose nothing yet is each slot's
+    preselection), unless the person turned it off before the analysis started: with `none` it only plans the
+    alternatives, no engine is asked and no container starts, and the result is
     `{"languages": {}, "skipped": cause, "remedy": ...}`.
 
     Each observer whose languages have a static graph in the store plans its runs from the pre-map, each slot with
@@ -1144,9 +1147,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         except (container.Gap, OSError):
             tracked_files = {}
         skipped = None
-        if run_commands == "none" or (run_commands == "chosen" and choices is None):
-            skipped = ("the dynamic step is off (run_commands=none)" if run_commands == "none" else
-                       "no command was chosen to run for this project (run_commands=chosen)")
+        if run_commands == "none":
+            skipped = "the dynamic step was turned off for this analysis (run_commands=none)"
             bus = events.Bus()  # the alternatives are planned, which runs nothing, and nothing is said
         files = sorted(snapshot.checkout.values())
         store = rx.default_edge_store(manifest)
@@ -1374,7 +1376,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
         if skipped:
             return {"languages": {}, "skipped": f"{skipped}: no command of the project runs, the graph stays static",
-                    "remedy": "choose the commands to run in the App, or analyze with run_commands=preselected"}
+                    "remedy": "start the analysis again with the dynamic step on: in the App, or without "
+                              "run_commands=none"}
         every = [one for alternatives in found.values() for one in alternatives]
         for choice in choices or ():  # one the person chose that this analysis no longer offers runs nothing
             if choice["kind"] in ("tests", "starts") and choice["source"] is not None and not any(
