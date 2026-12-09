@@ -389,9 +389,10 @@ In [`daodan/core/visual.py`](../../daodan/core/visual.py) e nel collegamento ver
 - **Famiglia e canale derivati in codice (zero nuove colonne in `edges`):**
   - Tabella esaustiva `EDGE_FAMILY` (accanto a `node_model.NATURE_OF`) su tutti i tipi di arco emessi dal codice e presenti nei 238 file del corpus:
     - `Struttura`: `contains`, `defines`, `member`, `on`, `workspace-member`, `realizzato da`
-    - `Dipendenza`: `imports`, `dependency`, `dev-dependency`, `build-dependency`, `project-reference`, `assets`, `codegen`, `embeds`, `config`, `docs`, `tests`
+    - `Dipendenza`: `imports`, `dependency`, `dev-dependency`, `build-dependency`, `project-reference`, `assets`, `codegen`, `embeds`, `config`, `docs`, `tests`, `stessa informazione`
     - `Comunicazione`: `http`, `rpc`, `ipc`, `message`, `database`, `shared-storage`, `launches`, `uses`, `route`
-    - `Flusso`: `attiva`, `calls`, `reads`, `writes`, `chiama`, `invia`, `riceve`, `ascolta`, `legge`, `scrive`, `trasferisce`, `trasforma`, `usa`, `stessa informazione`
+    - `Flusso`: `attiva`, `calls`, `reads`, `writes`, `chiama`, `invia`, `riceve`, `ascolta`, `legge`, `scrive`, `trasferisce`, `trasforma`, `usa`
+    - `stessa informazione` sta in `Dipendenza` e non in `Flusso`: non è un'azione, è un legame fra due copie dello stesso dato, e cambiarne una chiede di allineare l'altra.
   - **Regola per un tipo senza famiglia:** `edge_family(kind)` solleva `ValueError` nei test di contratto (impedendo l'introduzione di nuovi tipi non classificati) e, alla lettura di un file importato da un'altra versione, restituisce `None` emettendo un gap esplicito `unknown_edge_kind` — mai silenzio né famiglia indovinata.
   - Il canale `ui` è derivato automaticamente quando `source` o `target` ha specie `schermata`.
 - **Chiave di identità degli archi UI paralleli:**
@@ -405,7 +406,7 @@ In [`daodan/core/visual.py`](../../daodan/core/visual.py) e nel collegamento ver
   - **Verbo dal tipo dell'arco (zero modifiche alla tabella `steps`):** il verbo di un passo è `edges.kind` dell'arco che attraversa in `step_edges` e non si scrive una seconda volta in `steps.label`. L'elenco è chiuso e vale per qualsiasi progetto, 10 verbi:
     - *Passa il controllo:* `attiva` (una persona o un evento fa partire), `chiama` (chiede e aspetta la risposta), `invia` (manda e non aspetta), `riceve` (prende ciò che è arrivato), `ascolta` (resta in attesa)
     - *Sposta dati:* `legge`, `scrive`, `trasferisce`
-    - *Cambia dati sul posto:* `trasforma` (calcola, valida, converte dentro un nodo: l'arco parte e arriva sullo stesso nodo)
+    - *Cambia dati sul posto:* `trasforma` (calcola, valida, converte dentro un nodo: l'arco parte e arriva sullo stesso nodo). Il file `.daodan` lo ammette: né `project_schema.sql` né `project_file._checks` vietano un arco con gli stessi estremi. `system_map._check_arrow` invece prova una freccia cercando i legami fra due nodi: per `trasforma` serve la sua regola di prova, da scrivere con l'elemento 21.
     - *Si appoggia senza muovere nulla:* `usa`
     - *Fuori dai verbi dei passi:* `stessa informazione` resta un tipo d'arco della mappa (lo stesso dato tenuto in due posti) ma non è il verbo di un passo: non è un'azione, e in un flusso lì non si mette nulla. Nel corpus di oggi 257 passi attraversano un arco di questo tipo, perché il generatore fa un passo per ogni freccia: spariscono alla rigenerazione.
   - **Testo umano e controllo:** `steps.label` resta testo (l'app vi scrive oggi il tipo del passo, `project_rows.py:149`; il corpus la descrizione) e la lettura preferisce `edges.attributes_json["data"]` (`project_rows.py:606`). Diramazioni condizionali e cicli vivono in `step_transitions(from_step_version, ordinal, to_step_id, condition)` (`project_schema.sql:130-136`), senza creare passi privi di arco; così resta invariata anche la firma di identità del passo per primo arco in `project_rows.py:240`.
