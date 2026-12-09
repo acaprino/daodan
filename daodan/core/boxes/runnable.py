@@ -45,7 +45,7 @@ from daodan.core.module_taxonomy import (
     validate_module_classification,
 )
 
-NAME, VERSION = "runnable", 9
+NAME, VERSION = "runnable", 10
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
 SAID = ("category", "kind", "surfaces", "runnable", "description")  # the model's words on a module
@@ -78,10 +78,12 @@ SYSTEM = (
     "- Answer every unit once, its name as written.\n"
     "- category: \"module\" for code/artifacts in the product and its runtime or link flows; \"support\" for a build "
     "unit outside product flows (never runnable, surfaces []). Null only if undecidable.\n"
-    "- kind for category \"module\": app (process with >=1 UI surface in surfaces), service (headless API/backend/"
-    "daemon/proxy), worker (background job/queue/helper), cli (command-line tool whose primary purpose is CLI), "
-    "library (imported/linked code, including libraries with auxiliary bin/CLI scripts), plugin (extension loaded by "
-    "a host, e.g. browser/IDE/Tauri plugin). Never use \"engine\": classify as service or worker.\n"
+    "- kind for category \"module\": app (user-facing UI program with >=1 target surface; infer target surfaces from "
+    "manifest/description even when input surfaces is empty), service (headless API/backend/daemon/proxy), worker "
+    "(background job/queue/helper), cli (command-line tool or package exposing a user-facing product CLI in "
+    "entries/starts, even if also imported as a library), library (imported/linked code with no user-facing product "
+    "CLI; internal migration/maintenance scripts alone do not make it a CLI), plugin (extension loaded by a host, "
+    "e.g. browser/IDE/Tauri plugin). Never use \"engine\": classify as service or worker.\n"
     "- kind for category \"support\": workspace (root/container with no product code or own start; a root holding "
     "product code or its own process is a module), config (configuration/deploy/packaging alone), tooling (repo dev "
     "helpers, lint/build plugins, backend asset bundlers), test, benchmark, example (demo/sample beside the product), "
