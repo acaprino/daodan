@@ -36,7 +36,7 @@ Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive
 
 ### Contribuire a monte
 
-Stato al 9 dicembre 2026: nulla è stato inviato. La sessione che ha preparato i testi non può scrivere sui repository di `sourcegraph`; li pubblica il proprietario. Una PR con soli nomi generici duplicherebbe la #138: il contributo utile è sostenerla con la misura e proporre la parte che le manca.
+Stato al 9 dicembre 2026: il proprietario ha pubblicato i commenti 1 e 3; la PR del punto 2 è pronta sul ramo `method-group-candidate` del fork `acaprino/scip-dotnet` e la apre il proprietario, perché la sessione che l'ha preparata non può scrivere sui repository di `sourcegraph`. Una PR con soli nomi generici duplicherebbe la #138: il contributo utile è sostenerla con la misura e proporre la parte che le manca.
 
 **1. Commento sulla PR [sourcegraph/scip-dotnet#138](https://github.com/sourcegraph/scip-dotnet/pull/138)**
 
@@ -107,7 +107,7 @@ Title: `Index method groups converted to System.Delegate`
  }
 ```
 
-Il diff è scritto sul `main` del 30 novembre e non è compilato: su questa macchina non si compila nulla. Gli output attesi degli snapshot (`snapshots/output-net*/`) mancano e li rigenera `dotnet test` nella CI del fork, prima di aprire la PR.
+Provato nella CI del fork, non su questa macchina. Gli output attesi di `Expressions.cs` sono rigenerati per net8.0, net9.0 e net10.0: il gruppo di metodi riceve il riferimento a `Main/Expressions#MethodGroupTarget().`. Il controllo del formato passa. Resta rosso un solo test, `Snapshot("snapshots/input/syntax")` su `Packages.cs` e `Packages.vb` (mancano i riferimenti a DiffPlex), e fallisce allo stesso modo sul `main` non modificato (`70ef63e`), su tre sistemi e tre framework: è un guasto già a monte, non della correzione.
 
 **3. Commento sulla PR [sourcegraph/scip-clang#548](https://github.com/sourcegraph/scip-clang/pull/548)** (o sulla issue #544)
 
