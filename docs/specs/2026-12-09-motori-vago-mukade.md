@@ -1,7 +1,7 @@
 # Motori AI di Daodan tramite Vago CLI e Mukade CLI
 
-> **Stato:** contratto approvato dal proprietario il 9 dicembre 2026 (da implementare in sequenza Vago → Mukade → Daodan).  
-> **Riferimenti:** [architettura](architettura.md) · [AI touchpoints](../architecture/services/ai-touchpoints.md) · [backlog](../backlog.md) · Vago (`acaprino/vago`, `vago.installations/1`) · Mukade (`acaprino/mukade`, `mukade.models/1`, `mukade.ask/1`).
+> **Stato:** contratto approvato dal proprietario il 9 dicembre 2026. **Vago `v0.1.0`** è pubblicata (`Vago-0.1.0-windows-x64.zip`); **Mukade `v0.1.0`** (con `mukade ask remote` e `mukade models remote`) ha la PR mergiata su `main` con workflow Release in corso (`48298861779`).  
+> **Riferimenti:** [architettura](architettura.md) · [AI touchpoints](../architecture/services/ai-touchpoints.md) · [backlog](../backlog.md) · Vago (`acaprino/vago` `v0.1.0`, `vago.installations/1`) · Mukade (`acaprino/mukade` `v0.1.0`, `mukade.models/1`, `mukade.ask/1`).
 
 ## Decisioni fissate (9 dicembre 2026)
 
@@ -24,29 +24,25 @@
 
 ## Requisiti per repository
 
-### 1. Vago (`acaprino/vago`)
+### 1. Vago (`acaprino/vago` `v0.1.0` — pubblicata)
 
-Il contratto di lettura è già implementato (`vago --identity`, `vago list [<harness>] --json` → `vago.installations/1`).
-
-- **Prerequisito:** pubblicare una **release GitHub di produzione** che distribuisca `vago.exe` (Windows x64) + `LICENSE`.
+- **Release pubblicata:** `v0.1.0` (`Vago-0.1.0-windows-x64.zip`, `2026-12-09`). Contiene `vago.exe` + `LICENSE`.
+- **Contratto usato da Daodan:** `vago --identity` e `vago list [<harness>] --json` (`vago.installations/1`).
 - **Campi letti da Daodan (`installations[]`):** `harness`, `name`, `target`, `kind` (`system` | `portable` | `bundled`), `status`, `active`, `version`, `executable.path`, `home.path`. Le copie `bundled` o `broken` vengono mostrate come non selezionabili (o con stato esplicito).
 
-### 2. Mukade (`acaprino/mukade`)
+### 2. Mukade (`acaprino/mukade` `v0.1.0` — già pronti `ask`/`models` locali e `remote`)
 
-`mukade models --json` (`mukade.models/1`) e `mukade ask <harness> --json` (`mukade.ask/1`) coprono già i black box di Daodan (`--ephemeral --no-tools --cwd <temp>`). Per sostituire l'intero `engines.py` di Daodan servono **3 estensioni** + una **release GitHub di produzione**:
+Già presenti in **Mukade `v0.1.0`**:
+- `mukade models [<harness>] --json` (`mukade.models/1`, `source: "harness" | "catalog"`).
+- `mukade models remote --base-url <url> [--protocol <p>] [--key-env <VAR>] --json` (oppure `--endpoint <name>`): interroga `GET <base_url>models` ed emette `mukade.models/1` con `"harness": "remote"`, `"source": "endpoint"`.
+- `mukade ask <harness> --ephemeral --no-tools --cwd <temp> --json` (`mukade.ask/1`, con `--model`, `--provider`, `--effort`, `--root`, `--<harness>-exe`, `--timeout`, `-- <args>...`).
+- `mukade ask remote --base-url <url> --model <id> [--protocol openai-chat|openai-responses|anthropic] [--key-env <VAR>] [--system <text>] [--effort <lvl>] [--max-tokens <n>] --ephemeral --no-tools --json` (o `--endpoint <name>`): restituisce `mukade.ask/1` con `"harness": "remote"`, `"ephemeral": true`, `"protocol"`, `"truncated"`, con le guardie di sicurezza già attive (rifiuta `--key`/`--api-key`, credenziali in URL, HTTP con chiave fuori loopback, redirect; blocca risposte che riecheggiano la chiave).
 
-1. **MCP isolato in `mukade ask` (`--mcp <file.json>` + `--allowed-tools <csv>`):**
-   - Collega il server MCP indicato (formato `{"mcpServers": {"daodan": {"command": ..., "args": [...]}}}`) **disabilitando tutti i tool nativi dell'harness** (shell, lettura/scrittura file locali) e consentendo solo i tool elencati in `--allowed-tools`.
-   - Regola fail-closed di Mukade: per ogni harness che non garantisce il blocco dei tool nativi insieme a MCP, `mukade ask --mcp` rifiuta prima di avviare (exit `2`, `kind: "unsupported"`), mai silenziosamente.
-   - Copertura iniziale: `claude_code` (`--tools "" --strict-mcp-config --mcp-config <file> --allowedTools mcp__<server>__<tool>,...`) e `codex` (`--sandbox read-only --disable shell_tool --disable unified_exec -c mcp_servers.<server>.*`). Le altre harness entrano solo quando verificate live.
-   - Supporto a `--system-file <path>` (o `--system <text>`) distinto dal prompt su stdin dove l'harness lo accetta (fallback sicuro in testa al prompt dove non lo distingue).
-2. **Target API remote/locali in `mukade ask` (es. `mukade ask remote`):**
-   - Riusa il layer `genai` e le guardie di `mukade chat endpoints` (`--protocol openai-chat|openai-responses|anthropic`, `--base-url`, `--model`, `--key-env <VAR>` — mai la chiave in argv; HTTP in chiaro con chiave ammesso solo su loopback; nessun redirect con credenziali).
-   - Supporta `--schema <file.json>` (`response_format: json_schema` strict) per i black box di Daodan (`commands`, `runnable`).
-   - Supporta `--mcp <file.json>` + `--allowed-tools <csv>` + `--max-turns <n>` (default `24`): Mukade apre il client MCP verso il server di Daodan (stesso stack MCP già presente nel crate) ed esegue il tool-loop in-process finché il modello produce la risposta finale.
-   - Restituisce lo stesso JSON `mukade.ask/1` (`ok`, `text`, `session_id`, `usage`, `duration_ms`, `error`) delle harness locali.
-3. **Elenco modelli per endpoint API (best-effort):**
-   - `mukade models remote --protocol <p> --base-url <url> [--key-env <VAR>] --json` sullo stesso schema `mukade.models/1` (es. `GET <base_url>/models` su `openai-chat`/`openai-responses`). Se l'endpoint non espone la lista, restituisce `ok: false` e la UI di Daodan lascia il campo modello modificabile a mano.
+**2 soli gap residui rispetto a `engines.py` completo** (da chiudere in una successiva release di Mukade; nel frattempo non bloccano l'integrazione in Daodan):
+1. **MCP + tool-loop in `mukade ask` (`--mcp <file.json>` + `--allowed-tools <csv>`):**
+   - Su harness locali (`claude_code`, `codex`): in `v0.1.0` Daodan può già passare il proprio server MCP con tool nativi bloccati tramite il pass-through `-- <args>...` di `mukade ask` (senza `--no-tools`), finché Mukade non espone `--mcp` + `--allowed-tools` nativi fail-closed.
+   - Su `mukade ask remote`: in `v0.1.0` è sempre stateless senza tool (`--no-tools`); finché Mukade non aggiunge il tool-loop MCP in `ask remote`, le chiamate `App.ask`/`link`/`map` con i 6 tool MCP su endpoint OpenAI-like tengono temporaneamente `OpenAICompatible` (mentre `boxes`, `probe`, `models` e chiamate senza tool usano già `mukade ask remote`).
+2. **`--schema <file.json>` (`response_format` strict) su `mukade ask remote`:** in `v0.1.0` non è ancora presente; i black box di Daodan funzionano comunque subito con `DECODES = False` (lo schema viaggia nell'istruzione di `boxes.instruction()`), e passeranno a `DECODES = True` appena Mukade aggiunge `--schema`.
 
 ### 3. Daodan (`acaprino/daodan`)
 
@@ -96,9 +92,8 @@ Daodan/
 - `tests/test_daodan_desktop.py` verifica presenza di `tools/vago.exe`, `tools/mukade.exe`, licenze, `PROVENANCE.json` e assenza di `vago-ui.exe`/`mukade-ui.exe`.
 - La wheel Python (job `wheel` su Linux) resta leggera senza binari bundlati e usa `DAODAN_VAGO`/`DAODAN_MUKADE` o `PATH` assoluto.
 
-## Sequenza di attuazione (4 fasi)
+## Sequenza di attuazione (3 fasi rimaste)
 
-1. **Fase 1 · Vago:** pubblicare la prima release di produzione di `acaprino/vago` con `vago.exe` + `LICENSE`.
-2. **Fase 2 · Mukade:** implementare `--mcp` + `--allowed-tools` (fail-closed per harness), `--system-file`, target `remote` (con `--schema` e tool-loop MCP su `genai`) e `mukade models remote`; pubblicare la release di produzione di `acaprino/mukade`.
-3. **Fase 3 · Daodan core e test:** riscrivere `daodan/core/engines.py` su Vago + Mukade CLI, adattare `app.py` e `boxes/`, aggiungere test con fake `vago`/`mukade` e test anti-binari-piantati in `tests/test_codebase_map_host_programs.py`, rimuovere `ClaudeCode`/`Codex`/`OpenAICompatible`.
-4. **Fase 4 · Daodan UI e release desktop:** aggiornare `viewer/app/engine*.ts*`, `apps/desktop/src-tauri/src/life.rs`, `.github/workflows/release.yml` e `tests/test_daodan_desktop.py`.
+1. **Fase 1 · Daodan core e test (subito con Vago `v0.1.0` + Mukade `v0.1.0`):** introdurre risoluzione sicura di `vago`/`mukade`, `discover_harnesses` (`vago list --json`), `list_models` (`mukade models --json`, inclusi `remote`) e `MukadeEngine` (`mukade ask`) in `daodan/core/engines.py` per harness locali (MCP via pass-through `--` finché Mukade non ha `--mcp`) e per `remote` senza tool (`boxes`, `probe`); aggiungere test con fake `vago`/`mukade` e anti-binari-piantati in `tests/test_codebase_map_host_programs.py`. Tenere `OpenAICompatible` solo per le chiamate `App` con tool-calling finché non arriva la Fase 3.
+2. **Fase 2 · Daodan UI e release desktop (appena `mukade v0.1.0` termina la pubblicazione):** aggiornare `viewer/app/engine*.ts*` (selettore harness da Vago + modelli da Mukade + servizio API), `apps/desktop/src-tauri/src/life.rs` (`DAODAN_TOOLS_DIR`), `.github/workflows/release.yml` (bundling solo CLI `tools/vago.exe` + `tools/mukade.exe` + licenze + `PROVENANCE.json`) e `tests/test_daodan_desktop.py`.
+3. **Fase 3 · Chiusura completa in Mukade (`v0.2.0`):** aggiungere `--mcp` + `--allowed-tools` (sia su harness locali sia come tool-loop su `ask remote`) e `--schema` su `ask remote`, poi rimuovere definitivamente `OpenAICompatible` e il pass-through `--` da `daodan/core/engines.py`.
