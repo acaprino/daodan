@@ -171,33 +171,43 @@ def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str
 
 
 def _unit_lookup(modules: list[dict]) -> tuple[dict[str, dict], dict[str, str], set[str], set[str]]:
-    """Precompute O(1) unit resolution maps `(by_key, ref_to_key, accepted, ambiguous)` once per case."""
+    """Precompute O(1) unit resolution maps `(by_key, ref_to_key, accepted, ambiguous)` once per case.
+
+    Exact canonical `unit_key`s always take precedence; non-key aliases (`name`, `norm_root`) share one map
+    so cross-collisions (`name` vs `root` or ambiguous `name` vs unique `root`) are flagged ambiguous.
+    """
     by_key: dict[str, dict] = {}
-    ref_to_key: dict[str, str] = {}
-    name_counts: dict[str, int] = {}
-    root_counts: dict[str, int] = {}
-    for mod in modules:
-        name = mod.get("name")
-        root = norm_root(mod.get("root"))
-        if isinstance(name, str) and name.strip():
-            name_counts[name] = name_counts.get(name, 0) + 1
-        root_counts[root] = root_counts.get(root, 0) + 1
-    ambiguous = {n for n, c in name_counts.items() if c > 1} | {r for r, c in root_counts.items() if c > 1}
-    accepted: set[str] = set()
+    alias_targets: dict[str, set[str]] = {}
     for mod in modules:
         ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
         by_key[ukey] = mod
-        accepted.add(ukey)
-        ref_to_key[ukey] = ukey
         name = mod.get("name")
+        if isinstance(name, str) and name.strip():
+            alias_targets.setdefault(name, set()).add(ukey)
         root = norm_root(mod.get("root"))
-        if isinstance(name, str) and name.strip() and name_counts[name] == 1:
-            accepted.add(name)
-            ref_to_key.setdefault(name, ukey)
-        if root_counts[root] == 1:
-            accepted.add(root)
-            ref_to_key.setdefault(root, ukey)
+        alias_targets.setdefault(root, set()).add(ukey)
+
+    ref_to_key: dict[str, str] = {ukey: ukey for ukey in by_key}
+    ambiguous: set[str] = set()
+    for alias, targets in alias_targets.items():
+        if alias in by_key:
+            continue
+        if len(targets) == 1:
+            ref_to_key[alias] = next(iter(targets))
+        elif len(targets) > 1:
+            ambiguous.add(alias)
+    accepted = set(ref_to_key)
     return by_key, ref_to_key, accepted, ambiguous
+
+
+def _is_ambiguous(ref: object, ambiguous: set[str]) -> bool:
+    if not isinstance(ref, str) or not ref.strip():
+        return False
+    if ref in ambiguous:
+        return True
+    if "/" in ref or ref == ".":
+        return norm_root(ref) in ambiguous
+    return False
 
 
 def _lookup_ref(ref: object, ref_to_key: dict[str, str]) -> str | None:
@@ -289,7 +299,7 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
         if not one.get("whole_system") and isinstance(unit_ref, str):
             resolved = _lookup_ref(unit_ref, ref_to_key)
             if resolved is None:
-                if unit_ref in ambiguous:
+                if _is_ambiguous(unit_ref, ambiguous):
                     problems.append(f"{where}: ambiguous unit {unit_ref!r}; use unit_key")
             else:
                 mod = by_key[resolved]
@@ -319,27 +329,13 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
                  for ukey in runs for kind in ASKED if (kind, ukey) not in acted | told]
     problems += [f"{case}: module {ukey}: no command builds or tests it, and no gap of its own that says why"
                  for ukey in passive if not any((kind, ukey) in acted for kind in MODULE_KINDS) and ukey not in gapped]
-    return problems
-
-
-def commands_shape(case: str) -> list[str]:
-    """What is wrong in the commands reference of a case without reading its code (canonical protocol)."""
-    commands = _commands(case)
-    if commands is None:
-        return []
-    graph = _load(case)
-    system = _system(case)
-    problems = strict_commands_shape(case, graph=graph, commands=commands, system=system)
-    raw_modules = graph["modules"]
-    _, _, units, _ = _unit_lookup(raw_modules)
-    interfaces = {node["name"] for node in system["nodes"]}
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"
                  for one in commands.get("environment", [])
                  if not (one.get("name") and names.count(one["name"]) == 1 and isinstance(one.get("secret"), bool)
                          and isinstance(one.get("required"), bool) and one.get("read_in") and "default_in" in one
-                         and one.get("what") and set(one.get("units", ["?"])) <= units)]
+                         and one.get("what") and set(one.get("units", ["?"])) <= accepted)]
     problems += [f"{case}: variable {one.get('name')}: used_for among {', '.join(USED_FOR)} and set_in where/how from commands-brief.md"
                  for one in commands.get("environment", [])
                  if not (set(one.get("used_for", [])) <= set(USED_FOR)
@@ -352,7 +348,7 @@ def commands_shape(case: str) -> list[str]:
     for index, one in enumerate(commands.get("logins", [])):
         account = one.get("account") or {}
         if not (one.get("method") in LOGIN_METHODS and account.get("from") in ACCOUNTS and one.get("at") and one.get("has")
-                and one.get("what") and (one.get("unit") in units or one.get("unit") is None and one.get("external") in interfaces)
+                and one.get("what") and (one.get("unit") in accepted or one.get("unit") is None and one.get("external") in interfaces)
                 and (one.get("interface") is None or one["interface"] in interfaces)
                 and set(account.get("env") or []) <= declared):
             problems.append(f"{case}: login {index}: method one of {', '.join(LOGIN_METHODS)}; account.from one of "
@@ -361,6 +357,11 @@ def commands_shape(case: str) -> list[str]:
                  for index, gap in enumerate(commands.get("gaps", []))
                  if not (gap.get("class") in GAP_CLASSES and gap.get("what") and gap.get("why"))]
     return problems
+
+
+def commands_shape(case: str) -> list[str]:
+    """What is wrong in the commands reference of a case without reading its code (canonical protocol)."""
+    return strict_commands_shape(case)
 
 
 def commands_cited(case: str, checkout: Path) -> list[str]:

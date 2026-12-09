@@ -223,6 +223,20 @@ def expand(text, known):
     return REF.sub(one, text)
 
 
+def _find_closing(body, quote):
+    if quote == "'":
+        return body.find("'")
+    bs = 0
+    for idx, ch in enumerate(body):
+        if ch == "\\":
+            bs += 1
+        elif ch == '"' and bs % 2 == 0:
+            return idx
+        else:
+            bs = 0
+    return -1
+
+
 def values(text):
     known, lines, i = {}, text.splitlines(), 0
     while i < len(lines):
@@ -232,11 +246,11 @@ def values(text):
         name, rest = found.groups()
         if rest[:1] in ("'", '"'):
             quote, body = rest[0], rest[1:]
-            closing = re.compile(r"(?<!\\)" + quote)
-            while not closing.search(body) and i < len(lines):  # a value over the next lines
+            end = _find_closing(body, quote)
+            while end == -1 and i < len(lines):  # a value over the next lines
                 body, i = body + "\n" + lines[i], i + 1
-            end = closing.search(body)
-            body = body[:end.start()] if end else body
+                end = _find_closing(body, quote)
+            body = body[:end] if end != -1 else body
             known[name] = body if quote == "'" else expand(
                 re.sub(r"\\(.)", lambda m: ESCAPES.get(m.group(1), m.group(1)), body), known)
         else:
@@ -286,13 +300,14 @@ def placeholder(path, text):
         multiline = False
         if stripped[:1] in ("'", '"'):
             quote, body = stripped[0], stripped[1:]
-            closing = re.compile(r"(?<!\\)" + quote)
-            while not closing.search(body) and i < len(lines):
+            end = _find_closing(body, quote)
+            while end == -1 and i < len(lines):
                 body, i, multiline = body + "\n" + lines[i], i + 1, True
-        v = re.sub(r"[ \t]+#.*$", "", stripped).rstrip(" \t")
-        if not multiline and len(v) > 1 and v[0] in ("'", '"') and v[-1] == v[0]:
-            v = v[1:-1]
-        if not multiline and (v == "" or UNMASKED.fullmatch(v)):
+                end = _find_closing(body, quote)
+            v = body[:end] if (not multiline and end != -1 and BLANK.fullmatch(body[end + 1:])) else None
+        else:
+            v = re.sub(r"[ \t]+#.*$", "", stripped).rstrip(" \t")
+        if v is not None and (v == "" or UNMASKED.fullmatch(v)):
             out.append(head + v)
         else:
             out.append(head + "./daodan-dotenv-" + file_hex + "-" + name.encode("utf-8").hex())
@@ -357,9 +372,16 @@ def parse_dotenv(text: str) -> dict[str, str]:
     """Parse a published example `.env` file (`example`) on the host with the same rules `RESOLVE` uses in the
     container (quotes, comments, references to earlier keys and defaults). Never call on a non-example `.env` file."""
     def find_quote(body: str, quote: str) -> int:
+        if quote == "'":
+            return body.find("'")
+        bs = 0
         for idx, ch in enumerate(body):
-            if ch == quote and (idx == 0 or body[idx - 1] != "\\"):
+            if ch == "\\":
+                bs += 1
+            elif ch == '"' and bs % 2 == 0:
                 return idx
+            else:
+                bs = 0
         return -1
 
     def unescape(body: str) -> str:
@@ -984,30 +1006,43 @@ def named(root: str = WORKDIR, values: str | None = None) -> str:
     the files' values are written there first (`RESOLVE`, by file), once: the container's own, never an output,
     for Daodan's helper that resolves a placeholder to a path of the checkout (`docker_build`), in its container
     alone (`run_commands`' `values`), where no code of the project runs."""
-    awk = ('function hex(s, out, i) { out = ""; for (i = 1; i <= length(s); i++) '
-           'out = out sprintf("%02x", ord[substr(s, i, 1)]); return out } '
-           'BEGIN { for (i = 1; i < 256; i++) ord[sprintf("%c", i)] = i; file = hex(ENVIRON["REL"]); '
-           'q = sprintf("%c", 39) } '
-           '/^[ \\t]*(#.*)?$/ { print; next } '
-           'match($0, /^[ \\t]*(export[ \\t]+)?[A-Za-z_][A-Za-z0-9_.-]*[ \\t]*=/) { head = substr($0, 1, RLENGTH); '
-           'name = head; sub(/^[ \\t]*(export[ \\t]+)?/, "", name); sub(/[ \\t]*=$/, "", name); '
+    awk = (r'function hex(s, out, i) { out = ""; for (i = 1; i <= length(s); i++) '
+           r'out = out sprintf("%02x", ord[substr(s, i, 1)]); return out } '
+           r'function close_pos(s, qc, i, ch, bs) { if (qc == q) return index(s, q); bs = 0; '
+           r'for (i = 1; i <= length(s); i++) { ch = substr(s, i, 1); '
+           r'if (ch == "\\") { bs++; continue } '
+           r'if (ch == qc && (bs % 2) == 0) return i; bs = 0 } return 0 } '
+           r'BEGIN { for (i = 1; i < 256; i++) ord[sprintf("%c", i)] = i; file = hex(ENVIRON["REL"]); '
+           r'q = sprintf("%c", 39); q_open = "" } '
+           r'{ sub(/\r$/, "") } '
+           r'q_open != "" { if (close_pos($0, q_open) > 0) q_open = ""; next } '
+           r'/^[ \t]*(#.*)?$/ { print; next } '
+           r'match($0, /^[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_.-]*[ \t]*=/) { head = substr($0, 1, RLENGTH); '
+           r'name = head; sub(/^[ \t]*(export[ \t]+)?/, "", name); sub(/[ \t]*=$/, "", name); '
            # the value as `RESOLVE` reads a plain one (its comment off) or a quoted one: `UNMASKED`'s kept as it is
-           'v = substr($0, RLENGTH + 1); sub(/^[ \\t]+/, "", v); sub(/[ \\t]+#.*$/, "", v); sub(/[ \\t]+$/, "", v); '
-           'if (length(v) > 1 && (substr(v, 1, 1) == "\\"" || substr(v, 1, 1) == q) '
-           '&& substr(v, length(v), 1) == substr(v, 1, 1)) v = substr(v, 2, length(v) - 2); '
-           'if (v == "" || tolower(v) ~ /^(true|false|yes|no|on|off)$/ || (v ~ /^[0-9]+$/ && length(v) <= 5)) '
-           '{ print head v; next } '
-           'print head "./daodan-dotenv-" file "-" hex(name) }')
+           r'rest = substr($0, RLENGTH + 1); sub(/^[ \t]+/, "", rest); fc = substr(rest, 1, 1); '
+           r'if (fc == "\"" || fc == q) { cp = close_pos(substr(rest, 2), fc); '
+           r'if (cp == 0) { q_open = fc; print head "./daodan-dotenv-" file "-" hex(name); next } '
+           r'tail = substr(rest, cp + 2); '
+           r'if (tail ~ /^[ \t]*(#.*)?$/) v = substr(rest, 2, cp - 1); '
+           r'else { print head "./daodan-dotenv-" file "-" hex(name); next } } '
+           r'else { v = rest; sub(/[ \t]+#.*$/, "", v); sub(/[ \t]+$/, "", v) } '
+           r'if (v == "" || tolower(v) ~ /^(true|false|yes|no|on|off)$/ || (v ~ /^[0-9]+$/ && length(v) <= 5)) '
+           r'{ print head v; next } '
+           r'print head "./daodan-dotenv-" file "-" hex(name) }')
     found = secrets.find_env_shell(".")
     into = shlex.quote(values or "")
+    raw = shlex.quote(f"{values}.raw") if values is not None else ""
     kept = "" if values is None else (
         f"[ -e {into} ] || {{ mkdir -p {shlex.quote(posixpath.dirname(values))} && (cd {shlex.quote(root)} && "
         f"DAODAN_RESOLVE={shlex.quote(RESOLVE)} {found} -exec sh -c 'exec python3 -c \"$DAODAN_RESOLVE\" \"$@\"' sh "
-        f"{{}} +) | sed -n 's/^@@daodan-dotenv //p' > {into}; "
-        f"[ -s {into} ] || echo '{{}}' > {into}; }}\n")
-    return kept + (f"{secrets.find_env_shell(root)} | while IFS= read -r f; "
-                   f"do REL=\"${{f#{root}/}}\" awk '{awk}' \"$f\" > \"$f.daodan\" && mv -f \"$f.daodan\" \"$f\" "
-                   f"|| exit 1; done || exit 1\n")
+        f"{{}} +) > {raw} || {{ rm -f {raw}; exit 1; }}; "
+        f"sed -n 's/^@@daodan-dotenv //p' {raw} > {into} && rm -f {raw} || {{ rm -f {raw} {into}; exit 1; }}; "
+        f"[ -s {into} ] || echo '{{}}' > {into} || exit 1; }}\n")
+    return kept + (
+        f"DAODAN_AWK={shlex.quote(awk)} {secrets.find_env_shell(root)} -exec sh -c "
+        f"'r=$1; shift; for f do REL=${{f#\"$r\"/}} awk \"$DAODAN_AWK\" \"$f\" > \"$f.daodan\" "
+        f"&& mv -f \"$f.daodan\" \"$f\" || exit 1; done' sh {shlex.quote(root)} {{}} + || exit 1\n")
 
 
 def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
@@ -1044,18 +1079,36 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
 
 def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
     """`RESOLVE`'s answer, the line its mark begins; RuntimeError, saying nothing of what it printed, without one."""
-    for line in stdout.splitlines():
-        if line.startswith("@@daodan-dotenv "):
-            return json.loads(line[len("@@daodan-dotenv "):])
+    if code == 0:
+        for line in stdout.splitlines():
+            if line.startswith("@@daodan-dotenv "):
+                try:
+                    parsed = json.loads(line[len("@@daodan-dotenv "):])
+                except ValueError:
+                    break
+                if isinstance(parsed, dict):
+                    return parsed
+                break
     raise RuntimeError(f"the reader of the tracked .env files answered with code {code} and no values: the run, which "
                        "could not mask them in what it keeps, does not start")
 
 
 def _named_answer(stdout: str) -> dict[str, str]:
     """`RESOLVE`'s placeholder texts for the tracked `.env` files, by relative path; empty without its line."""
+    malformed = False
     for line in stdout.splitlines():
         if line.startswith("@@daodan-named "):
-            return json.loads(line[len("@@daodan-named "):])
+            try:
+                parsed = json.loads(line[len("@@daodan-named "):])
+            except ValueError:
+                malformed = True
+                break
+            if isinstance(parsed, dict):
+                return parsed
+            malformed = True
+            break
+    if malformed:
+        raise RuntimeError("the reader of the tracked .env files returned malformed placeholder JSON")
     return {}
 
 
@@ -1086,9 +1139,20 @@ def _named_copy(source: Path, target: Path, files: list[str], replacements: dict
 
 def published(stdout: str) -> set[str]:
     """The values `RESOLVE` found in the project's other files (`DAODAN_PUBLIC`), none without its line."""
+    malformed = False
     for line in stdout.splitlines():
         if line.startswith("@@daodan-public "):
-            return set(json.loads(line[len("@@daodan-public "):]))
+            try:
+                parsed = json.loads(line[len("@@daodan-public "):])
+            except ValueError:
+                malformed = True
+                break
+            if isinstance(parsed, list):
+                return set(parsed)
+            malformed = True
+            break
+    if malformed:
+        raise RuntimeError("the reader of the tracked .env files returned malformed published-values JSON")
     return set()
 
 

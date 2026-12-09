@@ -856,7 +856,7 @@ def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name
     assert json.loads(kept.read_text(encoding="utf-8"))[".env"]["SECRET_KEY"] == "s3cr3t value"
     assert (work / ".env").read_text(encoding="utf-8") == (
         f"# the stack\nexport SECRET_KEY={placed('.env', 'SECRET_KEY')}\nMULTI={placed('.env', 'MULTI')}\n"
-        f"b={placed('.env', 'b')}\n\nPORT =8000\nGRPC=4317\nDEBUG=true\nPIN={placed('.env', 'PIN')}\nEMPTY=\n")
+        f"\nPORT =8000\nGRPC=4317\nDEBUG=true\nPIN={placed('.env', 'PIN')}\nEMPTY=\n")
     assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
@@ -953,6 +953,31 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
         "DEFAULT": "fallback"}}
     with pytest.raises(RuntimeError, match=r"\.env"):
         container.dotenv_answer("Traceback (most recent call last):\n", 1)
+    # Escaped double-quote backslashes and literal single-quote backslashes must not swallow subsequent secrets.
+    escaped = 'WIN_DIR="C:\\\\app\\\\"\nAPI_KEY=sk_live_secret_987654321\nSINGLE=\'C:\\app\\\'\nNEXT_KEY=tok_abc123\n'
+    (tmp_path / ".env.esc").write_text(escaped, encoding="utf-8", newline="\n")
+    esc_out = subprocess.run([sys.executable, "-c", container.RESOLVE, ".env.esc"], cwd=tmp_path,
+                             capture_output=True, text=True, timeout=60)
+    esc_vals = container.dotenv_answer(esc_out.stdout, esc_out.returncode)[".env.esc"]
+    assert esc_vals == {"WIN_DIR": "C:\\app\\", "API_KEY": "sk_live_secret_987654321",
+                        "SINGLE": "C:\\app\\", "NEXT_KEY": "tok_abc123"}
+    assert container.parse_dotenv(escaped) == esc_vals
+    esc_named = container._named_answer(esc_out.stdout)[".env.esc"]
+    assert f"API_KEY={placed('.env.esc', 'API_KEY')}" in esc_named
+    assert f"NEXT_KEY={placed('.env.esc', 'NEXT_KEY')}" in esc_named
+    assert "sk_live_secret_987654321" not in esc_named and "tok_abc123" not in esc_named
+    # Non-zero exit or truncated JSON must raise sanitized RuntimeError with no plaintext secret in message or __context__.
+    for bad_out, code in (('@@daodan-dotenv {".env":{"K":"my_plain_secret', 0),
+                          ('@@daodan-dotenv {".env":{"K":"my_plain_secret"}}', 137)):
+        with pytest.raises(RuntimeError) as exc_info:
+            container.dotenv_answer(bad_out, code)
+        assert "my_plain_secret" not in str(exc_info.value) and exc_info.value.__context__ is None
+    with pytest.raises(RuntimeError) as named_err:
+        container._named_answer('@@daodan-named {".env":"my_plain_secret')
+    assert "my_plain_secret" not in str(named_err.value) and named_err.value.__context__ is None
+    with pytest.raises(RuntimeError) as pub_err:
+        container.published('@@daodan-public ["my_plain_secret')
+    assert "my_plain_secret" not in str(pub_err.value) and pub_err.value.__context__ is None
 
 
 def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_values_are_secret():
@@ -1970,6 +1995,61 @@ class PodTest(unittest.TestCase):
         done = subprocess.run(["sh", "-c", script], env=env, capture_output=True, text=True)
         assert done.returncode != 0
         assert not marker.exists()
+
+    def test_named_shell_handles_multiline_crlf_glob_root_and_find_or_python_errors(self):
+        """`container.named()` drops multiline secret body lines, strips CR on CRLF files, quotes glob roots,
+        and fails closed when `find` or `python3` fails."""
+        work = self.scratch / "work[1]"
+        work.mkdir()
+        (work / ".env").write_bytes(
+            b'PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\r\n'
+            b'kX9mP2vQ8rT4wZ7yB1nC=\r\n'
+            b'mN4pQ8rS2tU6vW0xY3zA==\r\n'
+            b'# internal-secret-comment\r\n'
+            b'-----END PRIVATE KEY-----"\r\n'
+            b'FOO="a # b"\r\n'
+            b'PORT=8000\r\n'
+            b"GRPC='4317'\r\n"
+            b'DEBUG=true\r\n'
+            b'EMPTY=\r\n'
+            b'AFTER=keep_masked_val\r\n'
+        )
+        subprocess.run(["sh", "-c", container.named(str(work))], check=True)
+        rewritten = (work / ".env").read_text(encoding="utf-8")
+        assert rewritten == (
+            f"PRIVATE_KEY={placed('.env', 'PRIVATE_KEY')}\n"
+            f"FOO={placed('.env', 'FOO')}\n"
+            "PORT=8000\nGRPC=4317\nDEBUG=true\nEMPTY=\n"
+            f"AFTER={placed('.env', 'AFTER')}\n"
+        )
+        for leaked in ("kX9mP2vQ8rT4wZ7yB1nC", "mN4pQ8rS2tU6vW0xY3zA", "internal-secret-comment", "keep_masked_val"):
+            assert leaked not in rewritten
+        # Failing `find` must abort before subsequent commands run.
+        fake_find_dir = self.scratch / "fake-find"
+        fake_find_dir.mkdir()
+        bad_find = fake_find_dir / "find"
+        bad_find.write_text("#!/bin/sh\nexit 127\n", encoding="utf-8")
+        bad_find.chmod(0o755)
+        marker = self.scratch / "after-find"
+        res_find = subprocess.run(
+            ["sh", "-c", container.named(str(work)) + f"touch {shlex.quote(str(marker))}\n"],
+            env={**os.environ, "PATH": f"{fake_find_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
+            capture_output=True, text=True,
+        )
+        assert res_find.returncode != 0 and not marker.exists()
+        # Failing `python3` in `container.named(work, kept)` must abort instead of writing `{}`.
+        fake_py_dir = self.scratch / "fake-py"
+        fake_py_dir.mkdir()
+        bad_py = fake_py_dir / "python3"
+        bad_py.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        bad_py.chmod(0o755)
+        kept = self.scratch / "state-fail" / "dotenv-values.json"
+        res_py = subprocess.run(
+            ["sh", "-c", container.named(str(work), str(kept))],
+            env={**os.environ, "PATH": f"{fake_py_dir}{os.pathsep}{os.environ.get('PATH', '')}"},
+            capture_output=True, text=True,
+        )
+        assert res_py.returncode != 0 and not kept.exists()
 
     def test_without_services_nothing_of_a_pod(self):
         self.run_operation(())

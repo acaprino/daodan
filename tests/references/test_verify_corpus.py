@@ -242,3 +242,108 @@ def test_l1_verifies_generated_daodan_and_catches_sync_drift(tmp_path, monkeypat
     (folder / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
     errs = verify_corpus.check_l1_sqlite("okcase", cache_dir=cache_dir, fixtures=tmp_path)
     assert any("out of sync" in e for e in errs)
+
+
+def test_l1_syncs_without_cache_catches_non_node_drift_and_rejects_commit_mismatch(tmp_path, monkeypatch):
+    """Covers #21: L1 sync without --cache, non-node row drift (edge/flow/step/gap/evidence), and cache commit check."""
+    import project_files
+    import pytest
+
+    source, system, graph, commands, expected = _minimal_valid("l1full")
+    folder = _write_case(tmp_path, "l1full", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    blobs = ["package.json", "src/app.ts"]
+    trees = ["src"]
+    monkeypatch.setattr(real_references, "FIXTURES", tmp_path)
+    project_files.write_from_tree("l1full", blobs, "2026-12-08T12:00:00Z", trees=trees, strict=True)
+
+    # Clean without cache_dir
+    assert verify_corpus.check_l1_sqlite("l1full", cache_dir=None, fixtures=tmp_path) == []
+
+    # Mutate gap description (non-node row) without regenerating -> L1 without cache must catch it
+    commands_bad = json.loads(json.dumps(commands))
+    commands_bad["gaps"] = [{"class": "no_debug", "what": "No debug.", "why": "none"}]
+    # First write with original gap, then change gap text only (same UUID!)
+    (folder / "commands.json").write_text(json.dumps(commands_bad), encoding="utf-8")
+    project_files.write_from_tree("l1full", blobs, "2026-12-08T12:00:00Z", trees=trees, strict=True)
+    commands_bad["gaps"][0]["what"] = "Mutated gap text without regenerating."
+    (folder / "commands.json").write_text(json.dumps(commands_bad), encoding="utf-8")
+    errs_gap = verify_corpus.check_l1_sqlite("l1full", cache_dir=None, fixtures=tmp_path)
+    assert any("rows out of sync" in e for e in errs_gap)
+
+    # Cache file with mismatched commit must fail in L1, L2, and project_files --from-cache
+    bad_cache = tmp_path / "bad_cache"
+    bad_cache.mkdir()
+    (bad_cache / "l1full.json").write_text(
+        json.dumps({"commit": "b" * 40, "committed_at": "2026-12-08T12:00:00Z", "blobs": blobs, "trees": trees}),
+        encoding="utf-8",
+    )
+    assert any("tree cache commit" in e for e in verify_corpus.check_l1_sqlite("l1full", cache_dir=bad_cache, fixtures=tmp_path))
+    assert any("tree cache commit" in e for e in verify_corpus.check_l2_coherence("l1full", cache_dir=bad_cache, fixtures=tmp_path))
+    with pytest.raises(ValueError, match="cache commit"):
+        project_files.main(["--from-cache", str(bad_cache), "l1full"])
+
+
+def test_l2_runs_full_commands_shape_checks_and_verifies_flow_navigability(tmp_path, monkeypatch):
+    """Covers #20 (environment, needs.env, logins, gaps in L2) and #22 (app_view.flow navigability in L2)."""
+    import project_files
+
+    source, system, graph, commands, expected = _minimal_valid("l2full")
+    commands["environment"] = [
+        {"name": "DUP", "secret": False, "required": False, "units": ["demo"], "read_in": "src/app.ts:1",
+         "default_in": None, "what": "a"},
+        {"name": "DUP", "secret": False, "required": False, "units": ["demo"], "read_in": "src/app.ts:1",
+         "default_in": None, "what": "b"},
+    ]
+    commands["commands"][0]["needs"] = {"env": [{"name": "UNDECLARED_VAR", "at": "src/app.ts:1"}]}
+    commands["logins"] = [{"unit": "demo", "method": "invalid_method", "at": "src/app.ts:1", "has": "x", "what": "w"}]
+    commands["gaps"] = [{"class": "invented_gap", "what": "", "why": ""}]
+    _write_case(tmp_path, "l2full", source=source, system=system, graph=graph, commands=commands, expected=expected)
+    errs = "\n".join(verify_corpus.check_l2_coherence("l2full", fixtures=tmp_path))
+    assert "variable DUP" in errs
+    assert "UNDECLARED_VAR" in errs
+    assert "login 0" in errs
+    assert "invented_gap" in errs
+
+    # Flow navigability: a step whose proof site matches no view edge between visible ends must fail L2
+    from contextlib import closing
+    import sqlite3
+
+    src2, sys2, grp2, cmd2, exp2 = _minimal_valid("flowbad")
+    fb_folder = _write_case(tmp_path, "flowbad", source=src2, system=sys2, graph=grp2, commands=cmd2, expected=exp2)
+    monkeypatch.setattr(real_references, "FIXTURES", tmp_path)
+    project_files.write_from_tree("flowbad", ["package.json", "src/app.ts"], "2026-12-08T12:00:00Z",
+                                  trees=["src"], strict=True)
+    assert verify_corpus.check_l2_coherence("flowbad", fixtures=tmp_path) == []
+
+    # Point the flow step's `site` attribute at an unbacked file so `_match_step_edge` finds no proof in view
+    with closing(sqlite3.connect(fb_folder / "flowbad.daodan")) as conn:
+        ver_id, attrs_raw = conn.execute("SELECT version_id, attributes_json FROM edges WHERE kind = 'chiama'").fetchone()
+        attrs = json.loads(attrs_raw)
+        attrs["site"] = "src/missing.ts:99"
+        conn.execute("UPDATE edges SET attributes_json = ? WHERE version_id = ?", (json.dumps(attrs), ver_id))
+        conn.commit()
+    flow_errs = verify_corpus.check_l2_coherence("flowbad", fixtures=tmp_path)
+    assert any("unnavigable step" in e for e in flow_errs), flow_errs
+
+
+def test_github_blob_fetcher_raises_on_truncated_tree_and_graphql_errors():
+    """Covers #23: GitHubBlobFetcher fails explicitly on truncated git trees and HTTP 200 GraphQL errors."""
+    import pytest
+
+    fetcher = verify_corpus.GitHubBlobFetcher()
+
+    def fake_truncated(url: str, body=None):
+        if "/git/commits/" in url:
+            return {"tree": {"sha": "t" * 40}, "committer": {"date": "2026-12-08T00:00:00Z"}}
+        return {"truncated": True, "tree": []}
+
+    fetcher._request_json = fake_truncated  # type: ignore[method-assign]
+    with pytest.raises(RuntimeError, match="truncated"):
+        fetcher.tree("https://github.com/org/demo", "a" * 40)
+
+    fetcher._request_json = lambda url, body=None: {  # type: ignore[method-assign]
+        "errors": [{"type": "RATE_LIMITED", "message": "API rate limit exceeded"}],
+        "data": None,
+    }
+    with pytest.raises(RuntimeError, match="GraphQL error"):
+        fetcher.blobs("https://github.com/org/demo", "a" * 40, ["README.md"])

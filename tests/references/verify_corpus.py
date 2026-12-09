@@ -67,10 +67,46 @@ def _case_files(case: str, fixtures: Path = real_references.FIXTURES) -> tuple[P
 # ------------------------------------------------------------------ L1: SQLite & sync
 
 
+def _load_tree_cache(cache_dir: Path | None, case: str, source: dict) -> tuple[frozenset[str], frozenset[str], str | None]:
+    """Read `<cache_dir>/<case>.json` if present and verify its commit matches `source.json`."""
+    if cache_dir is None:
+        return frozenset(), frozenset(), None
+    path = cache_dir / f"{case}.json"
+    if not path.is_file():
+        return frozenset(), frozenset(), None
+    cached = json.loads(path.read_text(encoding="utf-8"))
+    expected_commit = source.get("commit")
+    cached_commit = cached.get("commit")
+    if expected_commit and cached_commit != expected_commit:
+        return frozenset(), frozenset(), (
+            f"tree cache commit {cached_commit!r} != source.json commit {expected_commit!r}"
+        )
+    blobs = frozenset(cached.get("blobs") or ())
+    if "trees" in cached:
+        folders = frozenset(cached.get("trees") or ())
+    else:
+        folder_set: set[str] = set()
+        for f in blobs:
+            parent = posixpath.dirname(f)
+            while parent and parent not in folder_set:
+                folder_set.add(parent)
+                parent = posixpath.dirname(parent)
+        folders = frozenset(folder_set)
+    return blobs, folders, None
+
+
+def _comparable_row(row: dict) -> str:
+    fields = {k: row["fields"].get(k, {} if k == "attributes" else None) for k in project_file.COLUMNS[row["kind"]]}
+    endpoints = sorted(row.get("endpoints", ()), key=lambda ep: ep["role"])
+    return project_file._content({**row, "fields": fields, "endpoints": endpoints})
+
+
 def check_l1_sqlite(
     case: str,
     *,
     cache_dir: Path | None = None,
+    blobs: frozenset[str] | None = None,
+    folders: frozenset[str] | None = None,
     fixtures: Path = real_references.FIXTURES,
 ) -> list[str]:
     """L1: `.daodan` opens cleanly, passes `project_file.check`, builds an envelope, and stays synced with references."""
@@ -102,59 +138,63 @@ def check_l1_sqlite(
             env = project_rows.to_envelope(db)
             if env.get("schema") != "daodan/visual@1":
                 errors.append(f"{case} [L1]: unexpected envelope schema {env.get('schema')!r}")
-            if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
-                cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
-                blobs = frozenset(cached.get("blobs") or ())
-                if "trees" in cached:
-                    folders = frozenset(cached.get("trees") or ())
-                else:
-                    folder_set: set[str] = set()
-                    for f in blobs:
-                        parent = posixpath.dirname(f)
-                        while parent and parent not in folder_set:
-                            folder_set.add(parent)
-                            parent = posixpath.dirname(parent)
-                    folders = frozenset(folder_set)
+            cache_err: str | None = None
+            if blobs is None and folders is None:
+                blobs, folders, cache_err = _load_tree_cache(cache_dir, case, source)
+            if cache_err:
+                errors.append(f"{case} [L1]: {cache_err}")
+            else:
+                actual_state = project_file.state(db, head)
+                sync_blobs = blobs or frozenset()
+                sync_folders = folders or frozenset()
+                if not sync_blobs and not sync_folders:
+                    sync_folders = frozenset(
+                        project_file.key_of(row).removeprefix("directory:")
+                        for row in actual_state.values()
+                        if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("directory:")
+                    )
+                    sync_blobs = frozenset(
+                        project_file.key_of(row).removeprefix("file:")
+                        for row in actual_state.values()
+                        if row["kind"] == "node" and (project_file.key_of(row) or "").startswith("file:")
+                    )
                 expected_rows = project_files.rows_of(
-                    source, system, graph, commands or {}, folders, files=blobs, strict=True
+                    source, system, graph, commands or {}, sync_folders, files=sync_blobs, strict=True
                 )
                 all_kinds = ("node", "edge", "flow", "variant", "step", "gap")
-                id_to_row = {
-                    str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")): r
-                    for r in expected_rows
-                    if r["kind"] in all_kinds
-                }
-                expected_ids = set(id_to_row)
-                actual_state = project_file.state(db, head)
-                actual_ids = {
-                    oid for oid, r in actual_state.items()
-                    if r["kind"] in all_kinds
-                }
+                ids = {r["key"]: str(uuid.uuid5(project_files.NAMESPACE, f"{case}:{r['key']}")) for r in expected_rows}
+                assigned = project_rows.assign(expected_rows, ids)
+                id_to_key = {ids[r["key"]]: r["key"] for r in expected_rows if r["kind"] in all_kinds}
+                assigned_by_id = {r["id"]: r for r in assigned if r["kind"] in all_kinds}
+                expected_ids = set(assigned_by_id)
+                actual_ids = {oid for oid, r in actual_state.items() if r["kind"] in all_kinds}
                 missing_ids = sorted(expected_ids - actual_ids)
                 extra_ids = sorted(actual_ids - expected_ids)
                 if missing_ids or extra_ids:
-                    missing_sample = [id_to_row[oid]["key"] for oid in missing_ids[:3]]
+                    missing_sample = [id_to_key[oid] for oid in missing_ids[:3]]
                     errors.append(
                         f"{case} [L1]: .daodan out of sync with generator "
                         f"(missing={len(missing_ids)} e.g. {missing_sample}, extra={len(extra_ids)})"
                     )
                 else:
                     drifted_nodes: list[str] = []
-                    for oid, exp_row in id_to_row.items():
-                        if exp_row["kind"] != "node":
-                            continue
-                        exp_f = exp_row["fields"]
-                        act_f = actual_state[oid]["fields"]
-                        if (
-                            act_f.get("name") != exp_f.get("name")
-                            or act_f.get("species") != exp_f.get("species")
-                            or (act_f.get("attributes") or {}) != (exp_f.get("attributes") or {})
-                        ):
-                            drifted_nodes.append(exp_row["key"])
+                    drifted_other: list[str] = []
+                    for oid, exp_row in assigned_by_id.items():
+                        if _comparable_row(actual_state[oid]) != _comparable_row(exp_row):
+                            key = id_to_key[oid]
+                            if exp_row["kind"] == "node":
+                                drifted_nodes.append(key)
+                            else:
+                                drifted_other.append(f"{exp_row['kind']}:{key}")
                     if drifted_nodes:
                         errors.append(
                             f"{case} [L1]: .daodan node attributes out of sync with generator "
                             f"({len(drifted_nodes)} nodes e.g. {drifted_nodes[:3]})"
+                        )
+                    if drifted_other:
+                        errors.append(
+                            f"{case} [L1]: .daodan rows out of sync with generator "
+                            f"({len(drifted_other)} objects e.g. {drifted_other[:3]})"
                         )
     except Exception as exc:
         errors.append(f"{case} [L1]: failed to open/verify {daodan_path.name}: {exc}")
@@ -164,10 +204,20 @@ def check_l1_sqlite(
 # ------------------------------------------------------------------ L2: Cross-file coherence & views
 
 
+BROKEN_FLOW_EDGE_REASONS = frozenset({
+    "nessuna freccia nella vista tra questi estremi",
+    "nessuna freccia del tipo del passo tra questi estremi",
+    "nessuna freccia nella vista con la prova del passo",
+    "più frecce parallele portano lo stesso sito",
+})
+
+
 def check_l2_coherence(
     case: str,
     *,
     cache_dir: Path | None = None,
+    blobs: frozenset[str] | None = None,
+    folders: frozenset[str] | None = None,
     fixtures: Path = real_references.FIXTURES,
 ) -> list[str]:
     """L2: Strict taxonomy, zero silent drops, store/external/species parity, title, and `app_view` invariants."""
@@ -237,36 +287,33 @@ def check_l2_coherence(
             )
 
     # Zero silent drops in project_files.rows_of(strict=True)
-    blobs: frozenset[str] = frozenset()
-    folders: frozenset[str] = frozenset()
-    if cache_dir is not None and (cache_dir / f"{case}.json").is_file():
-        cached = json.loads((cache_dir / f"{case}.json").read_text(encoding="utf-8"))
-        blobs = frozenset(cached.get("blobs") or ())
-        if "trees" in cached:
-            folders = frozenset(cached.get("trees") or ())
-        else:
-            folder_set: set[str] = set()
-            for f in blobs:
-                parent = posixpath.dirname(f)
-                while parent and parent not in folder_set:
-                    folder_set.add(parent)
-                    parent = posixpath.dirname(parent)
-            folders = frozenset(folder_set)
+    cache_err: str | None = None
+    if blobs is None and folders is None:
+        blobs, folders, cache_err = _load_tree_cache(cache_dir, case, source)
+    if cache_err:
+        errors.append(f"{case} [L2]: {cache_err}")
+    sync_blobs = blobs or frozenset()
+    sync_folders = folders or frozenset()
     try:
-        project_files.rows_of(source, system, graph, commands or {}, folders, files=blobs, strict=True)
+        project_files.rows_of(source, system, graph, commands or {}, sync_folders, files=sync_blobs, strict=True)
     except ValueError as exc:
         errors.append(f"{case} [L2]: project_files strict drop/ambiguity: {exc}")
 
-    # Opened .daodan checks (title, app_view unassigned, flow executability)
+    # Opened .daodan checks (title, app_view unassigned, flow navigability, isolated steps)
     daodan_path = folder / f"{case}.daodan"
     if daodan_path.is_file():
         try:
             with closing(project_file.open_project(daodan_path)) as db:
+                head = project_file.head(db)
                 title = db.execute("SELECT name FROM project").fetchone()[0]
                 if expected_title and title != expected_title:
                     errors.append(f"{case} [L2]: project.name {title!r} != expected {expected_title!r}")
                 env = project_rows.to_envelope(db)
+                db_state = project_file.state(db, head)
             view = app_view.view(env)
+            view_edge_ids = {e["id"] for e in view.get("edges", ())}
+            _, entities, files_list, top_nodes, owner = app_view._top(env, include_ui=app_view._has_persone(env))
+            app_view._lift_system_nodes(env, entities, top_nodes, owner)
             mod_roots = [module_taxonomy.norm_root(m.get("root")) for m in graph.get("modules", [])]
             has_root_dot = "." in mod_roots
             if has_root_dot and view["unassigned"]["count"] > 0:
@@ -276,7 +323,6 @@ def check_l2_coherence(
                 )
             elif not has_root_dot and view["unassigned"]["count"] > 0:
                 # Files inside any declared module root must still never be unassigned
-                _, entities, files_list, _, owner = app_view._top(env, include_ui=app_view._has_persone(env))
                 leaked = [
                     entities[ref]["path"] for ref in files_list
                     if ref not in owner and any(
@@ -285,8 +331,74 @@ def check_l2_coherence(
                 ]
                 if leaked:
                     errors.append(f"{case} [L2]: {len(leaked)} files inside module roots are unassigned: {leaked[:3]}")
+
+            owned_members_by_group: set[str] = {
+                item["group"] for item in env.get("memberships", ())
+                if isinstance(item.get("group"), str) and item.get("member") in owner
+            }
+
+            def _expected_visible(ref: str) -> bool:
+                ent = entities.get(ref)
+                if not ent:
+                    return False
+                if ent.get("type") == "external" or ent.get("location") == "external":
+                    return ent.get("node_type") not in app_view.NON_SERVICE_EXTERNALS
+                return ref in top_nodes or ref in owner or ref in owned_members_by_group
+
             for fl in env.get("flows", []):
-                app_view.flow(env, fl["ref"])
+                fl_res = app_view.flow(env, fl["ref"])
+                for step in fl_res.get("steps", ()):
+                    edge_id = step.get("edge")
+                    reason = step.get("edge_reason")
+                    if edge_id is not None:
+                        if edge_id not in view_edge_ids:
+                            errors.append(
+                                f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: edge {edge_id!r} not in view"
+                            )
+                    elif reason in BROKEN_FLOW_EDGE_REASONS:
+                        errors.append(
+                            f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: unnavigable step ({reason})"
+                        )
+                    elif reason == "estremo fuori dalla vista":
+                        rel = step.get("relation") or {}
+                        raw_src, raw_dst = rel.get("source"), rel.get("target")
+                        if isinstance(raw_src, str) and isinstance(raw_dst, str) and _expected_visible(raw_src) and _expected_visible(raw_dst):
+                            errors.append(
+                                f"{case} [L2]: flow {fl['ref']} step {step.get('n')}: expected-visible ends "
+                                f"{raw_src!r} -> {raw_dst!r} reported out of view"
+                            )
+
+            # Check for spurious isolated steps in multi-step variants using SQLite step_transitions.
+            steps_by_variant: dict[str, list[dict]] = {}
+            for row in db_state.values():
+                if row["kind"] == "step":
+                    steps_by_variant.setdefault(row["fields"]["variant_id"], []).append(row)
+            for var_id, var_steps in steps_by_variant.items():
+                if len(var_steps) < 2:
+                    continue
+                variant_row = db_state.get(var_id)
+                entry_nodes = {
+                    ep["node_id"] for ep in (variant_row or {}).get("endpoints", ())
+                    if ep.get("role") in ("entry", "ingresso")
+                }
+                step_ids = {s["id"] for s in var_steps}
+                connected: set[str] = set()
+                for s in var_steps:
+                    for tr in s.get("transitions", ()):
+                        to_id = tr.get("to_step_id")
+                        if to_id in step_ids and to_id != s["id"]:
+                            connected.add(s["id"])
+                            connected.add(to_id)
+                for s in var_steps:
+                    if s["id"] not in connected:
+                        src_ids = {
+                            db_state[eid]["fields"]["source_id"]
+                            for eid in s.get("edges", ()) if eid in db_state and db_state[eid]["kind"] == "edge"
+                        }
+                        if not (src_ids & entry_nodes):
+                            errors.append(
+                                f"{case} [L2]: variant {var_id!r} has isolated step {s['fields'].get('label')!r}"
+                            )
         except Exception as exc:
             errors.append(f"{case} [L2]: app_view verification failed: {exc}")
     return errors
@@ -424,6 +536,8 @@ class GitHubBlobFetcher:
         tree_sha = commit_data["tree"]["sha"]
         committed_at = commit_data["committer"]["date"]
         tree_data = self._request_json(f"https://api.github.com/repos/{owner}/{name}/git/trees/{tree_sha}?recursive=1")
+        if tree_data.get("truncated"):
+            raise RuntimeError(f"GitHub git tree truncated for {owner}/{name}@{commit}")
         blobs = {item["path"] for item in tree_data.get("tree", []) if item.get("type") == "blob"}
         trees = {item["path"] for item in tree_data.get("tree", []) if item.get("type") == "tree"}
         return blobs, trees, committed_at
@@ -440,6 +554,8 @@ class GitHubBlobFetcher:
                 fields.append(f"f{idx}: object(expression: {expr}) {{ ... on Blob {{ text byteSize }} }}")
             query = f'query {{ repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{ {" ".join(fields)} }} }}'
             resp = self._request_json("https://api.github.com/graphql", {"query": query})
+            if resp.get("errors"):
+                raise RuntimeError(f"GitHub GraphQL error for {owner}/{name}@{commit}: {resp['errors']}")
             repo_obj = (resp.get("data") or {}).get("repository") or {}
             for idx, path in enumerate(batch):
                 obj = repo_obj.get(f"f{idx}")
@@ -643,20 +759,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     totals = {1: 0, 2: 0, 3: 0, 4: 0}
     for case in selected:
         case_errs: dict[str, list[str]] = {}
+        tree_blobs: set[str] | None = None
+        tree_folders: set[str] | None = None
+        if fetcher is not None and (layers & {1, 2, 3}):
+            source = _load_json(real_references.FIXTURES / case, "source.json") or {}
+            tree_blobs, tree_folders, _ = fetcher.tree(source.get("repo", ""), source.get("commit", ""), case=case)
+        frozen_blobs = frozenset(tree_blobs) if tree_blobs is not None else None
+        frozen_folders = frozenset(tree_folders) if tree_folders is not None else None
         if 1 in layers:
-            e1 = check_l1_sqlite(case, cache_dir=args.cache)
+            e1 = check_l1_sqlite(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders)
             totals[1] += len(e1)
             if e1:
                 case_errs["L1"] = e1
         if 2 in layers:
-            e2 = check_l2_coherence(case, cache_dir=args.cache)
+            e2 = check_l2_coherence(case, cache_dir=args.cache, blobs=frozen_blobs, folders=frozen_folders)
             totals[2] += len(e2)
             if e2:
                 case_errs["L2"] = e2
         if 3 in layers:
-            source = _load_json(real_references.FIXTURES / case, "source.json") or {}
-            blobs, trees, _ = fetcher.tree(source.get("repo", ""), source.get("commit", ""), case=case)  # type: ignore[union-attr]
-            e3 = check_l3_completeness(case, blobs, trees)
+            assert tree_blobs is not None and tree_folders is not None
+            e3 = check_l3_completeness(case, tree_blobs, tree_folders)
             totals[3] += len(e3)
             if e3:
                 case_errs["L3"] = e3

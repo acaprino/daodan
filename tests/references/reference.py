@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import system_map  # noqa: E402
+from daodan.core import tree_scope  # noqa: E402
 
 ENTRY_KINDS = ("controllo dell'interfaccia", "rotta", "comando", "messaggio", "evento hardware", "orario",
                "cambio di un dato", "avvio di un processo", "evento del repository",
@@ -79,15 +80,19 @@ class Project:
         parsed = parse_place(at)
         if parsed is None:
             # Preserve distinct error for `path:0` / non-numeric line vs empty path
-            if ":" in at and "::" not in at:
-                rel, _, bad = at.rpartition(":")
+            if ":" in at and "::" not in at and "://" not in at:
+                rel, _, _bad = at.rpartition(":")
                 if not rel:
                     return [f"{where}: an empty citation"]
+                if SECRETS.search(rel) and not TEMPLATES.search(rel):
+                    return [f"{where}: {rel} is a file of secrets: cite the code that reads it"]
                 if self.kind(rel) == "file":
                     return [f"{where}: {at} is outside the file ({len(self.text(rel))} lines)"]
                 return [f"{where}: {rel} is not a file of the project"]
             return [f"{where}: {at} is not a valid citation"]
-        rel, line, _ = parsed
+        rel, line, symbol = parsed
+        if symbol is not None:
+            return [f"{where}: {at} is not a valid citation"]
         if SECRETS.search(rel) and not TEMPLATES.search(rel):
             return [f"{where}: {rel} is a file of secrets: cite the code that reads it"]
         if self.kind(rel) != "file":
@@ -109,9 +114,14 @@ class Project:
         parsed = parse_place(member)
         if parsed is None:
             return [f"{where}: member {member} is not in the project"]
-        rel, _, symbol = parsed
-        if not rel or not self.kind(rel):
+        rel, line, symbol = parsed
+        if line is not None:
+            return [f"{where}: member {member} is not in the project"]
+        kind = self.kind(rel) if rel else None
+        if not kind:
             return [f"{where}: member {rel} is not in the project"]
+        if symbol is not None and kind != "file":
+            return [f"{where}: member {member} is not in the project"]
         ident = symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] if symbol else ""
         if ident and not re.search(rf"\b{re.escape(ident)}\b", "\n".join(self.text(rel))):
             return [f"{where}: {rel} does not name {symbol}"]
@@ -135,7 +145,8 @@ class Committed(Project):
         return None
 
     def _git(self, folder: str, *args: str) -> str:
-        done = subprocess.run(["git", "-C", str(self.root / folder), *args], check=True, capture_output=True)
+        done = subprocess.run([_git_bin(), *tree_scope.GIT_OPTIONS, "-C", str(self.root / folder), *args],
+                              check=True, capture_output=True)
         return done.stdout.decode("utf-8", errors="replace")
 
     def kind(self, rel: str) -> str | None:
@@ -318,8 +329,16 @@ def pin(value: dict, root: Path, commit: str | dict) -> dict:
     return {**check(value, root), "moved": moved}
 
 
+def _git_bin() -> str:
+    git = tree_scope.git_executable()
+    if git is None:
+        raise RuntimeError("git executable not found on PATH")
+    return git
+
+
 def _head(repository: Path) -> str:
-    done = subprocess.run(["git", "-C", str(repository), "rev-parse", "HEAD"], check=True, capture_output=True, text=True)
+    done = subprocess.run([_git_bin(), *tree_scope.GIT_OPTIONS, "-C", str(repository), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True)
     return done.stdout.strip()
 
 

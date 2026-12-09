@@ -176,6 +176,80 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(status, 500)
             self.assertEqual(payload, {"error": "errore interno del server (LookupError)"})
 
+    def test_sse_handles_project_busy_bad_first_json_and_midstream_errors(self):
+        """SSE answers 503 on ProjectBusy, 500 on unserializable first frame, and emits `event: failure` + logs on mid-stream errors."""
+        from daodan.core import confinement
+
+        def busy_stream(_query, _stop):
+            raise confinement.ProjectBusy("busy now")
+            yield  # pragma: no cover
+
+        def bad_first(_query, _stop):
+            yield ("state", {"path": Path(".")})
+
+        def mid_os_error(_query, _stop):
+            yield ("state", {"ok": True})
+            raise OSError("disk gone")
+
+        def mid_runtime_error(_query, _stop):
+            yield ("state", {"ok": True})
+            raise RuntimeError("secret-midstream-detail")
+
+        def mid_bad_json(_query, _stop):
+            yield ("state", {"ok": True})
+            yield ("events", {"bad": Path(".")})
+
+        server = visual.make_server(
+            None, self.assets,
+            stream={
+                "/api/busy": busy_stream,
+                "/api/bad-first": bad_first,
+                "/api/mid-os": mid_os_error,
+                "/api/mid-rt": mid_runtime_error,
+                "/api/mid-json": mid_bad_json,
+            },
+        )
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = server.server_address[1]
+
+        def fetch(path):
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                connection.request("GET", path, headers={"Host": f"127.0.0.1:{port}"})
+                response = connection.getresponse()
+                return response.status, response.read().decode("utf-8")
+            finally:
+                connection.close()
+
+        stderr = io.StringIO()
+        with mock.patch("sys.stderr", stderr):
+            st_busy, body_busy = fetch("/api/busy")
+            self.assertEqual(st_busy, 503)
+            self.assertEqual(json.loads(body_busy), {"error": "busy now"})
+
+            st_first, body_first = fetch("/api/bad-first")
+            self.assertEqual(st_first, 500)
+            self.assertEqual(json.loads(body_first), {"error": "errore interno del server (TypeError)"})
+
+            st_os, body_os = fetch("/api/mid-os")
+            self.assertEqual(st_os, 200)
+            self.assertIn("event: failure\ndata: {\"error\":\"disk gone\"}\n\n", body_os)
+
+            st_rt, body_rt = fetch("/api/mid-rt")
+            self.assertEqual(st_rt, 200)
+            self.assertIn("event: failure\ndata: {\"error\":\"errore interno del server (RuntimeError)\"}\n\n", body_rt)
+            self.assertNotIn("secret-midstream-detail", body_rt)
+
+            st_js, body_js = fetch("/api/mid-json")
+            self.assertEqual(st_js, 200)
+            self.assertIn("event: failure\ndata: {\"error\":\"errore interno del server (TypeError)\"}\n\n", body_js)
+        logged = stderr.getvalue()
+        self.assertIn("disk gone", logged)
+        self.assertIn("secret-midstream-detail", logged)
+        self.assertIn("JSON serializable", logged)
+
 
 class CommittedViewerTests(unittest.TestCase):
     """The compiled viewer the plugin ships: served by default, with its notices, loading nothing remote."""

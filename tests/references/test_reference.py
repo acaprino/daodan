@@ -163,3 +163,50 @@ def test_parse_place_shared_with_real_references_and_pin_handles_spaces(tmp_path
     report = reference.pin(value, root, commit)
     assert report["problems"] == [] and report["moved"] == 1
     assert value["nodes"][1]["proof"][-1] == {"at": "View Controllers/Main View.py:5", "has": "def render_main"}
+
+
+def test_reference_git_calls_run_no_fsmonitor_or_hook_on_host(tmp_path):
+    import os
+    import pytest
+
+    if os.name == "nt":
+        pytest.skip("POSIX shell trap")
+    marks = tmp_path / "marks"
+    marks.mkdir()
+    proj_dir = tmp_path / "proj"
+    proj_dir.mkdir()
+    root = project(proj_dir)
+    trap_mon = root / "fsmonitor.sh"
+    trap_mon.write_text(f"#!/bin/sh\ntouch '{marks}/fsmonitor'\n", encoding="utf-8")
+    trap_mon.chmod(0o755)
+    hooks_dir = root / "hooks"
+    hooks_dir.mkdir()
+    trap_hook = hooks_dir / "post-index-change"
+    trap_hook.write_text(f"#!/bin/sh\ntouch '{marks}/hook'\n", encoding="utf-8")
+    trap_hook.chmod(0o755)
+    extra = root / "extra.gitconfig"
+    extra.write_text(f"[core]\n\tfsmonitor = {trap_mon}\n\thooksPath = {hooks_dir}\n", encoding="utf-8")
+    git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run([*git, "add", "api", "secrets.json"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "init"], check=True)
+    subprocess.run([*git, "config", "include.path", str(extra)], check=True)
+    commit = reference._head(root)
+    assert reference.check({**GOOD, "commit": commit}, root)["problems"] == []
+    assert reference.pin(copy.deepcopy(GOOD), root, commit)["problems"] == []
+    assert list(marks.iterdir()) == []
+
+
+def test_cited_and_member_reject_invalid_symbols_lines_dir_symbols_and_secret_zero_line(tmp_path):
+    proj = reference.Project(project(tmp_path))
+    assert any("not a valid citation" in e for e in proj.cited("api/app.py::Assente", None, "t"))
+    assert any("not a valid citation" in e for e in proj.cited("api::Assente", None, "t"))
+    assert any("not a valid citation" in e for e in proj.cited("https://example.invalid:8080", None, "t"))
+    # secrets.json:0 must report 'file of secrets' without reading the secret file on disk.
+    assert any("file of secrets" in e for e in proj.cited("secrets.json:0", "{", "t"))
+    assert "secrets.json" not in proj.lines
+    # member() must reject dir::Symbol without crashing (IsADirectoryError) and reject path:line.
+    assert any("not in the project" in e for e in proj.member("api::orders", "t"))
+    assert any("not in the project" in e for e in proj.member("api/app.py:9999", "t"))
+    assert proj.member("api/app.py::orders", "t") == []
+    assert proj.member("api", "t") == []

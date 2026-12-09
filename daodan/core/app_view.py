@@ -633,7 +633,7 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
                 children = under.get(ref, {})
             elif node["kind"] in ("group", "applicazione"):  # «Tecnologie» or a UI application's screens
                 children = {}
-                for member in node["members"]:
+                for member in node.get("members", ()):
                     child = _node(entities[member], entities[member]["name"])
                     if entities[member].get("type") == "schermata":
                         child["flows"] = _screen_flows(entities[member], flows_by_ref, entities)
@@ -822,7 +822,8 @@ def _top(envelope: dict, *, include_ui: bool = False) -> tuple[str, dict, list, 
     owner: dict[str, str] = {}
     if len(groups) - len(outside) >= 2:
         grouping = "modules"
-        sizes = Counter(item["group"] for item in envelope["memberships"] if item["group"] in groups)
+        code_groups = set(groups) - set(outside)
+        sizes = Counter(item["group"] for item in envelope["memberships"] if item["group"] in code_groups)
         for item in envelope["memberships"]:  # a file in nested modules belongs to the smallest
             if item["group"] in sizes and item["member"] in entities and entities[item["member"]]["type"] == "file":
                 current = owner.get(item["member"])

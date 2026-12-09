@@ -151,3 +151,34 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     text = real_references.registry()
     assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
+
+
+def test_unit_lookup_flags_cross_name_root_collisions_while_preserving_exact_unit_keys():
+    # Cross-collision: unnamed module at root 'api' vs named module 'api' at 'services/api' -> bare 'api' is ambiguous.
+    mods = [
+        {"name": None, "root": "api", "tool": "npm"},
+        {"name": "api", "root": "services/api", "tool": "go"},
+    ]
+    _, ref_to_key, _, ambiguous = real_references._unit_lookup(mods)
+    assert "api" in ambiguous and real_references._lookup_ref("api", ref_to_key) is None
+    assert real_references._lookup_ref("api@npm", ref_to_key) == "api@npm"
+    assert real_references._lookup_ref("api@services/api", ref_to_key) == "api@services/api"
+
+    # Ambiguous name 'api' + third module with unique root 'api' -> bare 'api' must NOT resolve to the third module.
+    three = [
+        {"name": "api", "root": "a", "tool": "go"},
+        {"name": "api", "root": "b", "tool": "go"},
+        {"name": "web", "root": "api", "tool": "npm"},
+    ]
+    _, ref3, _, amb3 = real_references._unit_lookup(three)
+    assert "api" in amb3 and real_references._lookup_ref("api", ref3) is None
+    assert real_references._is_ambiguous("api/", amb3)
+
+    # Exact unit_key takes precedence over root alias (transmission / bootzooka pattern).
+    trans = [
+        {"name": "transmission", "root": "libtransmission", "tool": "cmake"},
+        {"name": "libtransmission", "root": ".", "tool": "xcode"},
+    ]
+    _, ref_t, _, amb_t = real_references._unit_lookup(trans)
+    assert "libtransmission" not in amb_t
+    assert real_references._lookup_ref("libtransmission", ref_t) == "libtransmission"

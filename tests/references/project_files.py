@@ -49,6 +49,7 @@ import project_rows  # noqa: E402
 import real_references  # noqa: E402
 import service_registry  # noqa: E402
 import system_map  # noqa: E402
+from daodan.core import tree_scope  # noqa: E402
 
 POSITION = {"internal": "interno", "external": "esterno", "unseen": "non visto"}
 NAMESPACE = uuid.UUID("6f1d2b0e-8c43-5a0f-9d55-0f6a1d7c2b11")
@@ -131,8 +132,18 @@ class Rows:
         self.default_grade = "confirmed" if confirmed else "dichiarato"
 
     def add(self, key: str, kind: str, fields: dict, evidence=(), **more) -> str:
-        self.rows.setdefault(key, {"key": key, "kind": kind, "provenance": PROVENANCE, "fields": fields,
-                                   "evidence": self.evidence(evidence), **more})
+        ev = self.evidence(evidence)
+        existing = self.rows.get(key)
+        if existing is None:
+            self.rows[key] = {"key": key, "kind": kind, "provenance": PROVENANCE, "fields": fields,
+                              "evidence": ev, **more}
+        elif ev:
+            seen = {(item.get("locator"), item.get("start_line"), item.get("symbol")) for item in existing["evidence"]}
+            for item in ev:
+                sig = (item.get("locator"), item.get("start_line"), item.get("symbol"))
+                if sig not in seen:
+                    seen.add(sig)
+                    existing["evidence"].append(item)
         return key
 
     @staticmethod
@@ -307,6 +318,8 @@ KNOWN_BARE_FILES = frozenset({
 def _looks_like_file_place(parsed: tuple[str, int | None, str | None], folders: frozenset) -> bool:
     rel, line, sym = parsed
     rel_clean = rel.rstrip("/")
+    if rel_clean in ("", "."):
+        return False
     return (
         "/" in rel_clean
         or "." in rel_clean
@@ -360,13 +373,8 @@ def _graph(
         if dups:
             raise ValueError("; ".join(dups))
 
+    _, ref_to_key, _, ambiguous = real_references._unit_lookup(all_modules)
     by_unit_key: dict[str, str] = {}
-    name_counts = Counter(m["name"] for m in all_modules if isinstance(m.get("name"), str) and m["name"].strip())
-    root_counts = Counter(module_taxonomy.norm_root(m.get("root")) for m in all_modules)
-    by_name: dict[str, str] = {}
-    by_root: dict[str, str] = {}
-    ambiguous_names = {n for n, c in name_counts.items() if c > 1}
-    ambiguous_roots = {r for r, c in root_counts.items() if c > 1}
     module_entries: list[tuple[str, str, dict]] = []
 
     for module in all_modules:
@@ -399,10 +407,6 @@ def _graph(
         manifest = [module["manifest"]] if module.get("manifest") else []
         node_key = rows.node(key, display_name, "modulo", attributes=rest, evidence=manifest)
         by_unit_key[ukey] = node_key
-        if isinstance(raw_name, str) and raw_name.strip() and raw_name not in ambiguous_names:
-            by_name[raw_name] = node_key
-        if norm_root not in ambiguous_roots:
-            by_root[norm_root] = node_key
         module_entries.append((norm_root, node_key, module))
 
         for entry in graph_techs:
@@ -426,14 +430,10 @@ def _graph(
             return None
         if ref in by_unit_key:
             return by_unit_key[ref]
-        if ref in by_name:
-            return by_name[ref]
-        norm = module_taxonomy.norm_root(ref)
-        if ref in by_root:
-            return by_root[ref]
-        if norm in by_root and ("/" in ref or ref == "."):
-            return by_root[norm]
-        if ref in ambiguous_names or ref in ambiguous_roots:
+        resolved_key = real_references._lookup_ref(ref, ref_to_key)
+        if resolved_key is not None:
+            return by_unit_key[resolved_key]
+        if real_references._is_ambiguous(ref, ambiguous):
             if strict:
                 raise ValueError(f"{where}: ambiguous module reference {ref!r}; disambiguate with unit_key")
             return None
@@ -442,10 +442,13 @@ def _graph(
         return None
 
     by_id, _, _ = _registry_lookup()
+    sys_ext_nodes = [node for node in system["nodes"] if node.get("position", "internal") != "internal"]
+    sys_reg_counts = Counter(node["registry"] for node in sys_ext_nodes if node.get("registry"))
+    graph_reg_counts = Counter(ext["registry"] for ext in graph["externals"] if ext.get("registry"))
     by_registry = {node["registry"]: keys[system_map.key(node["name"])]
-                   for node in system["nodes"] if node.get("registry") and node.get("position", "internal") != "internal"}
+                   for node in sys_ext_nodes if node.get("registry") and sys_reg_counts[node["registry"]] == 1}
     by_sys_name = {system_map.key(node["name"]): keys[system_map.key(node["name"])]
-                   for node in system["nodes"] if node.get("position", "internal") != "internal"}
+                   for node in sys_ext_nodes}
     externals: dict[str, str] = {}
     for external in graph["externals"]:
         reg = external.get("registry")
@@ -458,17 +461,23 @@ def _graph(
             continue
         label = external.get("name") or reg
         species = external["type"] if external["type"] in node_model.SPECIES else FILE_SPECIES[0]
-        key = by_registry.get(reg) or by_sys_name.get(system_map.key(str(label))) or rows.node(
-            f"external:{reg or label}", label, species, position="esterno",
+        reg_match = by_registry.get(reg) if (reg and (graph_reg_counts[reg] == 1 or not external.get("name"))) else None
+        use_label = bool(reg and label and (sys_reg_counts[reg] > 0 or graph_reg_counts[reg] > 1))
+        fallback_id = label if use_label else (reg or label)
+        key = by_sys_name.get(system_map.key(str(label))) or reg_match or rows.node(
+            f"external:{fallback_id}", label, species, position="esterno",
             catalog=reg,
             attributes={k: value for k, value in external.items() if k not in ("registry", "name")},
             evidence=_as_list(external.get("declared_in")))
-        for alias in (reg, external.get("name"), label):
+        aliases = [external.get("name"), label]
+        if reg and graph_reg_counts[reg] == 1 and sys_reg_counts[reg] <= 1:
+            aliases.append(reg)
+        for alias in aliases:
             if alias:
                 externals[str(alias).casefold()] = key
                 externals[system_map.key(str(alias))] = key
         for user in external.get("used_by", []):
-            if user not in by_unit_key and (user in ambiguous_names or user in ambiguous_roots):
+            if user not in by_unit_key and real_references._is_ambiguous(user, ambiguous):
                 if strict:
                     raise ValueError(f"external {label!r} used_by: ambiguous module reference {user!r}")
                 continue
@@ -485,10 +494,11 @@ def _graph(
                 )
                 if in_tree:
                     source = rows.place(user, folders)
-                elif strict:
-                    raise ValueError(f"external {label!r} used_by: unresolved reference {user!r}")
-                else:
-                    source = rows.place(user, folders)
+                if source is None:
+                    if strict:
+                        raise ValueError(f"external {label!r} used_by: unresolved reference {user!r}")
+                    if not in_tree:
+                        source = rows.place(user, folders)
             if source is not None:
                 rows.edge(source, key, "uses", at=[user] if "::" in str(user) else ())
 
@@ -568,12 +578,10 @@ def _graph(
             target = (externals.get(t_str.casefold())
                       or externals.get(system_map.key(t_str))
                       or by_sys_name.get(system_map.key(t_str)))
-            if target is None and not strict:
-                pass
-            elif target is None:
-                # Dynamic/unlisted external endpoint (e.g. DNS, runtime URL): create external node instead of dropping.
-                target = rows.node(f"external:{t_str}", t_str, FILE_SPECIES[0], position="esterno")
-                externals[t_str.casefold()] = target
+            if target is None:
+                if strict:
+                    raise ValueError(f"external_calls[{number}]: unknown external target {t_str!r}")
+                continue
             for caller in raw_callers:
                 source = rows.place(caller, folders)
                 if source is None and strict:
@@ -662,12 +670,21 @@ def write_from_tree(
     return out
 
 
+def _git_bin() -> str:
+    git = tree_scope.git_executable()
+    if git is None:
+        raise RuntimeError("git executable not found on PATH")
+    return git
+
+
 def write(case: str, checkout: Path, path: Path | None = None, *, strict: bool = False) -> Path:
     """Write the project file of a case from its references and its checkout (read for its folders and commit date)."""
-    tracked = subprocess.run(["git", "-C", str(checkout), "ls-files", "-z"], capture_output=True, check=True).stdout
+    git = _git_bin()
+    tracked = subprocess.run([git, *tree_scope.GIT_OPTIONS, "-C", str(checkout), "ls-files", "-z"],
+                             capture_output=True, check=True).stdout
     blobs = [f for f in tracked.decode("utf-8", "replace").split("\0") if f]
-    when = subprocess.run(["git", "-C", str(checkout), "log", "-1", "--format=%cI"], capture_output=True, check=True,
-                          text=True).stdout.strip()
+    when = subprocess.run([git, *tree_scope.GIT_OPTIONS, "-C", str(checkout), "log", "-1", "--format=%cI"],
+                          capture_output=True, check=True, text=True).stdout.strip()
     return write_from_tree(case, blobs, when, path=path, strict=strict)
 
 
@@ -682,6 +699,11 @@ def main(argv: list[str]) -> int:
     for case in cases:
         if args.from_cache:
             cached = json.loads((args.from_cache / f"{case}.json").read_text(encoding="utf-8"))
+            source = json.loads((real_references.FIXTURES / case / "source.json").read_text(encoding="utf-8"))
+            if cached.get("commit") != source.get("commit"):
+                raise ValueError(
+                    f"{case}: cache commit {cached.get('commit')!r} != source.json commit {source.get('commit')!r}"
+                )
             path = write_from_tree(case, cached["blobs"], cached["committed_at"], trees=cached.get("trees"), strict=args.strict)
             print(f"{case}: {path.name} {path.stat().st_size // 1024} KB")
             continue

@@ -65,8 +65,9 @@ def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
         u = one["unit"]
         wanted = by_ukey.get(u)
         if wanted is None:
-            base = u.split("@", 1)[0].strip() if "@" in u else u
-            wanted = by_pair.get((roots.get(u), base)) or by_pair.get((roots.get(u), u))
+            norm_u = u.replace(" @", "@")
+            base = (norm_u[0] + norm_u[1:].split("@", 1)[0]).strip() if len(norm_u) > 1 and "@" in norm_u[1:] else norm_u
+            wanted = by_ukey.get(norm_u) or by_pair.get((roots.get(u), base)) or by_pair.get((roots.get(u), norm_u))
         pairs.append((wanted, _classification(one)))
     known = [(wanted, got) for wanted, got in pairs if wanted is not None]
     return len(known), sum(wanted == got for wanted, got in known)

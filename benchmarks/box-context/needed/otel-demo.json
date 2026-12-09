@@ -13,7 +13,7 @@
       "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
-      "units": ["Accounting", "cart @src/cart/src", "currency", "email", "fraud-detection", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
+      "units": ["Accounting", "cart@src/cart/src", "currency", "email", "fraud-detection", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
       "kind": "starts",
       "surface": null,
       "root": ".",
@@ -33,7 +33,7 @@
       "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
-      "units": ["cart @src/cart/src", "currency", "email", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
+      "units": ["cart@src/cart/src", "currency", "email", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
       "kind": "starts",
       "surface": null,
       "root": ".",
@@ -54,7 +54,7 @@
       "build": {"root": ".", "argv": ["docker", "compose", "build", "ad"], "declared_in": "compose.yaml:35", "exact_argv": true}
     },
     {
-      "units": ["cart @src/cart/src"],
+      "units": ["cart@src/cart/src"],
       "kind": "starts",
       "surface": null,
       "root": ".",
@@ -233,7 +233,7 @@
       "declared_in": "src/recommendation/build.gradle:8"
     },
     {
-      "units": ["cart @src/cart/src"],
+      "units": ["cart@src/cart/src"],
       "kind": "tests",
       "surface": null,
       "root": "src/cart",
@@ -242,7 +242,7 @@
       "declared_in": "src/cart/cart.slnx:8"
     },
     {
-      "units": ["cart @src/cart/src"],
+      "units": ["cart@src/cart/src"],
       "kind": "tests",
       "surface": null,
       "root": "src/cart",
@@ -316,19 +316,19 @@
   ],
   "gaps": [
     {
-      "units": ["react-native-app @src/react-native-app"],
+      "units": ["react-native-app@src/react-native-app"],
       "kind": "starts",
       "why": "Android surface: `npm run android` (expo run:android, in src/react-native-app) compiles the app and deploys it to a running Android emulator or device; it needs the Android SDK and an emulator, which the project does not provide (its android.Dockerfile only builds a release APK).",
       "at": "src/react-native-app/package.json:7"
     },
     {
-      "units": ["react-native-app @src/react-native-app"],
+      "units": ["react-native-app@src/react-native-app"],
       "kind": "starts",
       "why": "iOS surface: `npm run ios` (expo run:ios, in src/react-native-app) needs macOS with Xcode, CocoaPods and an iOS simulator; it cannot start outside macOS.",
       "at": "src/react-native-app/package.json:8"
     },
     {
-      "units": ["react-native-app @src/react-native-app"],
+      "units": ["react-native-app@src/react-native-app"],
       "kind": "tests",
       "why": "No tests: package.json has no test script and the folder holds no test files; CI only builds the APK and the iOS app, and the telemetry tests do not cover this app.",
       "at": "src/react-native-app/package.json:5"

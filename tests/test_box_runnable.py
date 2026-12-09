@@ -313,3 +313,36 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
     assert rows["currency"]["entries"] == ["compose.yaml#services.currency service currency"]
     assert rows["proto"]["entries"] == ["src/proto/Dockerfile image"]
     assert rows["root"]["entries"] == [] and rows["root"]["starts"] == []
+
+
+def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_gap(tmp_path):
+    """`boxes.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
+    v8 verdicts while recording an explicit gap."""
+    from daodan.core import snapshot, visual
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "package.json").write_text('{"name":"web","scripts":{"dev":"vite"}}\n', encoding="utf-8")
+    (project / "index.js").write_text("console.log(1)\n", encoding="utf-8")
+    run_dir = tmp_path / "run"
+    manifest = run_dir / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir(parents=True)
+    snapshot.read_project(project, manifest)
+    (run_dir / "state.json").write_text(json.dumps({"snapshot": "snapshot/manifest.sqlite"}), encoding="utf-8")
+    rpath = runnable.path(manifest)
+
+    # Stale v8 record without category/kind/surfaces must be ignored and surfaced as a gap.
+    rpath.write_text(json.dumps({
+        "schema": boxes.SCHEMA, "box": runnable.NAME, "version": 8, "state": "ran",
+        "output": {"modules": [{"id": "web", "unit": "web", "runnable": True, "type": "web"}]}, "gaps": [],
+    }), encoding="utf-8")
+    assert runnable.recorded(manifest)["state"] == "missing"
+    env_v8 = visual.build_envelope(run_dir, symbols=False)
+    assert any(runnable.FILE in g["reason"] for g in env_v8["gaps"])
+    assert all("runnable" not in e for e in env_v8["entities"] if e.get("type") in ("module", "build", "component"))
+
+    # Truncated/corrupt JSON must likewise be rejected and reported in envelope["gaps"].
+    rpath.write_text('{"schema": "daodan/box/v1", "box": "runnable"', encoding="utf-8")
+    assert runnable.recorded(manifest)["state"] == "missing"
+    env_bad = visual.build_envelope(run_dir, symbols=False)
+    assert any(runnable.FILE in g["reason"] for g in env_bad["gaps"])

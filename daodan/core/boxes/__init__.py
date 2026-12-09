@@ -197,7 +197,7 @@ def recorded(path: Path, box: Box) -> dict:
     except (OSError, ValueError):
         raw = None
     if isinstance(raw, dict) and raw.get("schema") == SCHEMA and raw.get("box") == box.name \
-            and raw.get("state") in STATES:
+            and raw.get("version") == box.version and raw.get("state") in STATES:
         return raw
     return {"schema": SCHEMA, "box": box.name, "state": "missing", "output": None, "gaps": []}
 

@@ -3,7 +3,7 @@
   "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
   "needs": [
     {
-      "units": ["linkding @."],
+      "units": ["linkding@."],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -17,7 +17,7 @@
       }
     },
     {
-      "units": ["linkding @."],
+      "units": ["linkding@."],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -31,7 +31,7 @@
       }
     },
     {
-      "units": ["linkding @."],
+      "units": ["linkding@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -40,7 +40,7 @@
       "declared_in": "Makefile:17"
     },
     {
-      "units": ["linkding @."],
+      "units": ["linkding@."],
       "kind": "tests",
       "surface": null,
       "root": ".",

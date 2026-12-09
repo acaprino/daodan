@@ -186,6 +186,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     # Modules: components, features, external modules and build units, with their own states.
     from daodan.core.boxes import runnable as runnable_box
     runnable_rec = runnable_box.recorded(manifest)
+    if runnable_rec.get("state") == "missing" and runnable_box.path(manifest).exists():
+        gaps.append({"refs": [], "reason": f"{runnable_box.FILE}: unreadable or incompatible version"})
     classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
                    if isinstance(one, dict) and one.get("id")}
                   if runnable_rec.get("state") == "ran" else {})
@@ -1132,7 +1134,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                 return self._fail(error)
             self._send(200, body, "application/json")
 
-        def _fail(self, error: Exception) -> None:
+        def _log_error(self, error: Exception) -> None:
             if sys.stderr is not None:
                 try:
                     traceback.print_exc(file=sys.stderr)
@@ -1140,12 +1142,26 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                     try:
                         sys.stderr.write(f"{type(error).__name__}: {error}\n")
                     except Exception:
-                        pass  # stderr unavailable: still send the 500 JSON response
+                        pass  # stderr unavailable: still answer the client
+
+        def _fail(self, error: Exception) -> None:
+            self._log_error(error)
             self._json(500, {"error": f"errore interno del server ({type(error).__name__})"})
 
         def _authorized(self, query_token: str | None = None) -> bool:
             given = self.headers.get("X-Daodan-Token") or query_token or ""
             return token is None or hmac.compare_digest(given, token)
+
+        def _sse_failure(self, message: str) -> None:
+            try:
+                frame = (
+                    f"event: failure\n"
+                    f"data: {json.dumps({'error': message}, ensure_ascii=False, separators=(',', ':'))}\n\n"
+                ).encode("utf-8")
+                self.wfile.write(frame)
+                self.wfile.flush()
+            except OSError:
+                pass
 
         def _sse(self, producer, query: dict) -> None:
             try:
@@ -1153,10 +1169,21 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
                 first_event, first_data = next(iterator)
             except StopIteration:
                 first_event, first_data = None, None
+            except confinement.ProjectBusy as error:
+                return self._json(503, {"error": str(error)})
             except (ValueError, KeyError, TypeError, OSError) as error:
                 return self._json(400, {"error": str(error)})
             except Exception as error:
                 return self._fail(error)
+            first_frame: bytes | None = None
+            if first_event is not None:
+                try:
+                    first_frame = (
+                        f"event: {first_event}\n"
+                        f"data: {json.dumps(first_data, ensure_ascii=False, separators=(',', ':'))}\n\n"
+                    ).encode("utf-8")
+                except Exception as error:
+                    return self._fail(error)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -1164,15 +1191,41 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             self.send_header("Connection", "close")
             self.end_headers()
             try:
-                if first_event is not None:
-                    self.wfile.write(f"event: {first_event}\ndata: {json.dumps(first_data, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8"))
-                    self.wfile.flush()
-                for event_name, payload in iterator:
-                    self.wfile.write(f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False, separators=(',', ':'))}\n\n".encode("utf-8"))
-                    self.wfile.flush()
-            except OSError:
-                pass
-            self.close_connection = True
+                if first_frame is not None:
+                    try:
+                        self.wfile.write(first_frame)
+                        self.wfile.flush()
+                    except OSError:
+                        return
+                while True:
+                    try:
+                        event_name, payload = next(iterator)
+                    except StopIteration:
+                        break
+                    except (confinement.ProjectBusy, ValueError, KeyError, TypeError, OSError) as error:
+                        self._log_error(error)
+                        self._sse_failure(str(error))
+                        break
+                    except Exception as error:
+                        self._log_error(error)
+                        self._sse_failure(f"errore interno del server ({type(error).__name__})")
+                        break
+                    try:
+                        frame = (
+                            f"event: {event_name}\n"
+                            f"data: {json.dumps(payload, ensure_ascii=False, separators=(',', ':'))}\n\n"
+                        ).encode("utf-8")
+                    except Exception as error:
+                        self._log_error(error)
+                        self._sse_failure(f"errore interno del server ({type(error).__name__})")
+                        break
+                    try:
+                        self.wfile.write(frame)
+                        self.wfile.flush()
+                    except OSError:
+                        break
+            finally:
+                self.close_connection = True
 
         def _json(self, code: int, value) -> None:
             self._send(code, json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), "application/json")

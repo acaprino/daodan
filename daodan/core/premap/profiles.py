@@ -509,15 +509,19 @@ def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dir
 
 def read_files(context) -> dict[str, Any] | None:
     """Reader source (`profiles-files`): multi-directory Kubernetes ConfigMap overlays and unsupported-mechanism gaps."""
+    from daodan.core import file_inventory
+
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     store = getattr(context, "store", None) or {}
-    excluded_paths = sorted(
-        entry["path"] for entry in (store.get("excluded") or ())
-        if isinstance(entry, dict) and isinstance(entry.get("path"), str)
-    )
+    root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
+    excluded_paths = sorted({
+        *(entry["path"] for entry in (store.get("excluded") or ())
+          if isinstance(entry, dict) and isinstance(entry.get("path"), str) and not entry["path"].endswith("/")),
+        *file_inventory.forbidden_paths(store, root),
+    })
     if not files and not excluded_paths:
         return None
-    read_text = context.inventory.text
+    read_text = getattr(getattr(context, "inventory", None), "text", None)
 
     kustomize_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name in KUSTOMIZE_NAMES}
     helm_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name == "Chart.yaml"}

@@ -441,3 +441,32 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     offered = dynamic._proposed(manifest, {})
     assert offered["starts"] == box.merged({}, record)["starts"] and len(offered["starts"]) == 2
     assert offered["starts"][0]["grade"] == "proposto"
+
+
+def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(tmp_path):
+    """Same-root cross-ecosystem modules (`ecosystems` from `module_derive`) get distinct unit_keys in `_units`,
+    `header()` matches them cleanly, and `commands.VERSION == 5` invalidates/drops v4 records."""
+    graph = {"modules": [
+        {"id": "m-php", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["composer.json"],
+         "ecosystems": ["composer"], "toolchains": [{"tool": "php"}]},
+        {"id": "m-js", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["package.json"],
+         "ecosystems": ["npm"], "toolchains": [{"tool": "node"}]},
+    ]}
+    units = box._units(graph)
+    assert units == {"m-php": "demo@.@composer", "m-js": "demo@.@npm"}
+    mods = box._modules(graph)
+    assert {m["tool"] for m in mods} == {"composer", "npm"}
+    asked = {"schema": box.INPUT, "modules": mods, "found": {}, "entries": {}, "evidence": {},
+             "evidence_partial": None}
+    hdr = box.header(asked, "demo@.@composer")
+    assert hdr.startswith("UNIT: demo@.@composer\nroot=.")
+    assert "UNIT: the whole system" not in hdr
+
+    assert box.VERSION == 5
+    manifest = tmp_path / "manifest.sqlite"
+    manifest.write_bytes(b"")
+    old = {"schema": boxes.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
+           "output": {"commands": [], "gaps": []}, "gaps": [], "digest": "stale"}
+    box.path(manifest).write_text(json.dumps(old), encoding="utf-8")
+    assert box.recorded(manifest)["state"] == "missing"
+    assert box.state(manifest, environment={}) == "missing"

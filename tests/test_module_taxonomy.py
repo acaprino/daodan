@@ -159,3 +159,55 @@ def test_from_legacy_type_mapping():
     }
     assert mt.from_legacy_type("engine") is None
     assert mt.from_legacy_type("unknown") is None
+
+
+def test_box_context_benchmark_needed_and_scoped_npm_unit_keys(monkeypatch, tmp_path):
+    """`benchmarks/box-context/needed/*.json` uses canonical `name@root` (no `' @'`), `score` normalizes legacy `' @'`,
+    and `selection._types()` preserves leading `@` on scoped npm packages."""
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    bench_dir = Path(__file__).resolve().parents[1] / "benchmarks" / "box-context"
+    for needed_file in sorted((bench_dir / "needed").glob("*.json")):
+        data = json.loads(needed_file.read_text(encoding="utf-8"))
+        for bucket in ("needs", "gaps"):
+            for entry in data.get(bucket, ()):
+                for unit in entry.get("units", ()):
+                    assert " @" not in unit, f"{needed_file.name}: legacy unit key {unit!r}"
+
+    def load_mod(name: str):
+        spec = importlib.util.spec_from_file_location(f"_bench_{name}", bench_dir / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    import sys
+    sys.path.insert(0, str(bench_dir))
+    try:
+        score_mod = load_mod("score")
+        sel_mod = load_mod("selection")
+    finally:
+        sys.path.remove(str(bench_dir))
+
+    truth = {"needs": [{"units": ["mealie@frontend"], "kind": "starts", "surface": "web"}], "gaps": []}
+    assert score_mod.selection(truth, {"mealie @frontend": "frontend"}, ["mealie @frontend"]) == {
+        "relevant": 1, "relevant_passed": 1, "irrelevant": 0, "irrelevant_passed": 0,
+    }
+    assert score_mod.covered_units({"unit": "mealie @frontend", "surface": "web"}, truth["needs"][0]) == {"mealie@frontend"}
+
+    fake_examples = tmp_path / "examples"
+    (fake_examples / "demo").mkdir(parents=True)
+    (fake_examples / "demo" / "graph.json").write_text(json.dumps({
+        "modules": [
+            {"name": "@scope/web", "root": "packages/web", "tool": "npm",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True},
+        ],
+    }), encoding="utf-8")
+    monkeypatch.setattr(sel_mod.cases, "EXAMPLES", fake_examples)
+    known, right = sel_mod._types(
+        "demo",
+        [{"unit": "@scope/web@packages/web", "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True}],
+        [{"unit": "@scope/web@packages/web", "root": "packages/web"}],
+    )
+    assert (known, right) == (1, 1)

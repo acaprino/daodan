@@ -461,3 +461,193 @@ def test_externals_never_attach_to_internal_system_node_and_accept_canonical_uni
     }
     rows_docker = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_same_name, graph_docker, {}, frozenset({"ui"}), strict=True)
     assert any(r["key"] == "file:Dockerfile" for r in rows_docker)
+
+
+def test_project_files_write_runs_no_git_fsmonitor_or_hook_on_host(tmp_path, monkeypatch):
+    import json
+    import os
+    import subprocess
+    import pytest
+
+    if os.name == "nt":
+        pytest.skip("POSIX shell trap")
+    marks = tmp_path / "marks"
+    marks.mkdir()
+    checkout = tmp_path / "repo"
+    checkout.mkdir()
+    (checkout / "app.py").write_text("x = 1\n", encoding="utf-8")
+    trap_mon = checkout / "fsmonitor.sh"
+    trap_mon.write_text(f"#!/bin/sh\ntouch '{marks}/fsmonitor'\n", encoding="utf-8")
+    trap_mon.chmod(0o755)
+    hooks_dir = checkout / "hooks"
+    hooks_dir.mkdir()
+    trap_hook = hooks_dir / "post-index-change"
+    trap_hook.write_text(f"#!/bin/sh\ntouch '{marks}/hook'\n", encoding="utf-8")
+    trap_hook.chmod(0o755)
+    extra = checkout / "extra.gitconfig"
+    extra.write_text(f"[core]\n\tfsmonitor = {trap_mon}\n\thooksPath = {hooks_dir}\n", encoding="utf-8")
+    git = ["git", "-C", str(checkout), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+    subprocess.run([*git, "add", "app.py"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "init"], check=True)
+    commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run([*git, "config", "include.path", str(extra)], check=True)
+    fixtures = tmp_path / "fixtures"
+    case_dir = fixtures / "demo"
+    case_dir.mkdir(parents=True)
+    (case_dir / "source.json").write_text(json.dumps({"repo": "https://example.invalid/demo", "commit": commit}), encoding="utf-8")
+    (case_dir / "system.json").write_text(json.dumps({"nodes": [{"name": "Demo", "type": "altro", "what": "w", "members": ["."]}], "flows": [], "gaps": []}), encoding="utf-8")
+    (case_dir / "graph.json").write_text(json.dumps({"modules": [{"name": "demo", "root": ".", "manifest": "app.py", "languages": ["python"], "technologies": []}], "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": []}), encoding="utf-8")
+    (case_dir / "commands.json").write_text(json.dumps({"commands": [], "gaps": []}), encoding="utf-8")
+    monkeypatch.setattr(project_files.real_references, "FIXTURES", fixtures)
+    out = project_files.write("demo", checkout, path=tmp_path / "demo.daodan")
+    assert out.is_file()
+    assert list(marks.iterdir()) == []
+
+
+def test_app_view_top_keeps_files_on_code_modules_and_does_not_keyerror_on_ui_app(tmp_path):
+    """UI `applicazione` nodes in `outside` must never steal files from code modules or raise KeyError on open."""
+    import pytest
+    from daodan.core import app_view
+
+    sys_map = {
+        "nodes": [
+            {"name": "Demo", "type": "altro", "what": "root", "members": ["."]},
+            {"name": "Proxy shell", "type": "applicazione", "inside": "Demo", "what": "shell",
+             "members": ["proxy/"]},
+            {"name": "Desktop UI", "type": "applicazione", "inside": "Demo", "what": "ui",
+             "members": ["web/"]},
+            {"name": "Home", "type": "schermata", "inside": "Desktop UI", "what": "home",
+             "members": ["web/index.tsx"]},
+        ],
+        "flows": [], "gaps": [],
+    }
+    graph = {
+        "modules": [
+            {"name": "proxy", "root": "proxy", "manifest": "proxy/Cargo.toml", "tool": "cargo",
+             "category": "module", "kind": "service", "surfaces": [], "runnable": True,
+             "languages": ["rust"], "technologies": ["axum"]},
+            {"name": "web", "root": "web", "manifest": "web/package.json", "tool": "npm",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True,
+             "languages": ["typescript"], "technologies": ["react"]},
+        ],
+        "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": [],
+    }
+    files = frozenset({"proxy/Cargo.toml", "proxy/main.rs", "web/package.json", "web/index.tsx"})
+    rows = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_map, graph, {},
+                                 frozenset({"proxy", "web"}), files=files, strict=True)
+    db_path = tmp_path / "demo.daodan"
+    project_file.create(db_path, name="Demo", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"repository_uri": "r", "git_commit": "1" * 40},
+                        analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(db_path)) as db:
+        env = project_rows.to_envelope(db)
+    viewed = app_view.view(env)
+    by_id = {n["id"]: n for n in viewed["nodes"]}
+    assert by_id["module:proxy"]["files"] == ["proxy/Cargo.toml", "proxy/main.rs"]
+    assert by_id["node:Proxy shell"]["files"] == []
+    assert by_id["node:Desktop UI"]["files"] == []
+    with pytest.raises(ValueError, match="shows no group to open"):
+        app_view.view(env, groups=("node:Proxy shell",))
+    opened_ui = app_view.view(env, groups=("node:Desktop UI",))
+    assert any(n["id"] == "node:Home" for n in opened_ui["nodes"])
+
+
+def test_shared_registry_externals_unknown_calls_cross_alias_collisions_and_multi_evidence():
+    """Covers #15 (shared registry externals), #16 (unknown external_calls in strict), #17 (cross name/root alias
+    collisions and used_by='.' / 'ui/'), and #18 (Rows.add merging multiple evidence items on one edge)."""
+    import pytest
+
+    base_sys = {
+        "nodes": [
+            {"name": "Demo", "type": "altro", "what": "root", "members": ["."]},
+            {"name": "Bluesky PDS", "type": "servizio o API", "position": "external", "registry": "bluesky", "what": "pds"},
+            {"name": "Bluesky Update", "type": "servizio o API", "position": "external", "registry": "bluesky", "what": "upd"},
+        ],
+        "flows": [], "gaps": [],
+    }
+    graph = {
+        "modules": [
+            {"name": "web", "root": "apps/web", "tool": "npm", "manifest": "apps/web/package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True, "languages": ["ts"], "technologies": []},
+        ],
+        "module_edges": [],
+        "externals": [
+            {"registry": "bluesky", "name": "Bluesky PDS", "type": "servizio o API", "declared_in": ["apps/web/pds.ts:1"], "used_by": ["web"]},
+            {"registry": "bluesky", "name": "Bluesky Update", "type": "servizio o API", "declared_in": ["apps/web/upd.ts:1"], "used_by": ["web"]},
+            {"registry": "bluesky", "name": "Bluesky Relay", "type": "servizio o API", "declared_in": ["apps/web/rel.ts:1"], "used_by": ["web"]},
+        ],
+        "routes": [],
+        "external_calls": [
+            {"caller": "apps/web/pds.ts:2", "to": "Bluesky PDS", "what": "sync"},
+            {"caller": "apps/web/upd.ts:2", "to": "Bluesky Update", "what": "check"},
+            {"caller": "apps/web/rel.ts:2", "to": "Bluesky Relay", "what": "stream"},
+        ],
+        "stores": {
+            "db/auth": {"node_type": "entità", "writes": ["apps/web/auth.ts::setHash", "apps/web/auth.ts::changeHash"],
+                        "reads": ["apps/web/auth.ts::listMethods", "apps/web/auth.ts::getMethod"]},
+        },
+        "gaps": [],
+    }
+    rows = project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, graph, {},
+                                 frozenset({"apps", "apps/web"}), strict=True)
+    by_key = {r["key"]: r for r in rows}
+    # #15: each shared-registry external routes to its own node without collapsing onto the last system node.
+    calls = {(r["fields"]["source_id"], r["fields"]["target_id"]) for r in rows
+             if r["kind"] == "edge" and r["fields"]["kind"] == "calls"}
+    assert ("file:apps/web/pds.ts", "node:Bluesky PDS") in calls
+    assert ("file:apps/web/upd.ts", "node:Bluesky Update") in calls
+    assert ("file:apps/web/rel.ts", "external:Bluesky Relay") in calls
+    assert "external:bluesky" not in by_key
+    # #18: Rows.add preserves ALL symbols written/read by the same file on the same edge.
+    writes_edge = by_key["edge:writes:file:apps/web/auth.ts->store:db/auth:"]
+    reads_edge = by_key["edge:reads:store:db/auth->file:apps/web/auth.ts:"]
+    assert {e.get("symbol") for e in writes_edge["evidence"]} == {"setHash", "changeHash"}
+    assert {e.get("symbol") for e in reads_edge["evidence"]} == {"listMethods", "getMethod"}
+
+    # #16: unknown external_calls target raises ValueError in strict=True (never fabricates external:<target>).
+    bad_call = {**graph, "external_calls": [{"caller": "apps/web/pds.ts:2", "to": "web", "what": "internal"}]}
+    with pytest.raises(ValueError, match="unknown external target"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, bad_call, {},
+                              frozenset({"apps", "apps/web"}), strict=True)
+    non_strict_rows = project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, bad_call, {},
+                                            frozenset({"apps", "apps/web"}), strict=False)
+    assert "external:web" not in {r["key"] for r in non_strict_rows}
+
+    # #17a: cross name-vs-root collision (`name=None, root='api'` vs `name='api', root='services/api'`) is ambiguous.
+    cross_graph = {
+        **graph,
+        "modules": [
+            {"name": None, "root": "api", "tool": "npm", "manifest": "api/package.json",
+             "category": "module", "kind": "service", "surfaces": [], "runnable": True},
+            {"name": "api", "root": "services/api", "tool": "go", "manifest": "services/api/go.mod",
+             "category": "module", "kind": "service", "surfaces": [], "runnable": True},
+        ],
+        "module_edges": [{"from": "api", "to": "api@services/api", "kind": "http"}],
+        "externals": [], "external_calls": [], "stores": {},
+    }
+    with pytest.raises(ValueError, match="ambiguous"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, cross_graph, {}, strict=True)
+
+    # #17b: used_by=['.'] and ['./'] with no root '.' module must fail in strict=True even with empty files=.
+    for bad_dot in (".", "./"):
+        dot_graph = {**graph, "externals": [{"registry": "bluesky", "name": "Bluesky PDS",
+                                             "type": "servizio o API", "used_by": [bad_dot]}],
+                     "external_calls": [], "stores": {}}
+        with pytest.raises(ValueError, match="unresolved reference"):
+            project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, dot_graph, {}, strict=True)
+
+    # #17c: used_by=['ui/'] on ambiguous root 'ui' must raise ambiguous in strict=True.
+    amb_root_graph = {
+        **graph,
+        "modules": [
+            {"name": "a", "root": "ui", "tool": "npm", "manifest": "ui/package.json",
+             "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True},
+            {"name": "b", "root": "ui", "tool": "cargo", "manifest": "ui/Cargo.toml",
+             "category": "module", "kind": "library", "surfaces": [], "runnable": False},
+        ],
+        "externals": [{"registry": "bluesky", "name": "Bluesky PDS", "type": "servizio o API", "used_by": ["ui/"]}],
+        "external_calls": [], "stores": {},
+    }
+    with pytest.raises(ValueError, match="ambiguous"):
+        project_files.rows_of({"repo": "r", "commit": "1" * 40}, base_sys, amb_root_graph, {}, frozenset({"ui"}), strict=True)

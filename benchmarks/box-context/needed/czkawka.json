@@ -39,7 +39,7 @@
       "declared_in": "czkawka_gui/README.md:104"
     },
     {
-      "units": ["cedinia @cedinia"],
+      "units": ["cedinia@cedinia"],
       "kind": "starts",
       "surface": "desktop",
       "root": ".",
@@ -48,7 +48,7 @@
       "declared_in": "cedinia/TMP_INSTALL.md:40"
     },
     {
-      "units": ["cedinia @cedinia"],
+      "units": ["cedinia@cedinia"],
       "kind": "starts",
       "surface": "desktop",
       "root": ".",
@@ -84,7 +84,7 @@
       "declared_in": "czkawka_cli/README.md:23"
     },
     {
-      "units": ["czkawka_cli", "czkawka_gui", "krokiet", "cedinia @cedinia"],
+      "units": ["czkawka_cli", "czkawka_gui", "krokiet", "cedinia@cedinia"],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -93,7 +93,7 @@
       "declared_in": "justfile:333"
     },
     {
-      "units": ["czkawka_cli", "czkawka_gui", "krokiet", "cedinia @cedinia"],
+      "units": ["czkawka_cli", "czkawka_gui", "krokiet", "cedinia@cedinia"],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -104,7 +104,7 @@
   ],
   "gaps": [
     {
-      "units": ["cedinia @cedinia"],
+      "units": ["cedinia@cedinia"],
       "kind": "starts",
       "why": "The Android surface (`just android`: cargo apk build, adb install, adb shell am start) needs the Android SDK and NDK, cargo-apk, keystores and a connected device or emulator; it cannot be started without them.",
       "at": "justfile:442"

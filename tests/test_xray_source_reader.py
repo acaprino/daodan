@@ -1013,6 +1013,25 @@ class SourceGraphTests(unittest.TestCase):
         self.assertNotIn({"source": "app.ts", "target": "lib/core.ts"}, before["imports"])
         self.assertEqual(after, before)
 
+    def test_graph_packet_never_opens_suspect_file_through_symlink_or_gitignore(self):
+        write(self.root, "sub/my_secret.py", "def helper():\n    return 1\n")
+        self.manifest = read_manifest(self.root)
+        outside = Path(tempfile.mkdtemp(prefix="xray-outside-"))
+        self.addCleanup(lambda: shutil.rmtree(outside, ignore_errors=True))
+        ext_file = write(outside, "my_secret.py", "TOKEN = 'ghp_9f8e7d6c5b4a3210fedcba9876543210abcd'\n")
+        shutil.rmtree(self.root / "sub")
+        try:
+            os.symlink(outside, self.root / "sub", target_is_directory=True)
+        except OSError:
+            self.skipTest("directory symlinks unavailable on this host")
+        linked = self.root / "sub" / "my_secret.py"
+        with source_must_not_open([linked, ext_file]):
+            packet = self.graph(["leaf.py"])
+        self.assertEqual(packet["coverage"]["sub/my_secret.py"]["status"], "excluded")
+        with source_must_not_open([linked, ext_file]):
+            with self.assertRaises(ValueError):
+                self.graph(["sub/my_secret.py"])
+
 
 if __name__ == "__main__":
     unittest.main()

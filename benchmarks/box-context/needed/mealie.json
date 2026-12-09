@@ -3,7 +3,7 @@
   "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
   "needs": [
     {
-      "units": ["mealie @."],
+      "units": ["mealie@."],
       "kind": "starts",
       "surface": null,
       "root": ".",
@@ -12,7 +12,7 @@
       "declared_in": "mise.toml:86"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -21,7 +21,7 @@
       "declared_in": "mise.toml:175"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "starts",
       "surface": "web",
       "root": "frontend",
@@ -30,7 +30,7 @@
       "declared_in": "mise.toml:178"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "starts",
       "surface": "web",
       "root": "frontend",
@@ -39,7 +39,7 @@
       "declared_in": "frontend/package.json:6"
     },
     {
-      "units": ["mealie @."],
+      "units": ["mealie@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -48,7 +48,7 @@
       "declared_in": "mise.toml:102"
     },
     {
-      "units": ["mealie @."],
+      "units": ["mealie@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -57,7 +57,7 @@
       "declared_in": "mise.toml:105"
     },
     {
-      "units": ["mealie @."],
+      "units": ["mealie@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -66,7 +66,7 @@
       "declared_in": "AGENTS.md:109"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -75,7 +75,7 @@
       "declared_in": "mise.toml:196"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "tests",
       "surface": null,
       "root": "frontend",
@@ -84,7 +84,7 @@
       "declared_in": "frontend/package.json:14"
     },
     {
-      "units": ["mealie @frontend"],
+      "units": ["mealie@frontend"],
       "kind": "tests",
       "surface": null,
       "root": "frontend",

@@ -3,7 +3,7 @@
   "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
   "needs": [
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "webview",
       "root": ".",
@@ -12,7 +12,7 @@
       "declared_in": "package.json:14"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "webview",
       "root": ".",
@@ -21,7 +21,7 @@
       "declared_in": "Makefile:69"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "webview",
       "root": ".",
@@ -35,7 +35,7 @@
       }
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -44,7 +44,7 @@
       "declared_in": "package.json:14"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -53,7 +53,7 @@
       "declared_in": "Makefile:69"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "starts",
       "surface": "web",
       "root": ".",
@@ -62,7 +62,7 @@
       "declared_in": "Makefile:73"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -71,7 +71,7 @@
       "declared_in": "package.json:16"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
@@ -80,7 +80,7 @@
       "declared_in": "Makefile:79"
     },
     {
-      "units": ["simplenote @."],
+      "units": ["simplenote@."],
       "kind": "tests",
       "surface": null,
       "root": ".",
