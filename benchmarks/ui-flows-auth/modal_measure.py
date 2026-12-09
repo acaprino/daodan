@@ -193,7 +193,6 @@ def inside(case: str) -> dict:
 
 
 if modal is not None and __name__ != "__main__":
-    import inspect
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     REPO = HERE.parents[1]
@@ -212,9 +211,8 @@ if modal is not None and __name__ != "__main__":
     def _measured(case: str) -> dict:
         """One project in a VM of its own: the driver's `RESULT`, or the `error` that stopped it."""
         boxes = modal.App.lookup("daodan-ui-flows-auth-boxes", create_if_missing=True)
-        vm = ({"runtime": "vm"} if "runtime" in inspect.signature(modal.Sandbox.create).parameters
-              else {"experimental_options": {"vm_runtime": True}})
-        box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=3600, **vm)
+        # `runtime` is named outright: on Python 3.14 reading the signature of `modal.Sandbox.create` raises (1.7.0).
+        box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
         result, pending, code, said = None, "", None, ""
         try:
             process = box.exec("env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
