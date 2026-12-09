@@ -245,6 +245,28 @@ L'elenco chiuso `SURFACES` (definito in [`daodan/core/registry_build.py`](../dao
   3. **Unità di supporto (`category: "support"`):** non ha alcun obbligo di comandi (`0` comandi è lo stato normale; eventuali comandi dichiarati si conservano). Un modulo con `kind: "workspace"` **non può mai** essere `unit` di un comando `starts`: i comandi radice che alzano più servizi usano `whole_system: true, unit: null` oppure `targets: ["<unit_key_1>", "<unit_key_2>"]`.
   4. **Citazioni verificabili:** un comando `dichiarato` (`source` in `{"ci", "project", "convention"}`) deve citare `declared_in` (`path:line` non vuota) e `has` (sottostringa reale presente entro ±3 righe); un comando `proposto` (`source: "proposal"`, `grade: "proposto"`) non ha `declared_in`, ma cita `rests_on` (lista di luoghi reali) e `why`.
 
+**Forma di `commands.json`.** Il file ha esattamente otto campi: `schema` (`daodan/real-commands-expected/v1`), `case`, `commit`, `made` (la data di scrittura), `commands`, `environment`, `logins` e `gaps`; una lista senza voci è `[]`. I campi sotto sono quelli che `strict_commands_shape` controlla; una voce può portarne altri descrittivi (`before`, `port`, `note`, ...). Un esempio intero è in §8.2.
+
+| Campo di un comando (`commands[]`) | Regola |
+| --- | --- |
+| `kind` | `tests`, `starts`, `builds`, `prepares` o `debug`. |
+| `unit` | Il modulo del comando, con il suo `unit_key`; `null` solo con `whole_system: true`. |
+| `targets` | Facoltativo: i moduli su cui il comando agisce. Contano come `unit` per le regole 1 e 2. |
+| `root`, `argv` | La cartella da cui si lancia e le parole del comando, una per elemento, senza operatori di shell. `argv` è vuoto solo accanto a un `launcher`. |
+| `source`, `grade` | `ci` (lo scrive un workflow di CI) o `project` (lo scrive un altro file del progetto), oppure `convention` (il comando proprio dello strumento, come `cargo test` dove c'è un `Cargo.toml`): tutti con `grade: "dichiarato"`. `proposal` va con `grade: "proposto"`. |
+| `declared_in`, `has`, oppure `rests_on`, `why` | Le citazioni della regola 4. Per `convention`, `declared_in` è la riga del manifest che rende valido il comando. |
+| `runner`, `scope` | `runner` è obbligatorio per `tests` (lo strumento di test); `scope`, facoltativo, è `unit`, `integration` o `ui`. |
+| `surface`, `interface` | Facoltativi: una delle 7 superfici (§5.4) e il nome di un nodo di `system.json`. |
+| `needs.env[].name` | Ogni variabile che il comando chiede compare in `environment`. |
+| `what`, `in_daodan` | Una frase su che cosa fa il comando; `in_daodan` è sempre `"not measured"` (un riferimento non è un'esecuzione di Daodan). |
+
+- **Lacuna (`gaps[]`):** `class`, `what` e `why` sono obbligatori; `unit`, quando c'è, è un modulo. Le classi sono quindici:
+  - sui comandi: `no_tests`, `no_unit_tests`, `no_ui_tests`, `not_started`, `no_start_outside_containers`, `no_debug`, `other_kind` (script che non sono di nessuno dei cinque `kind`, come lint o release), `port_not_declared`;
+  - su ambiente e accesso: `environment_file`, `secret_in_source`, `no_login`, `no_test_account`, `external_account_required`;
+  - sul perimetro: `outside_repository` (serve qualcosa che sta fuori dal repository), `not_established` (la lettura non ha potuto stabilirlo).
+- **Variabile (`environment[]`):** una voce per `name`, con `secret` e `required` (booleani), `read_in` (dove il codice la legge), `default_in` (un luogo o `null`), `units` (i moduli che la usano) e `what`. `used_for` sta tra `tests`, `starts`, `builds`, `prepares`, `debug` e `release`. Ogni voce di `set_in` ha `where` (`ci`, `compose`, `dockerfile`, `deployment`, `template`, `env file`, `script`, `docs`) e `how` (`literal`, `secret`, `variable`, `reference`, `empty`). Di un segreto si scrivono il nome e la riga, mai il valore.
+- **Accesso (`logins[]`):** `method` (`form`, `external provider`, `token`, `basic`, `api key`, `certificate`), `at` e `has` (la riga dell'accesso e il suo testo), `what`, e `account` con `from` (`seed`, `fixture`, `registration`, `external`, `none`) ed `env` (variabili elencate in `environment`). `unit` è un modulo, oppure `null` con `external` uguale al nome di un nodo di `system.json`; `interface` è `null` o il nome di un nodo.
+
 ### 5.6 Proprietà nel grafo della mappa, nel `.daodan` e nei moduli logici (`codebase-modules.json`)
 
 - **Nel modello unificato dei nodi ([`node_model.py`](../daodan/core/node_model.py) e SQLite `.daodan`):**
@@ -402,7 +424,63 @@ L'esempio mostra solo i due campi che questa guida descrive. Un `graph.json` che
 }
 ```
 
-### 8.2 Tabella degli errori frequenti (Anti-pattern → Regola corretta)
+### 8.2 Esempio di `commands.json` (lo stesso progetto di §8.1)
+
+La radice `acme-root` è un `workspace`: il suo script `dev` è del sistema intero e nomina in `targets` i due moduli che avvia, così `@acme/web` e `acme-api` hanno il loro `starts`. I tre comandi `tests` coprono i tre moduli di prodotto; gli script di lint della radice sono una lacuna `other_kind`.
+
+```json
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "acme",
+  "commit": "<commit di source.json>",
+  "made": "2026-12-09",
+  "commands": [
+    {
+      "kind": "starts", "unit": null, "whole_system": true, "targets": ["@acme/web", "acme-api"],
+      "root": ".", "argv": ["pnpm", "dev"],
+      "source": "project", "grade": "dichiarato", "declared_in": "package.json:6", "has": "\"dev\"",
+      "what": "Starts the web application and the API together for local work.", "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests", "unit": "@acme/web", "root": ".", "argv": ["pnpm", "--filter", "@acme/web", "test"],
+      "runner": "playwright", "scope": "ui", "surface": "web",
+      "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:24", "has": "pnpm --filter @acme/web test",
+      "what": "Runs the browser tests of the web application.", "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests", "unit": "acme-api", "root": "services/api", "argv": ["uv", "run", "pytest"],
+      "runner": "pytest", "scope": "integration",
+      "source": "convention", "grade": "dichiarato", "declared_in": "services/api/pyproject.toml:21", "has": "pytest",
+      "needs": {"env": [{"name": "DATABASE_URL", "at": "services/api/app/settings.py:8"}]},
+      "what": "Runs the API tests against a PostgreSQL database.", "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests", "unit": "@acme/shared", "root": "packages/shared", "argv": ["vitest", "--run"],
+      "runner": "vitest", "scope": "unit",
+      "source": "project", "grade": "dichiarato", "declared_in": "packages/shared/package.json:8", "has": "vitest --run",
+      "what": "Runs the unit tests of the shared schemas.", "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "DATABASE_URL", "secret": true, "required": true, "units": ["acme-api"], "used_for": ["starts", "tests"],
+      "read_in": "services/api/app/settings.py:8", "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:31", "how": "secret"}],
+      "what": "Connection string of the PostgreSQL database the API reads and writes."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind", "unit": "acme-root",
+      "what": "The root scripts lint and typecheck.",
+      "why": "Lint and type checks are none of the five kinds."
+    }
+  ]
+}
+```
+
+### 8.3 Tabella degli errori frequenti (Anti-pattern → Regola corretta)
 
 | Anti-pattern frequente | Perché è sbagliato | Correzione normativa |
 | --- | --- | --- |
