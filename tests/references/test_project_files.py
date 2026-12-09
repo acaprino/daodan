@@ -514,7 +514,7 @@ def test_app_view_top_keeps_files_on_code_modules_and_does_not_keyerror_on_ui_ap
         "nodes": [
             {"name": "Demo", "type": "altro", "what": "root", "members": ["."]},
             {"name": "Proxy shell", "type": "applicazione", "inside": "Demo", "what": "shell",
-             "members": ["proxy/"]},
+             "members": ["proxy/main.rs"]},
             {"name": "Desktop UI", "type": "applicazione", "inside": "Demo", "what": "ui",
              "members": ["web/"]},
             {"name": "Home", "type": "schermata", "inside": "Desktop UI", "what": "home",
@@ -531,7 +531,9 @@ def test_app_view_top_keeps_files_on_code_modules_and_does_not_keyerror_on_ui_ap
              "category": "module", "kind": "app", "surfaces": ["web"], "runnable": True,
              "languages": ["typescript"], "technologies": ["react"]},
         ],
-        "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": [],
+        "module_edges": [], "externals": [], "routes": [], "external_calls": [],
+        "stores": {"cfg": {"node_type": "entità", "writes": ["proxy/main.rs"], "reads": ["proxy/Cargo.toml"]}},
+        "gaps": [],
     }
     files = frozenset({"proxy/Cargo.toml", "proxy/main.rs", "web/package.json", "web/index.tsx"})
     rows = project_files.rows_of({"repo": "r", "commit": "1" * 40}, sys_map, graph, {},
@@ -544,7 +546,7 @@ def test_app_view_top_keeps_files_on_code_modules_and_does_not_keyerror_on_ui_ap
         env = project_rows.to_envelope(db)
     viewed = app_view.view(env)
     by_id = {n["id"]: n for n in viewed["nodes"]}
-    assert by_id["module:proxy"]["files"] == ["proxy/Cargo.toml", "proxy/main.rs"]
+    assert sorted(by_id["module:proxy"]["files"]) == ["proxy/Cargo.toml", "proxy/main.rs"]
     assert by_id["node:Proxy shell"]["files"] == []
     assert by_id["node:Desktop UI"]["files"] == []
     with pytest.raises(ValueError, match="shows no group to open"):
