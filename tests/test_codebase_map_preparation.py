@@ -326,6 +326,32 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
+def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile():
+    """solid-hackernews, qwik-city-movies, next-subscriptions (`benchmarks/pnpm-version`): no `packageManager`, a
+    lockfile of format 6.0, which the newest pnpm, corepack's default, refuses (ERR_PNPM_BROKEN_LOCKFILE). pnpm 8
+    becomes corepack's default before the restore. A folder that names its pnpm, a lockfile the default reads, and
+    folders that would need two defaults change nothing."""
+    default = "corepack install -g pnpm@8 >&2 || echo 'DAODAN-MISSING pnpm@8' >&2; "
+
+    def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
+        return preparation.node_prepare(files, lambda rel: manifest if rel.endswith(".json") else (
+            "lockfileVersion: '6.0'\n\nimporters:\n  .: {}\n" if rel in old else "lockfileVersion: '9.0'\n"))["lines"]
+
+    [line] = lines(["package.json", "pnpm-lock.yaml"])
+    assert f"{preparation.COREPACK}; {default}{preparation.COREPACK}; for f in '.'; do" in line
+    assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
+    for others in (lines(["package.json", "pnpm-lock.yaml"], old=()),
+                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
+                   lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])):
+        assert all("corepack install -g" not in line for line in others)
+    assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
+    assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
+    assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4
+    assert preparation.missing("DAODAN-MISSING pnpm@8") == [{
+        "kind": "toolchain_unavailable", "tool": "pnpm", "version": "8",
+        "detail": "pnpm 8: the preparation could not install it (its output is in the run's log)"}]
+
+
 def test_pnpm_and_yarn_run_a_corepack_with_npms_current_key_and_none_installed_is_a_gap(tmp_path):
     """mix-infra-gha on Node 20.18.1: the corepack a Node ships may predate npm's registry key of January 2025
     ("Cannot find matching keyid"), and from Node 25 none ships. The line installs one with the Node's own npm,

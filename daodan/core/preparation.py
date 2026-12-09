@@ -672,6 +672,40 @@ def rebuild(manager: str, folders: list[str]) -> str:
             f" || {_report(manager, 'GENERATE')}; done; true")
 
 
+# A lockfile's format (`lockfileVersion`, its major) -> the pnpm line that writes it, for a folder that names no pnpm:
+# pnpm 8 writes 6.0, pnpm 9 and later 9.0, and the newest pnpm, corepack's default, reads 9 alone
+# (ERR_PNPM_BROKEN_LOCKFILE). Hand-written, one row: corepack reads `packageManager` and `devEngines.packageManager`
+# only; Renovate maps a lockfile to a pnpm range (`getConstraintFromLockFile`) only when it writes one, and its
+# extraction, which is what Daodan runs, gives `extractedConstraints` for npm and Yarn alone (`docs/upstream-gaps.md`).
+# Measured: 3 of the 30 pnpm projects of `examples/` (`benchmarks/pnpm-version`).
+PNPM_LOCKS = {"6": "8"}
+
+
+def pnpm_lock_version(text: str) -> str | None:
+    """`lockfileVersion` of a `pnpm-lock.yaml`, from the YAML parser's events, without building its packages: the
+    top-level key of the last document (the lockfile itself, where pnpm writes one of its own before it). None where
+    the text is no lockfile."""
+    import yaml
+    depth, key, found = 0, None, None
+    try:
+        for event in yaml.parse(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+            if isinstance(event, yaml.DocumentStartEvent):
+                found = None
+            elif isinstance(event, (yaml.MappingStartEvent, yaml.SequenceStartEvent)):
+                depth += 1
+            elif isinstance(event, (yaml.MappingEndEvent, yaml.SequenceEndEvent)):
+                depth -= 1
+                key = None if depth == 1 else key  # the value of a top-level key ended
+            elif depth == 1 and key is None:
+                key = getattr(event, "value", "")
+            elif depth == 1:
+                found, key = (event.value if key == "lockfileVersion" and isinstance(event, yaml.ScalarEvent)
+                              else found), None
+    except yaml.YAMLError:
+        return None
+    return found
+
+
 NODE_REGISTRIES = ("registry.npmjs.org", "registry.yarnpkg.com")  # npm's, under its two names
 # Yarn 2 and later read the proxy from their own settings, never from HTTPS_PROXY.
 YARN_PROXY = ('if [ -n "${HTTPS_PROXY:-}" ]; then export YARN_HTTPS_PROXY="$HTTPS_PROXY"'
@@ -904,7 +938,17 @@ def node_prepare(files, read, stated=()) -> dict:
     plan: dict[str, list[str]] = {}
     for manager, folders, _unlocked in found:
         plan[manager] = sorted(plan.get(manager, []) + folders)
+    # The pnpm folders that name no pnpm run corepack's default, the newest: where their lockfiles are all of one
+    # older format (`PNPM_LOCKS`), the pnpm that reads it becomes the default (`corepack install -g`, kept in HOME).
+    asked = {PNPM_LOCKS.get((pnpm_lock_version(read(posixpath.normpath(f"{folder}/pnpm-lock.yaml"))) or "")
+                            .partition(".")[0])
+             for manager, folders, unlocked in found if manager == "pnpm" and not unlocked
+             for folder in folders if folder not in named}
+    pnpm = asked.pop() if len(asked) == 1 else None
+    default = (f"{COREPACK}; corepack install -g pnpm@{pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{pnpm}' >&2; "
+               if pnpm else "")
     lines = [(f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+             + (default if manager == "pnpm" and not unlocked else "")
              + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, folders, unlocked)
              for manager, folders, unlocked in found]
     gaps = list(local)

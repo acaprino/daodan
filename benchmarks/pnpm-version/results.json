@@ -1,0 +1,260 @@
+{
+ "examples": 238,
+ "with_root_pnpm_lock": 30,
+ "cases": {
+  "default": [
+   "astro-paper",
+   "bluesky-social-app",
+   "pot-desktop"
+  ],
+  "named": [
+   "beekeeper-studio",
+   "blueprint",
+   "chakra-ui",
+   "clash-verge-rev",
+   "dokploy",
+   "ecopaste",
+   "elk",
+   "graphiql",
+   "heroui",
+   "hono",
+   "hoppscotch",
+   "karakeep",
+   "koel",
+   "ladle",
+   "pake",
+   "pocket-id",
+   "polar",
+   "radix-themes",
+   "react-email",
+   "rn-template-obytes",
+   "sveltekit-realworld",
+   "tailwind-merge",
+   "zustand"
+  ],
+  "old_lockfile": [
+   "next-subscriptions",
+   "qwik-city-movies",
+   "solid-hackernews"
+  ],
+  "engines": [
+   "umami"
+  ]
+ },
+ "projects": {
+  "astro-paper": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "default"
+  },
+  "beekeeper-studio": {
+   "packageManager": "pnpm@12.22.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "blueprint": {
+   "packageManager": "pnpm@12.21.0",
+   "engines_pnpm": "12.21.0",
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "bluesky-social-app": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": {
+    "name": "pnpm",
+    "version": "12.16.1",
+    "onFail": "warn"
+   },
+   "lockfileVersion": "9.0",
+   "case": "default"
+  },
+  "chakra-ui": {
+   "packageManager": "pnpm@12.21.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "clash-verge-rev": {
+   "packageManager": "pnpm@12.25.1",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "dokploy": {
+   "packageManager": "pnpm@10.34.9",
+   "engines_pnpm": ">=9.12.0",
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "ecopaste": {
+   "packageManager": "pnpm@10.33.1",
+   "engines_pnpm": ">=10",
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "elk": {
+   "packageManager": "pnpm@11.6.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "graphiql": {
+   "packageManager": "pnpm@10.34.5",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "heroui": {
+   "packageManager": "pnpm@10.34.9",
+   "engines_pnpm": ">=10.x",
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "hono": {
+   "packageManager": "pnpm@12.6.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "hoppscotch": {
+   "packageManager": "pnpm@10.34.5",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "karakeep": {
+   "packageManager": "pnpm@11.28.9",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "koel": {
+   "packageManager": "pnpm@10.32.1",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "ladle": {
+   "packageManager": "pnpm@11.9.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "next-subscriptions": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "6.0",
+   "case": "old_lockfile"
+  },
+  "pake": {
+   "packageManager": "pnpm@10.26.2",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "pocket-id": {
+   "packageManager": "pnpm@11.28.3+sha512.d49760a13b1755948775a5d4cb1bc4ba871ff2dc941adf851630d044ed722f9b5be8be57bef93166098c80c706bd612c282d05526dd1d0ae660188c086820f35",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "polar": {
+   "packageManager": "pnpm@12.8.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "pot-desktop": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "default"
+  },
+  "qwik-city-movies": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "6.0",
+   "case": "old_lockfile"
+  },
+  "radix-themes": {
+   "packageManager": "pnpm@10.0.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "react-email": {
+   "packageManager": "pnpm@12.18.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "rn-template-obytes": {
+   "packageManager": "pnpm@10.12.3",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "solid-hackernews": {
+   "packageManager": null,
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "6.0",
+   "case": "old_lockfile"
+  },
+  "sveltekit-realworld": {
+   "packageManager": "pnpm@10.20.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "tailwind-merge": {
+   "packageManager": "pnpm@12.21.0",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  },
+  "umami": {
+   "packageManager": null,
+   "engines_pnpm": "12.3.4",
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "engines"
+  },
+  "zustand": {
+   "packageManager": "pnpm@11.3.0+sha512.2c403d6594527287672b1f7056343a1f7c3634036a67ffabfcc2b3d7595d843768f8787148d1b57cf7956c90606bbd192857c363af19e96d2d0ec9ec5741d215",
+   "engines_pnpm": null,
+   "devEngines_packageManager": null,
+   "lockfileVersion": "9.0",
+   "case": "named"
+  }
+ }
+}
