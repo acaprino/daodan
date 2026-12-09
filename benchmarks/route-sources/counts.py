@@ -32,15 +32,21 @@ def compare(source: list[dict], noir: list[dict], schema) -> dict:
     routes the source binds to a function Noir does not bind with that method; `same_function_other_path`, those where both bind the same
     function with that method under different paths (the one sample says whose path the application serves)."""
     ours, theirs = bound(source, schema), bound(noir, schema)
-    functions = lambda found: {(method, symbol) for method, _, symbol in found}  # noqa: E731
-    our_functions, their_functions = functions(ours), functions(theirs)
-    other_path = sorted(([m, p, s] for m, p, s in ours if (m, s) in their_functions and (m, p, s) not in theirs), key=str)
+
+    def known(route: tuple, others: set[tuple], same_path: bool) -> bool:
+        """Whether `others` binds the function of `route` with its method (a row with no method, as Django writes a function view,
+        answers any method, and is answered by any), under its path when `same_path`."""
+        method, path, symbol = route
+        return any(s == symbol and (not same_path or p == path) and (method is None or m is None or m == method)
+                   for m, p, s in others)
+    same = [r for r in ours if known(r, theirs, True)]
+    other_path = sorted((list(r) for r in ours if not known(r, theirs, True) and known(r, theirs, False)), key=str)
     return {"source_rows": len(source), "source_bound": len(ours), "noir_rows": len(noir), "noir_bound": len(theirs),
-            "same_route_and_function": len(ours & theirs), "same_function_other_path": len(other_path),
+            "same_route_and_function": len(same), "same_function_other_path": len(other_path),
             "source_gaps": dict(Counter(cause(row["gap"]) for row in source if row.get("gap")).most_common()),
             "noir_gaps": sum(1 for row in noir if row.get("gap")),
-            "only_source": sorted(([m, p, s] for m, p, s in ours if (m, s) not in their_functions), key=str),
-            "only_noir": sorted(([m, p, s] for m, p, s in theirs if (m, s) not in our_functions), key=str),
+            "only_source": sorted((list(r) for r in ours if not known(r, theirs, False)), key=str),
+            "only_noir": sorted((list(r) for r in theirs if not known(r, ours, False)), key=str),
             "other_path": other_path}
 
 

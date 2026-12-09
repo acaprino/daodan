@@ -153,6 +153,32 @@ def _secret_env(project: Path, user_vars) -> dict[str, str]:
 CONDITIONS = ("static", "resolved", "dynamic")
 
 
+def chosen(stated: dict, project: Path, roots: list[str]) -> list[dict]:
+    """The choices a person makes in the App for the `starts` slot of each folder (`commands.chosen`'s entries), as this measure assumes
+    them: the value the person wrote for each variable she wrote one for (`dynamic.USER_ENV`), else the tracked `.env` file of that folder
+    where the pre-map has one for the variable. Without a choice the resolver gives neither (`dynamic.variables_of`): only the CI's and the
+    example files' values, which `resolved` and `dynamic` have anyway."""
+    from daodan.core import commands, container, dynamic
+    try:
+        tracked = container.tracked(project)
+    except (container.Gap, OSError):
+        tracked = {}
+    held = commands.env_values(str(project))
+    out = []
+    for root in roots:
+        values = held.get(commands.env_slot_key("starts", root)) or {}
+        bundle = dynamic.variables_of(stated, project, "starts", root, user_values=values, tracked=tracked)
+        env = {}
+        for item in bundle.get("items") or ():
+            if item["name"] in values:
+                env[item["name"]] = dynamic.USER_ENV
+            elif own := [o["id"] for o in item.get("options") or () if o["kind"] == "dotenv" and not o.get("other_folder")]:
+                env[item["name"]] = own[-1]
+        if env:
+            out.append({"kind": "starts", "root": root, "env": env})
+    return out
+
+
 def derived(manifest: Path, project: Path, source, condition: str, values: dict) -> tuple[dict, dict]:
     """The record of `source` alone in `condition` (`CONDITIONS`), and what the container was given beyond the static condition:
     `resolved`, the variables of the `starts` slot alone (the resolver reads the pre-map, the tracked files and the person's kept values, and
@@ -168,10 +194,11 @@ def derived(manifest: Path, project: Path, source, condition: str, values: dict)
         if values:
             commands.set_env_values(str(project), [{"kind": "starts", "root": ".", "values": values}])
         roots = sorted({posixpath.normpath(start.get("root") or ".") for start in stated.get("starts") or ()}) or ["."]
-        given = dynamic_runner.beside(stated, [{"root": root} for root in roots], project)
+        choices = chosen(stated, project, roots)
+        given = dynamic_runner.beside(stated, [{"root": root} for root in roots], project, choices)
         secret_env = _secret_env(project, given.get("user_vars"))
         services, steps = (given["services"], given["steps"]) if condition == "dynamic" else ([], [])
-        said = {"roots": roots, "services": [one.get("name") for one in services], "env": sorted(given["env"]),
+        said = {"roots": roots, "choices": choices, "services": [one.get("name") for one in services], "env": sorted(given["env"]),
                 "dotenv_env": [list(pair) for pair in given.get("dotenv_env") or ()], "secret_env": sorted(secret_env),
                 "steps": len(steps), "gaps": given["gaps"]}
         with container.beside(services, given["env"], steps, given.get("dotenv_env") or (), secret_env):

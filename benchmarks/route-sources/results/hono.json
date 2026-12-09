@@ -1,0 +1,968 @@
+{
+ "documenso": {
+  "analysis_seconds": 126.5,
+  "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
+  "framework": "hono",
+  "licence": "AGPL-3.0",
+  "repository": "documenso/documenso",
+  "tree": {
+   "compare": {
+    "noir_bound": 84,
+    "noir_gaps": 0,
+    "noir_rows": 84,
+    "only_noir": [
+     [
+      "DELETE",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "DELETE",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "DELETE",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "GET",
+      "/api/files/envelope/{}/dataContent/{}/image",
+      "apps/remix/server/api/files/routes/get-data-content-image.ts::function@30:2"
+     ],
+     [
+      "GET",
+      "/api/files/envelope/{}/envelopeItem/{}",
+      "apps/remix/server/api/files/files.ts::function@69:4"
+     ],
+     [
+      "GET",
+      "/api/files/envelope/{}/envelopeItem/{}/dataId/{}/{}/item.pdf",
+      "apps/remix/server/api/files/routes/get-envelope-item-pdf.ts::function@35:2"
+     ],
+     [
+      "GET",
+      "/api/files/envelope/{}/envelopeItem/{}/download/{}",
+      "apps/remix/server/api/files/files.ts::function@143:4"
+     ],
+     [
+      "GET",
+      "/api/files/token/{}/envelope/{}/dataContent/{}/image",
+      "apps/remix/server/api/files/routes/get-data-content-image-by-token.ts::function@21:2"
+     ],
+     [
+      "GET",
+      "/api/files/token/{}/envelope/{}/envelopeItem/{}/dataId/{}/{}/item.pdf",
+      "apps/remix/server/api/files/routes/get-envelope-item-pdf-by-token.ts::function@26:2"
+     ],
+     [
+      "GET",
+      "/api/files/token/{}/envelopeItem/{}",
+      "apps/remix/server/api/files/files.ts::function@244:4"
+     ],
+     [
+      "GET",
+      "/api/files/token/{}/envelopeItem/{}/download/{}",
+      "apps/remix/server/api/files/files.ts::function@296:4"
+     ],
+     [
+      "GET",
+      "/api/v2-beta/openapi.json",
+      "apps/remix/server/router.ts::function@154:37"
+     ],
+     [
+      "GET",
+      "/api/v2/openapi.json",
+      "apps/remix/server/router.ts::function@144:32"
+     ],
+     [
+      "GET",
+      "/csrf",
+      "packages/auth/server/index.ts::function@32:16"
+     ],
+     [
+      "GET",
+      "/document/{}/download",
+      "apps/remix/server/api/download/download.ts::function@322:100"
+     ],
+     [
+      "GET",
+      "/envelope/item/{}/download",
+      "apps/remix/server/api/download/download.ts::function@59:4"
+     ],
+     [
+      "GET",
+      "/envelope/{}/audit-log/download",
+      "apps/remix/server/api/download/download.ts::function@151:4"
+     ],
+     [
+      "GET",
+      "/envelope/{}/certificate/download",
+      "apps/remix/server/api/download/download.ts::function@225:4"
+     ],
+     [
+      "GET",
+      "/envelope/{}/dataContent/{}/image",
+      "apps/remix/server/api/files/routes/get-data-content-image.ts::function@30:2"
+     ],
+     [
+      "GET",
+      "/envelope/{}/envelopeItem/{}/dataId/{}/{}/item.pdf",
+      "apps/remix/server/api/files/routes/get-envelope-item-pdf.ts::function@35:2"
+     ],
+     [
+      "GET",
+      "/me",
+      "packages/api/hono.ts::function@20:14"
+     ],
+     [
+      "GET",
+      "/oauth/authorize",
+      "packages/ee/server-only/signing/csc/hono/oauth-authorize.ts::function@61:2"
+     ],
+     [
+      "GET",
+      "/oauth/callback",
+      "packages/ee/server-only/signing/csc/hono/oauth-callback.ts::function@79:2"
+     ],
+     [
+      "GET",
+      "/openapi",
+      "packages/api/hono.ts::function@18:19"
+     ],
+     [
+      "GET",
+      "/openapi.json",
+      "packages/api/hono.ts::function@19:24"
+     ],
+     [
+      "GET",
+      "/session-status",
+      "packages/ee/server-only/signing/csc/hono/session-status.ts::function@27:2"
+     ],
+     [
+      "GET",
+      "/token/{}/envelope/{}/dataContent/{}/image",
+      "apps/remix/server/api/files/routes/get-data-content-image-by-token.ts::function@21:2"
+     ],
+     [
+      "GET",
+      "/token/{}/envelope/{}/envelopeItem/{}/dataId/{}/{}/item.pdf",
+      "apps/remix/server/api/files/routes/get-envelope-item-pdf-by-token.ts::function@26:2"
+     ],
+     [
+      "GET",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "GET",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "GET",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "HEAD",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "HEAD",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "HEAD",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "OPTIONS",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "OPTIONS",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "OPTIONS",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "PATCH",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "PATCH",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "PATCH",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "POST",
+      "/api/files/upload-pdf",
+      "apps/remix/server/api/files/files.ts::function@32:68"
+     ],
+     [
+      "POST",
+      "/detect-fields",
+      "apps/remix/server/api/ai/detect-fields.ts::function@18:2"
+     ],
+     [
+      "POST",
+      "/detect-recipients",
+      "apps/remix/server/api/ai/detect-recipients.ts::function@18:2"
+     ],
+     [
+      "POST",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "POST",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "POST",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ],
+     [
+      "PUT",
+      "/zapier/list-documents",
+      "packages/api/hono.ts::function@24:33"
+     ],
+     [
+      "PUT",
+      "/zapier/subscribe",
+      "packages/api/hono.ts::function@25:28"
+     ],
+     [
+      "PUT",
+      "/zapier/unsubscribe",
+      "packages/api/hono.ts::function@26:30"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [
+     [
+      "GET",
+      "/complete",
+      "packages/auth/server/routes/embed.ts::function@187:20"
+     ],
+     [
+      "GET",
+      "/google",
+      "packages/auth/server/routes/callback.ts::function@47:18"
+     ],
+     [
+      "GET",
+      "/microsoft",
+      "packages/auth/server/routes/callback.ts::function@52:21"
+     ],
+     [
+      "GET",
+      "/oidc",
+      "packages/auth/server/routes/callback.ts::function@17:16"
+     ],
+     [
+      "GET",
+      "/oidc/org/{}",
+      "packages/auth/server/routes/callback.ts::function@22:28"
+     ],
+     [
+      "POST",
+      "/2fa/disable",
+      "packages/auth/server/routes/email-password.ts::function@548:4"
+     ],
+     [
+      "POST",
+      "/2fa/enable",
+      "packages/auth/server/routes/email-password.ts::function@501:4"
+     ],
+     [
+      "POST",
+      "/2fa/setup",
+      "packages/auth/server/routes/email-password.ts::function@477:22"
+     ],
+     [
+      "POST",
+      "/2fa/view-recovery-codes",
+      "packages/auth/server/routes/email-password.ts::function@593:4"
+     ],
+     [
+      "POST",
+      "/authorize",
+      "packages/auth/server/routes/email-password.ts::function@66:57"
+     ],
+     [
+      "POST",
+      "/authorize",
+      "packages/auth/server/routes/passkey.ts::function@25:67"
+     ],
+     [
+      "POST",
+      "/authorize/google",
+      "packages/auth/server/routes/oauth.ts::function@18:72"
+     ],
+     [
+      "POST",
+      "/authorize/microsoft",
+      "packages/auth/server/routes/oauth.ts::function@31:75"
+     ],
+     [
+      "POST",
+      "/authorize/oidc",
+      "packages/auth/server/routes/oauth.ts::function@44:70"
+     ],
+     [
+      "POST",
+      "/authorize/oidc/org/{}",
+      "packages/auth/server/routes/oauth.ts::function@56:39"
+     ],
+     [
+      "POST",
+      "/disable",
+      "packages/auth/server/routes/two-factor.ts::function@78:72"
+     ],
+     [
+      "POST",
+      "/enable",
+      "packages/auth/server/routes/two-factor.ts::function@40:70"
+     ],
+     [
+      "POST",
+      "/forgot-password",
+      "packages/auth/server/routes/email-password.ts::function@375:71"
+     ],
+     [
+      "POST",
+      "/redeem",
+      "packages/auth/server/routes/embed.ts::function@217:4"
+     ],
+     [
+      "POST",
+      "/resend-verify-email",
+      "packages/auth/server/routes/email-password.ts::function@345:78"
+     ],
+     [
+      "POST",
+      "/reset-password",
+      "packages/auth/server/routes/email-password.ts::function@412:69"
+     ],
+     [
+      "POST",
+      "/setup",
+      "packages/auth/server/routes/two-factor.ts::function@23:18"
+     ],
+     [
+      "POST",
+      "/signup",
+      "packages/auth/server/routes/email-password.ts::function@192:54"
+     ],
+     [
+      "POST",
+      "/start",
+      "packages/auth/server/routes/embed.ts::function@107:4"
+     ],
+     [
+      "POST",
+      "/update-password",
+      "packages/auth/server/routes/email-password.ts::function@251:71"
+     ],
+     [
+      "POST",
+      "/verify-email",
+      "packages/auth/server/routes/email-password.ts::function@313:65"
+     ],
+     [
+      "POST",
+      "/view-recovery-codes",
+      "packages/auth/server/routes/two-factor.ts::function@115:94"
+     ]
+    ],
+    "same_function_other_path": 27,
+    "same_route_and_function": 8,
+    "source_bound": 35,
+    "source_gaps": {
+     "mounted by no app the reader reaches": 9,
+     "mounted under a prefix that is no literal": 15,
+     "the base path of its app is no literal": 2
+    },
+    "source_rows": 61
+   },
+   "loaded": true,
+   "rows": [
+    {
+     "gap": "hono route POST /: mounted by no app the reader reaches",
+     "method": "POST",
+     "path": "/",
+     "site": "apps/remix/server/api/ai/detect-fields.ts:15"
+    },
+    {
+     "gap": "hono route POST /: mounted by no app the reader reaches",
+     "method": "POST",
+     "path": "/",
+     "site": "apps/remix/server/api/ai/detect-recipients.ts:15"
+    },
+    {
+     "gap": "hono route GET /document/:documentId/download: mounted under a prefix that is no literal at apps/remix/server/router.ts:146, apps/remix/server/router.ts:156",
+     "method": "GET",
+     "path": "/document/:documentId/download",
+     "site": "apps/remix/server/api/download/download.ts:50"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/audit-log/download: mounted under a prefix that is no literal at apps/remix/server/router.ts:146, apps/remix/server/router.ts:156",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/audit-log/download",
+     "site": "apps/remix/server/api/download/download.ts:50"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/certificate/download: mounted under a prefix that is no literal at apps/remix/server/router.ts:146, apps/remix/server/router.ts:156",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/certificate/download",
+     "site": "apps/remix/server/api/download/download.ts:50"
+    },
+    {
+     "gap": "hono route GET /envelope/item/:envelopeItemId/download: mounted under a prefix that is no literal at apps/remix/server/router.ts:146, apps/remix/server/router.ts:156",
+     "method": "GET",
+     "path": "/envelope/item/:envelopeItemId/download",
+     "site": "apps/remix/server/api/download/download.ts:50"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/envelopeItem/:envelopeItemId: mounted under a prefix that is no literal at apps/remix/server/router.ts:127",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/envelopeItem/:envelopeItemId",
+     "site": "apps/remix/server/api/files/files.ts:27"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/envelopeItem/:envelopeItemId/download/:version?: mounted under a prefix that is no literal at apps/remix/server/router.ts:127",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/envelopeItem/:envelopeItemId/download/:version?",
+     "site": "apps/remix/server/api/files/files.ts:27"
+    },
+    {
+     "gap": "hono route GET /token/:token/envelopeItem/:envelopeItemId: mounted under a prefix that is no literal at apps/remix/server/router.ts:127",
+     "method": "GET",
+     "path": "/token/:token/envelopeItem/:envelopeItemId",
+     "site": "apps/remix/server/api/files/files.ts:27"
+    },
+    {
+     "gap": "hono route GET /token/:token/envelopeItem/:envelopeItemId/download/:version?: mounted under a prefix that is no literal at apps/remix/server/router.ts:127",
+     "method": "GET",
+     "path": "/token/:token/envelopeItem/:envelopeItemId/download/:version?",
+     "site": "apps/remix/server/api/files/files.ts:27"
+    },
+    {
+     "gap": "hono route POST /upload-pdf: mounted under a prefix that is no literal at apps/remix/server/router.ts:127",
+     "method": "POST",
+     "path": "/upload-pdf",
+     "site": "apps/remix/server/api/files/files.ts:27"
+    },
+    {
+     "gap": "hono route GET /token/:token/envelope/:envelopeId/dataContent/:dataContentId/image: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/token/:token/envelope/:envelopeId/dataContent/:dataContentId/image",
+     "site": "apps/remix/server/api/files/routes/get-data-content-image-by-token.ts:18"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/dataContent/:dataContentId/image: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/dataContent/:dataContentId/image",
+     "site": "apps/remix/server/api/files/routes/get-data-content-image.ts:26"
+    },
+    {
+     "gap": "hono route GET /token/:token/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/token/:token/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf",
+     "site": "apps/remix/server/api/files/routes/get-envelope-item-pdf-by-token.ts:23"
+    },
+    {
+     "gap": "hono route GET /envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf",
+     "site": "apps/remix/server/api/files/routes/get-envelope-item-pdf.ts:31"
+    },
+    {
+     "gap": "hono route GET /api/v2/openapi.json: the base path of its app is no literal",
+     "method": "GET",
+     "path": "/api/v2/openapi.json",
+     "site": "apps/remix/server/router.ts:144"
+    },
+    {
+     "gap": "hono route GET /api/v2-beta/openapi.json: the base path of its app is no literal",
+     "method": "GET",
+     "path": "/api/v2-beta/openapi.json",
+     "site": "apps/remix/server/router.ts:154"
+    },
+    {
+     "gap": "hono route GET /me: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "method": "GET",
+     "path": "/me",
+     "site": "packages/api/hono.ts:17"
+    },
+    {
+     "gap": "hono route GET /openapi: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "method": "GET",
+     "path": "/openapi",
+     "site": "packages/api/hono.ts:17"
+    },
+    {
+     "gap": "hono route GET /openapi.json: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "method": "GET",
+     "path": "/openapi.json",
+     "site": "packages/api/hono.ts:17"
+    },
+    {
+     "gap": "hono route ANY /zapier/list-documents: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "path": "/zapier/list-documents",
+     "site": "packages/api/hono.ts:23"
+    },
+    {
+     "gap": "hono route ANY /zapier/subscribe: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "path": "/zapier/subscribe",
+     "site": "packages/api/hono.ts:23"
+    },
+    {
+     "gap": "hono route ANY /zapier/unsubscribe: mounted under a prefix that is no literal at apps/remix/server/router.ts:137",
+     "path": "/zapier/unsubscribe",
+     "site": "packages/api/hono.ts:23"
+    },
+    {
+     "function": "packages/auth/server/routes/account.ts::function@11:20",
+     "method": "GET",
+     "path": "/accounts",
+     "registered": "packages/auth/server/routes/account.ts:7",
+     "site": "packages/auth/server/routes/account.ts:11"
+    },
+    {
+     "function": "packages/auth/server/routes/account.ts::function@19:33",
+     "method": "DELETE",
+     "path": "/account/:accountId",
+     "registered": "packages/auth/server/routes/account.ts:7",
+     "site": "packages/auth/server/routes/account.ts:19"
+    },
+    {
+     "function": "packages/auth/server/routes/callback.ts::function@17:16",
+     "method": "GET",
+     "path": "/oidc",
+     "registered": "packages/auth/server/routes/callback.ts:13",
+     "site": "packages/auth/server/routes/callback.ts:17"
+    },
+    {
+     "function": "packages/auth/server/routes/callback.ts::function@22:28",
+     "method": "GET",
+     "path": "/oidc/org/:orgUrl",
+     "registered": "packages/auth/server/routes/callback.ts:13",
+     "site": "packages/auth/server/routes/callback.ts:22"
+    },
+    {
+     "function": "packages/auth/server/routes/callback.ts::function@47:18",
+     "method": "GET",
+     "path": "/google",
+     "registered": "packages/auth/server/routes/callback.ts:13",
+     "site": "packages/auth/server/routes/callback.ts:47"
+    },
+    {
+     "function": "packages/auth/server/routes/callback.ts::function@52:21",
+     "method": "GET",
+     "path": "/microsoft",
+     "registered": "packages/auth/server/routes/callback.ts:13",
+     "site": "packages/auth/server/routes/callback.ts:52"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@192:54",
+     "method": "POST",
+     "path": "/signup",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:192"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@251:71",
+     "method": "POST",
+     "path": "/update-password",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:251"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@313:65",
+     "method": "POST",
+     "path": "/verify-email",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:313"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@345:78",
+     "method": "POST",
+     "path": "/resend-verify-email",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:345"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@375:71",
+     "method": "POST",
+     "path": "/forgot-password",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:375"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@412:69",
+     "method": "POST",
+     "path": "/reset-password",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:412"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@477:22",
+     "method": "POST",
+     "path": "/2fa/setup",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:477"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@501:4",
+     "method": "POST",
+     "path": "/2fa/enable",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:501"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@548:4",
+     "method": "POST",
+     "path": "/2fa/disable",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:548"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@593:4",
+     "method": "POST",
+     "path": "/2fa/view-recovery-codes",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:593"
+    },
+    {
+     "function": "packages/auth/server/routes/email-password.ts::function@66:57",
+     "method": "POST",
+     "path": "/authorize",
+     "registered": "packages/auth/server/routes/email-password.ts:62",
+     "site": "packages/auth/server/routes/email-password.ts:66"
+    },
+    {
+     "function": "packages/auth/server/routes/embed.ts::function@107:4",
+     "method": "POST",
+     "path": "/start",
+     "registered": "packages/auth/server/routes/embed.ts:96",
+     "site": "packages/auth/server/routes/embed.ts:107"
+    },
+    {
+     "function": "packages/auth/server/routes/embed.ts::function@187:20",
+     "method": "GET",
+     "path": "/complete",
+     "registered": "packages/auth/server/routes/embed.ts:96",
+     "site": "packages/auth/server/routes/embed.ts:187"
+    },
+    {
+     "function": "packages/auth/server/routes/embed.ts::function@217:4",
+     "method": "POST",
+     "path": "/redeem",
+     "registered": "packages/auth/server/routes/embed.ts:96",
+     "site": "packages/auth/server/routes/embed.ts:217"
+    },
+    {
+     "function": "packages/auth/server/routes/oauth.ts::function@18:72",
+     "method": "POST",
+     "path": "/authorize/google",
+     "registered": "packages/auth/server/routes/oauth.ts:14",
+     "site": "packages/auth/server/routes/oauth.ts:18"
+    },
+    {
+     "function": "packages/auth/server/routes/oauth.ts::function@31:75",
+     "method": "POST",
+     "path": "/authorize/microsoft",
+     "registered": "packages/auth/server/routes/oauth.ts:14",
+     "site": "packages/auth/server/routes/oauth.ts:31"
+    },
+    {
+     "function": "packages/auth/server/routes/oauth.ts::function@44:70",
+     "method": "POST",
+     "path": "/authorize/oidc",
+     "registered": "packages/auth/server/routes/oauth.ts:14",
+     "site": "packages/auth/server/routes/oauth.ts:44"
+    },
+    {
+     "function": "packages/auth/server/routes/oauth.ts::function@56:39",
+     "method": "POST",
+     "path": "/authorize/oidc/org/:orgUrl",
+     "registered": "packages/auth/server/routes/oauth.ts:14",
+     "site": "packages/auth/server/routes/oauth.ts:56"
+    },
+    {
+     "function": "packages/auth/server/routes/passkey.ts::function@25:67",
+     "method": "POST",
+     "path": "/authorize",
+     "registered": "packages/auth/server/routes/passkey.ts:21",
+     "site": "packages/auth/server/routes/passkey.ts:25"
+    },
+    {
+     "function": "packages/auth/server/routes/session.ts::function@13:20",
+     "method": "GET",
+     "path": "/sessions",
+     "registered": "packages/auth/server/routes/session.ts:7",
+     "site": "packages/auth/server/routes/session.ts:13"
+    },
+    {
+     "function": "packages/auth/server/routes/session.ts::function@18:24",
+     "method": "GET",
+     "path": "/session-json",
+     "registered": "packages/auth/server/routes/session.ts:7",
+     "site": "packages/auth/server/routes/session.ts:18"
+    },
+    {
+     "function": "packages/auth/server/routes/session.ts::function@8:19",
+     "method": "GET",
+     "path": "/session",
+     "registered": "packages/auth/server/routes/session.ts:7",
+     "site": "packages/auth/server/routes/session.ts:8"
+    },
+    {
+     "function": "packages/auth/server/routes/sign-out.ts::function@15:20",
+     "method": "POST",
+     "path": "/signout",
+     "registered": "packages/auth/server/routes/sign-out.ts:14",
+     "site": "packages/auth/server/routes/sign-out.ts:15"
+    },
+    {
+     "function": "packages/auth/server/routes/sign-out.ts::function@44:24",
+     "method": "POST",
+     "path": "/signout-all",
+     "registered": "packages/auth/server/routes/sign-out.ts:14",
+     "site": "packages/auth/server/routes/sign-out.ts:44"
+    },
+    {
+     "function": "packages/auth/server/routes/sign-out.ts::function@86:71",
+     "method": "POST",
+     "path": "/signout-session",
+     "registered": "packages/auth/server/routes/sign-out.ts:14",
+     "site": "packages/auth/server/routes/sign-out.ts:86"
+    },
+    {
+     "function": "packages/auth/server/routes/two-factor.ts::function@115:94",
+     "method": "POST",
+     "path": "/view-recovery-codes",
+     "registered": "packages/auth/server/routes/two-factor.ts:19",
+     "site": "packages/auth/server/routes/two-factor.ts:115"
+    },
+    {
+     "function": "packages/auth/server/routes/two-factor.ts::function@23:18",
+     "method": "POST",
+     "path": "/setup",
+     "registered": "packages/auth/server/routes/two-factor.ts:19",
+     "site": "packages/auth/server/routes/two-factor.ts:23"
+    },
+    {
+     "function": "packages/auth/server/routes/two-factor.ts::function@40:70",
+     "method": "POST",
+     "path": "/enable",
+     "registered": "packages/auth/server/routes/two-factor.ts:19",
+     "site": "packages/auth/server/routes/two-factor.ts:40"
+    },
+    {
+     "function": "packages/auth/server/routes/two-factor.ts::function@78:72",
+     "method": "POST",
+     "path": "/disable",
+     "registered": "packages/auth/server/routes/two-factor.ts:19",
+     "site": "packages/auth/server/routes/two-factor.ts:78"
+    },
+    {
+     "gap": "hono route GET /: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/",
+     "site": "packages/ee/server-only/signing/csc/hono/oauth-authorize.ts:58"
+    },
+    {
+     "gap": "hono route GET /: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/",
+     "site": "packages/ee/server-only/signing/csc/hono/oauth-callback.ts:76"
+    },
+    {
+     "gap": "hono route GET /: mounted by no app the reader reaches",
+     "method": "GET",
+     "path": "/",
+     "site": "packages/ee/server-only/signing/csc/hono/session-status.ts:24"
+    }
+   ],
+   "seconds": 52.9
+  }
+ },
+ "hono-open-api-starter": {
+  "analysis_seconds": 40.8,
+  "commit": "0d5f3bf523f525667d58edb38011e377e5898fc4",
+  "framework": "hono",
+  "licence": "MIT",
+  "repository": "w3cj/hono-open-api-starter",
+  "tree": {
+   "compare": {
+    "noir_bound": 0,
+    "noir_gaps": 6,
+    "noir_rows": 6,
+    "only_noir": [],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {
+     "the handler is no function of the snapshot: a call that passes no function and returns none the reader follows": 1
+    },
+    "source_rows": 1
+   },
+   "loaded": true,
+   "rows": [
+    {
+     "gap": "hono route GET /reference: the handler is no function of the snapshot: a call that passes no function and returns none the reader follows",
+     "method": "GET",
+     "path": "/reference",
+     "site": "src/lib/configure-open-api.ts:16"
+    }
+   ],
+   "seconds": 0.0
+  }
+ },
+ "ramen-api": {
+  "analysis_seconds": 40.3,
+  "commit": "a2d3f10137fdd8a128b61b09e022fa7421bc3bf3",
+  "framework": "hono",
+  "licence": "MIT",
+  "repository": "yusukebe/ramen-api",
+  "tree": {
+   "compare": {
+    "noir_bound": 19,
+    "noir_gaps": 0,
+    "noir_rows": 19,
+    "only_noir": [
+     [
+      "GET",
+      "/content/{}",
+      "test/mockApp.ts::function@67:32"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 12,
+    "source_bound": 12,
+    "source_gaps": {
+     "the path is no literal": 1
+    },
+    "source_rows": 13
+   },
+   "loaded": true,
+   "rows": [
+    {
+     "function": "src/index.ts::function@101:2",
+     "method": "GET",
+     "path": "/images/:shopId/:filename",
+     "registered": "src/index.ts:90",
+     "site": "src/index.ts:101"
+    },
+    {
+     "function": "src/index.ts::function@31:22",
+     "method": "GET",
+     "path": "/content/*",
+     "registered": "src/index.ts:31",
+     "site": "src/index.ts:31"
+    },
+    {
+     "function": "src/index.ts::function@40:13",
+     "method": "GET",
+     "path": "/",
+     "registered": "src/index.ts:40",
+     "site": "src/index.ts:40"
+    },
+    {
+     "function": "src/index.ts::function@46:18",
+     "method": "GET",
+     "path": "/shops",
+     "registered": "src/index.ts:46",
+     "site": "src/index.ts:46"
+    },
+    {
+     "function": "src/index.ts::function@59:22",
+     "method": "GET",
+     "path": "/shops/:id",
+     "registered": "src/index.ts:59",
+     "site": "src/index.ts:59"
+    },
+    {
+     "function": "src/index.ts::function@78:24",
+     "method": "GET",
+     "path": "/authors/:id",
+     "registered": "src/index.ts:78",
+     "site": "src/index.ts:78"
+    },
+    {
+     "function": "src/mcp.ts::function@72:13",
+     "path": "/mcp",
+     "registered": "src/mcp.ts:72",
+     "site": "src/mcp.ts:72"
+    },
+    {
+     "function": "test/mockApp.ts::function@11:40",
+     "method": "GET",
+     "path": "/content/shops/yoshimuraya/info.json",
+     "registered": "test/mockApp.ts:11",
+     "site": "test/mockApp.ts:11"
+    },
+    {
+     "function": "test/mockApp.ts::function@27:37",
+     "method": "GET",
+     "path": "/content/shops/sugitaya/info.json",
+     "registered": "test/mockApp.ts:27",
+     "site": "test/mockApp.ts:27"
+    },
+    {
+     "function": "test/mockApp.ts::function@43:39",
+     "method": "GET",
+     "path": "/content/shops/takasagoya/info.json",
+     "registered": "test/mockApp.ts:43",
+     "site": "test/mockApp.ts:43"
+    },
+    {
+     "function": "test/mockApp.ts::function@5:23",
+     "method": "GET",
+     "path": "/content/shops.json",
+     "registered": "test/mockApp.ts:5",
+     "site": "test/mockApp.ts:5"
+    },
+    {
+     "function": "test/mockApp.ts::function@59:39",
+     "method": "GET",
+     "path": "/content/authors/yusukebe/info.json",
+     "registered": "test/mockApp.ts:59",
+     "site": "test/mockApp.ts:59"
+    },
+    {
+     "gap": "hono route GET (computed): the path is no literal",
+     "method": "GET",
+     "site": "test/mockApp.ts:67"
+    }
+   ],
+   "seconds": 0.1
+  }
+ }
+}

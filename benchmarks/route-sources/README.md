@@ -117,6 +117,84 @@ modal run tests/modal_pytest.py --args "benchmarks/route-sources/test_counts.py 
   progetto `resolved` vale senza di loro. Per le applicazioni senza `values`, tutte tranne `redash` e `shhh`, le due cose coincidono.
 - La corsa gira su Kiri in una VM Linux di Modal, non sul Docker di un utente.
 
-## Risultati
+## Risultati (Modal, 9 dicembre 2026, Kiri 0.3.2 in VM, Noir 1.5.0)
 
-Non ancora misurati. Questa sessione non ha le credenziali di Modal.
+Corse: Flask `ap-iOlt4iUD6OQJ4zZuRJmlx7` (prima corsa) e la seconda corsa dei cinque gruppi, dopo le due correzioni sotto; dati interi in
+`results/<framework>.json`. Le scelte della persona (`chosen`) e il metodo assente di Django nel confronto sono entrati dopo la prima
+corsa, che dava `resolved` uguale a `static` e 0 rotte in comune su `healthchecks`: i numeri qui sono della seconda.
+
+### Sorgenti Python
+
+Rotte legate a una funzione del progetto; «solo sorgente» sono quelle che Noir non lega con quel metodo. La condizione è la migliore per
+l'applicazione.
+
+| Applicazione | `static` | `resolved` | `dynamic` | Sorgente | Noir | Stesse | Solo sorgente | Perché non carica |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `ctfd` | carica | carica | carica | 98 | 249 | 94 | 4 | |
+| `redash` | no | no | no | 0 | 160 | | | `uv.lock` indietro rispetto a `pyproject.toml` e `--locked`: nessun ambiente, `No module named 'flask'` |
+| `microblog-api` | no | no | no | 0 | 28 | | | `.flaskenv` è un file di segreti dall'8 dicembre (`c2178fb6`): `FLASK_APP` arriva come segnaposto, `NoAppException` |
+| `shhh` | no | carica | no | 4 | 6 | 4 | 0 | `static`: `FLASK_ENV` non c'è; `dynamic`: la preparazione con i 5 passi della CI non risponde («the flask setup failed: no answer») |
+| `fastapi-template` | no | no | no | 0 | 23 | | | `FASTAPI_ENV` resta un segnaposto: il `.env` tracciato offre alla scelta solo le 6 variabili che Compose nomina |
+| `fastapi-users` | no | no | no | 0 | 1 | | | `No module named 'fastapi_cli'` (`fastapi` senza `[standard]`) |
+| `healthchecks` | carica | carica | carica | 177 | 255 | 177 | 0 | |
+| `defectdojo` | no | no | no | 0 | 572 | | | `psycopg-c` non si costruisce nel ripristino: nessun ambiente |
+| `bakerydemo` | no | no | no | 0 | 1 | | | Django è dichiarato dietro un `-r`: la sorgente non parte (`not_needed`) |
+| `flask-fixture` | carica | carica | carica | 30 | 31 | 27 | 3 | |
+| `fastapi-fixture` | carica | carica | carica | 32 | 27 | 24 | 7 | |
+| `django-fixture` | carica | carica | carica | 34 | 32 | 23 | 2 | |
+
+| Framework | Carica (punto 1) | Solo sorgente su Noir (punto 2) | Esito |
+| --- | --- | --- | --- |
+| Flask | 2 su 4 in `resolved` | 4 su 443 (0,9 %) | **fuori**: punto 2 |
+| FastAPI | 0 su 2 | 0 | **fuori**: punti 1 e 2 |
+| Django | 1 su 3 | 0 su 828 | **fuori**: punti 1 e 2 |
+
+Il campione del punto 3 non serve: nessun framework passa i punti 1 e 2. Le fixture, scritte per rompere un lettore statico, sono le sole
+dove le sorgenti aggiungono qualcosa (2-7 rotte).
+
+**Esito della regola: nessuna delle tre sorgenti Python passa i punti 1 e 2, quindi il loro codice si toglie** (`docs/backlog.md`,
+«Codice morto in `daodan/core/entry_points/`»). Le variabili e i servizi cambiano poco: `resolved` fa caricare solo `shhh`, che aggiunge 0
+rotte; `dynamic` non fa caricare nessuna applicazione in più. Quello che ferma le sorgenti è il ripristino dell'ambiente (`redash`,
+`defectdojo`), il modo in cui il progetto dichiara le dipendenze (`bakerydemo`, `fastapi-users`) e i file d'ambiente che non arrivano
+(`microblog-api`, `fastapi-template`).
+
+### Lettore di Express e Hono
+
+| Applicazione | Lettore | Noir | Stesse | Stessa funzione, percorso diverso | Solo lettore | Solo Noir |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `node-express-boilerplate` | 0 | 13 | 0 | 0 | 0 | 13 |
+| `anything-llm` | 336 | 354 | 22 | 312 | 2 | 8 |
+| `juice-shop` | 90 | 106 | 14 | 0 | 76 | 92 |
+| `tududi` | 350 | 369 | 309 | 3 | 38 | 28 |
+| `documenso` (Hono) | 35 | 84 | 8 | 27 | 0 | 49 |
+| `ramen-api` (Hono) | 12 | 19 | 12 | 0 | 0 | 1 |
+| `hono-open-api-starter` (Hono) | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Campioni letti a mano sui sorgenti ai commit fissati (seme 24):
+
+- **Express, solo lettore (20):** 19 legami giusti, 1 sbagliato: `juice-shop` `POST /api/Addresss` (`server.ts:480`) è legato alla
+  funzione che `security.appendUserId()` restituisce, un middleware che chiama `next()`; la rotta la serve il REST generato da finale.
+  Gli altri sono la funzione che una fabbrica restituisce (`placeOrder()`, `retrieveBasket()`, ...), gestori scritti sul posto nei test
+  di `tududi` e in un esempio di `anything-llm`, `handleOptions` di CalDAV.
+- **Express, percorso diverso (20):** 20 su 20 di `anything-llm`; il percorso del lettore è quello servito. I gestori sono registrati su
+  `apiRouter`, montato con `app.use("/api", apiRouter)` (`server/index.js:98`): il lettore compone `/api`, Noir lo perde (312 rotte).
+- **Hono, solo lettore:** nessuna rotta.
+- **Hono, percorso diverso (20):** 0 su 20; il lettore dà il percorso del solo sotto-router (`POST /forgot-password`), mentre
+  l'applicazione lo serve sotto `<basePath>/api/auth/email-password/` (`packages/auth/server/index.ts:42`,
+  `apps/remix/server/router.ts:123`). Il prefisso base viene da `NEXT_PUBLIC_BASE_PATH`.
+
+| Sezione | Punto 1 (0 sbagliati) | Punto 2 (≥ 18 su 20) | Punto 3 (≥ 5 %) | Esito |
+| --- | --- | --- | --- | --- |
+| Express | 1 sbagliato su 20 | 20 su 20 | (116 + 315) su 842, 51 % | **fuori**: punto 1 |
+| Hono | nessuna rotta | 0 su 20 | 27 su 103, 26 % | **fuori**: punto 2 |
+
+### Trovato a parte
+
+- **La fixture di FastAPI era rotta dal 30 novembre:** `bb68716f` aveva riscritto `from app import` in `from daodan.core.app import` nei
+  file del progetto analizzato (`tests/fixtures/benchmarks/fastapi-routes/fixture/app/`). Corretto in questo ramo.
+- **`.flaskenv` è un file di segreti** (`c2178fb6`, `daodan/secrets/data/secret-files.json`): Flask lo documenta come il file pubblico
+  delle variabili del comando `flask`, da tenere nel repository. Con il segnaposto, `FLASK_APP` non arriva a nessun comando del progetto.
+- **Il risolutore offre il valore di un `.env` tracciato solo per le variabili che Compose o un Dockerfile nominano**
+  (`dynamic.variables_of`, punto 4): `FASTAPI_ENV` del `.env` del template non si può mai scegliere.
+- **Noir perde i prefissi di montaggio:** 312 rotte di `anything-llm` senza `/api`. Non misurato qui se questo impedisce di legare la rotta
+  alla chiamata del client che usa il percorso vero.

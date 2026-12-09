@@ -1,0 +1,1890 @@
+{
+ "fastapi-fixture": {
+  "analysis_seconds": 30.4,
+  "commit": null,
+  "dynamic": {
+   "compare": {
+    "noir_bound": 27,
+    "noir_gaps": 12,
+    "noir_rows": 39,
+    "only_noir": [
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@62:0"
+     ]
+    ],
+    "only_source": [
+     [
+      "GET",
+      "/page",
+      "app/main.py::function@86:4"
+     ],
+     [
+      "GET",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@38:4"
+     ],
+     [
+      "HEAD",
+      "/both",
+      "app/main.py::function@72:0"
+     ],
+     [
+      "POST",
+      "/multi",
+      "app/main.py::function@67:0"
+     ],
+     [
+      "POST",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      null,
+      "/ws",
+      "app/main.py::function@150:0"
+     ]
+    ],
+    "other_path": [
+     [
+      "GET",
+      "/api/embedded/leaf",
+      "app/sub.py::function@24:0"
+     ]
+    ],
+    "same_function_other_path": 1,
+    "same_route_and_function": 24,
+    "source_bound": 32,
+    "source_gaps": {
+     "fastapi reports this entry without a unique snapshot handler": 1,
+     "which of its methods answers a request is not read": 1
+    },
+    "source_rows": 34
+   },
+   "gaps": [
+    {
+     "detail": "/callable: app.main.Counter has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/partial: functools.partial has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/stdlib: dumps has no source file of the project the snapshot holds (../usr/lib/python3.12/json/__init__.py)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "1 route of the application is a view of packages of the restored environment, not of the project: /third-party (fastapi)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "2 routes of the application are of a kind the script does not read (a mount whose application has no routes, a route of a class Starlette does not have): /static (starlette.staticfiles.StaticFiles), /raw (builtins.function)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [],
+    "dotenv_env": [],
+    "env": [],
+    "gaps": [],
+    "roots": [
+     "."
+    ],
+    "secret_env": [],
+    "services": [],
+    "steps": 0
+   },
+   "loaded": true,
+   "rows": [
+    {
+     "function": "app/orders.py::function@7:0",
+     "method": "GET",
+     "path": "/api/users/orders/",
+     "site": "app/orders.py:7"
+    },
+    {
+     "function": "app/orders.py::function@12:0",
+     "method": "POST",
+     "path": "/api/users/orders/{order_id}/ship",
+     "site": "app/orders.py:12"
+    },
+    {
+     "function": "app/sub.py::function@24:0",
+     "method": "GET",
+     "path": "/api/embedded/leaf",
+     "site": "app/sub.py:24"
+    },
+    {
+     "function": "app/routers/users.py::function@11:0",
+     "method": "GET",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:11"
+    },
+    {
+     "function": "app/routers/users.py::function@16:0",
+     "method": "DELETE",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:16"
+    },
+    {
+     "function": "app/sub.py::function@9:0",
+     "method": "GET",
+     "path": "/sub/hello",
+     "site": "app/sub.py:9"
+    },
+    {
+     "function": "app/sub.py::function@14:0",
+     "method": "GET",
+     "path": "/sub/items/{item_id}",
+     "site": "app/sub.py:14"
+    },
+    {
+     "function": "app/sub.py::function@19:0",
+     "method": "GET",
+     "path": "/t/{tenant_id}/info",
+     "site": "app/sub.py:19"
+    },
+    {
+     "function": "app/main.py::function@45:0",
+     "method": "GET",
+     "path": "/items/{item_id}",
+     "site": "app/main.py:45"
+    },
+    {
+     "function": "app/main.py::function@50:0",
+     "method": "POST",
+     "path": "/items",
+     "site": "app/main.py:50"
+    },
+    {
+     "function": "app/main.py::function@56:0",
+     "method": "GET",
+     "path": "/logged",
+     "site": "app/main.py:56"
+    },
+    {
+     "function": "app/main.py::function@38:4",
+     "method": "GET",
+     "path": "/unwrapped",
+     "site": "app/main.py:38"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "GET",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "POST",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "GET",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "HEAD",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@77:0",
+     "method": "GET",
+     "path": "/hidden",
+     "site": "app/main.py:77"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PATCH",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PUT",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "gap": "fastapi reports this entry without a unique snapshot handler at its site",
+     "method": "GET",
+     "path": "/lambda",
+     "site": "app/main.py:96"
+    },
+    {
+     "function": "app/main.py::function@86:4",
+     "method": "GET",
+     "path": "/page",
+     "site": "app/main.py:86"
+    },
+    {
+     "function": "app/main.py::function@105:0",
+     "method": "GET",
+     "path": "/files/{file_path:path}",
+     "site": "app/main.py:105"
+    },
+    {
+     "function": "app/main.py::function@110:0",
+     "method": "GET",
+     "path": "/typed/{n:int}",
+     "site": "app/main.py:110"
+    },
+    {
+     "function": "app/main.py::function@115:0",
+     "method": "GET",
+     "path": "/uuid/{u:uuid}",
+     "site": "app/main.py:115"
+    },
+    {
+     "function": "app/main.py::function@120:0",
+     "method": "GET",
+     "path": "/slug/{s:slug}",
+     "site": "app/main.py:120"
+    },
+    {
+     "function": "app/main.py::function@125:0",
+     "method": "GET",
+     "path": "/pair/{p:pair}",
+     "site": "app/main.py:125"
+    },
+    {
+     "function": "app/main.py::function@130:0",
+     "method": "GET",
+     "path": "/two/{a}/{b}",
+     "site": "app/main.py:130"
+    },
+    {
+     "function": "app/main.py::function@135:0",
+     "method": "GET",
+     "path": "/glued/{a}-{b}",
+     "site": "app/main.py:135"
+    },
+    {
+     "function": "app/main.py::function@140:0",
+     "method": "GET",
+     "path": "/strict/",
+     "site": "app/main.py:140"
+    },
+    {
+     "function": "app/main.py::function@145:0",
+     "method": "GET",
+     "path": "/loose",
+     "site": "app/main.py:145"
+    },
+    {
+     "function": "app/main.py::function@150:0",
+     "path": "/ws",
+     "site": "app/main.py:150"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "GET",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "POST",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "gap": "Endpoint is a class-based endpoint: which of its methods answers a request is not read",
+     "path": "/endpoint",
+     "site": "app/main.py"
+    }
+   ],
+   "seconds": 3.4,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 3.412,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "framework": "fastapi",
+  "licence": "this repository",
+  "repository": null,
+  "resolved": {
+   "compare": {
+    "noir_bound": 27,
+    "noir_gaps": 12,
+    "noir_rows": 39,
+    "only_noir": [
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@62:0"
+     ]
+    ],
+    "only_source": [
+     [
+      "GET",
+      "/page",
+      "app/main.py::function@86:4"
+     ],
+     [
+      "GET",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@38:4"
+     ],
+     [
+      "HEAD",
+      "/both",
+      "app/main.py::function@72:0"
+     ],
+     [
+      "POST",
+      "/multi",
+      "app/main.py::function@67:0"
+     ],
+     [
+      "POST",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      null,
+      "/ws",
+      "app/main.py::function@150:0"
+     ]
+    ],
+    "other_path": [
+     [
+      "GET",
+      "/api/embedded/leaf",
+      "app/sub.py::function@24:0"
+     ]
+    ],
+    "same_function_other_path": 1,
+    "same_route_and_function": 24,
+    "source_bound": 32,
+    "source_gaps": {
+     "fastapi reports this entry without a unique snapshot handler": 1,
+     "which of its methods answers a request is not read": 1
+    },
+    "source_rows": 34
+   },
+   "gaps": [
+    {
+     "detail": "/callable: app.main.Counter has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/partial: functools.partial has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/stdlib: dumps has no source file of the project the snapshot holds (../usr/lib/python3.12/json/__init__.py)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "1 route of the application is a view of packages of the restored environment, not of the project: /third-party (fastapi)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "2 routes of the application are of a kind the script does not read (a mount whose application has no routes, a route of a class Starlette does not have): /static (starlette.staticfiles.StaticFiles), /raw (builtins.function)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [],
+    "dotenv_env": [],
+    "env": [],
+    "gaps": [],
+    "roots": [
+     "."
+    ],
+    "secret_env": [],
+    "services": [],
+    "steps": 0
+   },
+   "loaded": true,
+   "rows": [
+    {
+     "function": "app/orders.py::function@7:0",
+     "method": "GET",
+     "path": "/api/users/orders/",
+     "site": "app/orders.py:7"
+    },
+    {
+     "function": "app/orders.py::function@12:0",
+     "method": "POST",
+     "path": "/api/users/orders/{order_id}/ship",
+     "site": "app/orders.py:12"
+    },
+    {
+     "function": "app/sub.py::function@24:0",
+     "method": "GET",
+     "path": "/api/embedded/leaf",
+     "site": "app/sub.py:24"
+    },
+    {
+     "function": "app/routers/users.py::function@11:0",
+     "method": "GET",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:11"
+    },
+    {
+     "function": "app/routers/users.py::function@16:0",
+     "method": "DELETE",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:16"
+    },
+    {
+     "function": "app/sub.py::function@9:0",
+     "method": "GET",
+     "path": "/sub/hello",
+     "site": "app/sub.py:9"
+    },
+    {
+     "function": "app/sub.py::function@14:0",
+     "method": "GET",
+     "path": "/sub/items/{item_id}",
+     "site": "app/sub.py:14"
+    },
+    {
+     "function": "app/sub.py::function@19:0",
+     "method": "GET",
+     "path": "/t/{tenant_id}/info",
+     "site": "app/sub.py:19"
+    },
+    {
+     "function": "app/main.py::function@45:0",
+     "method": "GET",
+     "path": "/items/{item_id}",
+     "site": "app/main.py:45"
+    },
+    {
+     "function": "app/main.py::function@50:0",
+     "method": "POST",
+     "path": "/items",
+     "site": "app/main.py:50"
+    },
+    {
+     "function": "app/main.py::function@56:0",
+     "method": "GET",
+     "path": "/logged",
+     "site": "app/main.py:56"
+    },
+    {
+     "function": "app/main.py::function@38:4",
+     "method": "GET",
+     "path": "/unwrapped",
+     "site": "app/main.py:38"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "GET",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "POST",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "GET",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "HEAD",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@77:0",
+     "method": "GET",
+     "path": "/hidden",
+     "site": "app/main.py:77"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PATCH",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PUT",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "gap": "fastapi reports this entry without a unique snapshot handler at its site",
+     "method": "GET",
+     "path": "/lambda",
+     "site": "app/main.py:96"
+    },
+    {
+     "function": "app/main.py::function@86:4",
+     "method": "GET",
+     "path": "/page",
+     "site": "app/main.py:86"
+    },
+    {
+     "function": "app/main.py::function@105:0",
+     "method": "GET",
+     "path": "/files/{file_path:path}",
+     "site": "app/main.py:105"
+    },
+    {
+     "function": "app/main.py::function@110:0",
+     "method": "GET",
+     "path": "/typed/{n:int}",
+     "site": "app/main.py:110"
+    },
+    {
+     "function": "app/main.py::function@115:0",
+     "method": "GET",
+     "path": "/uuid/{u:uuid}",
+     "site": "app/main.py:115"
+    },
+    {
+     "function": "app/main.py::function@120:0",
+     "method": "GET",
+     "path": "/slug/{s:slug}",
+     "site": "app/main.py:120"
+    },
+    {
+     "function": "app/main.py::function@125:0",
+     "method": "GET",
+     "path": "/pair/{p:pair}",
+     "site": "app/main.py:125"
+    },
+    {
+     "function": "app/main.py::function@130:0",
+     "method": "GET",
+     "path": "/two/{a}/{b}",
+     "site": "app/main.py:130"
+    },
+    {
+     "function": "app/main.py::function@135:0",
+     "method": "GET",
+     "path": "/glued/{a}-{b}",
+     "site": "app/main.py:135"
+    },
+    {
+     "function": "app/main.py::function@140:0",
+     "method": "GET",
+     "path": "/strict/",
+     "site": "app/main.py:140"
+    },
+    {
+     "function": "app/main.py::function@145:0",
+     "method": "GET",
+     "path": "/loose",
+     "site": "app/main.py:145"
+    },
+    {
+     "function": "app/main.py::function@150:0",
+     "path": "/ws",
+     "site": "app/main.py:150"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "GET",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "POST",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "gap": "Endpoint is a class-based endpoint: which of its methods answers a request is not read",
+     "path": "/endpoint",
+     "site": "app/main.py"
+    }
+   ],
+   "seconds": 3.7,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 3.685,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "static": {
+   "compare": {
+    "noir_bound": 27,
+    "noir_gaps": 12,
+    "noir_rows": 39,
+    "only_noir": [
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@62:0"
+     ]
+    ],
+    "only_source": [
+     [
+      "GET",
+      "/page",
+      "app/main.py::function@86:4"
+     ],
+     [
+      "GET",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      "GET",
+      "/unwrapped",
+      "app/main.py::function@38:4"
+     ],
+     [
+      "HEAD",
+      "/both",
+      "app/main.py::function@72:0"
+     ],
+     [
+      "POST",
+      "/multi",
+      "app/main.py::function@67:0"
+     ],
+     [
+      "POST",
+      "/plain",
+      "app/main.py::function@155:0"
+     ],
+     [
+      null,
+      "/ws",
+      "app/main.py::function@150:0"
+     ]
+    ],
+    "other_path": [
+     [
+      "GET",
+      "/api/embedded/leaf",
+      "app/sub.py::function@24:0"
+     ]
+    ],
+    "same_function_other_path": 1,
+    "same_route_and_function": 24,
+    "source_bound": 32,
+    "source_gaps": {
+     "fastapi reports this entry without a unique snapshot handler": 1,
+     "which of its methods answers a request is not read": 1
+    },
+    "source_rows": 34
+   },
+   "gaps": [
+    {
+     "detail": "/callable: app.main.Counter has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/partial: functools.partial has no source file of the project the snapshot holds (none)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "/stdlib: dumps has no source file of the project the snapshot holds (../usr/lib/python3.12/json/__init__.py)",
+     "kind": "outside_snapshot",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "1 route of the application is a view of packages of the restored environment, not of the project: /third-party (fastapi)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "2 routes of the application are of a kind the script does not read (a mount whose application has no routes, a route of a class Starlette does not have): /static (starlette.staticfiles.StaticFiles), /raw (builtins.function)",
+     "kind": "model_partial",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {},
+   "loaded": true,
+   "rows": [
+    {
+     "function": "app/orders.py::function@7:0",
+     "method": "GET",
+     "path": "/api/users/orders/",
+     "site": "app/orders.py:7"
+    },
+    {
+     "function": "app/orders.py::function@12:0",
+     "method": "POST",
+     "path": "/api/users/orders/{order_id}/ship",
+     "site": "app/orders.py:12"
+    },
+    {
+     "function": "app/sub.py::function@24:0",
+     "method": "GET",
+     "path": "/api/embedded/leaf",
+     "site": "app/sub.py:24"
+    },
+    {
+     "function": "app/routers/users.py::function@11:0",
+     "method": "GET",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:11"
+    },
+    {
+     "function": "app/routers/users.py::function@16:0",
+     "method": "DELETE",
+     "path": "/api/users/{user_id}",
+     "site": "app/routers/users.py:16"
+    },
+    {
+     "function": "app/sub.py::function@9:0",
+     "method": "GET",
+     "path": "/sub/hello",
+     "site": "app/sub.py:9"
+    },
+    {
+     "function": "app/sub.py::function@14:0",
+     "method": "GET",
+     "path": "/sub/items/{item_id}",
+     "site": "app/sub.py:14"
+    },
+    {
+     "function": "app/sub.py::function@19:0",
+     "method": "GET",
+     "path": "/t/{tenant_id}/info",
+     "site": "app/sub.py:19"
+    },
+    {
+     "function": "app/main.py::function@45:0",
+     "method": "GET",
+     "path": "/items/{item_id}",
+     "site": "app/main.py:45"
+    },
+    {
+     "function": "app/main.py::function@50:0",
+     "method": "POST",
+     "path": "/items",
+     "site": "app/main.py:50"
+    },
+    {
+     "function": "app/main.py::function@56:0",
+     "method": "GET",
+     "path": "/logged",
+     "site": "app/main.py:56"
+    },
+    {
+     "function": "app/main.py::function@38:4",
+     "method": "GET",
+     "path": "/unwrapped",
+     "site": "app/main.py:38"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "GET",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@67:0",
+     "method": "POST",
+     "path": "/multi",
+     "site": "app/main.py:67"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "GET",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@72:0",
+     "method": "HEAD",
+     "path": "/both",
+     "site": "app/main.py:72"
+    },
+    {
+     "function": "app/main.py::function@77:0",
+     "method": "GET",
+     "path": "/hidden",
+     "site": "app/main.py:77"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PATCH",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "function": "app/main.py::function@81:0",
+     "method": "PUT",
+     "path": "/added",
+     "site": "app/main.py:81"
+    },
+    {
+     "gap": "fastapi reports this entry without a unique snapshot handler at its site",
+     "method": "GET",
+     "path": "/lambda",
+     "site": "app/main.py:96"
+    },
+    {
+     "function": "app/main.py::function@86:4",
+     "method": "GET",
+     "path": "/page",
+     "site": "app/main.py:86"
+    },
+    {
+     "function": "app/main.py::function@105:0",
+     "method": "GET",
+     "path": "/files/{file_path:path}",
+     "site": "app/main.py:105"
+    },
+    {
+     "function": "app/main.py::function@110:0",
+     "method": "GET",
+     "path": "/typed/{n:int}",
+     "site": "app/main.py:110"
+    },
+    {
+     "function": "app/main.py::function@115:0",
+     "method": "GET",
+     "path": "/uuid/{u:uuid}",
+     "site": "app/main.py:115"
+    },
+    {
+     "function": "app/main.py::function@120:0",
+     "method": "GET",
+     "path": "/slug/{s:slug}",
+     "site": "app/main.py:120"
+    },
+    {
+     "function": "app/main.py::function@125:0",
+     "method": "GET",
+     "path": "/pair/{p:pair}",
+     "site": "app/main.py:125"
+    },
+    {
+     "function": "app/main.py::function@130:0",
+     "method": "GET",
+     "path": "/two/{a}/{b}",
+     "site": "app/main.py:130"
+    },
+    {
+     "function": "app/main.py::function@135:0",
+     "method": "GET",
+     "path": "/glued/{a}-{b}",
+     "site": "app/main.py:135"
+    },
+    {
+     "function": "app/main.py::function@140:0",
+     "method": "GET",
+     "path": "/strict/",
+     "site": "app/main.py:140"
+    },
+    {
+     "function": "app/main.py::function@145:0",
+     "method": "GET",
+     "path": "/loose",
+     "site": "app/main.py:145"
+    },
+    {
+     "function": "app/main.py::function@150:0",
+     "path": "/ws",
+     "site": "app/main.py:150"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "GET",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "function": "app/main.py::function@155:0",
+     "method": "POST",
+     "path": "/plain",
+     "site": "app/main.py:155"
+    },
+    {
+     "gap": "Endpoint is a class-based endpoint: which of its methods answers a request is not read",
+     "path": "/endpoint",
+     "site": "app/main.py"
+    }
+   ],
+   "seconds": 3.9,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 3.895,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  }
+ },
+ "fastapi-template": {
+  "analysis_seconds": 44.3,
+  "commit": "77e550a73bb49dd2967622c5ed11bf7a49603c93",
+  "dynamic": {
+   "compare": {
+    "noir_bound": 23,
+    "noir_gaps": 8,
+    "noir_rows": 31,
+    "only_noir": [
+     [
+      "DELETE",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@100:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@133:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@215:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@14:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@49:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@37:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@125:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@163:0"
+     ],
+     [
+      "GET",
+      "/api/v1/utils/health-check",
+      "backend/app/api/routes/utils.py::function@30:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@82:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me/password",
+      "backend/app/api/routes/users.py::function@104:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@187:0"
+     ],
+     [
+      "POST",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@62:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/access-token",
+      "backend/app/api/routes/login.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/test-token",
+      "backend/app/api/routes/login.py::function@46:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery-html-content/{}",
+      "backend/app/api/routes/login.py::function@105:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery/{}",
+      "backend/app/api/routes/login.py::function@54:0"
+     ],
+     [
+      "POST",
+      "/api/v1/private/users",
+      "backend/app/api/routes/private.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/reset-password",
+      "backend/app/api/routes/login.py::function@78:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@57:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users/signup",
+      "backend/app/api/routes/users.py::function@147:0"
+     ],
+     [
+      "POST",
+      "/api/v1/utils/test-email",
+      "backend/app/api/routes/utils.py::function@16:0"
+     ],
+     [
+      "PUT",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@76:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ValidationError: 2 validation errors for Settings\nFASTAPI_ENV\n  Input should be 'development' [type=literal_error, input_value='./daodan-dotenv-2e656e76-464153544150495f454e56', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nDATABASE_URL\n  Input should be a valid URL, relative URL without a base [type=url_parsing, input_value='./daodan-dotenv-2e656e76...4415441424153455f55524c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": "backend",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [
+     {
+      "env": {
+       "EMAILS_FROM_EMAIL": "dotenv:.env",
+       "FIRST_SUPERUSER": "dotenv:.env",
+       "FIRST_SUPERUSER_PASSWORD": "dotenv:.env",
+       "POSTGRES_PASSWORD": "dotenv:.env",
+       "PROJECT_NAME": "dotenv:.env",
+       "SECRET_KEY": "dotenv:.env"
+      },
+      "kind": "starts",
+      "root": "."
+     }
+    ],
+    "dotenv_env": [
+     [
+      "EMAILS_FROM_EMAIL",
+      ".env"
+     ],
+     [
+      "FIRST_SUPERUSER",
+      ".env"
+     ],
+     [
+      "FIRST_SUPERUSER_PASSWORD",
+      ".env"
+     ],
+     [
+      "POSTGRES_PASSWORD",
+      ".env"
+     ],
+     [
+      "PROJECT_NAME",
+      ".env"
+     ],
+     [
+      "SECRET_KEY",
+      ".env"
+     ]
+    ],
+    "env": [],
+    "gaps": [
+     {
+      "detail": "backend (backend:latest), .github/workflows/test-docker-compose.yml#jobs.test-docker-compose.steps.4.services.backend: Compose builds its image from .: Daodan starts no image the project builds",
+      "image": "backend:latest",
+      "kind": "service_unavailable",
+      "name": "backend",
+      "path": ".github/workflows/test-docker-compose.yml#jobs.test-docker-compose.steps.4.services.backend"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3 (Setup tmate session): it uses mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10: it runs `docker compose run --rm backend bash scripts/prestart.sh`, Docker Compose on the services it starts, which needs an engine beside the tests: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11 (Run Playwright tests): the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start: the tests Daodan runs are not the job's: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11"
+     }
+    ],
+    "roots": [
+     ".",
+     "frontend",
+     "packages/react-email"
+    ],
+    "secret_env": [],
+    "services": [
+     "db",
+     "mailpit",
+     "adminer"
+    ],
+    "steps": 0
+   },
+   "loaded": false,
+   "rows": [],
+   "seconds": 16.3,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 16.105,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "framework": "fastapi",
+  "licence": "MIT",
+  "repository": "fastapi/full-stack-fastapi-template",
+  "resolved": {
+   "compare": {
+    "noir_bound": 23,
+    "noir_gaps": 8,
+    "noir_rows": 31,
+    "only_noir": [
+     [
+      "DELETE",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@100:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@133:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@215:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@14:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@49:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@37:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@125:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@163:0"
+     ],
+     [
+      "GET",
+      "/api/v1/utils/health-check",
+      "backend/app/api/routes/utils.py::function@30:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@82:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me/password",
+      "backend/app/api/routes/users.py::function@104:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@187:0"
+     ],
+     [
+      "POST",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@62:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/access-token",
+      "backend/app/api/routes/login.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/test-token",
+      "backend/app/api/routes/login.py::function@46:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery-html-content/{}",
+      "backend/app/api/routes/login.py::function@105:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery/{}",
+      "backend/app/api/routes/login.py::function@54:0"
+     ],
+     [
+      "POST",
+      "/api/v1/private/users",
+      "backend/app/api/routes/private.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/reset-password",
+      "backend/app/api/routes/login.py::function@78:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@57:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users/signup",
+      "backend/app/api/routes/users.py::function@147:0"
+     ],
+     [
+      "POST",
+      "/api/v1/utils/test-email",
+      "backend/app/api/routes/utils.py::function@16:0"
+     ],
+     [
+      "PUT",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@76:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ValidationError: 2 validation errors for Settings\nFASTAPI_ENV\n  Input should be 'development' [type=literal_error, input_value='./daodan-dotenv-2e656e76-464153544150495f454e56', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nDATABASE_URL\n  Input should be a valid URL, relative URL without a base [type=url_parsing, input_value='./daodan-dotenv-2e656e76...4415441424153455f55524c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/url_parsing (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": "backend",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [
+     {
+      "env": {
+       "EMAILS_FROM_EMAIL": "dotenv:.env",
+       "FIRST_SUPERUSER": "dotenv:.env",
+       "FIRST_SUPERUSER_PASSWORD": "dotenv:.env",
+       "POSTGRES_PASSWORD": "dotenv:.env",
+       "PROJECT_NAME": "dotenv:.env",
+       "SECRET_KEY": "dotenv:.env"
+      },
+      "kind": "starts",
+      "root": "."
+     }
+    ],
+    "dotenv_env": [
+     [
+      "EMAILS_FROM_EMAIL",
+      ".env"
+     ],
+     [
+      "FIRST_SUPERUSER",
+      ".env"
+     ],
+     [
+      "FIRST_SUPERUSER_PASSWORD",
+      ".env"
+     ],
+     [
+      "POSTGRES_PASSWORD",
+      ".env"
+     ],
+     [
+      "PROJECT_NAME",
+      ".env"
+     ],
+     [
+      "SECRET_KEY",
+      ".env"
+     ]
+    ],
+    "env": [],
+    "gaps": [
+     {
+      "detail": "backend (backend:latest), .github/workflows/test-docker-compose.yml#jobs.test-docker-compose.steps.4.services.backend: Compose builds its image from .: Daodan starts no image the project builds",
+      "image": "backend:latest",
+      "kind": "service_unavailable",
+      "name": "backend",
+      "path": ".github/workflows/test-docker-compose.yml#jobs.test-docker-compose.steps.4.services.backend"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3 (Setup tmate session): it uses mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/workflows/playwright.yml#jobs.test-playwright.steps.11): Daodan runs no step of the job: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10: it runs `docker compose run --rm backend bash scripts/prestart.sh`, Docker Compose on the services it starts, which needs an engine beside the tests: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10"
+     },
+     {
+      "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11 (Run Playwright tests): the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start: the tests Daodan runs are not the job's: it does not run before the tests",
+      "kind": "ci_step_not_run",
+      "path": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11"
+     }
+    ],
+    "roots": [
+     ".",
+     "frontend",
+     "packages/react-email"
+    ],
+    "secret_env": [],
+    "services": [],
+    "steps": 0
+   },
+   "loaded": false,
+   "rows": [],
+   "seconds": 6.5,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 6.304,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "static": {
+   "compare": {
+    "noir_bound": 23,
+    "noir_gaps": 8,
+    "noir_rows": 31,
+    "only_noir": [
+     [
+      "DELETE",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@100:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@133:0"
+     ],
+     [
+      "DELETE",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@215:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@14:0"
+     ],
+     [
+      "GET",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@49:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@37:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@125:0"
+     ],
+     [
+      "GET",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@163:0"
+     ],
+     [
+      "GET",
+      "/api/v1/utils/health-check",
+      "backend/app/api/routes/utils.py::function@30:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me",
+      "backend/app/api/routes/users.py::function@82:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/me/password",
+      "backend/app/api/routes/users.py::function@104:0"
+     ],
+     [
+      "PATCH",
+      "/api/v1/users/{}",
+      "backend/app/api/routes/users.py::function@187:0"
+     ],
+     [
+      "POST",
+      "/api/v1/items",
+      "backend/app/api/routes/items.py::function@62:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/access-token",
+      "backend/app/api/routes/login.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/login/test-token",
+      "backend/app/api/routes/login.py::function@46:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery-html-content/{}",
+      "backend/app/api/routes/login.py::function@105:0"
+     ],
+     [
+      "POST",
+      "/api/v1/password-recovery/{}",
+      "backend/app/api/routes/login.py::function@54:0"
+     ],
+     [
+      "POST",
+      "/api/v1/private/users",
+      "backend/app/api/routes/private.py::function@24:0"
+     ],
+     [
+      "POST",
+      "/api/v1/reset-password",
+      "backend/app/api/routes/login.py::function@78:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users",
+      "backend/app/api/routes/users.py::function@57:0"
+     ],
+     [
+      "POST",
+      "/api/v1/users/signup",
+      "backend/app/api/routes/users.py::function@147:0"
+     ],
+     [
+      "POST",
+      "/api/v1/utils/test-email",
+      "backend/app/api/routes/utils.py::function@16:0"
+     ],
+     [
+      "PUT",
+      "/api/v1/items/{}",
+      "backend/app/api/routes/items.py::function@76:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ValidationError: 4 validation errors for Settings\nFASTAPI_ENV\n  Input should be 'development' [type=literal_error, input_value='./daodan-dotenv-2e656e76-464153544150495f454e56', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error\nDATABASE_URL\n  Input sh [...] -sign. [type=value_error, input_value='./daodan-dotenv-2e656e76...35f46524f4d5f454d41494c', input_type=str]\nFIRST_SUPERUSER\n  value is not a valid email address: An email address must have an @-sign. [type=value_error, input_value='./daodan-dotenv-2e656e76...3545f535550455255534552', input_type=str] (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": "backend",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {},
+   "loaded": false,
+   "rows": [],
+   "seconds": 5.9,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 5.765,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  }
+ },
+ "fastapi-users": {
+  "analysis_seconds": 19.9,
+  "commit": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+  "dynamic": {
+   "compare": {
+    "noir_bound": 1,
+    "noir_gaps": 0,
+    "noir_rows": 1,
+    "only_noir": [
+     [
+      "GET",
+      "/authenticated-route",
+      "examples/sqlalchemy/app/app.py::function@45:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie')",
+     "kind": "model_failed",
+     "path": "examples/beanie",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie-oauth')",
+     "kind": "model_failed",
+     "path": "examples/beanie-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy-oauth')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [],
+    "dotenv_env": [],
+    "env": [],
+    "gaps": [],
+    "roots": [
+     "."
+    ],
+    "secret_env": [],
+    "services": [],
+    "steps": 0
+   },
+   "loaded": false,
+   "rows": [],
+   "seconds": 4.2,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 4.201,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "framework": "fastapi",
+  "licence": "MIT",
+  "repository": "fastapi-users/fastapi-users",
+  "resolved": {
+   "compare": {
+    "noir_bound": 1,
+    "noir_gaps": 0,
+    "noir_rows": 1,
+    "only_noir": [
+     [
+      "GET",
+      "/authenticated-route",
+      "examples/sqlalchemy/app/app.py::function@45:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie')",
+     "kind": "model_failed",
+     "path": "examples/beanie",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie-oauth')",
+     "kind": "model_failed",
+     "path": "examples/beanie-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy-oauth')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {
+    "choices": [],
+    "dotenv_env": [],
+    "env": [],
+    "gaps": [],
+    "roots": [
+     "."
+    ],
+    "secret_env": [],
+    "services": [],
+    "steps": 0
+   },
+   "loaded": false,
+   "rows": [],
+   "seconds": 4.2,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 4.142,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  },
+  "static": {
+   "compare": {
+    "noir_bound": 1,
+    "noir_gaps": 0,
+    "noir_rows": 1,
+    "only_noir": [
+     [
+      "GET",
+      "/authenticated-route",
+      "examples/sqlalchemy/app/app.py::function@45:0"
+     ]
+    ],
+    "only_source": [],
+    "other_path": [],
+    "same_function_other_path": 0,
+    "same_route_and_function": 0,
+    "source_bound": 0,
+    "source_gaps": {},
+    "source_rows": 0
+   },
+   "gaps": [
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for '.')",
+     "kind": "model_failed",
+     "path": ".",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie')",
+     "kind": "model_failed",
+     "path": "examples/beanie",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/beanie-oauth')",
+     "kind": "model_failed",
+     "path": "examples/beanie-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy",
+     "source": "fastapi@daodan/premap/v1"
+    },
+    {
+     "detail": "fastapi_routes.py exited with 3: ModuleNotFoundError: No module named 'fastapi_cli' (the Python of the environment restored for 'examples/sqlalchemy-oauth')",
+     "kind": "model_failed",
+     "path": "examples/sqlalchemy-oauth",
+     "source": "fastapi@daodan/premap/v1"
+    }
+   ],
+   "given": {},
+   "loaded": false,
+   "rows": [],
+   "seconds": 4.1,
+   "statuses": [
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "scanner",
+     "seconds": 4.087,
+     "source": "fastapi@daodan/premap/v1",
+     "state": "ran",
+     "tools": [
+      "fastapi"
+     ]
+    }
+   ]
+  }
+ }
+}

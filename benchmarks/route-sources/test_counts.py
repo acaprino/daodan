@@ -41,6 +41,12 @@ def test_a_method_bound_elsewhere_is_not_the_same_route():
     assert found["only_source"] == [["PUT", "/a", "f"]] and found["only_noir"] == [["GET", "/a", "f"]]
 
 
+def test_a_route_with_no_method_answers_any_method():
+    found = counts.compare([row(None, "/a", "f"), row(None, "/b", "g")], [row("GET", "/a", "f"), row("POST", "/c", "g")], schema)
+    assert found["same_route_and_function"] == 1 and found["other_path"] == [[None, "/b", "g"]]
+    assert found["only_source"] == [] and found["only_noir"] == []
+
+
 def test_sample_is_fixed_by_its_seed():
     compared = {"b": {"only_source": [["GET", f"/{n}", f"f{n}"] for n in range(30)]}, "a": {"only_source": [["GET", "/x", "g"]]}}
     first, second = counts.sample(compared, "only_source"), counts.sample(dict(reversed(compared.items())), "only_source")
