@@ -4,7 +4,7 @@
     python tests/references/real_references.py                 # the shape of every graph reference, no checkout needed
     python tests/references/real_references.py CASE CHECKOUT   # also every path, symbol and line it cites, in a checkout of the case
                                               # at the commit its `source.json` names
-    python tests/references/real_references.py registry        # write docs/real-cases/COMMANDS.md from every `commands.json`
+    python tests/references/real_references.py registry [OUT]  # print (or write to OUT) the commands register from every `commands.json`
 
 A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 `source.json` (repository and commit), `expected.json` (the pre-map: `project-model/SCHEMA.md`), `system.json` (the
@@ -379,7 +379,6 @@ def commands_cited(case: str, checkout: Path) -> list[str]:
     return problems
 
 
-REGISTRY = HERE.parents[1] / "docs/real-cases/COMMANDS.md"
 REGISTRY_KINDS = {"tests": "Tests", "starts": "Starts", "builds": "Builds", "prepares": "Prepares", "debug": "Debug"}
 
 
@@ -456,10 +455,18 @@ def registry() -> str:
 
 
 def main(argv: list[str]) -> int:
-    if argv == ["registry"]:
-        REGISTRY.write_bytes(registry().encode("utf-8"))
-        print(REGISTRY)
-        return 0
+    if argv and argv[0] == "registry":
+        if len(argv) == 1:
+            print(registry())
+            return 0
+        if len(argv) == 2:
+            out = Path(argv[1])
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(registry().encode("utf-8"))
+            print(out)
+            return 0
+        print("usage: real_references.py registry [OUT]", file=sys.stderr)
+        return 2
     if argv:
         problems = shape(argv[0]) + commands_shape(argv[0]) + cited(argv[0], Path(argv[1])) + commands_cited(argv[0], Path(argv[1]))
     else:

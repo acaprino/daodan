@@ -40,3 +40,26 @@ def test_a_page_has_the_eighteen_sections_even_for_a_case_with_nothing_and_a_row
     assert "Un \\| negozio." in full and "| db/orders | `{\"writes\": [\"app.py::buy\"]}` |" not in full
     assert "| db/orders | app.py::buy |" in full and "| KEY | yes |" in full
     assert "## 15. Commands proposed where the project declares none\n\n| kind | unit | argv | source |" in full
+
+
+def test_main_writes_index_only_by_default_and_pages_only_with_out(tmp_path, monkeypatch):
+    fixtures = tmp_path / "examples"
+    case_dir = fixtures / "alpha"
+    case_dir.mkdir(parents=True)
+    (case_dir / "source.json").write_text(
+        json.dumps({"repo": "https://example.invalid/a", "commit": "a" * 40, "licence": "MIT", "why": "Proves index."}),
+        encoding="utf-8",
+    )
+    (case_dir / "graph.json").write_text("{}", encoding="utf-8")
+    index_path = tmp_path / "docs/real-cases/README.md"
+    monkeypatch.setattr(real_references, "FIXTURES", fixtures)
+    monkeypatch.setattr(case_pages, "INDEX", index_path)
+
+    assert case_pages.main([]) == 0
+    assert sorted(p.name for p in index_path.parent.iterdir()) == ["README.md"]
+    assert "| [`alpha`](../../examples/alpha/) |" in index_path.read_text(encoding="utf-8")
+
+    out_dir = tmp_path / "rendered"
+    assert case_pages.main(["--out", str(out_dir)]) == 0
+    assert sorted(p.name for p in out_dir.iterdir()) == ["README.md", "alpha.md"]
+    assert "| [`alpha`](alpha.md) |" in (out_dir / "README.md").read_text(encoding="utf-8")

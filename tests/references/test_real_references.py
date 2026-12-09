@@ -153,6 +153,20 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
 
 
+def test_main_registry_prints_or_writes_to_requested_path(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(real_references, "registry", lambda: "# Register\n")
+    assert real_references.main(["registry"]) == 0
+    assert capsys.readouterr().out == "# Register\n\n"
+
+    out = tmp_path / "out/COMMANDS.md"
+    assert real_references.main(["registry", str(out)]) == 0
+    assert out.read_text(encoding="utf-8") == "# Register\n"
+    assert str(out) in capsys.readouterr().out
+
+    assert real_references.main(["registry", str(out), "extra"]) == 2
+    assert "usage:" in capsys.readouterr().err
+
+
 def test_unit_lookup_flags_cross_name_root_collisions_while_preserving_exact_unit_keys():
     # Cross-collision: unnamed module at root 'api' vs named module 'api' at 'services/api' -> bare 'api' is ambiguous.
     mods = [
