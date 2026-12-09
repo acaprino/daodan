@@ -1,6 +1,7 @@
 # Daodan analysis architecture: technical index
 
 > Step-by-step walkthrough: [How Daodan Works](../how-daodan-works.md).  
+> Concepts, philosophy & definitions (Italian — modules, entry points, flows): [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md).  
 > Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  
 > The process as the code runs it today (Italian): [`docs/plugins/codebase-map.md`](../plugins/codebase-map.md#pipeline).  
 > Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).
@@ -32,7 +33,7 @@ Daodan splits codebase analysis across eight sequential pipeline steps (`steps/`
 | Secret & environment file classifier | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `daodan/secrets/` (`__init__.py`, `__main__.py`, `data/secret-files.json`) | Standalone (zero imports from `daodan.core`) |
 | UI surface & target detector | [`daodan/ui/README.md`](../../daodan/ui/README.md) | `daodan/ui/` (`__init__.py`, `llama.py`, `packet.py`, `server.py`, `validate.py`) | Standalone (zero imports from `daodan.core`) |
 | Analysis black boxes (`commands`, `runnable`) | [`daodan/core/boxes/README.md`](../../daodan/core/boxes/README.md) | `daodan/core/boxes/` (`__init__.py`, `commands.py`, `runnable.py`, `module_commands.py`, `module_graph.py`) | Package in `daodan/core/` |
-| Outbound egress firewall proxy | [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
+| Outbound egress firewall proxy | [Container & Egress (`egress_proxy`)](services/container-and-egress.md#standalone-egress-proxy-egress_proxypy) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
 
 ## Where the code departs from the contract
 
