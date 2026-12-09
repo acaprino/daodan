@@ -1,7 +1,7 @@
-# Module 04 · Module discovery (`find_modules`)
+# Module 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Module index:** [`docs/modules/README.md`](README.md) · **Build tool cards:** [`docs/build-tools/README.md`](../build-tools/README.md)
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/modules/README.md`](README.md) · **Related:** [Build tool cards](../build-tools/README.md) · [`daodan.ui`](../../daodan/ui/README.md)
 
 ## Responsibility
 
@@ -13,12 +13,12 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | Step 1 `inventory`, Step 3 `stack` (`stack.json`) |
-| **Outputs** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, structure without `imports`/`calls` edges yet) with its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `ui.json` (`daodan/ui/v1`, see «The `ui.json` record») |
-| **Executes project code?** | Yes, only inside Daodan's container (`EXECUTES = "container"` via `container_runner`); host readers execute nothing; `fast_scan=True` skips container model commands |
+| **Outputs** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, structure without `imports`/`calls` edges yet) with its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `ui.json` (`daodan/ui/v1`, see [The `ui.json` record](#the-uijson-record)) |
+| **Executes project code** | Yes, only inside Daodan's container (`EXECUTES = "container"` via `container_runner`); host readers execute nothing; `fast_scan=True` skips container model commands |
 | **Failure policy** | Fatal if the `modules.json` structure, the pre-map or its sync cannot be built (`WITHOUT = None`: any unforeseen error is `step.failed` and reaches the caller); non-fatal if per-module `technologies.ensure` fails (logged with remedy and the run continues); a `ui.json` failure is a warning with its cause and remedy, and the step finishes |
 | **Freshness** | `FindModules.fresh` checks `modules.graph_state`, `premap.state` (matching the active `runner`), `premap_digest` sync, `technologies.state`, and `ui_context.state` |
 
-## Source modules and data catalogs
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
@@ -49,6 +49,14 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 7. `technologies.ensure` assigns Step 3's recognized technologies to each owning module, excluding version-only catalogs like `libs.versions.toml` and `Directory.Packages.props` from falsely owning libraries.
 8. `ui_context.ensure` caches `ui.json`.
 
+### The `ui.json` record
+
+`ui.json` is the fourth output of the step (`FindModules.OUTPUTS`). It holds what [`daodan.ui`](../../daodan/ui/README.md) detects of the project's user interfaces (`targets`: technology, kind, surface, root, optional start command), with `state`, `stack`, `gaps` and `inputs_digest`, from a `ContextPacket` of Steps 1–4 records and hash-verified file snippets (nothing executes).
+
+- **Default:** no model is pinned (`ui_runtime.GGUF_ASSET` is `None`), so `ui.json` is a `stub` with no targets and the gap `ui_model_unavailable`.
+- **When configured:** runs on `DAODAN_UI_MODEL_URL` (OpenAI-compatible loopback server) or managed `llama-server` (`DAODAN_UI_GGUF_PATH` / `DAODAN_UI_GGUF_URL` + SHA-256). A failing runtime gives `stub` + `ui_runtime_error`. Model guards, provenance and unmasked-packet gaps are in [AI touchpoints](ai-touchpoints.md#ui-detection-model).
+- **Readers:** `pipeline.plan`, `dynamic` (validated targets become un-preselected start proposals via `ui_context.merge_proposed_starts`), and `visual`.
+
 ## Explicit gaps and edge cases
 
 - Without a container engine (or under `fast_scan=True`), every model command emits `model_not_run` / `not_run` rather than falling back to the host.
@@ -56,23 +64,15 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 - Each source ends in one state (`ran`, `not_needed`, `not_run`, `failed`, `unavailable`), kept in `premap.json` under `sources` with its rank, its seconds and, for a source with commands, its tools. Gap kinds `premap/__init__.py` itself states: `model_not_run`, `source_failed`, `source_unavailable`, `superseded`, `not_executed`, `code_outside_units`, `no_analyzer`, `attributes_unread`.
 - `premap.json` holds build model facts only; routes, pages, and UI events belong exclusively to Step 5 (`find_entry_points`).
 
-## The `ui.json` record
-
-`ui.json` is the fourth output of the step (`FindModules.OUTPUTS`). It holds what `daodan.ui` detects of the project's user interfaces (`targets`: technology, kind, surface, root, optional start command), with `state`, `stack`, `gaps` and `inputs_digest`. `daodan.ui` detects them from a `ContextPacket` built from the records of Steps 1 to 4 and from budgeted snippets of the project's files. Each snippet is read from disk and checked against the hash the inventory holds for the file; nothing is executed.
-
-- **Default:** no model is pinned (`ui_runtime.GGUF_ASSET` is `None`), so the record is a `stub` with no targets and the gap `ui_model_unavailable`.
-- **A model runs** only when one is configured: `DAODAN_UI_MODEL_URL` (an OpenAI-compatible server), or a local `llama-server` with a GGUF (`DAODAN_UI_GGUF_PATH`, checked against `DAODAN_UI_GGUF_SHA256` when that is set, or `DAODAN_UI_GGUF_URL`, which requires `DAODAN_UI_GGUF_SHA256`). A runtime that cannot start gives a `stub` with the gap `ui_runtime_error`.
-- **Readers:** `pipeline.plan`, `dynamic` (validated targets become start proposals that are never preselected, `ui_context.merge_proposed_starts`) and `visual`.
-
-## Known defects
+## Contract departures
 
 - **Recognition of build tools has two owners.** `build-tools.json` gates only the source names it lists; every other source of `premap.SOURCES` finds its own manifests whatever Step 3 recognized (CMake, Meson, Bazel, Make, autotools, sbt, .NET among them). The contract («Chi riconosce è uno solo», `docs/specs/architettura.md`) asks for one.
 
 ## Handoffs
 
-- **Upstream:** [01 · File Inventory](01-file-inventory.md), [03 · Stack Recognition](03-stack-recognition.md), [Dynamic Planner & Router](dynamic-planner.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md), [03 · `recognize_stack`](03-recognize-stack.md), [Pipeline orchestration](pipeline-orchestration.md).
 - **Downstream:**
-  - [05 · Entry Points](05-entry-points.md) reads `premap.json` for toolchains, declared `packages`, and the restores it refused (`preparation.refusals`).
-  - [06 · Call Resolution](06-call-resolution.md) reads `premap.json` for build units (the builds that give a compilation database among them), JDKs, and Dockerfile build stages.
-  - [07 · Dynamic Observation](07-dynamic-observation.md) reads `tests`, `starts`, `builds`, `targets`, `services`, and `ci_steps` from `premap.json`.
-  - [08 · Graph Assembly](08-graph-assembly.md) finishes `modules.json` by adding inter-module `imports` and `calls` edges (`modules.ensure_graph`; any reader of the module graph can trigger the same call earlier).
+  - [05 · `find_entry_points`](05-find-entry-points.md) reads `premap.json` for toolchains, declared `packages`, and the restores it refused (`preparation.refusals`).
+  - [06 · `link_calls`](06-link-calls.md) reads `premap.json` for build units (the builds that give a compilation database among them), JDKs, and Dockerfile build stages.
+  - [07 · `run_and_observe`](07-run-and-observe.md) reads `tests`, `starts`, `builds`, `targets`, `services`, and `ci_steps` from `premap.json`.
+  - [08 · `assemble_graph`](08-assemble-graph.md) finishes `modules.json` by adding inter-module `imports`, `calls`, and `uses` edges (`modules.ensure_graph`; any reader of the module graph can trigger the same call earlier).

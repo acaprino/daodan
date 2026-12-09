@@ -11,35 +11,41 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 
 | # | Step ID | Module spec | Key code location | Runs project code | Packaging status |
 |---|---|---|---|---|---|
-| 1 | `list_files` | [01 · File Inventory](01-file-inventory.md) | `daodan/core/file_inventory.py`, `tree_scope.py`, `source_files.py` + [`daodan/formats/`](../../daodan/formats/README.md) + [`daodan/secrets/`](../../daodan/secrets/README.md) | No (host) | Standalone format & secrets engines (`daodan.formats`, `daodan.secrets`); walk in `daodan/core/` |
-| 2 | `read_code` | [02 · Code Reader](02-code-reader.md) | `daodan/core/snapshot.py`, `daodan/core/languages/`, `resolution.py`, `snapshot_store.py`, `semantic_store.py`, `retrieval.py` | No (host) | In `daodan/core/` |
-| 3 | `recognize_stack` | [03 · Stack Recognition](03-stack-recognition.md) | `daodan/core/stack_recognition.py`, `stack_analyser.py` (fork `acaprino/stack-analyzer-daodan`), `registry_hosts.py`, `service_registry.py` | No (host, pinned Node) | External pinned fork + adapter in `daodan/core/` |
-| 4 | `find_modules` | [04 · Module Discovery](04-module-discovery.md) | `daodan/core/premap/`, `modules.py`, `build_units.py`, `module_taxonomy.py`, `technologies.py` | Container (build tools) | Package in `daodan/core/` |
-| 5 | `find_entry_points` | [05 · Entry Points](05-entry-points.md) | `daodan/core/entry_points/`, `binder.py`, `entries.py` | Container (framework tools + Noir) | Package in `daodan/core/` |
-| 6 | `link_calls` | [06 · Call Resolution](06-call-resolution.md) | `daodan/core/indexers/`, `engine_pass.py`, `resolve_edges.py`, `code_graph.py`, `edge_store.py`, `edge_view.py` | Container (SCIP indexers) | Package in `daodan/core/` |
-| 7 | `run_and_observe` | [07 · Dynamic Observation](07-dynamic-observation.md) | `daodan/core/dynamic/`, `commands.py`, `observed_entries.py` | Container (opt-in) | Package in `daodan/core/` |
-| 8 | `assemble_graph` | [08 · Graph Assembly](08-graph-assembly.md) | `daodan/core/pipeline/__init__.py` (`AssembleGraph`), `modules.py`, `flows.py`, `entries.py`, `http_wrappers.py`, `link_types.py`, `link_strategies.py`, `node_model.py`, `visual.py`, `project_file.py` | No (host) | In `daodan/core/` |
+| 1 | `list_files` | [01 · File inventory](01-list-files.md) | `daodan/core/file_inventory.py`, `tree_scope.py`, `source_files.py` + [`daodan/formats/`](../../daodan/formats/README.md) + [`daodan/secrets/`](../../daodan/secrets/README.md) | No (host) | Standalone format & secrets engines (`daodan.formats`, `daodan.secrets`); walk in `daodan/core/` |
+| 2 | `read_code` | [02 · Code reader](02-read-code.md) | `daodan/core/snapshot.py`, `daodan/core/languages/`, `resolution.py`, `snapshot_store.py`, `semantic_store.py`, `retrieval.py` | No (host) | In `daodan/core/` |
+| 3 | `recognize_stack` | [03 · Stack recognition](03-recognize-stack.md) | `daodan/core/stack_recognition.py`, `stack_analyser.py` (fork `acaprino/stack-analyzer-daodan`), `registry_hosts.py`, `service_registry.py` | No (host, pinned Node) | External pinned fork + adapter in `daodan/core/` |
+| 4 | `find_modules` | [04 · Module discovery](04-find-modules.md) | `daodan/core/premap/`, `modules.py`, `build_units.py`, `module_taxonomy.py`, `technologies.py`, `ui_context.py` | Container (build tools) | Package in `daodan/core/` + standalone `daodan.ui` |
+| 5 | `find_entry_points` | [05 · Entry points](05-find-entry-points.md) | `daodan/core/entry_points/`, `binder.py`, `entries.py` | Container (framework tools + Noir) | Package in `daodan/core/` |
+| 6 | `link_calls` | [06 · Call resolution](06-link-calls.md) | `daodan/core/indexers/`, `engine_pass.py`, `resolve_edges.py`, `code_graph.py`, `edge_store.py`, `edge_view.py` | Container (SCIP indexers) | Package in `daodan/core/` |
+| 7 | `run_and_observe` | [07 · Dynamic observation](07-run-and-observe.md) | `daodan/core/dynamic/`, `commands.py`, `observed_entries.py`, `boxes/commands.py` | Container (opt-in) | Package in `daodan/core/` |
+| 8 | `assemble_graph` | [08 · Graph assembly](08-assemble-graph.md) | `daodan/core/pipeline/__init__.py` (`AssembleGraph`), `modules.py`, `flows.py`, `entries.py`, `http_wrappers.py`, `link_types.py`, `link_strategies.py`, `node_model.py`, `visual.py`, `project_file.py` | No (host) | In `daodan/core/` |
 
 ## Cross-cutting and standalone modules
 
 | Module | Spec | Key code location | Packaging status |
 |---|---|---|---|
+| Pipeline orchestration, planner and router | [Pipeline orchestration](pipeline-orchestration.md) | `daodan/core/pipeline/`, `daodan/core/router.py`, `daodan/core/pipeline_tree.py` | In `daodan/core/` |
+| Container isolation and egress firewall | [Container & Egress](container-and-egress.md) | `daodan/core/container.py`, `kiri_linux.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `network_guard.py` | In `daodan/core/` |
+| Secrets and masking boundary | [Secrets & Masking](secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `container.py`, `file_inventory.py`, `review_guard.py` | Standalone classifier + host/container guards in `daodan/core/` |
+| AI touchpoints and provenance | [AI touchpoints](ai-touchpoints.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `boxes/`, `flows.py`, `system_map.py`, `daodan/ui/` | In `daodan/core/`, `daodan/ui/`, and plugins |
 | Format registry & language disambiguation | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `daodan/formats/` (`register.py`, `catalog.py`, `detection.py`, `rules/`, `data/`) | Standalone (zero imports from `daodan.core`) |
 | Secret & environment file classifier | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `daodan/secrets/` (`__init__.py`, `__main__.py`, `data/secret-files.json`) | Standalone (zero imports from `daodan.core`) |
-| Dynamic planner, router & orchestrator | [Dynamic Planner & Router](dynamic-planner.md) | `daodan/core/pipeline/`, `daodan/core/router.py`, `daodan/core/pipeline_tree.py` | In `daodan/core/` |
+| UI surface & target detector | [`daodan/ui/README.md`](../../daodan/ui/README.md) | `daodan/ui/` (`__init__.py`, `llama.py`, `packet.py`, `server.py`, `validate.py`) | Standalone (zero imports from `daodan.core`) |
+| Analysis black boxes (`commands`, `runnable`) | [`daodan/core/boxes/README.md`](../../daodan/core/boxes/README.md) | `daodan/core/boxes/` (`__init__.py`, `commands.py`, `runnable.py`, `module_commands.py`, `module_graph.py`) | Package in `daodan/core/` |
 | Outbound egress firewall proxy | [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
-| Container isolation, preparation & secret masking | [Container & Egress](container-and-egress.md) | `daodan/core/container.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `secret_mask.py` | In `daodan/core/` |
-| Model touchpoints and what reaches a model | [Where AI enters the analysis](ai-in-the-analysis.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `boxes/commands.py`, `secret_mask.py`; `daodan/ui/` | In `daodan/core/` and `daodan/ui/` |
 
 ## Where the code departs from the contract
 
-Where today's code contradicts [`architettura.md`](../specs/architettura.md). Read in the code on 7 December 2026:
+Where today's code contradicts [`architettura.md`](../specs/architettura.md). Verified against `develop` on 9 December 2026:
 
-| Step | Departure | Spec |
+| Area | Departure | Spec |
 |---|---|---|
-| `find_modules` | Build-tool recognition has two owners: a pre-map source that `build-tools.json` (`premap.BUILD_TOOLS`) does not name runs on every project and looks for its own files (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) | [04](04-module-discovery.md) |
-| `find_entry_points` | The host tree-sitter entry readers and the union with Noir run with the links, outside the step; two files hold the entries (`entry-points.json`, `entry-candidates.json`) | [05](05-entry-points.md#what-the-step-does-not-do) |
-| `assemble_graph` | The step has no record of its own (`flow-links.json` is the cache of `flows.cached_links`, written by whichever caller asks first); a framework is named in the link code (Tauri, in `link_strategies.py` and `flows.link_facts`) | [08](08-graph-assembly.md) |
+| `find_modules` | Build-tool recognition has two owners: pre-map sources omitted from `build-tools.json` (`premap.BUILD_TOOLS`) run on every project and look for their own files (CMake, Meson, Bazel, Make, autotools, sbt, .NET among them); `ui_context.ensure` instantiates `LlamaServerModel` directly inside the step | [04 · `find_modules`](04-find-modules.md#contract-departures) · [AI touchpoints](ai-touchpoints.md#contract-departures) |
+| `find_entry_points` | Host tree-sitter entry readers and the union with Noir run with the links outside the step; static entries are split across `entry-points.json`, `entry-candidates.json`, and `premap.json` | [05 · `find_entry_points`](05-find-entry-points.md#contract-departures) |
+| `assemble_graph` | No dedicated record file (`flow-links.json` is a shared cache whose digest omits `link_strategies.py`); Tauri is named in link code (`link_strategies.IpcCommandAdapter`, `flows.link_facts`); model-written `flow-rules.json` enters the route union | [08 · `assemble_graph`](08-assemble-graph.md#contract-departures) |
+| Container & egress | Image pulls and `docker_build.pinned` `HEAD` leave outside the proxy; most container phases still run as default root user; CLI model engines resolve via `shutil.which` | [Container & Egress](container-and-egress.md#isolation-gaps-and-limits) |
+| Secrets & masking | Unwired `content_scanner` at inventory; `ui_context.build_packet`, explorer live routes, `edit-impact`, `.daodan` export, and direct plugin reads bypass Secretlint | [Secrets & Masking](secrets-and-masking.md#known-secret-holes) |
+| AI touchpoints | Several model outputs lose `modello` provenance or promote silently to `confirmed`/`accepted`; MCP assistants can request `run_commands='preselected'` without a mechanical gate; `commands` box covers starts/tests only | [AI touchpoints](ai-touchpoints.md#contract-departures) |
 
 ## Graph algorithms
 

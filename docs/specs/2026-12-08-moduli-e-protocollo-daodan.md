@@ -2,7 +2,7 @@
 
 **Stato:** contratto normativo attivo (8 dicembre 2026).  
 **Fonte unica nel codice:** [`daodan/core/module_taxonomy.py`](../../daodan/core/module_taxonomy.py) (importa `SURFACES` da `daodan/core/registry_build.py`).  
-**Collegamenti:** [`docs/specs/architettura.md`](architettura.md) · [`docs/modules/04-module-discovery.md`](../modules/04-module-discovery.md) · [`tests/references/verify_corpus.py`](../../tests/references/verify_corpus.py).
+**Collegamenti:** [`docs/specs/architettura.md`](architettura.md) · [`docs/modules/04-find-modules.md`](../modules/04-find-modules.md) · [`tests/references/verify_corpus.py`](../../tests/references/verify_corpus.py).
 
 Questa specifica definisce:
 1. che cosa **è** e che cosa **non è** una build unit / un modulo in Daodan;

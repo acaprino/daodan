@@ -1,13 +1,13 @@
-# Module 05 · Entry points (`find_entry_points`)
+# Module 05 · `find_entry_points` — Entry points
 
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Module index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/modules/README.md`](README.md)
 
 ## Responsibility
 
 Discover every external entry into the codebase (HTTP routes, server pages, and UI template events) using each framework's official introspector, OWASP Noir, and host tree-sitter queries. Bind each discovered entry deterministically to its exact handler function in the Step 2 snapshot.
 
-Today the step runs the framework introspectors and Noir, and binds the routes of Noir and of `FRAMEWORK_SOURCES`. The host tree-sitter entry readers (`entries.py`) run when the links are made (see «What the step does not do»).
+Today the step runs the framework introspectors and Noir, and binds the routes of Noir and of `FRAMEWORK_SOURCES`. The host tree-sitter entry readers (`entries.py`) run when the links are made (see [Contract departures](#contract-departures)).
 
 ## Contract
 
@@ -16,11 +16,11 @@ Today the step runs the framework introspectors and Noir, and binds the routes o
 | **Step ID** | `find_entry_points` (`FindEntryPoints` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | Step 1 `inventory`, Step 2 `snapshot` (for binding), Step 3 `stack` (`found_ids` for framework gating), Step 4 `premap` (toolchains and restored packages) |
 | **Outputs** | `entry-points.json` (`daodan/entry-points/v1`): `binding`, `inputs_digest`, `sources`, `noir_entries` (when Noir ran, even with no row) and `framework_entries` (only when a framework source stated rows), each row with its `sources`; `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
-| **Executes project code?** | Yes, only inside Daodan's container (`EXECUTES = "container"` for framework tools and OWASP Noir); the host tree-sitter entry readers (`entries.py`), which run when the links are made, execute nothing |
+| **Executes project code** | Yes, only inside Daodan's container (`EXECUTES = "container"` for framework tools and OWASP Noir); the host tree-sitter entry readers (`entries.py`), which run when the links are made, execute nothing |
 | **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on without routes; analyze again"`): Step 6 (`link_calls`) does not depend on entry points. The one exception is a snapshot that cannot be read: `_inventory_only` raises `StepFailed` and the run stops at this step. A source that raises never fails the step: it becomes a `source_failed` or `source_unavailable` gap (state `failed` or `unavailable`). A framework tool that exits non-zero, is ended by `timeout` or prints an unknown layout is a `model_failed` gap of a source that still ends `ran`, so that gap does not make the record stale. Noir exiting non-zero raises and is `source_failed`. No runner or no engine gives the state `not_run` with the gap `model_not_run` |
 | **Freshness** | `FindEntryPoints.fresh` checks `entry_points.state` against `inventory_digest`, root, a digest of the pre-map it read (`_premap_inputs`: its `inputs_digest`, `packages`, `toolchains` and the restores it refuses), and `NAME@VERSION` of the chosen sources; with a runner (`premap.freshness`), the record is stale while a source is `failed`, `unavailable` or `not_run` (a `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept) or after an egress answer changed; `bound` has its own stamp (`reading`) |
 
-## Source modules and data catalogs
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
@@ -54,7 +54,7 @@ Today the step runs the framework introspectors and Noir, and binds the routes o
 - Anonymous default exports (`ANONYMOUS_DEFAULT`) or ambiguous multi-function spans are reported as binding gaps instead of silently picking one handler.
 - UI buttons wired dynamically (e.g. via complex client state) are complemented by Step 7's browser exploration (`observed-controls.json`).
 
-## What the step does not do
+## Contract departures
 
 The contract gives `find_entry_points` «routes, pages and events, each bound to its function». Today part of that is done outside the step:
 
@@ -64,7 +64,7 @@ The contract gives `find_entry_points` «routes, pages and events, each bound to
 
 ## Handoffs
 
-- **Upstream:** [01 · File Inventory](01-file-inventory.md), [02 · Code Reader](02-code-reader.md), [03 · Stack Recognition](03-stack-recognition.md), [04 · Module Discovery](04-module-discovery.md), [Dynamic Planner & Router](dynamic-planner.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md), [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](pipeline-orchestration.md).
 - **Downstream:**
-  - [07 · Dynamic Observation](07-dynamic-observation.md) knows which pages/routes exist to explore.
-  - [08 · Graph Assembly](08-graph-assembly.md) joins Step 6's HTTP client calls against Step 5's bound routes (`flows.cached_links`).
+  - [07 · `run_and_observe`](07-run-and-observe.md) knows which pages/routes exist to explore.
+  - [08 · `assemble_graph`](08-assemble-graph.md) joins Step 6's HTTP client calls against Step 5's bound routes (`flows.cached_links`).

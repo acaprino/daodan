@@ -1,7 +1,7 @@
-# Module 08 · Graph assembly (`assemble_graph`) & post-pipeline persistence
+# Module 08 · `assemble_graph` — Graph assembly
 
-> **Pipeline position:** Step 8 (`assemble_graph`, final step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Module index:** [`docs/modules/README.md`](README.md)
+> **Pipeline position:** Step 8 (`assemble_graph`, final step inside `pipeline.STEPS`; followed by post-pipeline `.daodan` persistence and views)  
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/modules/README.md`](README.md)
 
 ## Responsibility
 
@@ -14,27 +14,27 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (Step 7 results) |
 | **Outputs** | Completed inter-module edges in `modules.json` (`modules.ensure_graph`), the static links (`flows.cached_links`, cached in `flow-links.json`) with their route counts (`offered`, `called`, `linked`, `observed`) in the step's result, gap events, and the `graph.ready` or `graph.failed` event. `pipeline._run` then writes into `engine-report.json` the step's `assembly` (verdict and gaps), `module_graph`, `failed_steps`, `complete` and `pipeline_complete: true` when `link_calls` returned its pass report and `assemble_graph` returned. A `graph.failed` verdict is written too, with `complete` false |
-| **Executes project code?** | Never (`EXECUTES = "no"`, host only) |
+| **Executes project code** | Never (`EXECUTES = "no"`, host only) |
 | **Failure policy** | Fatal at step boundary (`WITHOUT = None`), while individual sub-reports (one language's coverage read or static route link computation) catch errors and record them as gaps (`unreadable-language-report`, `routes-unavailable`) without discarding the rest of the graph; a module graph that is not fresh after `ensure_graph` is the gap `module-graph-unavailable`: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`_fresh` does not skip `assemble_graph`), because `pipeline.runtime()` reads runtime gaps from the journal's latest `graph.ready` or `graph.failed` span |
 
-## Source modules & data catalogs
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
 | [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) | `AssembleGraph` (`run`, `routes`, `observed`, `APART`), plus `pipeline.runtime()` runtime coverage aggregator | In `daodan/core/` |
-| [`daodan/core/modules.py`](../../daodan/core/modules.py) | `ensure_graph`: computes inter-module `imports` and `calls` edges from snapshot symbols and proven call edges | In `daodan/core/` |
+| [`daodan/core/modules.py`](../../daodan/core/modules.py) | `ensure_graph`: computes inter-module `imports`, `calls`, and `uses` edges from snapshot symbols and proven call edges | In `daodan/core/` |
 | [`daodan/core/flows.py`](../../daodan/core/flows.py), [`http_wrappers.py`](../../daodan/core/http_wrappers.py), [`link_types.py`](../../daodan/core/link_types.py), [`link_strategies.py`](../../daodan/core/link_strategies.py), [`profile_flows.py`](../../daodan/core/profile_flows.py) | Static HTTP-call-to-route joining (`link_facts`, cached by `cached_links` in `flow-links.json`, schema `flows.LINKS_SCHEMA`), compiler-proven HTTP wrapper detection, REST path schema matching, and rule-based flow tracing (`daodan/flow-rules/v1`): a breadth-first search from each entry handler to the stores it reads or writes, judged edge by edge (`flows._bfs_trace`, `flow_paths._bfs_steps`; see [Graph algorithms](README.md#graph-algorithms)) | In `daodan/core/` |
 | `daodan/data/http-clients.json` | Table of known HTTP client functions as each language's indexer names them (today `fetch` for JavaScript and TypeScript, `requests` for Python); loaded by `http_wrappers.CLIENTS`, so the link code names no client | Data catalog |
-| [`daodan/core/node_model.py`](../../daodan/core/node_model.py), [`visual.py`](../../daodan/core/visual.py), [`app_view.py`](../../daodan/core/app_view.py), [`system_levels.py`](../../daodan/core/system_levels.py) | Unified node taxonomy (24 closed `SPECIES`, 5 derived `natures`: `persone`, `logico`, `dati`, `codice`, `fisico`), technology nodes (`group:technologies`), on-demand drill-down view projection | In `daodan/core/` |
+| [`daodan/core/node_model.py`](../../daodan/core/node_model.py), [`visual.py`](../../daodan/core/visual.py), [`app_view.py`](../../daodan/core/app_view.py), [`system_levels.py`](../../daodan/core/system_levels.py) | Unified node taxonomy (24 closed `SPECIES`, 5 derived `natures`: `persone`, `logico`, `dati`, `codice`, `fisico`), technology nodes (`group:technologies`), optional `runnable-box.json` classification overlay (`visual.build_envelope`), and on-demand drill-down view projection | In `daodan/core/` |
 | [`daodan/core/project_file.py`](../../daodan/core/project_file.py), [`project_schema.sql`](../../daodan/core/project_schema.sql) | Strict SQLite `.daodan` project file (`application_id = 0x44414F44`, `user_version = 1`): versioned revisions, stable object ID reconciliation across renames, manual edits, 3-way conflict tracking, saved network answers, and commands | In `daodan/core/` |
 | [`daodan/core/card_store.py`](../../daodan/core/card_store.py), [`engines.py`](../../daodan/core/engines.py) | Post-pipeline semantic cards (`cards.sqlite`, digest-checked freshness: `fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan`, `uncovered`) and LLM adapter | In `daodan/core/` |
 
 ## Mechanics
 
-1. `modules.ensure_graph` reads the module structure written in Step 4 and attaches inter-module `imports` and `calls` edges derived from the snapshot and proven engine edges. The call is not the step's alone: Step 7's commands box and some readers of the module graph make it too (`visual`, `flows`, `system_map`, `system_brief`, `mcp_service`), and the first one completes the file.
+1. `modules.ensure_graph` reads the module structure written in Step 4 and attaches inter-module `imports`, `calls`, and `uses` edges derived from the snapshot and proven engine edges. The call is not the step's alone: Step 7's commands box and some readers of the module graph make it too (`visual`, `flows`, `system_map`, `system_brief`, `mcp_service`), and the first one completes the file.
 2. `AssembleGraph.routes` (`flows.cached_links`) joins static HTTP calls to routes:
-   - Loads routes bound in Step 5 (`entry-points.json`) and any project flow rules (`flow-rules.json`); a route only an API specification declares is offered too (`flows._spec_routes`). On a cache miss `flows.link_facts` reads the candidates of the host tree-sitter entry readers of `entries.py` (`entries._cached_rows`; see [05 · Entry Points](05-entry-points.md)). The readers run only when their own cache, `entry-candidates.json`, is missing or stale, so another reader of the entries (`entries.candidates`, `entries.cached_syntax`) may have run them first.
+   - Loads routes bound in Step 5 (`entry-points.json`) and any project flow rules (`flow-rules.json`); a route only an API specification declares is offered too (`flows._spec_routes`). On a cache miss `flows.link_facts` reads the candidates of the host tree-sitter entry readers of `entries.py` (`entries._cached_rows`; see [05 · `find_entry_points`](05-find-entry-points.md)). The readers run only when their own cache, `entry-candidates.json`, is missing or stale, so another reader of the entries (`entries.candidates`, `entries.cached_syntax`) may have run them first.
    - Finds calls that Step 6 resolved to `daodan/data/http-clients.json`, along with calls to project-local HTTP wrappers that `http_wrappers.py` proved through the compiler (including named keyword arguments resolved by the indexer).
    - Matches each caller and offered route by service, HTTP method and normalized REST path schema (`REST`; an offered route may stand for any service or any method, `ANY_SERVICE`, `ANY_METHOD`). It picks the best route: exact service first, then explicit method, then the most literal segments. None or several best leave no edge and a gap inside the links (`no handler`, `several handlers`), unless the pre-map's deployment profiles choose among several: then one edge per profile (`profile_flows.resolve_route_by_profiles`).
    - The same pass also joins Tauri IPC (`invoke` to `#[tauri::command]`) through the link router of `link_strategies.py`, not only HTTP.
@@ -51,21 +51,20 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
 6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json` when `link_calls` returned its pass report and `assemble_graph` returned, a `graph.failed` verdict included.
 
-## Current state vs. target architecture
+## Explicit gaps and edge cases
 
-- **Implemented today:** inter-module `imports`/`calls` derivation, static HTTP route joining (`http-clients.json` + `http_wrappers.py`), full runtime/coverage/seam gap reporting, node model (`node_model.py`), technology nodes (`visual.py`), and `.daodan` versioned storage (`project_file.py`).
-- **Still evolving (tracked in [`docs/specs/architettura.md`](../specs/architettura.md) & [`docs/plans/refactoring.md`](../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
+- **Implemented today:** inter-module `imports`/`calls`/`uses` derivation, static HTTP route joining (`http-clients.json` + `http_wrappers.py`), full runtime/coverage/seam gap reporting, node model (`node_model.py`), technology nodes (`visual.py`), and `.daodan` versioned storage (`project_file.py`).
+- **Still evolving (tracked in [`docs/specs/architettura.md`](../specs/architettura.md) and [`docs/plans/refactoring.md`](../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
 
-## Known defects
-
-Read in the code on 7 December 2026.
+## Contract departures
 
 - **The step has no file of its own.** The join the contract gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json` as a cache any reader can write first (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it, and its verdict goes into `engine-report.json`, the report of `link_calls`. The cache key (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which `link_facts` calls, so a change there does not invalidate the cache.
 - **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../specs/architettura.md), «Chiamate HTTP e punti di connessione»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
+- **Model-written rules participate in the route union.** `AssembleGraph.routes` loads `flow-rules.json` when present (see [AI touchpoints](ai-touchpoints.md#recorded-link-rules-in-the-route-union)), whereas `pipeline/__init__.py`'s docstring states it counts routes «with no rule of the model».
 
 ## Handoffs
 
-- **Upstream:** All previous steps ([02](02-code-reader.md), [04](04-module-discovery.md), [05](05-entry-points.md), [06](06-call-resolution.md), [07](07-dynamic-observation.md)).
+- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md), [07 · `run_and_observe`](07-run-and-observe.md).
 - **Downstream consumers:**
   - Standalone App (`daodan app`, `viewer/app/`): reads `pipeline.plan.current` and `app_view.py`.
   - MCP Server (`daodan mcp`, `mcp_server.py` / `mcp_service.py`): exposes the `codebase_map_*` tools registered in `mcp_server.py` and the resource `daodan://project/live` to coding agents.

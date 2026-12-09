@@ -1,7 +1,7 @@
-# Module 02 · Code reader (`read_code`)
+# Module 02 · `read_code` — Code reader
 
 > **Pipeline position:** Step 2 (`read_code`, runs before `pipeline.STEPS` via `snapshot.read_project` / `snapshot.write_reading`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Module index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/modules/README.md`](README.md)
 
 ## Responsibility
 
@@ -18,7 +18,7 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
 | **Failure policy** | A failed reading is fatal: it stops the run, and the atomic `os.replace` preserves any previous snapshot. One file's failure is not: a parser exception or non-UTF-8 bytes give that file `parse-error` with the cause in `parser_notes`, and a file that can no longer be read loses its inventory row and enters the header's `gaps` (`file_unreadable`, `file_too_large`). A failed search index leaves the snapshot usable and is reported (`mcp_service` emits `index_failed`; `snapshot.cmd_write` returns 1) |
 | **Downstream fingerprint** | `snapshot_store.logical_digest` (changes whenever the read store is rewritten: it hashes `created_at` and `metrics` too); `build_semantic_store` stores it, computed with `ensure_ascii=False`, as `sem_meta.manifest_digest` |
 
-## Source modules
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
@@ -49,7 +49,7 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
    - Stylesheets and markup: `stylesheet.py` reads CSS, SCSS, Sass, LESS and PostCSS from the tree-sitter tree (`_parse_sheet_recovery`, a tokenizer, where the grammar is missing or reports an error) and expands Tailwind's layout utilities under `@apply`; `snapshot.py` keeps a stylesheet with a line over `MAX_STYLESHEET_LINE = 10,000` characters as `file-level`; `markup.py` extracts `<style>` blocks.
    - SQL and PL/SQL: regex readers (`sql.py`, `plsql.py`). They are a derogation from the tree-sitter rule, and each module states it. `sqlglot`, when installed, adds the tables and CTEs a SQL statement references.
    - A file over `MAX_PARSE_BYTES` (2,000,000 bytes) is hashed and not parsed (`parse-skipped`). The file `status` values are `parsed`, `file-level`, `parse-error`, `parse-skipped`.
-5. `semantic_store._Resolver` resolves a reference only when a single unambiguous binding exists in scope, via direct internal import, or through one of the shared rules of `resolution.py` (the `resolution.py` row of [Source modules](#source-modules) lists them). Dynamic receivers, computed properties, and type-only imports stay unresolved with an explicit reason for Step 6.
+5. `semantic_store._Resolver` resolves a reference only when a single unambiguous binding exists in scope, via direct internal import, or through one of the shared rules of `resolution.py` (the `resolution.py` row of [Source modules and catalogs](#source-modules-and-catalogs) lists them). Dynamic receivers, computed properties, and type-only imports stay unresolved with an explicit reason for Step 6.
 6. `snapshot_store.py` computes two fingerprints:
    - `inventory_digest`: the header's `schema`, `root`, `target` and `scope` and each file's path, `raw_hash` and `language`. It is not stored in the snapshot: Steps 3 to 5 compute it and bind their records to it.
    - `logical_digest`: every header field and every file entry (header, symbols, per-file semantic facts); the derived `sem_*` tables are not hashed.
@@ -62,8 +62,8 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
 
 ## Handoffs
 
-- **Upstream:** [01 · File Inventory](01-file-inventory.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md).
 - **Downstream:**
-  - [Dynamic Planner & Router](dynamic-planner.md) reads `sem_coverage` (`pipeline.plan.stored`) to build the `read_code` → `link_calls` → `run_and_observe` DAG.
-  - [05 · Entry Points](05-entry-points.md) binds routes to snapshot functions (`binder.py`).
-  - [06 · Call Resolution](06-call-resolution.md) refuses an inventory-only snapshot and anchors SCIP occurrences onto snapshot call sites.
+  - [Pipeline orchestration](pipeline-orchestration.md) reads `sem_coverage` (`pipeline.plan.stored`) to build the `read_code` → `link_calls` → `run_and_observe` DAG.
+  - [05 · `find_entry_points`](05-find-entry-points.md) binds routes to snapshot functions (`binder.py`).
+  - [06 · `link_calls`](06-link-calls.md) refuses an inventory-only snapshot and anchors SCIP occurrences onto snapshot call sites.

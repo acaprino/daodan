@@ -1,7 +1,7 @@
-# Module 03 · Stack recognition (`recognize_stack`)
+# Module 03 · `recognize_stack` — Stack recognition
 
 > **Pipeline position:** Step 3 (`recognize_stack`, first step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Module index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/modules/README.md`](README.md)
 
 ## Responsibility
 
@@ -18,7 +18,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 | **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on; scan again to recognize the technologies"`): an error the step does not foresee is logged with cause/remedy and downstream steps continue; a failure of the fork is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here (`StepFailed`, `step.failed`) |
 | **Freshness** | `RecognizeStack.fresh` checks `stack_recognition.state` against the inventory digest, the root, the header's `excluded`, the registry, the record's schema, `stack_analyser.VERSION` and `SHA256`; a record whose fork run failed (unless this process remembers a failed install), or whose missing grammar is now present, is stale too; skips with `step.skipped` when fresh |
 
-## Source modules and data catalogs
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
@@ -30,7 +30,9 @@ Identify every framework, library, build tool, toolchain, and external service e
 | [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run in Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
 | `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface` (including `tui`, only on the entries that decide it), computed `support`, the origin `from` and, where a rule has them, the `hosts` that `registry_hosts` matches | Data catalog |
 
-## The expanded `stack-analyser` fork
+## Mechanics
+
+### The expanded `stack-analyser` fork
 
 Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries. All technology recognition is delegated to [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's `stack-analyser` expanded with Daodan's additional rules, build-tool coverage, and perimeter controls:
 
@@ -38,7 +40,7 @@ Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries
 - `package/dist/cli.mjs` runs on Daodan's pinned Node (`runtime.NODE_VERSION = "v22.23.4"`, verified against the SHA-256 digests pinned in `runtime.NODE_SHA256` and requiring ≥ 1 GiB free disk) inside a temporary working directory outside every project, with the caller's `NODE_*` environment variables stripped so `NODE_OPTIONS` or `NODE_PATH` cannot inject code (Daodan sets only its own cache variables).
 - The fork reads a private temporary copy of inventoried files whose bytes match the recorded hashes. The copy has a 512 MiB input budget. Missing hashes and changed or oversized inputs surface as gaps.
 
-## Evidence model (signs)
+### Evidence model (signs)
 
 Every recognized item carries structured provenance:
 
@@ -61,8 +63,8 @@ Every recognized item carries structured provenance:
 
 ## Handoffs
 
-- **Upstream:** [01 · File Inventory](01-file-inventory.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md).
 - **Downstream:**
-  - [Dynamic Planner & Router](dynamic-planner.md) feeds `stack.json`'s `tools` and the ids of `stack_recognition.found_ids` into `CatalogRouter`.
-  - [04 · Module Discovery](04-module-discovery.md) uses `tools` (`build-tools.json`) to gate build-tool adapters, then runs `technologies.ensure` to map recognized technologies onto discovered modules.
-  - [05 · Entry Points](05-entry-points.md) uses `found_ids` (`registry_build.READERS`) to gate framework introspectors.
+  - [Pipeline orchestration](pipeline-orchestration.md) feeds `stack.json`'s `tools` and the ids of `stack_recognition.found_ids` into `CatalogRouter`.
+  - [04 · `find_modules`](04-find-modules.md) uses `tools` (`build-tools.json`) to gate build-tool adapters, then runs `technologies.ensure` to map recognized technologies onto discovered modules.
+  - [05 · `find_entry_points`](05-find-entry-points.md) uses `found_ids` (`registry_build.READERS`) to gate framework introspectors.
