@@ -741,6 +741,31 @@ class FakeEngineTest(unittest.TestCase):
         self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
         self.assertIn("started " + prepare[2], (self.out / "prepare.log").read_text())
 
+    def test_the_execution_writes_a_copy_given_to_nobody_whoever_ran_the_preparation(self):
+        """umami, sveltekit-realworld, astro-paper (`benchmarks/ui-flows-auth`): the copy and the state are 65532's
+        after `own` or the Node clone, also when the preparation runs as root (a kept image, the CI's steps, no
+        tools). The execution is root: without DAC_OVERRIDE its build or app cannot write its checkout or its HOME
+        (EACCES). A copy that stays root's needs none."""
+        from daodan.core import node_preparation
+        writes = ["--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE"]
+        result = self.run_operation(["exit", "0"], prepare=["exit", "0"], tools={"lines": [], "caps": []},
+                                    keep_root=True)
+        self.assertEqual(result["state"], "done", result)
+        owned, _proxy, prepare, execute = self.created()
+        self.assertEqual(owned[3:7], ["--cap-drop", "ALL", "--cap-add", "CHOWN"])
+        self.assertNotIn("--user", prepare)  # root: the image it installs into is kept
+        self.assertEqual(execute[3:7], writes)
+        with mock.patch.object(node_preparation, "clone", return_value=(None, [])) as cloned:
+            result = self.run_operation(["exit", "0"], prepare=["exit", "0"], node_restore={"script": "restore"})
+        self.assertEqual(result["state"], "done", result)
+        cloned.assert_called_once()
+        prepare, execute = self.created()[-2:]
+        self.assertNotIn("--user", prepare)
+        self.assertEqual(execute[3:7], writes)
+        result = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        self.assertNotIn("DAC_OVERRIDE", self.created()[-1])  # root's own copy
+
     def test_a_restore_whose_tools_fail_stops_before_it_runs(self):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
                 mock.patch.object(container, "tool_phase", return_value={

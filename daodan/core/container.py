@@ -2456,8 +2456,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     else:
                         served, pinned = served + unstarted(failure), []
                 user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
-                if user == RESTORE:
-                    # Preserve the image identity: observers need its /daodan/out and the restore's files.
+                if split or node_restore:
+                    # The copy and the state are 65532's (`own`, the Node clone) whoever ran the preparation. The
+                    # execution keeps the image's identity (observers need its /daodan/out), so root writes them with
+                    # DAC_OVERRIDE: without it a build or an app cannot write its own checkout or its HOME (EACCES).
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
