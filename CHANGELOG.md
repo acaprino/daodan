@@ -3,6 +3,12 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.0.2
+
+- Integrated Vago and Mukade CLI engines with MCP tool filtering and desktop bundling, plus live plan preview and progress graph in Analysis.
+- Containerized scip-python and stylesheet analyzers via SandboxSession, upgraded Kiri to 0.3.2, and hardened protocol, secret handling, and host program resolution.
+- Updated the viewer to Imago 0.0.5 and Sigrid 0.0.26, using Sigrid ResponseStream for engine answers and built-in Italian shell and UI words.
+
 ## 0.0.1
 
 - The numbering starts again from 0.0.1: the earlier releases were withdrawn and their downloads are gone.
