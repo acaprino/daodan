@@ -1298,6 +1298,28 @@ l'altra, tutte le chiamate con risposta):
 - Il calo degli irrilevanti della v7 (29) non c'è più: con la v8 restano quelli della v5 (36 e 45). Il guadagno che
   resta è il tipo: da 51-52 a 69-74 sui circa 92 confrontabili.
 
+#### `runnable` v9: tassonomia ortogonale canonica (`category`, `kind`, `surfaces`, `runnable`) (9 dicembre 2026)
+
+La v9 sostituisce `type` con lo schema ortogonale canonico di `daodan/core/module_taxonomy.py` (`category`: `module`/`support`, `kind`: `MODULE_KINDS` / `SUPPORT_KINDS`, `surfaces`: subset di `SURFACES` solo per `module`/`app`, `runnable`: bool, `description`) allineato alla specifica `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
+
+Regola, scritta prima della misura (identica a v7/v8): sullo stesso input statico salvato (`results/runnable-given-static.json`, 13 casi, 2 corse sequenziali per modello, tutte le chiamate con risposta), con ciascun modello (Sonnet e Haiku) la v9 tiene almeno il 90% dei rilevanti (`>= 65/72`) e nessuno in meno di v5 e v8 (`>= 68/72`). L'accordo esatto di `(category, kind, surfaces)` con i riferimenti aggiornati in `examples/<case>/graph.json` e gli irrilevanti passati si riportano ma non decidono il cancello.
+
+Risultati (9 dicembre 2026, `results/selection-v9-*.json`, `results/selection-gate-v9-*.json`; 2 corse sequenziali per modello, 52/52 chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi/schema uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 (`type`) | – |
+| Sonnet | v8 | 68 / 72 | 36 / 98 | 74 / 91 (`type`) | regge |
+| Sonnet | v9 | 65 / 72 | 10 / 98 | 76 / 103 `(cat, kind, surfaces)` | non regge: -3 rilevanti |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 (`type`) | – |
+| Haiku | v8 | 68 / 72 | 45 / 98 | 69 / 92 (`type`) | regge |
+| Haiku | v9 | 66 / 72 | 15 / 98 | 76 / 104 `(cat, kind, surfaces)` | non regge: -2 rilevanti |
+
+- **La v9 non passa il cancello «nessun rilevante in meno»** (pur superando il 90% su entrambi i modelli: 90,3% Sonnet, 91,7% Haiku), ma abbatte i falsi positivi sugli irrilevanti di ~3× (Sonnet 36→10, Haiku 45→15).
+- **Causa principale (4/4 corse):** `python-semver` (`semver`), tenuto 4/4 in v8 e scartato 4/4 in v9. La clausola del prompt v9 `library (..., including libraries with auxiliary bin/CLI scripts)` + `runnable: false for library` induce entrambi i modelli a scartarlo, mentre la ground truth (`needed/python-semver.json`: `pysemver --version`, `python3 -m semver --version`) e il riferimento (`examples/python-semver/graph.json`: `kind="cli"`, `runnable=true`) lo vogliono avviabile (regola del 5 dicembre 2026).
+- **Causa secondaria (1/4 corse):** `czkawka` (`cedinia @cedinia`) scartato nel solo giro 0 di Sonnet (tenuto nel giro 1 di Sonnet e in entrambi i giri di Haiku).
+- **Scelta aperta per il proprietario:** chiarire in una v10 la distinzione tra libreria con CLI utente (`cli` / `runnable: true`) vs script interno ausiliario (`library` / `runnable: false`), oppure adeguare la ground truth di `python-semver`.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
