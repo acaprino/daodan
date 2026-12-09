@@ -142,6 +142,24 @@ progetti a `b201bd7`, `astro-paper` a `a0748d8`, `full-stack-fastapi` a `31b764f
   va corretta prima della prossima corsa.
 
 
+**Seconda misura** (9 dicembre 2026, tre progetti a `cd3e0a0`, `daodan-kiri@0.3.2`; le altre righe di
+[`measure.json`](measure.json) restano quelle della prima).
+
+La prima corsa di controllo (Modal, run `48425966265` di `modal.yml`, a `01bbdb5`) ha letto i log interi: `umami`,
+`sveltekit-realworld` e `astro-paper` fallivano tutti per `EACCES`. Il clone Node dà la copia e `HOME` a `65532`, e
+l'esecuzione girava come root senza `DAC_OVERRIDE` quando la preparazione era di root. *Regola, scritta prima:* il fix
+resta se almeno 2 dei 3 superano l'errore di scrittura. **Esito: 3 su 3** (run `48427783811`).
+
+| Progetto | Prima | Dopo | Che cosa lo ferma ora |
+| --- | --- | --- | --- |
+| `sveltekit-realworld` | `EACCES` su `/work/vite.config.js.timestamp-*.mjs` | esplorato: 16 pressioni, 10 `navigated`, 3 pagine, 2 con login | niente; l'API remota è rifiutata dalla politica della misura |
+| `astro-paper` | `EACCES` su `/daodan/state/home/.config/astro` | parte (`http://localhost:4321/`), 0 pressioni | il segnale d'intervallo del registratore (`SIGUSR2`) chiude `astro dev`: `explore_page_failed`, `call_tree_not_recorded` |
+| `umami` | `EACCES` su `/work/src/generated` e su `packages/mcp/tsup.config.bundled_*.mjs` | prisma e tsup scrivono; la build non finisce | `ERR_PNPM_UNSUPPORTED_ENGINE`: il progetto vuole pnpm 12.3.4, corepack ne dà 12.28.0 |
+
+- I progetti UI esplorati sono 2 su 5 (`healthchecks`, `sveltekit-realworld`): la misura non vale ancora.
+- `.npmrc` escluso dalla copia (`file_withheld`) non impediva l'avvio di `sveltekit-realworld`.
+- La corsa stampa nel suo log, riga `EVIDENCE`, la fine del log di ogni avvio e build e i flag di ogni fase.
+
 **Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
 
 | Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |

@@ -1,18 +1,34 @@
 {
- "daodan": "b201bd73c20c572992cdccc8ba61754139cbc2f0",
+ "daodan": "cd3e0a08cc0b66ba02c9f3619a449407f4c314fa",
  "date": "2026-12-09",
  "projects": {
   "astro-paper": {
-   "sandbox": "sb-01M9DY7RNXJ82HQKD4FHAT6Y70",
+   "sandbox": "sb-01M9EH7CDNRABGHTGTQY17QED5",
    "repo": "https://github.com/satnaing/astro-paper",
    "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
     "apps": 1,
-    "kept": 0
+    "kept": 1
    },
-   "apps": [],
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.dev",
+     "presses": {
+      "pressed": 0,
+      "navigated": 0,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 0
+     },
+     "screens": {
+      "reached": 1,
+      "with_login": 0
+     }
+    }
+   ],
    "presses": {
     "pressed": 0,
     "navigated": 0,
@@ -21,7 +37,7 @@
     "neither": 0
    },
    "screens": {
-    "reached": 0,
+    "reached": 1,
     "with_login": 0
    },
    "login_pages": [],
@@ -33,18 +49,33 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "javascript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
-    },
-    {
-     "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "typescript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
     },
     {
      "analyzer": "app",
-     "kind": "app_not_started",
-     "detail": "pnpm run dev in . exited with code 1 before its port answered: s/.pnpm/@astrojs+telemetry@3.4.2/node_modules/@astrojs/telemetry/dist/config.js:37:8) | at AstroTelemetry.getConfigWithFallback (file:///work/node_modules/.pnpm/@astrojs+telemetry@3.4.2/node_modules/@astrojs/telemetry/dist/index.js:47:36"
+     "kind": "host_denied",
+     "detail": "telemetry.astro.build:443 was refused: the user blocked it or said no to it"
+    },
+    {
+     "analyzer": "app",
+     "kind": "host_denied",
+     "detail": "fonts.google.com:443 was refused: the user blocked it or said no to it"
+    },
+    {
+     "analyzer": "app",
+     "kind": "explore_page_failed",
+     "detail": "http://localhost:4321/ did not load: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4321/"
+    },
+    {
+     "analyzer": "app",
+     "kind": "call_tree_not_recorded",
+     "detail": "the app recorder did not answer 1 interval signal(s) (0 answered): the server call tree was not recorded"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "pnpm run dev in . was explored beside non-HTTP frontiers (dependabot, github.actions, nginx), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database,"
     }
    ],
    "asked": [
@@ -53,9 +84,21 @@
      "port": "443",
      "tool": "daodan-dockerfile",
      "reply": "once"
+    },
+    {
+     "host": "telemetry.astro.build",
+     "port": "443",
+     "tool": "app",
+     "reply": "no"
+    },
+    {
+     "host": "fonts.google.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "no"
     }
    ],
-   "seconds": 202.9,
+   "seconds": 222.6,
    "expected": [],
    "missing": []
   },
@@ -790,28 +833,65 @@
    "missing": []
   },
   "sveltekit-realworld": {
-   "sandbox": "sb-01M9EFD7R9FYV5R5THC8VCS95X",
+   "sandbox": "sb-01M9EH7CDQ5GD8WP07PV1R94PP",
    "repo": "https://github.com/sveltejs/realworld",
    "commit": "ce36ca4f4c2484781514393de06d12502c4afd71",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
     "apps": 1,
-    "kept": 0
+    "kept": 1
    },
-   "apps": [],
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.dev",
+     "presses": {
+      "pressed": 16,
+      "navigated": 10,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 6
+     },
+     "screens": {
+      "reached": 3,
+      "with_login": 2
+     }
+    }
+   ],
    "presses": {
-    "pressed": 0,
-    "navigated": 0,
+    "pressed": 16,
+    "navigated": 10,
     "handler_id": 0,
     "both": 0,
-    "neither": 0
+    "neither": 6
    },
    "screens": {
-    "reached": 0,
-    "with_login": 0
+    "reached": 3,
+    "with_login": 2
    },
-   "login_pages": [],
+   "login_pages": [
+    {
+     "url": "http://localhost:5173/login",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": false
+     }
+    },
+    {
+     "url": "http://localhost:5173/register",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": false
+     }
+    }
+   ],
    "gaps": [
     {
      "analyzer": null,
@@ -819,9 +899,14 @@
      "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
     },
     {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "svelte: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "javascript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
     },
     {
      "analyzer": "app",
@@ -830,8 +915,23 @@
     },
     {
      "analyzer": "app",
-     "kind": "app_not_started",
-     "detail": "pnpm run dev in . exited with code 1 before its port answered: e@7.3.2/node_modules/vite/dist/node/chunks/config.js:35808:17) | at async loadConfigFromFile (file:///work/node_modules/.pnpm/vite@7.3.2/node_modules/vite/dist/node/chunks/config.js:35775:42) | at async resolveConfig (file:///work/node_m"
+     "kind": "approval_required",
+     "detail": "the step ran without hosts the user has not approved: code.ionicframework.com:80, fonts.googleapis.com:80, demo.productionready.io:80; answer in the app, then analyze again"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 2,
+     "of": 3,
+     "detail": "2 of the 3 pages reached show a login (2 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
     }
    ],
    "asked": [
@@ -858,18 +958,34 @@
      "port": "443",
      "tool": "npm",
      "reply": "once"
+    },
+    {
+     "host": "code.ionicframework.com",
+     "port": "80",
+     "tool": "app",
+     "reply": "no"
+    },
+    {
+     "host": "fonts.googleapis.com",
+     "port": "80",
+     "tool": "app",
+     "reply": "no"
+    },
+    {
+     "host": "demo.productionready.io",
+     "port": "80",
+     "tool": "app",
+     "reply": "no"
     }
    ],
-   "seconds": 169.6,
+   "seconds": 199.7,
    "expected": [
     "login_not_passed"
    ],
-   "missing": [
-    "login_not_passed"
-   ]
+   "missing": []
   },
   "umami": {
-   "sandbox": "sb-01M9EFGJ51KWVQ9S9MPY23M85C",
+   "sandbox": "sb-01M9EH7CDQWBMJN9HBYCC75VNX",
    "repo": "https://github.com/umami-software/umami",
    "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -899,18 +1015,103 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "javascript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "tests_not_in_ci",
+     "detail": "package.json#scripts.test:e2e: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "typescript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "tests_not_in_ci",
+     "detail": "packages/api-client/package.json#scripts.test: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_in_ci",
+     "detail": "packages/mcp/package.json#scripts.test: no workflow Daodan reads runs these tests (its CI runs package.json#scripts.test): a failure of theirs is one the project's CI never sees"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.3: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.4: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.5: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.6: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.7: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.8: it exited with code 127: bash: line 1: pnpm: command not found; the tests ran after it"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "restore_failed",
+     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm test in . exited with code 127 and recorded no call: Debugger listening on ws://127.0.0.1:34455/8320cf0f-c4e1-4f74-828c-c5ffae0dbce9 | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > umami@3.5.0 pretest | > pnpm generate:db:client |  | sh: 1: pnpm: not found"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "restore_failed",
+     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_not_started",
+     "detail": "npm run test:e2e in . exited with code 1 and recorded no call:  | > umami@3.5.0 test:e2e | > playwright test |  | Debugger listening on ws://127.0.0.1:46265/0bc596db-ca2d-4a7f-9e9d-d98d5dd7f2fb | For help, see: https://nodejs.org/learn/getting-started/debugging | [WebServer] /bin/sh: 1: pnpm: not fo"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm run test:e2e in .: 1 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): playwright.config.ts"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ui_controls_unobserved",
+     "detail": "the Playwright run yielded no observed browser document"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "browser_unavailable",
+     "detail": "Playwright could not prepare the configured browsers in the container; see prepare.log"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "restore_failed",
+     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "callee_unplaced",
+     "detail": "3 observed calls reach a project function the recorder could not place in its source (the source map of the code that defines it leads to no function's head in the file as written): the end is said without its declaration"
     },
     {
      "analyzer": "app",
      "kind": "restore_failed",
      "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
+    },
+    {
+     "analyzer": "app",
+     "kind": "host_denied",
+     "detail": "checkpoint.prisma.io:443 was refused: the user blocked it or said no to it"
     },
     {
      "analyzer": "app",
@@ -925,12 +1126,12 @@
     {
      "analyzer": "app",
      "kind": "build_failed",
-     "detail": "pnpm run build in . exited with code 1: EACCES: permission denied, mkdir '/work/src/generated' |  |  | [ELIFECYCLE] Command failed with exit code 1. | ERROR: \"generate:db:client\" exited with 1. | [ELIFECYCLE] Command failed with exit code 1. | ERROR: \"build:db\" exited with 1. | [ELIFECYCLE] Command "
+     "detail": "pnpm run build in . exited with code 1: (Use `node --trace-warnings ...` to show where the warning was created) | Error: ERR_PNPM_UNSUPPORTED_ENGINE |  | × Unsupported engine for /work: wanted: {\"pnpm\":\"12.3.4\"} (current: {\"node\":\"\",\"pnpm\":\"12.28.0\"}) |  | [ELIFECYCLE] Command failed with exit code "
     },
     {
      "analyzer": "app",
-     "kind": "build_failed",
-     "detail": "pnpm run build in packages/mcp exited with code 1: ode --trace-warnings ...` to show where the warning was created) | \u001b[31mError: EACCES: permission denied, open '/work/packages/mcp/tsup.config.bundled_f30xw02ubfs.mjs' | at async open (node:internal/fs/promises:639:25) | at async Object.writeFile (n"
+     "kind": "app_not_started",
+     "detail": "pnpm run start in packages/mcp exited with code 1 before its port answered:  wanted: {\"pnpm\":\"12.3.4\"} (current: {\"node\":\"\",\"pnpm\":\"12.28.0\"}) |  | [WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set \"verifyDepsBeforeRun: false\" to skip"
     }
    ],
    "asked": [
@@ -969,9 +1170,21 @@
      "port": "443",
      "tool": "tsc",
      "reply": "once"
+    },
+    {
+     "host": "checkpoint.prisma.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "no"
+    },
+    {
+     "host": "raw.githubusercontent.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
     }
    ],
-   "seconds": 383.7,
+   "seconds": 562.1,
    "expected": [
     "secret_not_given"
    ],
@@ -983,12 +1196,14 @@
  "decision": {
   "ui": {
    "explored": [
-    "healthchecks"
+    "healthchecks",
+    "sveltekit-realworld"
    ],
    "valid": false,
    "navigated_edges": {
     "projects": [
-     "healthchecks"
+     "healthchecks",
+     "sveltekit-realworld"
     ],
     "enters": false
    },
@@ -1000,14 +1215,12 @@
   "access": {
    "behind_login": {
     "projects": [
-     "full-stack-fastapi"
-    ],
-    "session_reuse_enters": false
-   },
-   "causes_missed": {
-    "login_not_passed": [
+     "full-stack-fastapi",
      "sveltekit-realworld"
     ],
+    "session_reuse_enters": true
+   },
+   "causes_missed": {
     "secret_not_given": [
      "auth0-go",
      "umami"
