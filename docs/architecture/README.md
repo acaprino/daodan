@@ -1,7 +1,8 @@
 # Daodan analysis architecture: technical index
 
 > Step-by-step walkthrough: [How Daodan Works](../how-daodan-works.md).  
-> Concepts, philosophy & definitions (Italian — modules, entry points, flows): [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md).  
+> Reference guide (Italian — modules, their properties and classification, entry points, flows): [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md).  
+> The `.daodan` project file format (Italian — metadata and contents, with examples): [`docs/formato-daodan.md`](../formato-daodan.md).  
 > Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  
 > The process as the code runs it today (Italian): [`docs/plugins/codebase-map.md`](../plugins/codebase-map.md#pipeline).  
 > Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).

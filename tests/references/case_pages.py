@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
-"""Write the page of every real case that has its references, one template for all.
+"""Write the corpus index, or on-demand Markdown pages for every real case, one template for all.
 
-    python tests/references/case_pages.py        # docs/real-cases/<case>.md for every case, and the index README.md
+    python tests/references/case_pages.py              # update docs/real-cases/README.md (index only)
+    python tests/references/case_pages.py --out DIR    # write <case>.md pages and README.md into DIR
 
 A page is the whole of `source.json`, `system.json`, `graph.json` and `commands.json` of
 `examples/<case>/`, nothing added and nothing left out: the same
 sections in the same order for every case, an empty one saying «None.», and every table with the reference's own
-field names as its columns, so that a row reads back as the record it came from. It is what a person reads and what
-a training set is generated from; the JSON files stay the source, and a page is never edited by hand.
+field names as its columns, so that a row reads back as the record it came from. The JSON files and `<case>.daodan`
+stay the tracked files; full per-case pages are rendered on demand outside tracked `docs/real-cases/`.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import real_references  # noqa: E402
 
-PAGES = HERE.parents[1] / "docs/real-cases"
+INDEX = HERE.parents[1] / "docs/real-cases/README.md"
 # The columns that come first in a table, in this order, where a record has them; the others follow as they appear.
 FIRST = ("#", "name", "store", "category", "kind", "surfaces", "runnable", "unit", "interface", "module", "method", "path", "from", "to", "node", "type", "position",
          "inside", "on", "root", "tool", "manifest", "argv", "source", "grade", "declared_in", "has", "what", "why")
@@ -116,27 +119,42 @@ def page(case: str) -> str:
     return "\n".join(lines)
 
 
-def index(pages: dict[str, str]) -> str:
-    """The index of the pages: one row per case."""
+def index(cases: Iterable[str], *, link_pages: bool = False) -> str:
+    """The index of the corpus: one row per case."""
     rows = []
-    for case in pages:
+    for case in cases:
         folder = real_references.FIXTURES / case
         source = json.loads((folder / "source.json").read_text(encoding="utf-8"))
-        rows.append([f"[`{case}`]({case}.md)", source["repo"], source["commit"][:8],
+        target = f"{case}.md" if link_pages else f"../../examples/{case}/"
+        rows.append([f"[`{case}`]({target})", source["repo"], source["commit"][:8],
                      "yes" if (folder / "commands.json").is_file() else "no", source["why"]])
-    return "\n".join(["# Real cases of the corpus", "",
-                      "Written by `python tests/references/case_pages.py`: never edited by hand. One page per case, all "
-                      "with the same 18 sections, from the references in `examples/<case>/`.", "",
+    subtitle = (
+        "Written by `python tests/references/case_pages.py --out <dir>`: never edited by hand. "
+        "One page per case, all with the same 18 sections, from the references in `examples/<case>/`."
+        if link_pages else
+        "Written by `python tests/references/case_pages.py`: never edited by hand. "
+        "Each case lives in `examples/<case>/` (`<case>.daodan` and reference JSON files)."
+    )
+    return "\n".join(["# Real cases of the corpus", "", subtitle, "",
                       *real_references._table(["Case", "Repository", "Commit", "Commands", "What it proves"], rows)])
 
 
-def main() -> int:
-    pages = {case: page(case) for case in real_references.cases()}
-    PAGES.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Write the corpus index or on-demand real-case Markdown pages.")
+    parser.add_argument("--out", type=Path, help="Write per-case <case>.md pages and a local README.md into this directory.")
+    args = parser.parse_args(argv)
+    cases = real_references.cases()
+    if args.out is None:
+        INDEX.parent.mkdir(parents=True, exist_ok=True)
+        INDEX.write_bytes(index(cases).encode("utf-8"))
+        print(f"{len(cases)} cases indexed in {INDEX}")
+        return 0
+    args.out.mkdir(parents=True, exist_ok=True)
+    pages = {case: page(case) for case in cases}
     for case, text in pages.items():
-        (PAGES / f"{case}.md").write_bytes(text.encode("utf-8"))
-    (PAGES / "README.md").write_bytes(index(pages).encode("utf-8"))
-    print(f"{len(pages)} pages in {PAGES}")
+        (args.out / f"{case}.md").write_bytes(text.encode("utf-8"))
+    (args.out / "README.md").write_bytes(index(pages, link_pages=True).encode("utf-8"))
+    print(f"{len(pages)} pages in {args.out}")
     return 0
 
 
