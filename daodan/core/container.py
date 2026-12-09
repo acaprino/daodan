@@ -424,11 +424,11 @@ PROXY_SCRIPT = egress_proxy.PROXY_SCRIPT
 PROXY_PIDS = egress_proxy.MAX_CONNECTIONS
 ANSWER_DIR = egress_proxy.ANSWER_DIR
 
-KIRI_VERSION = "0.3.0"
+KIRI_VERSION = "0.3.2"
 # The full package of the release, for the docker CLI that `kiri-lite` leaves out: (asset, sha256 of SHA256SUMS).
 KIRI_PACKAGES = {
-    "x64": ("kiri-0.3.0-1.x86_64.rpm", "6415525aeeec8a43649c1b807ece0618f0e64eccc00dfa69bcc5001828efabd1"),
-    "arm64": ("kiri-0.3.0-1.aarch64.rpm", "33713c2f78869b9fd96c5e18fc8a698c01f0db260318ac0a36dc65df6c5f5a39"),
+    "x64": ("kiri-0.3.2-1.x86_64.rpm", "a9f06b475feb850c974f4734c11870f90c713cbbac9059f0cc51738c2cd87b00"),
+    "arm64": ("kiri-0.3.2-1.aarch64.rpm", "276c98f6a38862e2a1836ed05479761cc94afbbb244371bc5f3be1e1abeb8b39"),
 }
 KIRI_URL = "https://github.com/libracoder/kiri/releases/download/v" + KIRI_VERSION + "/{asset}"
 KIRI_FILES = {"usr/bin/kiri": "kiri", "usr/bin/kiri-init": "kiri-init", "usr/libexec/kiri/bin/docker": "docker"}
