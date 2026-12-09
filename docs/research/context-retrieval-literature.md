@@ -2,16 +2,16 @@
 
 # Code-context retrieval: scientific research and findings
 
-> Research notes behind the context-building work. Embeddings stay opt-in because the local experiments did not improve candidate retrieval; the cited papers have not been independently re-verified here.
+> Research notes behind the context-building work. Embeddings stay opt-in because the end-to-end gate of 2026-10-27 showed no gain in solved tasks over lexical search. Titles, authors and venues were checked against arXiv and the ACL Anthology on 2026-12-09; the numbers quoted from the papers were re-read only for rows 9 and 12.
 
-[Used by Codebase Map](../plugins/codebase-map.md) · [Test diary](context-building-benchmarks.md)
+[Used by Codebase Map](../plugins/codebase-map.md) · [Test diary](context-retrieval-experiments.md) · [Graphs for context](context-graph-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
 
 ## TL;DR
 
 - **Problem:** Providing a coding agent with the context needed to resolve a request without consuming hundreds of thousands of tokens and without hallucinating identifiers.
 - **Tested approach:** Hybrid retrieval (lexical FTS5 + dense EmbeddingGemma 2) with grounded query rewriting based on discovered symbols, delivering whole entities in rank order under budget constraints (6k / 12k / 24k characters).
 - **Scientific findings:** Literature and empirical tests converge on a few stable principles: (1) keep the original question in the representation; (2) rewrite using only real codebase identifiers; (3) avoid indiscriminate graph expansion beyond 1 hop; (4) do not replace the query with fabricated code stubs.
-- **Reference to local tests:** Experimental measurements, C1-C4 comparisons on private code, costs and rejected approaches are tracked in the [test diary](context-building-benchmarks.md).
+- **Reference to local tests:** Experimental measurements, C1-C4 comparisons on private code, costs and rejected approaches are tracked in the [test diary](context-retrieval-experiments.md).
 
 ## Why we conducted the research
 
@@ -28,13 +28,13 @@
 | 3 | Gurioli, Pennino, Gabbrielli. *Do not copy and paste! Rewriting strategies for code retrieval*. 2026. | [arXiv:2605.08299](https://arxiv.org/abs/2605.08299) | Rewriting across multiple abstraction levels on six CoIR tasks with different encoders. | The level of abstraction must be calibrated: prose rewrites can degrade strong encoders (Qwen3-Embedding-0.6B drops from 0.56 to 0.52). |
 | 4 | Song, Zheng. *A Survey of Query Optimization in Large Language Models*. 2024, rev. 2026. | [arXiv:2412.17558](https://arxiv.org/abs/2412.17558) | Taxonomy of expansion, decomposition, disambiguation and abstraction. | Do not expand targeted queries that already specify exact symbols. Distribute rewrites across distinct interpretations of the request. |
 | 5 | Ouyang, Yu et al. *RepoGraph: Enhancing AI Software Engineering with Repository-level Code Graph*. ICLR 2025. | [arXiv:2410.14684](https://arxiv.org/abs/2410.14684) | Tree-sitter repository graph; 1-hop vs 2-hop neighbourhood context on SWE-bench Lite. | One hop and names only: flat 2-hop context (~10,500 tokens) degrades resolve rate compared to 1-hop (~2,300 tokens). The graph must be filtered. |
-| 6 | Liu, Song, Li, Yang, Qi. *Beyond Function-Level Search: Repository-Aware Dual-Encoder Code Retrieval*. Findings of EMNLP 2025. | [EMNLP 2025 Findings](https://aclanthology.org/2025.findings-emnlp.1147/) | Dual-encoder trained with dependency features and function-level adversarial verification. | Function/method-level units outperform file- or module-level units for targeted maintenance tasks. |
+| 6 | Liu, Song, Li, Yang, Qi. *Beyond Function-Level Search: Repository-Aware Dual-Encoder Code Retrieval with Adversarial Verification*. Findings of EMNLP 2025. | [EMNLP 2025 Findings](https://aclanthology.org/2025.findings-emnlp.1147/) | Dual-encoder trained with dependency features and function-level adversarial verification. | Function/method-level units outperform file- or module-level units for targeted maintenance tasks. |
 | 7 | Li, Dong, Lee et al. *CoIR: A Comprehensive Benchmark for Code Information Retrieval Models*. ACL 2025. | [arXiv:2407.02883](https://arxiv.org/abs/2407.02883) | 10 code retrieval datasets, NDCG@10, dense vs BM25. | Model parameter scale does not dictate quality (110M outperforms 567M). Dense models outperform BM25 by 2x to 3x on natural language queries. |
 | 8 | Gandhi, Gao, Callan. *Repository-level Code Search with Neural Retrieval Methods*. 2025. | [arXiv:2502.07067](https://arxiv.org/abs/2502.07067) | BM25 on commit messages and CodeBERT reranker across 7 repositories. | Formulating realistic questions from Git history (pre-change commits). Reranker on top 20 candidates recovers 57% of the gain achieved by 100 candidates. |
-| 9 | Rudenko (MadAppGang). *LLM Query Expansion Made Our Code Search Worse. Here's What Didn't*. 2026. | [MadAppGang Report](https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/) | 860 queries on local hybrid search for agents across 12 repositories. | Expansion with small LLMs degrades MRR@10 by 26–32%. The sole improvement (+21.8%) came from a regex router that isolates identifier searches. |
-| 10 | Xia et al. *Agentless: Demystifying LLM-based Software Engineering*. 2024. | [arXiv:2407.01489](https://arxiv.org/abs/2407.01489) | File localization and hierarchical patch repair on SWE-bench Lite. | Combine lexical selection and embeddings prior to narrowing down to functions/classes. |
-| 11 | Zhang et al. *LocAgent: Graph-Guided LLM Agent for Code Localization*. ACL 2025. | [ACL Anthology](https://aclanthology.org/2025.acl-long.426/) | Function-level localization guided by dependency graph. | Function-level Acc@10 benefits from combining BM25 and graph; selective expansion outperforms blind expansion. |
-| 12 | *Skip the Compressor: Verbatim Context Selection for Code Repair*. 2026. | [arXiv:2610.21073](https://arxiv.org/abs/2610.21073) | Selection of verbatim source file excerpts without lossy compression. | Preserving intact, uncompressed source retains syntax and contracts compared to synthetic compression. |
+| 9 | Rudenko (MadAppGang). *LLM Query Expansion Made Our Code Search Worse. Here's What Didn't*. 2026. Vendor blog, not peer-reviewed. | [MadAppGang Report](https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/) | 860 queries on local hybrid search for agents across 12 repositories. | Expansion with small LLMs degrades MRR@10 by 26–32%; the full router, expander, retriever and reranker pipeline by 40.6%. The sole improvement (+21.8%, 0.430 to 0.524) came from a regex router that isolates identifier searches. |
+| 10 | Xia, Deng, Dunn, Zhang. *Agentless: Demystifying LLM-based Software Engineering Agents*. 2024. | [arXiv:2407.01489](https://arxiv.org/abs/2407.01489) | File localization and hierarchical patch repair on SWE-bench Lite. | Combine lexical selection and embeddings prior to narrowing down to functions/classes. |
+| 11 | Chen, Tang, Deng et al. *LocAgent: Graph-Guided LLM Agents for Code Localization*. ACL 2025. | [ACL Anthology](https://aclanthology.org/2025.acl-long.426/) | Function-level localization guided by dependency graph. | Function-level Acc@10 benefits from combining BM25 and graph; selective expansion outperforms blind expansion. |
+| 12 | Yang, Chatterjee, Udupi, Ramavarapu, Zhai. *Skip the Compressor: Coding Agents Fix More Issues When They Pick Whole Files*. 2026, preprint. | [arXiv:2610.21073](https://arxiv.org/abs/2610.21073) | Whole files shown verbatim against token pruners and chunk retrievers at the same per-issue token budget, on 300 SWE-rebench issues graded by tests. | Spend the budget on choosing files, not on compressing them: the selector resolves 43.7% (GPT-5.6) and 46.7% (Claude Opus 5), 6.3 points above the best of three compressors and 9.3 to 12.7 above the best of three retrievers. Retrievers miss the files to edit; compressors alter text the patch must quote. |
 
 ## Content summary and findings
 
@@ -53,5 +53,4 @@
 
 ### 3. Connection to the experimental diary
 
-For quantitative benchmark breakdowns (C1–C4 comparisons on public and private datasets, recall@5/@20 tables, measured token consumption and dollar costs), see the dedicated document:
-👉 [Context-building benchmark and test diary](context-building-benchmarks.md).
+For quantitative benchmark breakdowns (C1–C4 comparisons on public and private datasets, recall@5/@20 tables, measured token consumption and dollar costs), see the [context-retrieval test diary](context-retrieval-experiments.md).

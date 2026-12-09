@@ -2,7 +2,7 @@
 
 **Verifica delle fonti:** 14 novembre 2026. **Codice letto:** albero di lavoro di `main` in quella data, compresi `indexers/jvm.py` e `indexers/runtime.py`, non ancora committati. Percorsi del codice relativi a `plugins/codebase-map/skills/map/scripts/`. Ogni dato esterno viene dalla fonte primaria (repository, pagina o API delle release, file di licenza, documentazione, registro dei pacchetti). Dove non è stato possibile c'è scritto **non verificato**. Le inferenze dal codice sono segnate come tali. Niente è stato installato o eseguito.
 
-**Nota del 16 novembre 2026:** la sezione 1 descrive il codice letto il 14 novembre. Da allora lo cambiano la pre-mappa (`premap/`), gli analyzer che girano nel container e la divisione di `resolve_edges.py`, `modules.py` e `snapshot.py` in più file: righe e percorsi citati nelle tabelle non valgono più. Lo stato di oggi è in [2026-11-15-pipeline-di-analisi.md](../specs/2026-11-15-pipeline-di-analisi.md).
+**Nota del 16 novembre 2026:** la sezione 1 descrive il codice letto il 14 novembre. Da allora lo cambiano la pre-mappa (`premap/`), gli analyzer che girano nel container e la divisione di `resolve_edges.py`, `modules.py` e `snapshot.py` in più file: righe e percorsi citati nelle tabelle non valgono più. La spec che descriveva lo stato di allora (`2026-11-15-pipeline-di-analisi.md`) è confluita nell'architettura: lo stato di oggi è in [04 · Module discovery](../architecture/steps/04-find-modules.md), le misure in [`benchmarks/project-model`](../../benchmarks/project-model/README.md).
 
 ## In breve
 

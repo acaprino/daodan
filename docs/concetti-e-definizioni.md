@@ -10,7 +10,7 @@
 | Principi, pipeline a 8 step, nodi/specie/nature, flussi, schema SQLite `.daodan` | [`specs/architettura.md`](specs/architettura.md) · [`daodan/core/project_schema.sql`](../daodan/core/project_schema.sql) | Contratto di arrivo |
 | Contratto black box AI (`runnable` v10, `commands` v5) | [`daodan/core/boxes/README.md`](../daodan/core/boxes/README.md) · [`benchmarks/box-context/README.md`](../benchmarks/box-context/README.md) | Operativo |
 | Meccanica nel codice e scostamenti dal contratto | [`architecture/README.md`](architecture/README.md) · [`04-find-modules.md`](architecture/steps/04-find-modules.md) · [`05-find-entry-points.md`](architecture/steps/05-find-entry-points.md) · [`08-assemble-graph.md`](architecture/steps/08-assemble-graph.md) | Tecnico |
-| Rassegna bibliografica sui flussi (non normativa) | [`research/2026-11-11-flow-reconstruction-detailed.md`](research/2026-11-11-flow-reconstruction-detailed.md) | Ricerca |
+| Rassegna bibliografica sui flussi (non normativa) | [`research/flow-reconstruction-literature.md`](research/flow-reconstruction-literature.md) | Ricerca |
 
 **Parti ancora prive di specifica dedicata:**
 - **Modello piccolo locale / benchmark a 4 bracci per `commands`** (es. Gemma 3 / FunctionGemma): tracciato in [`backlog.md`](backlog.md) come Fase B «con una spec sua» ancora da redigere; oggi esistono solo le misure con Sonnet e Haiku in [`benchmarks/box-context/README.md`](../benchmarks/box-context/README.md).

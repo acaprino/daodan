@@ -1,8 +1,8 @@
 # Routing automatico programmatico delle review: ricerca e specifica operativa proposta
 
-Data: 2026-11-07. Stato: report di ricerca con indicazioni di sviluppo; router non implementato e benchmark non eseguito.
+Data: 2026-11-07. Stato: report di ricerca con indicazioni di sviluppo; router non implementato e benchmark non eseguito. Il 9 dicembre 2026 sono stati aggiornati i percorsi del codice (roster e composizione stanno in `daodan/core/`) e lo stato editoriale di R1; il comportamento descritto nel «Confine nel codice» è quello letto il 7 novembre e non è stato riletto.
 
-Prerequisito: [profilazione e tiering dei modelli dell'harness](harness-model-tiering.md). Quel documento produce candidati qualificati; questo definisce come usarli per un job senza affidare la selezione a un altro LLM.
+Prerequisito: [profilazione e tiering dei modelli dell'harness](review-model-tiering.md). Quel documento produce candidati qualificati; questo definisce come usarli per un job senza affidare la selezione a un altro LLM.
 
 ## TL;DR
 
@@ -16,7 +16,7 @@ Prerequisito: [profilazione e tiering dei modelli dell'harness](harness-model-ti
 
 Sono stati consultati i testi primari delle versioni sotto, le sezioni metodologiche e i risultati pertinenti, con appendici mirate. Per R5 è stato letto il PDF di 21 pagine. Per le due survey si distinguono tassonomia e risultati riportati di altri lavori: questi ultimi non diventano repliche indipendenti. Le metriche sono attribuite agli autori; non sono risultati Daodan.
 
-Il documento collega la letteratura al codice presente, ma non costituisce approvazione di una nuova architettura, autorizzazione a cambiare modello o autorizzazione ad automatizzare merge. Le proposte sono un punto di partenza per sviluppo e benchmark, non requisiti già validati dal cliente. Le versioni sono fissate: la scheda di R1 segnala anche una v3 e quella di R3 una v2, non analizzate qui.
+Il documento collega la letteratura al codice presente, ma non costituisce approvazione di una nuova architettura, autorizzazione a cambiare modello o autorizzazione ad automatizzare merge. Le proposte sono un punto di partenza per sviluppo e benchmark, non requisiti già validati dal cliente. Le versioni sono fissate: la scheda di R1 segnala anche una v3, accettata da TMLR nel 2026, e quella di R3 una v2, non analizzate qui.
 
 ## Paper citati
 
@@ -28,7 +28,7 @@ Il documento collega la letteratura al codice presente, ma non costituisce appro
 | R4 | Junyi Lu, Lili Jiang, Xiaojia Li, Jianbing Fang, Fengjun Zhang, Li Yang, Chun Zuo. [Towards Practical Defect-Focused Automated Code Review](https://arxiv.org/html/2505.17928v2), 2025; [scheda](https://arxiv.org/abs/2505.17928v2) con accettazione Spotlight ICML 2025. [Artifact](https://zenodo.org/records/14779175). | Review C++ su fault report reali, contesto, reviewer multipli e validatore. | Misurare finding e falsi allarmi; qualificare ruoli/configurazioni, non soltanto il modello base. |
 | R5 | Ziyu Chen, Qiangpu Chen, Yuwei Li, Taiyan Wang, Shiwen Ou, Qingsong Xie, Lu Zhang, Zulie Pan. [Do LLM Vulnerability-Detection Agents Reason Better? An Empirical Decomposition of Robustness, Resistance, and Grounding](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.28), ESEM 2026, pp. 28:1–28:21. [Replication package dichiarato](https://github.com/cielverse/llm-vuln-agent-reasoning-eval). | Confronti controllati fra contesto, agente, verifica e multi-ruolo su sei modelli. | Non attribuire all'orchestrazione i guadagni del retrieval; valutare robustezza, grounding e costo. |
 
-H4, la survey di Behera et al., e H5, l'esperienza Ericsson, sono letti nel [report sul tiering](harness-model-tiering.md#paper-citati): completano rispettivamente la valutazione dei vincoli operativi e l'integrazione nel workflow. Per R1–R3 non si assume peer review dalla sola disponibilità arXiv. Gli artifact citati non sono stati eseguiti.
+H4, la survey di Behera et al., e H5, l'esperienza Ericsson, sono letti nel [report sul tiering](review-model-tiering.md#paper-citati): completano rispettivamente la valutazione dei vincoli operativi e l'integrazione nel workflow. Per R1–R3 non si assume peer review dalla sola disponibilità arXiv. Gli artifact citati non sono stati eseguiti.
 
 ## Lettura critica dei paper
 
@@ -92,11 +92,11 @@ La verifica cieca rispetto all'indizio fuorviante riduce il danno nel particolar
 
 | Punto attuale | Comportamento verificato | Conseguenza per lo sviluppo |
 |---|---|---|
-| [review_roster.py](../../plugins/senior-review/skills/review-preparation/scripts/review_roster.py), `compute`, righe 529–677 | Calcola rigore, ruoli, obblighi, segnali, grounding e gap. Soglie per chiamanti/file/moduli e segnali sensibili, non qualità dei modelli. | Riutilizzare segnali e obblighi; non duplicare un secondo analizzatore del diff per assegnare il modello. |
-| [composition.py](../../plugins/senior-review/skills/review-preparation/scripts/composition.py), `bind`, righe 75–156 | Produce job con membri, scope, input mode, permessi, candidato e digest. `light` richiede un solo discovery job. | La selezione avviene dopo che il job e il suo contenuto sono noti, prima del dispatch; non cambia numero o membri del roster. |
+| [review_roster.py](../../daodan/core/review_roster.py), `compute` | Calcola rigore, ruoli, obblighi, segnali, grounding e gap. Soglie per chiamanti/file/moduli e segnali sensibili, non qualità dei modelli. | Riutilizzare segnali e obblighi; non duplicare un secondo analizzatore del diff per assegnare il modello. |
+| [composition.py](../../daodan/core/composition.py), `bind` | Produce job con membri, scope, input mode, permessi, candidato e digest. `light` richiede un solo discovery job. | La selezione avviene dopo che il job e il suo contenuto sono noti, prima del dispatch; non cambia numero o membri del roster. |
 | [composition.md](../../plugins/senior-review/skills/review-preparation/references/composition.md), sezioni Execute and account | Dispatch attraverso binding isolato dell'host; report e provenienza legati al job; record preparati immutabili. | Collocare la scelta nell'adapter/record del dispatch senza mutare retroattivamente `PREPARED-REVIEW`. |
-| [verification-panel.md](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md), righe 13–20 | Modello di sessione ereditato; override soltanto esplicito e supportato dal binding. | Prima dell'automazione serve un'estensione opt-in del contratto host. Oggi una funzione di selezione potrebbe solo consigliare, non imporre l'override. |
-| [review_roster.py](../../plugins/senior-review/skills/review-preparation/scripts/review_roster.py), `check`, righe 680–694 | Controlla ruolo/obblighi di dispatch e schema, non compatibilità modello/effort. | Aggiungere il controllo della selezione nel punto che governa il dispatch, senza presumere che il check corrente lo faccia già. |
+| [verification-panel.md](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md), «Adversarial Verification» | Modello di sessione ereditato; override soltanto esplicito e supportato dal binding. | Prima dell'automazione serve un'estensione opt-in del contratto host. Oggi una funzione di selezione potrebbe solo consigliare, non imporre l'override. |
+| [review_roster.py](../../daodan/core/review_roster.py), `check` | Controlla ruolo/obblighi di dispatch e schema, non compatibilità modello/effort. | Aggiungere il controllo della selezione nel punto che governa il dispatch, senza presumere che il check corrente lo faccia già. |
 
 Questi sono punti d'integrazione candidati, non un audit completo dei consumer. Prima di implementare vanno individuati nell'host scelto invocazione effettiva, validatori del record, accounting dei token/costi e comportamento di retry. Il codice host non è stato ispezionato in questo incarico.
 
@@ -175,7 +175,7 @@ Un'eventuale cascata deve avere un massimo di tentativi e un budget totale, conf
 ### Cinque interventi circoscritti
 
 1. **Adapter di discovery dell'host iniziale.** Tradurre il catalogo reale senza indovinare varianti o limiti; riusare identità e autenticazione del runner. Test: paginazione, nomi omonimi fra provider, prezzo assente, alias automatico, capacità unknown.
-2. **Profili empirici condivisi.** Usare le fixture e il modello dati del [report tiering](harness-model-tiering.md#benchmark-da-preparare). Test: un profilo con prompt/tool/provider diverso non qualifica silenziosamente il job corrente.
+2. **Profili empirici condivisi.** Usare le fixture e il modello dati del [report tiering](review-model-tiering.md#benchmark-da-preparare). Test: un profilo con prompt/tool/provider diverso non qualifica silenziosamente il job corrente.
 3. **Funzione pura di selezione.** Input strutturato, nessuna rete e nessun LLM. Testare filtro degli obblighi, minimo di costo, tie-break, nessun candidato e selezione esplicita dell'utente. Non sostituire `review_roster.compute`.
 4. **Binding e accounting.** In modalità opt-in autorizzata, applicare modello/effort effettivamente supportati; registrare decisione prima della chiamata e consumo dopo. Test: parametro rifiutato/ignorato, job concorrenti, retry e record preparato immutabile.
 5. **Replay e confronto end-to-end.** Confrontare la policy con configurazioni fisse e attuale eredità di sessione; misurare qualità e costo inclusi tool, verifica e retry. Adottare solo una policy che soddisfa criteri scelti prima del test finale.

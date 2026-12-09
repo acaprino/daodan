@@ -2,10 +2,11 @@
 
 # Designing reliable prompts and agents: evidence and architecture
 
-[Used by Senior Review](../plugins/senior-review.md) · [Context-building research](context-building-research.md)
+[Used by Senior Review](../../plugins/senior-review/README.md) · [Context-retrieval literature](context-retrieval-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
 
 *Last substantive update: 2026-10-28. The operational recommendations below were
-revised; no new literature search or behavioral experiment was performed.*
+revised; no new literature search or behavioral experiment was performed. Titles,
+authors and venues were checked against arXiv on 2026-12-09.*
 
 ## Abstract
 
@@ -44,10 +45,10 @@ universal reliability.
 |---|---|---|---|
 | 1 | Schulhoff et al. *The Prompt Report: A Systematic Survey of Prompt Engineering Techniques*. 2024. | [arXiv:2406.06608](https://arxiv.org/abs/2406.06608) | Systematic survey of prompt engineering techniques and their obsolescence boundaries. |
 | 2 | Zhou et al. *Instruction-Following Evaluation for Large Language Models* (IFEval). 2023. | [arXiv:2311.07911](https://arxiv.org/abs/2311.07911) | Rigorous evaluation of verifiable constraints (strict/loose) without subjective grading. |
-| 3 | Wang et al. *FollowBench: A Multi-level Fine-grained Constraints Following Benchmark*. ACL 2024. | [arXiv:2310.20410](https://arxiv.org/abs/2310.20410) | Demonstrates compliance degradation as concurrent constraints multiply. |
-| 4 | Yin et al. *When Instructions Multiply: Measuring LLM Capabilities of Multiple Instructions Following*. 2025. | [arXiv:2509.21051](https://arxiv.org/abs/2509.21051) | ManyIFEval: sharp degradation of joint compliance with up to 10 instructions. |
+| 3 | Jiang et al. *FollowBench: A Multi-level Fine-grained Constraints Following Benchmark*. ACL 2024. | [arXiv:2310.20410](https://arxiv.org/abs/2310.20410) | Demonstrates compliance degradation as concurrent constraints multiply. |
+| 4 | Harada et al. *When Instructions Multiply: Measuring and Estimating LLM Capabilities of Multiple Instructions Following*. EMNLP 2025. | [arXiv:2509.21051](https://arxiv.org/abs/2509.21051) | ManyIFEval: sharp degradation of joint compliance with up to 10 instructions. |
 | 5 | Wallace et al. *The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions*. 2024. | [arXiv:2404.13208](https://arxiv.org/abs/2404.13208) | Security separation and privilege hierarchy between system, user, and third-party data instructions. |
-| 6 | Hsieh et al. *RULER: What’s the Real Context Size of Your Long-Context Language Models?*. 2024. | [arXiv:2404.06654](https://arxiv.org/abs/2404.06654) | Needle-in-a-haystack does not guarantee aggregation or multi-hop reasoning across long contexts. |
+| 6 | Hsieh et al. *RULER: What’s the Real Context Size of Your Long-Context Language Models?*. COLM 2024. | [arXiv:2404.06654](https://arxiv.org/abs/2404.06654) | Needle-in-a-haystack does not guarantee aggregation or multi-hop reasoning across long contexts. |
 | 7 | Liu et al. *Lost in the Middle: How Language Models Use Long Contexts*. TACL 2024. | [arXiv:2307.03172](https://arxiv.org/abs/2307.03172) | Evidence of the U-shaped attention curve: attention drops on documents placed in the middle of context. |
 | 8 | Bai et al. *LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding*. ACL 2024. | [arXiv:2308.14508](https://arxiv.org/abs/2308.14508) | Bilingual benchmark demonstrating trade-offs between dense retrieval and long-context comprehension. |
 
@@ -62,8 +63,8 @@ universal reliability.
 | 13 | Dhuliawala et al. *Chain-of-Verification Reduces Hallucination in Large Language Models*. 2023. | [arXiv:2309.11495](https://arxiv.org/abs/2309.11495) | Hallucination reduction via factored verification questions. |
 | 14 | Hong et al. *MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework*. ICLR 2024. | [arXiv:2308.00352](https://arxiv.org/abs/2308.00352) | SOP proceduralization and typed artifacts to prevent multi-agent communication overhead. |
 | 15 | Liu et al. *AgentBench: Evaluating LLMs as Agents*. ICLR 2024. | [arXiv:2308.03688](https://arxiv.org/abs/2308.03688) | Multi-environment benchmark for agents; categorizing operational loop failures. |
-| 16 | Spreafico et al. *To CoT or not to CoT? Chain-of-thought helps mainly on math and symbolic reasoning*. ICLR 2025. | [arXiv:2409.12183](https://arxiv.org/abs/2409.12183) | Meta-analysis across 110 papers: CoT is critical for math/symbols, largely negligible elsewhere. |
-| 17 | Chen et al. *Chain of Draft: Thinking Faster by Writing Less*. 2025. | [arXiv:2502.18600](https://arxiv.org/abs/2502.18600) | Drastic reduction of reasoning tokens while preserving accuracy via concise draft reasoning. |
+| 16 | Sprague et al. *To CoT or not to CoT? Chain-of-thought helps mainly on math and symbolic reasoning*. ICLR 2025. | [arXiv:2409.12183](https://arxiv.org/abs/2409.12183) | Meta-analysis of over 100 papers: CoT is critical for math/symbols, largely negligible elsewhere. |
+| 17 | Xu et al. *Chain of Draft: Thinking Faster by Writing Less*. 2025. | [arXiv:2502.18600](https://arxiv.org/abs/2502.18600) | Drastic reduction of reasoning tokens while preserving accuracy via concise draft reasoning. |
 | 18 | Gao et al. *Enabling Large Language Models to Generate Text with Citations* (ALCE). EMNLP 2023. | [arXiv:2305.14627](https://arxiv.org/abs/2305.14627) | Decoupling response correctness from verifiable citation support. |
 
 ## Content summary and findings
@@ -138,6 +139,12 @@ general effectiveness. The abstract and operational guidance do not depend on
 these figures.
 
 ## Changelog
+
+### 2026-12-09
+
+Bibliographic corrections after a check against arXiv: first authors of rows 3, 4, 16
+and 17, the full title and venue of row 4, the venue of row 6. The file was renamed
+from `prompt-engineering-and-brevity.md`. Findings unchanged.
 
 ### 2026-10-28
 

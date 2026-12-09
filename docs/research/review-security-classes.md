@@ -54,4 +54,4 @@ Tre problemi non avevano un proprietario e ora lo hanno: il reindirizzamento lat
 
 ## Prova
 
-Nessuna misura: i ruoli nuovi e i tre controlli aggiunti non hanno un benchmark con semi ed esche, come lo ha `prior-art-auditor` in [`benchmarks/prior-art`](../../benchmarks/prior-art/README.md). `tests/test_senior_review_composition.py` prova solo che il catalogo li elenca e che i file esistono.
+Nessuna misura: i ruoli nuovi e i tre controlli aggiunti non hanno un benchmark con semi ed esche, come lo aveva `prior-art-auditor` in `benchmarks/prior-art`, che il 9 dicembre 2026 non è più nel repository. L'onere della prova resta aperto nel [backlog](../backlog.md). `tests/test_senior_review_composition.py` prova solo che il catalogo li elenca e che i file esistono.

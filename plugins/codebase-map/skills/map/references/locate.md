@@ -1,7 +1,7 @@
 # Locating code for a change
 
 The loop for finding the code a request is about, before any edit. Its
-measurement is in `docs/research/context-building-benchmarks.md`. Search
+measurement is in `docs/research/context-retrieval-experiments.md`. Search
 results are leads: `codebase_map_read` verifies the bytes you act on.
 
 ## The loop

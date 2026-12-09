@@ -163,7 +163,7 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 - **Trappola tipica**: login senza rate limit, oppure job che lancia 100.000 richieste in parallelo senza semaforo né coda limitata.
 - **Prova dal grafo**: confronta gli ingressi pubblici e i loop di fan-out con i middleware di rate limiting, pool e quote configurati.
 
-*Gli 8 ruoli seguenti restano fuori da `security-auditor` e dai roster automatici (`docs/research/2026-11-28-security-audit-skill.md`): li seleziona il coordinatore in Phase 1 leggendo i mandati quando il perimetro li tocca.*
+*Gli 8 ruoli seguenti restano fuori da `security-auditor` e dai roster automatici (`docs/research/review-security-classes.md`): li seleziona il coordinatore in Phase 1 leggendo i mandati quando il perimetro li tocca.*
 
 #### `http-framing-auditor`
 - **Cosa cerca**: disaccordi di framing HTTP, header `Host`/`Forwarded`/`X-Forwarded-*` e chiavi di cache fra proxy, gateway, CDN e server.

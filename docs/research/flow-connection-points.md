@@ -1,6 +1,6 @@
 # Punti di connessione: guida ai tipi
 
-**Natura del documento:** guida del 14 novembre 2026, non esaustiva e non una spec. Elenca i modi in cui due parti di un sistema senza un simbolo in comune si collegano, con la chiave da leggere e un esempio per lato. La sezione «Stato» dice cosa il prodotto legge oggi; il catalogo è materiale per le regole di collegamento, non comportamento. Misure: [`connection-points`](../../benchmarks/connection-points/README.md).
+**Natura del documento:** guida del 14 novembre 2026, non esaustiva e non una spec. La letteratura sui raccordi senza simbolo in comune è in [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md#collegamenti-indiretti). Elenca i modi in cui due parti di un sistema senza un simbolo in comune si collegano, con la chiave da leggere e un esempio per lato. La sezione «Stato» dice cosa il prodotto leggeva quel giorno; il catalogo è materiale per le regole di collegamento, non comportamento. Le misure erano nel benchmark `connection-points`, che il 9 dicembre 2026 non è più nel repository.
 
 ## Regola
 
@@ -9,9 +9,11 @@
 - I tipi sono aperti: un tipo è un nome, una coppia e la forma della sua chiave.
 - La chiave è la risorsa più il nome (`mongo` + `orders`, `POST` + `/api/tasks/{}`). Conta solo un letterale o una costante: una chiave calcolata è una lacuna, una chiave a schema che incontra più candidati è un collegamento incerto.
 
-## Stato
+## Stato al 14 novembre 2026
 
-- `flows.py` unisce le rotte (`rotta` / `offre`) per servizio, metodo e schema del percorso (tipo `REST`: parametri come `{}`, query e URL di base fuori dalla chiave; più candidati sono una lacuna con i candidati), e gli store (`scrive` / `legge`) per store e chiave uguali. Uno store è «dove un dato vive: stato globale, tabella o collezione, file, cache» ([fase 2](../specs/2026-11-18-flussi-e-mappa-del-sistema.md)), e una regola di store può dichiararlo `coda`.
+Non riletto sul codice dopo quella data; i file nominati stanno in `daodan/core/`. Il collegamento com'è oggi è in [08 · Graph assembly](../architecture/steps/08-assemble-graph.md).
+
+- `flows.py` unisce le rotte (`rotta` / `offre`) per servizio, metodo e schema del percorso (tipo `REST`: parametri come `{}`, query e URL di base fuori dalla chiave; più candidati sono una lacuna con i candidati), e gli store (`scrive` / `legge`) per store e chiave uguali. Uno store è «dove un dato vive: stato globale, tabella o collezione, file, cache» (fase 2 della spec dei flussi, poi confluita nell'architettura), e una regola di store può dichiararlo `coda`.
 - `snapshot.py` unisce `invoke` di Tauri al suo `#[tauri::command]`.
 - Il benchmark `connection-points` unisce le rotte HTTP per schema, con collegamenti incerti e lati singoli; il prodotto ne riprende il confronto per segmenti, provato sulla fixture `pets`.
 - Prova del 14 novembre 2026, due file Python e tre regole di store: `basic_publish("orders", "order.created", …)` e `basic_consume("order.created", on_order)` si uniscono in `store:amqp/order.created`. Due limiti:

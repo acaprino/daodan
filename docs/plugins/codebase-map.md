@@ -481,7 +481,7 @@ Il ciclo misurato è in `references/locate.md`; la scelta del tool per domanda i
 5. `codebase_map_edit_impact` sui simboli da cambiare.
 6. Riprodurre con un test e correggere.
 
-Budget: circa 6 ricerche e 10 letture per compito; una ricerca vuota si riformula una volta. Misura del 2026-10-27 su 23 compiti reali con test nascosti (`docs/research/context-building-benchmarks.md`): 21 risolti con ricerca lessicale, 19 con ricerca ibrida, 19 con pacchetto statico senza ricerca. Per questo la ricerca lessicale è il percorso predefinito e gli embedding restano opzionali.
+Budget: circa 6 ricerche e 10 letture per compito; una ricerca vuota si riformula una volta. Misura del 2026-10-27 su 23 compiti reali con test nascosti (`docs/research/context-retrieval-experiments.md`): 21 risolti con ricerca lessicale, 19 con ricerca ibrida, 19 con pacchetto statico senza ricerca. Per questo la ricerca lessicale è il percorso predefinito e gli embedding restano opzionali.
 
 ## Grafo, risoluzione e moduli
 

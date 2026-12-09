@@ -1,8 +1,8 @@
 # Tiering dei modelli dell'harness: evidenze e applicazione al plugin
 
-Data: 2026-11-07. Stato: ricerca e proposta di sviluppo; nessun modello qualificato e nessuna modifica applicativa.
+Data: 2026-11-07. Stato: ricerca e proposta di sviluppo; nessun modello qualificato e nessuna modifica applicativa. Il 9 dicembre 2026 sono stati aggiornati i percorsi del codice (roster e composizione stanno in `daodan/core/`) e lo stato editoriale di H1.
 
-Documento collegato: [routing automatico programmatico](programmatic-review-routing.md). Qui si costruisce il profilo dei candidati; nell'altro report si decide quale configurazione usare per ciascun job.
+Documento collegato: [routing automatico programmatico](review-model-routing.md). Qui si costruisce il profilo dei candidati; nell'altro report si decide quale configurazione usare per ciascun job.
 
 ## TL;DR
 
@@ -28,7 +28,7 @@ I risultati numerici sotto sono **riportati dagli autori**, non misure del nostr
 | H4 | Adarsh Prasad Behera, Jaya Prakash Champati, Roberto Morabito, Sasu Tarkoma, James Gross. [Towards Efficient Multi-LLM Inference: Characterization and Analysis of LLM Routing and Hierarchical Techniques](https://arxiv.org/html/2506.06579v1), 2025, arXiv v1. | Survey di routing, cascata e vincoli operativi. | Separare qualità, latenza e costo; non fornisce una classificazione universale dei modelli o una validazione sulla nostra review. |
 | H5 | Shweta Ramesh et al. [Automated Code Review Using Large Language Models at Ericsson: An Experience Report](https://arxiv.org/html/2507.19115v2), 2025, arXiv v2; la [scheda](https://arxiv.org/abs/2507.19115v2) dichiara accettazione a ICSME 2025. | Review Java con metodo contenitore estratto da Tree-sitter e valutazione di sviluppatori. | Valutare il sistema nel workflow reale; campione piccolo, risultati preliminari e nessun classificatore automatico dei modelli. |
 
-La presenza su arXiv non è, da sola, attestazione di peer review. Lo stato editoriale è indicato soltanto quando risulta dalla fonte consultata. I paper su review difettuale e agenti di sicurezza, condivisi dai due filoni, sono analizzati come R4–R5 nel [report sul routing](programmatic-review-routing.md#paper-citati).
+Di H1 è stata letta la v2; la scheda arXiv dà oggi una v4 con il titolo «Predicting the Performance of Black-box LLMs through Follow-up Queries», accettata a NeurIPS 2025 e non riletta qui. La presenza su arXiv non è, da sola, attestazione di peer review. Lo stato editoriale è indicato soltanto quando risulta dalla fonte consultata. I paper su review difettuale e agenti di sicurezza, condivisi dai due filoni, sono analizzati come R4–R5 nel [report sul routing](review-model-routing.md#paper-citati).
 
 ## Lettura critica
 
@@ -80,9 +80,9 @@ I confronti fra modelli 7B e 13B non sostengono una classifica universale. Il te
 
 ### Stato attuale verificato
 
-Il componente pertinente è `plugins/senior-review`. Il suo [review_roster.py](../../plugins/senior-review/skills/review-preparation/scripts/review_roster.py), `compute`, produce `tier`, `roster`, `signals`, `required_specialists`, `grounding` e `gaps`. Quel `tier` descrive il **rigore della review** (`light/small/medium/large`), non un modello LLM.
+Il componente pertinente è `plugins/senior-review`. Il suo [review_roster.py](../../daodan/core/review_roster.py), `compute`, produce `tier`, `roster`, `signals`, `required_specialists`, `grounding` e `gaps`. Quel `tier` descrive il **rigore della review** (`light/small/medium/large`), non un modello LLM.
 
-[composition.py](../../plugins/senior-review/skills/review-preparation/scripts/composition.py), `bind`, costruisce i job con scope, modalità, permessi, candidato, selezione della conoscenza e digest dei corpi. Nel contratto ispezionato non seleziona modello o effort. Il [verification panel](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md) prescrive di ereditare il modello della sessione; un override richiede richiesta esplicita e supporto dell'host. La ricerca non modifica tale regola.
+[composition.py](../../daodan/core/composition.py), `bind`, costruisce i job con scope, modalità, permessi, candidato, selezione della conoscenza e digest dei corpi. Nel contratto ispezionato non seleziona modello o effort. Il [verification panel](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md) prescrive di ereditare il modello della sessione; un override richiede richiesta esplicita e supporto dell'host. La ricerca non modifica tale regola.
 
 Nella precedente osservazione di questa sessione, il catalogo `opencode.models` del provider selezionato esponeva ID, varianti e costi, ma non limiti del contesto o capacità tool/schema. Una soglia `cost.tier.context.size` era una **fascia tariffaria**, non una context window. Questa osservazione non è una garanzia per ogni provider né una nuova verifica runtime; l'adapter deve seguire lo schema effettivo dell'host.
 

@@ -4,14 +4,15 @@
 
 > Test diary of the context-building work. Raw evaluation files and private holdouts stay outside this repository.
 
-[Back to Context-building research](context-building-research.md) · [Used by Codebase Map](../plugins/codebase-map.md)
+[Context-retrieval literature](context-retrieval-literature.md) · [Used by Codebase Map](../plugins/codebase-map.md) · [Index](README.md)
 
 > **This is the single canonical diary for local code-context experiments.**
 > It tracks benchmark configurations, results, costs, rejected approaches and the
 > best current candidate. Scientific papers and literature-derived findings stay
-> in [Code-context retrieval: scientific research and findings](context-building-research.md).
-> Snapshot: 2026-10-27. The end-to-end gate of 2026-10-27 is the only run added
-> since the 2026-10-26 consolidation; see the [changelog](#changelog).
+> in [Code-context retrieval: scientific research and findings](context-retrieval-literature.md).
+> Snapshot: 2026-10-28. Since the 2026-10-26 consolidation the diary gained the
+> end-to-end gate of 2026-10-27 and the two consumer runs of 2026-10-28; see the
+> [changelog](#changelog).
 
 [Current assessment](#current-assessment) ·
 [Approach ledger](#approach-ledger) ·
@@ -71,7 +72,7 @@
 | Plain lexical text retrieval | **Baseline and fallback** | Simple and cheap; Starlette 0.312 / 0.469 / 0.521. It remains the baseline every more complex path must beat at equal opportunity. |
 | Hybrid FTS5 + EmbeddingGemma 2 | **Shipped opt-in core; quality selected** | Beat CodeRankEmbed in every no-call project and budget comparison by 3 to 27 points. Indexing cost and long-run reliability remain separate gates. |
 | Two-pass grounded Haiku rewrite | **Measured benchmark baseline** | Large gain over the old packet and useful on public code, but unstable on private code. Not bound to an executable kernel owner in the inspected inventory. |
-| Sonnet 5.5 + A+D | **Best current candidate** | Best 12k/24k averages on the 28-question private confirmation. C2/C4 is the cleaner model comparison because A+D is constant. Not replicated and not an end-to-end result. |
+| Sonnet 5.5 + A+D | **Best retrieval candidate; its static packet not adopted** | Best 12k/24k averages on the 28-question private confirmation. C2/C4 is the cleaner model comparison because A+D is constant. Not replicated. As a 24,000-character packet it solved no more tasks than search in the [end-to-end gate](#2026-10-27-end-to-end-gate-on-modal). |
 | A: average question and rewrites in one vector | **Not confirmed** | Small public gains, inconsistent private outcomes. Do not adopt independently of a fresh ablation. |
 | D: graph-based rank boost | **Not confirmed** | Improved early budgets on public libraries, did not generalize cleanly to private code. The graph is not a universal ranking rule. |
 | Uncapped picks delivered first | **Rejected in current form** | Helpful at 6k, but five-pick bundles occupied 20k to 190k characters in some questions and caused 24k losses. |
@@ -84,7 +85,7 @@
 | Slim CLI localization agent | **Deferred, unresolved** | Reached 0.99 at 24k on Starlette at 0.45 USD for 24 questions, then failed on click because a source-reader bug returned a whole file. It has not had a corrected cross-corpus evaluation. |
 | Identifier router | **Not tested for quality** | Could avoid rewrite calls on explicit symbol lookups. Public inspection suggests savings, not a measured quality gain. Regex routing and private-code evaluation remain open. |
 | CoIR/CosQA comparison | **Not tested** | Useful for comparable published retrieval numbers, but it does not replace repository-level or task-success evaluation. |
-| End-to-end agent task success | **Not tested; highest priority** | No current result establishes completed tasks, total agent tokens and latency against autonomous exploration. |
+| End-to-end agent task success | **Measured 2026-10-27, one replicate** | 23 private tasks: lexical search 21 solved, hybrid search 19, static packet 19; no significant difference. See the [end-to-end gate](#2026-10-27-end-to-end-gate-on-modal). Vague requests, weaker models, other languages and large repositories remain not tested. |
 
 ## Benchmark contract
 
@@ -473,37 +474,42 @@ This is a **proposed sequence**, not a measured result.
 
 | Evidence | Role |
 |---|---|
-| [Context-building research](context-building-research.md) | Papers, primary sources and literature-derived hypotheses; no local test diary |
-| [Prompt design and brevity](prompt-engineering-and-brevity.md) | Evaluation methodology, independent verification and prompt/agent literature |
+| [Context-retrieval literature](context-retrieval-literature.md) | Papers, primary sources and literature-derived hypotheses; no local test diary |
+| [Prompt design and brevity](prompt-design-literature.md) | Evaluation methodology, independent verification and prompt/agent literature |
 | `.daodan/runs/20261025-context-redesign/worktree/evals/codebase-map/context-scope/harness/` | Research harness on local branch `context-ablation`; experiment code, not shipped product |
 | `.daodan/runs/20261025-context-redesign/logs/` and `vectors/` | Frozen run scripts, logs, cached vectors and manifests |
 | `.daodan/runs/20261026-code-context-e2e-gate/` | Local-only end-to-end gate of 2026-10-27: protocol, harness, frozen private tasks, 69 Modal runs, `REPORT.md` (Italian), `results/summary-modal.json`; not for public release |
 
 ## Changelog
 
+- **2026-12-09:** renamed from `context-building-benchmarks.md`. The approach
+  ledger now reflects the end-to-end gate (rows "Sonnet 5.5 + A+D" and
+  "End-to-end agent task success"); this changelog is split by date. No new run.
+- **2026-11-04:** the measurement narrative left `locate.md`, which keeps the loop
+  and budgets only. Its perimeter: Python projects, a strong model, precise
+  requests, one replicate; vague requests, weak models, large repositories and
+  other languages are unmeasured, while the index covers every parsed language.
+- **2026-10-28, prompt test P1** (run `.daodan/runs/20261028-prompt-requirements`):
+  the brief obliged a numbered requirement list before the first edit. 20 of 23
+  solved; on the 21 tasks both arms judged, 19 against 19 (one gained, one lost);
+  0.34 against 0.25 USD per run; the list appeared before the first edit in only
+  6 of 23 runs. Inconclusive under the rule fixed beforehand; the
+  requirement-list line stays a hypothesis.
+- **2026-10-28, acceptance 7** (instrumented consumer gate, run
+  `.daodan/runs/20261027-acceptance7`): with the worker brief's `locate:` line and
+  the real codebase-map 8.12.0 server, the agent called `codebase_map_search`
+  before its first read and first edit in 21 of 21 judged tasks; 19 solved on the
+  hidden oracle; median 5 searches, 0.25 USD per run; 6.43 USD known spend; two
+  cells lost by a harness parser defect. A map built by another interpreter is
+  `stale` for the server.
+- **2026-10-27, evening:** the result became product (`codebase_map_search`,
+  `codebase_map_index`, the lexical index built with every snapshot, the
+  `locate.md` guide, bindings in senior-review); parity replay 136 of 137
+  recorded searches identical through the new path.
 - **2026-10-27:** added the end-to-end gate on Modal (23 private tasks, three
   arms, one replicate); struck through the "next decision" it answers in the
   current assessment and step 3 of the next decisions; recorded its expenditure
-  and evidence location; snapshot date moved to 2026-10-27. Later the same day:
-  the one run where the gold change was absent from every search result was
-  traced to an empty gold list (module-level dict change), not to retrieval.
-  Evening: the result became product (`codebase_map_search`,
-  `codebase_map_index`, the lexical index built with every snapshot, the
-  `locate.md` guide, bindings in senior-review);
-  parity replay 136 of 137 recorded searches identical through the new path.
-  2026-10-28 morning: acceptance 7 (instrumented consumer gate, run
-  `.daodan/runs/20261027-acceptance7`): with the worker brief's `locate:` line and the
-  real codebase-map 8.12.0 server, the agent called `codebase_map_search` before its
-  first read and first edit in 21 of 21 judged tasks; 19 solved on the hidden oracle;
-  median 5 searches, 0.25 USD per run; 6.43 USD known spend; two cells lost by a
-  harness parser defect. A map built by another interpreter is `stale` for the server.
-  2026-10-28: prompt test P1 (run `.daodan/runs/20261028-prompt-requirements`): the brief
-  obliged a numbered requirement list before the first edit. 20 of 23 solved; on the
-  21 tasks both arms judged, 19 against 19 (one gained, one lost); 0.34 against 0.25 USD
-  per run; the list appeared before the first edit in only 6 of 23 runs. Inconclusive
-  under the rule fixed beforehand; the requirement-list line stays a hypothesis.
-  2026-11-04: the measurement narrative left `locate.md`, which keeps the loop and
-  budgets only. Its perimeter: Python projects, a strong model, precise requests,
-  one replicate; vague requests, weak models, large repositories and other
-  languages are unmeasured, while the index covers every parsed language.
+  and evidence location. Later the same day: the one run where the gold change
+  was absent from every search result was traced to an empty gold list
+  (module-level dict change), not to retrieval.
 - **2026-10-26:** consolidation into this single canonical diary.
