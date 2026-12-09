@@ -1,7 +1,7 @@
 // The pipeline as a path for the page: the steps in their order and, for each, what it uses for the choice made. The data is written
 // from the code's declarations (`data.ts`); nothing here draws.
 import type { StepItem } from '@acaprino/sigrid/components';
-import type { SelectGroup } from '@acaprino/sigrid/primitives';
+import type { SelectGroup, SelectOption } from '@acaprino/sigrid/primitives';
 
 export type Mode = 'today' | 'plan';
 // One thing a step uses. `today` and `plan` are the step it is in, in each order; `langs`, `fam` and `fw` the languages, the build
@@ -94,7 +94,7 @@ export function detailOf(data: Data, mode: Mode, id: string): { title: string; n
 
 // The choices of the select, in their groups.
 export function groupsOf(data: Data): SelectGroup[] {
-  const groups: SelectGroup[] = [];
+  const groups: { label: string; options: SelectOption[] }[] = [];
   for (const choice of data.choices) {
     let group = groups.find(item => item.label === choice.group);
     if (!group) groups.push(group = { label: choice.group, options: [] });
