@@ -81,7 +81,7 @@ def engine_of(chosen: dict, environment=os.environ):
     """The engine of a box's setting, its key read from the variable `api_key_env` names."""
     from daodan.core import engines
     key = environment.get(chosen["api_key_env"]) if chosen.get("api_key_env") else None
-    return engines.configured({**chosen, "api_key": key})
+    return engines.configured({**chosen, "api_key": key}, environment=environment)
 
 
 def answer_of(text: str):

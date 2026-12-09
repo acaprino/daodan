@@ -1389,11 +1389,11 @@ try {
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
-    // The engine: an endpoint has an address, a model and a key; a command line has none.
+    // The engine: an endpoint has an address, a model and a key; a local harness has an optional model and no address or key.
     await serve({ engine: { engine: 'openai', engines: ['claude', 'openai'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
     const engine = main.getByRole('combobox', { name: 'Motore', exact: true });
     assert.match(await engine.innerText(), /Claude Code \(riga di comando\)/);
-    assert.deepEqual([await field('Modello').count(), await field('Chiave').count()], [0, 0]);
+    assert.deepEqual([await field('Indirizzo dell’endpoint').count(), await field('Chiave').count(), await field('Modello').count()], [0, 0, 1]);
     await engine.click();
     await page.getByRole('option', { name: 'Endpoint compatibile OpenAI' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();

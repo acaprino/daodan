@@ -7,6 +7,7 @@ it also runs with the private Python of a window's folder, on the packages insta
 """
 from __future__ import annotations
 
+import hashlib
 import http.client
 import importlib.util
 import json
@@ -196,6 +197,51 @@ class DesktopTests(unittest.TestCase):
         said({"id": 2, "method": "tools/list", "params": {}})
         self.assertIn("codebase_map_flows", [tool["name"] for tool in answer(2)["tools"]])
         self.ended(server)
+        # Server-side --allow-tools restricts exposed tools to the requested subset
+        scoped = self.run_held([launch["command"], *launch["args"], "--allow-tools", "codebase_map_read,codebase_map_flows"])
+        for msg in (
+            {"id": 1, "method": "initialize", "params": {
+                "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}},
+            {"method": "notifications/initialized"},
+            {"id": 2, "method": "tools/list", "params": {}},
+        ):
+            scoped.stdin.write(json.dumps({"jsonrpc": "2.0", **msg}).encode() + b"\n")
+            scoped.stdin.flush()
+        listed_names = None
+        while listed_names is None:
+            line = scoped.stdout.readline()
+            self.assertTrue(line, (self.folder / "log").read_text(encoding="utf-8", errors="replace"))
+            message = json.loads(line)
+            if message.get("id") == 2:
+                listed_names = sorted(tool["name"] for tool in message["result"]["tools"])
+        self.assertEqual(listed_names, ["codebase_map_flows", "codebase_map_read"])
+        self.ended(scoped)
+
+    @unittest.skipUnless(os.environ.get("DAODAN_TOOLS_DIR"), "runs when bundled desktop tools are staged")
+    def test_bundled_cli_tools_are_present_verified_and_ui_free(self):
+        from daodan.core import engines
+        tools = Path(os.environ["DAODAN_TOOLS_DIR"])
+        self.assertTrue(tools.is_dir(), str(tools))
+        for unwanted in ("vago-ui.exe", "mukade-ui.exe", "vago-ui", "mukade-ui"):
+            self.assertFalse((tools / unwanted).exists(), f"UI binary must not be bundled: {unwanted}")
+        provenance = json.loads((tools / "PROVENANCE.json").read_text(encoding="utf-8"))
+        for key, lic in (("vago", "Vago-LICENSE.txt"), ("mukade", "Mukade-LICENSE.txt")):
+            entry = provenance["tools"][key]
+            binary = tools / entry["binary"]
+            self.assertTrue(binary.is_file(), str(binary))
+            self.assertTrue((tools / lic).is_file(), lic)
+            self.assertEqual(hashlib.sha256(binary.read_bytes()).hexdigest(), entry["binary_sha256"])
+        self.assertEqual(Path(engines.vago_executable()).resolve(), (tools / provenance["tools"]["vago"]["binary"]).resolve())
+        self.assertEqual(Path(engines.mukade_executable()).resolve(), (tools / provenance["tools"]["mukade"]["binary"]).resolve())
+        self.assertFalse((tools / "intent-prompts").exists(), "mukade must not pollute tools/ with intent-prompts")
+        self.assertFalse((tools / "mukade-data").exists(), "mukade must not pollute tools/ with mukade-data")
+        discovered = engines.discover_harnesses()
+        self.assertTrue(discovered["available"], discovered)
+        self.assertIsNone(discovered["error"], discovered)
+        if INSTALLED:
+            without_var = {k: v for k, v in os.environ.items() if k != "DAODAN_TOOLS_DIR"}
+            self.assertEqual(Path(engines.vago_executable(without_var)).resolve(), (tools / provenance["tools"]["vago"]["binary"]).resolve())
+            self.assertEqual(Path(engines.mukade_executable(without_var)).resolve(), (tools / provenance["tools"]["mukade"]["binary"]).resolve())
 
 
 if __name__ == "__main__":

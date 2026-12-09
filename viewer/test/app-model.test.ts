@@ -856,6 +856,41 @@ test('the engine is asked each thing once at a time, and is busy with it until i
   assert.deepEqual([now().engineBusy, now().engineSaid, now().engineTone], [[], 'caduto', 'bad']);
 });
 
+test('Vago harnesses and Mukade models load through the engine actions, stay quiet on mount errors, and drop stale model responses', async () => {
+  const harnesses = { available: true, vago: '/tools/vago', installations: [
+    { target: 'claude_code@native', harness: 'claude_code', display: 'Claude Code', name: 'claude_code@native', kind: 'system', bundled: false, status: 'ok', active: true, version: '2.1', executable: '/bin/claude', home: '/h', selectable: true },
+  ], error: null };
+  const models = { ok: true, harness: 'remote', source: 'endpoint', note: null, models: [{ spec: 'gpt-6', efforts: [] }], error: null };
+  let harnessReply: unknown = fails(503, 'occupato');
+  const { model, now, asked } = setup({
+    '/api/app/engine/harnesses': () => harnessReply,
+    '/api/app/engine/models': () => models,
+  });
+  await model.loadHarnesses(false);
+  assert.deepEqual([now().harnesses, now().engineSaid, now().engineTone], [null, '', '']);
+  harnessReply = harnesses;
+  await model.loadHarnesses(true);
+  assert.deepEqual([now().harnesses, asked('/api/app/engine/harnesses').at(-1)!.query.get('refresh'), now().engineSaid], [
+    harnesses, '1', 'Trovata 1 installazione utilizzabile.',
+  ]);
+  model.editEngine({ engine: 'remote', base_url: 'https://api.test/v1', protocol: 'anthropic', model: 'm' });
+  await model.loadModels();
+  assert.deepEqual([now().models, now().engineSaid, asked('/api/app/engine/models')[0].body], [models, 'Trovato 1 modello.', {
+    engine: 'remote', base_url: 'https://api.test/v1', model: 'm', protocol: 'anthropic',
+  }]);
+  // Editing endpoint invalidates cached models and discards any in-flight stale response
+  let settle: ((value: unknown) => void) = () => {};
+  const { model: racing, now: racingNow } = setup({
+    '/api/app/engine/models': () => new Promise(resolve => { settle = resolve; }),
+  });
+  racing.editEngine({ engine: 'remote', base_url: 'https://a.test/v1', protocol: 'anthropic', model: 'm' });
+  const pending = racing.loadModels();
+  racing.editEngine({ engine: 'openai', base_url: 'https://b.test/v1' });
+  settle(models);
+  await pending;
+  assert.deepEqual([racingNow().models, racingNow().engineSaid], [null, '']);
+});
+
 test('a question is asked once and its answer read to the end', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const answers = [{ events: [{ kind: 'tool', name: 'cerca', arguments: 'token' }], next: 1, state: 'running', text: '', cause: null },

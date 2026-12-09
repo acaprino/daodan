@@ -13,7 +13,22 @@ export type Job = { state: string; step?: string | null; detail?: string };
 export type Memory = { free: number; needed: number };
 export type Pass = { state?: string | null; reason?: string | null; memory?: Memory | null };
 export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number };
-export type Engine = { engine: string | null; engines: string[]; base_url?: string; model?: string; api_key?: string; unkept?: string | null };
+export type Engine = {
+  engine: string | null; engines: string[]; base_url?: string; model?: string; api_key?: string; unkept?: string | null;
+  protocol?: string; protocols?: string[]; effort?: string;
+  harness_exe?: string; harness_root?: string; harness_target?: string;
+  vago?: boolean; mukade?: boolean;
+};
+export type HarnessInstallation = {
+  target: string; harness: string; display: string; name: string; kind: string; bundled: boolean;
+  status: string; active: boolean; version: string | null; executable: string | null; home: string | null; selectable: boolean;
+};
+export type HarnessCatalog = { available: boolean; vago: string | null; installations: HarnessInstallation[]; error: string | null };
+export type ModelOption = {
+  spec: string; id?: string | null; provider?: string | null; name?: string | null;
+  efforts: string[]; default_effort?: string | null; hidden?: boolean;
+};
+export type ModelCatalog = { ok: boolean; harness: string; source: string | null; note: string | null; models: ModelOption[]; error: string | null };
 export type Links = {
   state: string; cause?: string | null; routes?: { called: number; offered: number; linked: number }; gaps?: number; stores?: number;
 };

@@ -281,6 +281,224 @@ def test_model_engines_run_nothing_planted_in_the_project_and_start_outside_it(s
         assert not cwd.exists()
 
 
+def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries(tmp_path, monkeypatch):
+    """`vago` and `mukade` resolve from explicit absolute env overrides, `DAODAN_TOOLS_DIR`, or absolute PATH
+    entries only — never from the project's working directory or relative overrides/PATH entries."""
+    from daodan.core import engines
+    project, tools = tmp_path / "project", tmp_path / "tools"
+    project.mkdir()
+    tools.mkdir()
+    for name in ("vago", "mukade"):
+        _planted(project, name)
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PATH", os.pathsep.join([".", "project", ""]))
+    monkeypatch.delenv("DAODAN_VAGO", raising=False)
+    monkeypatch.delenv("DAODAN_MUKADE", raising=False)
+    monkeypatch.delenv("DAODAN_TOOLS_DIR", raising=False)
+    assert engines.vago_executable() is None
+    assert engines.mukade_executable() is None
+    assert engines.vago_executable({"DAODAN_VAGO": "./vago", "PATH": "."}) is None
+    assert engines.mukade_executable({"DAODAN_MUKADE": "./mukade", "PATH": "."}) is None
+    assert engines.discover_harnesses()["available"] is False
+    assert engines.list_models("claude_code")["ok"] is False
+    assert engines.MukadeHarness("claude_code", seconds=10).run({"prompt": "p"})["state"] == "failed"
+    assert engines.MukadeRemote("https://api.example/v1", "m", seconds=10).run({"prompt": "p"})["state"] == "failed"
+    bundled_vago = _planted(tools, "vago")
+    bundled_mukade = _planted(tools, "mukade")
+    env = {"DAODAN_TOOLS_DIR": str(tools), "PATH": "."}
+    assert engines.vago_executable(env) == str(bundled_vago)
+    assert engines.mukade_executable(env) == str(bundled_mukade)
+    assert engines.vago_executable({"DAODAN_TOOLS_DIR": "tools", "PATH": "."}) is None
+    assert engines.vago_executable({"DAODAN_VAGO": str(bundled_vago), "PATH": "."}) == str(bundled_vago)
+    assert engines.mukade_executable({"DAODAN_MUKADE": str(bundled_mukade), "PATH": "."}) == str(bundled_mukade)
+    # Without mukade, legacy claude/codex fall back even if a stale model is present; non-string/NUL inputs raise ValueError
+    assert isinstance(engines.configured({"engine": "claude", "model": "gpt-4o"}, environment={"PATH": ""}), engines.ClaudeCode)
+    assert isinstance(engines.configured({"engine": "codex", "model": "gpt-4o"}, environment={"PATH": ""}), engines.Codex)
+    for bad in (
+        lambda: engines.MukadeHarness(123),
+        lambda: engines.MukadeHarness("claude_code", model="a\x00b"),
+        lambda: engines.MukadeHarness("claude_code", root="rel/root"),
+        lambda: engines.MukadeRemote(123, "m"),
+        lambda: engines.MukadeRemote("https://api.example/v1", "m\x00"),
+    ):
+        with pytest.raises(ValueError):
+            bad()
+    # Isolated desktop bundle fallback (<runtime>/../tools) when DAODAN_TOOLS_DIR is unset
+    fake_bundle = tmp_path / "bundle"
+    (fake_bundle / "runtime").mkdir(parents=True)
+    (fake_bundle / "tools").mkdir()
+    iso_vago = _planted(fake_bundle / "tools", "vago")
+    fake_py = fake_bundle / "runtime" / "python.exe"
+    fake_py.write_text("", encoding="utf-8")
+    monkeypatch.setattr(engines.sys, "flags", type("Flags", (), {"isolated": 1})())
+    monkeypatch.setattr(engines.sys, "executable", str(fake_py))
+    assert engines.vago_executable({"PATH": ""}) == str(iso_vago)
+
+
+@marked
+def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(searched, tmp_path):
+    """Vago discovery, Mukade model listing, Mukade harness/remote asks, MCP isolation, and App routes all use
+    the resolved suite CLIs outside the project and never execute project-planted `vago`/`mukade`."""
+    from daodan.core import app as launcher, engines
+    project, tools, ran, own = searched
+    for name in ("vago", "mukade"):
+        _marked(project, name, ran)
+
+    vago_bin = tools / "vago"
+    vago_bin.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys\n"
+        f"with open({str(own)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write(json.dumps({'bin': 'vago', 'argv': sys.argv[1:], 'cwd': os.getcwd()}) + '\\n')\n"
+        "print(json.dumps({'schema': 'vago.installations/1', 'installations': [\n"
+        "    {'target': 'claude_code@native', 'harness': 'claude_code', 'display': 'Claude Code', 'name': 'claude_code@native',\n"
+        "     'kind': 'system', 'bundled': False, 'status': 'ok', 'active': True, 'version': '2.1.340',\n"
+        "     'executable': {'path': '/opt/claude'}, 'home': {'path': '/home/u/.claude'}},\n"
+        "    {'target': 'claude_code@vscode', 'harness': 'claude_code', 'display': 'Claude Code', 'name': 'claude_code@vscode',\n"
+        "     'kind': 'system', 'bundled': True, 'status': 'ok', 'active': False, 'version': '2.1.330',\n"
+        "     'executable': {'path': '/opt/vscode/claude'}, 'home': {'path': '/home/u/.claude'}},\n"
+        "]}))\n",
+        encoding="utf-8",
+    )
+    vago_bin.chmod(0o755)
+
+    mukade_bin = tools / "mukade"
+    mukade_bin.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys, time\n"
+        "from pathlib import Path\n"
+        "args = sys.argv[1:]\n"
+        "if 'EARLY_EXIT' in args:\n"
+        "    print(json.dumps({'schema': 'mukade.ask/1', 'ok': False, 'error': {'message': 'early refusal'}}))\n"
+        "    sys.exit(2)\n"
+        "if 'SLOW_CALL' in args:\n"
+        "    time.sleep(10)\n"
+        "stdin_data = sys.stdin.read() if args and args[0] == 'ask' else ''\n"
+        "mcp_cfg = json.loads(Path(args[args.index('--mcp') + 1]).read_text(encoding='utf-8')) if '--mcp' in args else None\n"
+        "schema_cfg = json.loads(Path(args[args.index('--schema') + 1]).read_text(encoding='utf-8')) if '--schema' in args else None\n"
+        f"with open({str(own)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write(json.dumps({'bin': 'mukade', 'argv': args, 'cwd': os.getcwd(), 'stdin': stdin_data,\n"
+        "                        'key': os.environ.get('DAODAN_MUKADE_API_KEY'),\n"
+        "                        'data_dir': os.environ.get('MUKADE_DATA_DIR'),\n"
+        "                        'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
+        "                        'mcp_cfg': mcp_cfg, 'schema_cfg': schema_cfg}) + '\\n')\n"
+        "if args and args[0] == 'models':\n"
+        "    target = args[1]\n"
+        "    print(json.dumps({'schema': 'mukade.models/1', 'harnesses': [{'harness': target, 'ok': True,\n"
+        "        'source': 'endpoint' if target == 'remote' else 'catalog', 'note': 'ok',\n"
+        "        'models': [{'spec': 'sonnet', 'id': 'sonnet', 'provider': None, 'name': 'Sonnet', 'efforts': ['low', 'high'],\n"
+        "                    'default_effort': 'high', 'hidden': False}]}]}))\n"
+        "elif args and args[0] == 'ask':\n"
+        "    reply = stdin_data.strip().split()[-1] if 'word and nothing else:' in stdin_data else 'answered'\n"
+        "    tcalls = [{'name': 'codebase_map_read', 'server': 'daodan', 'is_error': False, 'duration_ms': 12}] if '--mcp' in args else []\n"
+        "    print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': args[1], 'text': reply, 'session_id': None, 'tool_calls': tcalls}))\n",
+        encoding="utf-8",
+    )
+    mukade_bin.chmod(0o755)
+
+    env = {"DAODAN_TOOLS_DIR": str(tools), "PATH": os.pathsep.join([".", str(tools)])}
+    found = engines.discover_harnesses(env)
+    assert found["available"] is True and len(found["installations"]) == 2
+    assert [row["selectable"] for row in found["installations"]] == [True, False]
+
+    listed_local = engines.list_models("claude", exe="/opt/claude", root="/home/u/.claude", environment=env)
+    assert listed_local["ok"] is True and listed_local["models"][0]["spec"] == "sonnet"
+
+    listed_openai = engines.list_models("openai", base_url="https://api.example/v1", protocol="anthropic", environment=env)
+    assert listed_openai["ok"] is True
+
+    listed_remote = engines.list_models(
+        "remote", base_url="https://api.example/v1", protocol="anthropic", api_key="sk-secret-value", environment=env,
+    )
+    assert listed_remote["ok"] is True and listed_remote["source"] == "endpoint"
+
+    # Box-style tool-free harness call + fail-closed on harnesses without --no-tools
+    h_out = engines.MukadeHarness("claude_code", model="sonnet", effort="high", environment=env).run({"prompt": "hi"})
+    assert h_out["state"] == "done" and h_out["text"] == "answered"
+    for unsafe_harness in ("hermes", "deepseek_harness", "antigravity"):
+        u_out = engines.MukadeHarness(unsafe_harness, environment=env).run({"prompt": "hi"})
+        assert u_out["state"] == "failed" and "disabling native tools" in (u_out["cause"] or "")
+
+    # Early exit without reading large stdin preserves Mukade's real JSON error; cancel and timeout stop cleanly
+    early = engines.MukadeHarness("claude_code", model="EARLY_EXIT", environment=env).run({"prompt": "x" * 200_000})
+    assert early["state"] == "failed" and early["cause"] == "early refusal"
+    assert engines.MukadeHarness("claude_code", model="SLOW_CALL", environment=env).run(
+        {"prompt": "hi"}, cancelled=lambda: True,
+    )["state"] == "cancelled"
+    timed = engines.MukadeHarness("claude_code", model="SLOW_CALL", seconds=1, environment=env)
+    st, _c, _p, _e = engines._run_tool_json([str(mukade_bin), "ask", "claude_code", "--model", "SLOW_CALL"], stdin_text="hi", env=env, timeout=1)
+    assert st == "timeout" and timed.mukade_harness == "claude_code"
+
+    # Isolated MCP call on claude_code and codex; fail-closed on unverified harness (`pi`)
+    mcp = {"command": "/usr/bin/python3", "args": ["-I", "-m", "daodan", "mcp"]}
+    tools_spec = [{"name": "codebase_map_read"}]
+    c_out = engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
+    x_out = engines.MukadeHarness("codex", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
+    p_out = engines.MukadeHarness("pi", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
+    assert c_out["state"] == "done" and x_out["state"] == "done"
+    assert p_out["state"] == "failed" and "isolated Daodan MCP" in (p_out["cause"] or "")
+
+    # Remote ask via Mukade v0.1.1: key passes only via env var; --mcp + --schema work across all 3 protocols;
+    # in-process Python tool callbacks without --mcp still fail closed on non-openai-chat.
+    remote_eng = engines.MukadeRemote(
+        "https://api.example/v1", "claude-sonnet", protocol="anthropic", api_key="sk-secret-value",
+        effort="high", environment=env,
+    )
+    assert remote_eng.DECODES is True
+    r_out = remote_eng.run({"system": "--starts-with-dash", "prompt": "hi"})
+    assert r_out["state"] == "done" and r_out["text"] == "answered"
+    assert remote_eng.run({"prompt": "hi", "tools": tools_spec})["state"] == "failed"
+    events: list[tuple[str, dict]] = []
+    schema_obj = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+    r_mcp = remote_eng.run(
+        {"prompt": "hi", "mcp": mcp, "tools": tools_spec, "schema": schema_obj},
+        say=lambda kind, **data: events.append((kind, data)),
+    )
+    assert r_mcp["state"] == "done" and any(k == "tool" and d["name"] == "codebase_map_read" for k, d in events)
+    # Probe: remote uses mukade directly (tools=None via MCP); opencode reports tools=False; missing mukade fails
+    probed_remote = engines.probe(remote_eng, tmp_path)
+    assert probed_remote["reachable"] is True and probed_remote["tools"] is None
+    assert engines.probe(engines.MukadeHarness("opencode", environment=env), tmp_path)["tools"] is False
+    assert engines.probe(engines.MukadeRemote("https://api.example/v1", "m", environment={"PATH": ""}), tmp_path)["reachable"] is False
+
+    # boxes.engine_of routes remote and mukade settings cleanly
+    from daodan.core import boxes
+    assert isinstance(boxes.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
+    assert isinstance(boxes.engine_of({"engine": "mukade", "harness": "claude_code"}, env), engines.MukadeHarness)
+
+    # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
+    app = launcher.App(tmp_path / "work", environment=env)
+    app.engine = {**app.engine, "engine": "remote", "base_url": "https://api.example/v1", "api_key": "sk-kept"}
+    assert app.engine_harnesses({})["available"] is True
+    app.engine_models({"engine": "remote", "base_url": "https://other.example/v1", "protocol": "openai-chat"})
+
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+    calls = [json.loads(line) for line in own.read_text(encoding="utf-8").splitlines()]
+    assert all(not Path(call["cwd"]).resolve().is_relative_to(project.resolve()) for call in calls)
+    assert all("sk-secret-value" not in " ".join(call["argv"]) and "sk-kept" not in " ".join(call["argv"]) for call in calls)
+    mukade_calls = [c for c in calls if c["bin"] == "mukade"]
+    assert all(Path(c["data_dir"]).is_absolute() and Path(c["intent_dir"]).is_absolute() for c in mukade_calls)
+    remote_models_calls = [c for c in mukade_calls if c["argv"][:2] == ["models", "remote"]]
+    assert remote_models_calls[0]["argv"][remote_models_calls[0]["argv"].index("--protocol") + 1] == "openai-chat"
+    assert remote_models_calls[1]["key"] == "sk-secret-value"
+    assert remote_models_calls[-1]["key"] is None  # origin changed: stored key stripped
+    remote_ask = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and c["key"] == "sk-secret-value")
+    assert "--system" not in remote_ask["argv"] and remote_ask["stdin"].startswith("--starts-with-dash\n\n")
+    assert "--no-tools" in remote_ask["argv"]
+    remote_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--mcp" in c["argv"])
+    assert "--no-tools" not in remote_mcp_call["argv"] and "--max-tool-rounds" in remote_mcp_call["argv"]
+    assert remote_mcp_call["schema_cfg"] == schema_obj
+    daodan_mcp_args = remote_mcp_call["mcp_cfg"]["mcpServers"]["daodan"]["args"]
+    assert daodan_mcp_args[-2:] == ["--allow-tools", "codebase_map_read"]
+    assert not Path(remote_mcp_call["argv"][remote_mcp_call["argv"].index("--mcp") + 1]).exists()
+    assert not Path(remote_mcp_call["argv"][remote_mcp_call["argv"].index("--schema") + 1]).exists()
+    claude_mcp_call = next(c for c in mukade_calls if "--mcp-config" in c["argv"])
+    assert "--strict-mcp-config" in claude_mcp_call["argv"] and "--allowedTools" in claude_mcp_call["argv"]
+    assert not Path(claude_mcp_call["argv"][claude_mcp_call["argv"].index("--mcp-config") + 1]).exists()
+    codex_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "codex"])
+    assert "--disable" in codex_mcp_call["argv"] and "shell_tool" in codex_mcp_call["argv"]
+
+
 # ------------------------------------------------------------------ Secretlint, on a project that sets traps for it
 
 TRAP_RULE = "@secretlint/secretlint-rule-trap"

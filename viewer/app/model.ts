@@ -13,7 +13,7 @@ import {
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { isAsking } from './engine.ts';
+import { isAsking, isLocalHarness, needsProtocol, NO_ENGINE } from './engine.ts';
 import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -21,7 +21,7 @@ import { accessible, preferredBranch, repositorySlug, urlError } from './reposit
 import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -45,7 +45,7 @@ export function createModel(host: Host) {
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
-    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: [],
+    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {},
   };
@@ -54,7 +54,7 @@ export function createModel(host: Host) {
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
-  let generation = 0, choosing = false;
+  let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
@@ -604,12 +604,39 @@ export function createModel(host: Host) {
 
   // -- the engine and the questions ----------------------------------------------------------------------------------
 
-  // The setting in the form: a key left empty is left out, and the server keeps the one it has.
+  // The setting in the form: empty optional fields are left out unless clearing a saved value, and a key left empty keeps the stored one.
   function engineBody() {
-    const draft: EngineDraft = now.engineDraft ?? { api_key: '' }, key = draft.api_key.trim();
-    return { engine: draft.engine || null, base_url: (draft.base_url ?? '').trim(), model: (draft.model ?? '').trim(), ...(key && { api_key: key }) };
+    const draft: EngineDraft = now.engineDraft ?? { api_key: '' };
+    const saved = now.server?.engine;
+    const engine = draft.engine && draft.engine !== NO_ENGINE ? draft.engine : null;
+    const key = draft.api_key.trim();
+    const protocol = needsProtocol(engine) ? (draft.protocol ?? '').trim() : '';
+    const effort = (draft.effort ?? '').trim();
+    const local = isLocalHarness(engine);
+    const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
+    const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
+    const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';
+    return {
+      engine,
+      base_url: (draft.base_url ?? '').trim(),
+      model: (draft.model ?? '').trim(),
+      ...(protocol || saved?.protocol ? { protocol } : {}),
+      ...(effort || saved?.effort ? { effort } : {}),
+      ...(harnessExe || saved?.harness_exe ? { harness_exe: harnessExe } : {}),
+      ...(harnessRoot || saved?.harness_root ? { harness_root: harnessRoot } : {}),
+      ...(harnessTarget || saved?.harness_target ? { harness_target: harnessTarget } : {}),
+      ...(key ? { api_key: key } : {}),
+    };
   }
-  const editEngine = (patch: Partial<EngineDraft>) => set({ engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch } });
+  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'harness_target', 'harness_exe', 'harness_root'];
+  const editEngine = (patch: Partial<EngineDraft>) => {
+    const resetsModels = MODEL_KEYS.some(field => field in patch);
+    if (resetsModels) modelsAsked += 1;
+    set({
+      engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch },
+      ...(resetsModels ? { models: null } : {}),
+    });
+  };
   // Before the first frame there is no state to put it in: the engine comes with the frame.
   const withEngine = (engine: Engine): Partial<Snapshot> => (now.server ? { server: { ...now.server, engine } } : {});
 
@@ -634,8 +661,47 @@ export function createModel(host: Host) {
     set({ engineSaid: 'Prova in corso…', engineTone: '' });
     const found = await post<{ engine: string; reachable: boolean; tools: boolean | null; detail?: string }>('/api/app/probe', engineBody());
     const tools = found.tools === null ? 'strumenti tramite MCP' : found.tools ? 'chiama gli strumenti' : 'non ha chiamato lo strumento';
-    return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.` : `${found.engine}: non risponde. ${found.detail || ''}`,
+    const extra = found.tools === false && found.detail ? ` ${found.detail}` : '';
+    return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.${extra}` : `${found.engine}: non risponde. ${found.detail || ''}`,
       engineTone: found.reachable && found.tools !== false ? 'good' : 'bad' };
+  });
+  const loadHarnesses = (refresh = false) => engineWork('harnesses', async () => {
+    const query = refresh ? '?refresh=1' : '';
+    let harnesses: HarnessCatalog;
+    try {
+      harnesses = await get<HarnessCatalog>(`/api/app/engine/harnesses${query}`);
+    } catch (error) {
+      if (!refresh) return {};
+      throw error;
+    }
+    if (!refresh) return { harnesses };
+    if (harnesses.error) return { harnesses, engineSaid: harnesses.error, engineTone: 'bad' };
+    const found = harnesses.installations.filter(item => item.selectable).length;
+    return {
+      harnesses,
+      engineSaid: found === 1 ? 'Trovata 1 installazione utilizzabile.'
+        : found ? `Trovate ${found} installazioni utilizzabili.` : 'Nessuna harness locale trovata.',
+      engineTone: found ? 'good' : '',
+    };
+  });
+  const loadModels = () => engineWork('models', async () => {
+    const mine = ++modelsAsked;
+    let models: ModelCatalog;
+    try {
+      models = await post<ModelCatalog>('/api/app/engine/models', engineBody());
+    } catch (error) {
+      if (mine !== modelsAsked) return {};
+      return { models: null, engineSaid: causeOf(error), engineTone: 'bad' };
+    }
+    if (mine !== modelsAsked) return {};
+    if (!models.ok) return { models, engineSaid: models.error || 'Impossibile caricare i modelli.', engineTone: 'bad' };
+    const visible = models.models.filter(item => !item.hidden).length;
+    return {
+      models,
+      engineSaid: visible === 1 ? 'Trovato 1 modello.'
+        : visible ? `Trovati ${visible} modelli.` : 'Nessun modello restituito.',
+      engineTone: visible ? 'good' : '',
+    };
   });
 
   // A question joins the conversation of the run in view; an answer that comes after the run changed is not written in another's.
@@ -807,7 +873,7 @@ export function createModel(host: Host) {
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
-    editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
+    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,

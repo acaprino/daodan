@@ -104,6 +104,8 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Stage runtime and package
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $app = node .github/scripts/release.mjs config app
@@ -115,6 +117,10 @@ jobs:
           if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item apps/desktop/src-tauri/target/release/daodan-desktop.exe (Join-Path $folder "$app.exe")
+
+          $tools = Join-Path $folder 'tools'
+          node .github/scripts/bundle-tools.mjs $tools
+          if ($LASTEXITCODE) { exit 1 }
 
           python -m pip install -q uv==0.11.28
           if ($LASTEXITCODE) { exit 1 }
@@ -141,6 +147,9 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
 
           $env:PYTHONUTF8 = '1'
+          $env:DAODAN_TOOLS_DIR = $tools
+          $env:MUKADE_DATA_DIR = Join-Path $env:RUNNER_TEMP 'mukade-test-data'
+          $env:MUKADE_INTENT_DIR = Join-Path $env:RUNNER_TEMP 'mukade-test-intents'
           & "$runtime/python.exe" -I -B tests/test_daodan_desktop.py
           if ($LASTEXITCODE) { exit 1 }
 

@@ -370,7 +370,13 @@ export const respond = async route => {
   }
   if (path === '/api/app/engine') {
     engineRequests.push(JSON.parse(route.request().postData() ?? '{}'));
-    return route.fulfill({ json: { engine: 'openai', engines: ['openai'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+    return route.fulfill({ json: { engine: 'openai', engines: ['openai', 'remote', 'claude', 'codex'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+  }
+  if (path === '/api/app/engine/harnesses') {
+    return route.fulfill({ json: { available: true, vago: '/tools/vago', installations: [], error: null } });
+  }
+  if (path === '/api/app/engine/models') {
+    return route.fulfill({ json: { ok: true, harness: 'remote', source: 'endpoint', note: null, models: [], error: null } });
   }
   if (path === '/api/app/mark') {
     markRequests.push(url.search);

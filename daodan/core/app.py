@@ -129,6 +129,7 @@ class App:
         self.mcp_ready = "not prepared"  # whether the MCP server starts: said in the state
         self.environment = environment  # what `setting` reads again when a key is forgotten
         self.engine = engines.recalled(self.work, environment)
+        self._harnesses: dict | None = None
         self._saving = threading.Lock()  # one `configure` at a time: the folder, the deposit and `engine` agree
         self.asked = {"state": "idle", "question": "", "text": "", "events": [], "cause": None}
         self.linked = {"state": "idle", "cause": None}  # the links between modules: see `link`
@@ -301,7 +302,7 @@ class App:
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
-        return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
+        return {"job": job, "context": context, "engine": engines.described(engine, self.environment), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
@@ -834,20 +835,41 @@ class App:
     # -- the engine -----------------------------------------------------------------------------------------------
 
     def _chosen(self, body: dict) -> dict:
-        """The setting `body` asks for over the one in use: the engine and, for an endpoint, its address, model and
-        key. A key left out stays as it is ONLY when `base_url` keeps the same origin (preventing stored-key
-        exfiltration to an attacker-supplied endpoint); an empty key leaves the key a start would find without it."""
+        """The setting `body` asks for over the one in use: the engine and, for an endpoint, its address, model,
+        protocol and key, or a Vago/Mukade harness's options. A key left out stays as it is ONLY when `base_url`
+        keeps the same origin (preventing stored-key exfiltration to an attacker-supplied endpoint); an empty key
+        leaves the key a start would find without it."""
         from daodan.core import network_guard
-        chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
+        fields = ("engine", "base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target")
+        base = {
+            "engine": None, "base_url": "", "model": "", "protocol": "openai-chat",
+            "effort": "", "harness_exe": "", "harness_root": "", "harness_target": "", "api_key": "",
+        }
+        current = {**base, **self.engine}
+        if "engine" in body and body["engine"] != current["engine"]:
+            for stale in ("model", "effort", "harness_exe", "harness_root", "harness_target"):
+                if stale not in body:
+                    current[stale] = ""
+            if "protocol" not in body and body["engine"] != "remote":
+                current["protocol"] = "openai-chat"
+        chosen = {**current, **{key: body[key] for key in fields if key in body}}
         if "api_key" in body:
             chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_OPENAI_API_KEY")
                                  or engines.general_key(self.environment, chosen["base_url"]))
-        elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(self.engine.get("base_url"), str):
-            if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"]):
+        elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(current.get("base_url"), str):
+            if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(current["base_url"]):
                 chosen["api_key"] = ""
-        if any(not isinstance(chosen[key], str) for key in ("base_url", "model", "api_key")) \
-                or chosen["engine"] not in (None, *engines.ENGINES):
+        text_fields = ("base_url", "model", "protocol", "effort", "harness_exe", "harness_root", "harness_target", "api_key")
+        accepted = (None, *engines.ENGINES, *engines.MUKADE_HARNESSES)
+        if any(not isinstance(chosen[key], str) or "\x00" in chosen[key] for key in text_fields) \
+                or chosen["engine"] not in accepted:
             raise ValueError(f"the engine is one of {', '.join(engines.ENGINES)}, with text for its settings")
+        if chosen["protocol"] and chosen["protocol"] not in engines.MUKADE_PROTOCOLS:
+            raise ValueError(f"protocol must be one of {', '.join(engines.MUKADE_PROTOCOLS)}")
+        if chosen["harness_exe"] and not Path(chosen["harness_exe"]).is_absolute():
+            raise ValueError("harness_exe must be an absolute path")
+        if chosen["harness_root"] and not Path(chosen["harness_root"]).is_absolute():
+            raise ValueError("harness_root must be an absolute path")
         return chosen
 
     def configure(self, body: dict) -> dict:
@@ -869,13 +891,41 @@ class App:
             if "api_key" in body or origin_changed:
                 chosen["unkept"] = cause
             self.engine = chosen
-        return engines.described(chosen)
+        return engines.described(chosen, self.environment)
 
     def probe(self, body: dict) -> dict:
         """Whether the engine of the setting `body` asks for answers; nothing of it is used or kept."""
         folder = self.work / "engine"
         folder.mkdir(exist_ok=True)
-        return engines.probe(engines.configured(self._chosen(body)), folder)
+        return engines.probe(engines.configured(self._chosen(body), self.environment), folder)
+
+    def engine_harnesses(self, query: dict) -> dict:
+        """List local harness installations via Vago CLI (`vago list --json`), cached until `?refresh=1`."""
+        refresh = query.get("refresh") in ("1", "true", "yes")
+        with self._lock:
+            cached = None if refresh else self._harnesses
+        if cached is not None:
+            return cached
+        found = engines.discover_harnesses(self.environment)
+        with self._lock:
+            self._harnesses = found
+        return found
+
+    def engine_models(self, body: dict) -> dict:
+        """List usable models for the chosen harness or remote API endpoint via Mukade CLI (`mukade models --json`)."""
+        chosen = self._chosen(body)
+        if not chosen["engine"]:
+            raise ValueError("choose an engine before listing its models")
+        return engines.list_models(
+            chosen["engine"],
+            base_url=chosen["base_url"],
+            protocol=chosen["protocol"] or "openai-chat",
+            api_key=chosen["api_key"],
+            exe=chosen["harness_exe"],
+            root=chosen["harness_root"],
+            offline=bool(body.get("offline")),
+            environment=self.environment,
+        )
 
     def _tools(self) -> list[dict]:
         """The service's operations on the active run, as the tools of an engine asked over an API: they read, and
@@ -954,7 +1004,7 @@ class App:
                 set_held(begun)
                 return
             try:
-                engine = engines.configured(self.engine)
+                engine = engines.configured(self.engine, self.environment)
             except ValueError as error:  # no engine is chosen, or it lacks what it needs: the engine screen says
                 set_held({**running, "state": "no_engine",
                           "cause": f"{error}; set the engine on its screen, then ask again"})
@@ -988,7 +1038,7 @@ class App:
         question = body["question"]
         if not isinstance(question, str) or not question.strip():
             raise ValueError("the question is text")
-        engines.configured(self.engine)  # without an engine the question is refused, before anything starts
+        engines.configured(self.engine, self.environment)  # without an engine the question is refused, before anything starts
         _, run = self._active()
         asked = {"state": "running", "question": question, "text": "", "events": [], "cause": None}
 
@@ -1206,11 +1256,13 @@ class App:
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,
-                  "/api/app/project/network": self.project_network}
+                  "/api/app/project/network": self.project_network,
+                  "/api/app/engine/harnesses": self.engine_harnesses}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
                    "/api/app/run": self.run,
-                   "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
+                   "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
+                   "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,

@@ -1,7 +1,7 @@
 # Motori AI di Daodan tramite Vago CLI e Mukade CLI
 
-> **Stato:** contratto approvato dal proprietario il 9 dicembre 2026. **Vago `v0.1.0`** è pubblicata (`Vago-0.1.0-windows-x64.zip`); **Mukade `v0.1.0`** (con `mukade ask remote` e `mukade models remote`) ha la PR mergiata su `main` con workflow Release in corso (`48298861779`).  
-> **Riferimenti:** [architettura](architettura.md) · [AI touchpoints](../architecture/services/ai-touchpoints.md) · [backlog](../backlog.md) · Vago (`acaprino/vago` `v0.1.0`, `vago.installations/1`) · Mukade (`acaprino/mukade` `v0.1.0`, `mukade.models/1`, `mukade.ask/1`).
+> **Stato:** Fasi 1, 2 e 3-remote implementate nel codice il 9 dicembre 2026 (in attesa di verifica CI/release): include `--schema` e `--mcp` su `mukade ask remote` (Mukade `v0.1.1`) con filtro server-side `--allow-tools` su `daodan mcp`; resta solo `--mcp` nativo sulle harness locali quando Mukade lo aggiungerà. **Vago `v0.1.0`** è pubblicata su GitHub; **Mukade `v0.1.1`** è pronta al rilascio.  
+> **Riferimenti:** [architettura](architettura.md) · [AI touchpoints](../architecture/services/ai-touchpoints.md) · [backlog](../backlog.md) · Vago (`acaprino/vago` `v0.1.0`, `vago.installations/1`) · Mukade (`acaprino/mukade` `v0.1.1`, `mukade.models/1`, `mukade.ask/1`).
 
 ## Decisioni fissate (9 dicembre 2026)
 

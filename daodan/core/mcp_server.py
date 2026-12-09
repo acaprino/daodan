@@ -50,11 +50,25 @@ async def _invoke(ctx: Context, operation, *args, **kwargs) -> dict:
     return await anyio.to_thread.run_sync(partial(secret_mask.tool_result, result))
 
 
-def create_server(project: str | Path, store: str | None = None) -> MCPServer:
+def create_server(
+    project: str | Path,
+    store: str | None = None,
+    allow_tools: set[str] | frozenset[str] | None = None,
+) -> MCPServer:
     service = MapService(project, store)
     server = MCPServer("codebase-map")
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
     writes = ToolAnnotations(read_only_hint=False, open_world_hint=False)
+    allowed = None if allow_tools is None else frozenset(allow_tools)
+    registered: set[str] = set()
+
+    def expose(*, annotations: ToolAnnotations):
+        def decorate(func):
+            registered.add(func.__name__)
+            if allowed is None or func.__name__ in allowed:
+                return server.tool(annotations=annotations)(func)
+            return func
+        return decorate
 
     def publish(run_id: str) -> dict:
         result = service.publish(run_id)
@@ -62,12 +76,12 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
             raise ValueError("Publication refused: " + json.dumps(result, sort_keys=True))
         return result
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_scope(ctx: Context, target: str = ".") -> dict:
         """Count the target inventory and exclusions without starting an analysis."""
         return await _invoke(ctx, service.scope, target)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_create_run(
         ctx: Context, target: str, run_id: str,
         depth: Literal["full", "lite"] = "full", critical: bool = False,
@@ -82,17 +96,17 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
                              phase=phase, stop_after=stop_after, format=format, engine=engine,
                              run_commands=run_commands)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_runs(ctx: Context) -> dict:
         """List this project's canonical analysis runs and active registry."""
         return await _invoke(ctx, service.runs)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_status(ctx: Context, run_id: str) -> dict:
         """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total), the one plan (`plan`: the eight steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
         return await _invoke(ctx, service.status, run_id)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_set_command(
         ctx: Context, run_id: str, kind: Literal["tests", "starts", "builds"], root: str, argv: list[str],
         port: int | None = None, surface: str | None = None,
@@ -100,7 +114,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         """Propose the command that runs the tests of, starts or builds a folder (`root`, from the project's root) of the run's project, as its words (`argv`). It is kept as the assistant's (`proposto`) in the project file of Daodan's app, and listed there, never preselected; for a folder with no such file, for this run alone; only the person confirms, removes or chooses it there, and it never replaces theirs. It runs only in Daodan's container."""
         return await _invoke(ctx, service.set_command, run_id, kind, root, argv, port=port, surface=surface)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_outline(
         ctx: Context, run_id: str, path: str | None = None,
         pattern: str | None = None, limit: int = 100,
@@ -108,7 +122,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         """Navigate the bound snapshot's symbol metadata; this is not a source read."""
         return await _invoke(ctx, service.outline, run_id, path=path, pattern=pattern, limit=limit)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_graph(
         ctx: Context, run_id: str, paths: list[str] | None = None,
         hops: int = 2, limit: int = 100, engine_store: str | None = None,
@@ -117,7 +131,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.graph, run_id, paths=paths, hops=hops, limit=limit,
                              engine_store=engine_store)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_modules(
         ctx: Context, run_id: str, query: str | None = None, refresh: bool = False, brief: bool = False,
         limit: int = 10, proposals: list[dict] | None = None, replace_proposals: bool = False,
@@ -126,14 +140,14 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.modules, run_id, query=query, refresh=refresh, brief=brief, limit=limit,
                              proposals=proposals, replace_proposals=replace_proposals)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_search(
         ctx: Context, run_id: str, query: str, anchors: list[dict] | None = None, limit: int = 20,
     ) -> dict:
         """Rank the bound run's lexical index for a query: exact symbol or traceback anchors first, then subtoken matches. Returns entity ids, kinds, paths, line spans, signatures and scores, never source; read hits with codebase_map_read. A missing, stale or corrupt index is a gap naming codebase_map_index."""
         return await _invoke(ctx, service.search, run_id, query, anchors=anchors, limit=limit)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_index(ctx: Context, run_id: str, check: bool = False, break_lock: bool = False,
                                  targets: list[str] | None = None,
                                  run_commands: Literal["none", "preselected"] = "none") -> dict:
@@ -141,7 +155,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock, targets=targets,
                              run_commands=run_commands)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_flows(ctx: Context, run_id: str, rules: list[dict] | None = None, start: str | None = None,
                                  direction: str = "from", level: str = "codice", limit: int = 100,
                                  card: dict | None = None, brief: bool = False, map: dict | None = None,
@@ -157,12 +171,12 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
                              trace_offset=trace_offset, trace_id=trace_id, trace_decision=trace_decision,
                              next_question=next_question, effect_offset=effect_offset)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_read(ctx: Context, run_id: str, requests: list[dict]) -> dict:
         """Read hash-verified source blocks using path, symbols, ranges or full_file requests."""
         return await _invoke(ctx, service.read, run_id, requests)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_context(
         ctx: Context, run_id: str, request: dict, recipient: dict,
         out: str = 'context', cursor: str | None = None, base_run_id: str | None = None,
@@ -172,7 +186,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.context, run_id, request, recipient, out=out,
                              cursor=cursor, base_run_id=base_run_id, embedding_result=embedding_result)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_edit_impact(
         ctx: Context, run_id: str, targets: list[str], neighbors: int = 20,
         history: int = 5, include_source: bool = True, hops: int = 1,
@@ -186,7 +200,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
                              include_slices=include_slices, budget_chars=budget_chars,
                              engine_store=engine_store)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_symbols_at(
         ctx: Context, run_id: str, requests: list[dict] | None = None,
         base_run_id: str | None = None, diff: str | None = None,
@@ -195,7 +209,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.symbols_at, run_id, requests=requests,
                              base_run_id=base_run_id, diff=diff)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_stale_callers(
         ctx: Context, run_id: str, base_run_id: str, limit: int = 100,
         base_engine_store: str | None = None, candidate_engine_store: str | None = None,
@@ -204,7 +218,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.stale_callers, run_id, base_run_id, limit=limit,
                              base_engine_store=base_engine_store, candidate_engine_store=candidate_engine_store)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_meta_query(
         ctx: Context, run_id: str, paths: list[str] | None = None, symbol: str | None = None,
         freshness: str | None = None, include_history: bool = True, limit: int = 100,
@@ -213,17 +227,17 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.meta_query, run_id, paths=paths, symbol=symbol,
                              freshness=freshness, include_history=include_history, limit=limit)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_diff(ctx: Context, run_id: str) -> dict:
         """Compare the bound snapshot to current source without changing the run."""
         return await _invoke(ctx, service.diff, run_id)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_artifact(ctx: Context, run_id: str, name: str) -> dict:
         """Read one declared analysis artifact with its digest from the exact run."""
         return await _invoke(ctx, service.artifact, run_id, name)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_checkpoint(
         ctx: Context, run_id: str, phase: int,
         event: Literal["phase_started", "phase_completed", "blocked"], message: str = "",
@@ -231,7 +245,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         """Record a host phase hook. Completion requires the phase's actual declared outputs."""
         return await _invoke(ctx, service.checkpoint, run_id, phase, event, message=message)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_events(
         ctx: Context, run_id: str, after: int = 0, limit: int = 100, pipeline_after: int = 0,
     ) -> dict:
@@ -239,24 +253,24 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.events, run_id, after=after, limit=limit,
                              pipeline_after=pipeline_after)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_resume(ctx: Context, run_id: str, phase: int | None = None) -> dict:
         """Prepare the exact unchanged run for host continuation; start no workers."""
         return await _invoke(ctx, service.resume, run_id, phase=phase)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_stop(ctx: Context, run_id: str, reason: str) -> dict:
         """Record a partial run after the host has stopped its workers; does not terminate agents, but ends the run's call-resolution engine pass, which then stays stopped."""
         return await _invoke(ctx, service.stop, run_id, reason)
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_publish(ctx: Context, run_id: str) -> dict:
         """Publish through canonical freshness/delivery gates after the host verifies requested views."""
         return await _invoke(ctx, publish, run_id)
 
     explorer: list = []
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_ui(ctx: Context) -> dict:
         """Start once the explorer of this project on 127.0.0.1 and return its address, which carries the page's token: give it only to the person. The page lists the runs, follows a run's events, creates runs and records requests for the host."""
         if not explorer:
@@ -274,17 +288,17 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         server_, token = explorer[0]
         return {"url": f"http://127.0.0.1:{server_.server_address[1]}/?token={token}"}
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_ui_requests(ctx: Context, take: bool = False, release: list[int] | None = None) -> dict:
         """List what the person asked in the explorer: kind (map, review), scope (global, changeset, feature, prompt) and their text. take=true moves the pending requests to taken and names them in `taken`; the host runs each with its own method and closes it with codebase_map_ui_done. release names taken requests a stopped session left behind, back to pending."""
         return await _invoke(ctx, service.ui_requests, take=take, release=release or [])
 
-    @server.tool(annotations=writes)
+    @expose(annotations=writes)
     async def codebase_map_ui_done(ctx: Context, request_id: int, results: list[str] | None = None, message: str = "") -> dict:
         """Close a taken explorer request. results are project-relative JSON files with a findings or retained_findings list: the explorer shows them."""
         return await _invoke(ctx, service.ui_done, request_id, results=results or [], message=message)
 
-    @server.tool(annotations=read_only)
+    @expose(annotations=read_only)
     async def codebase_map_stack(ctx: Context, run_id: str, module: str | None = None) -> dict:
         """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog."""
         return await _invoke(ctx, service.stack, run_id, module=module)
@@ -298,6 +312,10 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
             pulse = {"error": str(error)}
         return json.dumps(secret_mask.tool_result(pulse), ensure_ascii=False)
 
+    if allowed is not None:
+        unknown = sorted(allowed - registered)
+        if unknown:
+            raise ValueError(f"unknown MCP tool(s) in --allow-tools: {', '.join(unknown)}")
     return server
 
 
@@ -311,14 +329,21 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--store", default=None,
                         help="project-relative analysis store beginning with a dot directory; "
                              "default .daodan/map, fixed for the lifetime of this server")
+    parser.add_argument("--allow-tools", default=None,
+                        help="comma-separated list of MCP tool names to expose (default: all tools)")
     parser.add_argument("--hook", action="store_true",
                         help="run the PostToolUse refresh hook in this runtime and exit")
     args = parser.parse_args(argv)
     if args.hook:
         from daodan.core import snapshot
         raise SystemExit(snapshot.main(["hook"]))
+    allow_tools = None
+    if args.allow_tools is not None:
+        allow_tools = {name.strip() for name in args.allow_tools.split(",") if name.strip()}
+        if not allow_tools:
+            parser.error("--allow-tools must name at least one tool")
     try:
-        server = create_server(launch_project(args.project), args.store)
+        server = create_server(launch_project(args.project), args.store, allow_tools=allow_tools)
     except ValueError as exc:
         parser.error(str(exc))
     server.run(transport="stdio")

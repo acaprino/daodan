@@ -4,7 +4,7 @@ import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
 import type { Project } from './project.ts';
-import type { AppState, Checked, Context, Engine, Pass, RunEvent } from './server.ts';
+import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 
 export type Dependency = {
@@ -56,7 +56,7 @@ export type Symbols = {
 export type Source = { file: string; loading?: boolean; error?: string; text?: string; lines?: number };
 
 export type EngineDraft = Partial<Engine> & { api_key: string };
-export type EngineWork = 'save' | 'probe' | 'forget';
+export type EngineWork = 'save' | 'probe' | 'forget' | 'harnesses' | 'models';
 export type Asked = { run: string; question: string; state: string; text: string; tools: string[]; cause: string | null };
 
 export type Snapshot = Readonly<{
@@ -79,6 +79,7 @@ export type Snapshot = Readonly<{
   codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
+  harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph

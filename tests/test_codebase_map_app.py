@@ -386,6 +386,63 @@ def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpo
     assert app.engine["engine"] is None and deposit.held == {} and not (work / engines.STORE).exists()
 
 
+def test_vago_mukade_settings_persist_upgrade_legacy_store_and_drop_key_on_origin_change(tmp_path, deposit):
+    work = tmp_path / "work"
+    work.mkdir()
+    # Legacy 3-row settings.sqlite upgrades cleanly with defaults
+    with sqlite3.connect(work / engines.STORE) as db:
+        db.execute("CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT)")
+        db.executemany("INSERT INTO setting VALUES (?, ?)", [
+            ("engine", "openai"), ("base_url", "https://a.example/v1"), ("model", "gpt-4o"),
+        ])
+    db.close()
+    recalled = engines.recalled(work, environment={})
+    assert recalled["protocol"] == "openai-chat" and recalled["effort"] == "" and recalled["harness_exe"] == ""
+
+    app = launcher.App(work, environment={})
+    exe_path = str((tmp_path / "bin" / "claude").resolve())
+    root_path = str((tmp_path / "home" / ".claude").resolve())
+    saved = app.configure({
+        "engine": "remote", "base_url": "https://a.example/v1", "model": "claude-sonnet",
+        "protocol": "anthropic", "effort": "high", "api_key": "sk-origin-a",
+    })
+    assert saved["protocol"] == "anthropic" and saved["effort"] == "high" and list(deposit.held.values()) == ["sk-origin-a"]
+    # Changing base_url origin without giving api_key forgets the stored deposit key
+    changed = app.configure({"engine": "remote", "base_url": "https://b.example/v1", "model": "claude-sonnet"})
+    assert changed["api_key"] == "missing" and deposit.held == {}
+    # Switching engine clears stale model/effort/protocol unless supplied, and keeps absolute harness paths
+    app.configure({"engine": "claude", "harness_exe": exe_path, "harness_root": root_path, "harness_target": "claude_code@p"})
+    again = launcher.App(work, environment={}).engine
+    assert (again["engine"], again["model"], again["effort"], again["protocol"]) == ("claude", "", "", "openai-chat")
+    assert (again["harness_exe"], again["harness_root"], again["harness_target"]) == (exe_path, root_path, "claude_code@p")
+    for bad in (
+        {"protocol": "bogus"},
+        {"harness_exe": "relative/claude"},
+        {"harness_root": "relative/.claude"},
+        {"model": "bad\x00model"},
+    ):
+        with pytest.raises(ValueError):
+            app._chosen(bad)
+
+
+def test_engine_harnesses_and_models_http_routes_enforce_auth_and_validation(tmp_path):
+    app = launcher.App(tmp_path / "work", environment={"PATH": ""})
+    server = app.serve(0, token="tok")
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        assert request(port, "/api/app/engine/harnesses", token=None)[0] == 403
+        status, harnesses = request(port, "/api/app/engine/harnesses", token="tok")
+        assert status == 200 and harnesses["available"] is False
+        assert request(port, "/api/app/engine/models", {}, token="tok")[0] == 400
+        status, listed = request(port, "/api/app/engine/models", {"engine": "claude"}, token="tok")
+        assert status == 200 and listed["ok"] is False and "mukade" in listed["error"]
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
 def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
     """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
     of the standard library is no code of the host's, and running it would leave its mark."""

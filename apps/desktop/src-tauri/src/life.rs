@@ -109,9 +109,11 @@ impl Daodan {
                     .open(self.data.join(LOG_FILE))
             })
             .map_err(Fault::NotStarted)?;
-        let python = std::env::current_exe()
-            .map(|program| program.with_file_name("runtime").join("python.exe"))
-            .map_err(Fault::NotStarted)?;
+        let exe = std::env::current_exe().map_err(Fault::NotStarted)?;
+        let python = exe.with_file_name("runtime").join("python.exe");
+        let tools = exe.with_file_name("tools");
+        let mukade_data = self.data.join("mukade");
+        let mukade_intents = mukade_data.join("intent-prompts");
         let port = fs::read_to_string(self.data.join(PORT_FILE))
             .ok()
             .and_then(|kept| kept.trim().parse::<u16>().ok())
@@ -126,6 +128,9 @@ impl Daodan {
                 .env_remove("PYTHONHOME")
                 .env_remove("PYTHONPATH")
                 .env("PYTHONNOUSERSITE", "1")
+                .env("DAODAN_TOOLS_DIR", tools)
+                .env("MUKADE_DATA_DIR", mukade_data)
+                .env("MUKADE_INTENT_DIR", mukade_intents)
                 .stderr(log),
         )?;
         {
