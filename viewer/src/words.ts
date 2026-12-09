@@ -1,37 +1,14 @@
-// The Italian of the two pages: the words Sigrid's components and Imago's shell say by themselves, for all the pages use; the words of the
-// model's closed lists, where the server has its own names; how things are counted; and what is said of what failed.
-import type { ShellWords } from '@acaprino/imago';
+// Daodan's Italian words: Sigrid's components and Imago's shell speak Italian from `lang: 'it'`, so `WORDS` overrides
+// only the terms Daodan says its own way (steps as «passo», the map's graph controls, and steering for the analysis);
+// below are the model's closed lists, how things are counted, and what is said of what failed.
 import type { WordsOverride } from '@acaprino/sigrid';
 
 export const WORDS: WordsOverride = {
-  common: {
-    close: 'Chiudi', undo: 'Annulla', notices: 'Avvisi', closeNotice: text => `Chiudi l'avviso: ${text}`, error: 'Errore',
-    keysTogether: keys => keys.join(' + '), keysInSequence: keys => keys.join(' poi '),
-  },
-  sidebar: {
-    collapse: 'Riduci la barra laterale', expand: 'Espandi la barra laterale', search: 'Cerca nel menu', empty: 'Nessun risultato',
-    open: 'Apri il menu',
-  },
-  search: { clear: 'Svuota la ricerca' },
   steps: {
     done: 'completato', current: 'passo attuale', upcoming: 'da fare', error: 'non riuscito', running: 'in corso', skipped: 'non eseguito',
     summary: (position, total) => `Passo ${position} di ${total}`,
     retry: 'Riprova da qui',
   },
-  list: { unread: 'Non letto', more: count => (count === 1 ? 'un altro' : `altri ${count}`) },
-  palette: { placeholder: 'Cerca un comando', empty: 'Nessun comando', command: 'Comandi', keys: 'Tasti' },
-  scheme: {
-    group: 'Aspetto', light: 'Tema chiaro', dark: 'Tema scuro', system: 'Tema come il sistema', keywords: 'aspetto schema modalità',
-  },
-  keys: { ctrl: 'Ctrl', cmd: 'Cmd', alt: 'Alt', option: 'Opzione', shift: 'Maiusc' },
-  progress: {
-    value: (value, max) => `${Math.round((value / max) * 100)}%`, indeterminate: 'In corso', complete: 'Completato', error: 'Non riuscito',
-  },
-  note: { info: 'Informazione', success: 'Riuscito', warning: 'Attenzione' },
-  shell: { skip: 'Vai al contenuto' },
-  table: { sortBy: column => `Ordina per ${column}`, empty: 'Nessuna riga', selectAll: 'Scegli tutte', selectRow: 'Scegli la riga', select: 'Scelta',
-    unfold: 'Apri', fold: 'Chiudi' },
-  window: { minimize: 'Riduci a icona', maximize: 'Ingrandisci', restore: 'Ripristina', close: 'Chiudi' },
   graph: {
     view: 'Vista', zoomIn: 'Ingrandisci', zoomOut: 'Riduci', fit: 'Inquadra tutto', roleDescription: 'grafo', external: 'esterno',
     hides: (item, count) => `${item}, contiene ${count === 1 ? 'un elemento' : `${count} elementi`}`,
@@ -45,15 +22,6 @@ export const WORDS: WordsOverride = {
     line: (item, way, label) => `${label ? `${label}, ` : ''}${way === 'to' ? 'verso' : way === 'from' ? 'da' : 'con'} ${item}`,
     lineName: (from, to, both, label) => `${from} ${both ? 'e' : 'verso'} ${to}${label ? `, ${label}` : ''}`,
   },
-  permission: {
-    allow: 'Consenti', deny: 'Rifiuta', change: 'Cambia', scope: 'Durata della risposta', asks: 'Cosa richiede',
-  },
-  chart: {
-    empty: 'Nessun dato da mostrare',
-    seriesSummary: (series, points) => `${plural(series, 'serie', 'serie')}, ${plural(points, 'punto', 'punti')}`,
-    other: 'Altro',
-    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
-  },
   steering: {
     plan: 'Piano', queue: 'In attesa del prossimo passo', field: 'Guida l’analisi', placeholder: 'Indicazioni per il prossimo passo…',
     send: 'Accoda per il prossimo passo', now: 'Subito', nowOf: note => `Applica subito: ${note}`, remove: note => `Rimuovi: ${note}`,
@@ -62,15 +30,6 @@ export const WORDS: WordsOverride = {
     queued: 'Accodata per il prossimo passo', applied: 'Applicata al passo in corso', removed: 'Rimossa dalla coda',
     taken: step => `Una nota è stata presa dal passo ${step}`,
   },
-};
-
-// What the person asked the window for.
-const ASKED: Record<string, string> = { minimize: 'riduci a icona', toggleMaximize: 'ingrandisci', close: 'chiudi', setZoom: 'zoom' };
-export const SHELL_WORDS: ShellWords = {
-  views: 'Viste', search: 'Cerca in questa vista', noSearch: 'Questa vista non ha una ricerca.', nextRegion: 'Area successiva',
-  screenFailed: 'Questa schermata non si può mostrare', retry: 'Riprova',
-  toLight: 'Passa al tema chiaro', toDark: 'Passa al tema scuro', glass: 'Vetro',
-  windowFailed: (call, cause) => `La finestra non ha risposto (${ASKED[call] ?? call}): ${cause}`,
 };
 
 // -- counting ----------------------------------------------------------------------------------------------------------
