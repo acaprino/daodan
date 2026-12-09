@@ -87,7 +87,7 @@ A source file read by tree-sitter is a tree, with no cycles: a walk only has to 
 |---|---|
 | Every node, with a test on each | `indexers/csharp.py`, `indexers/typescript.py`, `languages/semantic.py` (three places; the members of a TypeScript type over named children only), `entries.py` (two places), `http_wrappers.py` |
 | Stop at a kind of node | `languages/markup.py` (an element), `languages/comments.py` and `languages/reading.py` (a comment) |
-| Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys`, `entry_points/express.py` (the returns of a function are not those of a function inside it) |
+| Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys` (the returns of a function are not those of a function inside it) |
 
 Where a walk only picks the nodes of some types, tree-sitter's own query does it: `nodes_of_types` in `languages/_treesitter.py`, measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md) (the same nodes, in about a quarter of the time or less). It gives the nodes by position, a node before those inside it. It is used by `dynamic/callgrind.py` (calls and callables), `indexers/clang.py` (lambdas), `indexers/kotlin.py` (implicit operators), `indexers/rust.py` (`mod` items), `languages/semantic.py` (macro definitions), `entries.py` (functions) and `premap/command_nodes.py` (the rules, recipes, assignments and section names of a project's command files).
 
@@ -98,7 +98,7 @@ Left as they are, with the reason:
 - `languages/python.py` and `semantic_store._slice_names` walk Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
 - A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
 - `languages/comments.py` picks comments by type but is given the tree and not the grammar's name, which a query needs.
-- A recursive descent that carries state down the path is the reader itself, not a walk that picks nodes: the enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`, `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`, a route prefix in `entry_points/express.py`.
+- A recursive descent that carries state down the path is the reader itself, not a walk that picks nodes: the enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`, `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`.
 - Other trees are not syntax trees and are walked beside their data: PyYAML nodes (`premap/compose.py`, `premap/command_nodes.py`, `registry_hosts.py`), the component tree of stack-analyser (`stack_recognition.py`, `daodan/ui/__init__.py`), folders (`stack_recognition.py`, `tree_scope.py`), the tree of observed calls (`observed_entries.py`).
 
 ## Module collaboration flow

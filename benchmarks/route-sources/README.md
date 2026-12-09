@@ -1,8 +1,9 @@
 # Le sorgenti di rotte scritte e spente, contro Noir, nelle condizioni del passo dinamico
 
-**Stato (9 dicembre 2026):** le sorgenti di Flask, FastAPI e Django sono state tolte dopo questa misura, come dice la regola sotto. Il
-testo resta quello della misura. `measure.py` e `apps.py` di oggi misurano solo il lettore di Express e Hono; la parte delle sorgenti
-Python (le tre condizioni, le loro applicazioni, le fixture) è quella del commit `c2b1c175` e si riesegue da lì.
+**Stato (9 dicembre 2026):** dopo questa misura sono state tolte le sorgenti di Flask, FastAPI e Django, come dice la regola sotto, e
+poi, per decisione del proprietario, anche il lettore di Express e Hono, che la stessa misura dà fuori. Il testo resta quello della
+misura; i dati sono in `results/`. Gli script non sono più qui, perché misurano codice che non c'è: la misura si riesegue dal commit
+`c2b1c175` (tutte e cinque le sezioni, con `measure.py`, `apps.py`, `counts.py` e `test_counts.py`).
 
 ## Domanda
 
@@ -96,13 +97,12 @@ variabili, `.env` esportati, nomi dei valori della persona, passi della CI), gli
 | `source_gaps` | lacune della sorgente per causa |
 
 `measure.py` stampa a fine corsa, per framework e condizione, i numeri dei punti 1 e 2 (`counts.verdict`). I campioni si leggono con
-`measure.py <work> --sample report.json`, sulla stessa macchina della corsa (per le sorgenti Python, a `c2b1c175`, con
-`--condition <condizione>`).
+`measure.py <work> --sample report.json --condition <condizione>`, sulla stessa macchina della corsa.
 
 ## Comandi
 
-Su Modal, con il motore di Daodan (Kiri) in una VM: un gruppo per corsa, perché una corsa dura al più 55 minuti. Le prime tre righe
-valgono al commit `c2b1c175`, dove le sorgenti Python ci sono ancora.
+Su Modal, con il motore di Daodan (Kiri) in una VM: un gruppo per corsa, perché una corsa dura al più 55 minuti. I comandi
+valgono al commit `c2b1c175`, dove gli script e il codice misurato ci sono ancora.
 
 ```
 modal run tests/modal_engine_pytest.py --command "python benchmarks/route-sources/measure.py /tmp/routes ctfd redash microblog-api shhh flask-fixture --out benchmarks/route-sources/results/flask.json" --fetch benchmarks/route-sources/results/flask.json
@@ -197,6 +197,11 @@ Campioni letti a mano sui sorgenti ai commit fissati (seme 24):
 | --- | --- | --- | --- | --- |
 | Express | 1 sbagliato su 20 | 20 su 20 | (116 + 315) su 842, 51 % | **fuori**: punto 1 |
 | Hono | nessuna rotta | 0 su 20 | 27 su 103, 26 % | **fuori**: punto 2 |
+
+La regola lascia il lettore fuori dal passo e non ne decide la rimozione. **Tolto il 9 dicembre 2026 per decisione del proprietario**,
+dopo `378b25e0`: `entry_points/express.py` con i suoi test e fixture, `TREE_SOURCES`, la forma «span» del legatore (`binder.py`), che
+solo lui usava, e le sezioni `express` e `hono` di `entry-queries.json`. Con lui va via l'unico lettore che componeva il prefisso `/api`
+di `anything-llm`.
 
 ### Trovato a parte
 

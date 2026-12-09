@@ -263,7 +263,7 @@ Modules, toolchains, and snapshot functions are in place. Next, Daodan finds whe
 | **5.1 · Check freshness & route** | Host | Skips if fresh; otherwise selects only framework adapters matching Step 3's stack (Noir always runs). When Step 3's tool did not run, or there is no stack record of this inventory, every adapter runs. |
 | **5.2 · Scan backend routes** | Container | Runs OWASP Noir across backend files without executing project code to collect `noir_entries`. |
 | **5.3 · Run framework compilers** | Container | Runs each detected framework's official tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) to collect `framework_entries`. |
-| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, links each route to its Step 2 snapshot function (by module export, by `handler` name and `file:line`, or by the handler's span) and writes `entry-points.json`. No source the step runs gives a span row yet: that form is for the tree reader `entry_points/express.py`. |
+| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, links each route to its Step 2 snapshot function (by module export, or by `handler` name and `file:line`) and writes `entry-points.json`. |
 | **5.5 · Query UI & handler trees** | Host | Not run by the step: when the links are made (Step 8 and every later read of the flows), `entries.py` extracts JSX, Vue, Svelte, and decorator handlers from the files' syntax trees with the queries of `entry-queries.json` (plus Angular/Astro templates), and Noir's routes are united with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
