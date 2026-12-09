@@ -1,17 +1,21 @@
 name: Modal
 
 # The runs that need the real tools: the runner only launches them, the work is in Modal's containers. They run only by
-# hand, the suite or the proof: a run costs money, and develop's checks stay minimal (AGENTS.md).
+# hand, the suite, the proof or the measure: a run costs money, and develop's checks stay minimal (AGENTS.md).
 # It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (a pull request from a fork has none: it fails
 # at "The secrets").
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite: every test; proof: the real install of stack-analyser"
+        description: "suite: every test; proof: the real install of stack-analyser; measure: benchmarks/ui-flows-auth"
         type: choice
-        options: [suite, proof]
+        options: [suite, proof, measure]
         required: true
+      only:
+        description: "measure: the projects, separated by commas (empty: all of them, one VM each)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -61,3 +65,17 @@ jobs:
       - name: The real install of stack-analyser, and nothing of the project executed
         if: inputs.run == 'proof'
         run: python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw
+
+      - name: The measure of the UI edges and the accesses
+        if: inputs.run == 'measure'
+        env:
+          ONLY: ${{ inputs.only }}
+        run: modal run benchmarks/ui-flows-auth/modal_measure.py --only "$ONLY"
+
+      - name: The measure's result
+        if: inputs.run == 'measure' && always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-flows-auth-measure
+          path: benchmarks/ui-flows-auth/measure.json
+          if-no-files-found: warn
