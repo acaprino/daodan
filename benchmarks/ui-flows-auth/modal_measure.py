@@ -21,6 +21,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from pathlib import Path
 
 try:
@@ -253,8 +254,10 @@ if modal is not None and __name__ != "__main__":
                 try:
                     rows[name] = done.result()
                 except Exception as error:  # noqa: BLE001 - one project's failure leaves the others running
-                    rows[name] = {"error": f"{type(error).__name__}: {error}"[:600]}
+                    rows[name] = {"error": f"{type(error).__name__}: {error}"[:600],
+                                  "trace": traceback.format_exc()[-2000:]}
                 print(name, json.dumps(rows[name].get("presses") or rows[name].get("error")), flush=True)
+                print(rows[name].get("trace") or "", flush=True)
                 path.write_text(json.dumps({"daodan": daodan, "date": time.strftime("%Y-%m-%d"),
                                             "projects": dict(sorted(rows.items())),
                                             "decision": decide(rows)}, indent=1, ensure_ascii=False) + "\n",
