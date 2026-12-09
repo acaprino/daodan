@@ -50,7 +50,7 @@ In the language of the product. The machine refuses a flow whose first word is e
 
 - `data` says what passes. The machine proves an arrow between two nodes with code from the links: a link from a member of the first to a member of the second, or a write and a read of the same store key. It asserts only what those links say (`asserts`) and names the store keys it goes through (`via`).
 - When the links reach another function of the file of a function member, the arrow is proved with `precise: false`: it holds, less precisely. It does not hold when another node has the function reached as its member.
-- An arrow is declared when an end has no code, or when it says `stessa informazione` (one piece of data kept in several places): then `kind` is one of chiama, attiva, scrive, legge, usa, trasferisce, stessa informazione, and `cite` is a `path:line` that exists, in a file of the end with code. The machine checks that the point exists, not that it says it.
+- An arrow is declared when an end has no code, or when it says `stessa informazione` (one piece of data kept in several places) or `trasforma` (a node computes, validates or converts data inside itself: `from` and `to` are that node): then `kind` is one of chiama, attiva, invia, riceve, ascolta, scrive, legge, trasferisce, trasforma, usa, stessa informazione, and `cite` is a `path:line` that exists, in a file of the end with code. The machine checks that the point exists, not that it says it.
 - Declare `entries` and `effects` together as nonempty lists of the flow's participating nodes. Every participant must be reachable from an entry and lead to an effect along the direction of standing arrows. Branches, multiple entries and cycles can satisfy this check. `reachability` is `verified` when those paths exist and every store effect is proved through a linked store key (none in `unlinked`), and `unproved` otherwise. Older flows without endpoints have `not_declared`; coverage for them records membership only. Revising an anchored flow retains its endpoints unless both lists are supplied.
 - Any other arrow is refused. A separate component, an isolated node or a refused arrow makes a flow with standing arrows incomplete. If all proposed arrows are refused and the nodes are valid, the map keeps the latest refusal for review separately from any admitted version. Read it with `about` using the flow name or its area. A corrected proposal replaces the diagnostic. Invalid node or flow identities are reported at write time.
 - An entity reached through one representation and left through another is not a path: write the arrow between the two with its own evidence.
@@ -61,7 +61,7 @@ Go through each: accesso e identità; funzioni principali; pagamenti e abbonamen
 
 ## Flow types
 
-funzionale (the product does it for its user), operativo (runs without a person), tecnico (an internal mechanism), dati (follows a piece of data), hardware (goes through devices or the network), devops (builds, packages, releases or trains at development time). One or more.
+funzionale (the product does it for its user), operativo (runs without a person), tecnico (an internal mechanism), dati (follows a piece of data), hardware (goes through devices or the network), devops (builds, packages, releases or trains at development time), ui_ux (a person goes through the screens of an interface). One or more.
 
 ## Report
 

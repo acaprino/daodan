@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from daodan.core import flows  # noqa: E402
+from daodan.core import module_taxonomy  # noqa: E402
 from daodan.core import node_model  # noqa: E402
 from daodan.core import system_map  # noqa: E402
 
@@ -24,6 +25,13 @@ class NodeModelTests(unittest.TestCase):
             self.assertEqual(node_model.species_of({"type": kind}), kind)
         with self.assertRaises(ValueError):
             node_model.species_of({"type": "nessuno"})
+
+    def test_every_kind_of_edge_has_a_family(self):
+        for kind in system_map.ARROW_KINDS + module_taxonomy.MODULE_EDGE_KINDS:
+            self.assertIn(node_model.edge_family(kind), node_model.EDGE_FAMILIES, kind)
+        self.assertLessEqual(set(node_model.EDGE_FAMILY.values()), set(node_model.EDGE_FAMILIES))
+        self.assertEqual(node_model.edge_family("stessa informazione"), "Dipendenza")
+        self.assertIsNone(node_model.edge_family("nessuno"))
 
     def test_an_external_node_takes_the_species_of_its_entry(self):
         self.assertEqual(node_model.species_of({"type": "external", "node_type": "database"}), "database")

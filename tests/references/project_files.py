@@ -263,13 +263,15 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
                     })
         rows.add(f"{ref}#variant", "variant", {"flow_id": ref, "name": "predefinita", "profile": None, "condition": None},
                  endpoints=endpoints)
-        arrows = flow["arrows"]
+        edges = [rows.edge(keys[system_map.key(arrow["from"])], keys[system_map.key(arrow["to"])], arrow["kind"],
+                           at=[arrow["cite"]], attributes={"data": arrow["data"], "has": arrow["has"]},
+                           tag=f"{arrow['cite']}:{arrow['data']}") for arrow in flow["arrows"]]
+        # `stessa informazione` stays an edge of the map, never the verb of a step.
+        walked = [(arrow, edge) for arrow, edge in zip(flow["arrows"], edges) if arrow["kind"] != "stessa informazione"]
+        arrows = [arrow for arrow, _ in walked]
         starts = [keys[system_map.key(arrow["from"])] for arrow in arrows]
         ends = [keys[system_map.key(arrow["to"])] for arrow in arrows]
-        for order, arrow in enumerate(arrows):
-            edge = rows.edge(starts[order], ends[order], arrow["kind"], at=[arrow["cite"]],
-                             attributes={"data": arrow["data"], "has": arrow["has"]},
-                             tag=f"{arrow['cite']}:{arrow['data']}")
+        for order, (arrow, edge) in enumerate(walked):
             rows.add(f"{ref}#step:{order}", "step", {"variant_id": f"{ref}#variant", "display_order": order,
                                                      "label": arrow["data"]}, edges=[edge], transitions=[])
 

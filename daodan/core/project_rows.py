@@ -125,6 +125,8 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                                     "profile": v_profile, "condition": vspec.get("condition")},
                          "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
             for order, step in enumerate(v_steps):
+                if step["type"] == "stessa informazione":  # an arrow of the map, never the verb of a step
+                    raise ValueError(f"{ref}: a step does not walk a stessa informazione arrow")
                 grade = step.get("confidence") or ("declared" if step.get("origin") == "dichiarato" else "confirmed")
                 s_profile = step.get("profile")
                 edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"

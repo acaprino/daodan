@@ -3,7 +3,8 @@
 # requires-python = ">=3.12"
 # ///
 """The model of a node of the map (`docs/specs/architettura.md`, «La mappa», «Proprietà»): its species, its natures
-and whether it is concrete. The nature is never written: it is derived from species and position.
+and whether it is concrete; and the family of an edge. The nature is never written: it is derived from species and
+position.
 
 A node of the envelope (`daodan/visual@1`) has its species from its `type` (`ENVELOPE_SPECIES`); an external one
 takes the type of its registry entry or rule (`node_type`) when that is a species. A node of the system map has a
@@ -31,6 +32,19 @@ ENVELOPE_SPECIES = {"module": "modulo", "component": "modulo", "build": "modulo"
                     "store": "store", "external": "servizio o API", "technology": "tecnologia", "group": "gruppo",
                     "more": "gruppo"}
 ABSTRACT = ("attore", "entità", "funzionalità", "gruppo")
+# The family of an edge is never written: it is derived from the edge's kind
+# (`docs/specs/2026-11-29-accessi-e-credenziali.md`, 2.6). `stessa informazione` is not an action but two copies of one
+# datum, so it is a dependency, not a flow.
+EDGE_FAMILIES = ("Struttura", "Dipendenza", "Comunicazione", "Flusso")
+EDGE_FAMILY = {
+    **dict.fromkeys(("contains", "defines", "member", "on", "workspace-member", "realizzato da"), "Struttura"),
+    **dict.fromkeys(("imports", "dependency", "dev-dependency", "build-dependency", "project-reference", "assets",
+                     "codegen", "embeds", "config", "docs", "tests", "stessa informazione"), "Dipendenza"),
+    **dict.fromkeys(("http", "rpc", "ipc", "message", "database", "shared-storage", "launches", "uses", "route"),
+                    "Comunicazione"),
+    **dict.fromkeys(("attiva", "calls", "reads", "writes", "chiama", "invia", "riceve", "ascolta", "legge", "scrive",
+                     "trasferisce", "trasforma", "usa"), "Flusso"),
+}
 
 
 def species_of(node: dict) -> str:
@@ -53,6 +67,11 @@ def natures(species: str, position: str = "internal", contained=()) -> list[str]
         return [nature for nature in NATURES if nature in held]
     home = NATURE_OF[species]
     return [home, "fisico"] if position == "external" and home == "logico" else [home]
+
+
+def edge_family(kind: str) -> str | None:
+    """The family of an edge by its kind; None for a kind the table does not know."""
+    return EDGE_FAMILY.get(kind)
 
 
 def concrete(species: str, realization: str | None = None) -> bool:

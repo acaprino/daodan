@@ -111,6 +111,15 @@ class ValidateTests(unittest.TestCase):
     def test_a_flow_has_known_types(self):
         self.refused(lambda v: v["flows"][1].update(types=["notturno"]), "types")
 
+    def test_a_ui_ux_flow_and_the_new_step_verbs_are_accepted(self):
+        system_map.validate(changed(lambda v: v["flows"][1].update(types=["ui_ux"])))
+        for kind in ("invia", "riceve", "ascolta"):
+            system_map.validate(changed(lambda v, kind=kind: v["flows"][1]["arrows"][0].update(kind=kind)))
+
+    def test_a_trasforma_arrow_starts_and_ends_on_the_same_node(self):
+        self.refused(lambda v: v["flows"][1]["arrows"][0].update(kind="trasforma"), "same node")
+        system_map.validate(changed(lambda v: v["flows"][1]["arrows"][0].update(kind="trasforma", to="Pagamento")))
+
     def test_every_area_is_declared_without_scope(self):
         self.refused(lambda v: v["areas"].pop(0), "areas")
 
@@ -281,6 +290,16 @@ class VerifyTests(Fixture):
         self.assertEqual(self.arrow("Cliente", "Checkout")["status"], "declared")
         self.assertEqual(self.arrow("Cliente", "Checkout")["asserts"], ["attiva"])
         self.assertEqual(self.arrow("API pagamenti", "Stripe")["status"], "declared")
+
+    def test_a_trasforma_arrow_is_declared_with_a_point_of_its_node(self):
+        def on_checkout(**fields):
+            arrow = {"from": "Checkout", "to": "Checkout", "data": "ordine validato", "kind": "trasforma", **fields}
+            report = self.check(changed(lambda v: v["flows"][0]["arrows"].append(arrow)))
+            return self.arrow("Checkout", "Checkout", report)
+        held = on_checkout(cite="web/checkout.ts:14")
+        self.assertEqual((held["status"], held["asserts"]), ("declared", ["trasforma"]))
+        self.assertIn("not a file of an end with code", on_checkout(cite="server/http.py:1")["reason"])
+        self.assertIn("cite", on_checkout()["reason"])
 
     def test_an_arrow_no_link_proves_is_refused(self):
         refused = self.arrow("Badge pagamento", "API pagamenti")

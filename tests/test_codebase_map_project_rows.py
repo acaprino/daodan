@@ -12,6 +12,8 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core import node_model
 from daodan.core import project_file
@@ -124,6 +126,16 @@ def test_a_flow_of_two_steps_has_two_edges_two_steps_and_one_transition():
     assert sum(len(step["transitions"]) for step in steps) == 1 and steps[0]["transitions"] == [{"to_step_id": steps[1]["key"]}]
     assert edges[0]["fields"]["attributes"]["site"] == "src/a.py:2"
     assert edges[0]["evidence"] == [{"kind": "source", "locator": "src/a.py", "start_line": 2}]
+
+
+def test_a_step_takes_every_verb_but_never_walks_a_stessa_informazione_arrow():
+    given = envelope()
+    given["flows"][0]["steps"][1]["type"] = "invia"
+    labels = [row["fields"]["label"] for row in project_rows.from_envelope(given) if row["kind"] == "step"]
+    assert labels == ["chiama", "invia"]
+    given["flows"][0]["steps"][1]["type"] = "stessa informazione"
+    with pytest.raises(ValueError, match="stessa informazione"):
+        project_rows.from_envelope(given)
 
 
 def test_the_rows_make_a_coherent_project(tmp_path):
