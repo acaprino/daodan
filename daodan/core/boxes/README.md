@@ -41,8 +41,7 @@ DAODAN_BOX_COMMANDS='{"engine": "claude_code"}'
 DAODAN_BOX_COMMANDS='{"engine": "codex"}'
 ```
 
-Un harness o un server MCP partono in una cartella vuota tutta loro, mai in quella del progetto. Il tool MCP riceve,
-tra `prompt`, `system` e `schema`, quelli che il suo schema dichiara.
+Ogni chiamata tramite Mukade CLI parte in una cartella vuota tutta sua, mai in quella del progetto.
 
 ## Il box `commands`
 
@@ -113,6 +112,6 @@ ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del pro
 daodan box commands <manifest.sqlite>                  # il record dell'analisi, chiesto al motore impostato
 daodan box commands <manifest.sqlite> --input          # l'ingresso, senza chiedere nulla
 daodan box commands <manifest.sqlite> --prompt         # i testi delle prime chiamate (gli indici)
-daodan box commands input.json --root <progetto> --engine '{"engine": "claude"}'
+daodan box commands input.json --root <progetto> --engine '{"engine": "claude_code"}'
 daodan box runnable <manifest.sqlite> --prompt         # le righe dei moduli, senza chiedere nulla
 ```

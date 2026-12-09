@@ -612,7 +612,8 @@ export function createModel(host: Host) {
     const endpoint = needsEndpoint(engine);
     const local = isLocalHarness(engine);
     const key = endpoint ? draft.api_key.trim() : '';
-    const protocol = endpoint ? (draft.protocol ?? '').trim() : '';
+    const protocol = endpoint ? ((draft.protocol ?? '').trim() || 'openai-chat') : '';
+    const savedProtocol = (saved?.protocol ?? '').trim() || 'openai-chat';
     const effort = (endpoint || local) ? (draft.effort ?? '').trim() : '';
     const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
     const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
@@ -621,7 +622,7 @@ export function createModel(host: Host) {
       engine,
       ...(endpoint ? { base_url: (draft.base_url ?? '').trim() } : {}),
       model: (draft.model ?? '').trim(),
-      ...(protocol || saved?.protocol ? { protocol } : {}),
+      ...(endpoint && protocol !== savedProtocol ? { protocol } : {}),
       ...(effort || saved?.effort ? { effort } : {}),
       ...(harnessExe || saved?.harness_exe ? { harness_exe: harnessExe } : {}),
       ...(harnessRoot || saved?.harness_root ? { harness_root: harnessRoot } : {}),
@@ -629,7 +630,7 @@ export function createModel(host: Host) {
       ...(key ? { api_key: key } : {}),
     };
   }
-  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'harness_target', 'harness_exe', 'harness_root'];
+  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'api_key', 'harness_target', 'harness_exe', 'harness_root'];
   const editEngine = (patch: Partial<EngineDraft>) => {
     const resetsModels = MODEL_KEYS.some(field => field in patch);
     if (resetsModels) modelsAsked += 1;
@@ -661,7 +662,7 @@ export function createModel(host: Host) {
   const probeEngine = () => engineWork('probe', async () => {
     set({ engineSaid: 'Prova in corso…', engineTone: '' });
     const found = await post<{ engine: string; reachable: boolean; tools: boolean | null; detail?: string }>('/api/app/probe', engineBody());
-    const tools = found.tools === null ? 'strumenti tramite MCP' : found.tools ? 'chiama gli strumenti' : 'non ha chiamato lo strumento';
+    const tools = found.tools === null ? 'strumenti tramite MCP' : found.tools ? 'chiama gli strumenti' : 'strumenti MCP non supportati';
     const extra = found.tools === false && found.detail ? ` ${found.detail}` : '';
     return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.${extra}` : `${found.engine}: non risponde. ${found.detail || ''}`,
       engineTone: found.reachable && found.tools !== false ? 'good' : 'bad' };

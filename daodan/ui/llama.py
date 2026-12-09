@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -224,6 +225,39 @@ def _validate_endpoint(endpoint: str, *, allow_remote: bool) -> str:
     return cleaned
 
 
+def _terminate_process(process: subprocess.Popen[str]) -> None:
+    if process.poll() is not None:
+        return
+    if os.name == "nt":
+        try:
+            subprocess.run(
+                ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                capture_output=True,
+                timeout=5,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            process.kill()
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except OSError:
+            process.terminate()
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except OSError:
+            if process.poll() is None:
+                process.kill()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 @dataclass(frozen=True, slots=True)
 class LlamaServerModel:
     """`daodan.ui.Model` implementation backed by a local OpenAI-compatible `llama-server`."""
@@ -237,8 +271,15 @@ class LlamaServerModel:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "endpoint", _validate_endpoint(self.endpoint, allow_remote=self.allow_remote))
-        if not isinstance(self.model_name, str) or not self.model_name.strip():
-            raise ValueError("model_name must be a non-empty string")
+        if (
+            not isinstance(self.model_name, str)
+            or not self.model_name.strip()
+            or "\x00" in self.model_name
+            or self.model_name.strip().startswith("-")
+        ):
+            raise ValueError("model_name must be a non-empty string without NUL bytes or leading '-'")
+        if self.api_key is not None and (not isinstance(self.api_key, str) or "\x00" in self.api_key):
+            raise ValueError("api_key must be a string without NUL bytes")
         if isinstance(self.timeout, bool) or not isinstance(self.timeout, (int, float)) or self.timeout <= 0:
             raise ValueError("timeout must be a positive number of seconds")
         if isinstance(self.max_tokens, bool) or not isinstance(self.max_tokens, int) or self.max_tokens < 64:
@@ -350,6 +391,7 @@ class LlamaServerModel:
                 "--base-url", f"{self.endpoint}/v1",
                 "--protocol", "openai-chat",
                 "--model", self.model_name,
+                "--max-tokens", str(self.max_tokens),
                 "--schema", str(schema_path),
                 "--schema-name", "daodan_ui_detection",
             ]
@@ -360,24 +402,36 @@ class LlamaServerModel:
                 argv.extend(["--system", SYSTEM_PROMPT])
             else:
                 prompt = f"{SYSTEM_PROMPT}\n\n{prompt}"
+            popen_kwargs: dict[str, Any] = {"start_new_session": True} if os.name != "nt" else {}
             try:
-                completed = subprocess.run(
+                process = subprocess.Popen(
                     argv,
-                    input=prompt,
                     cwd=str(empty_cwd),
                     env=child_env,
-                    capture_output=True,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
                     text=True,
                     encoding="utf-8",
                     errors="replace",
-                    timeout=timeout_secs + 15,
+                    **popen_kwargs,
                 )
-            except subprocess.TimeoutExpired:
-                return (), (Gap(
-                    kind=MODEL_ERROR_GAP_KIND,
-                    detail=f"mukade timed out after {timeout_secs}s querying {self.endpoint}",
-                    remedy="check that the local UI model server is responsive",
-                ),)
+                try:
+                    stdout_text, stderr_text = process.communicate(input=prompt, timeout=timeout_secs + 15)
+                except subprocess.TimeoutExpired:
+                    _terminate_process(process)
+                    try:
+                        process.communicate(timeout=2)
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+                    return (), (Gap(
+                        kind=MODEL_ERROR_GAP_KIND,
+                        detail=f"mukade timed out after {timeout_secs}s querying {self.endpoint}",
+                        remedy="check that the local UI model server is responsive",
+                    ),)
+                except BaseException:
+                    _terminate_process(process)
+                    raise
             except OSError as error:
                 return (), (Gap(
                     kind=MODEL_ERROR_GAP_KIND,
@@ -385,7 +439,7 @@ class LlamaServerModel:
                     remedy="check that Mukade CLI is installed and executable",
                 ),)
 
-        raw_out = completed.stdout.strip()
+        raw_out = stdout_text.strip()
         if len(raw_out.encode("utf-8")) > MAX_RESPONSE_BYTES:
             return (), (Gap(
                 kind=MODEL_ERROR_GAP_KIND,
@@ -399,17 +453,17 @@ class LlamaServerModel:
             except ValueError:
                 payload = None
         if not isinstance(payload, Mapping) or payload.get("schema") != "mukade.ask/1":
-            stderr_tail = completed.stderr.strip()[-400:]
-            detail = stderr_tail or f"mukade exited with code {completed.returncode}"
+            stderr_tail = stderr_text.strip()[-400:]
+            detail = stderr_tail or f"mukade exited with code {process.returncode}"
             return (), (Gap(
                 kind=MODEL_ERROR_GAP_KIND,
                 detail=f"mukade remote error at {self.endpoint}: {detail}",
                 remedy="check that the local server is running and serving the configured UI model",
             ),)
-        if not payload.get("ok") or completed.returncode != 0:
+        if not payload.get("ok") or process.returncode != 0:
             err = payload.get("error")
             msg = err.get("message") if isinstance(err, Mapping) else None
-            detail = str(msg or completed.stderr.strip()[-400:] or f"mukade exited with code {completed.returncode}")
+            detail = str(msg or stderr_text.strip()[-400:] or f"mukade exited with code {process.returncode}")
             return (), (Gap(
                 kind=MODEL_ERROR_GAP_KIND,
                 detail=f"mukade remote error at {self.endpoint}: {detail}",

@@ -370,7 +370,7 @@ export const respond = async route => {
   }
   if (path === '/api/app/engine') {
     engineRequests.push(JSON.parse(route.request().postData() ?? '{}'));
-    return route.fulfill({ json: { engine: 'remote', engines: ['remote', 'claude_code', 'codex'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+    return route.fulfill({ json: { engine: 'remote', engines: ['remote', 'claude_code', 'codex'], protocol: 'openai-chat', protocols: ['openai-chat', 'openai-responses', 'anthropic'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
   }
   if (path === '/api/app/engine/harnesses') {
     return route.fulfill({ json: { available: true, vago: '/tools/vago', installations: [], error: null } });

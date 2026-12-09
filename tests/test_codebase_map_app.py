@@ -271,6 +271,32 @@ def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_save
     again = launcher.App(work, environment={"DAODAN_API_MODEL": "other", "DAODAN_API_KEY": "sk-asked"}).engine
     assert [again[name] for name in ("engine", "base_url", "model", "api_key")] == [
         "remote", "https://e.example/v1", "other", "sk-asked"]
+    # Env DAODAN_API_ENDPOINT clears saved base_url/api_key so configured() does not hit mutual-exclusion conflict.
+    via_ep = launcher.App(work, environment={"DAODAN_API_ENDPOINT": "janura-bench"}).engine
+    assert via_ep["endpoint"] == "janura-bench" and via_ep["base_url"] == "" and via_ep["api_key"] == ""
+    assert isinstance(engines.configured(via_ep, environment={}), engines.MukadeRemote)
+
+
+def test_named_endpoint_persists_across_restarts_and_validates_conflicts(tmp_path, deposit):
+    work = tmp_path / "work"
+    app = launcher.App(work, environment={})
+    described = app.configure({"engine": "remote", "endpoint": "janura-bench"})
+    assert described["endpoint"] == "janura-bench" and described["base_url"] == "" and described["api_key"] == "missing"
+    reloaded = launcher.App(work, environment={}).engine
+    assert reloaded["endpoint"] == "janura-bench" and reloaded["base_url"] == ""
+    assert isinstance(engines.configured(reloaded, environment={}), engines.MukadeRemote)
+    # Env DAODAN_API_BASE_URL clears saved endpoint cleanly.
+    overridden = launcher.App(work, environment={"DAODAN_API_BASE_URL": "https://other.example/v1", "DAODAN_API_MODEL": "m"}).engine
+    assert overridden["endpoint"] == "" and overridden["base_url"] == "https://other.example/v1"
+    for bad in (
+        {"engine": "remote", "endpoint": "janura", "base_url": "https://other.example/v1"},
+        {"engine": "claude_code", "endpoint": "janura"},
+        {"engine": "remote", "endpoint": "janura", "api_key": "sk-not-allowed"},
+        {"engine": "claude_code", "model": "-flag"},
+        {"engine": "claude_code", "effort": "-high"},
+    ):
+        with pytest.raises(ValueError):
+            app._chosen(bad)
 
 
 def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, deposit):
@@ -485,6 +511,7 @@ def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_pa
     task = {"prompt": "p", "mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
     assert engines.configured({"engine": "claude_code"}, env).run(task)["state"] == "done"
     assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
+    assert engines.configured({"engine": "claude_code"}, env).run({"prompt": "p", "tools": task["tools"]})["state"] == "failed"
     assert engines.configured({"engine": "codex"}, env).run(task)["state"] == "done"
     assert engines.configured({"engine": "codex"}, env).run({"prompt": "p", "mcp": mcp})["state"] == "done"
     calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]

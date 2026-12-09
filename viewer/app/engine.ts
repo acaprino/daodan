@@ -6,7 +6,7 @@ import type { EngineDraft, Snapshot } from './snapshot.ts';
 export const NO_ENGINE = 'none';  // the choice of no engine: a select takes an empty value as no choice at all
 export const DEFAULT_CHOICE = '__default__';  // explicit empty option for optional selects (model, effort, installation)
 const ENGINE: Record<string, string> = {
-  remote: 'Servizio API (OpenAI / Anthropic / Ollama)',
+  remote: 'Servizio API',
   claude_code: 'Claude Code',
   codex: 'Codex',
   opencode: 'OpenCode',

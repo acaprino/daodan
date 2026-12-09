@@ -1394,14 +1394,22 @@ try {
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
-    // The engine: a remote API endpoint has protocol, address, model and key; a local harness has an optional model and no address or key.
-    await serve({ engine: { engine: 'remote', engines: ['claude_code', 'remote'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
+    // The engine: a remote API endpoint has protocol, address, model, effort and key; a local harness has an optional model and no address or key.
+    await serve({ engine: { engine: 'remote', engines: ['claude_code', 'remote'], protocol: 'openai-chat', protocols: ['openai-chat', 'openai-responses', 'anthropic'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
     const engine = main.getByRole('combobox', { name: 'Motore', exact: true });
     assert.match(await engine.innerText(), /Claude Code/);
-    assert.deepEqual([await field('Indirizzo dell’endpoint').count(), await field('Chiave').count(), await field('Modello').count()], [0, 0, 1]);
+    assert.deepEqual([
+      await field('Indirizzo dell’endpoint').count(),
+      await field('Chiave').count(),
+      await field('Modello').count(),
+      await main.getByRole('combobox', { name: 'Protocollo', exact: true }).count(),
+      await main.getByRole('combobox', { name: 'Effort', exact: true }).count(),
+    ], [0, 0, 1, 0, 0]);
     await engine.click();
-    await page.getByRole('option', { name: 'Servizio API (OpenAI / Anthropic / Ollama)' }).click();
+    await page.getByRole('option', { name: 'Servizio API' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
+    await main.getByRole('combobox', { name: 'Protocollo', exact: true }).waitFor();
+    await main.getByRole('combobox', { name: 'Effort', exact: true }).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
     assert.equal(await field('Chiave').getAttribute('type'), 'password');
     // The key's removal is confirmed, from «Annulla»: Escape and it leave the key, and the focus goes back.

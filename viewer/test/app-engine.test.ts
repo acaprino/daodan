@@ -18,7 +18,7 @@ test('the engines are in words, after the choice of none; only an endpoint has a
   assert.equal(keyHelp({ api_key: 'set' }), 'Chiave impostata: lasciare vuoto per tenerla.');
   assert.equal(keyHelp(undefined), 'Va nel deposito delle credenziali del sistema.');
   assert.deepEqual([engineLabel('claude_code'), engineLabel('remote'), engineLabel(null), engineLabel(NO_ENGINE)], [
-    'Claude Code', 'Servizio API (OpenAI / Anthropic / Ollama)', 'Non scelto', 'Non scelto',
+    'Claude Code', 'Servizio API', 'Non scelto', 'Non scelto',
   ]);
   const saved = { engine: 'remote', engines: ['remote', 'claude_code'], api_key: 'set' as const, base_url: 'https://api.test/v1', model: 'm' };
   assert.equal(engineDirty(saved, { engine: 'remote', base_url: ' https://api.test/v1 ', model: 'm', api_key: '' }), false);

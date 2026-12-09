@@ -260,7 +260,7 @@ def tree(decl: dict) -> dict:
     row("s8", "p8", "lacune", "pipeline/__init__.py", "regola", "host", "Codice nostro", "Dice cosa manca: file fuori dall'indice, linguaggi senza analizzatore, chiamate fra linguaggi separati, copertura osservata e controlli UI.", all=True)
 
     # dopo la pipeline
-    row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta: API compatibile OpenAI, Claude (CLI) o Codex (CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
+    row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
     row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint", "Trova e maschera i segreti in ogni testo che lascia la macchina o va a un modello.", all=True)
     row("after", "pafter", "flussi", "flows.py", "regola", "host", "Codice nostro", "Collega chi scrive, chi legge e le azioni dell'utente lungo il grafo.", all=True)
     row("after", "pafter", "file di progetto .daodan", "project_file.py, project_schema.sql", "dato", "host", "SQLite (schema versionato project_schema.sql)", "Salva grafo, flussi, storia delle revisioni, edit manuali, risposte di rete e comandi del progetto.", all=True)

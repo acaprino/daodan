@@ -380,6 +380,8 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
 
     listed_local = engines.list_models("claude_code", exe="/opt/claude", root="/home/u/.claude", environment=env)
     assert listed_local["ok"] is True and listed_local["models"][0]["spec"] == "sonnet"
+    assert engines.list_models("claude", environment=env)["ok"] is False
+    assert engines.list_models("openai", base_url="https://api.example/v1", environment=env)["ok"] is False
 
     listed_openai = engines.list_models("remote", base_url="https://api.example/v1", protocol="openai-chat", environment=env)
     assert listed_openai["ok"] is True
@@ -438,8 +440,24 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert remote_eng.run({"prompt": "hi", "mcp": script_mcp, "tools": tools_spec, "schema": {}})["state"] == "done"
     assert remote_eng.run({"prompt": "hi", "mcp": mcp})["state"] == "done"
     assert remote_eng.run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp", "tools": tools_spec})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "mcp": "/etc/passwd"})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "mcp": "--bad-flag"})["state"] == "failed"
+    assert remote_eng.run({"prompt": "hi", "schema": schema_obj, "schema_name": "-bad"})["state"] == "failed"
     assert remote_eng.run({"prompt": "hi", "mcp": {"command": "/usr/bin/other"}, "tools": tools_spec})["state"] == "failed"
     assert engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": "http://127.0.0.1:8765/mcp"})["state"] == "failed"
+    assert engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "tools": tools_spec})["state"] == "failed"
+    # _ask_outcome requires exit code 0, string text, and feeds tool errors into capture_refusals.
+    from daodan.core import llm_orchestrator
+    assert engines._ask_outcome("done", 1, {"schema": "mukade.ask/1", "ok": True, "text": "x"}, "", 10, lambda *a, **k: None)["state"] == "failed"
+    assert engines._ask_outcome("done", 0, {"schema": "mukade.ask/1", "ok": True, "text": 42}, "", 10, lambda *a, **k: None)["state"] == "failed"
+    refused: list[str] = []
+    out_err_tool = engines._ask_outcome(
+        "done", 0,
+        {"schema": "mukade.ask/1", "ok": True, "text": "done",
+         "tool_calls": [{"name": "codebase_map_flows", "is_error": True, "error": "invalid rule"}]},
+        "", 10, llm_orchestrator.capture_refusals(refused),
+    )
+    assert out_err_tool["state"] == "done" and refused == ["invalid rule"]
     # Probe: remote uses mukade directly (tools=None via MCP); opencode reports tools=False; missing mukade fails
     probed_remote = engines.probe(remote_eng, tmp_path)
     assert probed_remote["reachable"] is True and probed_remote["tools"] is None

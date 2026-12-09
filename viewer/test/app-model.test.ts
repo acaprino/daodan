@@ -821,7 +821,7 @@ test('a busy server is asked again for the symbols, unless the file is left or a
 });
 
 test('the setting of the engine is saved without a key left empty; the key is forgotten, the engine tried', async () => {
-  const described = { engine: 'remote', engines: ['remote'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' };
+  const described = { engine: 'remote', engines: ['remote'], protocol: 'openai-chat', api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' };
   let found: unknown = { engine: 'remote', reachable: true, tools: null };
   const { model, sources, now, asked } = setup({ '/api/app/engine': () => described, '/api/app/probe': () => found });
   model.start();
@@ -833,6 +833,11 @@ test('the setting of the engine is saved without a key left empty; the key is fo
   model.editEngine({ api_key: 'k' });
   await model.probeEngine();
   assert.deepEqual([asked('/api/app/probe')[0].body.api_key, now().engineSaid, now().engineTone], ['k', 'remote: risponde, strumenti tramite MCP.', 'good']);
+  found = { engine: 'remote', reachable: true, tools: false, detail: 'pi does not support isolated Daodan MCP tools yet' };
+  await model.probeEngine();
+  assert.deepEqual([now().engineSaid, now().engineTone], [
+    'remote: risponde, strumenti MCP non supportati. pi does not support isolated Daodan MCP tools yet', 'bad',
+  ]);
   found = { engine: 'remote', reachable: false, detail: 'rifiutato' };
   await model.probeEngine();
   assert.deepEqual([now().engineSaid, now().engineTone], ['remote: non risponde. rifiutato', 'bad']);
@@ -898,10 +903,17 @@ test('Vago harnesses and Mukade models load through the engine actions, stay qui
   settles[1](secondModels);
   await second;
   assert.deepEqual([racingNow().models, racingNow().engineBusy], [secondModels, []]);
+  // Editing api_key also invalidates cached models and unlocks loadModels; saving default protocol never sends empty protocol
+  racing.editEngine({ engine: 'remote', base_url: 'https://b.test/v1', protocol: '', api_key: 'sk-new', model: 'm' });
+  assert.deepEqual([racingNow().models, racingNow().engineBusy], [null, []]);
+  await racing.saveEngine();
+  assert.deepEqual(racingAsked('/api/app/engine')[0].body, {
+    engine: 'remote', base_url: 'https://b.test/v1', model: 'm', api_key: 'sk-new',
+  });
   // Non-endpoint engine never sends hidden base_url or api_key on save
   racing.editEngine({ engine: 'claude_code', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
   await racing.saveEngine();
-  assert.deepEqual(racingAsked('/api/app/engine')[0].body, { engine: 'claude_code', model: '' });
+  assert.deepEqual(racingAsked('/api/app/engine')[1].body, { engine: 'claude_code', model: '' });
 });
 
 test('a question is asked once and its answer read to the end', async t => {

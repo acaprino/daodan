@@ -317,6 +317,16 @@ def packet_digest(
         return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
 
 
+def _has_runtime() -> bool:
+    from daodan.core import ui_runtime
+
+    return (
+        bool(os.environ.get(ENV_ENGINE, "").strip())
+        or bool(os.environ.get(ui.ENV_URL, "").strip())
+        or ui_runtime.configured()
+    )
+
+
 def state(
     manifest: Path,
     *,
@@ -330,6 +340,8 @@ def state(
         return "missing"
     current = recorded(manifest)
     if current.get("state") not in ui.STATES:
+        return "stale"
+    if current.get("state") != "ran" and _has_runtime():
         return "stale"
     try:
         digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
@@ -382,7 +394,7 @@ class _EngineUIModel:
                 remedy="check Mukade CLI and the configured UI model endpoint or harness",
             ),)
         text = outcome.get("text") or ""
-        if not decodes and isinstance(text, str) and text.strip():
+        if isinstance(text, str) and text.strip():
             try:
                 text = json.dumps(boxes.answer_of(text), ensure_ascii=False)
             except ValueError:
@@ -447,14 +459,7 @@ def ensure(
         root = store["root"]
         digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
 
-    from daodan.core import ui_runtime
-
-    has_runtime = (
-        model is not None
-        or bool(os.environ.get(ENV_ENGINE, "").strip())
-        or bool(os.environ.get(ui.ENV_URL, "").strip())
-        or ui_runtime.configured()
-    )
+    has_runtime = model is not None or _has_runtime()
     if model is None:
         cached = recorded(manifest)
         if cached.get("inputs_digest") == digest:

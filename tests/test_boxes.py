@@ -340,7 +340,10 @@ def test_the_setting_of_a_box_comes_from_its_variable_else_every_box_s():
         with pytest.raises(ValueError):
             boxes.setting("commands", {"DAODAN_BOX": wrong})
     for legacy in ({"engine": "gpt"}, {"engine": "openai", "base_url": "https://a.test/v1", "model": "m"},
-                   {"engine": "claude"}, {"engine": "command", "argv": ["x"]}, {"engine": "mcp", "server": {"url": "http://127.0.0.1:1"}, "tool": "t"}):
+                   {"engine": "claude"}, {"engine": "command", "argv": ["x"]},
+                   {"engine": "mcp", "server": {"url": "http://127.0.0.1:1"}, "tool": "t"},
+                   {"engine": "remote", "base_url": "https://a.test/v1", "model": "m", "api_key_env": 123},
+                   {"engine": "remote", "base_url": "https://a.test/v1", "model": "-bad"}):
         with pytest.raises(ValueError):
             boxes.engine_of(legacy)
 

@@ -411,6 +411,10 @@ def test_validate_command_anti_hallucination_checks_and_detect_strips_bad_comman
 def test_llama_server_model_enforces_loopback_and_clean_url(bad_url):
     with pytest.raises(ValueError):
         ui.LlamaServerModel(endpoint=bad_url)
+    with pytest.raises(ValueError):
+        ui.LlamaServerModel(endpoint="http://127.0.0.1:8080", model_name="-flag")
+    with pytest.raises(ValueError):
+        ui.LlamaServerModel(endpoint="http://127.0.0.1:8080", api_key="bad\x00key")
 
 
 def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path, monkeypatch):
@@ -501,6 +505,7 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         assert seen_requests[0]["path"] == "/v1/chat/completions"
         assert seen_requests[0]["auth"] == "Bearer local-key"
         assert seen_requests[0]["body"]["temperature"] == 0.0
+        assert seen_requests[0]["body"]["max_tokens"] == 1024
         assert seen_requests[0]["body"]["response_format"]["type"] == "json_schema"
 
         # CLI --model-url invokes LlamaServerModel through Mukade end-to-end.
@@ -558,6 +563,7 @@ base_url = args[args.index("--base-url") + 1].rstrip("/")
 protocol = args[args.index("--protocol") + 1]
 assert protocol == "openai-chat", protocol
 model = args[args.index("--model") + 1]
+max_tokens = int(args[args.index("--max-tokens") + 1]) if "--max-tokens" in args else None
 schema_path = args[args.index("--schema") + 1]
 schema = json.loads(pathlib.Path(schema_path).read_text(encoding="utf-8"))
 schema_name = args[args.index("--schema-name") + 1] if "--schema-name" in args else "answer"
@@ -569,6 +575,7 @@ messages = ([{"role": "system", "content": system}] if system else []) + [{"role
 payload = {
     "model": model,
     "temperature": 0.0,
+    **({"max_tokens": max_tokens} if max_tokens is not None else {}),
     "messages": messages,
     "response_format": {"type": "json_schema", "json_schema": {"name": schema_name, "strict": True, "schema": schema}},
 }

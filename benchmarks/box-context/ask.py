@@ -52,6 +52,7 @@ class Counted:
 
     def __init__(self, engine):
         self.engine, self.NAME, self.lock = engine, engine.NAME, threading.Lock()
+        self.DECODES = bool(getattr(engine, "DECODES", False))
         self.calls = self.instruction = self.context = self.received = 0
         self.resent = 0  # of `context`, a unit's text sent again by its second call (v6: what stands before `READ:`)
         self.kept: list[dict] = []  # each call's unit, the files it was shown and its answer, to tell why a need is missed

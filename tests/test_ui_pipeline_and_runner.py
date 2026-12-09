@@ -786,6 +786,7 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
 
         monkeypatch.setattr(secret_mask, "masked", broken_mask)
         monkeypatch.setenv(ui.ENV_URL, f"http://127.0.0.1:{port}")
+        assert ui_context.state(manifest) == "stale"
         withheld = ui_context.ensure(manifest)
         assert withheld["state"] == "stub" and calls["count"] == 0
         assert [g["kind"] for g in withheld["gaps"]] == [ui.MODEL_ERROR_GAP_KIND]
@@ -794,6 +795,7 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
         monkeypatch.setattr(secret_mask, "masked", lambda text, _name: {"text": text, "found": 0, "kinds": []})
         upgraded = ui_context.ensure(manifest)
         assert upgraded["state"] == "ran"
+        assert ui_context.state(manifest) == "fresh"
         assert calls["count"] == 1
         assert upgraded["targets"][0]["command"]["argv"] == ["npm", "run", "dev"]
 
