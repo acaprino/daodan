@@ -329,7 +329,7 @@ Niente di ciò che il fork incontra ferma lo step: diventa un controllore `faile
 | Da quale record parte | Quello della completa, copiato nel run di lavoro quando questo nasce (`snapshot._working_state`) | Quello accanto al manifest (`technologies.recorded`) |
 | Dove va il tempo | I lettori, l'avvio di Node, il fork | In più i comandi nel container |
 | Tempo misurato, piano 2 (rilascio `.2`, Linux, 178 fixture) | Mediana 0,523 s, massimo 5,791 s (`fork_fast`); col registro di prima 0,013 s | Il riconoscimento dello stack da solo: mediana 0,548 s, massimo 16,736 s |
-| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | Non misurato |
+| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `git show d736df8be:docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | Non misurato |
 
 **I campi di un segno** (`stack_recognition._signs`, `found`; `technologies.merge`):
 
