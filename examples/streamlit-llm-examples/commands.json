@@ -1,291 +1,476 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "streamlit-llm-examples",
- "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
- "made": "2026-12-01",
- "commands": [
-  {
-   "kind": "tests",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pytest"],
-   "runner": "pytest",
-   "scope": "integration",
-   "source": "convention",
-   "grade": "dichiarato",
-   "declared_in": "requirements-dev.txt:5",
-   "has": "pytest",
-   "configured_in": ".github/workflows/app-testing.yml:24",
-   "evidence": ["app_test.py:29", "app_test.py:47"],
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:48"},
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements-dev.txt"], "declared_in": "requirements-dev.txt:1"}
-   ],
-   "needs": {
-    "files": [{"name": "app_test.py", "at": "app_test.py:1"}],
-    "tools": [{"name": "python", "at": ".github/workflows/app-testing.yml:19"}]
-   },
-   "what": "Runs the headless Streamlit AppTest suite for Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI calls.",
-   "note": "CI runs pytest indirectly inside streamlit/streamlit-app-action@v0.0.3 with pytest-args: -v --junit-xml=test-results.xml (.github/workflows/app-testing.yml:20-24). No API keys or external network calls are needed because OpenAI clients are patched.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip3", "install", "--user", "-r", "requirements.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": ".devcontainer/devcontainer.json:26",
-   "has": "pip3 install --user -r requirements.txt",
-   "needs": {
-    "files": [{"name": "requirements.txt", "at": ".devcontainer/devcontainer.json:26"}],
-    "tools": [{"name": "python", "at": ".devcontainer/devcontainer.json:4"}]
-   },
-   "what": "Installs runtime Python dependencies inside the devcontainer.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["virtualenv", ".venv"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "README.md:46",
-   "has": "virtualenv .venv",
-   "needs": {
-    "tools": [{"name": "python", "at": ".github/workflows/app-testing.yml:19"}]
-   },
-   "what": "Creates a local Python virtual environment as documented in README.md.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "requirements.txt"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "README.md:48",
-   "has": "pip install -r requirements.txt",
-   "needs": {
-    "files": [{"name": "requirements.txt", "at": "README.md:48"}],
-    "tools": [{"name": "python", "at": ".github/workflows/app-testing.yml:19"}]
-   },
-   "what": "Installs runtime Python dependencies locally as documented in README.md.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": ".",
-   "root": ".",
-   "argv": ["pip", "install", "-r", "requirements-dev.txt"],
-   "source": "convention",
-   "grade": "dichiarato",
-   "declared_in": "requirements-dev.txt:1",
-   "has": "black==23.3.0",
-   "needs": {
-    "files": [{"name": "requirements-dev.txt", "at": "requirements-dev.txt:1"}],
-    "tools": [{"name": "python", "at": ".github/workflows/app-testing.yml:19"}]
-   },
-   "what": "Installs development and test dependencies (pytest, black, mypy, pre-commit, watchdog).",
-   "note": "No file writes this pip command directly; requirements-dev.txt declares pytest and developer tools.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web app",
-   "root": ".",
-   "argv": ["streamlit", "run", "Chatbot.py", "--server.enableCORS", "false", "--server.enableXsrfProtection", "false"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": ".devcontainer/devcontainer.json:30",
-   "has": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false",
-   "port": 8501,
-   "port_in": ".devcontainer/devcontainer.json:22",
-   "surface": "web",
-   "before": [
-    {"root": ".", "argv": ["pip3", "install", "--user", "-r", "requirements.txt"], "declared_in": ".devcontainer/devcontainer.json:26"}
-   ],
-   "needs": {
-    "commands": [{"name": "pip3 install --user -r requirements.txt", "at": ".devcontainer/devcontainer.json:26"}],
-    "tools": [{"name": "python", "at": ".devcontainer/devcontainer.json:4"}]
-   },
-   "what": "Starts the multipage Streamlit web application in the devcontainer on port 8501 with CORS and XSRF disabled.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": ".",
-   "interface": "Web app",
-   "root": ".",
-   "argv": ["streamlit", "run", "Chatbot.py"],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "README.md:49",
-   "has": "streamlit run Chatbot.py",
-   "port": 8501,
-   "port_in": ".devcontainer/devcontainer.json:22",
-   "surface": "web",
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:48"}
-   ],
-   "needs": {
-    "commands": [{"name": "pip install -r requirements.txt", "at": "README.md:48"}],
-    "tools": [{"name": "python", "at": ".github/workflows/app-testing.yml:19"}]
-   },
-   "what": "Starts the multipage Streamlit web application locally as documented in README.md.",
-   "note": "Port 8501 is Streamlit's default and is declared in .devcontainer/devcontainer.json:22. This single process serves the entire system (Chatbot.py plus pages/1_File_Q&A.py through pages/5_Chat_with_user_feedback.py).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": ".",
-   "interface": "Web app",
-   "root": ".",
-   "argv": ["python", "-m", "debugpy", "--listen", "5678", "-m", "streamlit", "run", "Chatbot.py"],
-   "source": "proposal",
-   "grade": "proposto",
-   "port": 8501,
-   "port_in": ".devcontainer/devcontainer.json:22",
-   "surface": "web",
-   "before": [
-    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:48"}
-   ],
-   "needs": {
-    "commands": [{"name": "pip install -r requirements.txt", "at": "README.md:48"}],
-    "tools": [{"name": "debugpy", "at": ".devcontainer/devcontainer.json:15"}]
-   },
-   "rests_on": ["Chatbot.py:2", "requirements.txt:1", "README.md:49", ".devcontainer/devcontainer.json:22"],
-   "why": "No debug configuration is declared; debugpy is the documented Python attach convention wrapping the Streamlit CLI entry module.",
-   "what": "Starts the Streamlit web application under debugpy listening for debugger attachment on port 5678.",
-   "note": "debugpy is not listed in requirements.txt or requirements-dev.txt and must be installed separately.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {
-   "name": "TRUBRICS_EMAIL",
-   "secret": false,
-   "units": ["."],
-   "used_for": ["starts"],
-   "read_in": ["pages/5_Chat_with_user_feedback.py:53", "pages/5_Chat_with_user_feedback.py:55"],
-   "required": false,
-   "feature": "saving user feedback to Trubrics",
-   "default_in": null,
-   "set_in": [],
-   "what": "Trubrics account email read from Streamlit st.secrets (for example .streamlit/secrets.toml) to enable logging thumbs feedback on page 5."
-  },
-  {
-   "name": "TRUBRICS_PASSWORD",
-   "secret": true,
-   "units": ["."],
-   "used_for": ["starts"],
-   "read_in": "pages/5_Chat_with_user_feedback.py:56",
-   "required": false,
-   "feature": "saving user feedback to Trubrics (required whenever TRUBRICS_EMAIL is set)",
-   "default_in": null,
-   "set_in": [],
-   "what": "Trubrics account password read from Streamlit st.secrets alongside TRUBRICS_EMAIL to authenticate Trubrics feedback saves."
-  }
- ],
- "logins": [
-  {
-   "interface": "Web app",
-   "unit": null,
-   "external": "Openai",
-   "method": "api key",
-   "at": "Chatbot.py:5",
-   "has": "OpenAI API Key",
-   "also_in": [
-    "pages/2_Chat_with_search.py:9",
-    "pages/3_Langchain_Quickstart.py:7",
-    "pages/4_Langchain_PromptTemplate.py:7",
-    "pages/5_Chat_with_user_feedback.py:7"
-   ],
-   "account": {
-    "from": "external",
-    "env": [],
-    "documented_in": "README.md:28"
-   },
-   "needed_for": [
-    "OpenAI chat conversation",
-    "Search-augmented chat",
-    "Quickstart text completion",
-    "Blog outline generation",
-    "Feedback-enabled chat conversation",
-    "User feedback submission to Trubrics"
-   ],
-   "what": "User-supplied OpenAI API key entered in the sidebar password input on five pages and validated by OpenAI on each request."
-  },
-  {
-   "interface": "File Q&A with Anthropic",
-   "unit": null,
-   "external": "Anthropic",
-   "method": "api key",
-   "at": "pages/1_File_Q&A.py:5",
-   "has": "Anthropic API Key",
-   "account": {
-    "from": "external",
-    "env": []
-   },
-   "needed_for": ["Document question answering"],
-   "what": "User-supplied Anthropic API key entered in the sidebar password input on File Q&A with Anthropic and validated by Anthropic on completion requests."
-  }
- ],
- "gaps": [
-  {
-   "class": "no_ui_tests",
-   "unit": ".",
-   "what": "no browser or end-to-end UI tests drive the running Streamlit web interface on port 8501",
-   "why": "app_test.py uses Streamlit's headless in-process AppTest with mocked OpenAI clients and tests only Chatbot.py and pages/3_Langchain_Quickstart.py"
-  },
-  {
-   "class": "no_unit_tests",
-   "unit": ".",
-   "what": "no isolated unit tests exist separately from AppTest page tests",
-   "why": "app_test.py runs full Streamlit page scripts through AppTest rather than unit-testing helper functions in isolation"
-  },
-  {
-   "class": "external_account_required",
-   "unit": ".",
-   "what": "live execution of the five OpenAI pages requires a real OpenAI API key",
-   "why": "Chatbot.py:19, pages/2_Chat_with_search.py:35, pages/3_Langchain_Quickstart.py:19, pages/4_Langchain_PromptTemplate.py:26, and pages/5_Chat_with_user_feedback.py:34 block API calls when no sidebar OpenAI API key is entered"
-  },
-  {
-   "class": "external_account_required",
-   "unit": ".",
-   "what": "live execution of File Q&A with Anthropic requires a real Anthropic API key",
-   "why": "pages/1_File_Q&A.py:17 blocks Claude completion calls when no sidebar Anthropic API key is entered"
-  },
-  {
-   "class": "external_account_required",
-   "unit": ".",
-   "what": "persisting user feedback to Trubrics requires a Trubrics account (TRUBRICS_EMAIL and TRUBRICS_PASSWORD in st.secrets)",
-   "why": "pages/5_Chat_with_user_feedback.py:53-64 calls trubrics.init and trubrics.save only when TRUBRICS_EMAIL is present in Streamlit secrets"
-  },
-  {
-   "class": "outside_repository",
-   "unit": ".",
-   "what": "CI dependency installation, Chatbot.py smoke test, Ruff linting, and pytest invocation live inside streamlit/streamlit-app-action@v0.0.3",
-   "why": ".github/workflows/app-testing.yml:20 delegates execution to an external GitHub Action outside this checkout"
-  },
-  {
-   "class": "other_kind",
-   "unit": ".",
-   "what": "linting, formatting, and type-checking tools declared in .pre-commit-config.yaml:5-12 (check-yaml, end-of-file-fixer, trailing-whitespace, ruff, ruff-format), .ruff.toml, and requirements-dev.txt:1-3 (black, mypy, pre-commit)",
-   "why": "linting, formatting, and static type checks are outside the five command kinds"
-  },
-  {
-   "class": "not_established",
-   "unit": ".",
-   "what": "README.md:40 documents setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but no Python source file reads OPENAI_API_KEY from environment or st.secrets",
-   "why": "all five OpenAI pages take the API key solely from sidebar st.text_input widgets and stop when the input is empty"
-  }
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "streamlit-llm-examples",
+  "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "requirements-dev.txt:5",
+      "has": "pytest",
+      "configured_in": ".github/workflows/app-testing.yml:24",
+      "evidence": [
+        "app_test.py:29",
+        "app_test.py:47"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements-dev.txt"
+          ],
+          "declared_in": "requirements-dev.txt:1"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "app_test.py",
+            "at": "app_test.py:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/app-testing.yml:19"
+          }
+        ]
+      },
+      "what": "Runs the headless Streamlit AppTest suite for Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI calls.",
+      "note": "CI runs pytest indirectly inside streamlit/streamlit-app-action@v0.0.3 with pytest-args: -v --junit-xml=test-results.xml (.github/workflows/app-testing.yml:20-24). No API keys or external network calls are needed because OpenAI clients are patched.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "--user",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:26",
+      "has": "pip3 install --user -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": ".devcontainer/devcontainer.json:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".devcontainer/devcontainer.json:4"
+          }
+        ]
+      },
+      "what": "Installs runtime Python dependencies inside the devcontainer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "virtualenv",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:46",
+      "has": "virtualenv .venv",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/app-testing.yml:19"
+          }
+        ]
+      },
+      "what": "Creates a local Python virtual environment as documented in README.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:48",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "README.md:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/app-testing.yml:19"
+          }
+        ]
+      },
+      "what": "Installs runtime Python dependencies locally as documented in README.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements-dev.txt"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "requirements-dev.txt:1",
+      "has": "black==23.3.0",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements-dev.txt",
+            "at": "requirements-dev.txt:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/app-testing.yml:19"
+          }
+        ]
+      },
+      "what": "Installs development and test dependencies (pytest, black, mypy, pre-commit, watchdog).",
+      "note": "No file writes this pip command directly; requirements-dev.txt declares pytest and developer tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "streamlit",
+        "run",
+        "Chatbot.py",
+        "--server.enableCORS",
+        "false",
+        "--server.enableXsrfProtection",
+        "false"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:30",
+      "has": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false",
+      "port": 8501,
+      "port_in": ".devcontainer/devcontainer.json:22",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip3",
+            "install",
+            "--user",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".devcontainer/devcontainer.json:26"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip3 install --user -r requirements.txt",
+            "at": ".devcontainer/devcontainer.json:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".devcontainer/devcontainer.json:4"
+          }
+        ]
+      },
+      "what": "Starts the multipage Streamlit web application in the devcontainer on port 8501 with CORS and XSRF disabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "streamlit",
+        "run",
+        "Chatbot.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:49",
+      "has": "streamlit run Chatbot.py",
+      "port": 8501,
+      "port_in": ".devcontainer/devcontainer.json:22",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:48"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "README.md:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/app-testing.yml:19"
+          }
+        ]
+      },
+      "what": "Starts the multipage Streamlit web application locally as documented in README.md.",
+      "note": "Port 8501 is Streamlit's default and is declared in .devcontainer/devcontainer.json:22. This single process serves the entire system (Chatbot.py plus pages/1_File_Q&A.py through pages/5_Chat_with_user_feedback.py).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "-m",
+        "streamlit",
+        "run",
+        "Chatbot.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8501,
+      "port_in": ".devcontainer/devcontainer.json:22",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:48"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": "README.md:48"
+          }
+        ],
+        "tools": [
+          {
+            "name": "debugpy",
+            "at": ".devcontainer/devcontainer.json:15"
+          }
+        ]
+      },
+      "rests_on": [
+        "Chatbot.py:2",
+        "requirements.txt:1",
+        "README.md:49",
+        ".devcontainer/devcontainer.json:22"
+      ],
+      "why": "No debug configuration is declared; debugpy is the documented Python attach convention wrapping the Streamlit CLI entry module.",
+      "what": "Starts the Streamlit web application under debugpy listening for debugger attachment on port 5678.",
+      "note": "debugpy is not listed in requirements.txt or requirements-dev.txt and must be installed separately.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "TRUBRICS_EMAIL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pages/5_Chat_with_user_feedback.py:53",
+        "pages/5_Chat_with_user_feedback.py:55"
+      ],
+      "required": false,
+      "feature": "saving user feedback to Trubrics",
+      "default_in": null,
+      "set_in": [],
+      "what": "Trubrics account email read from Streamlit st.secrets (for example .streamlit/secrets.toml) to enable logging thumbs feedback on page 5."
+    },
+    {
+      "name": "TRUBRICS_PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "pages/5_Chat_with_user_feedback.py:56",
+      "required": false,
+      "feature": "saving user feedback to Trubrics (required whenever TRUBRICS_EMAIL is set)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Trubrics account password read from Streamlit st.secrets alongside TRUBRICS_EMAIL to authenticate Trubrics feedback saves."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": null,
+      "external": "Openai",
+      "method": "api key",
+      "at": "Chatbot.py:5",
+      "has": "OpenAI API Key",
+      "also_in": [
+        "pages/2_Chat_with_search.py:9",
+        "pages/3_Langchain_Quickstart.py:7",
+        "pages/4_Langchain_PromptTemplate.py:7",
+        "pages/5_Chat_with_user_feedback.py:7"
+      ],
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "README.md:28"
+      },
+      "needed_for": [
+        "OpenAI chat conversation",
+        "Search-augmented chat",
+        "Quickstart text completion",
+        "Blog outline generation",
+        "Feedback-enabled chat conversation",
+        "User feedback submission to Trubrics"
+      ],
+      "what": "User-supplied OpenAI API key entered in the sidebar password input on five pages and validated by OpenAI on each request."
+    },
+    {
+      "interface": "File Q&A with Anthropic",
+      "unit": null,
+      "external": "Anthropic",
+      "method": "api key",
+      "at": "pages/1_File_Q&A.py:5",
+      "has": "Anthropic API Key",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Document question answering"
+      ],
+      "what": "User-supplied Anthropic API key entered in the sidebar password input on File Q&A with Anthropic and validated by Anthropic on completion requests."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "no browser or end-to-end UI tests drive the running Streamlit web interface on port 8501",
+      "why": "app_test.py uses Streamlit's headless in-process AppTest with mocked OpenAI clients and tests only Chatbot.py and pages/3_Langchain_Quickstart.py"
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": ".",
+      "what": "no isolated unit tests exist separately from AppTest page tests",
+      "why": "app_test.py runs full Streamlit page scripts through AppTest rather than unit-testing helper functions in isolation"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "live execution of the five OpenAI pages requires a real OpenAI API key",
+      "why": "Chatbot.py:19, pages/2_Chat_with_search.py:35, pages/3_Langchain_Quickstart.py:19, pages/4_Langchain_PromptTemplate.py:26, and pages/5_Chat_with_user_feedback.py:34 block API calls when no sidebar OpenAI API key is entered"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "live execution of File Q&A with Anthropic requires a real Anthropic API key",
+      "why": "pages/1_File_Q&A.py:17 blocks Claude completion calls when no sidebar Anthropic API key is entered"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "persisting user feedback to Trubrics requires a Trubrics account (TRUBRICS_EMAIL and TRUBRICS_PASSWORD in st.secrets)",
+      "why": "pages/5_Chat_with_user_feedback.py:53-64 calls trubrics.init and trubrics.save only when TRUBRICS_EMAIL is present in Streamlit secrets"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "CI dependency installation, Chatbot.py smoke test, Ruff linting, and pytest invocation live inside streamlit/streamlit-app-action@v0.0.3",
+      "why": ".github/workflows/app-testing.yml:20 delegates execution to an external GitHub Action outside this checkout"
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "linting, formatting, and type-checking tools declared in .pre-commit-config.yaml:5-12 (check-yaml, end-of-file-fixer, trailing-whitespace, ruff, ruff-format), .ruff.toml, and requirements-dev.txt:1-3 (black, mypy, pre-commit)",
+      "why": "linting, formatting, and static type checks are outside the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "README.md:40 documents setting OPENAI_API_KEY in Streamlit Community Cloud Secrets, but no Python source file reads OPENAI_API_KEY from environment or st.secrets",
+      "why": "all five OpenAI pages take the API key solely from sidebar st.text_input widgets and stop when the input is empty"
+    }
+  ]
 }

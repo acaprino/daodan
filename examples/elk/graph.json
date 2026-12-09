@@ -4,7 +4,7 @@
   "modules": [
     {
       "name": "@elk-zone/elk",
-      "kind": "npm-package",
+      "kind": "app",
       "root": ".",
       "tool": "pnpm",
       "manifest": "package.json",
@@ -125,12 +125,15 @@
         "declared_in": "package.json:10"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Elk, a nimble Mastodon web client built with Nuxt and Vue, with its Nitro server for sign-in and storage; it is also the root of the pnpm workspace."
+      "description": "Elk, a nimble Mastodon web client built with Nuxt and Vue, with its Nitro server for sign-in and storage; it is also the root of the pnpm workspace.",
+      "category": "module",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "elk-docs",
-      "kind": "npm-package",
+      "kind": "docs",
       "root": "docs",
       "tool": "pnpm",
       "manifest": "docs/package.json",
@@ -182,15 +185,16 @@
         }
       },
       "runnable": false,
-      "type": "docs",
-      "description": "The Elk documentation site, built with Nuxt and Docus."
+      "description": "The Elk documentation site, built with Nuxt and Docus.",
+      "category": "support",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@elk-zone/elk",
       "to": "elk-docs",
-      "kind": "generates",
+      "kind": "codegen",
       "at": "scripts/prepare-translation-status.ts:111",
       "via": "the prepare script of the root package writes docs/translation-status.json (not tracked), which the docs component TranslationState.vue imports",
       "declared_in": [
@@ -201,7 +205,7 @@
     {
       "from": "@elk-zone/elk",
       "to": "elk-docs",
-      "kind": "type import",
+      "kind": "dependency",
       "at": "scripts/prepare-translation-status.ts:1",
       "via": "import type { LocaleEntry } from '../docs/types'",
       "declared_in": [
@@ -211,7 +215,7 @@
     {
       "from": "elk-docs",
       "to": "@elk-zone/elk",
-      "kind": "workspace member",
+      "kind": "workspace-member",
       "at": "pnpm-workspace.yaml:82",
       "via": "docs is the only package of the pnpm workspace; one lockfile at the root holds both",
       "declared_in": [

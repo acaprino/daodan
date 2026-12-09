@@ -209,7 +209,8 @@ def current(manifest, *, recorded=None) -> dict:
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
     - `policy`: what a run may reach (`egress`) and the container engine (`container.unavailable`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
-      of the plan of the store (`plan(stored(store))`, `target` their `on`); those the steps 3–5 find in their fresh
+      of the plan of the store (`plan(stored(store))`, `target` their `on`, with `needs` when non-empty); those the
+      steps 3–5 find in their fresh
       records (`_found`: `recognize`, `model` and `entries` per source, with its `tools` and `network`, `explore` per
       app), else one for the step. The state, one of `ACTION_STATES`, comes from the step's `analyzer.*` events since
       it began (`fresh` is `skipped`) or the record; `not_possible`, with `cause` and `remedy`, from
@@ -567,8 +568,8 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
                  listed: dict | None = None) -> dict:
     """A node of the plan as an action: a reading's from the store; a resolver's or an observer's from its analyzer's
     events since its step began, `not_possible` when the need of each of its languages failed, or waiting for the hosts
-    its adapter asked for (the tool `egress.asking` names). An observer's carries its `alternatives` and `none_chosen`
-    (`listed`, `_listed`)."""
+    its adapter asked for (the tool `egress.asking` names). Carries `needs` when the node waits on upstream nodes.
+    An observer's carries its `alternatives` and `none_chosen` (`listed`, `_listed`)."""
     kind = NODE_KIND[node["step"]]
     state = {"state": "pending"}
     if node["step"] == READ_CODE:
@@ -584,7 +585,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
                      "remedy": _parser_install()}
         state = asked({node["adapter"]}) or state
     return _action(node["id"], node["step"], kind, node["on"], KINDS[kind][1] and node["container"], node["container"],
-                   {**state, **(listed or {})})
+                   {**state, **({"needs": list(node["needs"])} if node.get("needs") else {}), **(listed or {})})
 
 
 def _analyzer_state(event: dict) -> dict:

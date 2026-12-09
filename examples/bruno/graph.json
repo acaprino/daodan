@@ -40,8 +40,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "npm workspace root: the scripts, lint and Playwright end-to-end configuration of the Bruno packages."
+      "description": "npm workspace root: the scripts, lint and Playwright end-to-end configuration of the Bruno packages.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@usebruno/app",
@@ -65,7 +67,7 @@
         "redux-toolkit",
         "rsbuild",
         "rspack",
-        "tailwindcss",
+        "tailwind",
         "styled-components",
         "codemirror",
         "storybook",
@@ -84,8 +86,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The React user interface of Bruno, served by Rsbuild in development and loaded by the Electron window."
+      "description": "The React user interface of Bruno, served by Rsbuild in development and loaded by the Electron window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "bruno",
@@ -128,8 +134,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "webview",
-      "description": "The Electron desktop app of Bruno, an open-source API client for exploring and testing APIs."
+      "description": "The Electron desktop app of Bruno, an open-source API client for exploring and testing APIs.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "@usebruno/cli",
@@ -174,8 +184,10 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "cli",
-      "description": "The bru command line, which runs API collections from a terminal or a CI pipeline."
+      "description": "The bru command line, which runs API collections from a terminal or a CI pipeline.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "@usebruno/common",
@@ -201,8 +213,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Common utilities used across the Bruno app, Electron and CLI packages."
+      "description": "Common utilities used across the Bruno app, Electron and CLI packages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/converters",
@@ -229,8 +243,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Converts collections of other formats (Postman, Insomnia, OpenAPI) to and from Bruno collections."
+      "description": "Converts collections of other formats (Postman, Insomnia, OpenAPI) to and from Bruno collections.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/filestore",
@@ -256,8 +272,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Generic file storage and parsing of Bruno collections."
+      "description": "Generic file storage and parsing of Bruno collections.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/graphql-docs",
@@ -285,8 +303,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "GraphQL docs explorer React component forked from GraphiQL."
+      "description": "GraphQL docs explorer React component forked from GraphiQL.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/io",
@@ -312,8 +332,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Writes a converted collection to disk."
+      "description": "Writes a converted collection to disk.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/js",
@@ -341,8 +363,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The script, test, vars and assert runtimes of Bruno requests."
+      "description": "The script, test, vars and assert runtimes of Bruno requests.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/lang",
@@ -366,8 +390,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Language utilities to parse and write .bru files."
+      "description": "Language utilities to parse and write .bru files.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/mock-server",
@@ -392,8 +418,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Mock server runtime and workspace mock server storage, shared by the Bruno app and CLI."
+      "description": "Mock server runtime and workspace mock server storage, shared by the Bruno app and CLI.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/query",
@@ -418,8 +446,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Query of response data with deep navigation, filter and map support."
+      "description": "Query of response data with deep navigation, filter and map support.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/requests",
@@ -448,8 +478,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Request clients of Bruno (HTTP, gRPC, WebSocket) and their helpers."
+      "description": "Request clients of Bruno (HTTP, gRPC, WebSocket) and their helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/schema",
@@ -473,8 +505,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Yup schema definitions that validate collections and requests."
+      "description": "Yup schema definitions that validate collections and requests.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/schema-types",
@@ -492,8 +526,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript types for the Bruno schema."
+      "description": "TypeScript types for the Bruno schema.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/sqlite",
@@ -521,8 +557,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "SQLite storage for the Electron main process, compiled from TypeScript migrations and SQL statements."
+      "description": "SQLite storage for the Electron main process, compiled from TypeScript migrations and SQL statements.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/tests",
@@ -555,8 +593,10 @@
       },
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Local test servers (HTTP, GraphQL, WebSocket, gRPC) and fixture collections used to test the Bruno CLI and app."
+      "description": "Local test servers (HTTP, GraphQL, WebSocket, gRPC) and fixture collections used to test the Bruno CLI and app.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@usebruno/toml",
@@ -580,8 +620,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Thin wrapper over @iarna/toml to read and write TOML collections."
+      "description": "Thin wrapper over @iarna/toml to read and write TOML collections.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@usebruno/docs",
@@ -595,295 +637,332 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Placeholder package for generating hosted HTML documentation of a collection: only a manifest and a readme."
+      "description": "Placeholder package for generating hosted HTML documentation of a collection: only a manifest and a readme.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@usebruno/app",
       "to": "bruno",
-      "kind": "electron-ipc",
+      "kind": "ipc",
       "declared_in": [
         "packages/bruno-electron/src/preload.js:32",
         "packages/bruno-app/src/utils/network/index.js:52",
         "packages/bruno-electron/src/ipc/network/index.js:1398"
       ],
-      "note": "Renderer invokes 264 main-process IPC channels exposed via contextBridge in preload.js."
+      "note": "Renderer invokes 264 main-process IPC channels exposed via contextBridge in preload.js.",
+      "via": "electron-ipc"
     },
     {
       "from": "bruno",
       "to": "@usebruno/app",
-      "kind": "embedded-assets",
+      "kind": "embeds",
       "declared_in": [
         "packages/bruno-electron/src/utils/trusted-url.js:10",
         "scripts/build-electron.js:78"
       ],
-      "note": "Electron loads Rsbuild dev server on port 3000 in development and packaged packages/bruno-app/dist copied into packages/bruno-electron/web in production."
+      "note": "Electron loads Rsbuild dev server on port 3000 in development and packaged packages/bruno-app/dist copied into packages/bruno-electron/web in production.",
+      "via": "embedded-assets"
     },
     {
       "from": "@usebruno/app",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-app/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/app",
       "to": "@usebruno/graphql-docs",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-app/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/app",
       "to": "@usebruno/schema",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-app/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/converters",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/filestore",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/js",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/mock-server",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/requests",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/schema",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "bruno",
       "to": "@usebruno/sqlite",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-electron/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/converters",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/filestore",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/io",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/js",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/lang",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/cli",
       "to": "@usebruno/requests",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-cli/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/converters",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-converters/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/converters",
       "to": "@usebruno/schema",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-converters/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/converters",
       "to": "@usebruno/schema-types",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-converters/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/filestore",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-filestore/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/filestore",
       "to": "@usebruno/lang",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-filestore/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/filestore",
       "to": "@usebruno/schema-types",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-filestore/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/io",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-io/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/io",
       "to": "@usebruno/filestore",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-io/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/io",
       "to": "@usebruno/schema-types",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-io/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/js",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-js/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/js",
       "to": "@usebruno/query",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-js/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/js",
       "to": "@usebruno/requests",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-js/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/mock-server",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-mock-server/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/mock-server",
       "to": "@usebruno/filestore",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-mock-server/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     },
     {
       "from": "@usebruno/requests",
       "to": "@usebruno/common",
-      "kind": "workspace-dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/bruno-requests/package.json"
-      ]
+      ],
+      "via": "workspace-dependency"
     }
   ],
   "externals": [
@@ -1410,76 +1489,88 @@
   ],
   "external_calls": [
     {
-      "external": "Openai API",
       "at": "packages/bruno-electron/src/ipc/ai/providers.js:32",
       "method": "GET",
-      "url": "https://api.openai.com/v1/models"
+      "url": "https://api.openai.com/v1/models",
+      "to": "Openai API",
+      "caller": "packages/bruno-electron/src/ipc/ai/providers.js:32"
     },
     {
-      "external": "Anthropic API",
       "at": "packages/bruno-electron/src/ipc/ai/providers.js:43",
       "method": "GET",
-      "url": "https://api.anthropic.com/v1/models"
+      "url": "https://api.anthropic.com/v1/models",
+      "to": "Anthropic API",
+      "caller": "packages/bruno-electron/src/ipc/ai/providers.js:43"
     },
     {
-      "external": "GitHub Copilot and OAuth",
       "at": "packages/bruno-electron/src/utils/github-device-flow.js:33",
       "method": "POST",
-      "url": "https://github.com/login/device/code"
+      "url": "https://github.com/login/device/code",
+      "to": "GitHub Copilot and OAuth",
+      "caller": "packages/bruno-electron/src/utils/github-device-flow.js:33"
     },
     {
-      "external": "GitHub Copilot and OAuth",
       "at": "packages/bruno-electron/src/utils/github-device-flow.js:77",
       "method": "POST",
-      "url": "https://github.com/login/oauth/access_token"
+      "url": "https://github.com/login/oauth/access_token",
+      "to": "GitHub Copilot and OAuth",
+      "caller": "packages/bruno-electron/src/utils/github-device-flow.js:77"
     },
     {
-      "external": "GitHub Copilot and OAuth",
       "at": "packages/bruno-electron/src/ipc/ai/copilot.js:279",
       "method": "POST",
-      "url": "https://api.githubcopilot.com"
+      "url": "https://api.githubcopilot.com",
+      "to": "GitHub Copilot and OAuth",
+      "caller": "packages/bruno-electron/src/ipc/ai/copilot.js:279"
     },
     {
-      "external": "PostHog Analytics",
       "at": "packages/bruno-app/src/providers/App/useTelemetry.js:56",
       "method": "POST",
-      "url": "https://us.i.posthog.com"
+      "url": "https://us.i.posthog.com",
+      "to": "PostHog Analytics",
+      "caller": "packages/bruno-app/src/providers/App/useTelemetry.js:56"
     },
     {
-      "external": "Bruno App Info API",
       "at": "packages/bruno-electron/src/ipc/notifications.js:7",
       "method": "GET",
-      "url": "https://appinfo.usebruno.com"
+      "url": "https://appinfo.usebruno.com",
+      "to": "Bruno App Info API",
+      "caller": "packages/bruno-electron/src/ipc/notifications.js:7"
     },
     {
-      "external": "Remote OpenAPI Spec Host",
       "at": "packages/bruno-electron/src/ipc/openapi-sync.js:222",
       "method": "GET",
-      "url": "user-configured OpenAPI URL"
+      "url": "user-configured OpenAPI URL",
+      "to": "Remote OpenAPI Spec Host",
+      "caller": "packages/bruno-electron/src/ipc/openapi-sync.js:222"
     },
     {
-      "external": "Target API Server",
       "at": "packages/bruno-electron/src/ipc/network/index.js:1087",
       "method": "ANY",
-      "url": "user-configured request URL"
+      "url": "user-configured request URL",
+      "to": "Target API Server",
+      "caller": "packages/bruno-electron/src/ipc/network/index.js:1087"
     },
     {
-      "external": "Target API Server",
       "at": "packages/bruno-cli/src/runner/run-single-request.js:751",
       "method": "ANY",
-      "url": "user-configured request URL"
+      "url": "user-configured request URL",
+      "to": "Target API Server",
+      "caller": "packages/bruno-cli/src/runner/run-single-request.js:751"
     },
     {
-      "external": "Vault Secrets Server",
       "at": "packages/bruno-requests/src/utils/node-vault.ts:271",
       "method": "GET",
-      "url": "VAULT_ADDR/v1/*"
+      "url": "VAULT_ADDR/v1/*",
+      "to": "Vault Secrets Server",
+      "caller": "packages/bruno-requests/src/utils/node-vault.ts:271"
     },
     {
-      "external": "Apple Notary Service",
       "at": "packages/bruno-electron/notarize.js:23",
       "method": "POST",
-      "url": "Apple Notary API via @electron/notarize"
+      "url": "Apple Notary API via @electron/notarize",
+      "to": "Apple Notary Service",
+      "caller": "packages/bruno-electron/notarize.js:23"
     }
   ],
   "stores": {

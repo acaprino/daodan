@@ -241,5 +241,437 @@
   "service-from-config",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "Emby.Naming",
+   "kind": "dotnet-project",
+   "root": "Emby.Naming",
+   "manifest": "Emby.Naming/Emby.Naming.csproj",
+   "source_roots": [
+    "Emby.Naming"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Emby.Photos",
+   "kind": "dotnet-project",
+   "root": "Emby.Photos",
+   "manifest": "Emby.Photos/Emby.Photos.csproj",
+   "source_roots": [
+    "Emby.Photos"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Emby.Server.Implementations",
+   "kind": "dotnet-project",
+   "root": "Emby.Server.Implementations",
+   "manifest": "Emby.Server.Implementations/Emby.Server.Implementations.csproj",
+   "source_roots": [
+    "Emby.Server.Implementations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Api",
+   "kind": "dotnet-project",
+   "root": "Jellyfin.Api",
+   "manifest": "Jellyfin.Api/Jellyfin.Api.csproj",
+   "source_roots": [
+    "Jellyfin.Api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Data",
+   "kind": "dotnet-project",
+   "root": "Jellyfin.Data",
+   "manifest": "Jellyfin.Data/Jellyfin.Data.csproj",
+   "source_roots": [
+    "Jellyfin.Data"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Server",
+   "kind": "dotnet-project",
+   "root": "Jellyfin.Server",
+   "manifest": "Jellyfin.Server/Jellyfin.Server.csproj",
+   "source_roots": [
+    "Jellyfin.Server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Server.Implementations",
+   "kind": "dotnet-project",
+   "root": "Jellyfin.Server.Implementations",
+   "manifest": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj",
+   "source_roots": [
+    "Jellyfin.Server.Implementations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.Common",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.Common",
+   "manifest": "MediaBrowser.Common/MediaBrowser.Common.csproj",
+   "source_roots": [
+    "MediaBrowser.Common"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.Controller",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.Controller",
+   "manifest": "MediaBrowser.Controller/MediaBrowser.Controller.csproj",
+   "source_roots": [
+    "MediaBrowser.Controller"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.LocalMetadata",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.LocalMetadata",
+   "manifest": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj",
+   "source_roots": [
+    "MediaBrowser.LocalMetadata"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.MediaEncoding",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.MediaEncoding",
+   "manifest": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj",
+   "source_roots": [
+    "MediaBrowser.MediaEncoding"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.Model",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.Model",
+   "manifest": "MediaBrowser.Model/MediaBrowser.Model.csproj",
+   "source_roots": [
+    "MediaBrowser.Model"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.Providers",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.Providers",
+   "manifest": "MediaBrowser.Providers/MediaBrowser.Providers.csproj",
+   "source_roots": [
+    "MediaBrowser.Providers"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "MediaBrowser.XbmcMetadata",
+   "kind": "dotnet-project",
+   "root": "MediaBrowser.XbmcMetadata",
+   "manifest": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj",
+   "source_roots": [
+    "MediaBrowser.XbmcMetadata"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.CodeAnalysis",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.CodeAnalysis",
+   "manifest": "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj",
+   "source_roots": [
+    "src/Jellyfin.CodeAnalysis"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Database.Implementations",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Database/Jellyfin.Database.Implementations",
+   "manifest": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj",
+   "source_roots": [
+    "src/Jellyfin.Database/Jellyfin.Database.Implementations"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Database.Providers.Sqlite",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
+   "manifest": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj",
+   "source_roots": [
+    "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Drawing",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Drawing",
+   "manifest": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj",
+   "source_roots": [
+    "src/Jellyfin.Drawing"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Drawing.Skia",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Drawing.Skia",
+   "manifest": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj",
+   "source_roots": [
+    "src/Jellyfin.Drawing.Skia"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Extensions",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Extensions",
+   "manifest": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj",
+   "source_roots": [
+    "src/Jellyfin.Extensions"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.LiveTv",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.LiveTv",
+   "manifest": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj",
+   "source_roots": [
+    "src/Jellyfin.LiveTv"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.MediaEncoding.Hls",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.MediaEncoding.Hls",
+   "manifest": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj",
+   "source_roots": [
+    "src/Jellyfin.MediaEncoding.Hls"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.MediaEncoding.Keyframes",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.MediaEncoding.Keyframes",
+   "manifest": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj",
+   "source_roots": [
+    "src/Jellyfin.MediaEncoding.Keyframes"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Networking",
+   "kind": "dotnet-project",
+   "root": "src/Jellyfin.Networking",
+   "manifest": "src/Jellyfin.Networking/Jellyfin.Networking.csproj",
+   "source_roots": [
+    "src/Jellyfin.Networking"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Emby.Server.Implementations.Fuzz",
+   "kind": "dotnet-project",
+   "root": "fuzz/Emby.Server.Implementations.Fuzz",
+   "manifest": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj",
+   "source_roots": [
+    "fuzz/Emby.Server.Implementations.Fuzz"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Api.Fuzz",
+   "kind": "dotnet-project",
+   "root": "fuzz/Jellyfin.Api.Fuzz",
+   "manifest": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj",
+   "source_roots": [
+    "fuzz/Jellyfin.Api.Fuzz"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Api.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Api.Tests",
+   "manifest": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Api.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Common.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Common.Tests",
+   "manifest": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Common.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Controller.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Controller.Tests",
+   "manifest": "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Controller.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Drawing.Skia.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Drawing.Skia.Tests",
+   "manifest": "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Drawing.Skia.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Extensions.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Extensions.Tests",
+   "manifest": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Extensions.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.LiveTv.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.LiveTv.Tests",
+   "manifest": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.LiveTv.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.MediaEncoding.Hls.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.MediaEncoding.Hls.Tests",
+   "manifest": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.MediaEncoding.Hls.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.MediaEncoding.Keyframes.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.MediaEncoding.Keyframes.Tests",
+   "manifest": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.MediaEncoding.Keyframes.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.MediaEncoding.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.MediaEncoding.Tests",
+   "manifest": "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.MediaEncoding.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Model.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Model.Tests",
+   "manifest": "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Model.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Naming.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Naming.Tests",
+   "manifest": "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Naming.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Networking.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Networking.Tests",
+   "manifest": "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Networking.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Providers.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Providers.Tests",
+   "manifest": "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Providers.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Server.Implementations.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Server.Implementations.Tests",
+   "manifest": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Server.Implementations.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Server.Integration.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Server.Integration.Tests",
+   "manifest": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Server.Integration.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.Server.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.Server.Tests",
+   "manifest": "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.Server.Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin.XbmcMetadata.Tests",
+   "kind": "dotnet-project",
+   "root": "tests/Jellyfin.XbmcMetadata.Tests",
+   "manifest": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj",
+   "source_roots": [
+    "tests/Jellyfin.XbmcMetadata.Tests"
+   ],
+   "depends_on": []
+  }
  ]
 }

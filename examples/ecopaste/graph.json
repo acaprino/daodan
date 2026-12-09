@@ -41,8 +41,12 @@
         "TypeScript"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview."
+      "description": "React and Vite front end of the EcoPaste clipboard manager, shown in the Tauri webview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "EcoPaste",
@@ -71,17 +75,22 @@
         "clipboard-rs"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview."
+      "description": "Rust Tauri application of EcoPaste that watches the system clipboard, stores history in SQLite and hosts the webview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "eco-paste",
       "to": "EcoPaste",
-      "kind": "invoke",
+      "kind": "dependency",
       "at": "src/commands/index.ts:832",
-      "what": "Typed frontend wrappers invoke Tauri handlers."
+      "what": "Typed frontend wrappers invoke Tauri handlers.",
+      "via": "invoke"
     }
   ],
   "externals": [

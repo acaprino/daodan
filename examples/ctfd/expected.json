@@ -143,5 +143,37 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "ctfd",
+   "kind": "python-package",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "admin",
+   "kind": "npm-package",
+   "root": "CTFd/themes/admin",
+   "manifest": "CTFd/themes/admin/package.json",
+   "source_roots": [
+    "CTFd/themes/admin"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "core-beta",
+   "kind": "npm-package",
+   "root": "CTFd/themes/core",
+   "manifest": "CTFd/themes/core/package.json",
+   "source_roots": [
+    "CTFd/themes/core"
+   ],
+   "depends_on": []
+  }
  ]
 }

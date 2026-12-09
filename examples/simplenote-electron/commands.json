@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -49,7 +49,7 @@
     },
     {
       "kind": "tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -66,7 +66,7 @@
     },
     {
       "kind": "tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -83,7 +83,7 @@
     },
     {
       "kind": "tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npx",
@@ -103,7 +103,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         ".buildkite/commands/install_node_dependencies.sh"
@@ -137,7 +137,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -162,7 +162,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -177,7 +177,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -198,7 +198,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -222,7 +222,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "git",
@@ -240,7 +240,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -283,7 +283,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -312,7 +312,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "bundle",
@@ -336,7 +336,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "bundle",
@@ -385,7 +385,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "simplenote",
+      "unit": "simplenote@vip",
       "root": "vip",
       "argv": [
         "npm",
@@ -400,7 +400,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -436,7 +436,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npm",
@@ -452,7 +452,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -482,7 +482,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "npx",
@@ -515,7 +515,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -587,7 +587,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -603,7 +603,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -666,7 +666,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -682,7 +682,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -732,7 +732,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -748,7 +748,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -763,7 +763,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -778,7 +778,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "root": ".",
       "argv": [
         "make",
@@ -793,7 +793,7 @@
     },
     {
       "kind": "builds",
-      "unit": "simplenote",
+      "unit": "simplenote@vip",
       "root": "vip",
       "argv": [
         "npm",
@@ -851,7 +851,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Simplenote renderer",
       "root": ".",
       "argv": [
@@ -882,7 +882,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Simplenote renderer",
       "root": ".",
       "argv": [
@@ -913,7 +913,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": [
@@ -931,7 +931,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": [
@@ -961,7 +961,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": [
@@ -996,7 +996,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Simplenote renderer",
       "root": ".",
       "argv": [
@@ -1022,7 +1022,7 @@
     },
     {
       "kind": "starts",
-      "unit": "simplenote",
+      "unit": "simplenote@vip",
       "interface": "VIP web server",
       "root": "vip",
       "argv": [
@@ -1050,7 +1050,7 @@
     },
     {
       "kind": "debug",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": [],
@@ -1074,7 +1074,7 @@
     },
     {
       "kind": "debug",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": [
@@ -1094,7 +1094,7 @@
     },
     {
       "kind": "debug",
-      "unit": "simplenote",
+      "unit": "simplenote@vip",
       "interface": "VIP web server",
       "root": "vip",
       "argv": [
@@ -1121,7 +1121,7 @@
       "name": "NODE_ENV",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "tests",
@@ -1173,7 +1173,7 @@
       "name": "DEV_SERVER",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts",
@@ -1196,7 +1196,7 @@
       "name": "HOST",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts"
@@ -1211,7 +1211,7 @@
       "name": "PORT",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts",
@@ -1230,7 +1230,7 @@
       "name": "SOURCEMAP",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "builds"
@@ -1246,7 +1246,7 @@
       "name": "LOG_LEVEL",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts",
@@ -1262,7 +1262,7 @@
       "name": "APPIMAGE",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts"
@@ -1278,7 +1278,7 @@
       "name": "ELECTRON_ENABLE_LOGGING",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "starts",
@@ -1301,7 +1301,7 @@
       "name": "SKIP_BUILD",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "builds",
@@ -1333,7 +1333,7 @@
       "name": "BUILDKITE_TAG",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1349,7 +1349,7 @@
       "name": "PUBLISH",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "builds",
@@ -1370,7 +1370,7 @@
       "name": "SECRETS_ENCRYPTION_KEY",
       "secret": true,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "prepares",
@@ -1386,8 +1386,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
       "secret": true,
       "units": [
-        "simplenote",
-        "."
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1411,8 +1410,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
       "secret": true,
       "units": [
-        "simplenote",
-        "."
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1436,8 +1434,7 @@
       "name": "APP_STORE_CONNECT_API_KEY_KEY",
       "secret": true,
       "units": [
-        "simplenote",
-        "."
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1461,7 +1458,7 @@
       "name": "MATCH_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -1483,7 +1480,7 @@
       "name": "MATCH_S3_ACCESS_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -1505,7 +1502,7 @@
       "name": "MATCH_S3_SECRET_ACCESS_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "prepares",
@@ -1527,7 +1524,7 @@
       "name": "SIGNTOOL_PATH",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1545,7 +1542,7 @@
       "name": "AZURE_CODE_SIGNING_DLIB",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1560,7 +1557,7 @@
       "name": "AZURE_METADATA_JSON",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1575,7 +1572,7 @@
       "name": "AZURE_TIMESTAMP_SERVER",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1590,7 +1587,7 @@
       "name": "FASTLANE_USER",
       "secret": false,
       "units": [
-        "."
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -1611,7 +1608,7 @@
       "name": "CI",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "prepares",
@@ -1630,7 +1627,7 @@
       "name": "HOME",
       "secret": false,
       "units": [
-        "simplenote"
+        "simplenote@."
       ],
       "used_for": [
         "release"
@@ -1816,57 +1813,63 @@
   "gaps": [
     {
       "class": "no_ui_tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "No automated browser or Electron E2E UI tests exist for the desktop or web interfaces",
       "why": "All 26 Jest tests run under jsdom; manual verification uses TESTING-CHECKLIST.md."
     },
     {
       "class": "no_tests",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "The vip/ web server module has no tests",
       "why": "vip/ contains only package.json and the 9-line Express static host vip/webapp/index.js."
     },
     {
       "class": "other_kind",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf)",
       "why": "Lint, format, deploy, and secret-encryption commands are outside the five command kinds."
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@bundler",
       "what": "RuboCop Ruby linting (configured by Gemfile and .rubocop.yml)",
       "why": "Linting is outside the five command kinds."
     },
     {
       "class": "no_test_account",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "No seeded or self-registerable test account is available for local exploration",
       "why": "README.md:9 and AGENTS.md:37 note that local development requires a pre-existing account on Automattic's test server or decrypted production credentials because email-first signup cannot create accounts in the test database."
     },
     {
       "class": "external_account_required",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "Real Simperium, Simplenote backend, WordPress.com, Apple Developer, AWS S3, and Azure Artifact Signing accounts",
       "why": "Authentication, real-time note sync, macOS signing/notarization, and Windows code signing all rely on external Automattic and cloud accounts."
     },
     {
       "class": "secret_in_source",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "Development Simperium credentials in config.json (app_id, app_key), inline config JSON in bin/deploy.sh:46, and hardcoded Sentry DSN in lib/state/analytics/middleware.ts:64",
       "why": "Values in config.json were never inspected or copied; only key names and file locations are cited."
     },
     {
       "class": "outside_repository",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "Buildkite plugin automattic/a8c-ci-toolkit scripts (install_gems, setup_azure_trusted_signing.ps1), ~/.a8c-apps/simplenote-electron.env, and external App Engine host app.simplenote.com",
       "why": "Referenced by CI, after_sign_hook.js, fastlane/Fastfile, and lib/boot.ts but defined outside this checkout."
     },
     {
       "class": "not_established",
-      "unit": "simplenote",
+      "unit": "simplenote@.",
       "what": "System-level packaging prerequisites across OSes (rpm, icnsutils on Linux; mono, wine, makensis on macOS for Windows; Chocolatey make on Windows)",
       "why": "Documented in README.md:42, docs/packaging.md, and .buildkite/commands/package_windows.ps1:14 as host prerequisites outside the npm/Bundler manifests."
+    },
+    {
+      "class": "no_tests",
+      "unit": "simplenote@vip",
+      "what": "No dedicated tests command declared for simplenote@vip.",
+      "why": "Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared."
     }
   ]
 }

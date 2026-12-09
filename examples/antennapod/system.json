@@ -8,488 +8,895 @@
   {
    "name": "AntennaPod",
    "type": "altro",
-   "members": ["app", "app-wearos", "event", "model", "system", "net", "parser", "playback", "storage", "ui", "scripts", "config", "gradle", ".github", "build.gradle", "settings.gradle", "common.gradle", "playFlavor.gradle", "mockitoAgent.gradle", "gradle.properties"],
+   "members": [
+    "app",
+    "app-wearos",
+    "event",
+    "model",
+    "system",
+    "net",
+    "parser",
+    "playback",
+    "storage",
+    "ui",
+    "scripts",
+    "config",
+    "gradle",
+    ".github",
+    "build.gradle",
+    "settings.gradle",
+    "common.gradle",
+    "playFlavor.gradle",
+    "mockitoAgent.gradle",
+    "gradle.properties"
+   ],
    "what": "Open-source podcast manager for Android phones, tablets, Android Auto, and Wear OS: a 38-project Gradle build covering podcast discovery, RSS/Atom parsing, episode downloads, Media3 and Google Cast playback, gPodder.net and Nextcloud sync, SQLite storage, and CI automation.",
    "proof": [
-    {"at": "settings.gradle:19", "has": "include ':app'"},
-    {"at": "settings.gradle:20", "has": "include ':app-wearos'"}
+    {
+     "at": "settings.gradle:19",
+     "has": "include ':app'"
+    },
+    {
+     "at": "settings.gradle:20",
+     "has": "include ':app-wearos'"
+    }
    ]
   },
   {
    "name": "Android app",
    "type": "applicazione",
    "inside": "AntennaPod",
-   "on": ["Android phone or tablet"],
-   "members": ["app", "ui", "event", "model", "system"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app",
+    "ui",
+    "event",
+    "model",
+    "system"
+   ],
    "what": "The main Java Android application hosting screens for home, queue, subscriptions, discovery, audio/video playback, settings, statistics, Echo recap, home-screen widget, and the Play-flavor Wear OS message listener.",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java:12", "has": "public class PodcastApp extends Application"},
-    {"at": "app/src/main/AndroidManifest.xml:31", "has": "de.danoeh.antennapod.PodcastApp"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java:12",
+     "has": "public class PodcastApp extends Application"
+    },
+    {
+     "at": "app/src/main/AndroidManifest.xml:31",
+     "has": "de.danoeh.antennapod.PodcastApp"
+    }
    ]
   },
   {
    "name": "Wear OS companion app",
    "type": "applicazione",
    "inside": "AntennaPod",
-   "on": ["Wear OS watch"],
-   "members": ["app-wearos", "net/sync/wear-interface"],
+   "on": [
+    "Wear OS watch"
+   ],
+   "members": [
+    "app-wearos",
+    "net/sync/wear-interface"
+   ],
    "what": "Non-standalone Kotlin and Jetpack Compose Wear OS companion application that browses subscriptions, queue, downloads, and episodes from the paired phone and remotely controls playback over the Wearable MessageClient.",
    "proof": [
-    {"at": "app-wearos/src/main/AndroidManifest.xml:4", "has": "android.hardware.type.watch"},
-    {"at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:41", "has": "class MainListActivity : ComponentActivity()"}
+    {
+     "at": "app-wearos/src/main/AndroidManifest.xml:4",
+     "has": "android.hardware.type.watch"
+    },
+    {
+     "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:41",
+     "has": "class MainListActivity : ComponentActivity()"
+    }
    ]
   },
   {
    "name": "Playback engine",
    "type": "servizio o API",
    "inside": "AntennaPod",
-   "on": ["Android phone or tablet"],
-   "members": ["playback"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "playback"
+   ],
    "what": "Background media playback layer combining AndroidX Media3 ExoPlayer, MediaLibraryService for Android Auto and lockscreen controls, hardware media-button handling, and Play-flavor Google Cast support.",
    "proof": [
-    {"at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:89", "has": "public class Media3PlaybackService extends MediaLibraryService"}
+    {
+     "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:89",
+     "has": "public class Media3PlaybackService extends MediaLibraryService"
+    }
    ]
   },
   {
    "name": "Download and feed service",
    "type": "servizio o API",
    "inside": "AntennaPod",
-   "on": ["Android phone or tablet"],
-   "members": ["net/download", "net/common", "net/ssl", "parser"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "net/download",
+    "net/common",
+    "net/ssl",
+    "parser"
+   ],
    "what": "Networking, TLS provider setup, RSS/Atom/media/transcript parsing, scheduled and manual feed refresh, local-folder feed scanning, and episode download and auto-download management.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:49", "has": "public class FeedUpdateWorker extends Worker"},
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:45", "has": "public class EpisodeDownloadWorker extends Worker"}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:49",
+     "has": "public class FeedUpdateWorker extends Worker"
+    },
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:45",
+     "has": "public class EpisodeDownloadWorker extends Worker"
+    }
    ]
   },
   {
    "name": "Discovery client",
    "type": "funzionalità",
    "inside": "AntennaPod",
-   "members": ["net/discovery"],
+   "members": [
+    "net/discovery"
+   ],
    "what": "Directory search and top-chart clients for Apple Podcasts (iTunes), PodcastIndex, and fyyd.",
    "proof": [
-    {"at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24", "has": "https://itunes.apple.com/search"},
-    {"at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29", "has": "https://api.podcastindex.org/api/1.0/search/byterm"}
+    {
+     "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+     "has": "https://itunes.apple.com/search"
+    },
+    {
+     "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29",
+     "has": "https://api.podcastindex.org/api/1.0/search/byterm"
+    }
    ]
   },
   {
    "name": "Synchronization engine",
    "type": "servizio o API",
    "inside": "AntennaPod",
-   "on": ["Android phone or tablet"],
-   "members": ["net/sync/service", "net/sync/service-interface", "net/sync/gpoddernet"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "net/sync/service",
+    "net/sync/service-interface",
+    "net/sync/gpoddernet"
+   ],
    "what": "Two-way subscription and episode-action synchronization queue and WorkManager worker supporting gPodder.net and Nextcloud GPodder Sync.",
    "proof": [
-    {"at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:54", "has": "public class SyncService extends Worker"}
+    {
+     "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:54",
+     "has": "public class SyncService extends Worker"
+    }
    ]
   },
   {
    "name": "Podcast database",
    "type": "database",
    "inside": "AntennaPod",
-   "on": ["Android phone or tablet"],
-   "members": ["storage/database", "storage/database-maintenance-service"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "storage/database",
+    "storage/database-maintenance-service"
+   ],
    "what": "Local SQLite database (Antennapod.db) holding feeds, episodes, media metadata, queue order, chapters, favorites, and download logs, with reader/writer DAOs and periodic maintenance.",
    "proof": [
-    {"at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:57", "has": "DATABASE_NAME = \"Antennapod.db\""}
+    {
+     "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:57",
+     "has": "DATABASE_NAME = \"Antennapod.db\""
+    }
    ]
   },
   {
    "name": "Preferences and import/export storage",
    "type": "funzionalità",
    "inside": "AntennaPod",
-   "members": ["storage/preferences", "storage/importexport"],
+   "members": [
+    "storage/preferences",
+    "storage/importexport"
+   ],
    "what": "SharedPreferences wrappers for user, playback, sleep-timer, and sync settings plus OPML/HTML/favorites/SQLite import, export, and Android Backup Agent support.",
    "proof": [
-    {"at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:42", "has": "public abstract class UserPreferences"},
-    {"at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:24", "has": "exportToDocument"}
+    {
+     "at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:42",
+     "has": "public abstract class UserPreferences"
+    },
+    {
+     "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:24",
+     "has": "exportToDocument"
+    }
    ]
   },
   {
    "name": "Build, CI and helper scripts",
    "type": "altro",
    "inside": "AntennaPod",
-   "members": [".github", "scripts", "config", "gradle", "build.gradle", "settings.gradle", "common.gradle", "playFlavor.gradle", "mockitoAgent.gradle", "gradle.properties"],
+   "members": [
+    ".github",
+    "scripts",
+    "config",
+    "gradle",
+    "build.gradle",
+    "settings.gradle",
+    "common.gradle",
+    "playFlavor.gradle",
+    "mockitoAgent.gradle",
+    "gradle.properties"
+   ],
    "what": "Gradle build scripts, version catalog, Checkstyle/SpotBugs/ktlint configs, GitHub Actions CI and issue/PR workflows, and maintainer scripts for screenshots, contributors, and changelogs.",
    "proof": [
-    {"at": ".github/workflows/checks.yml:1", "has": "name: Checks"},
-    {"at": "gradle/libs.versions.toml:1", "has": "[versions]"}
+    {
+     "at": ".github/workflows/checks.yml:1",
+     "has": "name: Checks"
+    },
+    {
+     "at": "gradle/libs.versions.toml:1",
+     "has": "[versions]"
+    }
    ]
   },
-
   {
    "name": "Main screen and navigation",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/main/java/de/danoeh/antennapod/activity/SplashActivity.java", "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java", "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer", "app/src/main/java/de/danoeh/antennapod/ui/screen/home"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/main/java/de/danoeh/antennapod/activity/SplashActivity.java",
+    "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/home"
+   ],
    "what": "Launcher entry activity, main navigation container with drawer/bottom bar, and customizable Home screen sections (Queue, Inbox, Subscriptions, Downloads, Surprise).",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:477", "has": "public void loadFragment(String tag, Bundle args)"},
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/HomeFragment.java:48", "has": "public class HomeFragment extends Fragment"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:477",
+     "has": "public void loadFragment(String tag, Bundle args)"
+    },
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/HomeFragment.java:48",
+     "has": "public class HomeFragment extends Fragment"
+    }
    ]
   },
   {
    "name": "Subscriptions and episode lists",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions", "app/src/main/java/de/danoeh/antennapod/ui/screen/feed", "app/src/main/java/de/danoeh/antennapod/ui/screen/episode", "app/src/main/java/de/danoeh/antennapod/ui/screen/queue", "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java", "app/src/main/java/de/danoeh/antennapod/ui/screen/download", "app/src/main/java/de/danoeh/antennapod/actionbutton"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/feed",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/episode",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/queue",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/download",
+    "app/src/main/java/de/danoeh/antennapod/actionbutton"
+   ],
    "what": "Screens for subscribed feeds, per-feed episode lists, episode details, playback queue, downloads, and episode action buttons (play, stream, download).",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java:79", "has": "public class QueueFragment extends Fragment"},
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionFragment.java:60", "has": "public class SubscriptionFragment extends Fragment"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java:79",
+     "has": "public class QueueFragment extends Fragment"
+    },
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionFragment.java:60",
+     "has": "public class SubscriptionFragment extends Fragment"
+    }
    ]
   },
   {
    "name": "Podcast search and discovery screen",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java", "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview", "ui/discovery"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java",
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview",
+    "ui/discovery"
+   ],
    "what": "Add Podcast hub, country top-chart discovery grid, directory search screen, and online feed preview and subscription activity (including deep links and feed Basic auth dialog).",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96", "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"},
-    {"at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java:185", "has": "ItunesTopListLoader loader = new ItunesTopListLoader"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96",
+     "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"
+    },
+    {
+     "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java:185",
+     "has": "ItunesTopListLoader loader = new ItunesTopListLoader"
+    }
    ]
   },
   {
    "name": "Audio and video player screen",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/main/java/de/danoeh/antennapod/ui/screen/playback", "ui/chapters", "ui/transcript"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/playback",
+    "ui/chapters",
+    "ui/transcript"
+   ],
    "what": "Bottom-sheet audio player with cover, show notes, chapters, transcripts, sleep timer, and speed controls, plus picture-in-picture video player activity.",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java:79", "has": "public class AudioPlayerFragment extends Fragment"},
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java:55", "has": "public class Media3VideoPlayerActivity extends AppCompatActivity"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java:79",
+     "has": "public class AudioPlayerFragment extends Fragment"
+    },
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java:55",
+     "has": "public class Media3VideoPlayerActivity extends AppCompatActivity"
+    }
    ]
   },
   {
    "name": "Settings and synchronization screen",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/main/java/de/danoeh/antennapod/ui/screen/preferences", "ui/preferences", "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences",
+    "ui/preferences",
+    "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java"
+   ],
    "what": "Preferences activity hosting playback, downloads, UI, parental-control, import/export, OPML import, and gPodder.net/Nextcloud synchronization authentication dialogs.",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/PreferenceActivity.java:32", "has": "public class PreferenceActivity extends ToolbarActivity"},
-    {"at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/SynchronizationPreferencesFragment.java:39", "has": "public class SynchronizationPreferencesFragment"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/PreferenceActivity.java:32",
+     "has": "public class PreferenceActivity extends ToolbarActivity"
+    },
+    {
+     "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/SynchronizationPreferencesFragment.java:39",
+     "has": "public class SynchronizationPreferencesFragment"
+    }
    ]
   },
   {
    "name": "Statistics and Echo screen",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["ui/statistics", "ui/echo"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "ui/statistics",
+    "ui/echo"
+   ],
    "what": "Listening statistics charts across feeds and months, plus the annual AntennaPod Echo recap slides.",
    "proof": [
-    {"at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:59", "has": "public View onCreateView"},
-    {"at": "ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java:48", "has": "protected void onCreate"}
+    {
+     "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:59",
+     "has": "public View onCreateView"
+    },
+    {
+     "at": "ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java:48",
+     "has": "protected void onCreate"
+    }
    ]
   },
   {
    "name": "Home screen widget",
    "type": "schermata",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["ui/widget"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "ui/widget"
+   ],
    "what": "Configurable Android home-screen AppWidget showing current episode art and playback controls, updated asynchronously by WidgetUpdaterWorker.",
    "proof": [
-    {"at": "ui/widget/src/main/AndroidManifest.xml:16", "has": "android:name=\".PlayerWidget\""},
-    {"at": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:17", "has": "public class WidgetUpdaterWorker extends Worker"}
+    {
+     "at": "ui/widget/src/main/AndroidManifest.xml:16",
+     "has": "android:name=\".PlayerWidget\""
+    },
+    {
+     "at": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:17",
+     "has": "public class WidgetUpdaterWorker extends Worker"
+    }
    ]
   },
   {
    "name": "Phone Wear OS listener",
    "type": "servizio o API",
    "inside": "Android app",
-   "on": ["Android phone or tablet"],
-   "members": ["app/src/play/java/de/danoeh/antennapod/WearListenerService.java"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java"
+   ],
    "what": "Play-flavor WearableListenerService on the phone that answers watch data requests from SQLite and forwards watch play/pause/skip commands to Media3PlaybackService.",
    "proof": [
-    {"at": "app/src/play/AndroidManifest.xml:10", "has": "android:name=\".WearListenerService\""},
-    {"at": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:65", "has": "public void onMessageReceived(MessageEvent event)"}
+    {
+     "at": "app/src/play/AndroidManifest.xml:10",
+     "has": "android:name=\".WearListenerService\""
+    },
+    {
+     "at": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:65",
+     "has": "public void onMessageReceived(MessageEvent event)"
+    }
    ]
   },
-
   {
    "name": "Watch browse and playback screens",
    "type": "schermata",
    "inside": "Wear OS companion app",
-   "on": ["Wear OS watch"],
-   "members": ["app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt", "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListActivity.kt", "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeListActivity.kt", "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeDetailActivity.kt", "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeActionsActivity.kt"],
+   "on": [
+    "Wear OS watch"
+   ],
+   "members": [
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListActivity.kt",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeListActivity.kt",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeDetailActivity.kt",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeActionsActivity.kt"
+   ],
    "what": "Wear OS Compose activities displaying now-playing status, subscriptions, queue, downloads, episode lists, episode details, and remote playback actions.",
    "proof": [
-    {"at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:42", "has": "override fun onCreate(savedInstanceState: Bundle?)"},
-    {"at": "app-wearos/src/main/AndroidManifest.xml:23", "has": "de.danoeh.antennapod.wearos.MainListActivity"}
+    {
+     "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:42",
+     "has": "override fun onCreate(savedInstanceState: Bundle?)"
+    },
+    {
+     "at": "app-wearos/src/main/AndroidManifest.xml:23",
+     "has": "de.danoeh.antennapod.wearos.MainListActivity"
+    }
    ]
   },
   {
    "name": "Watch Wear OS sync service",
    "type": "servizio o API",
    "inside": "Wear OS companion app",
-   "on": ["Wear OS watch"],
-   "members": ["app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync", "net/sync/wear-interface"],
+   "on": [
+    "Wear OS watch"
+   ],
+   "members": [
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync",
+    "net/sync/wear-interface"
+   ],
    "what": "Watch-side Wearable message sender, listener service, in-memory WearDataRepository, and shared binary serializer for WearDataPaths messages.",
    "proof": [
-    {"at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt:18", "has": "Wearable.getMessageClient(context).sendMessage"},
-    {"at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:10", "has": "override fun onMessageReceived(event: MessageEvent)"}
+    {
+     "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt:18",
+     "has": "Wearable.getMessageClient(context).sendMessage"
+    },
+    {
+     "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:10",
+     "has": "override fun onMessageReceived(event: MessageEvent)"
+    }
    ]
   },
-
   {
    "name": "Media3 playback service",
    "type": "servizio o API",
    "inside": "Playback engine",
-   "on": ["Android phone or tablet"],
-   "members": ["playback/service", "playback/base"],
+   "on": [
+    "Android phone or tablet"
+   ],
+   "members": [
+    "playback/service",
+    "playback/base"
+   ],
    "what": "Foreground MediaLibraryService running ExoPlayer, managing playback state, sleep timers, playback history, queue advancement, and Android Auto MediaBrowser browsing.",
    "proof": [
-    {"at": "playback/service/src/main/AndroidManifest.xml:21", "has": "de.danoeh.antennapod.playback.service.Media3PlaybackService"},
-    {"at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:123", "has": "exoPlayer = ExoPlayerUtils.buildPlayer(this)"}
+    {
+     "at": "playback/service/src/main/AndroidManifest.xml:21",
+     "has": "de.danoeh.antennapod.playback.service.Media3PlaybackService"
+    },
+    {
+     "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:123",
+     "has": "exoPlayer = ExoPlayerUtils.buildPlayer(this)"
+    }
    ]
   },
   {
    "name": "Google Cast integration",
    "type": "funzionalità",
    "inside": "Playback engine",
-   "members": ["playback/cast"],
+   "members": [
+    "playback/cast"
+   ],
    "what": "Play-flavor Google Cast wrapper and CastOptionsProvider (stubbed in the free flavor) that wraps ExoPlayer with Media3 CastPlayer for remote playback on Chromecast devices.",
    "proof": [
-    {"at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:35", "has": "return new CastPlayer.Builder(context)"},
-    {"at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:18", "has": "public CastOptions getCastOptions"}
+    {
+     "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:35",
+     "has": "return new CastPlayer.Builder(context)"
+    },
+    {
+     "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:18",
+     "has": "public CastOptions getCastOptions"
+    }
    ]
   },
-
   {
    "name": "Scheduled feed update job",
    "type": "lavoro a orario",
    "inside": "Download and feed service",
-   "members": ["net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed"],
+   "members": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed"
+   ],
    "what": "When periodic refresh is enabled, WorkManager wakes the job hourly to check which feeds are due. The default feed refresh interval is 720 minutes. Manual one-time refresh is also supported. Due feeds are fetched via HttpDownloader or scanned from local folders, then stored in SQLite.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:49", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("},
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:64", "has": "public Result doWork()"}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:49",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    },
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:64",
+     "has": "public Result doWork()"
+    }
    ]
   },
   {
    "name": "Episode download worker",
    "type": "servizio o API",
    "inside": "Download and feed service",
-   "members": ["net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode"],
+   "members": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode"
+   ],
    "what": "WorkManager worker and AutoDownloadManager that download episode audio/video files with resume support, extract ID3/Vorbis chapters, and enforce cache cleanup.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:57", "has": "public Result doWork()"},
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/autodownload/AutoDownloadManagerImpl.java:39", "has": "public Future<?> autodownloadUndownloadedItems"}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:57",
+     "has": "public Result doWork()"
+    },
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/autodownload/AutoDownloadManagerImpl.java:39",
+     "has": "public Future<?> autodownloadUndownloadedItems"
+    }
    ]
   },
   {
    "name": "Feed and media parsers",
    "type": "funzionalità",
    "inside": "Download and feed service",
-   "members": ["parser/feed", "parser/media", "parser/transcript"],
+   "members": [
+    "parser/feed",
+    "parser/media",
+    "parser/transcript"
+   ],
    "what": "RSS 2.0, Atom, iTunes, Podcasting 2.0 namespace feed parser, ID3/Vorbis/MP4 chapter parser, and SRT/VTT/JSON transcript parsers.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/FeedParserTask.java:54", "has": "result = feedHandler.parseFeed(feed)"},
-    {"at": "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:76", "has": "TranscriptParser.parse("}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/FeedParserTask.java:54",
+     "has": "result = feedHandler.parseFeed(feed)"
+    },
+    {
+     "at": "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:76",
+     "has": "TranscriptParser.parse("
+    }
    ]
   },
   {
    "name": "Downloaded media files",
    "type": "filesystem",
    "inside": "Download and feed service",
-   "members": ["net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java"],
+   "members": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java"
+   ],
    "what": "Downloaded podcast audio and video files stored in app external/internal media storage for offline playback and chapter parsing.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140", "has": "out = new RandomAccessFile(destination, \"rw\")"}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140",
+     "has": "out = new RandomAccessFile(destination, \"rw\")"
+    }
    ]
   },
-
   {
    "name": "Sync worker",
    "type": "servizio o API",
    "inside": "Synchronization engine",
-   "members": ["net/sync/service"],
+   "members": [
+    "net/sync/service"
+   ],
    "what": "WorkManager SyncService and persistent queue storage that upload queued subscription and episode actions and reconcile remote changes with SQLite.",
    "proof": [
-    {"at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:67", "has": "public Result doWork()"},
-    {"at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SynchronizationQueueImpl.java:64", "has": "new OneTimeWorkRequest.Builder(SyncService.class)"}
+    {
+     "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:67",
+     "has": "public Result doWork()"
+    },
+    {
+     "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SynchronizationQueueImpl.java:64",
+     "has": "new OneTimeWorkRequest.Builder(SyncService.class)"
+    }
    ]
   },
   {
    "name": "gPodder and Nextcloud clients",
    "type": "funzionalità",
    "inside": "Synchronization engine",
-   "members": ["net/sync/gpoddernet"],
+   "members": [
+    "net/sync/gpoddernet"
+   ],
    "what": "OkHttp API clients for gPodder.net API v2 and Nextcloud GPodder Sync, including Nextcloud Login Flow v2 polling.",
    "proof": [
-    {"at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300", "has": "api/2/auth/%s/login.json"},
-    {"at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72", "has": "/index.php/login/v2"}
+    {
+     "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300",
+     "has": "api/2/auth/%s/login.json"
+    },
+    {
+     "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72",
+     "has": "/index.php/login/v2"
+    }
    ]
   },
-
   {
    "name": "Feed",
    "type": "entità",
    "inside": "Podcast database",
-   "on": ["Podcast database"],
-   "members": ["model/src/main/java/de/danoeh/antennapod/model/feed/Feed.java", "store:sqlite/Feeds"],
+   "on": [
+    "Podcast database"
+   ],
+   "members": [
+    "model/src/main/java/de/danoeh/antennapod/model/feed/Feed.java",
+    "store:sqlite"
+   ],
    "what": "Subscribed or previewed podcast feed record with URL, preferences, refresh state, and credentials.",
    "proof": [
-    {"at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:133", "has": "TABLE_NAME_FEEDS = \"Feeds\""}
+    {
+     "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:133",
+     "has": "TABLE_NAME_FEEDS = \"Feeds\""
+    }
    ]
   },
   {
    "name": "Episode",
    "type": "entità",
    "inside": "Podcast database",
-   "on": ["Podcast database"],
-   "members": ["model/src/main/java/de/danoeh/antennapod/model/feed/FeedItem.java", "model/src/main/java/de/danoeh/antennapod/model/feed/FeedMedia.java", "store:sqlite/FeedItems", "store:sqlite/FeedMedia", "store:sqlite/SimpleChapters", "store:sqlite/Favorites", "store:sqlite/DownloadLog"],
+   "on": [
+    "Podcast database"
+   ],
+   "members": [
+    "model/src/main/java/de/danoeh/antennapod/model/feed/FeedItem.java",
+    "model/src/main/java/de/danoeh/antennapod/model/feed/FeedMedia.java",
+    "store:sqlite"
+   ],
    "what": "Podcast episode metadata, downloadable media attachment, playback position, chapters, favorites, and download log entries.",
    "proof": [
-    {"at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:134", "has": "TABLE_NAME_FEED_ITEMS = \"FeedItems\""},
-    {"at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:136", "has": "TABLE_NAME_FEED_MEDIA = \"FeedMedia\""}
+    {
+     "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:134",
+     "has": "TABLE_NAME_FEED_ITEMS = \"FeedItems\""
+    },
+    {
+     "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:136",
+     "has": "TABLE_NAME_FEED_MEDIA = \"FeedMedia\""
+    }
    ]
   },
   {
    "name": "Queue",
    "type": "entità",
    "inside": "Podcast database",
-   "on": ["Podcast database"],
-   "members": ["storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java", "store:sqlite/Queue"],
+   "on": [
+    "Podcast database"
+   ],
+   "members": [
+    "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java",
+    "store:sqlite"
+   ],
    "what": "Ordered playback queue referencing FeedItems for sequential playback.",
    "proof": [
-    {"at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:138", "has": "TABLE_NAME_QUEUE = \"Queue\""}
+    {
+     "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:138",
+     "has": "TABLE_NAME_QUEUE = \"Queue\""
+    }
    ]
   },
   {
    "name": "Database maintenance job",
    "type": "lavoro a orario",
    "inside": "Podcast database",
-   "members": ["storage/database-maintenance-service"],
+   "members": [
+    "storage/database-maintenance-service"
+   ],
    "what": "Periodic WorkManager job running every 3 days to purge old download-log entries from SQLite.",
    "proof": [
-    {"at": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:23", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("}
+    {
+     "at": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:23",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    }
    ]
   },
-
   {
    "name": "SharedPreferences store",
    "type": "filesystem",
    "inside": "Preferences and import/export storage",
-   "members": ["storage/preferences"],
+   "members": [
+    "storage/preferences"
+   ],
    "what": "Android SharedPreferences XML files storing user settings, current playback state, sleep timer, and synchronization credentials.",
    "proof": [
-    {"at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:75", "has": "PreferenceManager.getDefaultSharedPreferences(context)"},
-    {"at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19", "has": "context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)"}
+    {
+     "at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:75",
+     "has": "PreferenceManager.getDefaultSharedPreferences(context)"
+    },
+    {
+     "at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19",
+     "has": "context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)"
+    }
    ]
   },
   {
    "name": "Automatic database backup job",
    "type": "lavoro a orario",
    "inside": "Preferences and import/export storage",
-   "members": ["storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java", "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java"],
+   "members": [
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java"
+   ],
    "what": "Periodic WorkManager job running every 3 days (when an export folder is configured) that writes a dated SQLite backup file.",
    "proof": [
-    {"at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("}
+    {
+     "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    }
    ]
   },
   {
    "name": "OPML and backup files",
    "type": "filesystem",
    "inside": "Preferences and import/export storage",
-   "members": ["storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java", "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlReader.java", "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java"],
+   "members": [
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlReader.java",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java"
+   ],
    "what": "User-selected OPML, HTML, favorites, and SQLite backup documents read or written via Android Storage Access Framework.",
    "proof": [
-    {"at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:76", "has": "AntennaPodBackup-%s.db"},
-    {"at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32", "has": "XmlSerializer xs = Xml.newSerializer()"}
+    {
+     "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:76",
+     "has": "AntennaPodBackup-%s.db"
+    },
+    {
+     "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32",
+     "has": "XmlSerializer xs = Xml.newSerializer()"
+    }
    ]
   },
-
   {
    "name": "CI workflow",
    "type": "altro",
    "inside": "Build, CI and helper scripts",
-   "members": [".github/workflows/checks.yml", ".github/workflows/runEmulatorTests.sh", ".github/workflows/errorPrinter.py"],
+   "members": [
+    ".github/workflows/checks.yml",
+    ".github/workflows/runEmulatorTests.sh",
+    ".github/workflows/errorPrinter.py"
+   ],
    "what": "GitHub Actions pipeline validating the Gradle wrapper, XML formatting, Checkstyle, Android Lint, SpotBugs, ktlint, multi-variant unit tests, and Android emulator instrumented tests.",
    "proof": [
-    {"at": ".github/workflows/checks.yml:46", "has": "./gradlew checkstyle lint"},
-    {"at": ".github/workflows/checks.yml:98", "has": "./gradlew test${{ matrix.variant }}UnitTest"}
+    {
+     "at": ".github/workflows/checks.yml:46",
+     "has": "./gradlew checkstyle lint"
+    },
+    {
+     "at": ".github/workflows/checks.yml:98",
+     "has": "./gradlew test${{ matrix.variant }}UnitTest"
+    }
    ]
   },
   {
    "name": "Release and repo automation",
    "type": "altro",
    "inside": "Build, CI and helper scripts",
-   "members": [".github/workflows/create-changelog.yml", "scripts"],
+   "members": [
+    ".github/workflows/create-changelog.yml",
+    "scripts"
+   ],
    "what": "Changelog generation workflow, contributor-list generator, Play Store screenshot automation script, and translation-threshold helper.",
    "proof": [
-    {"at": ".github/workflows/create-changelog.yml:41", "has": "python scripts/getChangelog.py"},
-    {"at": "scripts/createScreenshots.sh:29", "has": "./gradlew :app:installPlayDebug"}
+    {
+     "at": ".github/workflows/create-changelog.yml:41",
+     "has": "python scripts/getChangelog.py"
+    },
+    {
+     "at": "scripts/createScreenshots.sh:29",
+     "has": "./gradlew :app:installPlayDebug"
+    }
    ]
   },
-
   {
    "name": "Listener",
    "type": "attore",
    "position": "external",
-   "evidence": ["app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:141"],
+   "evidence": [
+    "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:141"
+   ],
    "what": "A person subscribing to, downloading, organizing, syncing, and listening to podcasts on Android, Android Auto, Wear OS, or Chromecast.",
    "proof": [
-    {"at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96", "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"}
+    {
+     "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96",
+     "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"
+    }
    ]
   },
   {
    "name": "Developer",
    "type": "attore",
    "position": "external",
-   "evidence": ["AGENTS.md:32"],
+   "evidence": [
+    "AGENTS.md:32"
+   ],
    "what": "A contributor building, testing, linting, or generating release changelogs and store screenshots for AntennaPod.",
    "proof": [
-    {"at": "AGENTS.md:34", "has": "./gradlew checkstyle lint"}
+    {
+     "at": "AGENTS.md:34",
+     "has": "./gradlew checkstyle lint"
+    }
    ]
   },
   {
    "name": "Android phone or tablet",
    "type": "dispositivo",
    "position": "external",
-   "evidence": ["app/src/main/AndroidManifest.xml:16"],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml:16"
+   ],
    "what": "Primary Android device running the AntennaPod mobile application, SQLite database, Media3 playback service, WorkManager jobs, and home-screen widget.",
    "proof": [
-    {"at": "app/src/main/AndroidManifest.xml:16", "has": "<supports-screens"}
+    {
+     "at": "app/src/main/AndroidManifest.xml:16",
+     "has": "<supports-screens"
+    }
    ]
   },
   {
    "name": "Wear OS watch",
    "type": "dispositivo",
    "position": "external",
-   "evidence": ["app-wearos/src/main/AndroidManifest.xml:4"],
+   "evidence": [
+    "app-wearos/src/main/AndroidManifest.xml:4"
+   ],
    "what": "Paired Wear OS smartwatch running the companion app and communicating with the phone over Google Play Services Wearable Data Layer.",
    "proof": [
-    {"at": "app-wearos/src/main/AndroidManifest.xml:4", "has": "android.hardware.type.watch"}
+    {
+     "at": "app-wearos/src/main/AndroidManifest.xml:4",
+     "has": "android.hardware.type.watch"
+    }
    ]
   },
   {
    "name": "Android Auto head unit",
    "type": "dispositivo",
    "position": "external",
-   "evidence": ["app/src/main/res/xml/automotive_app_desc.xml:2"],
+   "evidence": [
+    "app/src/main/res/xml/automotive_app_desc.xml:2"
+   ],
    "what": "In-car Android Auto interface that browses podcasts and controls playback through AntennaPod's exported MediaLibraryService.",
    "proof": [
-    {"at": "app/src/main/res/xml/automotive_app_desc.xml:3", "has": "<uses name=\"media\"/>"}
+    {
+     "at": "app/src/main/res/xml/automotive_app_desc.xml:3",
+     "has": "<uses name=\"media\"/>"
+    }
    ]
   },
   {
    "name": "Chromecast receiver",
    "type": "dispositivo",
    "position": "external",
-   "evidence": ["playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:18"],
+   "evidence": [
+    "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:18"
+   ],
    "what": "Google Cast receiver device playing remote podcast media sessions controlled by the Play-flavor CastPlayerWrapper.",
    "proof": [
-    {"at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:19", "has": "return new CastOptions.Builder()"}
+    {
+     "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:19",
+     "has": "return new CastOptions.Builder()"
+    }
    ]
   },
   {
@@ -499,10 +906,15 @@
    "family": "piattaforma di integrazione",
    "role": "host podcast RSS/Atom feeds, audio and video enclosures, chapters, and transcripts",
    "mode": "HTTP and HTTPS downloads via OkHttp",
-   "evidence": ["net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248"],
+   "evidence": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248"
+   ],
    "what": "Third-party podcast publishers and CDNs serving feed XML documents, media files, JSON chapters, and episode transcripts.",
    "proof": [
-    {"at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248", "has": "AntennapodHttpClient.getHttpClient()"}
+    {
+     "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248",
+     "has": "AntennapodHttpClient.getHttpClient()"
+    }
    ]
   },
   {
@@ -513,10 +925,15 @@
    "family": "piattaforma di integrazione",
    "role": "podcast search and country top-charts directory",
    "mode": "HTTPS REST requests to itunes.apple.com",
-   "evidence": ["net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24"],
+   "evidence": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24"
+   ],
    "what": "Apple iTunes Search and RSS top-podcasts endpoints used for podcast search, lookup, and discovery charts.",
    "proof": [
-    {"at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24", "has": "https://itunes.apple.com/search"}
+    {
+     "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+     "has": "https://itunes.apple.com/search"
+    }
    ]
   },
   {
@@ -526,10 +943,15 @@
    "family": "piattaforma di integrazione",
    "role": "open podcast search directory",
    "mode": "authenticated HTTPS REST calls to api.podcastindex.org",
-   "evidence": ["net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29"],
+   "evidence": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29"
+   ],
    "what": "PodcastIndex search API queried with SHA-1 signed API key headers from BuildConfig.",
    "proof": [
-    {"at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29", "has": "https://api.podcastindex.org/api/1.0/search/byterm"}
+    {
+     "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29",
+     "has": "https://api.podcastindex.org/api/1.0/search/byterm"
+    }
    ]
   },
   {
@@ -539,10 +961,15 @@
    "family": "piattaforma di integrazione",
    "role": "podcast search directory",
    "mode": "HTTPS REST calls to api.fyyd.de",
-   "evidence": ["net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22"],
+   "evidence": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22"
+   ],
    "what": "fyyd podcast search API queried from the Add Podcast search screen.",
    "proof": [
-    {"at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22", "has": "https://api.fyyd.de/0.2/search/podcast"}
+    {
+     "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22",
+     "has": "https://api.fyyd.de/0.2/search/podcast"
+    }
    ]
   },
   {
@@ -552,10 +979,15 @@
    "family": "piattaforma di integrazione",
    "role": "podcast subscription and episode-action synchronization server",
    "mode": "HTTP Basic authenticated REST API v2",
-   "evidence": ["net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:48"],
+   "evidence": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:48"
+   ],
    "what": "gPodder.net or self-hosted gPodder-compatible server synchronizing subscriptions, devices, and episode play actions.",
    "proof": [
-    {"at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:48", "has": "DEFAULT_BASE_HOST = \"gpodder.net\""}
+    {
+     "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:48",
+     "has": "DEFAULT_BASE_HOST = \"gpodder.net\""
+    }
    ]
   },
   {
@@ -566,10 +998,15 @@
    "family": "piattaforma di integrazione",
    "role": "self-hosted podcast subscription and episode-action synchronization",
    "mode": "Login Flow v2 browser sign-in and REST API",
-   "evidence": ["net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52"],
+   "evidence": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52"
+   ],
    "what": "Nextcloud server running the gpoddersync app for authenticating via Login Flow v2 and syncing subscriptions and episode actions.",
    "proof": [
-    {"at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52", "has": "/index.php/apps/gpoddersync/subscriptions"}
+    {
+     "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52",
+     "has": "/index.php/apps/gpoddersync/subscriptions"
+    }
    ]
   },
   {
@@ -580,10 +1017,15 @@
    "family": "provider",
    "role": "cloud OPML subscription backup and restore",
    "mode": "Android BackupAgentHelper integration",
-   "evidence": ["app/src/main/AndroidManifest.xml:35"],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml:35"
+   ],
    "what": "Android cloud backup transport invoked by OpmlBackupAgent to back up and restore subscribed podcast feeds.",
    "proof": [
-    {"at": "app/src/main/AndroidManifest.xml:35", "has": "android:backupAgent=\".storage.importexport.OpmlBackupAgent\""}
+    {
+     "at": "app/src/main/AndroidManifest.xml:35",
+     "has": "android:backupAgent=\".storage.importexport.OpmlBackupAgent\""
+    }
    ]
   },
   {
@@ -594,11 +1036,20 @@
    "family": "provider",
    "role": "source hosting, CI triggers, contributor stats, and changelog generation",
    "mode": "GitHub Actions workflows and HTTPS REST/GraphQL API",
-   "evidence": [".github/workflows/checks.yml:4", "scripts/getChangelog.py:16"],
+   "evidence": [
+    ".github/workflows/checks.yml:4",
+    "scripts/getChangelog.py:16"
+   ],
    "what": "GitHub repository and Actions platform triggering builds/tests and serving pull-request and contributor data to release scripts.",
    "proof": [
-    {"at": ".github/workflows/checks.yml:4", "has": "pull_request:"},
-    {"at": "scripts/createContributors.py:16", "has": "https://api.github.com/repos/AntennaPod/AntennaPod/contributors"}
+    {
+     "at": ".github/workflows/checks.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "at": "scripts/createContributors.py:16",
+     "has": "https://api.github.com/repos/AntennaPod/AntennaPod/contributors"
+    }
    ]
   }
  ],
@@ -606,355 +1057,1555 @@
   {
    "name": "Podcast search and subscription",
    "area": "funzioni principali",
-   "types": ["funzionale", "dati"],
-   "nodes": ["Listener", "Podcast search and discovery screen", "Discovery client", "Apple Podcasts directory", "PodcastIndex", "fyyd", "Podcast RSS and media servers", "Feed and media parsers", "Feed"],
-   "arrows": [
-    {"from": "Listener", "to": "Podcast search and discovery screen", "data": "search query or discovery selection", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96", "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"},
-    {"from": "Podcast search and discovery screen", "to": "Discovery client", "data": "directory search or top-chart request", "kind": "chiama", "cite": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/OnlineSearchFragment.java:182", "has": "searchProvider.search(query)"},
-    {"from": "Discovery client", "to": "Apple Podcasts directory", "data": "iTunes search or top-list HTTPS request", "kind": "chiama", "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24", "has": "https://itunes.apple.com/search"},
-    {"from": "Discovery client", "to": "PodcastIndex", "data": "signed byterm search request", "kind": "chiama", "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29", "has": "https://api.podcastindex.org/api/1.0/search/byterm"},
-    {"from": "Discovery client", "to": "fyyd", "data": "podcast search HTTPS request", "kind": "chiama", "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22", "has": "https://api.fyyd.de/0.2/search/podcast"},
-    {"from": "Podcast search and discovery screen", "to": "Podcast RSS and media servers", "data": "feed XML download request", "kind": "chiama", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:265", "has": "downloader.call();"},
-    {"from": "Podcast search and discovery screen", "to": "Feed and media parsers", "data": "downloaded feed file", "kind": "chiama", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:344", "has": "handler.parseFeed(feed)"},
-    {"from": "Podcast search and discovery screen", "to": "Feed", "data": "parsed feed and subscription preferences", "kind": "scrive", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:303", "has": "FeedDatabaseWriter.updateFeed(this, feed, false)"}
+   "types": [
+    "funzionale",
+    "dati"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "searching directories or opening a podcast feed link"}],
-   "effects": [{"node": "Feed", "kind": "state change", "what": "podcast feed saved to SQLite for preview or subscription"}]
+   "nodes": [
+    "Listener",
+    "Podcast search and discovery screen",
+    "Discovery client",
+    "Apple Podcasts directory",
+    "PodcastIndex",
+    "fyyd",
+    "Podcast RSS and media servers",
+    "Feed and media parsers",
+    "Feed"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Podcast search and discovery screen",
+     "data": "search query or discovery selection",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:96",
+     "has": "OnlineSearchFragment.newInstance(ItunesPodcastSearcher.class)"
+    },
+    {
+     "from": "Podcast search and discovery screen",
+     "to": "Discovery client",
+     "data": "directory search or top-chart request",
+     "kind": "chiama",
+     "cite": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/OnlineSearchFragment.java:182",
+     "has": "searchProvider.search(query)"
+    },
+    {
+     "from": "Discovery client",
+     "to": "Apple Podcasts directory",
+     "data": "iTunes search or top-list HTTPS request",
+     "kind": "chiama",
+     "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+     "has": "https://itunes.apple.com/search"
+    },
+    {
+     "from": "Discovery client",
+     "to": "PodcastIndex",
+     "data": "signed byterm search request",
+     "kind": "chiama",
+     "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29",
+     "has": "https://api.podcastindex.org/api/1.0/search/byterm"
+    },
+    {
+     "from": "Discovery client",
+     "to": "fyyd",
+     "data": "podcast search HTTPS request",
+     "kind": "chiama",
+     "cite": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22",
+     "has": "https://api.fyyd.de/0.2/search/podcast"
+    },
+    {
+     "from": "Podcast search and discovery screen",
+     "to": "Podcast RSS and media servers",
+     "data": "feed XML download request",
+     "kind": "chiama",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:265",
+     "has": "downloader.call();"
+    },
+    {
+     "from": "Podcast search and discovery screen",
+     "to": "Feed and media parsers",
+     "data": "downloaded feed file",
+     "kind": "chiama",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:344",
+     "has": "handler.parseFeed(feed)"
+    },
+    {
+     "from": "Podcast search and discovery screen",
+     "to": "Feed",
+     "data": "parsed feed and subscription preferences",
+     "kind": "scrive",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:303",
+     "has": "FeedDatabaseWriter.updateFeed(this, feed, false)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "searching directories or opening a podcast feed link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Feed",
+     "kind": "state change",
+     "what": "podcast feed saved to SQLite for preview or subscription"
+    }
+   ]
   },
   {
    "name": "Scheduled feed refresh and auto-download",
    "area": "esercizio",
-   "types": ["operativo", "dati"],
-   "nodes": ["Android phone or tablet", "Scheduled feed update job", "Podcast RSS and media servers", "Feed and media parsers", "Feed", "Episode", "Episode download worker"],
-   "arrows": [
-    {"from": "Android phone or tablet", "to": "Scheduled feed update job", "data": "hourly WorkManager schedule trigger", "kind": "attiva", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:49", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("},
-    {"from": "Feed", "to": "Scheduled feed update job", "data": "subscribed feeds list", "kind": "legge", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:74", "has": "toUpdate = DBReader.getFeedList()"},
-    {"from": "Scheduled feed update job", "to": "Podcast RSS and media servers", "data": "conditional HTTP GET for feed XML", "kind": "chiama", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:250", "has": "httpClient.newCall(httpReq.build()).execute()"},
-    {"from": "Scheduled feed update job", "to": "Feed and media parsers", "data": "downloaded RSS/Atom document", "kind": "chiama", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/FeedParserTask.java:54", "has": "result = feedHandler.parseFeed(feed)"},
-    {"from": "Scheduled feed update job", "to": "Feed", "data": "updated feed metadata and redirect URLs", "kind": "scrive", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:241", "has": "FeedDatabaseWriter.updateFeed("},
-    {"from": "Scheduled feed update job", "to": "Episode", "data": "newly discovered episodes and download log", "kind": "scrive", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:249", "has": "DBWriter.addDownloadStatus(parserTask.getDownloadStatus())"},
-    {"from": "Scheduled feed update job", "to": "Episode download worker", "data": "auto-download request for new episodes", "kind": "attiva", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:116", "has": "AutoDownloadManager.getInstance().autodownloadUndownloadedItems("}
+   "types": [
+    "operativo",
+    "dati"
    ],
-   "entries": [{"node": "Android phone or tablet", "kind": "orario", "what": "WorkManager periodic feed update schedule"}],
+   "nodes": [
+    "Android phone or tablet",
+    "Scheduled feed update job",
+    "Podcast RSS and media servers",
+    "Feed and media parsers",
+    "Feed",
+    "Episode",
+    "Episode download worker"
+   ],
+   "arrows": [
+    {
+     "from": "Android phone or tablet",
+     "to": "Scheduled feed update job",
+     "data": "hourly WorkManager schedule trigger",
+     "kind": "attiva",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:49",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    },
+    {
+     "from": "Feed",
+     "to": "Scheduled feed update job",
+     "data": "subscribed feeds list",
+     "kind": "legge",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:74",
+     "has": "toUpdate = DBReader.getFeedList()"
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Podcast RSS and media servers",
+     "data": "conditional HTTP GET for feed XML",
+     "kind": "chiama",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:250",
+     "has": "httpClient.newCall(httpReq.build()).execute()"
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Feed and media parsers",
+     "data": "downloaded RSS/Atom document",
+     "kind": "chiama",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/FeedParserTask.java:54",
+     "has": "result = feedHandler.parseFeed(feed)"
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Feed",
+     "data": "updated feed metadata and redirect URLs",
+     "kind": "scrive",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:241",
+     "has": "FeedDatabaseWriter.updateFeed("
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Episode",
+     "data": "newly discovered episodes and download log",
+     "kind": "scrive",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:249",
+     "has": "DBWriter.addDownloadStatus(parserTask.getDownloadStatus())"
+    },
+    {
+     "from": "Scheduled feed update job",
+     "to": "Episode download worker",
+     "data": "auto-download request for new episodes",
+     "kind": "attiva",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:116",
+     "has": "AutoDownloadManager.getInstance().autodownloadUndownloadedItems("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Android phone or tablet",
+     "kind": "orario",
+     "what": "WorkManager periodic feed update schedule"
+    }
+   ],
    "effects": [
-    {"node": "Episode", "kind": "state change", "what": "new episodes inserted into SQLite"},
-    {"node": "Episode download worker", "kind": "state change", "what": "eligible new episodes queued for automatic download"}
+    {
+     "node": "Episode",
+     "kind": "state change",
+     "what": "new episodes inserted into SQLite"
+    },
+    {
+     "node": "Episode download worker",
+     "kind": "state change",
+     "what": "eligible new episodes queued for automatic download"
+    }
    ]
   },
   {
    "name": "Episode download",
    "area": "funzioni principali",
-   "types": ["funzionale", "dati"],
-   "nodes": ["Listener", "Subscriptions and episode lists", "Episode download worker", "Episode", "Podcast RSS and media servers", "Downloaded media files"],
-   "arrows": [
-    {"from": "Listener", "to": "Subscriptions and episode lists", "data": "tap on episode download button", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/DownloadActionButton.java:64", "has": "DownloadServiceInterface.get().downloadNow("},
-    {"from": "Subscriptions and episode lists", "to": "Episode download worker", "data": "OneTimeWorkRequest for episode media", "kind": "attiva", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:50", "has": "new OneTimeWorkRequest.Builder(EpisodeDownloadWorker.class)"},
-    {"from": "Episode", "to": "Episode download worker", "data": "FeedMedia URL and destination metadata", "kind": "legge", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:59", "has": "FeedMedia media = DBReader.getFeedMedia(mediaId)"},
-    {"from": "Episode download worker", "to": "Podcast RSS and media servers", "data": "HTTP range/full download request", "kind": "chiama", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:104", "has": "Response response = newCall(httpReq)"},
-    {"from": "Episode download worker", "to": "Downloaded media files", "data": "audio or video media bytes", "kind": "scrive", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140", "has": "out = new RandomAccessFile(destination, \"rw\")"},
-    {"from": "Episode download worker", "to": "Episode", "data": "local file path, size, and download status", "kind": "scrive", "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:151", "has": "DBWriter.setMediaDownloadInformation(media)"}
+   "types": [
+    "funzionale",
+    "dati"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "tapping download on an episode"}],
+   "nodes": [
+    "Listener",
+    "Subscriptions and episode lists",
+    "Episode download worker",
+    "Episode",
+    "Podcast RSS and media servers",
+    "Downloaded media files"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Subscriptions and episode lists",
+     "data": "tap on episode download button",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/DownloadActionButton.java:64",
+     "has": "DownloadServiceInterface.get().downloadNow("
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Episode download worker",
+     "data": "OneTimeWorkRequest for episode media",
+     "kind": "attiva",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:50",
+     "has": "new OneTimeWorkRequest.Builder(EpisodeDownloadWorker.class)"
+    },
+    {
+     "from": "Episode",
+     "to": "Episode download worker",
+     "data": "FeedMedia URL and destination metadata",
+     "kind": "legge",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:59",
+     "has": "FeedMedia media = DBReader.getFeedMedia(mediaId)"
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Podcast RSS and media servers",
+     "data": "HTTP range/full download request",
+     "kind": "chiama",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:104",
+     "has": "Response response = newCall(httpReq)"
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Downloaded media files",
+     "data": "audio or video media bytes",
+     "kind": "scrive",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140",
+     "has": "out = new RandomAccessFile(destination, \"rw\")"
+    },
+    {
+     "from": "Episode download worker",
+     "to": "Episode",
+     "data": "local file path, size, and download status",
+     "kind": "scrive",
+     "cite": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:151",
+     "has": "DBWriter.setMediaDownloadInformation(media)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "tapping download on an episode"
+    }
+   ],
    "effects": [
-    {"node": "Downloaded media files", "kind": "state change", "what": "episode media file saved on device storage"},
-    {"node": "Episode", "kind": "state change", "what": "FeedMedia marked downloaded in SQLite"}
+    {
+     "node": "Downloaded media files",
+     "kind": "state change",
+     "what": "episode media file saved on device storage"
+    },
+    {
+     "node": "Episode",
+     "kind": "state change",
+     "what": "FeedMedia marked downloaded in SQLite"
+    }
    ]
   },
   {
    "name": "Audio and video playback",
    "area": "funzioni principali",
-   "types": ["funzionale", "hardware"],
-   "nodes": ["Listener", "Subscriptions and episode lists", "Audio and video player screen", "Media3 playback service", "Episode", "Queue", "SharedPreferences store", "Sync worker"],
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Listener",
+    "Subscriptions and episode lists",
+    "Audio and video player screen",
+    "Media3 playback service",
+    "Episode",
+    "Queue",
+    "SharedPreferences store",
+    "Sync worker"
+   ],
    "arrows": [
-    {"from": "Listener", "to": "Subscriptions and episode lists", "data": "play or stream episode action", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:54", "has": "new PlaybackServiceStarter(context, media).start()"},
-    {"from": "Subscriptions and episode lists", "to": "Media3 playback service", "data": "start playback intent for FeedMedia", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:54", "has": "new PlaybackServiceStarter(context, media).start()"},
-    {"from": "Listener", "to": "Audio and video player screen", "data": "pause, seek, skip, or speed control", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java:207", "has": "PlaybackController.bindToMedia3Service(getContext(), MediaController::pause)"},
-    {"from": "Audio and video player screen", "to": "Media3 playback service", "data": "MediaController transport command", "kind": "chiama", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:23", "has": "new MediaController.Builder(context, sessionToken).buildAsync()"},
-    {"from": "Episode", "to": "Media3 playback service", "data": "episode media URI and saved position", "kind": "legge", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:594", "has": "return DBReader.getFeedMedia(mediaId)"},
-    {"from": "Queue", "to": "Media3 playback service", "data": "next queued episode", "kind": "legge", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:922", "has": "FeedItem nextItem = DBReader.getNextInQueue(item)"},
-    {"from": "Media3 playback service", "to": "SharedPreferences store", "data": "currently playing media ID and status", "kind": "scrive", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:703", "has": "PlaybackPreferences.writeMediaPlaying(currentPlayable)"},
-    {"from": "Media3 playback service", "to": "Episode", "data": "played state, position, and playback history", "kind": "scrive", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:778", "has": "DBWriter.addItemToPlaybackHistory(media)"},
-    {"from": "Media3 playback service", "to": "Sync worker", "data": "queued episode PLAY action", "kind": "attiva", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:756", "has": "SynchronizationQueue.getInstance().enqueueEpisodePlayed("}
+    {
+     "from": "Listener",
+     "to": "Subscriptions and episode lists",
+     "data": "play or stream episode action",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:54",
+     "has": "new PlaybackServiceStarter(context, media).start()"
+    },
+    {
+     "from": "Subscriptions and episode lists",
+     "to": "Media3 playback service",
+     "data": "start playback intent for FeedMedia",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/actionbutton/PlayActionButton.java:54",
+     "has": "new PlaybackServiceStarter(context, media).start()"
+    },
+    {
+     "from": "Listener",
+     "to": "Audio and video player screen",
+     "data": "pause, seek, skip, or speed control",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java:207",
+     "has": "PlaybackController.bindToMedia3Service(getContext(), MediaController::pause)"
+    },
+    {
+     "from": "Audio and video player screen",
+     "to": "Media3 playback service",
+     "data": "MediaController transport command",
+     "kind": "chiama",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:23",
+     "has": "new MediaController.Builder(context, sessionToken).buildAsync()"
+    },
+    {
+     "from": "Episode",
+     "to": "Media3 playback service",
+     "data": "episode media URI and saved position",
+     "kind": "legge",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:594",
+     "has": "return DBReader.getFeedMedia(mediaId)"
+    },
+    {
+     "from": "Queue",
+     "to": "Media3 playback service",
+     "data": "next queued episode",
+     "kind": "legge",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:922",
+     "has": "FeedItem nextItem = DBReader.getNextInQueue(item)"
+    },
+    {
+     "from": "Media3 playback service",
+     "to": "SharedPreferences store",
+     "data": "currently playing media ID and status",
+     "kind": "scrive",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:703",
+     "has": "PlaybackPreferences.writeMediaPlaying(currentPlayable)"
+    },
+    {
+     "from": "Media3 playback service",
+     "to": "Episode",
+     "data": "played state, position, and playback history",
+     "kind": "scrive",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:778",
+     "has": "DBWriter.addItemToPlaybackHistory(media)"
+    },
+    {
+     "from": "Media3 playback service",
+     "to": "Sync worker",
+     "data": "queued episode PLAY action",
+     "kind": "attiva",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:756",
+     "has": "SynchronizationQueue.getInstance().enqueueEpisodePlayed("
+    }
    ],
    "entries": [
-    {"node": "Listener", "kind": "controllo dell'interfaccia", "what": "starting or controlling episode playback"}
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "starting or controlling episode playback"
+    }
    ],
    "effects": [
-    {"node": "Episode", "kind": "state change", "what": "playback progress and history persisted in SQLite"},
-    {"node": "SharedPreferences store", "kind": "state change", "what": "active media and player status updated"},
-    {"node": "Sync worker", "kind": "state change", "what": "episode play action enqueued for remote sync"}
+    {
+     "node": "Episode",
+     "kind": "state change",
+     "what": "playback progress and history persisted in SQLite"
+    },
+    {
+     "node": "SharedPreferences store",
+     "kind": "state change",
+     "what": "active media and player status updated"
+    },
+    {
+     "node": "Sync worker",
+     "kind": "state change",
+     "what": "episode play action enqueued for remote sync"
+    }
    ]
   },
   {
    "name": "Chromecast playback casting",
    "area": "integrazioni esterne",
-   "types": ["funzionale", "hardware"],
-   "nodes": ["Listener", "Media3 playback service", "Google Cast integration", "Chromecast receiver"],
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Listener",
+    "Media3 playback service",
+    "Google Cast integration",
+    "Chromecast receiver"
+   ],
    "arrows": [
-    {"from": "Listener", "to": "Google Cast integration", "data": "Cast route selection in toolbar", "kind": "attiva", "cite": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastEnabledActivity.java:40", "has": "CastButtonFactory.setUpMediaRouteButton"},
-    {"from": "Media3 playback service", "to": "Google Cast integration", "data": "ExoPlayer wrapped in CastPlayer", "kind": "chiama", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:139", "has": "CastPlayerWrapper.wrap(exoPlayer, this)"},
-    {"from": "Google Cast integration", "to": "Chromecast receiver", "data": "remote Cast media session and metadata", "kind": "trasferisce", "cite": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:32", "has": "new RemoteCastPlayer.Builder(context)"}
+    {
+     "from": "Listener",
+     "to": "Google Cast integration",
+     "data": "Cast route selection in toolbar",
+     "kind": "attiva",
+     "cite": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastEnabledActivity.java:40",
+     "has": "CastButtonFactory.setUpMediaRouteButton"
+    },
+    {
+     "from": "Media3 playback service",
+     "to": "Google Cast integration",
+     "data": "ExoPlayer wrapped in CastPlayer",
+     "kind": "chiama",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:139",
+     "has": "CastPlayerWrapper.wrap(exoPlayer, this)"
+    },
+    {
+     "from": "Google Cast integration",
+     "to": "Chromecast receiver",
+     "data": "remote Cast media session and metadata",
+     "kind": "trasferisce",
+     "cite": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:32",
+     "has": "new RemoteCastPlayer.Builder(context)"
+    }
    ],
    "entries": [
-    {"node": "Listener", "kind": "controllo dell'interfaccia", "what": "selecting a Google Cast device"},
-    {"node": "Media3 playback service", "kind": "avvio di un processo", "what": "wrapping ExoPlayer with CastPlayer on service creation"}
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "selecting a Google Cast device"
+    },
+    {
+     "node": "Media3 playback service",
+     "kind": "avvio di un processo",
+     "what": "wrapping ExoPlayer with CastPlayer on service creation"
+    }
    ],
-   "effects": [{"node": "Chromecast receiver", "kind": "state change", "what": "podcast episode streamed and controlled on the Cast receiver"}]
+   "effects": [
+    {
+     "node": "Chromecast receiver",
+     "kind": "state change",
+     "what": "podcast episode streamed and controlled on the Cast receiver"
+    }
+   ]
   },
   {
    "name": "Android Auto media browsing and playback",
    "area": "integrazioni esterne",
-   "types": ["funzionale", "hardware"],
-   "nodes": ["Android Auto head unit", "Media3 playback service", "Feed", "Episode", "Queue"],
-   "arrows": [
-    {"from": "Android Auto head unit", "to": "Media3 playback service", "data": "MediaBrowser library root, children, and voice search requests", "kind": "chiama", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:433", "has": "public ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> onGetChildren("},
-    {"from": "Feed", "to": "Media3 playback service", "data": "subscribed podcasts list", "kind": "legge", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:453", "has": "Single.fromCallable(DBReader::getFeedList)"},
-    {"from": "Queue", "to": "Media3 playback service", "data": "queued episodes", "kind": "legge", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:487", "has": "case MEDIA_ID_QUEUE -> DBReader.getQueue()"},
-    {"from": "Episode", "to": "Media3 playback service", "data": "downloaded and searched episodes", "kind": "legge", "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:529", "has": "DBReader.searchFeedItems(0, query, FeedItemFilter.unfiltered())"}
+   "types": [
+    "funzionale",
+    "hardware"
    ],
-   "entries": [{"node": "Android Auto head unit", "kind": "evento hardware", "what": "in-car MediaBrowser connection or voice search"}],
-   "effects": [{"node": "Media3 playback service", "kind": "returned value", "what": "browsable podcast media items served to Android Auto"}]
+   "nodes": [
+    "Android Auto head unit",
+    "Media3 playback service",
+    "Feed",
+    "Episode",
+    "Queue"
+   ],
+   "arrows": [
+    {
+     "from": "Android Auto head unit",
+     "to": "Media3 playback service",
+     "data": "MediaBrowser library root, children, and voice search requests",
+     "kind": "chiama",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:433",
+     "has": "public ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> onGetChildren("
+    },
+    {
+     "from": "Feed",
+     "to": "Media3 playback service",
+     "data": "subscribed podcasts list",
+     "kind": "legge",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:453",
+     "has": "Single.fromCallable(DBReader::getFeedList)"
+    },
+    {
+     "from": "Queue",
+     "to": "Media3 playback service",
+     "data": "queued episodes",
+     "kind": "legge",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:487",
+     "has": "case MEDIA_ID_QUEUE -> DBReader.getQueue()"
+    },
+    {
+     "from": "Episode",
+     "to": "Media3 playback service",
+     "data": "downloaded and searched episodes",
+     "kind": "legge",
+     "cite": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:529",
+     "has": "DBReader.searchFeedItems(0, query, FeedItemFilter.unfiltered())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Android Auto head unit",
+     "kind": "evento hardware",
+     "what": "in-car MediaBrowser connection or voice search"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Media3 playback service",
+     "kind": "returned value",
+     "what": "browsable podcast media items served to Android Auto"
+    }
+   ]
   },
   {
    "name": "Wear OS remote browsing and playback control",
    "area": "integrazioni esterne",
-   "types": ["funzionale", "hardware"],
-   "nodes": ["Listener", "Watch browse and playback screens", "Watch Wear OS sync service", "Phone Wear OS listener", "Queue", "Feed", "Media3 playback service"],
-   "arrows": [
-    {"from": "Listener", "to": "Watch browse and playback screens", "data": "browse list or tap playback action on watch", "kind": "attiva", "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:67", "has": "startActivity(Intent(this, FeedListActivity::class.java))"},
-    {"from": "Watch browse and playback screens", "to": "Watch Wear OS sync service", "data": "WearDataPaths request or control path", "kind": "chiama", "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt:18", "has": "Wearable.getMessageClient(context).sendMessage"},
-    {"from": "Watch Wear OS sync service", "to": "Phone Wear OS listener", "data": "Wearable MessageClient message", "kind": "trasferisce", "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:65", "has": "public void onMessageReceived(MessageEvent event)"},
-    {"from": "Queue", "to": "Phone Wear OS listener", "data": "serialized queue episodes", "kind": "legge", "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:115", "has": "WearSerializer.episodesToBytes(DBReader.getQueue())"},
-    {"from": "Feed", "to": "Phone Wear OS listener", "data": "serialized feed list", "kind": "legge", "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:126", "has": "WearSerializer.feedsToBytes(DBReader.getFeedList())"},
-    {"from": "Phone Wear OS listener", "to": "Media3 playback service", "data": "play, pause, skip, or speed command", "kind": "attiva", "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:168", "has": "new PlaybackServiceStarter(this, item.getMedia()).start()"},
-    {"from": "Phone Wear OS listener", "to": "Watch Wear OS sync service", "data": "serialized feeds, episodes, or now-playing state", "kind": "trasferisce", "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:173", "has": "Wearable.getMessageClient(this).sendMessage(nodeId, path, payload)"},
-    {"from": "Watch Wear OS sync service", "to": "Watch browse and playback screens", "data": "updated WearDataRepository StateFlow", "kind": "trasferisce", "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:19", "has": "WearDataRepository.updateNowPlaying("}
+   "types": [
+    "funzionale",
+    "hardware"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "interacting with the Wear OS watch app"}],
+   "nodes": [
+    "Listener",
+    "Watch browse and playback screens",
+    "Watch Wear OS sync service",
+    "Phone Wear OS listener",
+    "Queue",
+    "Feed",
+    "Media3 playback service"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Watch browse and playback screens",
+     "data": "browse list or tap playback action on watch",
+     "kind": "attiva",
+     "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt:67",
+     "has": "startActivity(Intent(this, FeedListActivity::class.java))"
+    },
+    {
+     "from": "Watch browse and playback screens",
+     "to": "Watch Wear OS sync service",
+     "data": "WearDataPaths request or control path",
+     "kind": "chiama",
+     "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt:18",
+     "has": "Wearable.getMessageClient(context).sendMessage"
+    },
+    {
+     "from": "Watch Wear OS sync service",
+     "to": "Phone Wear OS listener",
+     "data": "Wearable MessageClient message",
+     "kind": "trasferisce",
+     "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:65",
+     "has": "public void onMessageReceived(MessageEvent event)"
+    },
+    {
+     "from": "Queue",
+     "to": "Phone Wear OS listener",
+     "data": "serialized queue episodes",
+     "kind": "legge",
+     "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:115",
+     "has": "WearSerializer.episodesToBytes(DBReader.getQueue())"
+    },
+    {
+     "from": "Feed",
+     "to": "Phone Wear OS listener",
+     "data": "serialized feed list",
+     "kind": "legge",
+     "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:126",
+     "has": "WearSerializer.feedsToBytes(DBReader.getFeedList())"
+    },
+    {
+     "from": "Phone Wear OS listener",
+     "to": "Media3 playback service",
+     "data": "play, pause, skip, or speed command",
+     "kind": "attiva",
+     "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:168",
+     "has": "new PlaybackServiceStarter(this, item.getMedia()).start()"
+    },
+    {
+     "from": "Phone Wear OS listener",
+     "to": "Watch Wear OS sync service",
+     "data": "serialized feeds, episodes, or now-playing state",
+     "kind": "trasferisce",
+     "cite": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:173",
+     "has": "Wearable.getMessageClient(this).sendMessage(nodeId, path, payload)"
+    },
+    {
+     "from": "Watch Wear OS sync service",
+     "to": "Watch browse and playback screens",
+     "data": "updated WearDataRepository StateFlow",
+     "kind": "trasferisce",
+     "cite": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:19",
+     "has": "WearDataRepository.updateNowPlaying("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "interacting with the Wear OS watch app"
+    }
+   ],
    "effects": [
-    {"node": "Watch browse and playback screens", "kind": "shown value", "what": "feeds, queue, and now-playing state rendered on the watch"},
-    {"node": "Media3 playback service", "kind": "state change", "what": "phone playback started, paused, skipped, or speed-adjusted"}
+    {
+     "node": "Watch browse and playback screens",
+     "kind": "shown value",
+     "what": "feeds, queue, and now-playing state rendered on the watch"
+    },
+    {
+     "node": "Media3 playback service",
+     "kind": "state change",
+     "what": "phone playback started, paused, skipped, or speed-adjusted"
+    }
    ]
   },
   {
    "name": "Home screen widget playback update",
    "area": "funzioni principali",
-   "types": ["tecnico"],
-   "nodes": ["Android phone or tablet", "Home screen widget", "SharedPreferences store", "Episode"],
-   "arrows": [
-    {"from": "Android phone or tablet", "to": "Home screen widget", "data": "APPWIDGET_UPDATE or FORCE_WIDGET_UPDATE broadcast", "kind": "attiva", "cite": "ui/widget/src/main/AndroidManifest.xml:19", "has": "android.appwidget.action.APPWIDGET_UPDATE"},
-    {"from": "SharedPreferences store", "to": "Home screen widget", "data": "currently playing FeedMedia ID", "kind": "legge", "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:47", "has": "PlaybackPreferences.getCurrentlyPlayingFeedMediaId()"},
-    {"from": "Episode", "to": "Home screen widget", "data": "episode title, cover, position, and duration", "kind": "legge", "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:47", "has": "DBReader.getFeedMedia("}
+   "types": [
+    "tecnico"
    ],
-   "entries": [{"node": "Android phone or tablet", "kind": "evento del sistema operativo", "what": "AppWidget update broadcast or playback state change"}],
-   "effects": [{"node": "Home screen widget", "kind": "shown value", "what": "updated widget cover art, title, and playback controls"}]
+   "nodes": [
+    "Android phone or tablet",
+    "Home screen widget",
+    "SharedPreferences store",
+    "Episode"
+   ],
+   "arrows": [
+    {
+     "from": "Android phone or tablet",
+     "to": "Home screen widget",
+     "data": "APPWIDGET_UPDATE or FORCE_WIDGET_UPDATE broadcast",
+     "kind": "attiva",
+     "cite": "ui/widget/src/main/AndroidManifest.xml:19",
+     "has": "android.appwidget.action.APPWIDGET_UPDATE"
+    },
+    {
+     "from": "SharedPreferences store",
+     "to": "Home screen widget",
+     "data": "currently playing FeedMedia ID",
+     "kind": "legge",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:47",
+     "has": "PlaybackPreferences.getCurrentlyPlayingFeedMediaId()"
+    },
+    {
+     "from": "Episode",
+     "to": "Home screen widget",
+     "data": "episode title, cover, position, and duration",
+     "kind": "legge",
+     "cite": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:47",
+     "has": "DBReader.getFeedMedia("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Android phone or tablet",
+     "kind": "evento del sistema operativo",
+     "what": "AppWidget update broadcast or playback state change"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home screen widget",
+     "kind": "shown value",
+     "what": "updated widget cover art, title, and playback controls"
+    }
+   ]
   },
   {
    "name": "Listening statistics and Echo recap",
    "area": "funzioni principali",
-   "types": ["funzionale", "dati"],
-   "nodes": ["Listener", "Statistics and Echo screen", "Episode", "Feed"],
-   "arrows": [
-    {"from": "Listener", "to": "Statistics and Echo screen", "data": "open Statistics or Echo recap", "kind": "attiva", "cite": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:115", "has": "startActivity(new Intent(getContext(), EchoActivity.class))"},
-    {"from": "Episode", "to": "Statistics and Echo screen", "data": "played durations and playback timestamps", "kind": "legge", "cite": "ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java:140", "has": "DBReader.getStatistics("},
-    {"from": "Feed", "to": "Statistics and Echo screen", "data": "podcast titles and download totals", "kind": "legge", "cite": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:1308", "has": "INNER JOIN \" + TABLE_NAME_FEEDS"}
+   "types": [
+    "funzionale",
+    "dati"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "opening Statistics or AntennaPod Echo"}],
-   "effects": [{"node": "Statistics and Echo screen", "kind": "shown value", "what": "listening time charts and annual Echo summary"}]
+   "nodes": [
+    "Listener",
+    "Statistics and Echo screen",
+    "Episode",
+    "Feed"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Statistics and Echo screen",
+     "data": "open Statistics or Echo recap",
+     "kind": "attiva",
+     "cite": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:115",
+     "has": "startActivity(new Intent(getContext(), EchoActivity.class))"
+    },
+    {
+     "from": "Episode",
+     "to": "Statistics and Echo screen",
+     "data": "played durations and playback timestamps",
+     "kind": "legge",
+     "cite": "ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java:140",
+     "has": "DBReader.getStatistics("
+    },
+    {
+     "from": "Feed",
+     "to": "Statistics and Echo screen",
+     "data": "podcast titles and download totals",
+     "kind": "legge",
+     "cite": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:1308",
+     "has": "INNER JOIN \" + TABLE_NAME_FEEDS"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "opening Statistics or AntennaPod Echo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Statistics and Echo screen",
+     "kind": "shown value",
+     "what": "listening time charts and annual Echo summary"
+    }
+   ]
   },
   {
    "name": "gPodder.net account sign-in",
    "area": "accesso e identità",
-   "types": ["funzionale"],
-   "nodes": ["Listener", "Settings and synchronization screen", "gPodder and Nextcloud clients", "gPodder.net", "SharedPreferences store", "Sync worker"],
-   "arrows": [
-    {"from": "Listener", "to": "Settings and synchronization screen", "data": "gPodder host URL, username, password, and device choice", "kind": "attiva", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:152", "has": "login.setOnClickListener("},
-    {"from": "Settings and synchronization screen", "to": "gPodder and Nextcloud clients", "data": "login and device list calls", "kind": "chiama", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:169", "has": "service.login()"},
-    {"from": "gPodder and Nextcloud clients", "to": "gPodder.net", "data": "HTTP Basic POST to /api/2/auth/{user}/login.json and GET devices", "kind": "chiama", "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300", "has": "api/2/auth/%s/login.json"},
-    {"from": "Settings and synchronization screen", "to": "SharedPreferences store", "data": "host URL, username, password, and device ID", "kind": "scrive", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:301", "has": "SynchronizationCredentials.setUsername(username)"},
-    {"from": "Settings and synchronization screen", "to": "Sync worker", "data": "immediate initial sync trigger", "kind": "attiva", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:278", "has": "SynchronizationQueue.getInstance().syncImmediately()"}
+   "types": [
+    "funzionale"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "signing in to gPodder.net in Synchronization settings"}],
+   "nodes": [
+    "Listener",
+    "Settings and synchronization screen",
+    "gPodder and Nextcloud clients",
+    "gPodder.net",
+    "SharedPreferences store",
+    "Sync worker"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Settings and synchronization screen",
+     "data": "gPodder host URL, username, password, and device choice",
+     "kind": "attiva",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:152",
+     "has": "login.setOnClickListener("
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "gPodder and Nextcloud clients",
+     "data": "login and device list calls",
+     "kind": "chiama",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:169",
+     "has": "service.login()"
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "gPodder.net",
+     "data": "HTTP Basic POST to /api/2/auth/{user}/login.json and GET devices",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300",
+     "has": "api/2/auth/%s/login.json"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "SharedPreferences store",
+     "data": "host URL, username, password, and device ID",
+     "kind": "scrive",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:301",
+     "has": "SynchronizationCredentials.setUsername(username)"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "Sync worker",
+     "data": "immediate initial sync trigger",
+     "kind": "attiva",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:278",
+     "has": "SynchronizationQueue.getInstance().syncImmediately()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "signing in to gPodder.net in Synchronization settings"
+    }
+   ],
    "effects": [
-    {"node": "SharedPreferences store", "kind": "state change", "what": "gPodder credentials and device ID stored locally"},
-    {"node": "Sync worker", "kind": "state change", "what": "initial synchronization job enqueued"}
+    {
+     "node": "SharedPreferences store",
+     "kind": "state change",
+     "what": "gPodder credentials and device ID stored locally"
+    },
+    {
+     "node": "Sync worker",
+     "kind": "state change",
+     "what": "initial synchronization job enqueued"
+    }
    ]
   },
   {
    "name": "Nextcloud Login Flow v2 sign-in",
    "area": "accesso e identità",
-   "types": ["funzionale"],
-   "nodes": ["Listener", "Settings and synchronization screen", "gPodder and Nextcloud clients", "Nextcloud GPodder Sync", "SharedPreferences store", "Sync worker"],
-   "arrows": [
-    {"from": "Listener", "to": "Settings and synchronization screen", "data": "Nextcloud server URL", "kind": "attiva", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:46", "has": "chooseHostButton.setOnClickListener"},
-    {"from": "Settings and synchronization screen", "to": "gPodder and Nextcloud clients", "data": "start Nextcloud Login Flow v2", "kind": "chiama", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:63", "has": "nextcloudLoginFlow.start()"},
-    {"from": "gPodder and Nextcloud clients", "to": "Nextcloud GPodder Sync", "data": "POST /index.php/login/v2, browser approval, and token polling", "kind": "chiama", "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72", "has": "/index.php/login/v2"},
-    {"from": "Settings and synchronization screen", "to": "SharedPreferences store", "data": "server URL, username, and generated app password", "kind": "scrive", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:96", "has": "SynchronizationCredentials.setPassword(password)"},
-    {"from": "Settings and synchronization screen", "to": "Sync worker", "data": "initial full synchronization request", "kind": "attiva", "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:99", "has": "SynchronizationQueue.getInstance().fullSync()"}
+   "types": [
+    "funzionale"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "connecting a Nextcloud server in Synchronization settings"}],
+   "nodes": [
+    "Listener",
+    "Settings and synchronization screen",
+    "gPodder and Nextcloud clients",
+    "Nextcloud GPodder Sync",
+    "SharedPreferences store",
+    "Sync worker"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Settings and synchronization screen",
+     "data": "Nextcloud server URL",
+     "kind": "attiva",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:46",
+     "has": "chooseHostButton.setOnClickListener"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "gPodder and Nextcloud clients",
+     "data": "start Nextcloud Login Flow v2",
+     "kind": "chiama",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:63",
+     "has": "nextcloudLoginFlow.start()"
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "Nextcloud GPodder Sync",
+     "data": "POST /index.php/login/v2, browser approval, and token polling",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72",
+     "has": "/index.php/login/v2"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "SharedPreferences store",
+     "data": "server URL, username, and generated app password",
+     "kind": "scrive",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:96",
+     "has": "SynchronizationCredentials.setPassword(password)"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "Sync worker",
+     "data": "initial full synchronization request",
+     "kind": "attiva",
+     "cite": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:99",
+     "has": "SynchronizationQueue.getInstance().fullSync()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "connecting a Nextcloud server in Synchronization settings"
+    }
+   ],
    "effects": [
-    {"node": "SharedPreferences store", "kind": "state change", "what": "Nextcloud app password and server saved locally"},
-    {"node": "Sync worker", "kind": "state change", "what": "full synchronization job enqueued"}
+    {
+     "node": "SharedPreferences store",
+     "kind": "state change",
+     "what": "Nextcloud app password and server saved locally"
+    },
+    {
+     "node": "Sync worker",
+     "kind": "state change",
+     "what": "full synchronization job enqueued"
+    }
    ]
   },
   {
    "name": "Subscription and episode-action synchronization",
    "area": "dati dell'utente",
-   "types": ["operativo", "dati"],
-   "nodes": ["Sync worker", "SharedPreferences store", "Feed", "Episode", "gPodder and Nextcloud clients", "gPodder.net", "Nextcloud GPodder Sync"],
-   "arrows": [
-    {"from": "SharedPreferences store", "to": "Sync worker", "data": "active sync provider and credentials", "kind": "legge", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:68", "has": "ISyncService activeSyncProvider = getActiveSyncProvider()"},
-    {"from": "Feed", "to": "Sync worker", "data": "local subscription URLs", "kind": "legge", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:147", "has": "DBReader.getFeedListDownloadUrls(true)"},
-    {"from": "Episode", "to": "Sync worker", "data": "local episode play states", "kind": "legge", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:278", "has": "DBReader.getFeedItemByGuidOrEpisodeUrl("},
-    {"from": "Sync worker", "to": "gPodder and Nextcloud clients", "data": "subscription and episode-action deltas", "kind": "chiama", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:80", "has": "syncSubscriptions(activeSyncProvider)"},
-    {"from": "gPodder and Nextcloud clients", "to": "gPodder.net", "data": "gPodder v2 subscription and episode action sync requests", "kind": "chiama", "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:190", "has": "api/2/subscriptions/%s/%s.json"},
-    {"from": "gPodder and Nextcloud clients", "to": "Nextcloud GPodder Sync", "data": "Nextcloud gpoddersync subscription and episode action requests", "kind": "chiama", "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:71", "has": "/index.php/apps/gpoddersync/subscription_change/create"},
-    {"from": "Sync worker", "to": "Feed", "data": "remote subscription removals", "kind": "scrive", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:184", "has": "DBWriter.removeFeedWithDownloadUrl("},
-    {"from": "Sync worker", "to": "Episode", "data": "remote playback positions and played states", "kind": "scrive", "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:307", "has": "DBWriter.setItemList(updatedItems)"}
+   "types": [
+    "operativo",
+    "dati"
    ],
-   "entries": [{"node": "Sync worker", "kind": "messaggio", "what": "WorkManager execution of SyncService after queued changes or user sync"}],
+   "nodes": [
+    "Sync worker",
+    "SharedPreferences store",
+    "Feed",
+    "Episode",
+    "gPodder and Nextcloud clients",
+    "gPodder.net",
+    "Nextcloud GPodder Sync"
+   ],
+   "arrows": [
+    {
+     "from": "SharedPreferences store",
+     "to": "Sync worker",
+     "data": "active sync provider and credentials",
+     "kind": "legge",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:68",
+     "has": "ISyncService activeSyncProvider = getActiveSyncProvider()"
+    },
+    {
+     "from": "Feed",
+     "to": "Sync worker",
+     "data": "local subscription URLs",
+     "kind": "legge",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:147",
+     "has": "DBReader.getFeedListDownloadUrls(true)"
+    },
+    {
+     "from": "Episode",
+     "to": "Sync worker",
+     "data": "local episode play states",
+     "kind": "legge",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:278",
+     "has": "DBReader.getFeedItemByGuidOrEpisodeUrl("
+    },
+    {
+     "from": "Sync worker",
+     "to": "gPodder and Nextcloud clients",
+     "data": "subscription and episode-action deltas",
+     "kind": "chiama",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:80",
+     "has": "syncSubscriptions(activeSyncProvider)"
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "gPodder.net",
+     "data": "gPodder v2 subscription and episode action sync requests",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:190",
+     "has": "api/2/subscriptions/%s/%s.json"
+    },
+    {
+     "from": "gPodder and Nextcloud clients",
+     "to": "Nextcloud GPodder Sync",
+     "data": "Nextcloud gpoddersync subscription and episode action requests",
+     "kind": "chiama",
+     "cite": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:71",
+     "has": "/index.php/apps/gpoddersync/subscription_change/create"
+    },
+    {
+     "from": "Sync worker",
+     "to": "Feed",
+     "data": "remote subscription removals",
+     "kind": "scrive",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:184",
+     "has": "DBWriter.removeFeedWithDownloadUrl("
+    },
+    {
+     "from": "Sync worker",
+     "to": "Episode",
+     "data": "remote playback positions and played states",
+     "kind": "scrive",
+     "cite": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:307",
+     "has": "DBWriter.setItemList(updatedItems)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Sync worker",
+     "kind": "messaggio",
+     "what": "WorkManager execution of SyncService after queued changes or user sync"
+    }
+   ],
    "effects": [
-    {"node": "gPodder.net", "kind": "state change", "what": "remote gPodder subscriptions and episode actions updated"},
-    {"node": "Nextcloud GPodder Sync", "kind": "state change", "what": "remote Nextcloud subscriptions and episode actions updated"},
-    {"node": "Episode", "kind": "state change", "what": "local playback states reconciled with remote actions"}
+    {
+     "node": "gPodder.net",
+     "kind": "state change",
+     "what": "remote gPodder subscriptions and episode actions updated"
+    },
+    {
+     "node": "Nextcloud GPodder Sync",
+     "kind": "state change",
+     "what": "remote Nextcloud subscriptions and episode actions updated"
+    },
+    {
+     "node": "Episode",
+     "kind": "state change",
+     "what": "local playback states reconciled with remote actions"
+    }
    ]
   },
   {
    "name": "OPML import and export",
    "area": "dati dell'utente",
-   "types": ["funzionale", "dati"],
-   "nodes": ["Listener", "Settings and synchronization screen", "OPML and backup files", "Feed", "Scheduled feed update job", "Google Android Backup Service"],
-   "arrows": [
-    {"from": "Listener", "to": "Settings and synchronization screen", "data": "select OPML file to import or export destination", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:90", "has": "new Intent(getContext(), OpmlImportActivity.class)"},
-    {"from": "OPML and backup files", "to": "Settings and synchronization screen", "data": "parsed OPML podcast outlines", "kind": "legge", "cite": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java:232", "has": "OpmlReader opmlReader = new OpmlReader()"},
-    {"from": "Settings and synchronization screen", "to": "Scheduled feed update job", "data": "refresh newly imported feeds", "kind": "attiva", "cite": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java:127", "has": "FeedUpdateManager.getInstance().runOnce(this)"},
-    {"from": "Feed", "to": "Settings and synchronization screen", "data": "subscribed podcast list for export", "kind": "legge", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:365", "has": "OpmlWriter.writeDocument(DBReader.getFeedList(), writer)"},
-    {"from": "Settings and synchronization screen", "to": "OPML and backup files", "data": "OPML, HTML, or favorites document", "kind": "scrive", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32", "has": "XmlSerializer xs = Xml.newSerializer()"},
-    {"from": "OPML and backup files", "to": "Google Android Backup Service", "data": "compressed OPML subscription backup", "kind": "trasferisce", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java:81", "has": "OpmlWriter.writeDocument(DBReader.getFeedList(), writer)"}
+   "types": [
+    "funzionale",
+    "dati"
    ],
-   "entries": [{"node": "Listener", "kind": "controllo dell'interfaccia", "what": "importing or exporting OPML/HTML/favorites in Import/Export settings"}],
+   "nodes": [
+    "Listener",
+    "Settings and synchronization screen",
+    "OPML and backup files",
+    "Feed",
+    "Scheduled feed update job",
+    "Google Android Backup Service"
+   ],
+   "arrows": [
+    {
+     "from": "Listener",
+     "to": "Settings and synchronization screen",
+     "data": "select OPML file to import or export destination",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:90",
+     "has": "new Intent(getContext(), OpmlImportActivity.class)"
+    },
+    {
+     "from": "OPML and backup files",
+     "to": "Settings and synchronization screen",
+     "data": "parsed OPML podcast outlines",
+     "kind": "legge",
+     "cite": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java:232",
+     "has": "OpmlReader opmlReader = new OpmlReader()"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "Scheduled feed update job",
+     "data": "refresh newly imported feeds",
+     "kind": "attiva",
+     "cite": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java:127",
+     "has": "FeedUpdateManager.getInstance().runOnce(this)"
+    },
+    {
+     "from": "Feed",
+     "to": "Settings and synchronization screen",
+     "data": "subscribed podcast list for export",
+     "kind": "legge",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:365",
+     "has": "OpmlWriter.writeDocument(DBReader.getFeedList(), writer)"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "OPML and backup files",
+     "data": "OPML, HTML, or favorites document",
+     "kind": "scrive",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32",
+     "has": "XmlSerializer xs = Xml.newSerializer()"
+    },
+    {
+     "from": "OPML and backup files",
+     "to": "Google Android Backup Service",
+     "data": "compressed OPML subscription backup",
+     "kind": "trasferisce",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java:81",
+     "has": "OpmlWriter.writeDocument(DBReader.getFeedList(), writer)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Listener",
+     "kind": "controllo dell'interfaccia",
+     "what": "importing or exporting OPML/HTML/favorites in Import/Export settings"
+    }
+   ],
    "effects": [
-    {"node": "OPML and backup files", "kind": "state change", "what": "subscriptions written to user storage"},
-    {"node": "Scheduled feed update job", "kind": "state change", "what": "imported feeds queued for download"},
-    {"node": "Google Android Backup Service", "kind": "state change", "what": "OPML backup synced with Android Backup Service"}
+    {
+     "node": "OPML and backup files",
+     "kind": "state change",
+     "what": "subscriptions written to user storage"
+    },
+    {
+     "node": "Scheduled feed update job",
+     "kind": "state change",
+     "what": "imported feeds queued for download"
+    },
+    {
+     "node": "Google Android Backup Service",
+     "kind": "state change",
+     "what": "OPML backup synced with Android Backup Service"
+    }
    ]
   },
   {
    "name": "Scheduled database backup and restore",
    "area": "dati dell'utente",
-   "types": ["operativo", "dati"],
-   "nodes": ["Android phone or tablet", "Automatic database backup job", "SharedPreferences store", "Podcast database", "OPML and backup files", "Settings and synchronization screen"],
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Android phone or tablet",
+    "Automatic database backup job",
+    "SharedPreferences store",
+    "Podcast database",
+    "OPML and backup files",
+    "Settings and synchronization screen"
+   ],
    "arrows": [
-    {"from": "Android phone or tablet", "to": "Automatic database backup job", "data": "3-day WorkManager backup schedule", "kind": "attiva", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("},
-    {"from": "SharedPreferences store", "to": "Automatic database backup job", "data": "configured export folder URI", "kind": "legge", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:58", "has": "UserPreferences.getAutomaticExportFolder()"},
-    {"from": "Podcast database", "to": "Automatic database backup job", "data": "Antennapod.db SQLite snapshot", "kind": "legge", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:46", "has": "context.getDatabasePath(PodDBAdapter.DATABASE_NAME)"},
-    {"from": "Automatic database backup job", "to": "OPML and backup files", "data": "dated AntennaPodBackup-YYYY-MM-DD.db file", "kind": "scrive", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:78", "has": "documentFolder.createFile(\"application/x-sqlite3\", filename)"},
-    {"from": "OPML and backup files", "to": "Settings and synchronization screen", "data": "selected SQLite backup file for manual import", "kind": "legge", "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:262", "has": "DatabaseExporter.importBackup(uri, getContext())"},
-    {"from": "Settings and synchronization screen", "to": "Podcast database", "data": "restored Antennapod.db file", "kind": "scrive", "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:90", "has": "File currentDB = context.getDatabasePath(PodDBAdapter.DATABASE_NAME)"}
+    {
+     "from": "Android phone or tablet",
+     "to": "Automatic database backup job",
+     "data": "3-day WorkManager backup schedule",
+     "kind": "attiva",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    },
+    {
+     "from": "SharedPreferences store",
+     "to": "Automatic database backup job",
+     "data": "configured export folder URI",
+     "kind": "legge",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:58",
+     "has": "UserPreferences.getAutomaticExportFolder()"
+    },
+    {
+     "from": "Podcast database",
+     "to": "Automatic database backup job",
+     "data": "Antennapod.db SQLite snapshot",
+     "kind": "legge",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:46",
+     "has": "context.getDatabasePath(PodDBAdapter.DATABASE_NAME)"
+    },
+    {
+     "from": "Automatic database backup job",
+     "to": "OPML and backup files",
+     "data": "dated AntennaPodBackup-YYYY-MM-DD.db file",
+     "kind": "scrive",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:78",
+     "has": "documentFolder.createFile(\"application/x-sqlite3\", filename)"
+    },
+    {
+     "from": "OPML and backup files",
+     "to": "Settings and synchronization screen",
+     "data": "selected SQLite backup file for manual import",
+     "kind": "legge",
+     "cite": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:262",
+     "has": "DatabaseExporter.importBackup(uri, getContext())"
+    },
+    {
+     "from": "Settings and synchronization screen",
+     "to": "Podcast database",
+     "data": "restored Antennapod.db file",
+     "kind": "scrive",
+     "cite": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:90",
+     "has": "File currentDB = context.getDatabasePath(PodDBAdapter.DATABASE_NAME)"
+    }
    ],
    "entries": [
-    {"node": "Android phone or tablet", "kind": "orario", "what": "3-day periodic WorkManager backup trigger"},
-    {"node": "Settings and synchronization screen", "kind": "controllo dell'interfaccia", "what": "manual database export or restore"}
+    {
+     "node": "Android phone or tablet",
+     "kind": "orario",
+     "what": "3-day periodic WorkManager backup trigger"
+    },
+    {
+     "node": "Settings and synchronization screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "manual database export or restore"
+    }
    ],
    "effects": [
-    {"node": "OPML and backup files", "kind": "state change", "what": "SQLite backup written to chosen document folder"},
-    {"node": "Podcast database", "kind": "state change", "what": "SQLite database replaced on restore"}
+    {
+     "node": "OPML and backup files",
+     "kind": "state change",
+     "what": "SQLite backup written to chosen document folder"
+    },
+    {
+     "node": "Podcast database",
+     "kind": "state change",
+     "what": "SQLite database replaced on restore"
+    }
    ]
   },
   {
    "name": "Scheduled database maintenance",
    "area": "esercizio",
-   "types": ["operativo"],
-   "nodes": ["Android phone or tablet", "Database maintenance job", "Podcast database"],
-   "arrows": [
-    {"from": "Android phone or tablet", "to": "Database maintenance job", "data": "3-day WorkManager maintenance schedule", "kind": "attiva", "cite": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:23", "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("},
-    {"from": "Database maintenance job", "to": "Podcast database", "data": "deletion of old DownloadLog rows", "kind": "scrive", "cite": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:38", "has": "adapter.clearOldDownloadLog()"}
+   "types": [
+    "operativo"
    ],
-   "entries": [{"node": "Android phone or tablet", "kind": "orario", "what": "3-day periodic WorkManager maintenance trigger"}],
-   "effects": [{"node": "Podcast database", "kind": "state change", "what": "stale DownloadLog entries pruned"}]
+   "nodes": [
+    "Android phone or tablet",
+    "Database maintenance job",
+    "Podcast database"
+   ],
+   "arrows": [
+    {
+     "from": "Android phone or tablet",
+     "to": "Database maintenance job",
+     "data": "3-day WorkManager maintenance schedule",
+     "kind": "attiva",
+     "cite": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:23",
+     "has": "PeriodicWorkRequest workRequest = new PeriodicWorkRequest.Builder("
+    },
+    {
+     "from": "Database maintenance job",
+     "to": "Podcast database",
+     "data": "deletion of old DownloadLog rows",
+     "kind": "scrive",
+     "cite": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:38",
+     "has": "adapter.clearOldDownloadLog()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Android phone or tablet",
+     "kind": "orario",
+     "what": "3-day periodic WorkManager maintenance trigger"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Podcast database",
+     "kind": "state change",
+     "what": "stale DownloadLog entries pruned"
+    }
+   ]
   },
   {
    "name": "Continuous integration and emulator testing",
    "area": "esercizio",
-   "types": ["devops"],
-   "nodes": ["GitHub", "CI workflow", "Android app", "Wear OS companion app"],
-   "arrows": [
-    {"from": "GitHub", "to": "CI workflow", "data": "pull request or push to master/develop", "kind": "attiva", "cite": ".github/workflows/checks.yml:4", "has": "pull_request:"},
-    {"from": "CI workflow", "to": "Android app", "data": "checkstyle, lint, SpotBugs, variant builds, unit tests, and Android emulator Espresso tests", "kind": "chiama", "cite": ".github/workflows/checks.yml:98", "has": "./gradlew test${{ matrix.variant }}UnitTest"},
-    {"from": "CI workflow", "to": "Wear OS companion app", "data": "ktlint, lint, and variant APK assembly", "kind": "chiama", "cite": ".github/workflows/checks.yml:95", "has": "./gradlew assemble${{ matrix.variant }}"}
+   "types": [
+    "devops"
    ],
-   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push or pull request on GitHub"}],
-   "effects": [{"node": "CI workflow", "kind": "returned value", "what": "static analysis, unit test, emulator test status, and debug APK artifact"}]
+   "nodes": [
+    "GitHub",
+    "CI workflow",
+    "Android app",
+    "Wear OS companion app"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "CI workflow",
+     "data": "pull request or push to master/develop",
+     "kind": "attiva",
+     "cite": ".github/workflows/checks.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Android app",
+     "data": "checkstyle, lint, SpotBugs, variant builds, unit tests, and Android emulator Espresso tests",
+     "kind": "chiama",
+     "cite": ".github/workflows/checks.yml:98",
+     "has": "./gradlew test${{ matrix.variant }}UnitTest"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Wear OS companion app",
+     "data": "ktlint, lint, and variant APK assembly",
+     "kind": "chiama",
+     "cite": ".github/workflows/checks.yml:95",
+     "has": "./gradlew assemble${{ matrix.variant }}"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push or pull request on GitHub"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI workflow",
+     "kind": "returned value",
+     "what": "static analysis, unit test, emulator test status, and debug APK artifact"
+    }
+   ]
   },
   {
    "name": "Release changelog generation",
    "area": "esercizio",
-   "types": ["devops"],
-   "nodes": ["Developer", "Release and repo automation", "GitHub"],
-   "arrows": [
-    {"from": "Developer", "to": "Release and repo automation", "data": "workflow_dispatch with base_ref and head_ref", "kind": "attiva", "cite": ".github/workflows/create-changelog.yml:4", "has": "workflow_dispatch:"},
-    {"from": "GitHub", "to": "Release and repo automation", "data": "merged PR metadata and labels via GitHub API", "kind": "legge", "cite": "scripts/getChangelog.py:33", "has": "response = requests.post("}
+   "types": [
+    "devops"
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "triggering the Create Changelog workflow"}],
-   "effects": [{"node": "Release and repo automation", "kind": "returned value", "what": "changelog markdown artifact uploaded to GitHub Actions"}]
+   "nodes": [
+    "Developer",
+    "Release and repo automation",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Release and repo automation",
+     "data": "workflow_dispatch with base_ref and head_ref",
+     "kind": "attiva",
+     "cite": ".github/workflows/create-changelog.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release and repo automation",
+     "data": "merged PR metadata and labels via GitHub API",
+     "kind": "legge",
+     "cite": "scripts/getChangelog.py:33",
+     "has": "response = requests.post("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "triggering the Create Changelog workflow"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Release and repo automation",
+     "kind": "returned value",
+     "what": "changelog markdown artifact uploaded to GitHub Actions"
+    }
+   ]
   }
  ],
  "areas": [
-  {"name": "accesso e identità", "present": true},
-  {"name": "funzioni principali", "present": true},
-  {"name": "pagamenti e abbonamenti", "present": false},
-  {"name": "dati dell'utente", "present": true},
-  {"name": "integrazioni esterne", "present": true},
-  {"name": "comunicazioni", "present": false},
-  {"name": "amministrazione", "present": false},
-  {"name": "esercizio", "present": true}
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
  ],
  "packages": [
-  {"path": ".", "manifest": "build.gradle", "kind": "gradle-project"},
-  {"path": "app", "manifest": "app/build.gradle", "kind": "gradle-project"},
-  {"path": "app-wearos", "manifest": "app-wearos/build.gradle", "kind": "gradle-project"},
-  {"path": "event", "manifest": "event/build.gradle", "kind": "gradle-project"},
-  {"path": "model", "manifest": "model/build.gradle", "kind": "gradle-project"},
-  {"path": "system", "manifest": "system/build.gradle", "kind": "gradle-project"},
-  {"path": "net/common", "manifest": "net/common/build.gradle", "kind": "gradle-project"},
-  {"path": "net/discovery", "manifest": "net/discovery/build.gradle", "kind": "gradle-project"},
-  {"path": "net/download/service-interface", "manifest": "net/download/service-interface/build.gradle", "kind": "gradle-project"},
-  {"path": "net/download/service", "manifest": "net/download/service/build.gradle", "kind": "gradle-project"},
-  {"path": "net/ssl", "manifest": "net/ssl/build.gradle", "kind": "gradle-project"},
-  {"path": "net/sync/gpoddernet", "manifest": "net/sync/gpoddernet/build.gradle", "kind": "gradle-project"},
-  {"path": "net/sync/service-interface", "manifest": "net/sync/service-interface/build.gradle", "kind": "gradle-project"},
-  {"path": "net/sync/service", "manifest": "net/sync/service/build.gradle", "kind": "gradle-project"},
-  {"path": "net/sync/wear-interface", "manifest": "net/sync/wear-interface/build.gradle", "kind": "gradle-project"},
-  {"path": "parser/feed", "manifest": "parser/feed/build.gradle", "kind": "gradle-project"},
-  {"path": "parser/media", "manifest": "parser/media/build.gradle", "kind": "gradle-project"},
-  {"path": "parser/transcript", "manifest": "parser/transcript/build.gradle", "kind": "gradle-project"},
-  {"path": "playback/base", "manifest": "playback/base/build.gradle", "kind": "gradle-project"},
-  {"path": "playback/cast", "manifest": "playback/cast/build.gradle", "kind": "gradle-project"},
-  {"path": "playback/service", "manifest": "playback/service/build.gradle", "kind": "gradle-project"},
-  {"path": "storage/database", "manifest": "storage/database/build.gradle", "kind": "gradle-project"},
-  {"path": "storage/database-maintenance-service", "manifest": "storage/database-maintenance-service/build.gradle", "kind": "gradle-project"},
-  {"path": "storage/importexport", "manifest": "storage/importexport/build.gradle", "kind": "gradle-project"},
-  {"path": "storage/preferences", "manifest": "storage/preferences/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/app-start-intent", "manifest": "ui/app-start-intent/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/chapters", "manifest": "ui/chapters/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/common", "manifest": "ui/common/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/discovery", "manifest": "ui/discovery/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/echo", "manifest": "ui/echo/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/episodes", "manifest": "ui/episodes/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/glide", "manifest": "ui/glide/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/i18n", "manifest": "ui/i18n/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/notifications", "manifest": "ui/notifications/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/preferences", "manifest": "ui/preferences/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/statistics", "manifest": "ui/statistics/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/widget", "manifest": "ui/widget/build.gradle", "kind": "gradle-project"},
-  {"path": "ui/transcript", "manifest": "ui/transcript/build.gradle", "kind": "gradle-project"}
+  {
+   "path": ".",
+   "manifest": "build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "app",
+   "manifest": "app/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "app-wearos",
+   "manifest": "app-wearos/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "event",
+   "manifest": "event/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "model",
+   "manifest": "model/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "system",
+   "manifest": "system/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/common",
+   "manifest": "net/common/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/discovery",
+   "manifest": "net/discovery/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/download/service-interface",
+   "manifest": "net/download/service-interface/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/download/service",
+   "manifest": "net/download/service/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/ssl",
+   "manifest": "net/ssl/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/sync/gpoddernet",
+   "manifest": "net/sync/gpoddernet/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/sync/service-interface",
+   "manifest": "net/sync/service-interface/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/sync/service",
+   "manifest": "net/sync/service/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "net/sync/wear-interface",
+   "manifest": "net/sync/wear-interface/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "parser/feed",
+   "manifest": "parser/feed/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "parser/media",
+   "manifest": "parser/media/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "parser/transcript",
+   "manifest": "parser/transcript/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "playback/base",
+   "manifest": "playback/base/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "playback/cast",
+   "manifest": "playback/cast/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "playback/service",
+   "manifest": "playback/service/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "storage/database",
+   "manifest": "storage/database/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "storage/database-maintenance-service",
+   "manifest": "storage/database-maintenance-service/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "storage/importexport",
+   "manifest": "storage/importexport/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "storage/preferences",
+   "manifest": "storage/preferences/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/app-start-intent",
+   "manifest": "ui/app-start-intent/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/chapters",
+   "manifest": "ui/chapters/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/common",
+   "manifest": "ui/common/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/discovery",
+   "manifest": "ui/discovery/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/echo",
+   "manifest": "ui/echo/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/episodes",
+   "manifest": "ui/episodes/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/glide",
+   "manifest": "ui/glide/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/i18n",
+   "manifest": "ui/i18n/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/notifications",
+   "manifest": "ui/notifications/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/preferences",
+   "manifest": "ui/preferences/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/statistics",
+   "manifest": "ui/statistics/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/widget",
+   "manifest": "ui/widget/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ui/transcript",
+   "manifest": "ui/transcript/build.gradle",
+   "kind": "gradle-project"
+  }
  ],
  "gaps": [
-  {"what": "store-metadata submodule is not owned by an internal node", "why": "Uninitialized Git submodule (https://github.com/AntennaPod/StoreMetadata.git) holding Play Store listings and release notes outside the checkout."},
-  {"what": ".idea/, root Markdown files, LICENSE, .editorconfig, .gitignore, .gitmodules, gradlew, and gradlew.bat are not owned by dedicated nodes", "why": "IDE formatting metadata, documentation, repository configuration, and Gradle wrapper launcher scripts."},
-  {"what": "Free vs Play product-flavor differences are collapsed onto the same nodes", "why": "The free flavor stubs Google Cast (playback/cast/src/free) and omits the Play-only Wear OS WearableListenerService (app/src/play) and Conscrypt/GMS SSL provider (net/ssl/src/play)."},
-  {"what": "Local-folder virtual feeds, broadcast receivers (FeedUpdateReceiver, ConnectivityActionReceiver, PowerConnectionReceiver, Media3MediaButtonReceiver), and EventBus UI notifications are not drawn as separate flows", "why": "They are secondary triggers into the same Scheduled feed update job, Episode download worker, and Media3 playback service nodes."},
-  {"what": "Password-protected private podcast feeds (HTTP Basic auth in OnlineFeedViewActivity) and optional local parental-control password are not drawn as separate flows", "why": "Private-feed auth is an optional dialog inside Podcast search and subscription (OnlineFeedViewActivity.java:503), and parental control is a local UI preference lock rather than remote identity."}
+  {
+   "what": "store-metadata submodule is not owned by an internal node",
+   "why": "Uninitialized Git submodule (https://github.com/AntennaPod/StoreMetadata.git) holding Play Store listings and release notes outside the checkout."
+  },
+  {
+   "what": ".idea/, root Markdown files, LICENSE, .editorconfig, .gitignore, .gitmodules, gradlew, and gradlew.bat are not owned by dedicated nodes",
+   "why": "IDE formatting metadata, documentation, repository configuration, and Gradle wrapper launcher scripts."
+  },
+  {
+   "what": "Free vs Play product-flavor differences are collapsed onto the same nodes",
+   "why": "The free flavor stubs Google Cast (playback/cast/src/free) and omits the Play-only Wear OS WearableListenerService (app/src/play) and Conscrypt/GMS SSL provider (net/ssl/src/play)."
+  },
+  {
+   "what": "Local-folder virtual feeds, broadcast receivers (FeedUpdateReceiver, ConnectivityActionReceiver, PowerConnectionReceiver, Media3MediaButtonReceiver), and EventBus UI notifications are not drawn as separate flows",
+   "why": "They are secondary triggers into the same Scheduled feed update job, Episode download worker, and Media3 playback service nodes."
+  },
+  {
+   "what": "Password-protected private podcast feeds (HTTP Basic auth in OnlineFeedViewActivity) and optional local parental-control password are not drawn as separate flows",
+   "why": "Private-feed auth is an optional dialog inside Podcast search and subscription (OnlineFeedViewActivity.java:503), and parental control is a local UI preference lock rather than remote identity."
+  }
  ]
 }

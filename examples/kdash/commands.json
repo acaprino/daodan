@@ -535,83 +535,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "tests",
-      "unit": "scripts",
-      "root": ".",
-      "argv": [
-        "bats",
-        "scripts/install.test.bats"
-      ],
-      "runner": "bats",
-      "scope": "unit",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/ci.yml:142",
-      "has": "bats scripts/install.test.bats",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt-get",
-            "install",
-            "-y",
-            "shellcheck",
-            "bats"
-          ],
-          "declared_in": ".github/workflows/ci.yml:138"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "bats",
-            "at": ".github/workflows/ci.yml:138"
-          }
-        ],
-        "env": [
-          {
-            "name": "KDASH_BASE_URL",
-            "at": "scripts/install.test.bats:106"
-          },
-          {
-            "name": "KDASH_LATEST_URL",
-            "at": "scripts/install.test.bats:107"
-          }
-        ]
-      },
-      "what": "Bats tests of install.sh against stubbed release URLs.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "deployment",
-      "root": ".",
-      "argv": [
-        "python3",
-        "deployment/aur/packager_test.py"
-      ],
-      "runner": "unittest",
-      "scope": "unit",
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/ci.yml:144",
-      "has": "python3 deployment/aur/packager_test.py",
-      "also_in": [
-        ".github/workflows/publish-aur-manual.yml:165"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "python3",
-            "at": ".github/workflows/ci.yml:144"
-          }
-        ]
-      },
-      "what": "unittest suite of the AUR PKGBUILD renderer.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "builds",
       "unit": "kdash",
       "root": ".",
@@ -927,103 +850,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": "scripts",
-      "root": ".",
-      "argv": [
-        "python3",
-        "-m",
-        "venv",
-        "/tmp/kdash-uat-venv"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "from_docs": true,
-      "declared_in": "CLAUDE.md:54",
-      "has": "python3 -m venv /tmp/kdash-uat-venv && /tmp/kdash-uat-venv/bin/pip install pyte pexpect",
-      "also_in": [
-        "scripts/uat/README.md:22"
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "python3",
-            "at": "CLAUDE.md:54"
-          }
-        ]
-      },
-      "what": "One-time virtual environment for the UAT harness.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "scripts",
-      "root": ".",
-      "argv": [
-        "/tmp/kdash-uat-venv/bin/pip",
-        "install",
-        "pyte",
-        "pexpect"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "from_docs": true,
-      "declared_in": "CLAUDE.md:54",
-      "has": "/tmp/kdash-uat-venv/bin/pip install pyte pexpect",
-      "also_in": [
-        "scripts/uat/README.md:23"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "python3",
-            "-m",
-            "venv",
-            "/tmp/kdash-uat-venv"
-          ],
-          "declared_in": "CLAUDE.md:54"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "python3",
-            "at": "CLAUDE.md:54"
-          }
-        ]
-      },
-      "what": "Installs pyte and pexpect, the two imports of scripts/uat/harness.py that no manifest declares, into the UAT virtual environment.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "scripts",
-      "root": ".",
-      "argv": [
-        "sudo",
-        "apt-get",
-        "install",
-        "-y",
-        "shellcheck",
-        "bats"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/ci.yml:138",
-      "has": "sudo apt-get update && sudo apt-get install -y shellcheck bats",
-      "needs": {
-        "tools": [
-          {
-            "name": "apt-get",
-            "at": ".github/workflows/ci.yml:138"
-          }
-        ]
-      },
-      "what": "Installs shellcheck and bats for the install-script checks.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "debug",
       "unit": "kdash",
       "interface": "Terminal dashboard",
@@ -1328,9 +1154,7 @@
       "name": "KDASH_VERSION",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "tests"
       ],
@@ -1352,9 +1176,7 @@
       "name": "KDASH_INSTALL_DIR",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "tests"
       ],
@@ -1376,9 +1198,7 @@
       "name": "BIN_DIR",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [],
       "read_in": "scripts/install.sh:60",
       "default_in": "scripts/install.sh:60",
@@ -1389,9 +1209,7 @@
       "name": "KDASH_QUIET",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "tests"
       ],
@@ -1413,9 +1231,7 @@
       "name": "KDASH_BASE_URL",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "tests"
       ],
@@ -1437,9 +1253,7 @@
       "name": "KDASH_LATEST_URL",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "tests"
       ],
@@ -1639,8 +1453,7 @@
       "secret": false,
       "required": false,
       "units": [
-        "kdash",
-        "deployment"
+        "kdash"
       ],
       "used_for": [
         "release"
@@ -1701,9 +1514,7 @@
       "name": "MACOS_SHA",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1730,9 +1541,7 @@
       "name": "MACOS_SHA_ARM",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1759,9 +1568,7 @@
       "name": "LINUX_SHA",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1788,9 +1595,7 @@
       "name": "WINDOWS_SHA",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1818,9 +1623,7 @@
       "name": "SHA_X86",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1839,9 +1642,7 @@
       "name": "SHA_ARM",
       "secret": false,
       "required": false,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1860,9 +1661,7 @@
       "name": "RELEASE_TAG",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1886,9 +1685,7 @@
       "name": "SCRIPT_REF",
       "secret": false,
       "required": false,
-      "units": [
-        "scripts"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1907,10 +1704,7 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "units": [
-        "scripts",
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -1997,9 +1791,7 @@
       "name": "KDASH_RS_GITHUB_TOKEN",
       "secret": true,
       "required": true,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -2093,9 +1885,7 @@
       "name": "AUR_SSH_KEY",
       "secret": true,
       "required": true,
-      "units": [
-        "deployment"
-      ],
+      "units": [],
       "used_for": [
         "release"
       ],
@@ -2142,24 +1932,6 @@
       "unit": "kdash",
       "what": "Lint, format, unsafe audit and release commands: cargo clippy (Makefile:30, .github/workflows/ci.yml:127), cargo fmt (Makefile:38, .github/workflows/ci.yml:110, .cargo-husky/hooks/pre-commit:8), cargo fix (Makefile:34), cargo geiger (Makefile:50), release and delete-tag (Makefile:54, Makefile:58), cargo publish, the Docker Hub push and the GitHub release (.github/workflows/cd.yml), the cargo clean -p kdash layer step (Dockerfile:20) and the kdash -h smoke check of the image (Dockerfile:44)",
       "why": "Not tests, starts, builds, prepares or debug."
-    },
-    {
-      "class": "other_kind",
-      "unit": "scripts",
-      "what": "shellcheck scripts/install.sh (.github/workflows/ci.yml:140), the upload of install scripts to the release (.github/workflows/cd.yml:356) and the end-user installer itself, documented as curl -fsSL .../scripts/install.sh | sh (scripts/install.sh:6); the documented recording helpers python3 scripts/uat/speed_cast.py (scripts/uat/README.md:98), python3 scripts/uat/cast_frame.py (scripts/uat/README.md:127), agg (scripts/uat/README.md:102) and the demo clean-up kubectl delete -f test_data/gauge-demo.yaml (scripts/uat/README.md:104)",
-      "why": "Lint, release, installation of a released binary and rendering of screenshots and casts, not a start, test, build, prepare or debug of the module."
-    },
-    {
-      "class": "other_kind",
-      "unit": "deployment",
-      "what": "The Homebrew, Chocolatey, Scoop and AUR packagers run only in release jobs (.github/workflows/cd.yml:224, .github/workflows/cd.yml:275, .github/workflows/cd.yml:294, .github/workflows/publish-aur-manual.yml:174)",
-      "why": "Release packaging, not a build or start of the project."
-    },
-    {
-      "class": "outside_repository",
-      "unit": "deployment",
-      "what": "The Homebrew tap, Chocolatey, Scoop bucket, AUR and website repositories that receive the rendered manifests",
-      "why": "Cloned and pushed by .github/workflows/cd.yml with KDASH_RS_GITHUB_TOKEN and AUR_SSH_KEY; their contents are not in this checkout."
     }
   ]
 }

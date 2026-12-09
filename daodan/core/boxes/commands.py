@@ -47,7 +47,7 @@ from pathlib import Path
 
 from daodan.core import boxes
 
-NAME, VERSION = "commands", 4
+NAME, VERSION = "commands", 5
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -114,9 +114,11 @@ SYSTEM = (
     "proposal, declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a "
     "script, a file, a flag or a port.\n"
     "- argv is the command's words, no shell operators; root the folder it runs in.\n"
-    "- A unit that does not start (a library, a plugin of a tool, documentation) or has no tests: a gap with kind and "
-    "why. Nothing else: no build, install, lint or release, no second place of the same command, no other "
-    "environment of the same interface.")
+    "- A unit that does not start (a library, a plugin of a tool, or a support unit: workspace, config, tooling, test, "
+    "benchmark, example, docs) or has no tests: a gap with kind and why. Root scripts of a workspace that orchestrate "
+    "other modules belong to the whole system (or target the started modules), never as a start of the workspace itself. "
+    "Nothing else: no build, install, lint or release, no second place of the same command, no other environment of the "
+    "same interface.")
 PICK = (
     "You help find how one module of a software project starts and runs its tests. You see UNIT (a module of its "
     "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "
@@ -169,16 +171,21 @@ def _graph(manifest: Path) -> dict:
 
 
 def unit(module: dict, modules) -> str:
-    """A module's unit: its name, then ` @` and its folder where another of `modules` has the same name (two with the
-    same name and folder hold the same files, and are one unit)."""
-    twins = sum(one["name"] == module["name"] for one in modules)
-    return module["name"] if twins == 1 else f"{module['name']} @{module['root']}"
+    """Canonical `unit_key` for a module: `name`, `name@root`, or `name@root@tool` on cross-ecosystem same-root folders."""
+    from daodan.core.module_taxonomy import unit_key
+    return unit_key(module.get("name"), module.get("root"), module.get("tool"), all_units=list(modules))
+
+
+def _tool(one: dict) -> str | None:
+    ecosystems = one.get("ecosystems") or ()
+    return one.get("tool") or one.get("manager") or (ecosystems[0] if ecosystems else None)
 
 
 def _units(graph: dict) -> dict:
     """The unit of each module a file can belong to (`modules.owners_of`), by the graph's id."""
     from daodan.core import modules
-    found = [{"id": one["id"], "name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0]}
+    found = [{"id": one["id"], "name": one.get("name") or one["id"],
+              "root": (one.get("paths") or ["."])[0], "tool": _tool(one)}
              for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
     return {one["id"]: unit(one, found) for one in found}
 
@@ -215,10 +222,12 @@ def _physical(graph: dict) -> list[dict]:
 
 def _module(one: dict) -> dict:
     """A module of the graph as the model reads it: its name, folder, first manifest and the tools of its toolchains."""
+    tool = _tool(one)
     return {"name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0],
             "manifest": (one.get("manifests") or [None])[0],
-            "tools": sorted({tool["tool"] for tool in one.get("toolchains") or ()
-                             if isinstance(tool, dict) and isinstance(tool.get("tool"), str)})}
+            "tools": sorted({t["tool"] for t in one.get("toolchains") or ()
+                             if isinstance(t, dict) and isinstance(t.get("tool"), str)}),
+            **({"tool": tool} if tool else {})}
 
 
 def _modules(graph: dict) -> list[dict]:

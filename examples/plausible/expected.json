@@ -207,5 +207,67 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "plausible",
+   "kind": "mix-project",
+   "root": ".",
+   "manifest": "mix.exs",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "assets",
+   "kind": "npm-package",
+   "root": "assets",
+   "manifest": "assets/package.json",
+   "source_roots": [
+    "assets"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "e2e",
+   "kind": "npm-package",
+   "root": "e2e",
+   "manifest": "e2e/package.json",
+   "source_roots": [
+    "e2e"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "tracker",
+   "kind": "npm-package",
+   "root": "tracker",
+   "manifest": "tracker/package.json",
+   "source_roots": [
+    "tracker"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@plausible-analytics/tracker",
+   "kind": "npm-package",
+   "root": "tracker/npm_package",
+   "manifest": "tracker/npm_package/package.json",
+   "source_roots": [
+    "tracker/npm_package"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "test/e2e",
+   "kind": "terraform-unit",
+   "root": "test/e2e",
+   "manifest": "test/e2e/main.tf",
+   "source_roots": [
+    "test/e2e"
+   ],
+   "depends_on": []
+  }
  ]
 }

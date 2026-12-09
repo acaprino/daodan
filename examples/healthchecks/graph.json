@@ -72,8 +72,12 @@
         "declared_in": ".github/workflows/mypy.yml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Healthchecks, a Django service that monitors cron jobs and scheduled tasks through pings and sends alerts when they fail to check in."
+      "description": "Healthchecks, a Django service that monitors cron jobs and scheduled tasks through pings and sends alerts when they fail to check in.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

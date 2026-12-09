@@ -13,7 +13,7 @@ import {
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { isAsking } from './engine.ts';
+import { isAsking, isLocalHarness, needsEndpoint, needsProtocol, NO_ENGINE } from './engine.ts';
 import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -21,7 +21,7 @@ import { accessible, preferredBranch, repositorySlug, urlError } from './reposit
 import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -30,7 +30,7 @@ import type { Kept, Place, Stage } from './storage.ts';
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
 
-type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; next: number; state: string; text: string; cause: string | null };
+type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; next: number; state: string; text: string; cause: string | null; elapsed_ms?: number };
 export type Model = ReturnType<typeof createModel>;
 
 export function createModel(host: Host) {
@@ -44,8 +44,8 @@ export function createModel(host: Host) {
     graph: null, graphError: '', graphLoading: false,
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
-    engineFromStep: false, pathPage: null, symbols: null, source: null, events: [],
-    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: [],
+    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
+    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {},
   };
@@ -54,7 +54,7 @@ export function createModel(host: Host) {
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
-  let generation = 0, choosing = false;
+  let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
@@ -179,6 +179,7 @@ export function createModel(host: Host) {
     const stage = now.kept.analysisStage;
     const shown: Stage = !ctx(now) || !onPath(now, stage) ? REPOSITORY : stage;
     if (shown !== stage) keep({ analysisStage: shown });
+    if (now.planGraph && !now.server.run?.plan) set({ planGraph: false });
   }
 
   // Another run is in view, or the same one chosen again: what was read of it goes, and an answer still to come changes nothing.
@@ -192,7 +193,7 @@ export function createModel(host: Host) {
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -537,10 +538,17 @@ export function createModel(host: Host) {
     set({ engineFromStep: true });
   }
   function selectStage(analysisStage: Stage) {
-    set({ kept: { ...now.kept, screen: 'analysis', analysisStage }, groupWanted: false, engineFromStep: false });
+    set({ kept: { ...now.kept, screen: 'analysis', analysisStage }, groupWanted: false, engineFromStep: false, planGraph: false });
     loadViews();
     settle();
   }
+  function setPlanGraph(planGraph: boolean) {
+    if (planGraph && !now.server?.run?.plan) return;
+    set({ kept: { ...now.kept, screen: 'analysis' }, planGraph, groupWanted: false, engineFromStep: false });
+    loadViews();
+    settle();
+  }
+  const togglePlanGraph = () => setPlanGraph(now.kept.screen !== 'analysis' ? true : !now.planGraph);
   // A group chosen on the graph screen, which shows its details.
   const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
   function openGroup(id: string) {
@@ -596,12 +604,40 @@ export function createModel(host: Host) {
 
   // -- the engine and the questions ----------------------------------------------------------------------------------
 
-  // The setting in the form: a key left empty is left out, and the server keeps the one it has.
+  // The setting in the form: empty optional fields are left out unless clearing a saved value, and a key left empty keeps the stored one.
   function engineBody() {
-    const draft: EngineDraft = now.engineDraft ?? { api_key: '' }, key = draft.api_key.trim();
-    return { engine: draft.engine || null, base_url: (draft.base_url ?? '').trim(), model: (draft.model ?? '').trim(), ...(key && { api_key: key }) };
+    const draft: EngineDraft = now.engineDraft ?? { api_key: '' };
+    const saved = now.server?.engine;
+    const engine = draft.engine && draft.engine !== NO_ENGINE ? draft.engine : null;
+    const endpoint = needsEndpoint(engine);
+    const local = isLocalHarness(engine);
+    const key = endpoint ? draft.api_key.trim() : '';
+    const protocol = needsProtocol(engine) ? (draft.protocol ?? '').trim() : '';
+    const effort = (needsProtocol(engine) || local) ? (draft.effort ?? '').trim() : '';
+    const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
+    const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
+    const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';
+    return {
+      engine,
+      ...(endpoint ? { base_url: (draft.base_url ?? '').trim() } : {}),
+      model: (draft.model ?? '').trim(),
+      ...(protocol || saved?.protocol ? { protocol } : {}),
+      ...(effort || saved?.effort ? { effort } : {}),
+      ...(harnessExe || saved?.harness_exe ? { harness_exe: harnessExe } : {}),
+      ...(harnessRoot || saved?.harness_root ? { harness_root: harnessRoot } : {}),
+      ...(harnessTarget || saved?.harness_target ? { harness_target: harnessTarget } : {}),
+      ...(key ? { api_key: key } : {}),
+    };
   }
-  const editEngine = (patch: Partial<EngineDraft>) => set({ engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch } });
+  const MODEL_KEYS: readonly (keyof EngineDraft)[] = ['engine', 'base_url', 'protocol', 'harness_target', 'harness_exe', 'harness_root'];
+  const editEngine = (patch: Partial<EngineDraft>) => {
+    const resetsModels = MODEL_KEYS.some(field => field in patch);
+    if (resetsModels) modelsAsked += 1;
+    set({
+      engineDraft: { ...(now.engineDraft ?? { api_key: '' }), ...patch },
+      ...(resetsModels ? { models: null, engineBusy: now.engineBusy.filter(work => work !== 'models') } : {}),
+    });
+  };
   // Before the first frame there is no state to put it in: the engine comes with the frame.
   const withEngine = (engine: Engine): Partial<Snapshot> => (now.server ? { server: { ...now.server, engine } } : {});
 
@@ -626,9 +662,56 @@ export function createModel(host: Host) {
     set({ engineSaid: 'Prova in corso…', engineTone: '' });
     const found = await post<{ engine: string; reachable: boolean; tools: boolean | null; detail?: string }>('/api/app/probe', engineBody());
     const tools = found.tools === null ? 'strumenti tramite MCP' : found.tools ? 'chiama gli strumenti' : 'non ha chiamato lo strumento';
-    return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.` : `${found.engine}: non risponde. ${found.detail || ''}`,
+    const extra = found.tools === false && found.detail ? ` ${found.detail}` : '';
+    return { engineSaid: found.reachable ? `${found.engine}: risponde, ${tools}.${extra}` : `${found.engine}: non risponde. ${found.detail || ''}`,
       engineTone: found.reachable && found.tools !== false ? 'good' : 'bad' };
   });
+  const loadHarnesses = (refresh = false) => engineWork('harnesses', async () => {
+    const query = refresh ? '?refresh=1' : '';
+    let harnesses: HarnessCatalog;
+    try {
+      harnesses = await get<HarnessCatalog>(`/api/app/engine/harnesses${query}`);
+    } catch (error) {
+      if (!refresh) return {};
+      throw error;
+    }
+    if (!refresh) return { harnesses };
+    if (harnesses.error) return { harnesses, engineSaid: harnesses.error, engineTone: 'bad' };
+    const found = harnesses.installations.filter(item => item.selectable).length;
+    return {
+      harnesses,
+      engineSaid: found === 1 ? 'Trovata 1 installazione utilizzabile.'
+        : found ? `Trovate ${found} installazioni utilizzabili.` : 'Nessuna harness locale trovata.',
+      engineTone: found ? 'good' : '',
+    };
+  });
+  async function loadModels(): Promise<void> {
+    if (now.engineBusy.includes('models')) return;
+    const mine = ++modelsAsked;
+    set({ engineBusy: [...now.engineBusy, 'models'] });
+    let models: ModelCatalog;
+    try {
+      models = await post<ModelCatalog>('/api/app/engine/models', engineBody());
+    } catch (error) {
+      if (mine !== modelsAsked) return;
+      set({ models: null, engineSaid: causeOf(error), engineTone: 'bad', engineBusy: now.engineBusy.filter(work => work !== 'models') });
+      return;
+    }
+    if (mine !== modelsAsked) return;
+    const doneBusy = now.engineBusy.filter(work => work !== 'models');
+    if (!models.ok) {
+      set({ models, engineSaid: models.error || 'Impossibile caricare i modelli.', engineTone: 'bad', engineBusy: doneBusy });
+      return;
+    }
+    const visible = models.models.filter(item => !item.hidden).length;
+    set({
+      models,
+      engineSaid: visible === 1 ? 'Trovato 1 modello.'
+        : visible ? `Trovati ${visible} modelli.` : 'Nessun modello restituito.',
+      engineTone: visible ? 'good' : '',
+      engineBusy: doneBusy,
+    });
+  }
 
   // A question joins the conversation of the run in view; an answer that comes after the run changed is not written in another's.
   async function ask(question = now.question): Promise<void> {
@@ -639,18 +722,25 @@ export function createModel(host: Host) {
       asked = { ...asked, ...patch };
       if ((ctx(now)?.run_id ?? '') === run) set({ asked: now.asked.map((item, index) => (index === at ? asked : item)) });
     };
-    set({ asked: [...now.asked, asked], question: '' });
+    set({ asked: [...now.asked, asked], ...(question.trim() === now.question.trim() ? { question: '' } : {}) });
     try {
       await post('/api/app/ask', { question });
       for (let after = 0; ;) {
         const found = (await whenFree(() => get<Answer>(`/api/app/answer?after=${after}`), sayBusy))!;
         after = found.next;
         const tools = found.events.filter(e => e.kind === 'tool').map(e => `${e.name} ${typeof e.arguments === 'string' ? e.arguments : JSON.stringify(e.arguments ?? '')}`);
-        show({ state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools] });
+        show({
+          state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools],
+          ...(found.elapsed_ms !== undefined ? { ms: found.elapsed_ms } : {}),
+        });
         if (found.state !== 'running' || (ctx(now)?.run_id ?? '') !== run) break;
         await new Promise(resolve => setTimeout(resolve, ANSWER_MS));
       }
     } catch (error) { show({ state: 'failed', cause: causeOf(error) }); }
+  }
+  async function stopAsk(): Promise<void> {
+    if (!isAsking(now)) return;
+    try { await post('/api/app/ask/stop', {}); } catch (error) { say(causeOf(error), 'error'); }
   }
 
   // -- the hosts the project's tools asked to reach -------------------------------------------------------------------
@@ -787,7 +877,7 @@ export function createModel(host: Host) {
       if (!storageAvailable) say('Archiviazione del browser non disponibile: le scelte durano questa apertura.');
       observe();
     },
-    keep: choose, navigate, chooseEngine, selectStage,
+    keep: choose, navigate, chooseEngine, selectStage, setPlanGraph, togglePlanGraph,
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
@@ -799,7 +889,7 @@ export function createModel(host: Host) {
     loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
-    editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
+    editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,

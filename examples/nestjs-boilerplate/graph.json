@@ -75,7 +75,7 @@
         "prettier",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "maildev",
         "nodemailer",
         "handlebars",
@@ -118,8 +118,10 @@
         "declared_in": "package.json:43"
       },
       "runnable": true,
-      "type": "service",
-      "description": "NestJS REST API template with authentication, users, files and mail, on TypeORM with PostgreSQL or Mongoose with MongoDB."
+      "description": "NestJS REST API template with authentication, users, files and mail, on TypeORM with PostgreSQL or Mongoose with MongoDB.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [],

@@ -1,0 +1,157 @@
+# Indicizzatori SCIP: buchi a monte e cosa ne fa Daodan
+
+Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Le versioni in uso sono in [`codebase-map-linguaggi.md`](../plugins/codebase-map-linguaggi.md).
+
+## Registro delle patch e dei buchi
+
+Una riga per ogni differenza fra l'indicizzatore ufficiale e quello che Daodan usa. Si ricontrolla a ogni rilascio dell'indicizzatore e comunque una volta al mese; chi controlla aggiorna la data.
+
+| Indicizzatore | Che cosa manca | Che cosa fa Daodan | A monte | Ultimo controllo | Si toglie quando |
+| --- | --- | --- | --- | --- | --- |
+| [scip-clang v0.4.1](#scip-clang) | I simboli dichiarati in un blocco `extern "C"` | Buco dichiarato (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita, assente da v0.4.3 | Un rilascio contiene la #548 |
+| [scip-dotnet 0.2.16](#scip-dotnet) | I nomi con argomenti di tipo | Patch locale (`daodan/core/indexers/scip-dotnet.patch`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita | Un rilascio contiene la #138 e la PR dei gruppi di metodi |
+| [scip-dotnet 0.2.16](#scip-dotnet) | I gruppi di metodi passati come `Delegate` | La stessa patch locale | PR del proprietario dal ramo `method-group-candidate` di `acaprino/scip-dotnet`, aperta il 9 dicembre | 9 dicembre 2026: appena aperta | Come sopra |
+
+**Come si controlla.** Si legge lo stato delle PR e le note dell'ultimo rilascio. Per sapere se una correzione è nel codice senza fidarsi delle note: per scip-clang `LinkageSpecDecl` non è più nell'elenco dei casi non trattati di `indexer/SymbolFormatter.cc`; per scip-dotnet `ScipDotnet/ScipCSharpSyntaxWalker.cs` ha `VisitGenericName` e legge `CandidateSymbols`.
+
+**Come si passa al rilascio ufficiale.** scip-clang: si porta la versione in `clang.py` al rilascio con la correzione e si toglie `EXTERN_C` con il suo test. scip-dotnet: si portano `VERSION`, `COMMIT` e l'hash di `SOURCE` in `csharp.py` al rilascio, e si cancella `scip-dotnet.patch` con il passo che la applica; se il rilascio contiene una sola delle due correzioni, la patch si riduce all'altra. In entrambi i casi la prova è la misura su Modal che sta in questa nota (tinyxml2, eShop): gli stessi numeri senza la patch.
+
+<a id="scip-clang"></a>
+
+## scip-clang: i nomi dichiarati in `extern "C"`
+
+**Verifica delle fonti:** 16 novembre 2026, scip-clang v0.4.1; occorrenze misurate su Modal (`tests/modal_pytest.py`).
+
+- In C++ scip-clang v0.4.1 non scrive occorrenze per ciò che è dichiarato in un blocco `extern "C"`: le funzioni della libreria C (`printf`, `fopen`, `strlen`: glibc le dichiara in `__BEGIN_DECLS`) e il C del progetto. `SymbolFormatter::getContextSymbol` non tratta `LinkageSpecDecl` ("Pending: LinkageSpecDecl") e restituisce `nullopt`. Su tinyxml2 sono 91 chiamate.
+- Upstream: issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), correzione nella PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) (aperta). Il cambiamento è di quattro righe: un `LinkageSpecDecl` è un contesto trasparente.
+- Daodan non compila una scip-clang con la patch, perché costerebbe troppo a ogni utente: l'LLVM 21.1.8 di Bazel pesa 2,02 GB e servono circa 20 GB di disco e da 40 a 70 minuti su 8 core. Il buco resta dichiarato (`daodan/core/indexers/clang.py`, `EXTERN_C`). Quando esce un rilascio con #548, va adottato quello.
+- Ricontrollato il 9 dicembre 2026. La issue #544 (10 settembre) è aperta e non ha commenti di persone; la PR #548 (12 ottobre, di un terzo, un commit) è aperta, senza revisioni né revisori. Su `main` al commit `f348afe` (7 dicembre) `getContextSymbol` elenca ancora `LinkageSpecDecl` fra i casi non trattati, e il ramo della PR si fonde in `main` senza conflitti (`git merge-tree`, nessuna build). L'ultimo rilascio è v0.4.3 (24 novembre), e le sue note non nominano la correzione. Niente da adottare. I manutentori uniscono altre PR in queste settimane (l'ultima il 7 dicembre).
+
+<a id="scip-dotnet"></a>
+
+## scip-dotnet: i nomi con argomenti di tipo e i gruppi di metodi
+
+**Verifica delle fonti:** 16 novembre 2026. scip-dotnet 0.2.16 (tag `v0.2.16`, commit `fadd98aeb`) e il ramo `main`, dove `ScipCSharpSyntaxWalker.cs` è identico; Roslyn 5.3.0, quella di scip-dotnet 0.2.16. Le risposte di Roslyn e le occorrenze sono misurate su Modal (`tests/modal_pytest.py`), eShop al commit `913acea`. Nessuna issue di scip-dotnet tratta i due casi (ricerca del 16 novembre: "generic", "GenericName", "method group", "CandidateSymbols"). Il 9 dicembre 2026 la pagina dei rilasci di scip-dotnet su GitHub mostra come ultimo la v0.2.14, e nessuna nota di rilascio tocca i due casi; su `main` al commit `70ef63e` (30 novembre) la patch di Daodan si applica senza modifiche (`git apply --check`) e Roslyn è la 5.6.0, su cui i due casi non sono rimisurati.
+
+**A monte, dal 28 novembre:** la PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo (aperta, un commit, nessuna revisione) aggiunge `VisitGenericName` e riporta un metodo costruito o ridotto alla sua definizione (`ReducedFrom`, `OriginalDefinition`). Copre il primo caso e un difetto che la patch di Daodan non tocca: `MethodDisambiguator` confronta il simbolo con i membri del suo tipo, un metodo costruito non ne eguaglia nessuno, e la chiamata riceve il simbolo del primo overload. Non legge i candidati: i gruppi di metodi passati come `Delegate` restano senza occorrenza.
+
+### In breve
+
+- `ScipCSharpSyntaxWalker` scrive un'occorrenza per ogni `IdentifierNameSyntax` e legge solo `GetSymbolInfo(node).Symbol`. Restano senza occorrenza i nomi con argomenti di tipo (`GenericNameSyntax`: `new List<Order>()`, `AddSingleton<A, B>()`) e i gruppi di metodi convertiti in `System.Delegate` (`app.MapGet("/items", GetItems)`), dove Roslyn non dà un simbolo ma il metodo come unico candidato.
+- Su eShop i riferimenti di C# con risposta passano dall'84,7% al 92,1%: dei 966 nomi con argomenti di tipo senza occorrenza ne restano 55, degli altri 997 ne restano 911.
+- Daodan costruisce scip-dotnet dal sorgente del rilascio con la patch (`daodan/core/indexers/scip-dotnet.patch`, `daodan/core/indexers/csharp.py`) finché scip-dotnet non la integra. I testi per contribuire a monte sono [qui sotto](#contributo).
+
+<a id="contributo"></a>
+
+### Contribuire a monte
+
+Stato al 9 dicembre 2026: il proprietario ha pubblicato i commenti 1 e 3; la PR del punto 2 è pronta sul ramo `method-group-candidate` del fork `acaprino/scip-dotnet` e la apre il proprietario, perché la sessione che l'ha preparata non può scrivere sui repository di `sourcegraph`. Una PR con soli nomi generici duplicherebbe la #138: il contributo utile è sostenerla con la misura e proporre la parte che le manca.
+
+**1. Commento sulla PR [sourcegraph/scip-dotnet#138](https://github.com/sourcegraph/scip-dotnet/pull/138)**
+
+> We run scip-dotnet 0.2.16 with a local patch that adds the same `VisitGenericName`, so here is a measurement in support of this PR. On dotnet/eShop (commit 913acea), 966 names written with type arguments have no occurrence with 0.2.16 (`new List<Order>()`, `services.AddSingleton<IFoo, Foo>()`, `typeof(Handler<,>)`); with the override, plus a single-candidate fallback, 911 of them get one. With the whole patch, C# references that resolve go from 84.7% to 92.1% on that repository.
+>
+> One case this PR does not cover: a method group converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no `SymbolInfo.Symbol`, only the method as its single candidate. I am opening a small separate PR for it; the same helper would serve `VisitGenericName` for a generic method group.
+
+**2. PR su `sourcegraph/scip-dotnet`: i gruppi di metodi**
+
+Title: `Index method groups converted to System.Delegate`
+
+> A method group converted to `System.Delegate` through its natural type, the way ASP.NET Core minimal APIs take handlers (`app.MapGet("/items", GetItems)`), gets no occurrence: `SemanticModel.GetSymbolInfo` returns no `Symbol`, but `CandidateReason.OverloadResolutionFailure` with the method as the only candidate, although the code compiles. `VisitIdentifierName` passes `GetSymbolInfo(node).Symbol`, and `ScipDocumentIndexer.VisitOccurrence` drops a null symbol.
+>
+> This PR takes the bound symbol or, where binding picks none and names exactly one candidate, that candidate. Roslyn's IDE takes a candidate too (`SymbolInfoExtensions.GetAnySymbol`: `info.Symbol ?? info.CandidateSymbols.FirstOrDefault()`); taking it only when it is the only one leaves an ambiguous name without an occurrence.
+>
+> Measured on dotnet/eShop (commit 913acea) with scip-dotnet 0.2.16 and Roslyn 5.3.0: 86 names gain an occurrence, most of them minimal-API handlers such as `CatalogApi.GetAllItemsV1` and `OrdersApi.CancelOrderAsync`. Not re-measured on the Roslyn 5.6.0 that `main` uses now.
+>
+> Independent of #138 (names with type arguments); the helper takes a `SimpleNameSyntax` so that `VisitGenericName` can use it too.
+>
+> The snapshot input has a new case in `Expressions.cs`; the expected outputs are regenerated with `SCIP_UPDATE_SNAPSHOTS=true dotnet test` for net8.0, net9.0 and net10.0.
+
+```diff
+--- a/ScipDotnet/ScipCSharpSyntaxWalker.cs
++++ b/ScipDotnet/ScipCSharpSyntaxWalker.cs
+@@ -22,12 +22,21 @@ public class ScipCSharpSyntaxWalker : CSharpSyntaxWalker
+     {
+         if (!node.IsVar)
+         {
+-            _scipDocumentIndexer.VisitOccurrence(_semanticModel.GetSymbolInfo(node).Symbol, node.GetLocation(), false);
++            _scipDocumentIndexer.VisitOccurrence(Referenced(node), node.GetLocation(), false);
+         }
+ 
+         base.VisitIdentifierName(node);
+     }
+ 
++    // The symbol a name binds to or, where binding picks none and names exactly one candidate, that candidate:
++    // a method group converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no symbol, and its
++    // method as the only candidate (CandidateReason.OverloadResolutionFailure), although the code compiles.
++    private ISymbol? Referenced(SimpleNameSyntax node)
++    {
++        var info = _semanticModel.GetSymbolInfo(node);
++        return info.Symbol ?? (info.CandidateSymbols.Length == 1 ? info.CandidateSymbols[0] : null);
++    }
++
+     public override void VisitClassDeclaration(ClassDeclarationSyntax node)
+     {
+         _scipDocumentIndexer.VisitOccurrence(_semanticModel.GetDeclaredSymbol(node), node.Identifier.GetLocation(), true);
+--- a/snapshots/input/syntax/Main/Expressions.cs
++++ b/snapshots/input/syntax/Main/Expressions.cs
+@@ -337,4 +337,18 @@ public class Expressions
+         var a = s is int.MaxValue;
+         var d = s is nameof(a);
+     }
++
++    void MethodGroupAsDelegate()
++    {
++        TakeDelegate(MethodGroupTarget);
++    }
++
++    void TakeDelegate(Delegate handler)
++    {
++    }
++
++    int MethodGroupTarget(int page)
++    {
++        return page;
++    }
+ }
+```
+
+Provato nella CI del fork, non su questa macchina. Gli output attesi di `Expressions.cs` sono rigenerati per net8.0, net9.0 e net10.0: il gruppo di metodi riceve il riferimento a `Main/Expressions#MethodGroupTarget().`. Il controllo del formato passa. Resta rosso un solo test, `Snapshot("snapshots/input/syntax")` su `Packages.cs` e `Packages.vb` (mancano i riferimenti a DiffPlex), e fallisce allo stesso modo sul `main` non modificato (`70ef63e`), su tre sistemi e tre framework: è un guasto già a monte, non della correzione.
+
+**3. Commento sulla PR [sourcegraph/scip-clang#548](https://github.com/sourcegraph/scip-clang/pull/548)** (o sulla issue #544)
+
+> We hit #544 in a downstream tool that indexes C++ with scip-clang: on leethomason/tinyxml2, 91 call sites of functions declared inside `extern "C"` get no occurrence with v0.4.1 (the C library functions that glibc declares in `__BEGIN_DECLS`: `printf`, `fopen`, `strlen`). On `main` at f348afe (2026-12-07) `getContextSymbol` still lists `LinkageSpecDecl` among the unhandled contexts, and this branch still merges into `main` without conflicts. Is anything blocking a review?
+
+### Patch
+
+La patch con cui Daodan costruisce scip-dotnet oggi (`daodan/core/indexers/scip-dotnet.patch`): i due casi insieme. A monte corrisponde alla PR #138 più la PR del punto 2.
+
+```diff
+--- a/ScipDotnet/ScipCSharpSyntaxWalker.cs
++++ b/ScipDotnet/ScipCSharpSyntaxWalker.cs
+@@ -24,3 +24,3 @@
+         {
+-            _scipDocumentIndexer.VisitOccurrence(_semanticModel.GetSymbolInfo(node).Symbol, node.GetLocation(), false);
++            _scipDocumentIndexer.VisitOccurrence(Referenced(node), node.GetLocation(), false);
+         }
+@@ -173,2 +173,18 @@
+     }
++
++    // A name with type arguments (`List<Order>`, `Make<T>()`) references, at its identifier, what it binds to.
++    public override void VisitGenericName(GenericNameSyntax node)
++    {
++        _scipDocumentIndexer.VisitOccurrence(Referenced(node), node.Identifier.GetLocation(), false);
++        base.VisitGenericName(node);
++    }
++
++    // The symbol a name binds to or, where binding picks none and names one candidate, that candidate: a method group
++    // converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no symbol, and its method as the only
++    // candidate (CandidateReason.OverloadResolutionFailure).
++    private ISymbol? Referenced(SimpleNameSyntax node)
++    {
++        var info = _semanticModel.GetSymbolInfo(node);
++        return info.Symbol ?? (info.CandidateSymbols.Length == 1 ? info.CandidateSymbols[0] : null);
++    }
+ }
+\ No newline at end of file
+```

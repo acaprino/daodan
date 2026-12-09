@@ -25,7 +25,7 @@ ALLOWED = {
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
     "engine_tools.py": 1, "file_inventory.py": 2, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
     "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
-    "indexers/java.py": 6, "indexers/jvm.py": 10, "indexers/kotlin.py": 1, "indexers/python.py": 12,
+    "indexers/java.py": 6, "indexers/jvm.py": 10, "indexers/kotlin.py": 1, "indexers/python.py": 11,
     "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 6,
     "languages/cfamily.py": 14, "languages/csharp.py": 5,
     "languages/go.py": 5, "languages/java.py": 5,
@@ -40,7 +40,7 @@ ALLOWED = {
     "premap/python_tests.py": 10, "premap/renovate.py": 14, "premap/requirements.py": 1, "premap/sbt.py": 2,
     "premap/tsc.py": 1, "premap/uv.py": 1, "preparation.py": 11, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
-    "semantic_store.py": 1, "service_registry.py": 4, "snapshot.py": 2, "source_files.py": 2, "support_table.py": 4,
+    "semantic_store.py": 1, "service_registry.py": 4, "snapshot.py": 2, "source_files.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 6,
 }
 

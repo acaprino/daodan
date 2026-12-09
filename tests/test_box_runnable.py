@@ -35,7 +35,7 @@ def given(*rows) -> dict:
 
 
 def verdict(unit: str, **said) -> dict:
-    return {"unit": unit, "runnable": True, "type": None, "description": None, **said}
+    return {"unit": unit, "category": None, "kind": None, "surfaces": [], "runnable": True, "description": None, **said}
 
 
 def answer(*verdicts) -> str:
@@ -60,8 +60,8 @@ class Judge:
 def test_the_modules_go_in_one_call_a_line_each_and_each_answer_gets_the_graph_s_id():
     asked = given(row("Web", frameworks=["react"], surfaces=["web"], starts=["npm run dev"], uses=["Lib"]),
                   row("Lib", used_by=["Web"]))
-    engine = Said(answer(verdict("Web", type="web", description="The shop's pages."),
-                         verdict("Lib", runnable=False, type="library")))
+    engine = Said(answer(verdict("Web", category="module", kind="app", surfaces=["web"], description="The shop's pages."),
+                         verdict("Lib", category="module", kind="library", runnable=False)))
     record = boxes.run(runnable.BOX, asked, engine)
     assert record["state"] == "ran" and record["gaps"] == [] and len(engine.tasks) == 1
     prompt = engine.tasks[0]["prompt"]
@@ -70,8 +70,10 @@ def test_the_modules_go_in_one_call_a_line_each_and_each_answer_gets_the_graph_s
     assert said["unit"] == "Web" and said["starts"] == ["npm run dev"] and said["uses"] == ["Lib"]
     assert not {"id", "says", "entries"} & set(said)  # the graph's id is Daodan's; what is empty is not sent
     assert record["output"]["modules"] == [
-        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": "The shop's pages."},
-        {"id": "lib", "unit": "Lib", "runnable": False, "type": "library", "description": None}]
+        {"id": "web", "unit": "Web", "category": "module", "kind": "app", "surfaces": ["web"],
+         "runnable": True, "description": "The shop's pages."},
+        {"id": "lib", "unit": "Lib", "category": "module", "kind": "library", "surfaces": [],
+         "runnable": False, "description": None}]
     assert runnable.units(asked, record) == ["Web"]
 
 
@@ -85,9 +87,10 @@ def test_what_is_not_known_stays_in():
     assert failed["state"] == "failed"
     for record in (stub, failed, None, {"state": "missing", "output": None}):
         assert runnable.units(asked, record) == everything
-    # `Lib` does not run; `Web` is not answered; the answer for `Cli` breaks the schema and is dropped alone
-    broken = boxes.run(runnable.BOX, asked, Said(answer(verdict("Lib", runnable=False, type="library"),
-                                                        verdict("Cli", type="daemon"))))
+    # `Lib` does not run; `Web` is not answered; the answer for `Cli` breaks the schema (`engine` removed) and is dropped alone
+    broken = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("Lib", category="module", kind="library", runnable=False),
+        verdict("Cli", category="module", kind="engine"))))
     assert broken["state"] == "ran" and [one["unit"] for one in broken["output"]["modules"]] == ["Lib"]
     assert [gap["kind"] for gap in broken["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
     assert "2 modules" in broken["gaps"][1]["detail"] and "Web, Cli" in broken["gaps"][1]["detail"]
@@ -97,34 +100,80 @@ def test_what_is_not_known_stays_in():
 def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():
     asked = given(row("Web"))
     record = boxes.run(runnable.BOX, asked, Said(answer(
-        verdict("Web", type="web"), verdict("Ghost"), verdict("Web", runnable=False, type="library"))))
+        verdict("Web", category="module", kind="app", surfaces=["web"]),
+        verdict("Ghost"),
+        verdict("Web", category="module", kind="library", runnable=False))))
     assert record["output"]["modules"] == [
-        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": None}]
+        {"id": "web", "unit": "Web", "category": "module", "kind": "app", "surfaces": ["web"],
+         "runnable": True, "description": None}]
     assert [gap["kind"] for gap in record["gaps"]] == ["box_modules_dropped"] * 2
     assert "'Ghost') is no module" in record["gaps"][0]["detail"] and "twice" in record["gaps"][1]["detail"]
 
 
 def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
     """The owner's rule: the code gathers what is certain, and whether a module runs is the model's judgement alone,
-    also against what the row shows and against the type it says."""
+    also against what the row shows; taxonomy contradictions are flagged as `box_module_inconsistent` without
+    overwriting the model's answer."""
     asked = given(row("Docs", starts=["npm run start"], frameworks=["docusaurus"]), row("Desk", surfaces=["desktop"]),
                   row("Lib"), row("Cfg"))
     record = boxes.run(runnable.BOX, asked, Said(answer(
-        verdict("Docs", runnable=False, type="docs"), verdict("Desk", runnable=False, type=None),
-        verdict("Lib", type="library"), verdict("Cfg", runnable=False, type="config"))))
-    assert record["gaps"] == [] and [one["runnable"] for one in record["output"]["modules"]] == [False, False, True, False]
+        verdict("Docs", category="support", kind="docs", runnable=False),
+        verdict("Desk", category=None, kind=None, runnable=False),
+        verdict("Lib", category="module", kind="library", runnable=True),
+        verdict("Cfg", category="support", kind="config", runnable=False))))
+    assert [one["runnable"] for one in record["output"]["modules"]] == [False, False, True, False]
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_module_inconsistent"]
+    assert "'Lib'" in record["gaps"][0]["detail"]
     assert runnable.units(asked, record) == ["Lib"]
+
+
+def test_multi_surface_and_library_with_aux_cli_round_trip():
+    """Review Focus #5 (box layer): multi-surface app, library with auxiliary CLI script, workspace, and removed engine."""
+    asked = given(
+        row("bsky.app", frameworks=["react-native", "expo"], surfaces=["android", "ios", "web"],
+            starts=["pnpm start"]),
+        row("@blueprintjs/core", frameworks=["react"], entries=["package.json bin blueprint-migrate"]),
+        row("repo-root", kind="npm-workspace", root=".", files=0),
+        row("lapce-proxy", languages=["rust"], entries=["Cargo.toml bin lapce-proxy"]),
+    )
+    record = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("bsky.app", category="module", kind="app", surfaces=["android", "ios", "web"], runnable=True,
+                description="Multi-platform Bluesky client."),
+        verdict("@blueprintjs/core", category="module", kind="library", surfaces=[], runnable=False,
+                description="Core React UI component library with helper scripts."),
+        verdict("repo-root", category="support", kind="workspace", surfaces=[], runnable=False,
+                description="Monorepo workspace root."),
+        verdict("lapce-proxy", category="module", kind="engine", surfaces=[], runnable=True,
+                description="Removed kind must be dropped as malformed."),
+    )))
+    assert record["state"] == "ran"
+    assert [one["unit"] for one in record["output"]["modules"]] == ["bsky.app", "@blueprintjs/core", "repo-root"]
+    bsky = record["output"]["modules"][0]
+    assert bsky["category"] == "module" and bsky["kind"] == "app" and bsky["surfaces"] == ["android", "ios", "web"]
+    bp = record["output"]["modules"][1]
+    assert bp["category"] == "module" and bp["kind"] == "library" and bp["surfaces"] == [] and bp["runnable"] is False
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
+    # bsky.app runs; @blueprintjs/core and repo-root do not; unanswered lapce-proxy stays in until judged
+    assert runnable.units(asked, record) == ["bsky.app", "lapce-proxy"]
 
 
 def test_the_registry_is_each_row_with_the_model_s_words():
     web, lib = row("Web", surfaces=["web"]), row("Lib")
     asked = given(web, lib)
-    record = boxes.run(runnable.BOX, asked, Said(answer(verdict("Web", type="web", description="The pages."))))
+    record = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("Web", category="module", kind="app", surfaces=["web"], description="The pages."))))
+    # Input `kind` (manifest kind) and stack `surfaces` stay intact; model words live under module_* fields.
     assert runnable.registry(asked, record) == [
-        {**web, "runnable": True, "type": "web", "description": "The pages."},
-        {**lib, "runnable": None, "type": None, "description": None}]
+        {**web, "module_category": "module", "module_kind": "app", "module_surfaces": ["web"],
+         "runnable": True, "description": "The pages."},
+        {**lib, "module_category": None, "module_kind": None, "module_surfaces": None,
+         "runnable": None, "description": None}]
     assert runnable.registry(asked, None) == [
-        {**one, "runnable": None, "type": None, "description": None} for one in (web, lib)]
+        {**one, "module_category": None, "module_kind": None, "module_surfaces": None,
+         "runnable": None, "description": None}
+        for one in (web, lib)]
+    assert runnable.registry(asked, None)[0]["kind"] == "npm-package"
+    assert runnable.registry(asked, None)[0]["surfaces"] == ["web"]
 
 
 def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_its_modules_in(monkeypatch):
@@ -173,7 +222,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
                                                        premap_record=found)["modules"]}
-    assert list(rows) == ["core @libs/core", "desk", "shop", "tool @tools/a", "tool @tools/b"]
+    assert list(rows) == ["core@libs/core", "desk", "shop", "tool@tools/a", "tool@tools/b"]
     assert rows["desk"] == {
         "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
         "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
@@ -182,7 +231,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     shop = rows["shop"]
     assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
     assert shop["surfaces"] == [] and shop["starts"] == ["npm start"] and shop["commands"] == ["up"]
-    core = rows["core @libs/core"]
+    core = rows["core@libs/core"]
     assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
 
 
@@ -203,10 +252,14 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     stub = runnable.ensure(manifest, environment={})
     assert stub["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"
     assert runnable.path(manifest).name == runnable.FILE and runnable.recorded(manifest) == stub
-    record = runnable.ensure(manifest, environment={}, engine=Said(answer(verdict("shop", type="web"))))
+    record = runnable.ensure(manifest, environment={}, engine=Said(answer(
+        verdict("shop", category="module", kind="app", surfaces=["web"]))))
     assert record["state"] == "ran" and record["output"]["modules"][0]["id"] == asked["modules"][0]["id"]
     assert runnable.state(manifest, environment={}) == "fresh" and runnable.ensure(manifest, environment={}) == record
-    assert runnable.registry(asked, record)[0]["type"] == "web" and runnable.units(asked, record) == ["shop"]
+    reg = runnable.registry(asked, record)[0]
+    assert (reg["module_category"], reg["module_kind"], reg["module_surfaces"]) == ("module", "app", ["web"])
+    assert reg["kind"] == "npm-package"
+    assert runnable.units(asked, record) == ["shop"]
     other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
     assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
     setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
@@ -260,3 +313,36 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
     assert rows["currency"]["entries"] == ["compose.yaml#services.currency service currency"]
     assert rows["proto"]["entries"] == ["src/proto/Dockerfile image"]
     assert rows["root"]["entries"] == [] and rows["root"]["starts"] == []
+
+
+def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_gap(tmp_path):
+    """`boxes.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
+    v8 verdicts while recording an explicit gap."""
+    from daodan.core import snapshot, visual
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "package.json").write_text('{"name":"web","scripts":{"dev":"vite"}}\n', encoding="utf-8")
+    (project / "index.js").write_text("console.log(1)\n", encoding="utf-8")
+    run_dir = tmp_path / "run"
+    manifest = run_dir / "snapshot" / "manifest.sqlite"
+    manifest.parent.mkdir(parents=True)
+    snapshot.read_project(project, manifest)
+    (run_dir / "state.json").write_text(json.dumps({"snapshot": "snapshot/manifest.sqlite"}), encoding="utf-8")
+    rpath = runnable.path(manifest)
+
+    # Stale v8 record without category/kind/surfaces must be ignored and surfaced as a gap.
+    rpath.write_text(json.dumps({
+        "schema": boxes.SCHEMA, "box": runnable.NAME, "version": 8, "state": "ran",
+        "output": {"modules": [{"id": "web", "unit": "web", "runnable": True, "type": "web"}]}, "gaps": [],
+    }), encoding="utf-8")
+    assert runnable.recorded(manifest)["state"] == "missing"
+    env_v8 = visual.build_envelope(run_dir, symbols=False)
+    assert any(runnable.FILE in g["reason"] for g in env_v8["gaps"])
+    assert all("runnable" not in e for e in env_v8["entities"] if e.get("type") in ("module", "build", "component"))
+
+    # Truncated/corrupt JSON must likewise be rejected and reported in envelope["gaps"].
+    rpath.write_text('{"schema": "daodan/box/v1", "box": "runnable"', encoding="utf-8")
+    assert runnable.recorded(manifest)["state"] == "missing"
+    env_bad = visual.build_envelope(run_dir, symbols=False)
+    assert any(runnable.FILE in g["reason"] for g in env_bad["gaps"])

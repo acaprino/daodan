@@ -73,8 +73,10 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "service",
-      "description": "The OpenFGA authorization server: a Zanzibar-style gRPC and HTTP API that stores authorization models and relationship tuples and answers check, list and expand queries, with the openfga command line."
+      "description": "The OpenFGA authorization server: a Zanzibar-style gRPC and HTTP API that stores authorization models and relationship tuples and answers check, list and expand queries, with the openfga command line.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [],

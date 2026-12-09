@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import system_map  # noqa: E402
+from daodan.core import tree_scope  # noqa: E402
 
 ENTRY_KINDS = ("controllo dell'interfaccia", "rotta", "comando", "messaggio", "evento hardware", "orario",
                "cambio di un dato", "avvio di un processo", "evento del repository",
@@ -32,6 +33,29 @@ SERVICE_FIELDS = {"family", "role", "mode"}
 NEAR = 3  # a cited text is looked for this many lines around the cited line
 SECRETS = re.compile(r"(^|/)(secrets?\.json|\.env(\.[\w-]+)?|.*\.(pem|key|p12|keystore|jks))$")
 TEMPLATES = re.compile(r"\.env\.(example|sample|template|dist)$")
+
+
+def parse_place(place: object) -> tuple[str, int | None, str | None] | None:
+    """Parse `path`, `path:line`, or `path::Symbol`, allowing internal spaces in paths and `::` in symbols.
+
+    Returns `(path, line, symbol)` or None when malformed (empty, URL, wildcard, non-positive line, or bad `:`).
+    """
+    if not isinstance(place, str) or not place or place != place.strip():
+        return None
+    if any(ch in place for ch in ("\r", "\n", "\t", "*")) or "://" in place:
+        return None
+    if "::" in place:
+        path, _, symbol = place.partition("::")
+        if not path or not symbol or ":" in path or any(ch.isspace() for ch in symbol):
+            return None
+        return path, None, symbol
+    if ":" in place:
+        path, _, line_str = place.rpartition(":")
+        if not path or ":" in path or not (line_str.isascii() and line_str.isdigit()):
+            return None
+        line = int(line_str)
+        return (path, line, None) if line >= 1 else None
+    return place, None, None
 
 
 class Project:
@@ -51,29 +75,55 @@ class Project:
 
     def cited(self, at: str, has: str | None, where: str) -> list[str]:
         """What is wrong with the citation `path` or `path:line`, and with the text it must hold."""
-        rel, _, line = at.partition(":")
-        if not rel:
+        if not isinstance(at, str) or not at.strip():
             return [f"{where}: an empty citation"]
+        parsed = parse_place(at)
+        if parsed is None:
+            # Preserve distinct error for `path:0` / non-numeric line vs empty path
+            if ":" in at and "::" not in at and "://" not in at:
+                rel, _, _bad = at.rpartition(":")
+                if not rel:
+                    return [f"{where}: an empty citation"]
+                if SECRETS.search(rel) and not TEMPLATES.search(rel):
+                    return [f"{where}: {rel} is a file of secrets: cite the code that reads it"]
+                if self.kind(rel) == "file":
+                    return [f"{where}: {at} is outside the file ({len(self.text(rel))} lines)"]
+                return [f"{where}: {rel} is not a file of the project"]
+            return [f"{where}: {at} is not a valid citation"]
+        rel, line, symbol = parsed
+        if symbol is not None:
+            return [f"{where}: {at} is not a valid citation"]
         if SECRETS.search(rel) and not TEMPLATES.search(rel):
             return [f"{where}: {rel} is a file of secrets: cite the code that reads it"]
         if self.kind(rel) != "file":
-            return [f"{where}: {rel} is not a file of the project"] if not (self.kind(rel) and not line) else []
-        if not line:
+            return [f"{where}: {rel} is not a file of the project"] if not (self.kind(rel) and line is None) else []
+        if line is None:
             return [f"{where}: {at} needs a line to hold «{has}»"] if has else []
         lines = self.text(rel)
-        if not line.isdigit() or not 1 <= int(line) <= len(lines):
+        if not 1 <= line <= len(lines):
             return [f"{where}: {at} is outside the file ({len(lines)} lines)"]
-        if has and has not in "\n".join(lines[max(0, int(line) - 1 - NEAR):int(line) + NEAR]):
+        if has and has not in "\n".join(lines[max(0, line - 1 - NEAR):line + NEAR]):
             return [f"{where}: «{has}» is not within {NEAR} lines of {at}"]
+        if has and not lines[line - 1].strip():
+            return [f"{where}: {at} points to an empty line"]
         return []
 
     def member(self, member: str, where: str) -> list[str]:
         if member.startswith(("store:", "module:")):
             return []
-        rel, _, symbol = member.partition("::")
-        if not rel or not self.kind(rel):
+        parsed = parse_place(member)
+        if parsed is None:
+            return [f"{where}: member {member} is not in the project"]
+        rel, line, symbol = parsed
+        if line is not None:
+            return [f"{where}: member {member} is not in the project"]
+        kind = self.kind(rel) if rel else None
+        if not kind:
             return [f"{where}: member {rel} is not in the project"]
-        if symbol and not re.search(rf"\b{re.escape(symbol.split('.')[-1])}\b", "\n".join(self.text(rel))):
+        if symbol is not None and kind != "file":
+            return [f"{where}: member {member} is not in the project"]
+        ident = symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] if symbol else ""
+        if ident and not re.search(rf"\b{re.escape(ident)}\b", "\n".join(self.text(rel))):
             return [f"{where}: {rel} does not name {symbol}"]
         return []
 
@@ -95,7 +145,8 @@ class Committed(Project):
         return None
 
     def _git(self, folder: str, *args: str) -> str:
-        done = subprocess.run(["git", "-C", str(self.root / folder), *args], check=True, capture_output=True)
+        done = subprocess.run([_git_bin(), *tree_scope.GIT_OPTIONS, "-C", str(self.root / folder), *args],
+                              check=True, capture_output=True)
         return done.stdout.decode("utf-8", errors="replace")
 
     def kind(self, rel: str) -> str | None:
@@ -167,6 +218,9 @@ def _nodes(value: dict, project: Project) -> tuple[dict, list[str]]:
                 break
             seen.add(at["name"])
             at = nodes[system_map.key(at["inside"])]
+    internal_roots = [n["name"] for n in nodes.values() if not n.get("inside") and n.get("position", "internal") == "internal"]
+    if len(internal_roots) != 1 and not value.get("title"):
+        problems.append(f"system map requires exactly one internal root node (or explicit title), found {internal_roots!r}")
     return nodes, problems
 
 
@@ -257,23 +311,34 @@ def pin(value: dict, root: Path, commit: str | dict) -> dict:
     cited = [(proof, "at") for node in value.get("nodes", []) for proof in node.get("proof", [])]
     cited += [(arrow, "cite") for flow in value.get("flows", []) for arrow in flow.get("arrows", [])]
     for item, key in cited:
-        rel, _, line = str(item.get(key, "")).partition(":")
+        parsed = parse_place(item.get(key, ""))
         has = item.get("has")
-        if not (has and line.isdigit() and project.kind(rel) == "file") or SECRETS.search(rel) and not TEMPLATES.search(rel):
+        if parsed is None or parsed[1] is None:
+            continue
+        rel, line, _ = parsed
+        if not (has and project.kind(rel) == "file") or (SECRETS.search(rel) and not TEMPLATES.search(rel)):
             continue
         if not project.cited(item[key], has, ""):
             continue
         lines, span = project.text(rel), has.count("\n") + 1
         holds = [n for n in range(1, len(lines) + 1) if has in "\n".join(lines[n - 1:n - 1 + span])]
         if holds:
-            item[key] = f"{rel}:{min(holds, key=lambda n: abs(n - int(line)))}"
+            item[key] = f"{rel}:{min(holds, key=lambda n: abs(n - line))}"
             moved += 1
     value["commit"] = commit
     return {**check(value, root), "moved": moved}
 
 
+def _git_bin() -> str:
+    git = tree_scope.git_executable()
+    if git is None:
+        raise RuntimeError("git executable not found on PATH")
+    return git
+
+
 def _head(repository: Path) -> str:
-    done = subprocess.run(["git", "-C", str(repository), "rev-parse", "HEAD"], check=True, capture_output=True, text=True)
+    done = subprocess.run([_git_bin(), *tree_scope.GIT_OPTIONS, "-C", str(repository), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True)
     return done.stdout.strip()
 
 

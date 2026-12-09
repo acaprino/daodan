@@ -137,5 +137,37 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "github.com/thomiceli/opengist",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "opengist",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "opengist-docs",
+   "kind": "npm-package",
+   "root": "docs",
+   "manifest": "docs/package.json",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
  ]
 }

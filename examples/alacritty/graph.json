@@ -3,6 +3,21 @@
   "case": "alacritty",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of alacritty."
+    },
+    {
       "name": "alacritty",
       "root": "alacritty",
       "tool": "cargo",
@@ -83,12 +98,16 @@
         "wix",
         "dmg",
         "cargo-test",
-        "github-actions",
+        "github.actions",
         "sourcehut-builds"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "The Alacritty terminal emulator: an OpenGL window on winit and glutin that runs a shell in a PTY, with its configuration, IPC and command line."
+      "description": "The Alacritty terminal emulator: an OpenGL window on winit and glutin that runs a shell in a PTY, with its configuration, IPC and command line.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "alacritty_terminal",
@@ -137,8 +156,10 @@
         "cargo-test"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Terminal library of Alacritty: the VTE parser, grid, terminal state, selection, search and PTY handling."
+      "description": "Terminal library of Alacritty: the VTE parser, grid, terminal state, selection, search and PTY handling.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "alacritty_config",
@@ -170,8 +191,10 @@
         "cargo-test"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Configuration traits of Alacritty used to replace configuration values at run time."
+      "description": "Configuration traits of Alacritty used to replace configuration values at run time.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "alacritty_config_derive",
@@ -207,8 +230,10 @@
         "cargo-test"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Procedural macros that derive the configuration deserialization and replacement of Alacritty."
+      "description": "Procedural macros that derive the configuration deserialization and replacement of Alacritty.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -236,16 +261,18 @@
     {
       "from": "alacritty_config",
       "to": "alacritty_config_derive",
-      "kind": "dev_dependency",
+      "kind": "dev-dependency",
       "at": "alacritty_config/Cargo.toml:18",
-      "note": "only for the tests of alacritty_config"
+      "note": "only for the tests of alacritty_config",
+      "via": "dev_dependency"
     },
     {
       "from": "alacritty_config_derive",
       "to": "alacritty_config",
-      "kind": "dev_dependency",
+      "kind": "dev-dependency",
       "at": "alacritty_config_derive/Cargo.toml:20",
-      "note": "only for alacritty_config_derive/tests/config.rs"
+      "note": "only for alacritty_config_derive/tests/config.rs",
+      "via": "dev_dependency"
     }
   ],
   "externals": [
@@ -687,55 +714,55 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "GET",
       "url": "https://api.github.com/repos/$repo/releases",
       "caller": ".github/workflows/upload_asset.sh",
       "at": ".github/workflows/upload_asset.sh:35",
-      "note": "finds the upload URL of the draft release of the current tag; authenticated with the token passed as the second argument"
+      "note": "finds the upload URL of the draft release of the current tag; authenticated with the token passed as the second argument",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "POST",
       "url": "https://api.github.com/repos/$repo/releases",
       "caller": ".github/workflows/upload_asset.sh",
       "at": ".github/workflows/upload_asset.sh:56",
-      "note": "creates a draft release when none exists for the tag"
+      "note": "creates a draft release when none exists for the tag",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "POST",
       "url": "$upload_url?name=$file_name",
       "caller": ".github/workflows/upload_asset.sh",
       "at": ".github/workflows/upload_asset.sh:89",
-      "note": "uploads one asset as application/octet-stream"
+      "note": "uploads one asset as application/octet-stream",
+      "to": "GitHub"
     },
     {
-      "external": "Shell",
       "kind": "process_spawn",
       "url": null,
       "caller": "alacritty_terminal/src/tty/unix.rs::new",
       "at": "alacritty_terminal/src/tty/unix.rs:288",
-      "note": "spawns $SHELL (or /usr/bin/login on macOS, or the -e command) on the slave side of the pseudoterminal"
+      "note": "spawns $SHELL (or /usr/bin/login on macOS, or the -e command) on the slave side of the pseudoterminal",
+      "to": "Shell"
     },
     {
-      "external": "Shell",
       "kind": "process_spawn",
       "url": null,
       "caller": "alacritty_terminal/src/tty/windows/conpty.rs::new",
       "at": "alacritty_terminal/src/tty/windows/conpty.rs:110",
-      "note": "Windows: powershell by default (alacritty_terminal/src/tty/windows/mod.rs:159) inside a ConPTY"
+      "note": "Windows: powershell by default (alacritty_terminal/src/tty/windows/mod.rs:159) inside a ConPTY",
+      "to": "Shell"
     },
     {
-      "external": "Desktop computer",
       "kind": "process_spawn",
       "url": null,
       "caller": "alacritty/src/daemon.rs::spawn_daemon",
       "at": "alacritty/src/daemon.rs:45",
-      "note": "hint actions (xdg-open, open, cmd /c start), the bell command and new Alacritty instances, detached"
+      "note": "hint actions (xdg-open, open, cmd /c start), the bell command and new Alacritty instances, detached",
+      "to": "Desktop computer"
     }
   ],
   "stores": {

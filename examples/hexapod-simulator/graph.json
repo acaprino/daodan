@@ -61,8 +61,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Plotly Dash web app that simulates a hexapod robot in 3D with forward and inverse kinematics and leg pattern controls."
+      "description": "Plotly Dash web app that simulates a hexapod robot in 3D with forward and inverse kinematics and leg pattern controls.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

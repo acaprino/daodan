@@ -55,8 +55,12 @@
         "surface": "windows"
       },
       "runnable": true,
-      "type": "windows",
-      "description": "Windows Forms multi-protocol remote connections manager (RDP, VNC, SSH, Telnet, HTTP and more) with tabbed sessions."
+      "description": "Windows Forms multi-protocol remote connections manager (RDP, VNC, SSH, Telnet, HTTP and more) with tabbed sessions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "ExternalConnectors",
@@ -88,8 +92,10 @@
         "win32-registry"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Library that fetches credentials and hosts from external vaults and services (Secret Server, Passwordstate, 1Password, HashiCorp Vault, AWS)."
+      "description": "Library that fetches credentials and hosts from external vaults and services (Secret Server, Passwordstate, 1Password, HashiCorp Vault, AWS).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.PluginContracts",
@@ -114,8 +120,10 @@
         "winforms"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Contract library (mRp.Contracts.dll) with the interfaces and DTOs that mRemoteNG plugins implement."
+      "description": "Contract library (mRp.Contracts.dll) with the interfaces and DTOs that mRemoteNG plugins implement.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ObjectListView.NetCore",
@@ -141,8 +149,10 @@
         "objectlistview"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Vendored ObjectListView WinForms list and tree control library used by the application's views."
+      "description": "Vendored ObjectListView WinForms list and tree control library used by the application's views.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "mRemoteNGTests",
@@ -179,8 +189,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "NUnit test project of the mRemoteNG application: configuration, connections, credentials, security, tree and UI components."
+      "description": "NUnit test project of the mRemoteNG application: configuration, connections, credentials, security, tree and UI components.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "mRemoteNGSpecs",
@@ -214,8 +226,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "SpecFlow NUnit specifications of mRemoteNG behaviours."
+      "description": "SpecFlow NUnit specifications of mRemoteNG behaviours.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "CustomActions",
@@ -241,8 +255,10 @@
         "windows-installer"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "WiX DTF custom actions that Windows Installer loads while installing mRemoteNG from the MSI."
+      "description": "WiX DTF custom actions that Windows Installer loads while installing mRemoteNG from the MSI.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "Installer",
@@ -268,8 +284,10 @@
         "xslt"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "WiX Toolset project that packages the built application into the mRemoteNG MSI installer."
+      "description": "WiX Toolset project that packages the built application into the mRemoteNG MSI installer.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.PortScan",
@@ -295,8 +313,10 @@
         "tcp-sockets"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "mRemoteNG plugin that scans hosts for open TCP ports."
+      "description": "mRemoteNG plugin that scans hosts for open TCP ports.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.AWS",
@@ -322,8 +342,10 @@
         "aws-ec2"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "mRemoteNG plugin that imports AWS EC2 instances as connections."
+      "description": "mRemoteNG plugin that imports AWS EC2 instances as connections.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.SshTransfer",
@@ -351,8 +373,10 @@
         "sftp"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "mRemoteNG plugin that transfers files to SSH hosts over SCP and SFTP."
+      "description": "mRemoteNG plugin that transfers files to SSH hosts over SCP and SFTP.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.MultiAddress",
@@ -378,8 +402,10 @@
         "dns"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "mRemoteNG plugin that resolves and connects to one of several addresses of a host."
+      "description": "mRemoteNG plugin that resolves and connects to one of several addresses of a host.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.PortScan.Tests",
@@ -411,8 +437,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "NUnit tests of the PortScan plugin."
+      "description": "NUnit tests of the PortScan plugin.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "mRemoteNG.Plugins.MultiAddress.Tests",
@@ -445,136 +473,159 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "NUnit tests of the MultiAddress plugin."
+      "description": "NUnit tests of the MultiAddress plugin.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "mRemoteNG",
       "to": "ExternalConnectors",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG/mRemoteNG.csproj:541"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG/mRemoteNG.csproj:541",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG/mRemoteNG.csproj:542"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG/mRemoteNG.csproj:542",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG",
       "to": "ObjectListView.NetCore",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG/mRemoteNG.csproj:543"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG/mRemoteNG.csproj:543",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNGTests",
       "to": "mRemoteNG",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:55"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:55",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNGTests",
       "to": "mRemoteNG",
-      "kind": "interop_assembly_reference",
-      "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:60"
+      "kind": "dependency",
+      "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:60",
+      "via": "interop_assembly_reference"
     },
     {
       "from": "mRemoteNGSpecs",
       "to": "mRemoteNG",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNGSpecs/mRemoteNGSpecs.csproj:25"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNGSpecs/mRemoteNGSpecs.csproj:25",
+      "via": "project_reference"
     },
     {
       "from": "Installer",
       "to": "CustomActions",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:24"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:24",
+      "via": "project_reference"
     },
     {
       "from": "Installer",
       "to": "mRemoteNG",
-      "kind": "build_output_harvest",
-      "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:12"
+      "kind": "build-dependency",
+      "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:12",
+      "via": "build_output_harvest"
     },
     {
       "from": "mRemoteNG.Plugins.PortScan",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj:14"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj:14",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.AWS",
       "to": "ExternalConnectors",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:14"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:14",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.AWS",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:15"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:15",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.SshTransfer",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj:18"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj:18",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.MultiAddress",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj:13"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj:13",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.PortScan.Tests",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:27"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:27",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.PortScan.Tests",
       "to": "mRemoteNG.Plugins.PortScan",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:28"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:28",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.MultiAddress.Tests",
       "to": "mRemoteNG.PluginContracts",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:28"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:28",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG.Plugins.MultiAddress.Tests",
       "to": "mRemoteNG.Plugins.MultiAddress",
-      "kind": "project_reference",
-      "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:29"
+      "kind": "project-reference",
+      "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:29",
+      "via": "project_reference"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.PortScan",
-      "kind": "runtime_plugin_load",
-      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"
+      "kind": "build-dependency",
+      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
+      "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.AWS",
-      "kind": "runtime_plugin_load",
-      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"
+      "kind": "build-dependency",
+      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
+      "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.SshTransfer",
-      "kind": "runtime_plugin_load",
-      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"
+      "kind": "build-dependency",
+      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
+      "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.MultiAddress",
-      "kind": "runtime_plugin_load",
-      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"
+      "kind": "build-dependency",
+      "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
+      "via": "runtime_plugin_load"
     }
   ],
   "externals": [
@@ -1197,184 +1248,190 @@
     {
       "caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Load",
       "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:23",
-      "target": "Microsoft SQL Server / MySQL",
       "protocol": "SQL",
-      "what": "reads tblCons connection rows"
+      "what": "reads tblCons connection rows",
+      "to": [
+        "Microsoft SQL Server",
+        "MySQL"
+      ]
     },
     {
       "caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save",
       "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:61",
-      "target": "Microsoft SQL Server",
       "protocol": "TDS",
-      "what": "commits tblCons updates in a serializable transaction"
+      "what": "commits tblCons updates in a serializable transaction",
+      "to": "Microsoft SQL Server"
     },
     {
       "caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save",
       "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:75",
-      "target": "MySQL",
       "protocol": "MySQL",
-      "what": "commits tblCons updates in a serializable transaction"
+      "what": "commits tblCons updates in a serializable transaction",
+      "to": "MySQL"
     },
     {
       "caller": "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs::SqlConnectionsUpdateChecker.GetLastUpdateTimeFromDbResponse",
       "at": "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs:77",
-      "target": "Microsoft SQL Server / MySQL",
       "protocol": "SQL",
-      "what": "polls tblUpdate LastUpdate timestamp every 3 seconds"
+      "what": "polls tblUpdate LastUpdate timestamp every 3 seconds",
+      "to": [
+        "Microsoft SQL Server",
+        "MySQL"
+      ]
     },
     {
       "caller": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs::ActiveDirectoryDeserializer.ImportComputers",
       "at": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs:97",
-      "target": "Active Directory",
       "protocol": "LDAP/LDAPS",
-      "what": "queries organizational units and computer objects"
+      "what": "queries organizational units and computer objects",
+      "to": "Active Directory"
     },
     {
       "caller": "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.GetTokenFresh",
       "at": "ExternalConnectors/DSS/SecretServerInterface.cs:316",
-      "target": "Delinea Secret Server",
       "protocol": "HTTPS",
-      "what": "requests OAuth2 access token with username/password/OTP"
+      "what": "requests OAuth2 access token with username/password/OTP",
+      "to": "Delinea Secret Server"
     },
     {
       "caller": "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.FetchSecret",
       "at": "ExternalConnectors/DSS/SecretServerInterface.cs:153",
-      "target": "Delinea Secret Server",
       "protocol": "HTTPS",
-      "what": "fetches secret fields and SSH private key by secret ID"
+      "what": "fetches secret fields and SSH private key by secret ID",
+      "to": "Delinea Secret Server"
     },
     {
       "caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.FetchDataAPIKeyAuth",
       "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:174",
-      "target": "Passwordstate",
       "protocol": "HTTPS",
-      "what": "fetches secret JSON from /api/passwords/{id} using APIKey/OTP"
+      "what": "fetches secret JSON from /api/passwords/{id} using APIKey/OTP",
+      "to": "Passwordstate"
     },
     {
       "caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.FetchDataWinAuth",
       "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:157",
-      "target": "Passwordstate",
       "protocol": "HTTPS",
-      "what": "fetches secret JSON from /winapi/passwords/{id} using Windows auth"
+      "what": "fetches secret JSON from /winapi/passwords/{id} using Windows auth",
+      "to": "Passwordstate"
     },
     {
       "caller": "ExternalConnectors/OP/OnePasswordCli.cs::OnePasswordCli.ItemGet",
       "at": "ExternalConnectors/OP/OnePasswordCli.cs:114",
-      "target": "1Password",
       "protocol": "CLI (op.exe)",
-      "what": "invokes op.exe item get --format json to read credentials and SSH keys"
+      "what": "invokes op.exe item get --format json to read credentials and SSH keys",
+      "to": "1Password"
     },
     {
       "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadOtpSSH",
       "at": "ExternalConnectors/VO/VaultOpenbao.cs:64",
-      "target": "Vault / OpenBao",
       "protocol": "HTTPS",
-      "what": "requests dynamic SSH OTP credentials via VaultSharp"
+      "what": "requests dynamic SSH OTP credentials via VaultSharp",
+      "to": "Vault / OpenBao"
     },
     {
       "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP",
       "at": "ExternalConnectors/VO/VaultOpenbao.cs:85",
-      "target": "Vault / OpenBao",
       "protocol": "HTTPS",
-      "what": "reads KV v2 or dynamic/static OpenLDAP credentials via VaultSharp"
+      "what": "reads KV v2 or dynamic/static OpenLDAP credentials via VaultSharp",
+      "to": "Vault / OpenBao"
     },
     {
       "caller": "ExternalConnectors/AWS/EC2FetchDataService.cs::EC2FetchDataService.GetEC2IPDataAsync",
       "at": "ExternalConnectors/AWS/EC2FetchDataService.cs:47",
-      "target": "AWS Compute (EC2)",
       "protocol": "HTTPS",
-      "what": "calls EC2 DescribeInstancesAsync to resolve instance public IP"
+      "what": "calls EC2 DescribeInstancesAsync to resolve instance public IP",
+      "to": "AWS Compute (EC2)"
     },
     {
       "caller": "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.GetUpdateInfoAsync",
       "at": "mRemoteNG/App/Checks/AppUpdater.cs:228",
-      "target": "mRemoteNG Update Server",
       "protocol": "HTTPS",
-      "what": "fetches update channel descriptor from mremoteng.org"
+      "what": "fetches update channel descriptor from mremoteng.org",
+      "to": "mRemoteNG Update Server"
     },
     {
       "caller": "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.DownloadUpdateAsync",
       "at": "mRemoteNG/App/Checks/AppUpdater.cs:136",
-      "target": "mRemoteNG Update Server",
       "protocol": "HTTPS",
-      "what": "streams MSI or portable ZIP update package"
+      "what": "streams MSI or portable ZIP update package",
+      "to": "mRemoteNG Update Server"
     },
     {
       "caller": "mRemoteNG/App/Checks/InternetConnection.cs::InternetConnection.IsPosible",
       "at": "mRemoteNG/App/Checks/InternetConnection.cs:18",
-      "target": "https://www.microsoft.com",
       "protocol": "HTTPS",
-      "what": "probes internet connectivity before opening VC++ redistributable download link"
+      "what": "probes internet connectivity before opening VC++ redistributable download link",
+      "to": "https://www.microsoft.com"
     },
     {
       "caller": "mRemoteNG/App/Logger.cs::Logger.BuildSyslogAppender",
       "at": "mRemoteNG/App/Logger.cs:139",
-      "target": "Remote Syslog Server",
       "protocol": "UDP (RFC 3164)",
-      "what": "forwards log4net application messages to configured remote syslog host"
+      "what": "forwards log4net application messages to configured remote syslog host",
+      "to": "Remote Syslog Server"
     },
     {
       "caller": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.Connect",
       "at": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:232",
-      "target": "Remote Hosts",
       "protocol": "RDP",
-      "what": "connects MSTSCLib ActiveX client to remote Windows desktop"
+      "what": "connects MSTSCLib ActiveX client to remote Windows desktop",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase.Connect",
       "at": "mRemoteNG/Connection/Protocol/PuttyBase.cs:621",
-      "target": "Remote Hosts",
       "protocol": "SSH/Telnet/rlogin/RAW",
-      "what": "spawns and embeds PuTTYNG.exe session"
+      "what": "spawns and embeds PuTTYNG.exe session",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs::ProtocolVNC.Connect",
       "at": "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs:66",
-      "target": "Remote Hosts",
       "protocol": "RFB/VNC",
-      "what": "connects VncSharpCore client to remote VNC server"
+      "what": "connects VncSharpCore client to remote VNC server",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase.Connect",
       "at": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:129",
-      "target": "Remote Hosts",
       "protocol": "HTTP/HTTPS",
-      "what": "navigates embedded WebView2 browser tab to remote web endpoint"
+      "what": "navigates embedded WebView2 browser tab to remote web endpoint",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan",
       "at": "mRemoteNG/Tools/WakeOnLan.cs:91",
-      "target": "Remote Hosts",
       "protocol": "UDP broadcast",
-      "what": "broadcasts Wake-on-LAN magic packet"
+      "what": "broadcasts Wake-on-LAN magic packet",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Connect",
       "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:46",
-      "target": "Remote Hosts",
       "protocol": "SCP/SFTP",
-      "what": "connects SSH.NET client to upload local files"
+      "what": "connects SSH.NET client to upload local files",
+      "to": "Remote Hosts"
     },
     {
       "caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync",
       "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:32",
-      "target": "Remote Hosts",
       "protocol": "TCP",
-      "what": "probes target IP ranges for open remote-management ports"
+      "what": "probes target IP ranges for open remote-management ports",
+      "to": "Remote Hosts"
     },
     {
       "caller": ".github/workflows/post_2_Reddit.yml",
       "at": ".github/workflows/post_2_Reddit.yml:47",
-      "target": "Reddit",
       "protocol": "HTTPS",
-      "what": "submits release announcement post via Reddit OAuth2 API"
+      "what": "submits release announcement post via Reddit OAuth2 API",
+      "to": "Reddit"
     },
     {
       "caller": ".github/workflows/Build_mR-NB.yml",
       "at": ".github/workflows/Build_mR-NB.yml:396",
-      "target": "GitHub",
       "protocol": "HTTPS",
-      "what": "publishes combined nightly ZIP release via softprops/action-gh-release"
+      "what": "publishes combined nightly ZIP release via softprops/action-gh-release",
+      "to": "GitHub"
     }
   ],
   "stores": {

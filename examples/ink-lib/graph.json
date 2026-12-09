@@ -22,8 +22,10 @@
         "node-pty"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal."
+      "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

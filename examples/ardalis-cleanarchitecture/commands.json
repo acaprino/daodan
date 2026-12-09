@@ -176,7 +176,7 @@
     },
     {
       "kind": "starts",
-      "unit": "Clean.Architecture",
+      "unit": null,
       "root": ".",
       "argv": [
         "dotnet",
@@ -192,7 +192,8 @@
       "port": null,
       "what": "The VS Code task «watch»: a start that reloads at every change.",
       "note": "It passes the solution to --project, which wants a project: as written it does not start the Web project.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "tests",

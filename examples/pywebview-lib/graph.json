@@ -87,7 +87,7 @@
         "twine",
         "mocha",
         "chai",
-        "github-actions",
+        "github.actions",
         "dependabot"
       ],
       "test": {
@@ -97,8 +97,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Python library that shows HTML content in a native webview window on Windows, macOS, Linux and Android, with a JavaScript to Python bridge and a built-in HTTP server."
+      "description": "Python library that shows HTML content in a native webview window on Windows, macOS, Linux and Android, with a JavaScript to Python bridge and a built-in HTTP server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -136,8 +138,10 @@
         "port": 8082
       },
       "runnable": false,
-      "type": "docs",
-      "description": "VuePress documentation site of pywebview."
+      "description": "VuePress documentation site of pywebview.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": ":",
@@ -168,8 +172,10 @@
         "android-webview"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Java Android library, packed as pywebview-android.jar, that pywebview loads on Android to host its WebView."
+      "description": "Java Android library, packed as pywebview-android.jar, that pywebview loads on Android to host its WebView.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -195,24 +201,28 @@
         "port": null
       },
       "runnable": false,
-      "type": "example",
-      "description": "Example application that serves a Flask backend inside a pywebview window."
+      "description": "Example application that serves a Flask backend inside a pywebview window.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "pywebview",
       "to": ":",
-      "kind": "jni-jar-artifact",
+      "kind": "ipc",
       "at": "interop/android/build.gradle:35",
-      "what": "interop/android compiles com.pywebview Java wrappers into webview/lib/pywebview-android.jar bundled by pywebview and Android Buildozer apps"
+      "what": "interop/android compiles com.pywebview Java wrappers into webview/lib/pywebview-android.jar bundled by pywebview and Android Buildozer apps",
+      "via": "jni-jar-artifact"
     },
     {
       "from": "docs",
       "to": "pywebview",
-      "kind": "doc-generation",
+      "kind": "codegen",
       "at": "docs/.vuepress/config.js:10",
-      "what": "VuePress config imports generate-examples.js to convert examples/*.py into docs/examples/*.md"
+      "what": "VuePress config imports generate-examples.js to convert examples/*.py into docs/examples/*.md",
+      "via": "doc-generation"
     },
     {
       "from": "examples/flask_app",

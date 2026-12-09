@@ -1,256 +1,280 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "gitui",
- "modules": [
-  {
-   "name": "gitui",
-   "root": ".",
-   "manifest": "Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo",
-    "ratatui",
-    "crossterm"
-   ],
-   "runnable": true,
-   "type": "tui",
-   "description": "Terminal interface for Git, built on Ratatui and Crossterm."
-  },
-  {
-   "name": "asyncgit",
-   "root": "asyncgit",
-   "manifest": "asyncgit/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo",
-    "git2",
-    "gix"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Runs git2 operations asynchronously for the interface."
-  },
-  {
-   "name": "filetreelist",
-   "root": "filetreelist",
-   "manifest": "filetreelist/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "File tree over a sorted path list, with navigation, folding and scrolling."
-  },
-  {
-   "name": "git2-hooks",
-   "root": "git2-hooks",
-   "manifest": "git2-hooks/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Runs Git hooks on top of git2."
-  },
-  {
-   "name": "git2-testing",
-   "root": "git2-testing",
-   "manifest": "git2-testing/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo"
-   ],
-   "runnable": false,
-   "type": "test",
-   "description": "Helpers to write unit tests on top of git2."
-  },
-  {
-   "name": "scopetime",
-   "root": "scopetime",
-   "manifest": "scopetime/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Logs the run time of a scope."
-  },
-  {
-   "name": "invalidstring",
-   "root": "invalidstring",
-   "manifest": "invalidstring/Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo"
-   ],
-   "runnable": false,
-   "type": "test",
-   "description": "Invalid string data for the tests of asyncgit."
-  }
- ],
- "module_edges": [
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "gitui",
-   "to": "asyncgit"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "gitui",
-   "to": "filetreelist"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "runtime",
-   "from": "gitui",
-   "to": "scopetime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "dev",
-   "from": "gitui",
-   "to": "git2-testing"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "asyncgit/Cargo.toml",
-   "scope": "runtime",
-   "from": "asyncgit",
-   "to": "git2-hooks"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "asyncgit/Cargo.toml",
-   "scope": "runtime",
-   "from": "asyncgit",
-   "to": "scopetime"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "asyncgit/Cargo.toml",
-   "scope": "dev",
-   "from": "asyncgit",
-   "to": "invalidstring"
-  },
-  {
-   "kind": "cargo-path-dependency",
-   "at": "git2-hooks/Cargo.toml",
-   "scope": "dev",
-   "from": "git2-hooks",
-   "to": "git2-testing"
-  }
- ],
- "externals": [
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/ci.yml:73"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {
-    "module": "gitui",
-    "at": "src/main.rs:161",
-    "symbol": "src/main.rs::main"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gitui",
+  "modules": [
+    {
+      "name": "gitui",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "ratatui",
+        "crossterm"
+      ],
+      "runnable": true,
+      "description": "Terminal interface for Git, built on Ratatui and Crossterm.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
+    },
+    {
+      "name": "asyncgit",
+      "root": "asyncgit",
+      "manifest": "asyncgit/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "git2",
+        "gix"
+      ],
+      "runnable": false,
+      "description": "Runs git2 operations asynchronously for the interface.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "filetreelist",
+      "root": "filetreelist",
+      "manifest": "filetreelist/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "File tree over a sorted path list, with navigation, folding and scrolling.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "git2-hooks",
+      "root": "git2-hooks",
+      "manifest": "git2-hooks/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "Runs Git hooks on top of git2.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "git2-testing",
+      "root": "git2-testing",
+      "manifest": "git2-testing/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "Helpers to write unit tests on top of git2.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "scopetime",
+      "root": "scopetime",
+      "manifest": "scopetime/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "Logs the run time of a scope.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "invalidstring",
+      "root": "invalidstring",
+      "manifest": "invalidstring/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo"
+      ],
+      "runnable": false,
+      "description": "Invalid string data for the tests of asyncgit.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    }
   ],
-  "test": [
-   {
-    "module": "asyncgit",
-    "at": "asyncgit/src/sync/staging/stage_tracked.rs:89"
-   }
+  "module_edges": [
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "gitui",
+      "to": "asyncgit",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "gitui",
+      "to": "filetreelist",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "runtime",
+      "from": "gitui",
+      "to": "scopetime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "Cargo.toml",
+      "scope": "dev",
+      "from": "gitui",
+      "to": "git2-testing",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "asyncgit/Cargo.toml",
+      "scope": "runtime",
+      "from": "asyncgit",
+      "to": "git2-hooks",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "asyncgit/Cargo.toml",
+      "scope": "runtime",
+      "from": "asyncgit",
+      "to": "scopetime",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "asyncgit/Cargo.toml",
+      "scope": "dev",
+      "from": "asyncgit",
+      "to": "invalidstring",
+      "via": "cargo-path-dependency"
+    },
+    {
+      "kind": "dependency",
+      "at": "git2-hooks/Cargo.toml",
+      "scope": "dev",
+      "from": "git2-hooks",
+      "to": "git2-testing",
+      "via": "cargo-path-dependency"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/ci.yml:73"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "gitui",
+        "at": "src/main.rs:161",
+        "symbol": "src/main.rs::main"
+      }
+    ],
+    "test": [
+      {
+        "module": "asyncgit",
+        "at": "asyncgit/src/sync/staging/stage_tracked.rs:89"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "git_index": {
+      "kind": "Git staging index",
+      "declared_in": "asyncgit/src/sync/staging/stage_tracked.rs:56",
+      "reads": [],
+      "writes": [
+        "asyncgit/src/sync/staging/stage_tracked.rs:56"
+      ]
+    },
+    "key_config": {
+      "kind": "RON files",
+      "declared_in": "src/keys/key_config.rs:13",
+      "reads": [
+        "src/keys/key_config.rs:41"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "name": "Default and alternative regex features",
+      "at": "Cargo.toml:82"
+    },
+    {
+      "name": "Rust MSRV and workspace",
+      "at": "Cargo.toml:7"
+    },
+    {
+      "name": "Stable default toolchain",
+      "at": "rust-toolchain.toml:2"
+    },
+    {
+      "name": "VS Code LLDB debug launch",
+      "at": ".vscode/launch.json:8"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No inbound server routes",
+      "why": "The terminal renders locally and invokes Git operations in process."
+    }
   ]
- },
- "routes": [],
- "external_calls": [],
- "stores": {
-  "git_index": {
-   "kind": "Git staging index",
-   "declared_in": "asyncgit/src/sync/staging/stage_tracked.rs:56",
-   "reads": [],
-   "writes": [
-    "asyncgit/src/sync/staging/stage_tracked.rs:56"
-   ]
-  },
-  "key_config": {
-   "kind": "RON files",
-   "declared_in": "src/keys/key_config.rs:13",
-   "reads": [
-    "src/keys/key_config.rs:41"
-   ],
-   "writes": []
-  }
- },
- "config": [
-  {
-   "name": "Default and alternative regex features",
-   "at": "Cargo.toml:82"
-  },
-  {
-   "name": "Rust MSRV and workspace",
-   "at": "Cargo.toml:7"
-  },
-  {
-   "name": "Stable default toolchain",
-   "at": "rust-toolchain.toml:2"
-  },
-  {
-   "name": "VS Code LLDB debug launch",
-   "at": ".vscode/launch.json:8"
-  }
- ],
- "gaps": [
-  {
-   "what": "No inbound server routes",
-   "why": "The terminal renders locally and invokes Git operations in process."
-  }
- ]
 }

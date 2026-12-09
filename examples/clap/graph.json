@@ -76,7 +76,7 @@
         "automod",
         "clap-cargo",
         "semver",
-        "github-actions",
+        "github.actions",
         "rust-cache",
         "cargo-release",
         "cargo-deny",
@@ -102,8 +102,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "A simple to use, efficient and full-featured command line argument parser: the facade crate, with its example programs and tutorials."
+      "description": "A simple to use, efficient and full-featured command line argument parser: the facade crate, with its example programs and tutorials.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_builder",
@@ -136,8 +138,10 @@
         "color-print"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The builder API and parser behind clap."
+      "description": "The builder API and parser behind clap.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_derive",
@@ -166,8 +170,10 @@
         "anstyle"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Proc-macro crate that derives Parser, Args, Subcommand and ValueEnum from a struct or enum."
+      "description": "Proc-macro crate that derives Parser, Args, Subcommand and ValueEnum from a struct or enum.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_lex",
@@ -190,8 +196,10 @@
         "automod"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Minimal, flexible command line lexer used by the parser."
+      "description": "Minimal, flexible command line lexer used by the parser.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_complete",
@@ -235,8 +243,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Generates shell completion scripts for a clap Command."
+      "description": "Generates shell completion scripts for a clap Command.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_complete_nushell",
@@ -269,8 +279,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Generator of Nushell completion scripts, used with clap_complete."
+      "description": "Generator of Nushell completion scripts, used with clap_complete.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_mangen",
@@ -296,8 +308,10 @@
         "automod"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Generates man pages (roff) for a clap Command."
+      "description": "Generates man pages (roff) for a clap Command.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "clap_bench",
@@ -321,84 +335,98 @@
         "lazy_static"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Divan benchmarks for clap, over an empty library."
+      "description": "Divan benchmarks for clap, over an empty library.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "clap",
       "to": "clap_builder",
-      "kind": "path_dependency",
-      "declared_in": "Cargo.toml:208"
+      "kind": "dependency",
+      "declared_in": "Cargo.toml:208",
+      "via": "path_dependency"
     },
     {
       "from": "clap",
       "to": "clap_derive",
-      "kind": "path_dependency",
+      "kind": "dependency",
       "optional": true,
-      "declared_in": "Cargo.toml:209"
+      "declared_in": "Cargo.toml:209",
+      "via": "path_dependency"
     },
     {
       "from": "clap_builder",
       "to": "clap_lex",
-      "kind": "path_dependency",
-      "declared_in": "clap_builder/Cargo.toml:61"
+      "kind": "dependency",
+      "declared_in": "clap_builder/Cargo.toml:61",
+      "via": "path_dependency"
     },
     {
       "from": "clap_complete",
       "to": "clap",
-      "kind": "path_dependency",
-      "declared_in": "clap_complete/Cargo.toml:36"
+      "kind": "dependency",
+      "declared_in": "clap_complete/Cargo.toml:36",
+      "via": "path_dependency"
     },
     {
       "from": "clap_complete",
       "to": "clap_lex",
-      "kind": "path_dependency",
+      "kind": "dependency",
       "optional": true,
-      "declared_in": "clap_complete/Cargo.toml:37"
+      "declared_in": "clap_complete/Cargo.toml:37",
+      "via": "path_dependency"
     },
     {
       "from": "clap_complete",
       "to": "clap",
-      "kind": "dev_path_dependency",
-      "declared_in": "clap_complete/Cargo.toml:47"
+      "kind": "dependency",
+      "declared_in": "clap_complete/Cargo.toml:47",
+      "via": "dev_path_dependency"
     },
     {
       "from": "clap_complete_nushell",
       "to": "clap",
-      "kind": "path_dependency",
-      "declared_in": "clap_complete_nushell/Cargo.toml:35"
+      "kind": "dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:35",
+      "via": "path_dependency"
     },
     {
       "from": "clap_complete_nushell",
       "to": "clap_complete",
-      "kind": "path_dependency",
-      "declared_in": "clap_complete_nushell/Cargo.toml:36"
+      "kind": "dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:36",
+      "via": "path_dependency"
     },
     {
       "from": "clap_complete_nushell",
       "to": "clap",
-      "kind": "dev_path_dependency",
-      "declared_in": "clap_complete_nushell/Cargo.toml:42"
+      "kind": "dependency",
+      "declared_in": "clap_complete_nushell/Cargo.toml:42",
+      "via": "dev_path_dependency"
     },
     {
       "from": "clap_mangen",
       "to": "clap",
-      "kind": "path_dependency",
-      "declared_in": "clap_mangen/Cargo.toml:42"
+      "kind": "dependency",
+      "declared_in": "clap_mangen/Cargo.toml:42",
+      "via": "path_dependency"
     },
     {
       "from": "clap_mangen",
       "to": "clap",
-      "kind": "dev_path_dependency",
-      "declared_in": "clap_mangen/Cargo.toml:46"
+      "kind": "dependency",
+      "declared_in": "clap_mangen/Cargo.toml:46",
+      "via": "dev_path_dependency"
     },
     {
       "from": "clap_bench",
       "to": "clap",
-      "kind": "dev_path_dependency",
-      "declared_in": "clap_bench/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "clap_bench/Cargo.toml:16",
+      "via": "dev_path_dependency"
     }
   ],
   "externals": [

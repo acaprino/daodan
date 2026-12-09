@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "uv",
@@ -86,7 +86,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "docker",
@@ -178,7 +178,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "./manage.py",
@@ -208,7 +208,7 @@
     },
     {
       "kind": "tests",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "./manage.py",
@@ -239,7 +239,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@pip",
       "interface": "Site",
       "root": ".",
       "argv": [
@@ -297,7 +297,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@pip",
       "interface": "Site",
       "root": ".",
       "argv": [
@@ -335,7 +335,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@pip",
       "interface": "Site",
       "root": ".",
       "argv": [
@@ -383,7 +383,7 @@
     },
     {
       "kind": "starts",
-      "unit": ".",
+      "unit": ".@pip",
       "interface": "Site",
       "root": ".",
       "argv": [
@@ -532,7 +532,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "uv",
@@ -558,7 +558,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "uv",
@@ -594,7 +594,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "python",
@@ -613,7 +613,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "pip",
@@ -631,7 +631,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "cp",
@@ -650,7 +650,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "cp",
@@ -669,7 +669,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "./manage.py",
@@ -686,7 +686,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "./manage.py",
@@ -712,7 +712,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "docker",
@@ -746,7 +746,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "docker",
@@ -780,7 +780,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "docker",
@@ -809,7 +809,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "docker",
@@ -838,7 +838,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "/venv/bin/python",
@@ -860,7 +860,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "/venv/bin/python",
@@ -885,7 +885,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "yes",
@@ -905,7 +905,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "uv",
@@ -948,7 +948,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "python",
@@ -1036,7 +1036,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "su",
@@ -1068,7 +1068,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@pip",
       "root": ".",
       "argv": [
         "su",
@@ -1101,7 +1101,7 @@
     },
     {
       "kind": "debug",
-      "unit": ".",
+      "unit": ".@pip",
       "interface": "Site",
       "root": ".",
       "argv": [
@@ -1143,7 +1143,7 @@
       "name": "DJANGO_SETTINGS_MODULE",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "tests",
@@ -1190,7 +1190,7 @@
       "name": "DATABASE_URL",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "tests",
@@ -1223,7 +1223,7 @@
       "name": "DATABASE_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "tests",
@@ -1240,7 +1240,7 @@
       "name": "ADMIN_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "prepares"
@@ -1255,7 +1255,7 @@
       "name": "CSP_DEFAULT_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1277,7 +1277,7 @@
       "name": "CSP_SCRIPT_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1299,7 +1299,7 @@
       "name": "CSP_STYLE_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1321,7 +1321,7 @@
       "name": "CSP_IMG_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1343,7 +1343,7 @@
       "name": "CSP_CONNECT_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1365,7 +1365,7 @@
       "name": "CSP_FONT_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1381,7 +1381,7 @@
       "name": "CSP_BASE_URI",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1397,7 +1397,7 @@
       "name": "CSP_OBJECT_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1413,7 +1413,7 @@
       "name": "CSP_FRAME_SRC",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1435,7 +1435,7 @@
       "name": "CSP_REPORT_URI",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1451,7 +1451,7 @@
       "name": "DJANGO_SECRET_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1473,7 +1473,7 @@
       "name": "DJANGO_ALLOWED_HOSTS",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1488,7 +1488,7 @@
       "name": "PRIMARY_HOST",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1504,7 +1504,7 @@
       "name": "AWS_ACCESS_KEY_ID",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1520,7 +1520,7 @@
       "name": "AWS_SECRET_ACCESS_KEY",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1536,7 +1536,7 @@
       "name": "AWS_REGION",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1552,7 +1552,7 @@
       "name": "AWS_SESSION_TOKEN",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1568,7 +1568,7 @@
       "name": "REDIS_TLS_URL",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1584,7 +1584,7 @@
       "name": "REDIS_URL",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts",
@@ -1612,7 +1612,7 @@
       "name": "ELASTICSEARCH_ENDPOINT",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1628,7 +1628,7 @@
       "name": "ELASTICSEARCH_PORT",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1643,7 +1643,7 @@
       "name": "ELASTICSEARCH_USE_SSL",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1658,7 +1658,7 @@
       "name": "ELASTICSEARCH_VERIFY_CERTS",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1673,7 +1673,7 @@
       "name": "AWS_STORAGE_BUCKET_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts",
@@ -1690,7 +1690,7 @@
       "name": "AWS_S3_CUSTOM_DOMAIN",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1705,7 +1705,7 @@
       "name": "AWS_S3_REGION_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1720,7 +1720,7 @@
       "name": "GS_BUCKET_NAME",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts",
@@ -1737,7 +1737,7 @@
       "name": "GS_PROJECT_ID",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1752,7 +1752,7 @@
       "name": "DJANGO_LOG_LEVEL",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1767,7 +1767,7 @@
       "name": "FRONTEND_CACHE_CLOUDFLARE_TOKEN",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1783,7 +1783,7 @@
       "name": "FRONTEND_CACHE_CLOUDFLARE_BEARER_TOKEN",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1799,7 +1799,7 @@
       "name": "FRONTEND_CACHE_CLOUDFLARE_ZONEID",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1815,7 +1815,7 @@
       "name": "FRONTEND_CACHE_CLOUDFLARE_EMAIL",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1831,7 +1831,7 @@
       "name": "BASIC_AUTH_ENABLED",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1847,7 +1847,7 @@
       "name": "BASIC_AUTH_LOGIN",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1862,7 +1862,7 @@
       "name": "BASIC_AUTH_PASSWORD",
       "secret": true,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1877,7 +1877,7 @@
       "name": "BASIC_AUTH_WHITELISTED_HTTP_HOSTS",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1892,7 +1892,7 @@
       "name": "SECURE_SSL_REDIRECT",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1907,7 +1907,7 @@
       "name": "SECURE_HSTS_SECONDS",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -1922,7 +1922,7 @@
       "name": "SECURE_REFERRER_POLICY",
       "secret": false,
       "units": [
-        "."
+        ".@pip"
       ],
       "used_for": [
         "starts"
@@ -2133,7 +2133,7 @@
   "logins": [
     {
       "interface": "Wagtail admin",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "form",
       "at": "bakerydemo/urls.py:18",
       "has": "include(wagtailadmin_urls)",
@@ -2159,7 +2159,7 @@
     },
     {
       "interface": "Wagtail admin",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "form",
       "at": "bakerydemo/urls.py:18",
       "has": "include(wagtailadmin_urls)",
@@ -2179,7 +2179,7 @@
     },
     {
       "interface": "Wagtail admin",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "form",
       "at": "bakerydemo/urls.py:18",
       "has": "include(wagtailadmin_urls)",
@@ -2198,7 +2198,7 @@
     },
     {
       "interface": "Wagtail admin",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "form",
       "at": "bakerydemo/urls.py:18",
       "has": "include(wagtailadmin_urls)",
@@ -2217,7 +2217,7 @@
     },
     {
       "interface": "Django admin",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "form",
       "at": "bakerydemo/urls.py:17",
       "has": "path(\"django-admin/\", admin.site.urls)",
@@ -2234,7 +2234,7 @@
     },
     {
       "interface": null,
-      "unit": ".",
+      "unit": ".@pip",
       "method": "token",
       "at": "bakerydemo/urls.py:28",
       "has": "path(\"api/v3-preview/\", api.urls)",
@@ -2253,7 +2253,7 @@
     },
     {
       "interface": "Site",
-      "unit": ".",
+      "unit": ".@pip",
       "method": "basic",
       "at": "bakerydemo/settings/production.py:232",
       "has": "baipw.middleware.BasicAuthIPWhitelistMiddleware",
@@ -2282,37 +2282,37 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "Declared commands that are none of the five kinds: the Makefile targets lint-server, lint-client, lint, format-server, format-client, format; in the CI uv run make lint-server, make lint-client, the prek hooks, uv run ./manage.py check and uv run ./manage.py makemigrations --check --noinput; the nightly workflow that pushes the branch nightly; in the documentation prek install, dumpdata to regenerate the fixture and docker compose logs -f.",
       "why": "They are lint, format, checks, release, data maintenance and log reading (Makefile:7-29, .github/workflows/ci.yml:19, :28, :29, :39 and :40, .github/workflows/nightly.yml:29, CONTRIBUTING.md:31 and :45, readme.md:109)."
     },
     {
       "class": "no_ui_tests",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "The site and the Wagtail admin have no interface tests.",
       "why": "The three test cases use Django's test client (bakerydemo/base/tests): no browser drives the pages."
     },
     {
       "class": "port_not_declared",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "The port of the Procfile start.",
       "why": "uWSGI listens on $(PORT) (etc/uwsgi.ini:2) and only the Dockerfile gives PORT a value: with the Procfile the platform gives it."
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "Django's secret key is written in the base settings (bakerydemo/settings/base.py:25).",
       "why": "It holds for every start with the dev and test settings; only production.py takes it from a variable."
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "The Google Maps key is written in the settings (bakerydemo/settings/base.py:262).",
       "why": "It is a literal value, not an environment variable."
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "Default passwords in the code: ADMIN_PASSWORD (bakerydemo/settings/base.py:285) and the basic auth credentials (bakerydemo/settings/production.py:235 and :236).",
       "why": "They are the second argument of os.environ.get."
     },
@@ -2324,7 +2324,7 @@
     },
     {
       "class": "secret_in_source",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "API tokens and passwords of the demo users: in the template .env.example:2, in the documentation (readme.md:64, :100, :173, :200 and :239-244), in the user and token rows of the fixture (bakerydemo/base/fixtures/bakerydemo.json) and in the test (bakerydemo/base/tests/test_home_page.py:39-41).",
       "why": "They are public demonstration accounts written in tracked files; the values are not copied into this reference."
     },
@@ -2342,13 +2342,13 @@
     },
     {
       "class": "not_established",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "Who runs reset_demo, reset_admin_password and create_random_data.",
       "why": "They are manage.py commands of the project that no file, script or document of the repository calls, except reset_demo, which calls reset_admin_password."
     },
     {
       "class": "not_established",
-      "unit": ".",
+      "unit": ".@pip",
       "what": "Whether the local start needs collectstatic.",
       "why": "The base settings use ManifestStaticFilesStorage and the documentation does not have it run before runserver; AGENTS.md:32 reports manifest problems with the dev settings in the tests. Only a run can tell."
     }

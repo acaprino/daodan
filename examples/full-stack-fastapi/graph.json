@@ -43,8 +43,10 @@
       },
       "note": "the root of the Bun workspace: it holds no source, its scripts only forward to frontend and emails",
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the Bun workspace whose scripts forward to the frontend and the email templates."
+      "description": "Root of the Bun workspace whose scripts forward to the frontend and the email templates.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "frontend",
@@ -90,7 +92,7 @@
         "tanstack-router",
         "tanstack-query",
         "tanstack-table",
-        "tailwindcss",
+        "tailwind",
         "radix-ui",
         "shadcn",
         "react-hook-form",
@@ -133,8 +135,12 @@
         "output": "frontend/src/client"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React and TypeScript single-page front end of the template, built with Vite and talking to the FastAPI back end through a generated client."
+      "description": "React and TypeScript single-page front end of the template, built with Vite and talking to the FastAPI back end through a generated client.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "emails",
@@ -183,8 +189,10 @@
         "declared_in": "packages/react-email/package.json:8"
       },
       "runnable": false,
-      "type": "library",
-      "description": "React Email templates of the account emails, exported as HTML that the back end renders and sends."
+      "description": "React Email templates of the account emails, exported as HTML that the back end renders and sends.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -230,8 +238,10 @@
         "declared_in": ".github/workflows/pre-commit.yml:62"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the uv workspace, with the release and client generation scripts used by the workflows and hooks."
+      "description": "Root of the uv workspace, with the release and client generation scripts used by the workflows and hooks.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "app",
@@ -350,29 +360,33 @@
         "declared_in": "backend/alembic.ini:5"
       },
       "runnable": true,
-      "type": "service",
-      "description": "FastAPI back end with users, login and items over PostgreSQL through SQLModel, which also serves the built front end."
+      "description": "FastAPI back end with users, login and items over PostgreSQL through SQLModel, which also serves the built front end.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "fastapi-full-stack-template",
       "to": "frontend",
-      "kind": "bun workspace member",
-      "at": "package.json:5"
+      "kind": "workspace-member",
+      "at": "package.json:5",
+      "via": "bun workspace member"
     },
     {
       "from": "fastapi-full-stack-template",
       "to": "emails",
-      "kind": "bun workspace member",
+      "kind": "workspace-member",
       "at": "package.json:6",
       "via": "the glob packages/*"
     },
     {
-      "from": ".",
+      "from": ".@uv",
       "to": "app",
-      "kind": "uv workspace member",
-      "at": "pyproject.toml:13"
+      "kind": "workspace-member",
+      "at": "pyproject.toml:13",
+      "via": "uv workspace member"
     },
     {
       "from": "frontend",
@@ -389,7 +403,7 @@
     {
       "from": "frontend",
       "to": "app",
-      "kind": "generated client",
+      "kind": "codegen",
       "at": "scripts/generate-client.sh:7",
       "via": "the OpenAPI schema of app.main.app, written to frontend/openapi.json and turned into frontend/src/client by openapi-ts",
       "declared_in": [
@@ -401,7 +415,7 @@
     {
       "from": "app",
       "to": "frontend",
-      "kind": "static files",
+      "kind": "assets",
       "at": "backend/app/main.py:36",
       "via": "the Vite build of the front end, written into backend/app/frontend and served by FastAPI at /",
       "declared_in": [
@@ -413,7 +427,7 @@
     {
       "from": "app",
       "to": "frontend",
-      "kind": "image build",
+      "kind": "embeds",
       "at": "backend/Dockerfile:16",
       "via": "the first stage of the back end's Dockerfile installs and builds the front end with Bun",
       "declared_in": [
@@ -423,7 +437,7 @@
     {
       "from": "app",
       "to": "emails",
-      "kind": "generated files",
+      "kind": "codegen",
       "at": "backend/app/utils.py:27",
       "via": "the HTML exported by React Email into backend/app/email-templates, rendered by the back end with Jinja2",
       "declared_in": [
@@ -433,7 +447,7 @@
     {
       "from": "app",
       "to": "frontend",
-      "kind": "link in an e-mail",
+      "kind": "dependency",
       "at": "backend/app/utils.py:73",
       "via": "FRONTEND_HOST + /reset-password?token=, a page of the front end",
       "declared_in": [
@@ -444,14 +458,14 @@
     {
       "from": "emails",
       "to": "frontend",
-      "kind": "shared configuration",
+      "kind": "config",
       "at": "packages/react-email/biome.json:2",
       "via": "extends ../../frontend/biome.json"
     },
     {
       "from": "frontend",
       "to": "app",
-      "kind": "test helper",
+      "kind": "tests",
       "at": "frontend/tests/utils/privateApi.ts:17",
       "via": "the Playwright tests create users through the private route, which exists only with FASTAPI_ENV=development",
       "declared_in": [
@@ -1498,31 +1512,31 @@
         "declared_in": "frontend/index.html:12"
       },
       {
-        "module": ".",
+        "module": "fastapi-full-stack-template",
         "symbol": "scripts/prepare_release.py::app",
         "how": "uv run python scripts/prepare_release.py prepare, current-version or release-notes, from two workflows",
         "declared_in": ".github/workflows/prepare-release.yml:48"
       },
       {
-        "module": ".",
+        "module": "fastapi-full-stack-template",
         "symbol": "scripts/add_latest_release_date.py::main",
         "how": "pre-commit hook add-release-date, when release-notes.md changes",
         "declared_in": ".pre-commit-config.yaml:72"
       },
       {
-        "module": ".",
+        "module": "fastapi-full-stack-template",
         "symbol": "scripts/generate-client.sh",
         "how": "bash ./scripts/generate-client.sh, by hand, in the Playwright workflow and as a pre-commit hook",
         "declared_in": ".pre-commit-config.yaml:64"
       },
       {
-        "module": ".",
+        "module": "fastapi-full-stack-template",
         "symbol": "scripts/test.sh",
         "how": "builds the stack, prepares the database and runs the back-end tests inside the backend container; no file calls it",
         "declared_in": "scripts/test.sh:11"
       },
       {
-        "module": ".",
+        "module": "fastapi-full-stack-template",
         "symbol": "scripts/test-local.sh",
         "how": "local variant of scripts/test.sh using docker-compose without tearing the stack down; no file calls it",
         "declared_in": "scripts/test-local.sh:16"

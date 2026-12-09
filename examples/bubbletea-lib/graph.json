@@ -28,8 +28,10 @@
         "ultraviolet"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture."
+      "description": "Bubble Tea, a Go framework for terminal user interfaces based on The Elm Architecture.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "examples",
@@ -60,8 +62,10 @@
         "lipgloss"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Go module of example terminal apps built with Bubble Tea."
+      "description": "Go module of example terminal apps built with Bubble Tea.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "tutorial",
@@ -89,24 +93,28 @@
         "go"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Go module of the two tutorial apps of the Bubble Tea README."
+      "description": "Go module of the two tutorial apps of the Bubble Tea README.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "examples",
       "to": "charm.land/bubbletea/v2",
-      "kind": "replace",
+      "kind": "dependency",
       "declared_in": "examples/go.mod:5",
-      "at": "examples/go.mod:5"
+      "at": "examples/go.mod:5",
+      "via": "replace"
     },
     {
       "from": "tutorial",
       "to": "charm.land/bubbletea/v2",
-      "kind": "replace",
+      "kind": "dependency",
       "declared_in": "tutorials/go.mod:29",
-      "at": "tutorials/go.mod:29"
+      "at": "tutorials/go.mod:29",
+      "via": "replace"
     }
   ],
   "externals": [

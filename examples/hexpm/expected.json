@@ -140,5 +140,17 @@
   "service-in-infra",
   "service-from-config",
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "hexpm",
+   "kind": "mix-project",
+   "root": ".",
+   "manifest": "mix.exs",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

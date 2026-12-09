@@ -51,15 +51,17 @@
         "prettier",
         "bumpp",
         "dotenv-cli",
-        "github-actions",
+        "github.actions",
         "pkg-pr-new",
         "changelogithub",
         "vercel"
       ],
       "note": "the private root of the workspace: it forwards dev, build, lint, typecheck and test to Turborepo filtered to members, and holds the Git hooks and the workflows",
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint, typecheck and release."
+      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint, typecheck and release.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "@heroui/react",
@@ -80,7 +82,7 @@
         "react-aria",
         "react-stately",
         "tailwind-variants",
-        "tailwindcss",
+        "tailwind",
         "input-otp",
         "radix-ui avatar",
         "rollup",
@@ -93,8 +95,10 @@
       ],
       "note": "published; exports point at src/index.ts until clean-package rewrites them at pack",
       "runnable": false,
-      "type": "library",
-      "description": "The HeroUI React component library, built on React Aria Components and styled with Tailwind CSS v4."
+      "description": "The HeroUI React component library, built on React Aria Components and styled with Tailwind CSS v4.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@heroui/styles",
@@ -109,7 +113,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "tailwindcss",
+        "tailwind",
         "tailwind-variants",
         "tw-animate-css",
         "rollup",
@@ -118,8 +122,10 @@
       ],
       "note": "published; CSS layers, the default theme and one tailwind-variants recipe per component",
       "runnable": false,
-      "type": "library",
-      "description": "HeroUI core styles, Tailwind plugin and tailwind-variants recipes of the components."
+      "description": "HeroUI core styles, Tailwind plugin and tailwind-variants recipes of the components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@heroui/storybook",
@@ -139,7 +145,7 @@
         "storybook",
         "vite",
         "react",
-        "tailwindcss",
+        "tailwind",
         "react-scan",
         "culori",
         "apcach"
@@ -150,8 +156,10 @@
         "port": 6006
       },
       "runnable": false,
-      "type": "example",
-      "description": "Storybook catalog of the HeroUI components and their stories."
+      "description": "Storybook catalog of the HeroUI components and their stories.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "@heroui/testing",
@@ -173,8 +181,10 @@
       ],
       "note": "private: Vitest configurations, setup files and helpers that @heroui/react's tests import",
       "runnable": false,
-      "type": "test",
-      "description": "Shared Vitest configurations and test helpers used by the component tests."
+      "description": "Shared Vitest configurations and test helpers used by the component tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "@heroui/standard",
@@ -194,8 +204,10 @@
       ],
       "note": "private and without exports: its files are reached by path",
       "runnable": false,
-      "type": "config",
-      "description": "Shared ESLint, Prettier and TypeScript configuration of the workspace."
+      "description": "Shared ESLint, Prettier and TypeScript configuration of the workspace.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "@heroui/docs",
@@ -217,7 +229,7 @@
         "nextjs",
         "react",
         "fumadocs",
-        "tailwindcss",
+        "tailwind",
         "zod",
         "t3-env",
         "shiki",
@@ -235,137 +247,153 @@
         "port": 3000
       },
       "runnable": false,
-      "type": "docs",
-      "description": "The Next.js documentation site of HeroUI, with its docs agent API and LLM text routes."
+      "description": "The Next.js documentation site of HeroUI, with its docs agent API and LLM text routes.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "heroui",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "package.json:57"
       ],
-      "at": "eslint.config.mjs:1"
+      "at": "eslint.config.mjs:1",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/react",
       "to": "@heroui/styles",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/react/package.json:66"
       ],
-      "at": "packages/react/src/components/button/button.tsx:6"
+      "at": "packages/react/src/components/button/button.tsx:6",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/react",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/react/package.json:75"
       ],
-      "at": "packages/react/tsconfig.json:3"
+      "at": "packages/react/tsconfig.json:3",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/react",
       "to": "@heroui/testing",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/react/package.json:76"
       ],
-      "at": "packages/react/vitest.config.ts:4"
+      "at": "packages/react/vitest.config.ts:4",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/react",
       "to": "@heroui/docs",
-      "kind": "build reads files",
+      "kind": "assets",
       "declared_in": [
         "packages/react/scripts/build-docs.mjs:17"
       ],
-      "at": "packages/react/scripts/build-docs.mjs:18"
+      "at": "packages/react/scripts/build-docs.mjs:18",
+      "via": "build reads files"
     },
     {
       "from": "@heroui/styles",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/styles/package.json:69"
       ],
-      "at": "packages/styles/tsconfig.json:3"
+      "at": "packages/styles/tsconfig.json:3",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/storybook",
       "to": "@heroui/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/storybook/package.json:15"
       ],
-      "at": "packages/storybook/.storybook/main.ts:19"
+      "at": "packages/storybook/.storybook/main.ts:19",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/storybook",
       "to": "@heroui/styles",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/storybook/package.json:16"
       ],
-      "at": "packages/storybook/styles/globals.css:1"
+      "at": "packages/storybook/styles/globals.css:1",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/storybook",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/storybook/package.json:27"
       ],
-      "at": "packages/storybook/tsconfig.json:3"
+      "at": "packages/storybook/tsconfig.json:3",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/testing",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "packages/testing/package.json:38"
       ],
-      "at": "packages/testing/tsconfig.json:3"
+      "at": "packages/testing/tsconfig.json:3",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/docs",
       "to": "@heroui/react",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "apps/docs/package.json:28",
         "apps/docs/next.config.ts:142"
       ],
-      "at": "apps/docs/src/demos/en/button/basic.tsx:5"
+      "at": "apps/docs/src/demos/en/button/basic.tsx:5",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/docs",
       "to": "@heroui/react",
-      "kind": "relative source import",
+      "kind": "dependency",
       "declared_in": [
         "apps/docs/src/utils/version.ts:1"
       ],
-      "at": "apps/docs/src/utils/version.ts:1"
+      "at": "apps/docs/src/utils/version.ts:1",
+      "via": "relative source import"
     },
     {
       "from": "@heroui/docs",
       "to": "@heroui/styles",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "apps/docs/package.json:73"
       ],
-      "at": "apps/docs/src/app/global.css:8"
+      "at": "apps/docs/src/app/global.css:8",
+      "via": "workspace dependency"
     },
     {
       "from": "@heroui/docs",
       "to": "@heroui/standard",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "declared_in": [
         "apps/docs/package.json:72"
       ],
-      "at": "apps/docs/tsconfig.json:3"
+      "at": "apps/docs/tsconfig.json:3",
+      "via": "workspace dependency"
     }
   ],
   "externals": [

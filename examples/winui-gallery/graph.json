@@ -20,8 +20,12 @@
         "MSIX"
       ],
       "runnable": true,
-      "type": "windows",
-      "description": "WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code."
+      "description": "WinUI 3 gallery app that shows the WinUI controls, styles and samples with their XAML and C# code.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "WinUIGallery.SourceGenerator",
@@ -36,8 +40,10 @@
         "Roslyn"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Roslyn source generator that turns the gallery's control metadata into navigation code at build time."
+      "description": "Roslyn source generator that turns the gallery's control metadata into navigation code at build time.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "CatalogExporter",
@@ -53,8 +59,10 @@
         "Roslyn"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json."
+      "description": "Console tool that generates and checks the committed machine-readable sample index catalog/windows-samples.json.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "WinUIGallery.CatalogExporter.Tests",
@@ -69,8 +77,10 @@
         "MSTest"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract."
+      "description": "MSTest suite that checks the catalog exporter and that the committed sample index is current and conforms to its contract.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "WinUIGallery.UnitTests",
@@ -86,8 +96,10 @@
         "WinUI"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "MSTest unit tests of the WinUI Gallery app."
+      "description": "MSTest unit tests of the WinUI Gallery app.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "WinUIGallery.UITests",
@@ -104,28 +116,33 @@
         "Windows Application Driver"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver."
+      "description": "MSTest UI tests that drive the packaged gallery app through Appium and WinAppDriver.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "WinUIGallery",
       "to": "WinUIGallery.SourceGenerator",
-      "kind": "compile-time analyzer",
-      "at": "WinUIGallery/WinUIGallery.csproj"
+      "kind": "build-dependency",
+      "at": "WinUIGallery/WinUIGallery.csproj",
+      "via": "compile-time analyzer"
     },
     {
       "from": "WinUIGallery.UnitTests",
       "to": "WinUIGallery",
-      "kind": "project reference",
-      "at": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
+      "kind": "project-reference",
+      "at": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+      "via": "project reference"
     },
     {
       "from": "WinUIGallery.CatalogExporter.Tests",
       "to": "CatalogExporter",
-      "kind": "project reference",
-      "at": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+      "kind": "project-reference",
+      "at": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+      "via": "project reference"
     }
   ],
   "externals": [

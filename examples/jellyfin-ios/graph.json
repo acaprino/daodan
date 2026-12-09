@@ -67,8 +67,12 @@
         "declared_in": ".github/workflows/code-quality.yml"
       },
       "runnable": true,
-      "type": "ios",
-      "description": "Expo React Native app for iOS that connects to a Jellyfin server and shows its web interface with native playback and settings."
+      "description": "Expo React Native app for iOS that connects to a Jellyfin server and shows its web interface with native playback and settings.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "Jellyfin",
@@ -118,8 +122,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "Native iOS Xcode project with its CocoaPods that builds and hosts the React Native app."
+      "description": "Native iOS Xcode project with its CocoaPods that builds and hosts the React Native app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": null,
@@ -160,15 +168,17 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Bundler Gemfile of fastlane and CocoaPods, used by the beta release lane."
+      "description": "Bundler Gemfile of fastlane and CocoaPods, used by the beta release lane.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "Jellyfin",
       "to": "jellyfin-ios",
-      "kind": "bundle",
+      "kind": "assets",
       "at": "ios/Jellyfin/AppDelegate.mm:94",
       "via": "main.jsbundle made by the build phase Bundle React Native code and images; in Debug the bundle of index from the packager",
       "declared_in": [
@@ -193,7 +203,7 @@
     {
       "from": "jellyfin-ios",
       "to": "Jellyfin",
-      "kind": "generation",
+      "kind": "codegen",
       "at": "package.json:9",
       "via": "expo prebuild writes ios/ from app.json",
       "declared_in": [
@@ -202,9 +212,9 @@
       ]
     },
     {
-      "from": ".",
+      "from": ".@bundler",
       "to": "Jellyfin",
-      "kind": "build",
+      "kind": "build-dependency",
       "at": "fastlane/Fastfile:51",
       "via": "the lane beta installs the pods and builds the scheme Jellyfin of the workspace",
       "declared_in": [
@@ -836,7 +846,7 @@
         "how": "creates the React bridge and the root view of the module main"
       },
       {
-        "module": ".",
+        "module": "jellyfin-ios",
         "symbol": "fastlane/Fastfile::beta",
         "how": "fastlane lane of the platform ios"
       },

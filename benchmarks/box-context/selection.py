@@ -36,13 +36,40 @@ def given(work: Path) -> dict:
     return found
 
 
+def _classification(record: dict) -> tuple[str | None, str | None, tuple[str, ...]] | None:
+    from daodan.core.module_taxonomy import from_legacy_type
+    if "category" in record and "kind" in record:
+        cat, kind = record.get("category"), record.get("kind")
+        if cat is None and kind is None:
+            return None
+        return (cat, kind, tuple(sorted(record.get("surfaces") or ())))
+    legacy = from_legacy_type(record.get("type"))
+    if legacy is None:
+        return None
+    return (legacy["category"], legacy["kind"], tuple(sorted(legacy["surfaces"])))
+
+
 def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
-    """Of the answers on modules the reference has (same folder and name), how many say its type."""
-    reference = {(one["root"], one["name"] or one["root"]): one.get("type")
-                 for one in json.loads((cases.EXAMPLES / case / "graph.json").read_text(encoding="utf-8"))["modules"]}
-    roots = {row["unit"]: row["root"] for row in rows}
-    pairs = [(reference.get((roots.get(one["unit"]), one["unit"])), one.get("type")) for one in said]
-    known = [(wanted, got) for wanted, got in pairs if wanted]
+    """Of the answers on modules the reference has (matched by canonical `unit_key` or `(root, name)`), how many match its (category, kind, surfaces)."""
+    from daodan.core.module_taxonomy import norm_root, unit_key
+    ref_mods = json.loads((cases.EXAMPLES / case / "graph.json").read_text(encoding="utf-8"))["modules"]
+    by_ukey = {
+        unit_key(one.get("name"), one.get("root"), one.get("tool"), all_units=ref_mods): _classification(one)
+        for one in ref_mods
+    }
+    by_pair = {(norm_root(one.get("root")), one.get("name") or norm_root(one.get("root"))): _classification(one)
+               for one in ref_mods}
+    roots = {row["unit"]: norm_root(row.get("root")) for row in rows}
+    pairs = []
+    for one in said:
+        u = one["unit"]
+        wanted = by_ukey.get(u)
+        if wanted is None:
+            norm_u = u.replace(" @", "@")
+            base = (norm_u[0] + norm_u[1:].split("@", 1)[0]).strip() if len(norm_u) > 1 and "@" in norm_u[1:] else norm_u
+            wanted = by_ukey.get(norm_u) or by_pair.get((roots.get(u), base)) or by_pair.get((roots.get(u), norm_u))
+        pairs.append((wanted, _classification(one)))
+    known = [(wanted, got) for wanted, got in pairs if wanted is not None]
     return len(known), sum(wanted == got for wanted, got in known)
 
 

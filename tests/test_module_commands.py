@@ -334,10 +334,12 @@ def test_an_environment_file_is_recognised_by_its_name_and_an_example_by_a_word_
     from daodan import secrets
     names = {".env": False, ".ENV.docker": False, ".env.example": True, ".env.local.sample": True,
              ".env.example.local": False,  # of an `.env.*` name the last part alone says it
+             ".env-prod": False, ".env-example": True, ".env_local": False, ".env_example": True,
+             ".flaskenv": False, ".flaskenv.example": True,
              "docker-compose.env": False, "template.env": True, "TEMPLATE.config.prod.env": True,
              "sample_base.env": False}  # a word is a part between dots
     assert {name: secrets.is_env_example(name) for name in names if secrets.is_env_file(name)} == names
-    assert not any(map(secrets.is_env_file, ("env.txt", "environment.py", ".envrc", ".flaskenv", "env")))
+    assert not any(map(secrets.is_env_file, ("env.txt", "environment.py", ".envrc", "env")))
     assert not secrets.is_env_example("example.txt")
 
 

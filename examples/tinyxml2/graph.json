@@ -101,7 +101,7 @@
         "ninja",
         "msvc",
         "gcc",
-        "github-actions",
+        "github.actions",
         "doxygen",
         "jekyll",
         "github-pages",
@@ -118,8 +118,10 @@
         ]
       },
       "runnable": false,
-      "type": "library",
-      "description": "TinyXML-2, a small C++ XML parser that builds a DOM which programs read, modify and save, built with CMake, Meson or Make."
+      "description": "TinyXML-2, a small C++ XML parser that builds a DOM which programs read, modify and save, built with CMake, Meson or Make.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "tinyxml2-test",
@@ -159,22 +161,26 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Downstream CMake project that finds the installed tinyxml2 package and runs xmltest against it."
+      "description": "Downstream CMake project that finds the installed tinyxml2 package and runs xmltest against it.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "tinyxml2-test",
       "to": "tinyxml2",
-      "kind": "find_package (installed CMake package)",
-      "declared_in": "test/CMakeLists.txt:6"
+      "kind": "project-reference",
+      "declared_in": "test/CMakeLists.txt:6",
+      "via": "find_package (installed CMake package)"
     },
     {
       "from": "tinyxml2-test",
       "to": "tinyxml2",
-      "kind": "compiles ../xmltest.cpp from the root tree",
-      "declared_in": "test/CMakeLists.txt:8"
+      "kind": "tests",
+      "declared_in": "test/CMakeLists.txt:8",
+      "via": "compiles ../xmltest.cpp from the root tree"
     }
   ],
   "externals": [

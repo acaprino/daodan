@@ -1147,7 +1147,7 @@
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "interface": "Web application",
       "root": ".",
       "argv": [
@@ -1216,11 +1216,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "interface": "Web application",
       "root": ".",
       "argv": [
@@ -1278,11 +1279,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "interface": "Web application",
       "root": ".",
       "argv": [
@@ -1359,11 +1361,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/web"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "root": ".",
       "argv": [
         "dotenv",
@@ -1427,11 +1430,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/worker"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "root": ".",
       "argv": [
         "dotenv",
@@ -1494,11 +1498,12 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/worker"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "linkwarden",
+      "unit": null,
       "root": ".",
       "argv": [
         "yarn",
@@ -1530,7 +1535,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@linkwarden/prisma"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "builds",

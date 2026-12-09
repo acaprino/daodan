@@ -1,395 +1,411 @@
 {
-  "case": "gum",
-  "root": "gum",
-  "scope": "sistema",
-  "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "gum",
+ "root": "gum",
+ "scope": "sistema",
+ "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Gum",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "CLI toolkit for interactive shell script components.",
+   "proof": [
     {
-      "name": "Gum command dispatcher",
-      "type": "applicazione",
-      "what": "Reads CLI arguments and dispatches subcommands with Kong.",
-      "proof": [
-        {
-          "at": "main.go:75",
-          "has": "ctx.Run()"
-        }
-      ],
-      "members": [
-        "main.go",
-        "gum.go"
-      ]
-    },
-    {
-      "name": "Choice and input prompts",
-      "type": "funzionalità",
-      "what": "Provides interactive choice and input prompts using Bubble Tea.",
-      "proof": [
-        {
-          "at": "input/command.go:65",
-          "has": "tea.NewProgram("
-        }
-      ],
-      "inside": "Gum command dispatcher",
-      "members": [
-        "choose",
-        "input"
-      ]
-    },
-    {
-      "name": "Shell result output",
-      "type": "funzionalità",
-      "what": "Reports submitted values or formatted text on stdout for shell scripts.",
-      "proof": [
-        {
-          "at": "input/command.go:79",
-          "has": "fmt.Println(m.textinput.Value())"
-        }
-      ],
-      "inside": "Gum command dispatcher",
-      "members": [
-        "input/command.go",
-        "choose/command.go",
-        "format/command.go"
-      ]
-    },
-    {
-      "name": "Spinner execution",
-      "type": "funzionalità",
-      "what": "Displays progress during execution of a caller-selected program.",
-      "proof": [
-        {
-          "at": "spin/command.go:40",
-          "has": "tea.NewProgram("
-        }
-      ],
-      "inside": "Gum command dispatcher",
-      "members": [
-        "spin"
-      ]
-    },
-    {
-      "name": "Text formatting",
-      "type": "funzionalità",
-      "what": "Formats Markdown, code, templates and emoji as terminal output.",
-      "proof": [
-        {
-          "at": "format/command.go:22",
-          "has": "func (o Options) Run()"
-        }
-      ],
-      "inside": "Gum command dispatcher",
-      "members": [
-        "format"
-      ]
-    },
-    {
-      "name": "Script user",
-      "type": "attore",
-      "what": "Invokes commands in scripts or directly in a shell.",
-      "proof": [
-        {
-          "at": "README.md:188",
-          "has": "gum input"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Interactive terminal",
-      "type": "dispositivo",
-      "what": "Shows the UI, while shell stdout carries the result.",
-      "proof": [
-        {
-          "at": "input/command.go:67",
-          "has": "tea.WithOutput(os.Stderr)"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Caller-selected child command",
-      "type": "servizio o API",
-      "what": "Program provided explicitly by the caller to the spinner.",
-      "proof": [
-        {
-          "at": "spin/spin.go:75",
-          "has": "exec.CommandContext"
-        }
-      ],
-      "position": "external",
-      "family": "provider",
-      "role": "local subprocess",
-      "mode": "child process"
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "what": "Runs the project build through a reusable workflow.",
-      "proof": [
-        {
-          "at": ".github/workflows/build.yml:11",
-          "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-        }
-      ],
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "continuous integration",
-      "mode": "repository events"
-    },
-    {
-      "name": "Build automation",
-      "type": "altro",
-      "members": [
-        ".github/workflows"
-      ],
-      "what": "Delegates the build to the shared GitHub Actions workflow.",
-      "proof": [
-        {
-          "at": ".github/workflows/build.yml:11",
-          "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-        }
-      ]
+     "at": "main.go:75",
+     "has": "ctx.Run()"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Gum command dispatcher",
+   "type": "applicazione",
+   "what": "Reads CLI arguments and dispatches subcommands with Kong.",
+   "proof": [
     {
-      "name": "Prompt for a shell value",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Script user",
-        "Gum command dispatcher",
-        "Choice and input prompts",
-        "Interactive terminal",
-        "Shell result output"
-      ],
-      "entries": [
-        {
-          "node": "Script user",
-          "kind": "comando",
-          "what": "Invokes an interactive choice or input subcommand."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Script user",
-          "to": "Gum command dispatcher",
-          "kind": "attiva",
-          "data": "Subcommand and options",
-          "cite": "main.go:45",
-          "has": "kong.Parse("
-        },
-        {
-          "from": "Gum command dispatcher",
-          "to": "Choice and input prompts",
-          "kind": "chiama",
-          "data": "Interactive input handler",
-          "cite": "input/command.go:19",
-          "has": "func (o Options) Run()"
-        },
-        {
-          "from": "Choice and input prompts",
-          "to": "Interactive terminal",
-          "kind": "scrive",
-          "data": "Prompt UI on stderr",
-          "cite": "input/command.go:67",
-          "has": "tea.WithOutput(os.Stderr)"
-        },
-        {
-          "from": "Choice and input prompts",
-          "to": "Shell result output",
-          "kind": "trasferisce",
-          "data": "Submitted input",
-          "cite": "input/command.go:79",
-          "has": "fmt.Println(m.textinput.Value())"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Shell result output",
-          "what": "Emits the selected or typed value for the caller."
-        }
-      ]
-    },
-    {
-      "name": "Show progress for a command",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Script user",
-        "Spinner execution",
-        "Caller-selected child command",
-        "Interactive terminal"
-      ],
-      "entries": [
-        {
-          "node": "Script user",
-          "kind": "comando",
-          "what": "Invokes gum spin with the intended command."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Script user",
-          "to": "Spinner execution",
-          "kind": "attiva",
-          "data": "Spinner command",
-          "cite": "README.md:293",
-          "has": "gum spin --spinner dot"
-        },
-        {
-          "from": "Spinner execution",
-          "to": "Caller-selected child command",
-          "kind": "attiva",
-          "data": "Caller-selected program and arguments",
-          "cite": "spin/spin.go:75",
-          "has": "exec.CommandContext"
-        },
-        {
-          "from": "Spinner execution",
-          "to": "Interactive terminal",
-          "kind": "scrive",
-          "data": "Spinner frame stream",
-          "cite": "spin/command.go:42",
-          "has": "tea.WithOutput(os.Stderr)"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Interactive terminal",
-          "what": "Shows progress and passes through output as configured."
-        }
-      ]
-    },
-    {
-      "name": "Format a short Markdown document",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Script user",
-        "Text formatting",
-        "Shell result output"
-      ],
-      "entries": [
-        {
-          "node": "Script user",
-          "kind": "comando",
-          "what": "Provides text as arguments or from stdin."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Script user",
-          "to": "Text formatting",
-          "kind": "attiva",
-          "data": "Formatting command and input",
-          "cite": "README.md:351",
-          "has": "gum format --"
-        },
-        {
-          "from": "Text formatting",
-          "to": "Shell result output",
-          "kind": "scrive",
-          "data": "Result on standard output",
-          "cite": "format/command.go:45",
-          "has": "tty.Writer()"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Shell result output",
-          "what": "Receives the formatted document."
-        }
-      ]
-    },
-    {
-      "name": "Trigger the reusable build workflow",
-      "area": "esercizio",
-      "types": [
-        "devops"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Build automation"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Runs the CI build workflow."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Build automation",
-          "kind": "attiva",
-          "data": "Calls the shared build workflow",
-          "cite": ".github/workflows/build.yml:11",
-          "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Build automation",
-          "what": "Build targets are selected by the reusable workflow."
-        }
-      ]
+     "at": "main.go:75",
+     "has": "ctx.Run()"
     }
-  ],
-  "areas": [
+   ],
+   "members": [
+    "main.go",
+    "gum.go"
+   ],
+   "inside": "Gum"
+  },
+  {
+   "name": "Choice and input prompts",
+   "type": "funzionalità",
+   "what": "Provides interactive choice and input prompts using Bubble Tea.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "input/command.go:65",
+     "has": "tea.NewProgram("
     }
-  ],
-  "packages": [
+   ],
+   "inside": "Gum command dispatcher",
+   "members": [
+    "choose",
+    "input"
+   ]
+  },
+  {
+   "name": "Shell result output",
+   "type": "funzionalità",
+   "what": "Reports submitted values or formatted text on stdout for shell scripts.",
+   "proof": [
     {
-      "name": "charm.land/gum/v2",
-      "path": ".",
-      "manifest": "go.mod"
+     "at": "input/command.go:79",
+     "has": "fmt.Println(m.textinput.Value())"
     }
-  ],
-  "gaps": [
+   ],
+   "inside": "Gum command dispatcher",
+   "members": [
+    "input/command.go",
+    "choose/command.go",
+    "format/command.go"
+   ]
+  },
+  {
+   "name": "Spinner execution",
+   "type": "funzionalità",
+   "what": "Displays progress during execution of a caller-selected program.",
+   "proof": [
     {
-      "what": "The map focuses on representative input, selection, formatting and spinner commands.",
-      "why": "Other handler packages are listed as subcommands in gum.go."
+     "at": "spin/command.go:40",
+     "has": "tea.NewProgram("
     }
-  ]
+   ],
+   "inside": "Gum command dispatcher",
+   "members": [
+    "spin"
+   ]
+  },
+  {
+   "name": "Text formatting",
+   "type": "funzionalità",
+   "what": "Formats Markdown, code, templates and emoji as terminal output.",
+   "proof": [
+    {
+     "at": "format/command.go:22",
+     "has": "func (o Options) Run()"
+    }
+   ],
+   "inside": "Gum command dispatcher",
+   "members": [
+    "format"
+   ]
+  },
+  {
+   "name": "Script user",
+   "type": "attore",
+   "what": "Invokes commands in scripts or directly in a shell.",
+   "proof": [
+    {
+     "at": "README.md:188",
+     "has": "gum input"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Interactive terminal",
+   "type": "dispositivo",
+   "what": "Shows the UI, while shell stdout carries the result.",
+   "proof": [
+    {
+     "at": "input/command.go:67",
+     "has": "tea.WithOutput(os.Stderr)"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Caller-selected child command",
+   "type": "servizio o API",
+   "what": "Program provided explicitly by the caller to the spinner.",
+   "proof": [
+    {
+     "at": "spin/spin.go:75",
+     "has": "exec.CommandContext"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "local subprocess",
+   "mode": "child process"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs the project build through a reusable workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:11",
+     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration",
+   "mode": "repository events"
+  },
+  {
+   "name": "Build automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows"
+   ],
+   "what": "Delegates the build to the shared GitHub Actions workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:11",
+     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
+    }
+   ],
+   "inside": "Gum"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Prompt for a shell value",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Script user",
+    "Gum command dispatcher",
+    "Choice and input prompts",
+    "Interactive terminal",
+    "Shell result output"
+   ],
+   "entries": [
+    {
+     "node": "Script user",
+     "kind": "comando",
+     "what": "Invokes an interactive choice or input subcommand."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Script user",
+     "to": "Gum command dispatcher",
+     "kind": "attiva",
+     "data": "Subcommand and options",
+     "cite": "main.go:45",
+     "has": "kong.Parse("
+    },
+    {
+     "from": "Gum command dispatcher",
+     "to": "Choice and input prompts",
+     "kind": "chiama",
+     "data": "Interactive input handler",
+     "cite": "input/command.go:19",
+     "has": "func (o Options) Run()"
+    },
+    {
+     "from": "Choice and input prompts",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Prompt UI on stderr",
+     "cite": "input/command.go:67",
+     "has": "tea.WithOutput(os.Stderr)"
+    },
+    {
+     "from": "Choice and input prompts",
+     "to": "Shell result output",
+     "kind": "trasferisce",
+     "data": "Submitted input",
+     "cite": "input/command.go:79",
+     "has": "fmt.Println(m.textinput.Value())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shell result output",
+     "what": "Emits the selected or typed value for the caller."
+    }
+   ]
+  },
+  {
+   "name": "Show progress for a command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Script user",
+    "Spinner execution",
+    "Caller-selected child command",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Script user",
+     "kind": "comando",
+     "what": "Invokes gum spin with the intended command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Script user",
+     "to": "Spinner execution",
+     "kind": "attiva",
+     "data": "Spinner command",
+     "cite": "README.md:293",
+     "has": "gum spin --spinner dot"
+    },
+    {
+     "from": "Spinner execution",
+     "to": "Caller-selected child command",
+     "kind": "attiva",
+     "data": "Caller-selected program and arguments",
+     "cite": "spin/spin.go:75",
+     "has": "exec.CommandContext"
+    },
+    {
+     "from": "Spinner execution",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Spinner frame stream",
+     "cite": "spin/command.go:42",
+     "has": "tea.WithOutput(os.Stderr)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows progress and passes through output as configured."
+    }
+   ]
+  },
+  {
+   "name": "Format a short Markdown document",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Script user",
+    "Text formatting",
+    "Shell result output"
+   ],
+   "entries": [
+    {
+     "node": "Script user",
+     "kind": "comando",
+     "what": "Provides text as arguments or from stdin."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Script user",
+     "to": "Text formatting",
+     "kind": "attiva",
+     "data": "Formatting command and input",
+     "cite": "README.md:351",
+     "has": "gum format --"
+    },
+    {
+     "from": "Text formatting",
+     "to": "Shell result output",
+     "kind": "scrive",
+     "data": "Result on standard output",
+     "cite": "format/command.go:45",
+     "has": "tty.Writer()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shell result output",
+     "what": "Receives the formatted document."
+    }
+   ]
+  },
+  {
+   "name": "Trigger the reusable build workflow",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build automation"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Runs the CI build workflow."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build automation",
+     "kind": "attiva",
+     "data": "Calls the shared build workflow",
+     "cite": ".github/workflows/build.yml:11",
+     "has": "uses: charmbracelet/meta/.github/workflows/build.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build automation",
+     "what": "Build targets are selected by the reusable workflow."
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "name": "charm.land/gum/v2",
+   "path": ".",
+   "manifest": "go.mod"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "The map focuses on representative input, selection, formatting and spinner commands.",
+   "why": "Other handler packages are listed as subcommands in gum.go."
+  }
+ ]
 }

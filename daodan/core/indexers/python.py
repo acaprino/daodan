@@ -1,31 +1,22 @@
 """scip-python for Python: how it runs, and what its index leaves to the reader.
 
-`index` runs scip-python (npm, without install scripts, on Daodan's Node) in a mirror of the project, once per
-Python project it is given (`units`; the whole checkout when none is), its documents named from the root by
-that project's folder. A file outside every project has no document (`missing` says so). The adapter finds no
-project itself. Run from the root, a Python project kept in a folder (`svc/app`, imported as `app`) would name
-its modules differently where they are defined and where they are imported. Each run has that project's
-declared packages, from the manifests its unit states (`manifests`), in the engine pass's environment
-(`python_environment`: wheels only, by Daodan's pinned uv, never the PATH's: without it Python is `unavailable`)
-described to it as an environment file, so it never asks pip. The
-environment's interpreter is Daodan's, else, where Daodan's is not one it admits, the Python the unit's folder
-states first as uv reads it (`structure`: a version file, else requires-python), which uv resolves as `uv sync`
-does; the run says the version it ran with (`python`) and that statement (`python_request`). A source
-root is not found unless Pyright is told: without it no absolute import of the project's own package resolves.
-The mirror gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src`
-where it holds a package, each as a root and an extra path, unless the project declares a Pyright
-configuration. What a run lacks is a gap of the contract (`gaps`): an environment that failed, a stated
-manifest the environment does not read. No project code runs, nor any of its environment's where the checkers
-start its interpreter to ask its paths (`python_environment` removes what it would run as it starts: `.pth`
-import lines, `sitecustomize`). The project's version is `_` in every run: it
-is part of each project symbol, so node ids stay the same from one snapshot to the next.
+`index` runs scip-python (npm, without install scripts, on Daodan's Node) exclusively inside Daodan's container
+(`NEEDS_CONTAINER = True`, `SandboxSession`, `container.run_in_container`, `IMAGE`), never on the host: without a
+container engine Python is `unavailable`, and nothing is downloaded.
 
-Where scip-python cannot start (Windows: `RUNS_HERE`), it runs in a container (`container.run_in_container`,
-`IMAGE`) over the copy of the project, behind the run's proxy and with no preparation: the copy carries Node for
-Linux, checked like the host's, scip-python and Pyright as npm installed them on the host, and the site-packages of the host's
-environment, which the image's Python adds to its path. The image's Python reads the copy, the checker's pass
-after the index too: a Python the unit states that it is not is a gap. Without a container engine Python is
-`unavailable`, and nothing is downloaded.
+For each Python project it is given (`units`; the whole checkout when none is), preparation runs behind Daodan's
+egress proxy (after `egress.preflight` on any declared hosts): unpacks Daodan's pinned Node and uv
+(`preparation.setup`), installs `@sourcegraph/scip-python` and `pyright` without install scripts, and builds an
+inert wheel-only virtualenv inside the container (`python_prep.py`: `--only-binary :all:`, `.pth` import lines and
+`sitecustomize` removed) from the manifests its unit states (`manifests`), on the Python the unit's folder states
+first (`python`) when available. When a caller hands an explicit prebuilt `environment`, its site-packages are
+carried into the container directly without running uv.
+
+The container gets a `pyrightconfig.json` with the source roots the unit states (`source_roots`), else `src` where
+it holds a package, unless the project declares a Pyright configuration. A file outside every project has no
+document (`missing` says so). What a run lacks is a gap of the contract (`gaps`): an unreadable manifest, a package
+without a wheel, a requested Python the container could not provide. The project's version is `_` in every run so
+node ids stay the same across snapshots.
 
 `hops` reads, from `code_graph.Index`, what scip-python leaves implicit; each hop carries its own tag:
 - `import-binding`: an imported name (`from m import a`, `a as b`) is a `local` the index defines nowhere, with
@@ -66,12 +57,12 @@ import email.parser
 import json
 import os
 import re
+import shlex
 import shutil
-import subprocess
-import sys
 from pathlib import Path
 
 from daodan.core import code_graph
+from daodan.core import preparation
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
@@ -79,6 +70,7 @@ VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # no hover or type of a member, only the index.
 PYRIGHT = "1.1.414"  # pyright on npm: the checker's pass (`python_unbound.py`)
 UNBOUND = Path(__file__).with_name("python_unbound.py")
+PREP = Path(__file__).with_name("python_prep.py")
 # Why the index names nothing at a member, by what the checker says of it (`python_unbound.py`).
 UNBOUND_CAUSES = {"Any": "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it",
                   "Unknown": "a member of a value the checker types Unknown: only execution knows it",
@@ -90,35 +82,53 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
                 "the types after the first no occurrence")
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), False
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (benchmarks/inference-audit, 14 November 2026)
-# scip-python builds `new RegExp(path.sep, 'g')` when it loads (`PythonEnvironment.ts`): with Windows' `\` it
-# stops there, before reading anything (0.6.8, 14 November 2026).
-RUNS_HERE = os.sep == "/"
-IMAGE = "python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90"  # 3.13.18
+IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
-OUT = "/daodan/out"
-# The container's script: $1 the project's name, $2 its version, $3 its folder. The image's Python adds the host
-# environment's site-packages (`/daodan/env`), where Pyright asks it for its search paths; after the index, the
-# checker's pass, where its Pyright was carried (`pyright.path`).
-BOX = r'''set -u
-mkdir -p /daodan/node /daodan/out || exit 70
-tar -xzf /daodan/tools/node.tar.gz -C /daodan/node --strip-components=1 || exit 70
-site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') || exit 70
-echo "import site; site.addsitedir('/daodan/env')" > "$site/daodan-env.pth" || exit 70
-echo "DAODAN_PYTHON $(python3 -c 'import platform; print(platform.python_version())')"
+T, IN, STATE, OUT = preparation.T, preparation.IN, preparation.STATE, "/daodan/out"
+PYTHON_REGISTRIES = ("pypi.org", "files.pythonhosted.org")
+INSTALL = (
+    f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
+    f" @sourcegraph/scip-python@{VERSION} pyright@{PYRIGHT} ; }} >&2\n"
+    f"[ -e {T}/npm/bin/scip-python ] || {{ echo 'DAODAN-MISSING scip-python@{VERSION}' >&2; exit 70; }}"
+)
+# The container's execute script: $1 the project's name, $2 its version, $3 its folder.
+# Uses the wheel-only venv built during preparation, else an explicitly carried `/daodan/env` on python3.
+BOX = rf'''set -u
+mkdir -p {OUT} || exit 70
+ENV_JSON={IN}/environment.json
+if [ -f {STATE}/environment.json ]; then
+  ENV_JSON={STATE}/environment.json
+fi
+if [ -x {STATE}/venv/bin/python ]; then
+  PY={STATE}/venv/bin/python
+  export VIRTUAL_ENV={STATE}/venv
+  export PATH="{STATE}/venv/bin:$PATH"
+else
+  PY=$(command -v python3)
+  if [ -d {STATE}/env ]; then
+    site=$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') || exit 70
+    echo "import site; site.addsitedir('{STATE}/env')" > "$site/daodan-env.pth" || exit 70
+  fi
+fi
+echo "DAODAN_PYTHON $("$PY" -I -S -c 'import platform; print(platform.python_version())')"
 cd "/work/$3" || exit 70
-if [ -f /daodan/tools/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
-  cp /daodan/tools/pyrightconfig.json . || exit 70
+if [ -f {IN}/pyrightconfig.json ] && [ ! -e pyrightconfig.json ]; then
+  cp {IN}/pyrightconfig.json . || exit 70
 fi
 export NODE_OPTIONS=--max-old-space-size=1536
-/daodan/node/bin/node "$(cat /daodan/tools/scip-python.path)" index . \
-  --project-name "$1" --project-version "$2" --output /daodan/out/index.scip --environment /daodan/tools/environment.json
+{T}/node/bin/node "$(readlink -f {T}/npm/bin/scip-python)" index . \
+  --project-name "$1" --project-version "$2" --output {OUT}/index.scip --environment "$ENV_JSON"
 code=$?
 echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
-if [ $code -eq 0 ] && [ -f /daodan/tools/pyright.path ]; then
-  python3 -I -S /daodan/tools/python_unbound.py /daodan/node/bin/node "$(cat /daodan/tools/pyright.path)" . \
-    "$(command -v python3)" > /daodan/out/unbound.jsonl || echo "DAODAN_UNBOUND $?"
+if [ -f {STATE}/env-meta.json ]; then
+  cp {STATE}/env-meta.json {OUT}/env-meta.json || true
+fi
+if [ $code -eq 0 ] && [ -f {T}/npm/lib/node_modules/pyright/langserver.index.js ]; then
+  "$PY" -I -S {IN}/python_unbound.py {T}/node/bin/node \
+    {T}/npm/lib/node_modules/pyright/langserver.index.js . "$PY" \
+    > {OUT}/unbound.jsonl || echo "DAODAN_UNBOUND $?"
 fi
 exit $code
 '''
@@ -500,71 +510,51 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
     return config
 
 
-def _uv() -> None:
-    """Daodan's pinned uv, which builds the environments, installed once: Unavailable when it cannot be had. The
-    uv on the PATH is never used: no Python is analyzed without the pin."""
-    from daodan.core import engine_tools
-    from daodan.core.indexers import runtime
-    if engine_tools.uv_binary(fetch=False) is None:
-        runtime.room()
-    with runtime.fetching(f"uv {engine_tools.UV_VERSION}", "github.com/astral-sh/uv/releases"):
-        engine_tools.uv_binary()
-
-
-def _prepared(project_dir: Path, unit: dict, environment: Path | None) -> tuple[Path | None, list[dict],
-                                                                                 dict | None]:
-    """`environment`, else the one `python_environment` builds from the manifests the unit states, named from
-    the checkout's root (without them, from the ones under its folder), on the Python the unit states where
-    Daodan's interpreter is not one it admits; its gaps: a stated manifest the environment does not read, an
-    environment that failed, a declared package it does not hold (one without a wheel is never built), with uv's
-    words; and that statement, where it chose the interpreter."""
+def _unit_manifests(project_dir: Path, unit: dict) -> tuple[list[str], list[dict]]:
+    """Project-root-relative manifest paths read by `python_prep.py`, plus `manifest_unread` gaps (pure text, no host subprocess)."""
     from daodan.core import resolve_edges as rx
-    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
-    if environment is not None:
-        return Path(environment), [], None
-    stated = unit.get("python")
-    if not stated or observer.admits(str(stated["version"]), sys.version_info[:3]) is not False:
-        stated = None
-    here = project_dir / unit["root"]
-    root, names = (project_dir, unit["manifests"]) if "manifests" in unit else (here, _manifests(here))
+    prefix = unit["root"]
+    here = project_dir / prefix
+    if "manifests" in unit:
+        root, names = project_dir, list(unit["manifests"])
+    else:
+        root, names = here, _manifests(here)
     read = rx.python_manifests(root, names)
-    gaps = [{"kind": "manifest_unread", "path": name,
-             "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock and the requirements files "
-                       "the pre-map names: the packages this file declares are not installed"} for name in names if name not in read]
-    try:
-        used = rx.python_environment(root, names, stated and str(stated["version"]))
-        try:
-            failed = json.loads((Path(used) / "daodan-environment.json").read_text(encoding="utf-8"))["failed"]
-        except (OSError, TypeError, ValueError, KeyError):
-            failed = []
-        gaps += [{"kind": "restore_failed", "manager": "uv", "path": unit["root"] or ".", "package": item["requirement"],
-                  "detail": f"{item['requirement']} is not installed: {item['cause']}"} for item in failed]
-        return used, gaps, stated if used else None
-    except (OSError, subprocess.SubprocessError) as error:
-        return None, gaps + [{"kind": "restore_failed", "manager": "uv", "path": unit["root"] or ".",
-                              "detail": str(error)[:600]}], None
+    gaps = [
+        {
+            "kind": "manifest_unread",
+            "path": name,
+            "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock and the requirements files "
+                      "the pre-map names: the packages this file declares are not installed",
+        }
+        for name in names if name not in read
+    ]
+    if "manifests" in unit or not prefix:
+        rel_read = list(read)
+    else:
+        rel_read = [(Path(prefix) / name).as_posix() for name in read]
+    return rel_read, gaps
 
 
-def _version(environment: Path | None) -> str | None:
-    """The version of an environment's interpreter, as its `pyvenv.cfg` records it (uv and virtualenv write
-    `version_info`, venv `version`)."""
-    try:
-        text = (Path(environment) / "pyvenv.cfg").read_text(encoding="utf-8")
-    except (OSError, TypeError):
-        return None
-    found = re.search(r"^version(?:_info)?\s*=\s*(\S+)", text, re.M)
-    return found.group(1) if found else None
-
-
-def _facts(environment: Path | None, packages: list[dict], config: dict | None, project: tuple[str, str],
-           stated: dict | None = None) -> dict:
-    """What one run read: its project's name and version, environment and its Python (`python`; the statement
-    that chose it, `python_request`), declared requirements, packages and Pyright configuration."""
-    listed = Path(environment) / "daodan-requirements.txt" if environment else None
-    return {"project": list(project), "environment": str(environment) if environment else None,
-            "python": _version(environment), **({"python_request": stated} if stated else {}),
-            "requirements": listed.read_text(encoding="utf-8").splitlines() if listed and listed.is_file() else [],
-            "packages": {package["name"]: package["version"] for package in packages}, "pyrightconfig": config}
+def _facts(
+    environment: Path | None,
+    packages: dict[str, str],
+    requirements: list[str],
+    config: dict | None,
+    project: tuple[str, str],
+    python_version: str | None,
+    stated: dict | None = None,
+) -> dict:
+    """What one run read: its project's name and version, environment and Python, requirements, packages, and Pyright config."""
+    return {
+        "project": list(project),
+        "environment": str(environment) if environment else None,
+        "python": python_version,
+        **({"python_request": stated} if stated else {}),
+        "requirements": requirements,
+        "packages": packages,
+        "pyrightconfig": config,
+    }
 
 
 def structure(record: dict) -> dict:
@@ -606,165 +596,151 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, environment: Path | None = None,
-          *, engine=None, units: list[dict] | None = None) -> dict:
+          *, engine=None, units: list[dict] | None = None, declared: dict | None = None) -> dict:
     """The scip-python index of each Python project of `units` (`root`: its folder from the checkout's root, ''
     for the root; `name`, else the one its `pyproject.toml` declares, else its folder's; `manifests` and
-    `source_roots` as the pre-map states them), the whole checkout when none is given (`files` is not needed:
-    scip-python reads each project); with `environment`, else the one `python_environment` builds for each; in
-    a container where scip-python cannot start, or with `engine`, a container engine; see the module's
-    docstring. Each run holds its project's facts (`_facts`)."""
-    from daodan.core import resolve_edges as rx
+    `source_roots` as the pre-map states them), the whole checkout when none is given. Runs exclusively inside
+    Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
+    from daodan.core import sandbox_factory
     from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     units = units or [{"root": ""}]
-    if not RUNS_HERE or engine is not None:
-        return _contained(project_dir, work_dir, environment, engine, units)
-    tool = runtime.Tool(project_dir, "scip-python", VERSION)
     try:
         runtime.memory("scip-python", MIN_FREE)
-        directory = runtime.node(project_dir)
-        script = runtime.npm_package(project_dir, directory, "@sourcegraph/scip-python", VERSION)
-        if environment is None:
-            _uv()
     except runtime.Unavailable as error:
         return runtime.refused("scip-python", VERSION, error)
+    declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     runtime.clear(work_dir, "scip-python")
-    runs = []
-    with runtime.mirrored(tool, runtime.real([unit["root"] for unit in units], work_dir)) as mirror:
-        for number, unit in enumerate(units):
-            prefix = unit["root"]
-            here, cwd = project_dir / prefix, mirror / prefix
-            used, gaps, stated = _prepared(project_dir, unit, environment)
-            packages = _packages(used)
-            described = work_dir / f"scip-python-environment-{number}.json"
-            described.write_text(json.dumps(packages), encoding="utf-8")
-            name, version = _identity(here, unit.get("name"))
-            output = work_dir / f"scip-python-{number}.scip"
-            # Read from the project: the mirror only links its folders, and a walk does not enter a link.
-            config = _pyright_config(here, cwd / "pyrightconfig.json", unit.get("source_roots") or (),
-                                     unit.get("unit_roots") or ())
-            if config:  # beside the index too, where `hops` reads the source roots
-                (work_dir / f"pyrightconfig-{number}.json").write_text(json.dumps(config), encoding="utf-8")
-            paths = [Path(used) / ("Scripts" if os.name == "nt" else "bin")] if used else []
-            variables = {"VIRTUAL_ENV": str(used)} if used else {}
-            env = runtime.environment(*paths, directory, NODE_OPTIONS="--max-old-space-size=4096", **variables)
-            run = {"prefix": prefix, **code_graph.measured(
-                [str(directory / rx.executable_name("node")), str(script), "index", ".", "--project-name", name,
-                 "--project-version", version, "--output", str(output), "--environment", str(described)],
-                str(cwd), env, 3000)}
-            run["index"] = str(output) if output.is_file() and run["returncode"] == 0 else None
-            run["index_bytes"] = output.stat().st_size if output.is_file() else 0
-            if run["index"]:
-                gaps += _unbound(project_dir, directory, cwd, used, env, output.with_suffix(".unbound.jsonl"), prefix)
-            runs.append({**run, **_facts(used, packages, config, (name, version), stated), "gaps": gaps})
+    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
+        asked, said = session.preflight(declared_hosts)
+        if asked:
+            return {
+                "state": "unavailable",
+                "indexer": code_graph.indexer("scip-python", VERSION, []),
+                "reason": said[0]["detail"],
+                "gaps": said,
+                "indexes": [],
+                "runs": [],
+                "configs": [unit["root"] for unit in units],
+            }
+        try:
+            runs = [
+                _boxed(session, project_dir, unit, number, work_dir, environment, declared_hosts)
+                for number, unit in enumerate(units)
+            ]
+        except runtime.Unavailable as error:
+            return runtime.refused("scip-python", VERSION, error)
     return _outcome(runs, units)
 
 
-def _unbound(project_dir: Path, directory: Path, cwd: Path, used: Path | None, env: dict, target: Path,
-             prefix: str) -> list[dict]:
-    """The checker's pass over the run's folder `cwd` (`python_unbound.py`), its lines written to `target`; a gap
-    when it could not run, and the holes keep `no-occurrence`. It parses the project with the environment's
-    interpreter, the project's Python, without `site` (`-I -S`): no package's code runs."""
-    from daodan.core import resolve_edges as rx
-    from daodan.core.indexers import runtime
-    python = Path(used) / "bin" / "python" if used else None
-    try:
-        langserver = runtime.npm_package(project_dir, directory, "pyright", PYRIGHT).with_name("langserver.index.js")
-        done = subprocess.run([str(python or sys.executable), "-I", "-S", str(UNBOUND),
-                               str(directory / rx.executable_name("node")), str(langserver), str(cwd),
-                               str(python or "-")], capture_output=True, text=True, timeout=1800, env=env)
-    except (runtime.Unavailable, OSError, subprocess.SubprocessError) as error:
-        return [{"kind": "checker_not_run", "path": prefix or ".",
-                 "detail": f"Pyright {PYRIGHT}'s pass did not run ({error}): a member the index names nothing at "
-                           "keeps no cause"}]
-    target.write_text(done.stdout, encoding="utf-8")
-    return [] if done.returncode == 0 else [{"kind": "checker_not_run", "path": prefix or ".",
-                                            "detail": f"Pyright {PYRIGHT}'s pass ended with code {done.returncode}: "
-                                                      f"{done.stderr.strip()[-300:]}"}]
-
-
-def _contained(project_dir: Path, work_dir: Path, environment: Path | None, engine, units: list[dict]) -> dict:
-    """scip-python in a container over the copy of the project, a run per Python project (`_boxed`)."""
-    from daodan.core.indexers import runtime
-    runtime.clear(work_dir, "scip-python")
-    try:
-        runs = [_boxed(project_dir, unit, number, work_dir, environment, engine)
-                for number, unit in enumerate(units)]
-    except runtime.Unavailable as error:
-        return runtime.refused("scip-python", VERSION, error)
-    return _outcome(runs, units)
-
-
-def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environment: Path | None, engine) -> dict:
-    """One project's run in a container (`IMAGE`, `BOX`), with what the copy carries prepared on the host only
-    once an engine answers; Unavailable when none answers. The image's Python reads the copy: a Python the unit
-    states that it is not is a gap."""
+def _boxed(
+    session,
+    project_dir: Path,
+    unit: dict,
+    number: int,
+    work_dir: Path,
+    environment: Path | None,
+    declared_hosts: tuple[str, ...],
+) -> dict:
+    """One project's run inside `session` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
     from daodan.core import container
+    from daodan.core import sandbox_factory
     from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
     from daodan.core.indexers import runtime
     prefix = unit["root"]
     here = project_dir / prefix
     name, version = _identity(here, unit.get("name"))
-    held: dict = {"environment": None, "packages": [], "config": None, "gaps": []}
+    stated = unit.get("python")
+    stated_version = str(stated["version"]) if stated and stated.get("version") else ""
+    read_manifests, unread_gaps = ([], []) if environment is not None else _unit_manifests(project_dir, unit)
+    held: dict = {"packages": {}, "requirements": [], "config": None}
+
+    needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
+    prepare_lines = ["set -u", f'mkdir -p {T}/bin "$HOME" {STATE}', *needs["lines"], INSTALL]
+    if environment is None:
+        prepare_lines.append(
+            f"python3 {IN}/python_prep.py /work {shlex.quote(prefix)} {IN}/manifests.json"
+            f" {T}/bin/uv {STATE}/venv {STATE}/environment.json {STATE}/env-meta.json {shlex.quote(stated_version)}"
+        )
+    prepare_lines.append("exit 0")
+    prepare_script = "\n".join(prepare_lines)
+
+    registries = tuple(dict.fromkeys([
+        *preparation.NODE_REGISTRIES,
+        *(PYTHON_REGISTRIES if environment is None else ()),
+        *(preparation.GITHUB if environment is None and stated_version else ()),
+        *needs["hosts"],
+        *declared_hosts,
+    ]))
 
     def inputs() -> dict[str, Path]:
         try:
-            directory = runtime.node(project_dir)  # the host's, for npm
-            script = runtime.npm_package(project_dir, directory, "@sourcegraph/scip-python", VERSION)
-            archive = runtime.node_archive(project_dir, f"linux-{container.architecture()}")
-            if environment is None:
-                _uv()
-        except runtime.Unavailable as error:
-            raise container.Gap(error.reason, error.install) from error
-        held["environment"], held["gaps"], _stated = _prepared(project_dir, unit, environment)
-        held["packages"] = _packages(held["environment"])
-        described = work_dir / f"scip-python-environment-{number}.json"
-        described.write_text(json.dumps(held["packages"]), encoding="utf-8")
-        home = runtime.Tool(project_dir, "scip-python", VERSION).home()
-        located = work_dir / "scip-python.path"
-        located.write_text(f"/daodan/scip-python/{script.relative_to(home).as_posix()}", encoding="utf-8")
-        carried = {"/daodan/tools/node.tar.gz": archive, "/daodan/tools/environment.json": described,
-                   "/daodan/tools/scip-python.path": located}
+            carried: dict[str, Path] = {
+                f"{IN}/{asset}": preparation.fetched(url, digest, asset)
+                for url, digest, asset in needs["files"]
+            }
+        except (OSError, ValueError) as error:
+            raise container.Gap(str(error), "check the network and free disk space") from error
+        carried[f"{IN}/python_unbound.py"] = UNBOUND
         configured = work_dir / f"pyrightconfig-{number}.json"
-        held["config"] = _pyright_config(here, configured, unit.get("source_roots") or (),
-                                         unit.get("unit_roots") or ())
+        held["config"] = _pyright_config(
+            here, configured, unit.get("source_roots") or (), unit.get("unit_roots") or ()
+        )
         if held["config"]:
-            carried["/daodan/tools/pyrightconfig.json"] = configured
-        for path in (home / "node_modules").rglob("*"):
-            if path.is_file():
-                carried[f"/daodan/scip-python/{path.relative_to(home).as_posix()}"] = path
-        for site in _sites(held["environment"]):
-            for path in site.rglob("*"):
-                if path.is_file() and "__pycache__" not in path.relative_to(site).parts:
-                    carried[f"/daodan/env/{path.relative_to(site).as_posix()}"] = path
-        try:  # the checker's pass, as on the host: without its Pyright the index still runs
-            langserver = runtime.npm_package(project_dir, directory, "pyright", PYRIGHT).with_name(
-                "langserver.index.js")
-        except runtime.Unavailable as error:
-            held["gaps"].append({"kind": "checker_not_run", "path": prefix or ".",
-                                 "detail": f"Pyright {PYRIGHT}'s pass did not run ({error.reason}): a member the "
-                                           "index names nothing at keeps no cause"})
-            return carried
-        checker = runtime.Tool(project_dir, "pyright", PYRIGHT).home()
-        served = work_dir / "pyright.path"
-        served.write_text(f"/daodan/pyright/{langserver.relative_to(checker).as_posix()}", encoding="utf-8")
-        carried.update({"/daodan/tools/pyright.path": served, "/daodan/tools/python_unbound.py": UNBOUND})
-        for path in (checker / "node_modules").rglob("*"):
-            if path.is_file():
-                carried[f"/daodan/pyright/{path.relative_to(checker).as_posix()}"] = path
+            carried[f"{IN}/pyrightconfig.json"] = configured
+        if environment is None:
+            manifests_file = work_dir / f"manifests-{number}.json"
+            manifests_file.write_text(json.dumps(read_manifests), encoding="utf-8")
+            carried[f"{IN}/python_prep.py"] = PREP
+            carried[f"{IN}/manifests.json"] = manifests_file
+        else:
+            env_path = Path(environment)
+            pkg_list = _packages(env_path)
+            held["packages"] = {pkg["name"]: pkg["version"] for pkg in pkg_list}
+            listed = env_path / "daodan-requirements.txt"
+            held["requirements"] = listed.read_text(encoding="utf-8").splitlines() if listed.is_file() else []
+            described = work_dir / f"scip-python-environment-{number}.json"
+            described.write_text(json.dumps(pkg_list), encoding="utf-8")
+            carried[f"{IN}/environment.json"] = described
+            for site in _sites(env_path):
+                for path in site.rglob("*"):
+                    if path.is_file() and "__pycache__" not in path.relative_to(site).parts:
+                        carried[f"{STATE}/env/{path.relative_to(site).as_posix()}"] = path
         return carried
 
     out = work_dir / f"container-{number}"
     shutil.rmtree(out, ignore_errors=True)
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
-    result = container.run_in_container(project_dir, command, image=IMAGE, out_dir=out, outputs=[OUT],
-                                        env={"HOME": "/root"}, timeout=3000, memory=CONTAINER_MEMORY, engine=engine,
-                                        inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
+    config = sandbox_factory.SandboxConfig(
+        image=IMAGE,
+        memory=CONTAINER_MEMORY,
+        timeout=3000,
+        prepare_timeout=1800,
+        registries=registries,
+    )
+    result = session.run(
+        command,
+        config=config,
+        out_dir=out,
+        prepare=["bash", "-c", prepare_script],
+        outputs=[OUT],
+        env=dict(preparation.ENV),
+        inputs=inputs,
+    )
     if result["state"] == "gap":
-        cause = (f"scip-python {VERSION} does not start on Windows (it builds a regular expression from the path "
-                 f"separator `\\`), so it runs in a container: {result['cause']}")
+        cause = f"scip-python {VERSION} runs only in a container: {result['cause']}"
         raise runtime.Unavailable(cause, result["remedy"])
+
+    prep_log = out / "prepare.log"
+    prep_text = prep_log.read_text(encoding="utf-8", errors="replace") if prep_log.is_file() else ""
+    if f"DAODAN-MISSING scip-python@{VERSION}" in prep_text:
+        tail = " | ".join(line.strip() for line in prep_text.splitlines() if line.strip() and "DAODAN-MISSING" not in line)[-400:]
+        raise runtime.Unavailable(
+            f"scip-python {VERSION} could not be installed in the container{f': {tail}' if tail else ''}",
+            "check the network: Daodan installs scip-python from the npm registry",
+        )
+
     log = out / "execute.log"
     text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     record = out / container.RECORD_NAME
@@ -777,23 +753,80 @@ def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environme
         os.replace(out / "out/index.scip", output)
     if (out / "out/unbound.jsonl").is_file():  # beside its index, where `unanswered` reads it
         os.replace(out / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))
-    gaps = [{"kind": "checker_not_run", "path": prefix or ".",
-             "detail": f"Pyright {PYRIGHT}'s pass ended with code {code} in the container: a member the index names "
-                       "nothing at keeps no cause"} for code in re.findall(r"DAODAN_UNBOUND (\d+)", text)]
-    ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [None])[-1]
-    stated, numbers = unit.get("python"), tuple(int(n) for n in re.findall(r"\d+", ran or "")[:3])
-    if stated and numbers and observer.admits(str(stated["version"]), numbers) is False:
-        gaps.append({"kind": "python_unavailable", "path": stated["declared_in"],
-                     "detail": f"the project states Python {stated['version']} ({stated['declared_in']}) and the "
-                               f"container reads it on the image's {ran}: the copy runs with no preparation to bring "
-                               "another"})
+
+    gaps: list[dict] = list(unread_gaps)
+    meta_file = out / "out/env-meta.json"
+    meta: dict = {}
+    if meta_file.is_file():
+        try:
+            loaded = json.loads(meta_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                meta = loaded
+        except (OSError, ValueError):
+            meta = {}
+    if environment is None and meta:
+        held["packages"] = meta.get("packages") or {}
+        held["requirements"] = meta.get("requirements") or []
+        for item in meta.get("failed") or ():
+            gaps.append({
+                "kind": "restore_failed",
+                "manager": "uv",
+                "path": prefix or ".",
+                "package": item.get("requirement", ""),
+                "detail": f"{item.get('requirement', '')} is not installed: {item.get('cause', '')}",
+            })
+        if meta.get("python_unavailable"):
+            gaps.append({
+                "kind": "python_unavailable",
+                "path": (stated or {}).get("declared_in") or prefix or ".",
+                "detail": str(meta["python_unavailable"]),
+            })
+
+    gaps.extend(
+        {
+            "kind": "checker_not_run",
+            "path": prefix or ".",
+            "detail": f"Pyright {PYRIGHT}'s pass ended with code {code} in the container: a member the index names "
+                      "nothing at keeps no cause",
+        }
+        for code in re.findall(r"DAODAN_UNBOUND (\d+)", text)
+    )
+    ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [meta.get("python") or None])[-1]
+    numbers = tuple(int(n) for n in re.findall(r"\d+", ran or "")[:3])
+    admitted = observer.admits(str(stated["version"]), numbers) if (stated and numbers) else None
+    if stated and admitted is False and not any(g.get("kind") == "python_unavailable" for g in gaps):
+        gaps.append({
+            "kind": "python_unavailable",
+            "path": stated["declared_in"],
+            "detail": f"the project states Python {stated['version']} ({stated['declared_in']}) and the "
+                      f"container reads it on {ran}",
+        })
     done = result["state"] == "done" and result.get("exit_code") == 0 and output.is_file()
-    run = {"prefix": prefix, "command": command[:2] + ["BOX", *command[3:]], "returncode": result.get("exit_code"),
-           "seconds": rows[-1].get("duration_seconds", 0) if rows else 0,
-           "peak_mb": round(int(peak[-1]) / 2**20) if peak else None, "stdout_tail": "",
-           "stderr_tail": "\n".join(part for part in (result.get("cause"), text[-2500:]) if part),
-           "stderr_errors": len(errors), "stderr_error_examples": list(dict.fromkeys(errors))[:5],
-           "image": IMAGE, "index": str(output) if done else None,
-           "index_bytes": output.stat().st_size if output.is_file() else 0}
-    return {**run, **_facts(held["environment"], held["packages"], held["config"], (name, version)), "python": ran,
-            "gaps": [*held["gaps"], *(result.get("gaps") or ()), *gaps]}  # and what the copy left out
+    combined_tail = "\n".join(part for part in (result.get("cause"), prep_text[-1200:] if not done else "", text[-2500:]) if part)
+    run = {
+        "prefix": prefix,
+        "command": command[:2] + ["BOX", *command[3:]],
+        "returncode": result.get("exit_code"),
+        "seconds": round(sum(r.get("duration_seconds", 0) for r in rows), 1) if rows else 0,
+        "peak_mb": round(int(peak[-1]) / 2**20) if peak else None,
+        "stdout_tail": "",
+        "stderr_tail": combined_tail,
+        "stderr_errors": len(errors),
+        "stderr_error_examples": list(dict.fromkeys(errors))[:5],
+        "image": IMAGE,
+        "index": str(output) if done else None,
+        "index_bytes": output.stat().st_size if output.is_file() else 0,
+    }
+    return {
+        **run,
+        **_facts(
+            Path(environment) if environment else None,
+            held["packages"],
+            held["requirements"],
+            held["config"],
+            (name, version),
+            ran,
+            stated if (stated and admitted is not False) else None,
+        ),
+        "gaps": [*gaps, *(result.get("gaps") or ())],
+    }

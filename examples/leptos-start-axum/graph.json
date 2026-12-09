@@ -54,8 +54,12 @@
       },
       "note": "Cargo.toml:2 names the package {{project-name}}, a cargo-generate placeholder Cargo does not accept as a name: the module is named by its root. One crate builds twice: the ssr bin (Cargo.toml:82) and the hydrate cdylib for WASM (Cargo.toml:7, :92).",
       "runnable": true,
-      "type": "web",
-      "description": "Leptos template app rendered on the server with Axum and hydrated in the browser with WebAssembly."
+      "description": "Leptos template app rendered on the server with Axum and hydrated in the browser with WebAssembly.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "end2end",
@@ -82,15 +86,17 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end tests that drive the running Leptos app in a browser."
+      "description": "Playwright end-to-end tests that drive the running Leptos app in a browser.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "end2end",
       "to": ".",
-      "kind": "test",
+      "kind": "tests",
       "declared_in": "Cargo.toml:71",
       "via": "cargo-leptos end2end-dir; the test opens http://localhost:3000/ (end2end/tests/example.spec.ts:4)"
     }

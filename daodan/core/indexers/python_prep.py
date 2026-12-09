@@ -1,0 +1,327 @@
+"""In-container Python wheel-only environment setup for `indexers/python.py`.
+
+Runs inside Daodan's container during `prepare` behind the egress proxy: reads the declared manifests,
+builds an inert wheel-only virtualenv with Daodan's pinned `uv` (`--only-binary :all:`, never building sdists
+or running project code), and writes `environment.json` (for scip-python) plus `env-meta.json` (version,
+packages, requirements, and any wheel/version gaps). Standard library only; zero regular expressions.
+
+    python3 python_prep.py <work> <root_rel> <manifests_json> <uv_bin> <venv_dir> <out_env> <out_meta> [python_ver]
+"""
+from __future__ import annotations
+
+import csv
+import email.parser
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+_VERSION_OPS = ("===", "==", "!=", "<=", ">=", "~=", "<", ">")
+
+
+def _valid_requirement(line: str) -> bool:
+    """True when `line` is a plain PEP 508 requirement without URLs, paths, or pip flags."""
+    if not line or line.startswith(("#", "-", ".", "/")) or "://" in line or " @ " in line:
+        return False
+    head = line.split(";", 1)[0].strip()
+    if not head or not (head[0].isascii() and head[0].isalnum()):
+        return False
+    idx = 0
+    while idx < len(head) and head[idx].isascii() and (head[idx].isalnum() or head[idx] in "._-"):
+        idx += 1
+    rest = head[idx:].lstrip()
+    if rest.startswith("["):
+        close = rest.find("]")
+        if close < 0:
+            return False
+        rest = rest[close + 1:].lstrip()
+    if not rest:
+        return True
+    for clause in rest.split(","):
+        part = clause.strip()
+        op = next((symbol for symbol in _VERSION_OPS if part.startswith(symbol)), None)
+        if op is None:
+            return False
+        version = part[len(op):].strip()
+        if not version or any(ch.isspace() for ch in version):
+            return False
+    return True
+
+
+def _poetry_locked(lock_path: Path) -> list[str] | None:
+    """`name==version` lines from a Poetry lockfile (`tomllib`), or None if unreadable."""
+    try:
+        data = tomllib.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    packages = data.get("package")
+    if not isinstance(packages, list):
+        return None
+    out: list[str] = []
+    for item in packages:
+        if isinstance(item, dict) and isinstance(item.get("name"), str) and isinstance(item.get("version"), str):
+            out.append(f"{item['name']}=={item['version']}")
+    return out
+
+
+def _uv_locked(lock_path: Path) -> list[str] | None:
+    """`name==version` lines from a standalone `uv.lock`, or None if unreadable."""
+    try:
+        data = tomllib.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    packages = data.get("package")
+    if not isinstance(packages, list):
+        return None
+    out: list[str] = []
+    for item in packages:
+        if not isinstance(item, dict):
+            continue
+        source = item.get("source")
+        if isinstance(source, dict) and any(k in source for k in ("editable", "directory", "virtual")):
+            continue
+        if isinstance(item.get("name"), str) and isinstance(item.get("version"), str):
+            out.append(f"{item['name']}=={item['version']}")
+    return out
+
+
+def _uv_env() -> dict[str, str]:
+    strip_exact = {"UV_CONFIG_FILE", "UV_NO_BINARY", "UV_COMPILE_BYTECODE"}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith(("PIP_", "PYTHON")) and key.upper() not in strip_exact
+    }
+
+
+def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str]) -> list[str]:
+    """Extract sorted, deduplicated PEP 508 requirements from `manifests` under `work_dir`."""
+    lines: list[str] = []
+    pyproject_dirs = {Path(rel).parent for rel in manifests if Path(rel).name == "pyproject.toml"}
+    for rel in manifests:
+        path = work_dir / rel
+        if not path.is_file():
+            continue
+        if path.name == "pyproject.toml":
+            exported: list[str] | None = None
+            if (path.parent / "uv.lock").is_file():
+                with tempfile.TemporaryDirectory(prefix="daodan-uv-export-") as copy_dir:
+                    for item in ("pyproject.toml", "uv.lock"):
+                        shutil.copyfile(path.parent / item, Path(copy_dir) / item)
+                    done = subprocess.run(
+                        [
+                            uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
+                            "--all-groups", "--all-extras", "--no-hashes", "--no-header",
+                            "--format", "requirements-txt", "--no-config",
+                        ],
+                        cwd=copy_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                        timeout=600, env=env,
+                    )
+                    exported = done.stdout.splitlines() if done.returncode == 0 else None
+            if exported is None and (path.parent / "poetry.lock").is_file():
+                exported = _poetry_locked(path.parent / "poetry.lock")
+            if exported is None:
+                try:
+                    data = tomllib.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    data = {}
+                project = data.get("project") or {}
+                exported = [v for v in (project.get("dependencies") or ()) if isinstance(v, str)]
+                for table in (project.get("optional-dependencies") or {}, data.get("dependency-groups") or {}):
+                    if isinstance(table, dict):
+                        for values in table.values():
+                            if isinstance(values, list):
+                                exported.extend(v for v in values if isinstance(v, str))
+                poetry = (data.get("tool") or {}).get("poetry") or {}
+                tables = [
+                    poetry.get("dependencies"),
+                    poetry.get("dev-dependencies"),
+                    *((group or {}).get("dependencies") for group in (poetry.get("group") or {}).values()
+                      if isinstance(group, dict)),
+                ]
+                exported.extend(
+                    pkg for table in tables if isinstance(table, dict) for pkg in table
+                    if isinstance(pkg, str) and pkg.lower() != "python"
+                )
+            lines.extend(exported)
+        elif path.name == "poetry.lock":
+            if Path(rel).parent not in pyproject_dirs:
+                lines.extend(_poetry_locked(path) or ())
+        elif path.name == "uv.lock":
+            if Path(rel).parent not in pyproject_dirs:
+                lines.extend(_uv_locked(path) or ())
+        else:
+            try:
+                lines.extend(path.read_text(encoding="utf-8", errors="replace").splitlines())
+            except OSError:
+                pass
+    kept = []
+    for raw in lines:
+        cleaned = raw.split(" #", 1)[0].strip()
+        if _valid_requirement(cleaned):
+            kept.append(cleaned)
+    return sorted(set(kept))
+
+
+def _inert(venv: Path) -> None:
+    """Remove `.pth` import lines and `sitecustomize`/`usercustomize` from `venv` site-packages."""
+    for site in (*venv.glob("lib/python*/site-packages"), *venv.glob("lib64/python*/site-packages")):
+        if not site.is_dir():
+            continue
+        for entry in site.iterdir():
+            if entry.name.split(".", 1)[0] in ("sitecustomize", "usercustomize"):
+                shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+            elif entry.suffix == ".pth" and entry.is_file():
+                try:
+                    raw_lines = entry.read_bytes().decode("utf-8-sig").splitlines()
+                except UnicodeDecodeError:
+                    entry.unlink()
+                    continue
+                kept = [line for line in raw_lines if not line.startswith(("import ", "import\t"))]
+                if kept != raw_lines:
+                    entry.write_text("".join(f"{line}\n" for line in kept), encoding="utf-8")
+
+
+def _packages(venv: Path) -> list[dict]:
+    """Read `METADATA` and `RECORD` for each installed distribution in `venv`."""
+    out: list[dict] = []
+    for site in (*venv.glob("lib/python*/site-packages"), *venv.glob("lib64/python*/site-packages")):
+        for info in sorted(site.glob("*.dist-info")):
+            try:
+                metadata = email.parser.HeaderParser().parsestr((info / "METADATA").read_text(encoding="utf-8"))
+                record = (info / "RECORD").read_text(encoding="utf-8") if (info / "RECORD").is_file() else ""
+            except (OSError, UnicodeError):
+                continue
+            if not metadata["Name"]:
+                continue
+            out.append({
+                "name": metadata["Name"],
+                "version": metadata["Version"],
+                "files": [row[0] for row in csv.reader(record.splitlines()) if row],
+            })
+    return out
+
+
+def _venv_python_version(venv: Path) -> str | None:
+    """Return the Python version of `venv` without importing site modules."""
+    py = venv / "bin" / "python"
+    if py.is_file():
+        done = subprocess.run(
+            [str(py), "-I", "-S", "-c", "import platform; print(platform.python_version())"],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+        )
+        if done.returncode == 0 and done.stdout.strip():
+            return done.stdout.strip()
+    cfg = venv / "pyvenv.cfg"
+    if cfg.is_file():
+        for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() in ("version", "version_info") and value.strip():
+                return value.strip().split()[0]
+    return None
+
+
+def prepare(
+    work_dir: Path,
+    manifests: list[str],
+    uv: str,
+    venv: Path,
+    out_env: Path,
+    out_meta: Path,
+    python_version: str = "",
+) -> dict:
+    """Create the container wheel-only venv and write `out_env` and `out_meta`."""
+    env = _uv_env()
+    requirements = _declared_requirements(work_dir, manifests, uv, env) if manifests else []
+    failed: list[dict[str, str]] = []
+    python_unavailable: str | None = None
+
+    if not requirements and not python_version:
+        meta = {
+            "python": platform.python_version(),
+            "requirements": [],
+            "packages": {},
+            "failed": [],
+            "python_unavailable": None,
+        }
+        out_env.parent.mkdir(parents=True, exist_ok=True)
+        out_env.write_text("[]", encoding="utf-8")
+        out_meta.write_text(json.dumps(meta), encoding="utf-8")
+        return meta
+
+    shutil.rmtree(venv, ignore_errors=True)
+    venv.parent.mkdir(parents=True, exist_ok=True)
+    target_py = python_version or "python3"
+    made = subprocess.run(
+        [uv, "venv", "--no-config", str(venv), "--python", target_py],
+        cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800, env=env,
+    )
+    if made.returncode != 0 and python_version:
+        python_unavailable = f"uv could not provide Python {python_version}: {made.stderr.strip()[-400:]}"
+        shutil.rmtree(venv, ignore_errors=True)
+        made = subprocess.run(
+            [uv, "venv", "--no-config", str(venv), "--python", "python3"],
+            cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600, env=env,
+        )
+
+    packages: list[dict] = []
+    ran_python: str | None = platform.python_version()
+    if made.returncode != 0:
+        shutil.rmtree(venv, ignore_errors=True)
+        failed.append({"requirement": "(venv)", "cause": " ".join(made.stderr.split())[-400:]})
+    else:
+        if requirements:
+            req_file = venv / "daodan-requirements.txt"
+            req_file.write_text("\n".join(requirements) + "\n", encoding="utf-8")
+
+            def _install(*args: str, timeout: int = 1800) -> bool:
+                _inert(venv)
+                done = subprocess.run(
+                    [uv, "pip", "install", "--no-config", "--python", str(venv), "--only-binary", ":all:", *args],
+                    cwd=str(venv.parent), stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                    timeout=timeout, env=env,
+                )
+                if done.returncode != 0 and args[0] != "-r":
+                    failed.append({"requirement": args[0], "cause": " ".join(done.stderr.split())[-400:]})
+                return done.returncode == 0
+
+            if not _install("-r", str(req_file)):
+                for req in requirements:
+                    _install(req, timeout=600)
+            _inert(venv)
+        packages = _packages(venv)
+        ran_python = _venv_python_version(venv) or ran_python
+
+    meta = {
+        "python": ran_python,
+        "requirements": requirements,
+        "packages": {pkg["name"]: pkg["version"] for pkg in packages},
+        "failed": failed,
+        "python_unavailable": python_unavailable,
+    }
+    out_env.parent.mkdir(parents=True, exist_ok=True)
+    out_env.write_text(json.dumps(packages), encoding="utf-8")
+    out_meta.write_text(json.dumps(meta), encoding="utf-8")
+    return meta
+
+
+def main(argv: list[str]) -> int:
+    work_dir = Path(argv[1])
+    _root_rel = argv[2]
+    manifests = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
+    uv_bin = argv[4]
+    venv_dir = Path(argv[5])
+    out_env = Path(argv[6])
+    out_meta = Path(argv[7])
+    python_version = argv[8] if len(argv) > 8 else ""
+    prepare(work_dir, manifests, uv_bin, venv_dir, out_env, out_meta, python_version)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

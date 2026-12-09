@@ -1,108 +1,112 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "gpg-tui",
- "modules": [
-  {
-   "name": "gpg-tui",
-   "root": ".",
-   "manifest": "Cargo.toml",
-   "tool": "cargo",
-   "lockfile": "Cargo.lock",
-   "languages": [
-    "rust"
-   ],
-   "technologies": [
-    "rust",
-    "cargo",
-    "ratatui",
-    "crossterm",
-    "gpgme"
-   ],
-   "runnable": true,
-   "type": "tui",
-   "description": "gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions."
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "name": "GnuPG local runtime",
-   "type": "servizio o API",
-   "used_by": [
-    "src/gpg/context.rs:39"
-   ]
-  },
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/ci.yml:1"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {
-    "module": "gpg-tui",
-    "at": "src/main.rs:20",
-    "symbol": "src/main.rs::main"
-   },
-   {
-    "module": "gpg-tui",
-    "name": "Shell completions",
-    "at": "src/bin/completions.rs:10",
-    "symbol": "src/bin/completions.rs::main"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gpg-tui",
+  "modules": [
+    {
+      "name": "gpg-tui",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "ratatui",
+        "crossterm",
+        "gpgme"
+      ],
+      "runnable": true,
+      "description": "gpg-tui, a Ratatui terminal interface to list, inspect, import, export, sign and edit GnuPG keys through GPGME, with a second binary that generates shell completions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
+    }
   ],
-  "test": [
-   {
-    "module": "gpg-tui",
-    "at": "src/config.rs:274"
-   },
-   {
-    "module": "gpg-tui",
-    "at": "src/term/tui.rs:128"
-   }
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "GnuPG local runtime",
+      "type": "servizio o API",
+      "used_by": [
+        "src/gpg/context.rs:39"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/ci.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "gpg-tui",
+        "at": "src/main.rs:20",
+        "symbol": "src/main.rs::main"
+      },
+      {
+        "module": "gpg-tui",
+        "name": "Shell completions",
+        "at": "src/bin/completions.rs:10",
+        "symbol": "src/bin/completions.rs::main"
+      }
+    ],
+    "test": [
+      {
+        "module": "gpg-tui",
+        "at": "src/config.rs:274"
+      },
+      {
+        "module": "gpg-tui",
+        "at": "src/term/tui.rs:128"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/gpg/context.rs:109",
+      "to": "GnuPG local runtime",
+      "kind": "native binding",
+      "operation": "Find local public key metadata"
+    }
+  ],
+  "stores": {
+    "config": {
+      "kind": "TOML",
+      "declared_in": "src/config.rs:175",
+      "reads": [
+        "src/config.rs:192"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "name": "Rust MSRV",
+      "at": "Cargo.toml:25"
+    },
+    {
+      "name": "Optional test feature flags",
+      "at": "Cargo.toml:32"
+    },
+    {
+      "name": "TOML configuration path override",
+      "at": "README.md:319"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No inbound application routes",
+      "why": "The terminal app calls local GPGME rather than serving an HTTP or network API."
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": "src/gpg/context.rs:109",
-   "to": "GnuPG local runtime",
-   "kind": "native binding",
-   "operation": "Find local public key metadata"
-  }
- ],
- "stores": {
-  "config": {
-   "kind": "TOML",
-   "declared_in": "src/config.rs:175",
-   "reads": [
-    "src/config.rs:192"
-   ],
-   "writes": []
-  }
- },
- "config": [
-  {
-   "name": "Rust MSRV",
-   "at": "Cargo.toml:25"
-  },
-  {
-   "name": "Optional test feature flags",
-   "at": "Cargo.toml:32"
-  },
-  {
-   "name": "TOML configuration path override",
-   "at": "README.md:319"
-  }
- ],
- "gaps": [
-  {
-   "what": "No inbound application routes",
-   "why": "The terminal app calls local GPGME rather than serving an HTTP or network API."
-  }
- ]
 }

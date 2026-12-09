@@ -43,7 +43,7 @@
         "react-dom",
         "typescript",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "tanstack-react-query",
         "colord",
         "jszip",
@@ -61,7 +61,7 @@
         "concurrently",
         "sqlite",
         "docker",
-        "github-actions",
+        "github.actions",
         "github-pages"
       ],
       "start": {
@@ -88,8 +88,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Web client for several qBittorrent instances: a Bun and Hono server with SQLite, a React single-page app and the VitePress documentation."
+      "description": "Web client for several qBittorrent instances: a Bun and Hono server with SQLite, a React single-page app and the VitePress documentation.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "github.com/mac-torreon/qbitwebui/net-agent",
@@ -143,8 +147,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Go HTTP agent that runs network diagnostics (public IP, speed test, DNS, interfaces) beside a qBittorrent instance."
+      "description": "Go HTTP agent that runs network diagnostics (public IP, speed test, DNS, interfaces) beside a qBittorrent instance.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [

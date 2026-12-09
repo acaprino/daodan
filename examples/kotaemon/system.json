@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "Kotaemon",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Open-source RAG web UI and indexing framework for chatting with documents.",
+   "proof": [
+    {
+     "at": "app.py:18",
+     "has": "demo.queue().launch"
+    }
+   ]
+  },
+  {
    "name": "Kotaemon web app",
    "type": "applicazione",
    "members": [
@@ -19,7 +33,8 @@
      "at": "app.py:18",
      "has": "demo.queue().launch"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Chat and file screens",
@@ -34,7 +49,8 @@
      "at": "libs/ktem/ktem/pages/chat/chat_panel.py:27",
      "has": "gr.Chatbot("
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Document indexing",
@@ -49,7 +65,8 @@
      "at": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
      "has": "self.vector_store.add"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Retrieval and answer orchestration",
@@ -64,7 +81,8 @@
      "at": "libs/ktem/ktem/reasoning/simple.py:308",
      "has": "self.answering_pipeline.stream"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "LanceDB document store",
@@ -78,7 +96,8 @@
      "at": "flowsettings.py:95",
      "has": "LanceDBDocumentStore"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Chroma vector store",
@@ -92,7 +111,8 @@
      "at": "libs/kotaemon/kotaemon/storages/vectorstores/chroma.py:43",
      "has": "chromadb.PersistentClient"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "SQLite app metadata",
@@ -106,7 +126,8 @@
      "at": "flowsettings.py:85",
      "has": "sqlite:///"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Build and test automation",
@@ -122,7 +143,8 @@
      "at": ".github/workflows/unit-test.yaml:114",
      "has": "pytest"
     }
-   ]
+   ],
+   "inside": "Kotaemon"
   },
   {
    "name": "Chat user",

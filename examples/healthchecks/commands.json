@@ -1,195 +1,3891 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "healthchecks", "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f", "made": "2026-11-29",
-"commands": [
- {"kind": "tests", "unit": ".", "root": ".", "argv": ["python", "manage.py", "test"], "runner": "django test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:59", "has": "python manage.py test", "needs": {"services": [{"name": "MySQL, when the matrix says mysql", "at": ".github/workflows/tests.yml:38"}, {"name": "PostgreSQL, when the matrix says postgres", "at": ".github/workflows/tests.yml:42"}, {"name": "MariaDB, when the matrix says mariadb", "at": ".github/workflows/tests.yml:45"}], "env": [{"name": "DB", "at": ".github/workflows/tests.yml:55"}, {"name": "DB_USER", "at": ".github/workflows/tests.yml:56"}, {"name": "DB_PASSWORD", "at": ".github/workflows/tests.yml:57"}, {"name": "SECRET_KEY", "at": ".github/workflows/tests.yml:58"}], "tools": [{"name": "Python 3.12, 3.13, 3.14, 3.15", "at": ".github/workflows/tests.yml:17"}, {"name": "libcurl4-openssl-dev libpython3-dev libssl-dev", "at": ".github/workflows/tests.yml:50"}]}, "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "-qq"], "declared_in": ".github/workflows/tests.yml:49"}, {"root": ".", "argv": ["sudo", "apt-get", "install", "-y", "libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"], "declared_in": ".github/workflows/tests.yml:50"}, {"root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "declared_in": ".github/workflows/tests.yml:51"}, {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt", "-r", "requirements-dev.txt", "mysqlclient"], "declared_in": ".github/workflows/tests.yml:52"}], "what": "Runs the whole Django test suite on each database engine.", "note": "SQLite needs no service; the same command without DB runs on SQLite. The tests call views through Django's client and replace the outgoing HTTP calls. README.md:126 documents it as ./manage.py test.", "in_daodan": "not measured"},
- {"kind": "tests", "unit": ".", "root": ".", "argv": ["coverage", "run", "--omit=*/tests/*,*/migrations/*", "--source=hc", "manage.py", "test"], "runner": "django test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/coverage.yml:30", "has": "coverage run", "needs": {"env": [{"name": "SECRET_KEY", "at": ".github/workflows/coverage.yml:29"}], "tools": [{"name": "Python 3.12", "at": ".github/workflows/coverage.yml:19"}, {"name": "coverage", "at": ".github/workflows/coverage.yml:26"}]}, "before": [{"root": ".", "argv": ["sudo", "apt-get", "update", "-qq"], "declared_in": ".github/workflows/coverage.yml:22"}, {"root": ".", "argv": ["sudo", "apt-get", "install", "-y", "libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"], "declared_in": ".github/workflows/coverage.yml:23"}, {"root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "declared_in": ".github/workflows/coverage.yml:24"}, {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt", "-r", "requirements-dev.txt"], "declared_in": ".github/workflows/coverage.yml:25"}, {"root": ".", "argv": ["pip", "install", "coverage", "coveralls"], "declared_in": ".github/workflows/coverage.yml:26"}], "what": "Runs the test suite on SQLite and measures its coverage.", "in_daodan": "not measured"},
-
- {"kind": "starts", "unit": null, "whole_system": true, "root": "docker", "argv": ["docker", "compose", "up"], "source": "project", "grade": "dichiarato", "declared_in": "docker/README.md:27", "has": "docker compose up", "from_docs": true, "configured_in": "docker/docker-compose.yml:4", "interface": "Web application", "surface": "web", "port": 8000, "port_in": "docker/docker-compose.yml:22", "ports": [{"service": "web", "port": 8000, "port_in": "docker/docker-compose.yml:22"}], "needs": {"files": [{"name": "docker/.env, copied from docker/.env.example", "at": "docker/docker-compose.yml:20"}], "env": [{"name": "DB_NAME", "at": "docker/docker-compose.yml:10"}, {"name": "DB_PASSWORD", "at": "docker/docker-compose.yml:11"}], "tools": [{"name": "Docker Compose", "at": "docker/README.md:4"}]}, "what": "Starts PostgreSQL and the container with the web server, the alert sender, the report sender and, when SMTPD_PORT is set, the SMTP listener.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["bash", "-c", "while !</dev/tcp/db/5432; do sleep 1; done; /opt/healthchecks/run.sh"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "docker/docker-compose.yml:28", "has": "/opt/healthchecks/run.sh", "port": 8000, "port_in": "docker/docker-compose.yml:22", "interface": "Web application", "surface": "web", "needs": {"services": [{"name": "db (PostgreSQL 16)", "at": "docker/docker-compose.yml:6"}]}, "what": "Waits for the database of the compose file, then runs the start script of the container.", "note": "Runs inside the container, in /opt/healthchecks.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["/opt/healthchecks/run.sh"], "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:56", "has": "/opt/healthchecks/run.sh", "port": 8000, "port_in": "docker/gunicorn.conf.py:13", "interface": "Web application", "surface": "web", "what": "Command of the image: migrations, then every process of the instance.", "note": "The script runs the entries whose inside is docker/run.sh and ends when one of the processes ends.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["gunicorn", "hc.wsgi:application"], "source": "project", "grade": "dichiarato", "declared_in": "docker/run.sh:27", "has": "gunicorn hc.wsgi:application", "inside": "docker/run.sh", "port": 8000, "port_in": "docker/gunicorn.conf.py:13", "interface": "Web application", "surface": "web", "needs": {"commands": [{"name": "./manage.py migrate", "at": "docker/run.sh:15"}], "tools": [{"name": "gunicorn", "at": "docker/Dockerfile:15"}], "files": [{"name": "gunicorn.conf.py beside the working folder", "at": "docker/Dockerfile:43"}]}, "what": "Starts the production web server.", "note": "Also serves the API, the badges and the administration panel. gunicorn is installed by the Dockerfile and is in no requirements file.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "runserver"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:132", "has": "./manage.py runserver", "from_docs": true, "configured_in": "manage.py:7", "port": 8000, "port_in": "README.md:135", "interface": "Web application", "surface": "web", "needs": {"commands": [{"name": "./manage.py migrate", "at": "README.md:116"}]}, "what": "Starts Django's development server.", "note": "With no variables set it uses the SQLite file hc.sqlite.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "runserver"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:132", "has": "./manage.py runserver", "from_docs": true, "configured_in": "hc/urls.py:17", "port": 8000, "port_in": "README.md:135", "interface": "Administration panel", "surface": "web", "needs": {"commands": [{"name": "./manage.py migrate", "at": "README.md:116"}, {"name": "./manage.py createsuperuser", "at": "README.md:117"}]}, "what": "The same development server, whose /admin/ is the administration panel.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["uwsgi", "--http", ":8000", "--module", "hc.wsgi"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:571", "has": "uwsgi --http :8000 --module hc.wsgi", "from_docs": true, "configured_in": "hc/wsgi.py:16", "port": 8000, "port_in": "README.md:571", "interface": "Web application", "surface": "web", "needs": {"tools": [{"name": "uWSGI", "at": "README.md:570"}]}, "what": "Example of a production web server without the image.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "sendalerts", "--skip-checks"], "source": "project", "grade": "dichiarato", "declared_in": "docker/run.sh:18", "has": "sendalerts --skip-checks", "inside": "docker/run.sh", "port": null, "what": "Starts the alert sender, a long-lived process.", "note": "Listens on no port.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "sendalerts"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:230", "has": "./manage.py sendalerts", "from_docs": true, "configured_in": "hc/api/management/commands/sendalerts.py:58", "port": null, "what": "Starts the alert sender outside the image.", "note": "Listens on no port.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "sendreports", "--loop", "--skip-checks"], "source": "project", "grade": "dichiarato", "declared_in": "docker/run.sh:19", "has": "sendreports --loop --skip-checks", "inside": "docker/run.sh", "port": null, "what": "Starts the report sender, a long-lived process.", "note": "Listens on no port.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "sendreports", "--loop"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:249", "has": "./manage.py sendreports --loop", "from_docs": true, "configured_in": "hc/api/management/commands/sendreports.py:27", "port": null, "what": "Starts the report sender outside the image.", "note": "Listens on no port.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "sendreports"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:243", "has": "./manage.py sendreports", "from_docs": true, "configured_in": "hc/api/management/commands/sendreports.py:125", "port": null, "what": "Sends the due reports and reminders once and ends.", "note": "One pass, for a cron job.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "smtpd", "--port", "$SMTPD_PORT"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "docker/run.sh:23", "has": "smtpd --port $SMTPD_PORT", "inside": "docker/run.sh", "port": null, "needs": {"env": [{"name": "SMTPD_PORT", "at": "docker/run.sh:22"}]}, "what": "Starts the SMTP listener, only when SMTPD_PORT is set.", "note": "The port is the value of the variable; docker/docker-compose.yml:25 shows 2525 in a comment.", "in_daodan": "not measured"},
- {"kind": "starts", "unit": ".", "root": ".", "argv": ["./manage.py", "smtpd", "--port", "2525"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:210", "has": "./manage.py smtpd --port 2525", "from_docs": true, "configured_in": "hc/api/management/commands/smtpd.py:135", "port": 2525, "port_in": "README.md:210", "what": "Starts the SMTP listener outside the image.", "in_daodan": "not measured"},
-
- {"kind": "builds", "unit": ".", "root": ".", "argv": ["./manage.py", "collectstatic", "--noinput"], "env": {"DEBUG": "False"}, "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:47", "has": "./manage.py collectstatic --noinput", "needs": {"env": [{"name": "SECRET_KEY", "at": "docker/Dockerfile:47"}]}, "what": "Collects the static files in static-collected.", "note": "The line also sets SECRET_KEY in front of the command, with a value written there.", "in_daodan": "not measured"},
- {"kind": "builds", "unit": ".", "root": ".", "argv": ["./manage.py", "compress"], "env": {"DEBUG": "False"}, "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:48", "has": "./manage.py compress", "needs": {"env": [{"name": "SECRET_KEY", "at": "docker/Dockerfile:48"}]}, "what": "Writes the combined script and style bundles.", "note": "The line also sets SECRET_KEY in front of the command, with a value written there.", "in_daodan": "not measured"},
- {"kind": "builds", "unit": ".", "root": ".", "argv": ["./manage.py", "render_docs"], "source": "project", "grade": "dichiarato", "declared_in": "CONTRIBUTING.md:36", "has": "./manage.py render_docs", "from_docs": true, "configured_in": "hc/front/management/commands/render_docs.py:11", "needs": {"tools": [{"name": "Markdown", "at": "requirements-dev.txt:3"}, {"name": "Pygments", "at": "requirements-dev.txt:6"}]}, "what": "Renders the Markdown documentation to the fragments the site serves.", "in_daodan": "not measured"},
- {"kind": "builds", "unit": ".", "root": "stuff", "argv": ["lessc", "bootstrap/bootstrap.less", "../static/css/bootstrap.css"], "source": "project", "grade": "dichiarato", "declared_in": "stuff/bootstrap.sh:1", "has": "lessc bootstrap/bootstrap.less", "needs": {"tools": [{"name": "lessc", "at": "stuff/bootstrap.sh:1"}]}, "what": "Compiles the vendored Bootstrap sources to the style sheet of the site.", "note": "The result is committed; no manifest declares lessc.", "in_daodan": "not measured"},
-
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["./manage.py", "migrate"], "source": "project", "grade": "dichiarato", "declared_in": "docker/run.sh:15", "has": "./manage.py migrate", "inside": "docker/run.sh", "what": "Creates or updates the tables of the database.", "note": "README.md:116 documents the same words for local use.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["./manage.py", "createsuperuser"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:117", "has": "./manage.py createsuperuser", "from_docs": true, "configured_in": "hc/accounts/management/commands/createsuperuser.py:16", "interactive": true, "needs": {"commands": [{"name": "./manage.py migrate", "at": "README.md:116"}]}, "what": "Creates the account of the administrator, asking for e-mail and password.", "note": "It takes --email and --password (hc/accounts/management/commands/createsuperuser.py:41 and 46) and then asks nothing.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": "docker", "argv": ["docker", "compose", "run", "web", "/opt/healthchecks/manage.py", "createsuperuser"], "source": "project", "grade": "dichiarato", "declared_in": "docker/README.md:33", "has": "/opt/healthchecks/manage.py createsuperuser", "from_docs": true, "configured_in": "docker/docker-compose.yml:12", "interactive": true, "what": "Creates the account of the administrator in the compose system.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["pip", "install", "-r", "requirements.txt", "-r", "requirements-dev.txt", "mysqlclient"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:52", "has": "requirements-dev.txt mysqlclient", "needs": {"tools": [{"name": "libcurl4-openssl-dev libpython3-dev libssl-dev", "at": ".github/workflows/tests.yml:50"}]}, "what": "Installs the dependencies, with the MySQL driver.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["pip", "install", "-r", "requirements.txt", "-r", "requirements-dev.txt"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/coverage.yml:25", "has": "pip install -r requirements.txt -r requirements-dev.txt", "also_in": [".github/workflows/mypy.yml:25"], "needs": {"tools": [{"name": "libcurl4-openssl-dev libpython3-dev libssl-dev", "at": ".github/workflows/coverage.yml:23"}]}, "what": "Installs the dependencies and the development ones.", "note": "README.md:97 documents it from the parent folder.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["pip", "install", "coverage", "coveralls"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/coverage.yml:26", "has": "pip install coverage coveralls", "what": "Installs the coverage tools.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:51", "has": "python -m pip install --upgrade pip", "also_in": [".github/workflows/coverage.yml:24", ".github/workflows/mypy.yml:24"], "what": "Updates pip.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["sudo", "apt-get", "install", "-y", "libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:50", "has": "libcurl4-openssl-dev libpython3-dev libssl-dev", "also_in": [".github/workflows/coverage.yml:23", ".github/workflows/mypy.yml:23"], "what": "Installs the headers pycurl is compiled with.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["sudo", "systemctl", "start", "mysql.service"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:38", "has": "systemctl start mysql.service", "what": "Starts MySQL for the tests.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["sudo", "systemctl", "start", "postgresql.service"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:42", "has": "systemctl start postgresql.service", "what": "Starts PostgreSQL for the tests.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["sudo", "-u", "postgres", "createuser", "-s", "runner"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/tests.yml:43", "has": "createuser -s runner", "what": "Creates the PostgreSQL user of the tests.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["apt-get", "install", "-y", "build-essential", "libffi-dev", "libpq-dev", "libmariadb-dev", "libcurl4-openssl-dev", "pkg-config"], "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:14", "has": "apt-get install -y build-essential", "what": "Installs what the wheels of the image are compiled with.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["pip", "wheel", "--wheel-dir", "/wheels", "apprise", "gunicorn", "mysqlclient", "minio==7.2.20", "psycopg[c]", "-r", "/tmp/requirements.txt"], "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:15", "has": "pip wheel --wheel-dir /wheels", "what": "Builds the wheels of the dependencies for the image.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["apt-get", "install", "-y", "libcurl4t64", "libpq5", "libmariadb3"], "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:32", "has": "apt-get install -y libcurl4t64", "what": "Installs the libraries the image runs with.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["pip", "install", "--no-cache", "/wheels/*"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "docker/Dockerfile:38", "has": "pip install --no-cache /wheels/*", "what": "Installs the wheels in the image.", "in_daodan": "not measured"},
- {"kind": "prepares", "unit": ".", "root": ".", "argv": ["python3", "-m", "venv", ".venv"], "source": "project", "grade": "dichiarato", "declared_in": "README.md:84", "has": "python3 -m venv .venv", "from_docs": true, "what": "Creates the virtual environment for local use.", "note": "The documentation runs it in the parent folder of the checkout.", "in_daodan": "not measured"},
-
- {"kind": "debug", "unit": ".", "root": ".", "argv": ["python", "-m", "debugpy", "--listen", "5678", "--wait-for-client", "manage.py", "runserver", "--noreload"], "source": "proposal", "grade": "proposto", "interface": "Web application", "surface": "web", "rests_on": ["manage.py:13", "README.md:132"], "why": "debugpy is the documented way to attach to a Python program, and the development server is started by manage.py; --noreload keeps it in one process.", "before": [{"root": ".", "argv": ["pip", "install", "debugpy"]}], "what": "Starts the development server waiting for a debugger.", "in_daodan": "not measured"}
-],
-"environment": [
- {"name": "SECRET_KEY", "secret": true, "units": ["."], "used_for": ["tests", "starts", "builds"], "read_in": "hc/settings.py:69", "required": false, "default_in": "hc/settings.py:69", "set_in": [{"where": "template", "at": "docker/.env.example:72", "how": "literal"}, {"where": "ci", "at": ".github/workflows/tests.yml:58", "how": "literal"}, {"where": "ci", "at": ".github/workflows/coverage.yml:29", "how": "literal"}, {"where": "dockerfile", "at": "docker/Dockerfile:47", "how": "literal"}, {"where": "dockerfile", "at": "docker/Dockerfile:48", "how": "literal"}], "what": "Key of the signatures, sessions and key hashes."},
- {"name": "SECRET_KEY_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds SECRET_KEY."},
- {"name": "METRICS_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:70", "required": false, "feature": "instance metrics endpoint", "default_in": null, "set_in": [], "what": "Key a caller of the metrics endpoint must send."},
- {"name": "DEBUG", "secret": false, "units": ["."], "used_for": ["starts", "builds"], "read_in": "hc/settings.py:71", "required": false, "default_in": "hc/settings.py:71", "set_in": [{"where": "template", "at": "docker/.env.example:30", "how": "literal"}, {"where": "dockerfile", "at": "docker/Dockerfile:47", "how": "literal"}, {"where": "dockerfile", "at": "docker/Dockerfile:48", "how": "literal"}], "what": "Django's debug mode."},
- {"name": "DEFAULT_FROM_EMAIL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:72", "required": false, "default_in": "hc/settings.py:72", "set_in": [{"where": "template", "at": "docker/.env.example:33", "how": "literal"}], "what": "Sender of the e-mails."},
- {"name": "SUPPORT_EMAIL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:73", "required": false, "feature": "support address shown to users", "default_in": null, "set_in": [], "what": "Address users are told to write to."},
- {"name": "USE_PAYMENTS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:74", "required": false, "feature": "pricing links", "default_in": "hc/settings.py:74", "set_in": [], "what": "Shows the pricing and billing links."},
- {"name": "REGISTRATION_OPEN", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:75", "required": false, "default_in": "hc/settings.py:75", "set_in": [{"where": "template", "at": "docker/.env.example:53", "how": "literal"}], "what": "Whether visitors can sign up."},
- {"name": "ADMINS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:76", "required": false, "feature": "e-mails to the administrators", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:15", "how": "empty"}], "what": "Addresses of the administrators."},
- {"name": "SECURE_PROXY_SSL_HEADER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:79", "required": false, "feature": "detection of HTTPS behind a proxy", "default_in": null, "set_in": [], "what": "Header and value by which a reverse proxy says the request came over HTTPS."},
- {"name": "USE_GZIP_MIDDLEWARE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:153", "required": false, "default_in": "hc/settings.py:153", "set_in": [{"where": "dockerfile", "at": "docker/Dockerfile:54", "how": "literal"}], "what": "Compresses the responses."},
- {"name": "REMOTE_USER_HEADER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:161", "required": false, "feature": "sign-in through a reverse proxy", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:56", "how": "empty"}], "what": "Header that carries the e-mail of the person a proxy authenticated."},
- {"name": "DB", "secret": false, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:221", "required": false, "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:18", "how": "literal"}, {"where": "ci", "at": ".github/workflows/tests.yml:55", "how": "variable"}], "what": "Database engine: postgres, mysql or mariadb; SQLite when it is another value or absent."},
- {"name": "DB_HOST", "secret": false, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:225", "required": false, "default_in": "hc/settings.py:225", "set_in": [{"where": "template", "at": "docker/.env.example:20", "how": "literal"}], "what": "Host of the database."},
- {"name": "DB_PORT", "secret": false, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:226", "required": false, "default_in": "hc/settings.py:226", "set_in": [{"where": "template", "at": "docker/.env.example:23", "how": "literal"}], "what": "Port of the database."},
- {"name": "DB_NAME", "secret": false, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:227", "required": false, "default_in": "hc/settings.py:227", "set_in": [{"where": "template", "at": "docker/.env.example:21", "how": "literal"}], "what": "Name of the database, or the path of the SQLite file."},
- {"name": "DB_USER", "secret": false, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:228", "required": false, "default_in": "hc/settings.py:228", "set_in": [{"where": "template", "at": "docker/.env.example:26", "how": "literal"}, {"where": "ci", "at": ".github/workflows/tests.yml:56", "how": "variable"}], "what": "User of the database."},
- {"name": "DB_PASSWORD", "secret": true, "units": ["."], "used_for": ["tests", "starts", "prepares"], "read_in": "hc/settings.py:229", "required": false, "default_in": "hc/settings.py:229", "set_in": [{"where": "template", "at": "docker/.env.example:22", "how": "literal"}, {"where": "ci", "at": ".github/workflows/tests.yml:57", "how": "variable"}], "what": "Password of the database; the default is empty, the compose system needs one."},
- {"name": "DB_PASSWORD_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds DB_PASSWORD."},
- {"name": "DB_CONN_MAX_AGE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:230", "required": false, "default_in": "hc/settings.py:230", "set_in": [{"where": "template", "at": "docker/.env.example:19", "how": "literal"}], "what": "How long a PostgreSQL connection is kept."},
- {"name": "DB_SSLMODE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:234", "required": false, "default_in": "hc/settings.py:234", "set_in": [{"where": "template", "at": "docker/.env.example:24", "how": "literal"}], "what": "TLS mode of the PostgreSQL connection."},
- {"name": "DB_TARGET_SESSION_ATTRS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:236", "required": false, "default_in": "hc/settings.py:236", "set_in": [{"where": "template", "at": "docker/.env.example:25", "how": "literal"}], "what": "Which PostgreSQL server of a cluster is accepted."},
- {"name": "POSTGRES_DB", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/docker-compose.yml:10", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "docker/docker-compose.yml:10", "how": "reference"}], "what": "Database the PostgreSQL image creates, from DB_NAME."},
- {"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["starts"], "read_in": "docker/docker-compose.yml:11", "required": true, "default_in": null, "set_in": [{"where": "compose", "at": "docker/docker-compose.yml:11", "how": "reference"}], "what": "Password the PostgreSQL image sets, from DB_PASSWORD."},
- {"name": "SITE_ROOT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:267", "required": false, "default_in": "hc/settings.py:267", "set_in": [{"where": "template", "at": "docker/.env.example:78", "how": "literal"}], "what": "Public address of the instance; its path becomes the prefix of every route."},
- {"name": "SITE_NAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:268", "required": false, "default_in": "hc/settings.py:268", "set_in": [{"where": "template", "at": "docker/.env.example:76", "how": "literal"}], "what": "Name shown on the pages and in the e-mails."},
- {"name": "SITE_LOGO_URL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:269", "required": false, "feature": "custom logo", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:74", "how": "empty"}], "what": "Address of the logo."},
- {"name": "MASTER_BADGE_LABEL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:270", "required": false, "default_in": "hc/settings.py:270", "set_in": [], "what": "Label of the badge of a whole project."},
- {"name": "PING_ENDPOINT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:271", "required": false, "default_in": "hc/settings.py:271", "set_in": [{"where": "template", "at": "docker/.env.example:51", "how": "literal"}], "what": "Address shown as the start of the ping addresses."},
- {"name": "PING_EMAIL_DOMAIN", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:272", "required": false, "default_in": "hc/settings.py:272", "set_in": [{"where": "template", "at": "docker/.env.example:49", "how": "literal"}], "what": "Domain shown in the ping e-mail addresses."},
- {"name": "PING_BODY_LIMIT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:273", "required": false, "default_in": "hc/settings.py:273", "set_in": [{"where": "template", "at": "docker/.env.example:47", "how": "literal"}], "what": "How many bytes of a ping body are kept."},
- {"name": "ALLOWED_HOSTS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:281", "required": false, "default_in": "hc/settings.py:287", "set_in": [], "what": "Host names the server answers to; the host of SITE_ROOT when it is not set."},
- {"name": "EMAIL_USE_VERIFICATION", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:317", "required": false, "default_in": "hc/settings.py:317", "set_in": [{"where": "template", "at": "docker/.env.example:39", "how": "literal"}], "what": "Whether an alert address must be verified."},
- {"name": "EMAIL_MAIL_FROM_TMPL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:318", "required": false, "feature": "bounce handling", "default_in": "hc/settings.py:318", "set_in": [], "what": "Template of the sender address that identifies a bounced message."},
- {"name": "EMAIL_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:321", "required": false, "feature": "outgoing e-mail", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:34", "how": "empty"}], "what": "Mail server; without it no e-mail is sent and the sign-in by link is hidden."},
- {"name": "EMAIL_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:327", "required": false, "default_in": "hc/settings.py:327", "set_in": [{"where": "template", "at": "docker/.env.example:37", "how": "literal"}], "what": "Port of the mail server."},
- {"name": "EMAIL_USE_TLS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:328", "required": false, "default_in": "hc/settings.py:328", "set_in": [{"where": "template", "at": "docker/.env.example:38", "how": "literal"}], "what": "STARTTLS with the mail server."},
- {"name": "EMAIL_USE_SSL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:329", "required": false, "default_in": "hc/settings.py:329", "set_in": [], "what": "Implicit TLS with the mail server."},
- {"name": "EMAIL_HOST_USER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:330", "required": false, "feature": "authenticated outgoing e-mail", "default_in": "hc/settings.py:330", "set_in": [{"where": "template", "at": "docker/.env.example:36", "how": "empty"}], "what": "User of the mail server."},
- {"name": "EMAIL_HOST_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:331", "required": false, "feature": "authenticated outgoing e-mail", "default_in": "hc/settings.py:331", "set_in": [{"where": "template", "at": "docker/.env.example:35", "how": "empty"}], "what": "Password of the mail server."},
- {"name": "EMAIL_HOST_PASSWORD_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds EMAIL_HOST_PASSWORD."},
- {"name": "RP_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:339", "required": false, "feature": "security keys", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:59", "how": "empty"}], "what": "Domain that security keys are bound to."},
- {"name": "S3_ACCESS_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:343", "required": false, "feature": "ping bodies in object storage", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:62", "how": "empty"}], "what": "Access key of the object storage."},
- {"name": "S3_SECRET_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:344", "required": false, "feature": "ping bodies in object storage", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:66", "how": "empty"}], "what": "Secret key of the object storage."},
- {"name": "S3_SECRET_KEY_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds S3_SECRET_KEY."},
- {"name": "S3_ENDPOINT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:345", "required": false, "feature": "ping bodies in object storage", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:64", "how": "empty"}], "what": "Host of the object storage."},
- {"name": "S3_REGION", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:346", "required": false, "feature": "ping bodies in object storage", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:65", "how": "empty"}], "what": "Region of the object storage."},
- {"name": "S3_BUCKET", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:347", "required": false, "feature": "ping bodies in object storage", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:63", "how": "empty"}], "what": "Bucket; without it bodies stay in the database."},
- {"name": "S3_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:348", "required": false, "default_in": "hc/settings.py:348", "set_in": [{"where": "template", "at": "docker/.env.example:67", "how": "literal"}], "what": "Timeout of the object storage calls."},
- {"name": "S3_SECURE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:349", "required": false, "default_in": "hc/settings.py:349", "set_in": [{"where": "template", "at": "docker/.env.example:68", "how": "literal"}], "what": "HTTPS with the object storage."},
- {"name": "STATSD_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:353", "required": false, "feature": "operational metrics", "default_in": null, "set_in": [], "what": "StatsD host and port."},
- {"name": "APPRISE_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:358", "required": false, "feature": "Apprise integration", "default_in": "hc/settings.py:358", "set_in": [{"where": "template", "at": "docker/.env.example:83", "how": "literal"}], "what": "Turns the Apprise integration on."},
- {"name": "DISCORD_CLIENT_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:361", "required": false, "feature": "Discord integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:84", "how": "empty"}], "what": "Id of the Discord application."},
- {"name": "DISCORD_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:362", "required": false, "feature": "Discord integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:85", "how": "empty"}], "what": "Secret of the Discord application."},
- {"name": "DISCORD_CLIENT_SECRET_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds DISCORD_CLIENT_SECRET."},
- {"name": "GITHUB_CLIENT_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:365", "required": false, "feature": "GitHub integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:86", "how": "empty"}], "what": "Id of the GitHub App."},
- {"name": "GITHUB_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:366", "required": false, "feature": "GitHub integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:87", "how": "empty"}], "what": "Secret of the GitHub App."},
- {"name": "GITHUB_CLIENT_SECRET_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds GITHUB_CLIENT_SECRET."},
- {"name": "GITHUB_PRIVATE_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:367", "required": false, "feature": "GitHub integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:88", "how": "empty"}], "what": "Private key that signs the requests of the GitHub App."},
- {"name": "GITHUB_PRIVATE_KEY_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds GITHUB_PRIVATE_KEY."},
- {"name": "GITHUB_PUBLIC_LINK", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:368", "required": false, "feature": "GitHub integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:89", "how": "empty"}], "what": "Public page of the GitHub App."},
- {"name": "MATRIX_HOMESERVER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:371", "required": false, "feature": "Matrix integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:91", "how": "empty"}], "what": "Address of the Matrix homeserver."},
- {"name": "MATRIX_USER_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:372", "required": false, "feature": "Matrix integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:92", "how": "empty"}], "what": "Matrix user that posts the alerts."},
- {"name": "MATRIX_ACCESS_TOKEN", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:373", "required": false, "feature": "Matrix integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:90", "how": "empty"}], "what": "Access token of that Matrix user."},
- {"name": "MATRIX_ACCESS_TOKEN_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds MATRIX_ACCESS_TOKEN."},
- {"name": "MATTERMOST_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:376", "required": false, "feature": "Mattermost integration", "default_in": "hc/settings.py:376", "set_in": [{"where": "template", "at": "docker/.env.example:93", "how": "literal"}], "what": "Turns the Mattermost integration off."},
- {"name": "MSTEAMS_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:379", "required": false, "feature": "Microsoft Teams integration", "default_in": "hc/settings.py:379", "set_in": [{"where": "template", "at": "docker/.env.example:94", "how": "literal"}], "what": "Turns the Microsoft Teams integration off."},
- {"name": "NTFY_SH_TOKEN", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:382", "required": false, "feature": "authenticated ntfy.sh messages", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:95", "how": "empty"}], "what": "Token for ntfy.sh."},
- {"name": "NTFY_SH_TOKEN_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds NTFY_SH_TOKEN."},
- {"name": "OPSGENIE_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:385", "required": false, "feature": "Opsgenie integration", "default_in": "hc/settings.py:385", "set_in": [{"where": "template", "at": "docker/.env.example:96", "how": "literal"}], "what": "Turns the Opsgenie integration off."},
- {"name": "PAGERTREE_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:388", "required": false, "feature": "PagerTree integration", "default_in": "hc/settings.py:388", "set_in": [{"where": "template", "at": "docker/.env.example:97", "how": "literal"}], "what": "Turns the PagerTree integration off."},
- {"name": "PD_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:391", "required": false, "feature": "PagerDuty integration", "default_in": "hc/settings.py:391", "set_in": [{"where": "template", "at": "docker/.env.example:99", "how": "literal"}], "what": "Turns the PagerDuty integration off."},
- {"name": "PD_APP_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:392", "required": false, "feature": "PagerDuty install redirect", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:98", "how": "empty"}], "what": "Id of the PagerDuty application."},
- {"name": "PROMETHEUS_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:395", "required": false, "feature": "Prometheus integration", "default_in": "hc/settings.py:395", "set_in": [{"where": "template", "at": "docker/.env.example:100", "how": "literal"}], "what": "Turns the Prometheus integration off."},
- {"name": "PUSHOVER_API_TOKEN", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:398", "required": false, "feature": "Pushover integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:103", "how": "empty"}], "what": "Token of the Pushover application."},
- {"name": "PUSHOVER_API_TOKEN_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds PUSHOVER_API_TOKEN."},
- {"name": "PUSHOVER_SUBSCRIPTION_URL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:399", "required": false, "feature": "Pushover integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:106", "how": "empty"}], "what": "Subscription page of the Pushover application."},
- {"name": "PUSHOVER_EMERGENCY_RETRY_DELAY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:400", "required": false, "default_in": "hc/settings.py:400", "set_in": [{"where": "template", "at": "docker/.env.example:105", "how": "literal"}], "what": "Seconds between the repeats of an emergency message."},
- {"name": "PUSHOVER_EMERGENCY_EXPIRATION", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:401", "required": false, "default_in": "hc/settings.py:401", "set_in": [{"where": "template", "at": "docker/.env.example:104", "how": "literal"}], "what": "Seconds after which an emergency message stops repeating."},
- {"name": "PUSHBULLET_CLIENT_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:404", "required": false, "feature": "Pushbullet integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:101", "how": "empty"}], "what": "Id of the Pushbullet application."},
- {"name": "PUSHBULLET_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:405", "required": false, "feature": "Pushbullet integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:102", "how": "empty"}], "what": "Secret of the Pushbullet application."},
- {"name": "PUSHBULLET_CLIENT_SECRET_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds PUSHBULLET_CLIENT_SECRET."},
- {"name": "ROCKETCHAT_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:408", "required": false, "feature": "Rocket.Chat integration", "default_in": "hc/settings.py:408", "set_in": [{"where": "template", "at": "docker/.env.example:107", "how": "literal"}], "what": "Turns the Rocket.Chat integration off."},
- {"name": "SHELL_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:411", "required": false, "feature": "Shell Command integration", "default_in": "hc/settings.py:411", "set_in": [{"where": "template", "at": "docker/.env.example:108", "how": "literal"}], "what": "Turns the Shell Command integration on."},
- {"name": "SIGNAL_CLI_SOCKET", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:414", "required": false, "feature": "Signal integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:109", "how": "empty"}], "what": "Socket of the signal-cli daemon: a path, or host and port."},
- {"name": "SLACK_CLIENT_ID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:417", "required": false, "feature": "Add to Slack button", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:110", "how": "empty"}], "what": "Id of the Slack application."},
- {"name": "SLACK_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:418", "required": false, "feature": "Add to Slack button", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:111", "how": "empty"}], "what": "Secret of the Slack application."},
- {"name": "SLACK_CLIENT_SECRET_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds SLACK_CLIENT_SECRET."},
- {"name": "SLACK_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:419", "required": false, "feature": "Slack integration", "default_in": "hc/settings.py:419", "set_in": [{"where": "template", "at": "docker/.env.example:112", "how": "literal"}], "what": "Turns the Slack integration off."},
- {"name": "SPIKE_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:422", "required": false, "feature": "Spike integration", "default_in": "hc/settings.py:422", "set_in": [{"where": "template", "at": "docker/.env.example:113", "how": "literal"}], "what": "Turns the Spike integration off."},
- {"name": "TELEGRAM_BOT_NAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:425", "required": false, "feature": "Telegram integration", "default_in": "hc/settings.py:425", "set_in": [{"where": "template", "at": "docker/.env.example:114", "how": "literal"}], "what": "Name of the Telegram bot."},
- {"name": "TELEGRAM_TOKEN", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:426", "required": false, "feature": "Telegram integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:115", "how": "empty"}], "what": "Token of the Telegram bot."},
- {"name": "TELEGRAM_TOKEN_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds TELEGRAM_TOKEN."},
- {"name": "TWILIO_ACCOUNT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:429", "required": false, "feature": "phone calls, SMS and WhatsApp", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:117", "how": "empty"}], "what": "Id of the Twilio account."},
- {"name": "TWILIO_AUTH", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:430", "required": false, "feature": "phone calls, SMS and WhatsApp", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:118", "how": "empty"}], "what": "Token of the Twilio account."},
- {"name": "TWILIO_AUTH_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds TWILIO_AUTH."},
- {"name": "TWILIO_FROM", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:431", "required": false, "feature": "phone calls, SMS and WhatsApp", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:119", "how": "empty"}], "what": "Number calls and messages come from."},
- {"name": "TWILIO_MESSAGING_SERVICE_SID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:432", "required": false, "feature": "WhatsApp, and SMS through a messaging service", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:120", "how": "empty"}], "what": "Id of the Twilio messaging service."},
- {"name": "TWILIO_USE_WHATSAPP", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:433", "required": false, "feature": "WhatsApp integration", "default_in": "hc/settings.py:433", "set_in": [{"where": "template", "at": "docker/.env.example:121", "how": "literal"}], "what": "Turns the WhatsApp integration on."},
- {"name": "WHATSAPP_DOWN_CONTENT_SID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:434", "required": false, "feature": "WhatsApp integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:124", "how": "empty"}], "what": "Id of the message template for a check that is down."},
- {"name": "WHATSAPP_UP_CONTENT_SID", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:435", "required": false, "feature": "WhatsApp integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:125", "how": "empty"}], "what": "Id of the message template for a check that is up."},
- {"name": "TRELLO_APP_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:438", "required": false, "feature": "Trello integration", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:116", "how": "empty"}], "what": "Key of the Trello application."},
- {"name": "TRELLO_APP_KEY_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:57", "required": false, "default_in": null, "set_in": [], "what": "Path of a file that holds TRELLO_APP_KEY."},
- {"name": "VICTOROPS_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:441", "required": false, "feature": "Splunk On-Call integration", "default_in": "hc/settings.py:441", "set_in": [{"where": "template", "at": "docker/.env.example:122", "how": "literal"}], "what": "Turns the Splunk On-Call integration off."},
- {"name": "WEBHOOKS_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:444", "required": false, "feature": "Webhook integration", "default_in": "hc/settings.py:444", "set_in": [{"where": "template", "at": "docker/.env.example:123", "how": "literal"}], "what": "Turns the Webhook integration off."},
- {"name": "INTEGRATIONS_ALLOW_PRIVATE_IPS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:445", "required": false, "default_in": "hc/settings.py:445", "set_in": [{"where": "template", "at": "docker/.env.example:43", "how": "literal"}], "what": "Whether integrations may call private addresses."},
- {"name": "ZULIP_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "hc/settings.py:448", "required": false, "feature": "Zulip integration", "default_in": "hc/settings.py:448", "set_in": [{"where": "template", "at": "docker/.env.example:126", "how": "literal"}], "what": "Turns the Zulip integration off."},
- {"name": "SMTPD_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/run.sh:22", "required": false, "feature": "pings by e-mail", "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:80", "how": "empty"}], "what": "Port of the SMTP listener in the container; not started without it."},
- {"name": "GUNICORN_WORKERS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:11", "required": false, "default_in": "docker/gunicorn.conf.py:11", "set_in": [{"where": "template", "at": "docker/.env.example:5", "how": "literal"}], "what": "Number of web server processes."},
- {"name": "UWSGI_PROCESSES", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:11", "required": false, "default_in": "docker/gunicorn.conf.py:11", "set_in": [], "what": "Older name of GUNICORN_WORKERS."},
- {"name": "GUNICORN_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:13", "required": false, "default_in": "docker/gunicorn.conf.py:13", "set_in": [{"where": "template", "at": "docker/.env.example:8", "how": "literal"}], "what": "Port of the web server, also read by the health check."},
- {"name": "LISTEN_IPV6", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:14", "required": false, "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:12", "how": "empty"}], "what": "Listens on IPv6 too."},
- {"name": "GUNICORN_DISABLE_LOGGING", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:18", "required": false, "default_in": null, "set_in": [{"where": "template", "at": "docker/.env.example:10", "how": "empty"}], "what": "Turns the access log off."},
- {"name": "UWSGI_DISABLE_LOGGING", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "docker/gunicorn.conf.py:18", "required": false, "default_in": null, "set_in": [], "what": "Older name of GUNICORN_DISABLE_LOGGING."},
- {"name": "DJANGO_SETTINGS_MODULE", "secret": false, "units": ["."], "used_for": ["tests", "starts", "builds", "prepares"], "read_in": "manage.py:7", "required": false, "default_in": "manage.py:7", "set_in": [{"where": "script", "at": "hc/wsgi.py:16", "how": "literal"}], "what": "Settings module of Django."},
- {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/coverage.yml:34", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/coverage.yml:34", "how": "secret"}], "what": "Token the coverage upload identifies the repository with."},
- {"name": "DOCKERHUB_USERNAME", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/publish_docker_image.yml:21", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish_docker_image.yml:21", "how": "secret"}], "what": "Docker Hub account of the published image."},
- {"name": "DOCKERHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/publish_docker_image.yml:22", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish_docker_image.yml:22", "how": "secret"}], "what": "Token of that Docker Hub account."}
-],
-"logins": [
- {"interface": "Web application", "unit": ".", "method": "form", "at": "templates/accounts/login.html:73", "has": "login-form", "checked_at": "hc/accounts/backends.py:59", "account": {"from": "seed", "env": [], "at": "hc/accounts/management/commands/createsuperuser.py:85", "documented_in": "README.md:117"}, "needed_for": ["Sign-in with a password", "Check creation","Integration set-up with a form"], "what": "E-mail and password, with the superuser that createsuperuser creates."},
- {"interface": "Administration panel", "unit": ".", "method": "form", "at": "hc/urls.py:16", "has": "admin/login/", "checked_at": "hc/accounts/backends.py:59", "account": {"from": "seed", "env": [], "at": "hc/accounts/management/commands/createsuperuser.py:88", "documented_in": "README.md:117"}, "needed_for": ["Sign-in as another user", "Report sent by hand", "Account deletion scheduling", "Log record review"], "what": "The same sign-in page, for an account with the superuser flag."},
- {"interface": "Web application", "unit": ".", "method": "token", "at": "templates/accounts/login.html:59", "has": "Email Me a Link", "checked_at": "hc/accounts/models.py:142", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:236"}, "needed_for": ["Sign-in link request", "Sign-in with an e-mailed link", "Account sign-up"], "what": "A one-time link sent by e-mail, to an account a visitor opens with the Sign Up dialog; it needs a mail server (EMAIL_HOST)."},
- {"interface": "Web application", "unit": ".", "method": "form", "at": "templates/accounts/login.html:73", "has": "login-form", "checked_at": "hc/accounts/backends.py:59", "account": {"from": "fixture", "env": [], "at": "hc/test.py:31", "user": "alice"}, "needed_for": ["tests of ."], "what": "Alice, the account the tests create: owner of a project with a team."},
- {"interface": "Web application", "unit": ".", "method": "form", "at": "templates/accounts/login.html:73", "has": "login-form", "checked_at": "hc/accounts/backends.py:59", "account": {"from": "fixture", "env": [], "at": "hc/test.py:45", "user": "bob"}, "needed_for": ["tests of ."], "what": "Bob, the account the tests create: a member of Alice's team."},
- {"interface": "Web application", "unit": ".", "method": "form", "at": "templates/accounts/login.html:73", "has": "login-form", "checked_at": "hc/accounts/backends.py:59", "account": {"from": "fixture", "env": [], "at": "hc/test.py:61", "user": "charlie"}, "needed_for": ["tests of ."], "what": "Charlie, the account the tests create: no access to Alice's project."},
- {"interface": "Two-factor Authentication", "unit": ".", "method": "token", "at": "templates/accounts/login_totp.html:8", "has": "Two-factor Authentication", "checked_at": "hc/accounts/views.py:911", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:769"}, "needed_for": ["Second factor verification with an authenticator code"], "what": "The code of an authenticator app, for an account that set one up."},
- {"interface": "Two-factor Authentication", "unit": ".", "method": "certificate", "at": "templates/accounts/login_webauthn.html:31", "has": "Waiting for security key", "checked_at": "hc/accounts/views.py:859", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:744"}, "needed_for": ["Second factor verification with a security key"], "what": "A challenge signed by a security key, for an account that registered one; it needs RP_ID."},
- {"interface": "Enter a Confirmation Code", "unit": ".", "method": "token", "at": "templates/accounts/sudo.html:7", "has": "Enter a Confirmation Code", "checked_at": "hc/accounts/decorators.py:41", "account": {"from": "registration", "env": [], "at": "hc/accounts/decorators.py:49"}, "needed_for": ["Password change", "E-mail address change", "Security key registration", "Security key removal", "Authenticator app set-up", "Authenticator app removal", "Account closing"], "what": "A code sent by e-mail to the signed-in person before a sensitive change; it needs a mail server (EMAIL_HOST)."},
- {"interface": "Web application", "unit": ".", "method": "external provider", "at": "hc/accounts/middleware.py:49", "has": "REMOTE_USER_HEADER", "checked_at": "hc/accounts/backends.py:88", "account": {"from": "external", "env": [], "at": "hc/accounts/backends.py:90"}, "external": "Identity-aware reverse proxy", "needed_for": ["Sign-in through a trusted header"], "what": "The e-mail address a trusted proxy puts in a header; the account is created when there is none."},
- {"interface": null, "unit": ".", "method": "api key", "at": "hc/api/decorators.py:49", "has": "X-Api-Key", "checked_at": "hc/api/decorators.py:59", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:390"}, "needed_for": ["Check listing over the API", "Check creation and update over the API", "Check removal over the API", "Check pause over the API", "Check resume over the API", "Event history over the API", "Integration and badge listing over the API"], "what": "The key of a project, read-write or read-only, that a person creates in Project Settings."},
- {"interface": null, "unit": ".", "method": "api key", "at": "hc/api/decorators.py:49", "has": "X-Api-Key", "checked_at": "hc/api/decorators.py:59", "account": {"from": "fixture", "env": [], "at": "hc/test.py:35"}, "needed_for": ["tests of ."], "what": "The API key of the project the tests create for Alice."},
- {"interface": "Status dashboard", "unit": ".", "method": "api key", "at": "templates/front/dashboard.html:207", "has": "X-Api-Key", "checked_at": "hc/api/decorators.py:82", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:392"}, "needed_for": ["Wall dashboard refresh"], "what": "The read-only key of a project, in the fragment of the address."},
- {"interface": null, "unit": ".", "method": "token", "at": "hc/integrations/prometheus/views.py:41", "has": "Authorization", "checked_at": "hc/integrations/prometheus/views.py:50", "account": {"from": "registration", "env": [], "at": "hc/accounts/views.py:392"}, "needed_for": ["Prometheus scrape"], "what": "The read-only key of a project, as a bearer token or in the address."},
- {"interface": null, "unit": ".", "method": "api key", "at": "hc/api/views.py:876", "has": "X-Metrics-Key", "checked_at": "hc/api/views.py:877", "account": {"from": "none", "env": ["METRICS_KEY"], "at": "hc/settings.py:70"}, "needed_for": ["Instance metrics reading"], "what": "The key of the instance metrics, set by METRICS_KEY; without the variable the address is closed."}
-],
-"gaps": [
- {"class": "no_ui_tests", "unit": ".", "what": "no test drives the Web application or the Administration panel in a browser", "why": "the tests use Django's test client; no Selenium, Playwright or live server test is in the repository."},
- {"class": "other_kind", "unit": ".", "what": "mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py); coveralls --service=github (.github/workflows/coverage.yml:32); the image build and push of publish_docker_image.yml (an action, no command words); ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275) and pruneobjects (README.md:288), settelegramwebhook (README.md:480); docker compose stop and the upgrade of the PostgreSQL volume (docker/README.md:145 to 158)", "why": "type check, coverage upload, release and maintenance are none of the five kinds."},
- {"class": "not_established", "unit": ".", "what": "the words that run populate_searchdb, pygmentize, prunepingsslow, sendinactivitynotices, senddeletionscheduled, sendflappingnotices, sendlogs and submitchallenge", "why": "they are management commands of the project and no script, workflow or documentation page that was read writes their command line (submitchallenge is written in the text of an e-mail, hc/api/models.py:1097)."},
- {"class": "port_not_declared", "unit": ".", "what": "the port of the SMTP listener in the container", "why": "it is the value of SMTPD_PORT, which the template leaves empty; outside the container the command's own default is in hc/api/management/commands/smtpd.py:135."},
- {"class": "secret_in_source", "unit": ".", "what": "the default of SECRET_KEY (hc/settings.py:69)", "why": "a value is written in the code."},
- {"class": "secret_in_source", "unit": ".", "what": "SECRET_KEY in front of the collectstatic and compress commands (docker/Dockerfile:47, docker/Dockerfile:48)", "why": "a value is written in the Dockerfile, for the build only."},
- {"class": "secret_in_source", "unit": ".", "what": "SECRET_KEY of the test and coverage jobs (.github/workflows/tests.yml:58, .github/workflows/coverage.yml:29) and one database password of the matrix (.github/workflows/tests.yml:24)", "why": "the values are written in the workflows; the other two database passwords of the matrix are empty."},
- {"class": "secret_in_source", "unit": ".", "what": "the values of DB_PASSWORD and SECRET_KEY in the template (docker/.env.example:22, docker/.env.example:72)", "why": "the template gives both a value to start from."},
- {"class": "secret_in_source", "unit": ".", "what": "the passwords of the three accounts of the tests (hc/test.py:32, hc/test.py:46, hc/test.py:62) and the API key of their project (hc/test.py:35)", "why": "they are written in the base class of the tests."},
- {"class": "external_account_required", "unit": ".", "what": "a local start of the Discord, GitHub, Matrix, PagerDuty install, Pushbullet, Pushover, Add to Slack, Telegram, Trello, Twilio and Signal integrations", "why": "each is hidden until the keys of an account at the service, or a signal-cli daemon, are configured; the tests need none."},
- {"class": "not_established", "unit": ".", "what": "variables of the documentation only: PYCURL_VERSION, OPENSSL_LOCATION, PYCURL_SSL_LIBRARY, LDFLAGS, CPPFLAGS (README.md:103 to 107)", "why": "they are for compiling pycurl on macOS and nothing of the project reads them, so environment does not list them."},
- {"class": "not_established", "unit": ".", "what": "settings given by hc/local_settings.py", "why": "an optional untracked file that can override any setting (hc/settings.py:451); only its example is in the repository."}
-]}
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "healthchecks",
+  "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "manage.py",
+        "test"
+      ],
+      "runner": "django test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:59",
+      "has": "python manage.py test",
+      "needs": {
+        "services": [
+          {
+            "name": "MySQL, when the matrix says mysql",
+            "at": ".github/workflows/tests.yml:38"
+          },
+          {
+            "name": "PostgreSQL, when the matrix says postgres",
+            "at": ".github/workflows/tests.yml:42"
+          },
+          {
+            "name": "MariaDB, when the matrix says mariadb",
+            "at": ".github/workflows/tests.yml:45"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB",
+            "at": ".github/workflows/tests.yml:55"
+          },
+          {
+            "name": "DB_USER",
+            "at": ".github/workflows/tests.yml:56"
+          },
+          {
+            "name": "DB_PASSWORD",
+            "at": ".github/workflows/tests.yml:57"
+          },
+          {
+            "name": "SECRET_KEY",
+            "at": ".github/workflows/tests.yml:58"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Python 3.12, 3.13, 3.14, 3.15",
+            "at": ".github/workflows/tests.yml:17"
+          },
+          {
+            "name": "libcurl4-openssl-dev libpython3-dev libssl-dev",
+            "at": ".github/workflows/tests.yml:50"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "-qq"
+          ],
+          "declared_in": ".github/workflows/tests.yml:49"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "libcurl4-openssl-dev",
+            "libpython3-dev",
+            "libssl-dev"
+          ],
+          "declared_in": ".github/workflows/tests.yml:50"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
+          ],
+          "declared_in": ".github/workflows/tests.yml:51"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt",
+            "-r",
+            "requirements-dev.txt",
+            "mysqlclient"
+          ],
+          "declared_in": ".github/workflows/tests.yml:52"
+        }
+      ],
+      "what": "Runs the whole Django test suite on each database engine.",
+      "note": "SQLite needs no service; the same command without DB runs on SQLite. The tests call views through Django's client and replace the outgoing HTTP calls. README.md:126 documents it as ./manage.py test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "run",
+        "--omit=*/tests/*,*/migrations/*",
+        "--source=hc",
+        "manage.py",
+        "test"
+      ],
+      "runner": "django test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:30",
+      "has": "coverage run",
+      "needs": {
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": ".github/workflows/coverage.yml:29"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Python 3.12",
+            "at": ".github/workflows/coverage.yml:19"
+          },
+          {
+            "name": "coverage",
+            "at": ".github/workflows/coverage.yml:26"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "-qq"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:22"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "libcurl4-openssl-dev",
+            "libpython3-dev",
+            "libssl-dev"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:23"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt",
+            "-r",
+            "requirements-dev.txt"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "coverage",
+            "coveralls"
+          ],
+          "declared_in": ".github/workflows/coverage.yml:26"
+        }
+      ],
+      "what": "Runs the test suite on SQLite and measures its coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "docker",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:27",
+      "has": "docker compose up",
+      "from_docs": true,
+      "configured_in": "docker/docker-compose.yml:4",
+      "interface": "Web application",
+      "surface": "web",
+      "port": 8000,
+      "port_in": "docker/docker-compose.yml:22",
+      "ports": [
+        {
+          "service": "web",
+          "port": 8000,
+          "port_in": "docker/docker-compose.yml:22"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docker/.env, copied from docker/.env.example",
+            "at": "docker/docker-compose.yml:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB_NAME",
+            "at": "docker/docker-compose.yml:10"
+          },
+          {
+            "name": "DB_PASSWORD",
+            "at": "docker/docker-compose.yml:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docker/README.md:4"
+          }
+        ]
+      },
+      "what": "Starts PostgreSQL and the container with the web server, the alert sender, the report sender and, when SMTPD_PORT is set, the SMTP listener.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "while !</dev/tcp/db/5432; do sleep 1; done; /opt/healthchecks/run.sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/docker-compose.yml:28",
+      "has": "/opt/healthchecks/run.sh",
+      "port": 8000,
+      "port_in": "docker/docker-compose.yml:22",
+      "interface": "Web application",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "db (PostgreSQL 16)",
+            "at": "docker/docker-compose.yml:6"
+          }
+        ]
+      },
+      "what": "Waits for the database of the compose file, then runs the start script of the container.",
+      "note": "Runs inside the container, in /opt/healthchecks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "/opt/healthchecks/run.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:56",
+      "has": "/opt/healthchecks/run.sh",
+      "port": 8000,
+      "port_in": "docker/gunicorn.conf.py:13",
+      "interface": "Web application",
+      "surface": "web",
+      "what": "Command of the image: migrations, then every process of the instance.",
+      "note": "The script runs the entries whose inside is docker/run.sh and ends when one of the processes ends.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "gunicorn",
+        "hc.wsgi:application"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/run.sh:27",
+      "has": "gunicorn hc.wsgi:application",
+      "inside": "docker/run.sh",
+      "port": 8000,
+      "port_in": "docker/gunicorn.conf.py:13",
+      "interface": "Web application",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "./manage.py migrate",
+            "at": "docker/run.sh:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gunicorn",
+            "at": "docker/Dockerfile:15"
+          }
+        ],
+        "files": [
+          {
+            "name": "gunicorn.conf.py beside the working folder",
+            "at": "docker/Dockerfile:43"
+          }
+        ]
+      },
+      "what": "Starts the production web server.",
+      "note": "Also serves the API, the badges and the administration panel. gunicorn is installed by the Dockerfile and is in no requirements file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "runserver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:132",
+      "has": "./manage.py runserver",
+      "from_docs": true,
+      "configured_in": "manage.py:7",
+      "port": 8000,
+      "port_in": "README.md:135",
+      "interface": "Web application",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "./manage.py migrate",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Starts Django's development server.",
+      "note": "With no variables set it uses the SQLite file hc.sqlite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "runserver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:132",
+      "has": "./manage.py runserver",
+      "from_docs": true,
+      "configured_in": "hc/urls.py:17",
+      "port": 8000,
+      "port_in": "README.md:135",
+      "interface": "Administration panel",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "./manage.py migrate",
+            "at": "README.md:116"
+          },
+          {
+            "name": "./manage.py createsuperuser",
+            "at": "README.md:117"
+          }
+        ]
+      },
+      "what": "The same development server, whose /admin/ is the administration panel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uwsgi",
+        "--http",
+        ":8000",
+        "--module",
+        "hc.wsgi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:571",
+      "has": "uwsgi --http :8000 --module hc.wsgi",
+      "from_docs": true,
+      "configured_in": "hc/wsgi.py:16",
+      "port": 8000,
+      "port_in": "README.md:571",
+      "interface": "Web application",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "uWSGI",
+            "at": "README.md:570"
+          }
+        ]
+      },
+      "what": "Example of a production web server without the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendalerts",
+        "--skip-checks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/run.sh:18",
+      "has": "sendalerts --skip-checks",
+      "inside": "docker/run.sh",
+      "port": null,
+      "what": "Starts the alert sender, a long-lived process.",
+      "note": "Listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendalerts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:230",
+      "has": "./manage.py sendalerts",
+      "from_docs": true,
+      "configured_in": "hc/api/management/commands/sendalerts.py:58",
+      "port": null,
+      "what": "Starts the alert sender outside the image.",
+      "note": "Listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendreports",
+        "--loop",
+        "--skip-checks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/run.sh:19",
+      "has": "sendreports --loop --skip-checks",
+      "inside": "docker/run.sh",
+      "port": null,
+      "what": "Starts the report sender, a long-lived process.",
+      "note": "Listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendreports",
+        "--loop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:249",
+      "has": "./manage.py sendreports --loop",
+      "from_docs": true,
+      "configured_in": "hc/api/management/commands/sendreports.py:27",
+      "port": null,
+      "what": "Starts the report sender outside the image.",
+      "note": "Listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "sendreports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:243",
+      "has": "./manage.py sendreports",
+      "from_docs": true,
+      "configured_in": "hc/api/management/commands/sendreports.py:125",
+      "port": null,
+      "what": "Sends the due reports and reminders once and ends.",
+      "note": "One pass, for a cron job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "smtpd",
+        "--port",
+        "$SMTPD_PORT"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/run.sh:23",
+      "has": "smtpd --port $SMTPD_PORT",
+      "inside": "docker/run.sh",
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "SMTPD_PORT",
+            "at": "docker/run.sh:22"
+          }
+        ]
+      },
+      "what": "Starts the SMTP listener, only when SMTPD_PORT is set.",
+      "note": "The port is the value of the variable; docker/docker-compose.yml:25 shows 2525 in a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "smtpd",
+        "--port",
+        "2525"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:210",
+      "has": "./manage.py smtpd --port 2525",
+      "from_docs": true,
+      "configured_in": "hc/api/management/commands/smtpd.py:135",
+      "port": 2525,
+      "port_in": "README.md:210",
+      "what": "Starts the SMTP listener outside the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "collectstatic",
+        "--noinput"
+      ],
+      "env": {
+        "DEBUG": "False"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:47",
+      "has": "./manage.py collectstatic --noinput",
+      "needs": {
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": "docker/Dockerfile:47"
+          }
+        ]
+      },
+      "what": "Collects the static files in static-collected.",
+      "note": "The line also sets SECRET_KEY in front of the command, with a value written there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "compress"
+      ],
+      "env": {
+        "DEBUG": "False"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:48",
+      "has": "./manage.py compress",
+      "needs": {
+        "env": [
+          {
+            "name": "SECRET_KEY",
+            "at": "docker/Dockerfile:48"
+          }
+        ]
+      },
+      "what": "Writes the combined script and style bundles.",
+      "note": "The line also sets SECRET_KEY in front of the command, with a value written there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "render_docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:36",
+      "has": "./manage.py render_docs",
+      "from_docs": true,
+      "configured_in": "hc/front/management/commands/render_docs.py:11",
+      "needs": {
+        "tools": [
+          {
+            "name": "Markdown",
+            "at": "requirements-dev.txt:3"
+          },
+          {
+            "name": "Pygments",
+            "at": "requirements-dev.txt:6"
+          }
+        ]
+      },
+      "what": "Renders the Markdown documentation to the fragments the site serves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": "stuff",
+      "argv": [
+        "lessc",
+        "bootstrap/bootstrap.less",
+        "../static/css/bootstrap.css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "stuff/bootstrap.sh:1",
+      "has": "lessc bootstrap/bootstrap.less",
+      "needs": {
+        "tools": [
+          {
+            "name": "lessc",
+            "at": "stuff/bootstrap.sh:1"
+          }
+        ]
+      },
+      "what": "Compiles the vendored Bootstrap sources to the style sheet of the site.",
+      "note": "The result is committed; no manifest declares lessc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "migrate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/run.sh:15",
+      "has": "./manage.py migrate",
+      "inside": "docker/run.sh",
+      "what": "Creates or updates the tables of the database.",
+      "note": "README.md:116 documents the same words for local use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "createsuperuser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:117",
+      "has": "./manage.py createsuperuser",
+      "from_docs": true,
+      "configured_in": "hc/accounts/management/commands/createsuperuser.py:16",
+      "interactive": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "./manage.py migrate",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Creates the account of the administrator, asking for e-mail and password.",
+      "note": "It takes --email and --password (hc/accounts/management/commands/createsuperuser.py:41 and 46) and then asks nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": "docker",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "web",
+        "/opt/healthchecks/manage.py",
+        "createsuperuser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:33",
+      "has": "/opt/healthchecks/manage.py createsuperuser",
+      "from_docs": true,
+      "configured_in": "docker/docker-compose.yml:12",
+      "interactive": true,
+      "what": "Creates the account of the administrator in the compose system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt",
+        "-r",
+        "requirements-dev.txt",
+        "mysqlclient"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:52",
+      "has": "requirements-dev.txt mysqlclient",
+      "needs": {
+        "tools": [
+          {
+            "name": "libcurl4-openssl-dev libpython3-dev libssl-dev",
+            "at": ".github/workflows/tests.yml:50"
+          }
+        ]
+      },
+      "what": "Installs the dependencies, with the MySQL driver.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt",
+        "-r",
+        "requirements-dev.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:25",
+      "has": "pip install -r requirements.txt -r requirements-dev.txt",
+      "also_in": [
+        ".github/workflows/mypy.yml:25"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "libcurl4-openssl-dev libpython3-dev libssl-dev",
+            "at": ".github/workflows/coverage.yml:23"
+          }
+        ]
+      },
+      "what": "Installs the dependencies and the development ones.",
+      "note": "README.md:97 documents it from the parent folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "coverage",
+        "coveralls"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:26",
+      "has": "pip install coverage coveralls",
+      "what": "Installs the coverage tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:51",
+      "has": "python -m pip install --upgrade pip",
+      "also_in": [
+        ".github/workflows/coverage.yml:24",
+        ".github/workflows/mypy.yml:24"
+      ],
+      "what": "Updates pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libcurl4-openssl-dev",
+        "libpython3-dev",
+        "libssl-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:50",
+      "has": "libcurl4-openssl-dev libpython3-dev libssl-dev",
+      "also_in": [
+        ".github/workflows/coverage.yml:23",
+        ".github/workflows/mypy.yml:23"
+      ],
+      "what": "Installs the headers pycurl is compiled with.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "mysql.service"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:38",
+      "has": "systemctl start mysql.service",
+      "what": "Starts MySQL for the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "systemctl",
+        "start",
+        "postgresql.service"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:42",
+      "has": "systemctl start postgresql.service",
+      "what": "Starts PostgreSQL for the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "-u",
+        "postgres",
+        "createuser",
+        "-s",
+        "runner"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:43",
+      "has": "createuser -s runner",
+      "what": "Creates the PostgreSQL user of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "build-essential",
+        "libffi-dev",
+        "libpq-dev",
+        "libmariadb-dev",
+        "libcurl4-openssl-dev",
+        "pkg-config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:14",
+      "has": "apt-get install -y build-essential",
+      "what": "Installs what the wheels of the image are compiled with.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "wheel",
+        "--wheel-dir",
+        "/wheels",
+        "apprise",
+        "gunicorn",
+        "mysqlclient",
+        "minio==7.2.20",
+        "psycopg[c]",
+        "-r",
+        "/tmp/requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:15",
+      "has": "pip wheel --wheel-dir /wheels",
+      "what": "Builds the wheels of the dependencies for the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "libcurl4t64",
+        "libpq5",
+        "libmariadb3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:32",
+      "has": "apt-get install -y libcurl4t64",
+      "what": "Installs the libraries the image runs with.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "--no-cache",
+        "/wheels/*"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:38",
+      "has": "pip install --no-cache /wheels/*",
+      "what": "Installs the wheels in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "venv",
+        ".venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:84",
+      "has": "python3 -m venv .venv",
+      "from_docs": true,
+      "what": "Creates the virtual environment for local use.",
+      "note": "The documentation runs it in the parent folder of the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "--wait-for-client",
+        "manage.py",
+        "runserver",
+        "--noreload"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "interface": "Web application",
+      "surface": "web",
+      "rests_on": [
+        "manage.py:13",
+        "README.md:132"
+      ],
+      "why": "debugpy is the documented way to attach to a Python program, and the development server is started by manage.py; --noreload keeps it in one process.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "debugpy"
+          ]
+        }
+      ],
+      "what": "Starts the development server waiting for a debugger.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "SECRET_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "hc/settings.py:69",
+      "required": false,
+      "default_in": "hc/settings.py:69",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:72",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tests.yml:58",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverage.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:47",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of the signatures, sessions and key hashes."
+    },
+    {
+      "name": "SECRET_KEY_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds SECRET_KEY."
+    },
+    {
+      "name": "METRICS_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:70",
+      "required": false,
+      "feature": "instance metrics endpoint",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key a caller of the metrics endpoint must send."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "hc/settings.py:71",
+      "required": false,
+      "default_in": "hc/settings.py:71",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:30",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:47",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Django's debug mode."
+    },
+    {
+      "name": "DEFAULT_FROM_EMAIL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:72",
+      "required": false,
+      "default_in": "hc/settings.py:72",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Sender of the e-mails."
+    },
+    {
+      "name": "SUPPORT_EMAIL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:73",
+      "required": false,
+      "feature": "support address shown to users",
+      "default_in": null,
+      "set_in": [],
+      "what": "Address users are told to write to."
+    },
+    {
+      "name": "USE_PAYMENTS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:74",
+      "required": false,
+      "feature": "pricing links",
+      "default_in": "hc/settings.py:74",
+      "set_in": [],
+      "what": "Shows the pricing and billing links."
+    },
+    {
+      "name": "REGISTRATION_OPEN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:75",
+      "required": false,
+      "default_in": "hc/settings.py:75",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether visitors can sign up."
+    },
+    {
+      "name": "ADMINS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:76",
+      "required": false,
+      "feature": "e-mails to the administrators",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:15",
+          "how": "empty"
+        }
+      ],
+      "what": "Addresses of the administrators."
+    },
+    {
+      "name": "SECURE_PROXY_SSL_HEADER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:79",
+      "required": false,
+      "feature": "detection of HTTPS behind a proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Header and value by which a reverse proxy says the request came over HTTPS."
+    },
+    {
+      "name": "USE_GZIP_MIDDLEWARE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:153",
+      "required": false,
+      "default_in": "hc/settings.py:153",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:54",
+          "how": "literal"
+        }
+      ],
+      "what": "Compresses the responses."
+    },
+    {
+      "name": "REMOTE_USER_HEADER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:161",
+      "required": false,
+      "feature": "sign-in through a reverse proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:56",
+          "how": "empty"
+        }
+      ],
+      "what": "Header that carries the e-mail of the person a proxy authenticated."
+    },
+    {
+      "name": "DB",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:221",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:18",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tests.yml:55",
+          "how": "variable"
+        }
+      ],
+      "what": "Database engine: postgres, mysql or mariadb; SQLite when it is another value or absent."
+    },
+    {
+      "name": "DB_HOST",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:225",
+      "required": false,
+      "default_in": "hc/settings.py:225",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the database."
+    },
+    {
+      "name": "DB_PORT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:226",
+      "required": false,
+      "default_in": "hc/settings.py:226",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the database."
+    },
+    {
+      "name": "DB_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:227",
+      "required": false,
+      "default_in": "hc/settings.py:227",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the database, or the path of the SQLite file."
+    },
+    {
+      "name": "DB_USER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:228",
+      "required": false,
+      "default_in": "hc/settings.py:228",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tests.yml:56",
+          "how": "variable"
+        }
+      ],
+      "what": "User of the database."
+    },
+    {
+      "name": "DB_PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "hc/settings.py:229",
+      "required": false,
+      "default_in": "hc/settings.py:229",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:22",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tests.yml:57",
+          "how": "variable"
+        }
+      ],
+      "what": "Password of the database; the default is empty, the compose system needs one."
+    },
+    {
+      "name": "DB_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds DB_PASSWORD."
+    },
+    {
+      "name": "DB_CONN_MAX_AGE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:230",
+      "required": false,
+      "default_in": "hc/settings.py:230",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:19",
+          "how": "literal"
+        }
+      ],
+      "what": "How long a PostgreSQL connection is kept."
+    },
+    {
+      "name": "DB_SSLMODE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:234",
+      "required": false,
+      "default_in": "hc/settings.py:234",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:24",
+          "how": "literal"
+        }
+      ],
+      "what": "TLS mode of the PostgreSQL connection."
+    },
+    {
+      "name": "DB_TARGET_SESSION_ATTRS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:236",
+      "required": false,
+      "default_in": "hc/settings.py:236",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Which PostgreSQL server of a cluster is accepted."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/docker-compose.yml:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker/docker-compose.yml:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Database the PostgreSQL image creates, from DB_NAME."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/docker-compose.yml:11",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker/docker-compose.yml:11",
+          "how": "reference"
+        }
+      ],
+      "what": "Password the PostgreSQL image sets, from DB_PASSWORD."
+    },
+    {
+      "name": "SITE_ROOT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:267",
+      "required": false,
+      "default_in": "hc/settings.py:267",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Public address of the instance; its path becomes the prefix of every route."
+    },
+    {
+      "name": "SITE_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:268",
+      "required": false,
+      "default_in": "hc/settings.py:268",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:76",
+          "how": "literal"
+        }
+      ],
+      "what": "Name shown on the pages and in the e-mails."
+    },
+    {
+      "name": "SITE_LOGO_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:269",
+      "required": false,
+      "feature": "custom logo",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:74",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of the logo."
+    },
+    {
+      "name": "MASTER_BADGE_LABEL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:270",
+      "required": false,
+      "default_in": "hc/settings.py:270",
+      "set_in": [],
+      "what": "Label of the badge of a whole project."
+    },
+    {
+      "name": "PING_ENDPOINT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:271",
+      "required": false,
+      "default_in": "hc/settings.py:271",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Address shown as the start of the ping addresses."
+    },
+    {
+      "name": "PING_EMAIL_DOMAIN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:272",
+      "required": false,
+      "default_in": "hc/settings.py:272",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Domain shown in the ping e-mail addresses."
+    },
+    {
+      "name": "PING_BODY_LIMIT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:273",
+      "required": false,
+      "default_in": "hc/settings.py:273",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:47",
+          "how": "literal"
+        }
+      ],
+      "what": "How many bytes of a ping body are kept."
+    },
+    {
+      "name": "ALLOWED_HOSTS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:281",
+      "required": false,
+      "default_in": "hc/settings.py:287",
+      "set_in": [],
+      "what": "Host names the server answers to; the host of SITE_ROOT when it is not set."
+    },
+    {
+      "name": "EMAIL_USE_VERIFICATION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:317",
+      "required": false,
+      "default_in": "hc/settings.py:317",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether an alert address must be verified."
+    },
+    {
+      "name": "EMAIL_MAIL_FROM_TMPL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:318",
+      "required": false,
+      "feature": "bounce handling",
+      "default_in": "hc/settings.py:318",
+      "set_in": [],
+      "what": "Template of the sender address that identifies a bounced message."
+    },
+    {
+      "name": "EMAIL_HOST",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:321",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:34",
+          "how": "empty"
+        }
+      ],
+      "what": "Mail server; without it no e-mail is sent and the sign-in by link is hidden."
+    },
+    {
+      "name": "EMAIL_PORT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:327",
+      "required": false,
+      "default_in": "hc/settings.py:327",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the mail server."
+    },
+    {
+      "name": "EMAIL_USE_TLS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:328",
+      "required": false,
+      "default_in": "hc/settings.py:328",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:38",
+          "how": "literal"
+        }
+      ],
+      "what": "STARTTLS with the mail server."
+    },
+    {
+      "name": "EMAIL_USE_SSL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:329",
+      "required": false,
+      "default_in": "hc/settings.py:329",
+      "set_in": [],
+      "what": "Implicit TLS with the mail server."
+    },
+    {
+      "name": "EMAIL_HOST_USER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:330",
+      "required": false,
+      "feature": "authenticated outgoing e-mail",
+      "default_in": "hc/settings.py:330",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:36",
+          "how": "empty"
+        }
+      ],
+      "what": "User of the mail server."
+    },
+    {
+      "name": "EMAIL_HOST_PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:331",
+      "required": false,
+      "feature": "authenticated outgoing e-mail",
+      "default_in": "hc/settings.py:331",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:35",
+          "how": "empty"
+        }
+      ],
+      "what": "Password of the mail server."
+    },
+    {
+      "name": "EMAIL_HOST_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds EMAIL_HOST_PASSWORD."
+    },
+    {
+      "name": "RP_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:339",
+      "required": false,
+      "feature": "security keys",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:59",
+          "how": "empty"
+        }
+      ],
+      "what": "Domain that security keys are bound to."
+    },
+    {
+      "name": "S3_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:343",
+      "required": false,
+      "feature": "ping bodies in object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:62",
+          "how": "empty"
+        }
+      ],
+      "what": "Access key of the object storage."
+    },
+    {
+      "name": "S3_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:344",
+      "required": false,
+      "feature": "ping bodies in object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:66",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret key of the object storage."
+    },
+    {
+      "name": "S3_SECRET_KEY_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds S3_SECRET_KEY."
+    },
+    {
+      "name": "S3_ENDPOINT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:345",
+      "required": false,
+      "feature": "ping bodies in object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:64",
+          "how": "empty"
+        }
+      ],
+      "what": "Host of the object storage."
+    },
+    {
+      "name": "S3_REGION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:346",
+      "required": false,
+      "feature": "ping bodies in object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:65",
+          "how": "empty"
+        }
+      ],
+      "what": "Region of the object storage."
+    },
+    {
+      "name": "S3_BUCKET",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:347",
+      "required": false,
+      "feature": "ping bodies in object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:63",
+          "how": "empty"
+        }
+      ],
+      "what": "Bucket; without it bodies stay in the database."
+    },
+    {
+      "name": "S3_TIMEOUT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:348",
+      "required": false,
+      "default_in": "hc/settings.py:348",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:67",
+          "how": "literal"
+        }
+      ],
+      "what": "Timeout of the object storage calls."
+    },
+    {
+      "name": "S3_SECURE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:349",
+      "required": false,
+      "default_in": "hc/settings.py:349",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:68",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTPS with the object storage."
+    },
+    {
+      "name": "STATSD_HOST",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:353",
+      "required": false,
+      "feature": "operational metrics",
+      "default_in": null,
+      "set_in": [],
+      "what": "StatsD host and port."
+    },
+    {
+      "name": "APPRISE_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:358",
+      "required": false,
+      "feature": "Apprise integration",
+      "default_in": "hc/settings.py:358",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:83",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Apprise integration on."
+    },
+    {
+      "name": "DISCORD_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:361",
+      "required": false,
+      "feature": "Discord integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:84",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the Discord application."
+    },
+    {
+      "name": "DISCORD_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:362",
+      "required": false,
+      "feature": "Discord integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:85",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of the Discord application."
+    },
+    {
+      "name": "DISCORD_CLIENT_SECRET_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds DISCORD_CLIENT_SECRET."
+    },
+    {
+      "name": "GITHUB_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:365",
+      "required": false,
+      "feature": "GitHub integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:86",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the GitHub App."
+    },
+    {
+      "name": "GITHUB_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:366",
+      "required": false,
+      "feature": "GitHub integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:87",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of the GitHub App."
+    },
+    {
+      "name": "GITHUB_CLIENT_SECRET_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds GITHUB_CLIENT_SECRET."
+    },
+    {
+      "name": "GITHUB_PRIVATE_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:367",
+      "required": false,
+      "feature": "GitHub integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:88",
+          "how": "empty"
+        }
+      ],
+      "what": "Private key that signs the requests of the GitHub App."
+    },
+    {
+      "name": "GITHUB_PRIVATE_KEY_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds GITHUB_PRIVATE_KEY."
+    },
+    {
+      "name": "GITHUB_PUBLIC_LINK",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:368",
+      "required": false,
+      "feature": "GitHub integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:89",
+          "how": "empty"
+        }
+      ],
+      "what": "Public page of the GitHub App."
+    },
+    {
+      "name": "MATRIX_HOMESERVER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:371",
+      "required": false,
+      "feature": "Matrix integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:91",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of the Matrix homeserver."
+    },
+    {
+      "name": "MATRIX_USER_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:372",
+      "required": false,
+      "feature": "Matrix integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:92",
+          "how": "empty"
+        }
+      ],
+      "what": "Matrix user that posts the alerts."
+    },
+    {
+      "name": "MATRIX_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:373",
+      "required": false,
+      "feature": "Matrix integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:90",
+          "how": "empty"
+        }
+      ],
+      "what": "Access token of that Matrix user."
+    },
+    {
+      "name": "MATRIX_ACCESS_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds MATRIX_ACCESS_TOKEN."
+    },
+    {
+      "name": "MATTERMOST_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:376",
+      "required": false,
+      "feature": "Mattermost integration",
+      "default_in": "hc/settings.py:376",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:93",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Mattermost integration off."
+    },
+    {
+      "name": "MSTEAMS_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:379",
+      "required": false,
+      "feature": "Microsoft Teams integration",
+      "default_in": "hc/settings.py:379",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:94",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Microsoft Teams integration off."
+    },
+    {
+      "name": "NTFY_SH_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:382",
+      "required": false,
+      "feature": "authenticated ntfy.sh messages",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:95",
+          "how": "empty"
+        }
+      ],
+      "what": "Token for ntfy.sh."
+    },
+    {
+      "name": "NTFY_SH_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds NTFY_SH_TOKEN."
+    },
+    {
+      "name": "OPSGENIE_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:385",
+      "required": false,
+      "feature": "Opsgenie integration",
+      "default_in": "hc/settings.py:385",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:96",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Opsgenie integration off."
+    },
+    {
+      "name": "PAGERTREE_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:388",
+      "required": false,
+      "feature": "PagerTree integration",
+      "default_in": "hc/settings.py:388",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:97",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the PagerTree integration off."
+    },
+    {
+      "name": "PD_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:391",
+      "required": false,
+      "feature": "PagerDuty integration",
+      "default_in": "hc/settings.py:391",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:99",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the PagerDuty integration off."
+    },
+    {
+      "name": "PD_APP_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:392",
+      "required": false,
+      "feature": "PagerDuty install redirect",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:98",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the PagerDuty application."
+    },
+    {
+      "name": "PROMETHEUS_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:395",
+      "required": false,
+      "feature": "Prometheus integration",
+      "default_in": "hc/settings.py:395",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:100",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Prometheus integration off."
+    },
+    {
+      "name": "PUSHOVER_API_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:398",
+      "required": false,
+      "feature": "Pushover integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:103",
+          "how": "empty"
+        }
+      ],
+      "what": "Token of the Pushover application."
+    },
+    {
+      "name": "PUSHOVER_API_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds PUSHOVER_API_TOKEN."
+    },
+    {
+      "name": "PUSHOVER_SUBSCRIPTION_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:399",
+      "required": false,
+      "feature": "Pushover integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:106",
+          "how": "empty"
+        }
+      ],
+      "what": "Subscription page of the Pushover application."
+    },
+    {
+      "name": "PUSHOVER_EMERGENCY_RETRY_DELAY",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:400",
+      "required": false,
+      "default_in": "hc/settings.py:400",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:105",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds between the repeats of an emergency message."
+    },
+    {
+      "name": "PUSHOVER_EMERGENCY_EXPIRATION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:401",
+      "required": false,
+      "default_in": "hc/settings.py:401",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:104",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds after which an emergency message stops repeating."
+    },
+    {
+      "name": "PUSHBULLET_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:404",
+      "required": false,
+      "feature": "Pushbullet integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:101",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the Pushbullet application."
+    },
+    {
+      "name": "PUSHBULLET_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:405",
+      "required": false,
+      "feature": "Pushbullet integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:102",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of the Pushbullet application."
+    },
+    {
+      "name": "PUSHBULLET_CLIENT_SECRET_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds PUSHBULLET_CLIENT_SECRET."
+    },
+    {
+      "name": "ROCKETCHAT_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:408",
+      "required": false,
+      "feature": "Rocket.Chat integration",
+      "default_in": "hc/settings.py:408",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:107",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Rocket.Chat integration off."
+    },
+    {
+      "name": "SHELL_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:411",
+      "required": false,
+      "feature": "Shell Command integration",
+      "default_in": "hc/settings.py:411",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:108",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Shell Command integration on."
+    },
+    {
+      "name": "SIGNAL_CLI_SOCKET",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:414",
+      "required": false,
+      "feature": "Signal integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:109",
+          "how": "empty"
+        }
+      ],
+      "what": "Socket of the signal-cli daemon: a path, or host and port."
+    },
+    {
+      "name": "SLACK_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:417",
+      "required": false,
+      "feature": "Add to Slack button",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:110",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the Slack application."
+    },
+    {
+      "name": "SLACK_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:418",
+      "required": false,
+      "feature": "Add to Slack button",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:111",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret of the Slack application."
+    },
+    {
+      "name": "SLACK_CLIENT_SECRET_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds SLACK_CLIENT_SECRET."
+    },
+    {
+      "name": "SLACK_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:419",
+      "required": false,
+      "feature": "Slack integration",
+      "default_in": "hc/settings.py:419",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:112",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Slack integration off."
+    },
+    {
+      "name": "SPIKE_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:422",
+      "required": false,
+      "feature": "Spike integration",
+      "default_in": "hc/settings.py:422",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:113",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Spike integration off."
+    },
+    {
+      "name": "TELEGRAM_BOT_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:425",
+      "required": false,
+      "feature": "Telegram integration",
+      "default_in": "hc/settings.py:425",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:114",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Telegram bot."
+    },
+    {
+      "name": "TELEGRAM_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:426",
+      "required": false,
+      "feature": "Telegram integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:115",
+          "how": "empty"
+        }
+      ],
+      "what": "Token of the Telegram bot."
+    },
+    {
+      "name": "TELEGRAM_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds TELEGRAM_TOKEN."
+    },
+    {
+      "name": "TWILIO_ACCOUNT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:429",
+      "required": false,
+      "feature": "phone calls, SMS and WhatsApp",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:117",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the Twilio account."
+    },
+    {
+      "name": "TWILIO_AUTH",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:430",
+      "required": false,
+      "feature": "phone calls, SMS and WhatsApp",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:118",
+          "how": "empty"
+        }
+      ],
+      "what": "Token of the Twilio account."
+    },
+    {
+      "name": "TWILIO_AUTH_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds TWILIO_AUTH."
+    },
+    {
+      "name": "TWILIO_FROM",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:431",
+      "required": false,
+      "feature": "phone calls, SMS and WhatsApp",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:119",
+          "how": "empty"
+        }
+      ],
+      "what": "Number calls and messages come from."
+    },
+    {
+      "name": "TWILIO_MESSAGING_SERVICE_SID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:432",
+      "required": false,
+      "feature": "WhatsApp, and SMS through a messaging service",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:120",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the Twilio messaging service."
+    },
+    {
+      "name": "TWILIO_USE_WHATSAPP",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:433",
+      "required": false,
+      "feature": "WhatsApp integration",
+      "default_in": "hc/settings.py:433",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:121",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the WhatsApp integration on."
+    },
+    {
+      "name": "WHATSAPP_DOWN_CONTENT_SID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:434",
+      "required": false,
+      "feature": "WhatsApp integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:124",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the message template for a check that is down."
+    },
+    {
+      "name": "WHATSAPP_UP_CONTENT_SID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:435",
+      "required": false,
+      "feature": "WhatsApp integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:125",
+          "how": "empty"
+        }
+      ],
+      "what": "Id of the message template for a check that is up."
+    },
+    {
+      "name": "TRELLO_APP_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:438",
+      "required": false,
+      "feature": "Trello integration",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:116",
+          "how": "empty"
+        }
+      ],
+      "what": "Key of the Trello application."
+    },
+    {
+      "name": "TRELLO_APP_KEY_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds TRELLO_APP_KEY."
+    },
+    {
+      "name": "VICTOROPS_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:441",
+      "required": false,
+      "feature": "Splunk On-Call integration",
+      "default_in": "hc/settings.py:441",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:122",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Splunk On-Call integration off."
+    },
+    {
+      "name": "WEBHOOKS_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:444",
+      "required": false,
+      "feature": "Webhook integration",
+      "default_in": "hc/settings.py:444",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:123",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Webhook integration off."
+    },
+    {
+      "name": "INTEGRATIONS_ALLOW_PRIVATE_IPS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:445",
+      "required": false,
+      "default_in": "hc/settings.py:445",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether integrations may call private addresses."
+    },
+    {
+      "name": "ZULIP_ENABLED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/settings.py:448",
+      "required": false,
+      "feature": "Zulip integration",
+      "default_in": "hc/settings.py:448",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:126",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Zulip integration off."
+    },
+    {
+      "name": "SMTPD_PORT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/run.sh:22",
+      "required": false,
+      "feature": "pings by e-mail",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:80",
+          "how": "empty"
+        }
+      ],
+      "what": "Port of the SMTP listener in the container; not started without it."
+    },
+    {
+      "name": "GUNICORN_WORKERS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:11",
+      "required": false,
+      "default_in": "docker/gunicorn.conf.py:11",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of web server processes."
+    },
+    {
+      "name": "UWSGI_PROCESSES",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:11",
+      "required": false,
+      "default_in": "docker/gunicorn.conf.py:11",
+      "set_in": [],
+      "what": "Older name of GUNICORN_WORKERS."
+    },
+    {
+      "name": "GUNICORN_PORT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:13",
+      "required": false,
+      "default_in": "docker/gunicorn.conf.py:13",
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the web server, also read by the health check."
+    },
+    {
+      "name": "LISTEN_IPV6",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:12",
+          "how": "empty"
+        }
+      ],
+      "what": "Listens on IPv6 too."
+    },
+    {
+      "name": "GUNICORN_DISABLE_LOGGING",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:18",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "docker/.env.example:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Turns the access log off."
+    },
+    {
+      "name": "UWSGI_DISABLE_LOGGING",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/gunicorn.conf.py:18",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Older name of GUNICORN_DISABLE_LOGGING."
+    },
+    {
+      "name": "DJANGO_SETTINGS_MODULE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": "manage.py:7",
+      "required": false,
+      "default_in": "manage.py:7",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "hc/wsgi.py:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Settings module of Django."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/coverage.yml:34",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverage.yml:34",
+          "how": "secret"
+        }
+      ],
+      "what": "Token the coverage upload identifies the repository with."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish_docker_image.yml:21",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish_docker_image.yml:21",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account of the published image."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish_docker_image.yml:22",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish_docker_image.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of that Docker Hub account."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "templates/accounts/login.html:73",
+      "has": "login-form",
+      "checked_at": "hc/accounts/backends.py:59",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "hc/accounts/management/commands/createsuperuser.py:85",
+        "documented_in": "README.md:117"
+      },
+      "needed_for": [
+        "Sign-in with a password",
+        "Check creation",
+        "Integration set-up with a form"
+      ],
+      "what": "E-mail and password, with the superuser that createsuperuser creates."
+    },
+    {
+      "interface": "Administration panel",
+      "unit": ".",
+      "method": "form",
+      "at": "hc/urls.py:16",
+      "has": "admin/login/",
+      "checked_at": "hc/accounts/backends.py:59",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "hc/accounts/management/commands/createsuperuser.py:88",
+        "documented_in": "README.md:117"
+      },
+      "needed_for": [
+        "Sign-in as another user",
+        "Report sent by hand",
+        "Account deletion scheduling",
+        "Log record review"
+      ],
+      "what": "The same sign-in page, for an account with the superuser flag."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "token",
+      "at": "templates/accounts/login.html:59",
+      "has": "Email Me a Link",
+      "checked_at": "hc/accounts/models.py:142",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:236"
+      },
+      "needed_for": [
+        "Sign-in link request",
+        "Sign-in with an e-mailed link",
+        "Account sign-up"
+      ],
+      "what": "A one-time link sent by e-mail, to an account a visitor opens with the Sign Up dialog; it needs a mail server (EMAIL_HOST)."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "templates/accounts/login.html:73",
+      "has": "login-form",
+      "checked_at": "hc/accounts/backends.py:59",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "hc/test.py:31",
+        "user": "alice"
+      },
+      "needed_for": [
+        "tests of ."
+      ],
+      "what": "Alice, the account the tests create: owner of a project with a team."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "templates/accounts/login.html:73",
+      "has": "login-form",
+      "checked_at": "hc/accounts/backends.py:59",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "hc/test.py:45",
+        "user": "bob"
+      },
+      "needed_for": [
+        "tests of ."
+      ],
+      "what": "Bob, the account the tests create: a member of Alice's team."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "templates/accounts/login.html:73",
+      "has": "login-form",
+      "checked_at": "hc/accounts/backends.py:59",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "hc/test.py:61",
+        "user": "charlie"
+      },
+      "needed_for": [
+        "tests of ."
+      ],
+      "what": "Charlie, the account the tests create: no access to Alice's project."
+    },
+    {
+      "interface": "Two-factor Authentication",
+      "unit": ".",
+      "method": "token",
+      "at": "templates/accounts/login_totp.html:8",
+      "has": "Two-factor Authentication",
+      "checked_at": "hc/accounts/views.py:911",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:769"
+      },
+      "needed_for": [
+        "Second factor verification with an authenticator code"
+      ],
+      "what": "The code of an authenticator app, for an account that set one up."
+    },
+    {
+      "interface": "Two-factor Authentication",
+      "unit": ".",
+      "method": "certificate",
+      "at": "templates/accounts/login_webauthn.html:31",
+      "has": "Waiting for security key",
+      "checked_at": "hc/accounts/views.py:859",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:744"
+      },
+      "needed_for": [
+        "Second factor verification with a security key"
+      ],
+      "what": "A challenge signed by a security key, for an account that registered one; it needs RP_ID."
+    },
+    {
+      "interface": "Enter a Confirmation Code",
+      "unit": ".",
+      "method": "token",
+      "at": "templates/accounts/sudo.html:7",
+      "has": "Enter a Confirmation Code",
+      "checked_at": "hc/accounts/decorators.py:41",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/decorators.py:49"
+      },
+      "needed_for": [
+        "Password change",
+        "E-mail address change",
+        "Security key registration",
+        "Security key removal",
+        "Authenticator app set-up",
+        "Authenticator app removal",
+        "Account closing"
+      ],
+      "what": "A code sent by e-mail to the signed-in person before a sensitive change; it needs a mail server (EMAIL_HOST)."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "external provider",
+      "at": "hc/accounts/middleware.py:49",
+      "has": "REMOTE_USER_HEADER",
+      "checked_at": "hc/accounts/backends.py:88",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "hc/accounts/backends.py:90"
+      },
+      "external": "Identity-aware reverse proxy",
+      "needed_for": [
+        "Sign-in through a trusted header"
+      ],
+      "what": "The e-mail address a trusted proxy puts in a header; the account is created when there is none."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "api key",
+      "at": "hc/api/decorators.py:49",
+      "has": "X-Api-Key",
+      "checked_at": "hc/api/decorators.py:59",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:390"
+      },
+      "needed_for": [
+        "Check listing over the API",
+        "Check creation and update over the API",
+        "Check removal over the API",
+        "Check pause over the API",
+        "Check resume over the API",
+        "Event history over the API",
+        "Integration and badge listing over the API"
+      ],
+      "what": "The key of a project, read-write or read-only, that a person creates in Project Settings."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "api key",
+      "at": "hc/api/decorators.py:49",
+      "has": "X-Api-Key",
+      "checked_at": "hc/api/decorators.py:59",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "hc/test.py:35"
+      },
+      "needed_for": [
+        "tests of ."
+      ],
+      "what": "The API key of the project the tests create for Alice."
+    },
+    {
+      "interface": "Status dashboard",
+      "unit": ".",
+      "method": "api key",
+      "at": "templates/front/dashboard.html:207",
+      "has": "X-Api-Key",
+      "checked_at": "hc/api/decorators.py:82",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:392"
+      },
+      "needed_for": [
+        "Wall dashboard refresh"
+      ],
+      "what": "The read-only key of a project, in the fragment of the address."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "token",
+      "at": "hc/integrations/prometheus/views.py:41",
+      "has": "Authorization",
+      "checked_at": "hc/integrations/prometheus/views.py:50",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:392"
+      },
+      "needed_for": [
+        "Prometheus scrape"
+      ],
+      "what": "The read-only key of a project, as a bearer token or in the address."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "api key",
+      "at": "hc/api/views.py:876",
+      "has": "X-Metrics-Key",
+      "checked_at": "hc/api/views.py:877",
+      "account": {
+        "from": "none",
+        "env": [
+          "METRICS_KEY"
+        ],
+        "at": "hc/settings.py:70"
+      },
+      "needed_for": [
+        "Instance metrics reading"
+      ],
+      "what": "The key of the instance metrics, set by METRICS_KEY; without the variable the address is closed."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "no test drives the Web application or the Administration panel in a browser",
+      "why": "the tests use Django's test client; no Selenium, Playwright or live server test is in the repository."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py); coveralls --service=github (.github/workflows/coverage.yml:32); the image build and push of publish_docker_image.yml (an action, no command words); ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275) and pruneobjects (README.md:288), settelegramwebhook (README.md:480); docker compose stop and the upgrade of the PostgreSQL volume (docker/README.md:145 to 158)",
+      "why": "type check, coverage upload, release and maintenance are none of the five kinds."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "the words that run populate_searchdb, pygmentize, prunepingsslow, sendinactivitynotices, senddeletionscheduled, sendflappingnotices, sendlogs and submitchallenge",
+      "why": "they are management commands of the project and no script, workflow or documentation page that was read writes their command line (submitchallenge is written in the text of an e-mail, hc/api/models.py:1097)."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "the port of the SMTP listener in the container",
+      "why": "it is the value of SMTPD_PORT, which the template leaves empty; outside the container the command's own default is in hc/api/management/commands/smtpd.py:135."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "the default of SECRET_KEY (hc/settings.py:69)",
+      "why": "a value is written in the code."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "SECRET_KEY in front of the collectstatic and compress commands (docker/Dockerfile:47, docker/Dockerfile:48)",
+      "why": "a value is written in the Dockerfile, for the build only."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "SECRET_KEY of the test and coverage jobs (.github/workflows/tests.yml:58, .github/workflows/coverage.yml:29) and one database password of the matrix (.github/workflows/tests.yml:24)",
+      "why": "the values are written in the workflows; the other two database passwords of the matrix are empty."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "the values of DB_PASSWORD and SECRET_KEY in the template (docker/.env.example:22, docker/.env.example:72)",
+      "why": "the template gives both a value to start from."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "the passwords of the three accounts of the tests (hc/test.py:32, hc/test.py:46, hc/test.py:62) and the API key of their project (hc/test.py:35)",
+      "why": "they are written in the base class of the tests."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "a local start of the Discord, GitHub, Matrix, PagerDuty install, Pushbullet, Pushover, Add to Slack, Telegram, Trello, Twilio and Signal integrations",
+      "why": "each is hidden until the keys of an account at the service, or a signal-cli daemon, are configured; the tests need none."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "variables of the documentation only: PYCURL_VERSION, OPENSSL_LOCATION, PYCURL_SSL_LIBRARY, LDFLAGS, CPPFLAGS (README.md:103 to 107)",
+      "why": "they are for compiling pycurl on macOS and nothing of the project reads them, so environment does not list them."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "settings given by hc/local_settings.py",
+      "why": "an optional untracked file that can override any setting (hc/settings.py:451); only its example is in the repository."
+    }
+  ]
+}

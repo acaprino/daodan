@@ -30,8 +30,10 @@
         "tikv-jemallocator"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules."
+      "description": "Line-oriented search tool (the rg binary) that recursively searches directories for a regex pattern while respecting gitignore rules.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "grep-cli",
@@ -55,8 +57,10 @@
         "termcolor"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling)."
+      "description": "Utilities for search-oriented command line applications (output coloring, decompression, hostname, stdin and pattern handling).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "globset",
@@ -83,8 +87,10 @@
         "serde"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Cross-platform glob matching that matches a path against many globs at once."
+      "description": "Cross-platform glob matching that matches a path against many globs at once.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep",
@@ -108,8 +114,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli)."
+      "description": "Facade crate re-exporting ripgrep's search libraries (matcher, regex, pcre2, searcher, printer, cli).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ignore",
@@ -135,8 +143,10 @@
         "walkdir"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Fast recursive directory iterator that respects gitignore, ignore files and file type filters."
+      "description": "Fast recursive directory iterator that respects gitignore, ignore files and file type filters.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep-matcher",
@@ -160,8 +170,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Trait interface for regular expression matchers used by the search libraries."
+      "description": "Trait interface for regular expression matchers used by the search libraries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep-pcre2",
@@ -185,8 +197,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "PCRE2 implementation of the grep-matcher interface."
+      "description": "PCRE2 implementation of the grep-matcher interface.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep-printer",
@@ -212,8 +226,10 @@
         "termcolor"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Printers of search results in standard grep-like, summary and JSON formats."
+      "description": "Printers of search results in standard grep-like, summary and JSON formats.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep-regex",
@@ -238,8 +254,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Rust regex-based implementation of the grep-matcher interface."
+      "description": "Rust regex-based implementation of the grep-matcher interface.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "grep-searcher",
@@ -265,8 +283,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink."
+      "description": "Line-oriented searcher that runs a matcher over files, memory maps or readers and reports matches to a sink.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "fuzz",
@@ -285,118 +305,138 @@
         "rust"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching."
+      "description": "cargo-fuzz harness with a libFuzzer target exercising globset's glob parsing and matching.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "ripgrep",
       "to": "grep",
-      "kind": "cargo-dependency",
-      "declared_in": "Cargo.toml:57"
+      "kind": "dependency",
+      "declared_in": "Cargo.toml:57",
+      "via": "cargo-dependency"
     },
     {
       "from": "ripgrep",
       "to": "ignore",
-      "kind": "cargo-dependency",
-      "declared_in": "Cargo.toml:58"
+      "kind": "dependency",
+      "declared_in": "Cargo.toml:58",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-cli",
       "to": "globset",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep",
       "to": "grep-cli",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep",
       "to": "grep-matcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep",
       "to": "grep-pcre2",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "grep",
       "to": "grep-printer",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep",
       "to": "grep-regex",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep",
       "to": "grep-searcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/grep/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/grep/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "ignore",
       "to": "globset",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/ignore/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/ignore/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-pcre2",
       "to": "grep-matcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/pcre2/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/pcre2/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-printer",
       "to": "grep-matcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/printer/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/printer/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-printer",
       "to": "grep-searcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/printer/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/printer/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-printer",
       "to": "grep-regex",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "crates/printer/Cargo.toml"
+      "kind": "dev-dependency",
+      "declared_in": "crates/printer/Cargo.toml",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "grep-regex",
       "to": "grep-matcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/regex/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/regex/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-searcher",
       "to": "grep-matcher",
-      "kind": "cargo-dependency",
-      "declared_in": "crates/searcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "crates/searcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "grep-searcher",
       "to": "grep-regex",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "crates/searcher/Cargo.toml"
+      "kind": "dev-dependency",
+      "declared_in": "crates/searcher/Cargo.toml",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "fuzz",
       "to": "globset",
-      "kind": "cargo-dependency",
-      "declared_in": "fuzz/Cargo.toml:12"
+      "kind": "dependency",
+      "declared_in": "fuzz/Cargo.toml:12",
+      "via": "cargo-dependency"
     }
   ],
   "externals": [

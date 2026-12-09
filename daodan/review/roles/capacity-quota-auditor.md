@@ -22,6 +22,8 @@ Prove that admitted work exceeds the effective bound or required fairness/capaci
 
 Read workload, replicas, concurrency topology, queue/pool sizes, downstream capacity, quota identities/windows and upstream/provider enforcement.
 
+Load only applicable sections of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/security.md` (such as outbound credential churn and resource exhaustion); taxonomy patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - Trace admission through producer, queue, workers and downstream; multiply replicas, request parallelism, nested pools, pagination, recursion, retries and scheduler overlap.

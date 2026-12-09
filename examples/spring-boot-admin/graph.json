@@ -53,8 +53,10 @@
         "flatten-maven-plugin"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven aggregator of Spring Boot Admin: lists the modules and holds the shared build, formatting and release configuration."
+      "description": "Maven aggregator of Spring Boot Admin: lists the modules and holds the shared build, formatting and release configuration.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-build",
@@ -78,8 +80,10 @@
         "spring-cloud"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven parent of the Spring Boot Admin modules with the shared plugin and dependency management."
+      "description": "Maven parent of the Spring Boot Admin modules with the shared plugin and dependency management.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-dependencies",
@@ -102,8 +106,10 @@
         "bom"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Bill of materials that pins the versions of the Spring Boot Admin artifacts."
+      "description": "Bill of materials that pins the versions of the Spring Boot Admin artifacts.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-server",
@@ -138,13 +144,15 @@
         "spring-mail",
         "httpclient5",
         "lombok",
-        "junit5",
+        "junit",
         "wiremock",
         "testcontainers"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Spring Boot Admin server library: instance registry, status polling, event store, notifiers and the REST API that an application enables with @EnableAdminServer."
+      "description": "The Spring Boot Admin server library: instance registry, status polling, event store, notifiers and the REST API that an application enables with @EnableAdminServer.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-server-ui",
@@ -184,11 +192,13 @@
         "thymeleaf",
         "frontend-maven-plugin",
         "lombok",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Jar that packages the admin web UI and its Spring configuration (templates, resources, UI extensions) into the admin server."
+      "description": "Jar that packages the admin web UI and its Spring configuration (templates, resources, UI extensions) into the admin server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "spring-boot-admin-server-ui",
@@ -231,7 +241,7 @@
         "vite",
         "vitest",
         "primevue",
-        "tailwindcss",
+        "tailwind",
         "rxjs",
         "axios",
         "d3",
@@ -242,8 +252,12 @@
         "prettier"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The Vue 3 single-page admin UI that shows the registered applications, their health, metrics, logs and actuator endpoints."
+      "description": "The Vue 3 single-page admin UI that shows the registered applications, their health, metrics, logs and actuator endpoints.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "de.codecentric:spring-boot-admin-server-cloud",
@@ -272,11 +286,13 @@
         "spring-cloud-netflix-eureka",
         "spring-cloud-kubernetes",
         "project-reactor",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Spring Cloud discovery support for the admin server: registers instances found through a DiscoveryClient (Eureka, Consul, Kubernetes)."
+      "description": "Spring Cloud discovery support for the admin server: registers instances found through a DiscoveryClient (Eureka, Consul, Kubernetes).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-server-mcp",
@@ -304,12 +320,14 @@
         "spring-webflux",
         "project-reactor",
         "lombok",
-        "junit5",
+        "junit",
         "wiremock"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Model Context Protocol server for the admin server that exposes registered instances and their health as MCP tools."
+      "description": "Model Context Protocol server for the admin server that exposes registered instances and their health as MCP tools.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-client",
@@ -339,12 +357,14 @@
         "spring-webmvc",
         "spring-webflux",
         "lombok",
-        "junit5",
+        "junit",
         "wiremock"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Client library that registers a Spring Boot application with the admin server."
+      "description": "Client library that registers a Spring Boot application with the admin server.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-starter-server",
@@ -367,8 +387,10 @@
         "spring-boot-starter"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Starter POM that pulls in the admin server and its UI, with no code of its own."
+      "description": "Starter POM that pulls in the admin server and its UI, with no code of its own.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-starter-server-mcp",
@@ -393,8 +415,10 @@
         "mcp"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Starter POM that pulls in the admin MCP server, with no code of its own."
+      "description": "Starter POM that pulls in the admin MCP server, with no code of its own.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-starter-client",
@@ -417,8 +441,10 @@
         "spring-boot-starter"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Starter POM that pulls in the admin client, with no code of its own."
+      "description": "Starter POM that pulls in the admin client, with no code of its own.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-docs",
@@ -452,8 +478,10 @@
         "spring-configuration-property-documenter"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Maven module that builds the documentation site and the configuration property reference."
+      "description": "Maven module that builds the documentation site and the configuration property reference.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "site",
@@ -481,8 +509,10 @@
         "dotenv"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The Docusaurus documentation site of Spring Boot Admin."
+      "description": "The Docusaurus documentation site of Spring Boot Admin.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "spring-boot-admin-e2e",
@@ -502,8 +532,10 @@
         "prettier"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end smoke tests of the admin UI and server, run against the packaged servlet sample."
+      "description": "Playwright end-to-end smoke tests of the admin UI and server, run against the packaged servlet sample.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-samples",
@@ -525,8 +557,10 @@
         "maven"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven parent of the sample applications."
+      "description": "Maven parent of the sample applications.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-custom-ui",
@@ -559,8 +593,10 @@
         "frontend-maven-plugin"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample jar that packages a custom UI extension for the admin server."
+      "description": "Sample jar that packages a custom UI extension for the admin server.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "spring-boot-admin-sample-custom-ui",
@@ -580,8 +616,10 @@
         "vite"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Vue sources of the sample custom UI extension, built with Vite."
+      "description": "Vue sources of the sample custom UI extension, built with Vite.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-servlet",
@@ -614,11 +652,13 @@
         "hsqldb",
         "jolokia",
         "cyclonedx",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample servlet application that runs the admin server with security, notifications and a client registered to itself."
+      "description": "Sample servlet application that runs the admin server with security, notifications and a client registered to itself.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-reactive",
@@ -644,11 +684,13 @@
         "spring-boot",
         "spring-webflux",
         "spring-security",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample WebFlux application that runs the admin server."
+      "description": "Sample WebFlux application that runs the admin server.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-war",
@@ -678,8 +720,10 @@
         "war"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server packaged as a war for a servlet container."
+      "description": "Sample admin server packaged as a war for a servlet container.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-hazelcast",
@@ -706,11 +750,13 @@
         "spring-webmvc",
         "spring-security",
         "hazelcast",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server clustered with Hazelcast."
+      "description": "Sample admin server clustered with Hazelcast.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-mcp",
@@ -739,8 +785,10 @@
         "spring-cloud"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server with the MCP server alongside the web UI."
+      "description": "Sample admin server with the MCP server alongside the web UI.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-eureka",
@@ -775,11 +823,13 @@
         "spring-cloud-netflix-eureka",
         "docker",
         "docker-compose",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server that discovers applications through Eureka."
+      "description": "Sample admin server that discovers applications through Eureka.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-consul",
@@ -807,11 +857,13 @@
         "spring-security",
         "spring-cloud-consul",
         "docker-compose",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server that discovers applications through Consul."
+      "description": "Sample admin server that discovers applications through Consul.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-zookeeper",
@@ -839,11 +891,13 @@
         "spring-security",
         "spring-cloud-zookeeper",
         "docker-compose",
-        "junit5"
+        "junit"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample admin server that discovers applications through ZooKeeper."
+      "description": "Sample admin server that discovers applications through ZooKeeper.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
@@ -871,238 +925,278 @@
         "lombok"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Sample servlet admin server built as a GraalVM native image."
+      "description": "Sample servlet admin server built as a GraalVM native image.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "de.codecentric:spring-boot-admin-dependencies",
       "to": "de.codecentric:spring-boot-admin",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-dependencies/pom.xml:29"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-dependencies/pom.xml:29",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-build",
       "to": "de.codecentric:spring-boot-admin-dependencies",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-build/pom.xml:29"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-build/pom.xml:29",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-server/pom.xml:27"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-server/pom.xml:27",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-ui",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-server-ui/pom.xml:27"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-server-ui/pom.xml:27",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-ui",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-server-ui/pom.xml:48"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-server-ui/pom.xml:48",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-ui",
       "to": "spring-boot-admin-server-ui",
-      "kind": "frontend-maven-plugin-build",
-      "declared_in": "spring-boot-admin-server-ui/pom.xml:224"
+      "kind": "embeds",
+      "declared_in": "spring-boot-admin-server-ui/pom.xml:224",
+      "via": "frontend-maven-plugin-build"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-cloud",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-server-cloud/pom.xml:27"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-server-cloud/pom.xml:27",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-cloud",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-server-cloud/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-server-cloud/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-mcp",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-server-mcp/pom.xml:27"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-server-mcp/pom.xml:27",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-server-mcp",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-server-mcp/pom.xml:49"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-server-mcp/pom.xml:49",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-client",
       "to": "de.codecentric:spring-boot-admin-build",
-      "kind": "maven-parent",
-      "declared_in": "spring-boot-admin-client/pom.xml:27"
+      "kind": "workspace-member",
+      "declared_in": "spring-boot-admin-client/pom.xml:27",
+      "via": "maven-parent"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-starter-server/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-server/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server",
       "to": "de.codecentric:spring-boot-admin-server-ui",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-starter-server/pom.xml:41"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-server/pom.xml:41",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server",
       "to": "de.codecentric:spring-boot-admin-server-cloud",
-      "kind": "maven-profile-dependency",
-      "declared_in": "spring-boot-admin-starter-server/pom.xml:56"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-server/pom.xml:56",
+      "via": "maven-profile-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server-mcp",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-server-mcp",
       "to": "de.codecentric:spring-boot-admin-server-mcp",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:41"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:41",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-starter-client",
       "to": "de.codecentric:spring-boot-admin-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-starter-client/pom.xml:36"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-starter-client/pom.xml:36",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-docs",
       "to": "site",
-      "kind": "frontend-maven-plugin-build",
-      "declared_in": "spring-boot-admin-docs/pom.xml:42"
+      "kind": "embeds",
+      "declared_in": "spring-boot-admin-docs/pom.xml:42",
+      "via": "frontend-maven-plugin-build"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-custom-ui",
       "to": "spring-boot-admin-sample-custom-ui",
-      "kind": "frontend-maven-plugin-build",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:41"
+      "kind": "embeds",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:41",
+      "via": "frontend-maven-plugin-build"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-servlet",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:41"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:41",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-servlet",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:61"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:61",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-servlet",
       "to": "de.codecentric:spring-boot-admin-sample-custom-ui",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-reactive",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-reactive",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:45"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:45",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-war",
       "to": "de.codecentric:spring-boot-admin-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:56"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:56",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-war",
       "to": "de.codecentric:spring-boot-admin-server-ui",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:60"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:60",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-war",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:52"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:52",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-hazelcast",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:45"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:45",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-hazelcast",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:49"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:49",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-mcp",
       "to": "de.codecentric:spring-boot-admin-starter-server-mcp",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:50"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:50",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-mcp",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:55"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:55",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-mcp",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:60"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:60",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-eureka",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml:37"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml:37",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-consul",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:45"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:45",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-zookeeper",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:44"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:44",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
       "to": "de.codecentric:spring-boot-admin-starter-server",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:44"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:44",
+      "via": "maven-dependency"
     },
     {
       "from": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
       "to": "de.codecentric:spring-boot-admin-starter-client",
-      "kind": "maven-dependency",
-      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:48"
+      "kind": "dependency",
+      "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:48",
+      "via": "maven-dependency"
     },
     {
       "from": "spring-boot-admin-e2e",
       "to": "de.codecentric:spring-boot-admin-sample-servlet",
-      "kind": "e2e-target",
-      "declared_in": "spring-boot-admin-e2e/playwright.config.ts:11"
+      "kind": "tests",
+      "declared_in": "spring-boot-admin-e2e/playwright.config.ts:11",
+      "via": "e2e-target"
     }
   ],
   "externals": [

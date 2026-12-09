@@ -33,13 +33,15 @@
         "terraform",
         "cloud-build",
         "cloud-deploy",
-        "github-actions",
+        "github.actions",
         "make",
         "bash"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services."
+      "description": "Maven aggregator and repository root with the Makefile, Skaffold, Kubernetes manifests and Terraform that build and deploy the services.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "frontend",
@@ -83,8 +85,12 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Flask web front end of the bank: login, signup, balance, transaction history, deposits and payments, calling the backend services with a signed JWT."
+      "description": "Flask web front end of the bank: login, signup, balance, transaction history, deposits and payments, calling the backend services with a signed JWT.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "userservice",
@@ -134,8 +140,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db."
+      "description": "Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "contacts",
@@ -185,8 +193,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Flask REST service that stores and lists each user's payment contacts in accounts-db."
+      "description": "Flask REST service that stores and lists each user's payment contacts in accounts-db.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "accounts-db",
@@ -214,8 +224,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "PostgreSQL image with the schema and demo data of user accounts and contacts."
+      "description": "PostgreSQL image with the schema and demo data of user accounts and contacts.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "balancereader",
@@ -251,7 +263,7 @@
         "lettuce",
         "java-jwt",
         "jib",
-        "junit5",
+        "junit",
         "mockito",
         "checkstyle",
         "jacoco",
@@ -260,8 +272,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot service that serves account balances from a cache of the ledger."
+      "description": "Spring Boot service that serves account balances from a cache of the ledger.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ledgerwriter",
@@ -297,7 +311,7 @@
         "lettuce",
         "java-jwt",
         "jib",
-        "junit5",
+        "junit",
         "mockito",
         "checkstyle",
         "jacoco",
@@ -306,8 +320,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot service that validates and writes deposits and payments to the ledger."
+      "description": "Spring Boot service that validates and writes deposits and payments to the ledger.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "transactionhistory",
@@ -343,7 +359,7 @@
         "lettuce",
         "java-jwt",
         "jib",
-        "junit5",
+        "junit",
         "mockito",
         "checkstyle",
         "jacoco",
@@ -352,8 +368,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot service that serves each account's transaction history from a cache of the ledger."
+      "description": "Spring Boot service that serves each account's transaction history from a cache of the ledger.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ledger-db",
@@ -381,8 +399,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "PostgreSQL image with the schema and demo transactions of the ledger."
+      "description": "PostgreSQL image with the schema and demo transactions of the ledger.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ledgermonolith",
@@ -417,7 +437,7 @@
         "lettuce",
         "java-jwt",
         "jib",
-        "junit5",
+        "junit",
         "mockito",
         "checkstyle",
         "jacoco",
@@ -428,8 +448,10 @@
         "gce"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment."
+      "description": "Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "loadgenerator",
@@ -458,8 +480,10 @@
         "skaffold"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Locust load generator that plays bank users against the front end, run headless from its container."
+      "description": "Locust load generator that plays bank users against the front end, run headless from its container.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": null,
@@ -487,76 +511,89 @@
         "skaffold"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Cypress end-to-end tests of the front end, run in a container against a deployed environment."
+      "description": "Cypress end-to-end tests of the front end, run in a container against a deployed environment.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "bank-of-anthos",
       "to": "ledgerwriter",
-      "kind": "maven-module",
-      "declared_in": "pom.xml:29"
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:29",
+      "via": "maven-module"
     },
     {
       "from": "bank-of-anthos",
       "to": "transactionhistory",
-      "kind": "maven-module",
-      "declared_in": "pom.xml:30"
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:30",
+      "via": "maven-module"
     },
     {
       "from": "bank-of-anthos",
       "to": "balancereader",
-      "kind": "maven-module",
-      "declared_in": "pom.xml:31"
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:31",
+      "via": "maven-module"
     },
     {
       "from": "bank-of-anthos",
       "to": "ledgermonolith",
-      "kind": "maven-module",
-      "declared_in": "pom.xml:32"
+      "kind": "workspace-member",
+      "declared_in": "pom.xml:32",
+      "via": "maven-module"
     },
     {
       "from": "bank-of-anthos",
       "to": "frontend",
-      "kind": "skaffold-requires",
-      "declared_in": "skaffold.yaml:27"
+      "kind": "config",
+      "declared_in": "skaffold.yaml:27",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": "contacts",
-      "kind": "skaffold-requires",
-      "declared_in": "src/accounts/skaffold.yaml:25"
+      "kind": "config",
+      "declared_in": "src/accounts/skaffold.yaml:25",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": "userservice",
-      "kind": "skaffold-requires",
-      "declared_in": "src/accounts/skaffold.yaml:28"
+      "kind": "config",
+      "declared_in": "src/accounts/skaffold.yaml:28",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": "loadgenerator",
-      "kind": "skaffold-requires",
-      "declared_in": "skaffold.yaml:30"
+      "kind": "config",
+      "declared_in": "skaffold.yaml:30",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": "accounts-db",
-      "kind": "skaffold-requires",
-      "declared_in": "skaffold.yaml:33"
+      "kind": "config",
+      "declared_in": "skaffold.yaml:33",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": "ledger-db",
-      "kind": "skaffold-requires",
-      "declared_in": "skaffold.yaml:36"
+      "kind": "config",
+      "declared_in": "skaffold.yaml:36",
+      "via": "skaffold-requires"
     },
     {
       "from": "bank-of-anthos",
       "to": ".github/workflows/ui-tests",
-      "kind": "skaffold-verify",
-      "declared_in": "skaffold-e2e.yaml:21"
+      "kind": "config",
+      "declared_in": "skaffold-e2e.yaml:21",
+      "via": "skaffold-verify"
     },
     {
       "from": "frontend",
@@ -591,8 +628,9 @@
     {
       "from": "frontend",
       "to": "ledgermonolith",
-      "kind": "http-optional",
-      "declared_in": "src/ledgermonolith/config.yaml:31"
+      "kind": "http",
+      "declared_in": "src/ledgermonolith/config.yaml:31",
+      "via": "http-optional"
     },
     {
       "from": "ledgerwriter",
@@ -609,44 +647,51 @@
     {
       "from": ".github/workflows/ui-tests",
       "to": "frontend",
-      "kind": "http-e2e",
-      "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36"
+      "kind": "http",
+      "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36",
+      "via": "http-e2e"
     },
     {
       "from": "userservice",
       "to": "accounts-db",
-      "kind": "sql",
-      "declared_in": "src/accounts/userservice/userservice.py:245"
+      "kind": "database",
+      "declared_in": "src/accounts/userservice/userservice.py:245",
+      "via": "sql"
     },
     {
       "from": "contacts",
       "to": "accounts-db",
-      "kind": "sql",
-      "declared_in": "src/accounts/contacts/contacts.py:220"
+      "kind": "database",
+      "declared_in": "src/accounts/contacts/contacts.py:220",
+      "via": "sql"
     },
     {
       "from": "balancereader",
       "to": "ledger-db",
-      "kind": "sql",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+      "kind": "database",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "via": "sql"
     },
     {
       "from": "ledgerwriter",
       "to": "ledger-db",
-      "kind": "sql",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+      "kind": "database",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "via": "sql"
     },
     {
       "from": "transactionhistory",
       "to": "ledger-db",
-      "kind": "sql",
-      "declared_in": "kubernetes-manifests/ledger-db.yaml:21"
+      "kind": "database",
+      "declared_in": "kubernetes-manifests/ledger-db.yaml:21",
+      "via": "sql"
     },
     {
       "from": "ledgermonolith",
       "to": "ledger-db",
-      "kind": "sql",
-      "declared_in": "src/ledgermonolith/scripts/build-artifacts.sh:49"
+      "kind": "database",
+      "declared_in": "src/ledgermonolith/scripts/build-artifacts.sh:49",
+      "via": "sql"
     }
   ],
   "externals": [

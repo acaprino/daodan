@@ -42,5 +42,17 @@
  ],
  "cases": [
   "saas-service"
+ ],
+ "units": [
+  {
+   "name": "astro-paper-v6",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

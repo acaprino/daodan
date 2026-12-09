@@ -43,8 +43,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Client-side SolidJS Hacker News reader built with Rollup and served as static assets by a Cloudflare Worker."
+      "description": "Client-side SolidJS Hacker News reader built with Rollup and served as static assets by a Cloudflare Worker.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

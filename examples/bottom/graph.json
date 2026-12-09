@@ -94,11 +94,15 @@
         "cargo-wix",
         "wix",
         "cross",
-        "github-actions"
+        "github.actions"
       ],
       "runnable": true,
-      "type": "tui",
-      "description": "Cross-platform terminal system and process monitor (btm) built on Ratatui and Crossterm."
+      "description": "Cross-platform terminal system and process monitor (btm) built on Ratatui and Crossterm.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "schema_gen",
@@ -127,8 +131,10 @@
         "anyhow"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Internal Rust helper that generates the JSON Schema of bottom's configuration file from the root crate's types."
+      "description": "Internal Rust helper that generates the JSON Schema of bottom's configuration file from the root crate's types.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": null,
@@ -161,8 +167,10 @@
         "github-pages"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "MkDocs Material documentation site of bottom."
+      "description": "MkDocs Material documentation site of bottom.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": null,
@@ -189,8 +197,10 @@
         "tomllib"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Python script that validates a configuration file against the generated JSON Schema, run in CI."
+      "description": "Python script that validates a configuration file against the generated JSON Schema, run in CI.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -661,85 +671,85 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "GET",
       "url": "https://api.github.com/repos/ClementTsang/bottom/releases",
       "caller": "docs/hooks/nightly_redirect.py::on_config",
       "at": "docs/hooks/nightly_redirect.py:22",
-      "note": "fetches latest nightly-* release tag at MkDocs build time unless MKDOCS_NIGHTLY_RELEASE_OVERRIDE is set"
+      "note": "fetches latest nightly-* release tag at MkDocs build time unless MKDOCS_NIGHTLY_RELEASE_OVERRIDE is set",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "POST",
       "url": "https://api.github.com/repos/ClementTsang/choco-bottom/dispatches",
       "caller": ".github/workflows/post_release.yml",
       "at": ".github/workflows/post_release.yml:77",
-      "note": "triggers Chocolatey package repository update after a GitHub release is published"
+      "note": "triggers Chocolatey package repository update after a GitHub release is published",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "cli_api",
       "method": null,
       "url": null,
       "caller": ".github/workflows/deployment.yml",
       "at": ".github/workflows/deployment.yml:140",
-      "note": "creates draft stable release with gh release create; nightly.yml:141 does the same for nightly prereleases"
+      "note": "creates draft stable release with gh release create; nightly.yml:141 does the same for nightly prereleases",
+      "to": "GitHub"
     },
     {
-      "external": "SignPath",
       "kind": "github_action",
       "method": null,
       "url": null,
       "caller": ".github/workflows/build_releases.yml",
       "at": ".github/workflows/build_releases.yml:271",
-      "note": "submits unsigned Windows btm.exe artifacts for code signing"
+      "note": "submits unsigned Windows btm.exe artifacts for code signing",
+      "to": "SignPath"
     },
     {
-      "external": "Codecov",
       "kind": "github_action",
       "method": null,
       "url": null,
       "caller": ".github/workflows/coverage.yml",
       "at": ".github/workflows/coverage.yml:87",
-      "note": "uploads lcov.info coverage reports"
+      "note": "uploads lcov.info coverage reports",
+      "to": "Codecov"
     },
     {
-      "external": "crates.io",
       "kind": "cli_api",
       "method": null,
       "url": null,
       "caller": ".github/workflows/post_release.yml",
       "at": ".github/workflows/post_release.yml:98",
-      "note": "publishes the bottom crate with cargo publish"
+      "note": "publishes the bottom crate with cargo publish",
+      "to": "crates.io"
     },
     {
-      "external": "Github Pages",
       "kind": "github_action",
       "method": null,
       "url": "https://bottom.pages.dev",
       "caller": ".github/workflows/publish_github_pages.yml",
       "at": ".github/workflows/publish_github_pages.yml:44",
-      "note": "deploys built mike/MkDocs site to GitHub Pages"
+      "note": "deploys built mike/MkDocs site to GitHub Pages",
+      "to": "Github Pages"
     },
     {
-      "external": "Terminal",
       "kind": "tty_query",
       "method": null,
       "url": null,
       "caller": "src/options/config/style.rs",
       "at": "src/options/config/style.rs:153",
-      "note": "queries terminal background color via terminal-colorsaurus to choose light or dark default theme"
+      "note": "queries terminal background color via terminal-colorsaurus to choose light or dark default theme",
+      "to": "Terminal"
     },
     {
-      "external": "Host operating system",
       "kind": "os_signal",
       "method": null,
       "url": null,
       "caller": "src/utils/process_killer.rs::kill_process_given_pid",
       "at": "src/utils/process_killer.rs:66",
-      "note": "sends chosen POSIX signal with libc::kill on Unix or terminates via Win32 TerminateProcess (src/utils/process_killer.rs:32)"
+      "note": "sends chosen POSIX signal with libc::kill on Unix or terminates via Win32 TerminateProcess (src/utils/process_killer.rs:32)",
+      "to": "Host operating system"
     }
   ],
   "stores": {

@@ -235,7 +235,7 @@ Daodan maschera quei valori (`[<file>:<nome>]`) ovunque stiano, anche dentro una
 
 I valori di un file d'esempio (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, anche con un nome in mezzo come `.env.local.example`, e un `*.env` con una di quelle parole prima del suffisso, come `template.env`) sono pubblici: non si mascherano e non fanno scartare niente, salvo un valore che sta anche in un `.env` vero. Nella pre-mappa ogni valore è il suo nome, così nessun fatto ne contiene uno. Ogni altro file che Daodan non legge resta fuori con una lacuna `file_withheld` che lo nomina con la regola.
 
-Il motore è sempre e solo il Kiri di Daodan, su ogni sistema (decisione del proprietario del 7 dicembre 2026, `architettura.md`, «Servizi comuni»). Su Windows è Kiri in una sua distribuzione WSL 2; su Linux e macOS ogni passo che esegue il codice del progetto finisce in una lacuna con la causa `NO_KIRI_HERE` finché Kiri non gira lì (`container.find_engine`), e il Docker o il Podman dell'utente non si usano mai. La rete interna ammette solo Kiri 0.3.0 o successivo. Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
+Il motore è sempre e solo il Kiri di Daodan, su ogni sistema (decisione del proprietario del 7 dicembre 2026, `architettura.md`, «Servizi comuni»). Su Windows è Kiri in una sua distribuzione WSL 2; su Linux come root è Kiri in namespace propri con `pivot_root` e foglia cgroup (`kiri_linux.py`, fase B1); su Linux senza root (`NO_KIRI_LINUX_USER`) e su macOS (`NO_KIRI_HERE`) ogni passo che esegue il codice del progetto finisce in una lacuna finché Kiri non gira lì (`container.find_engine`), e il Docker o il Podman dell'utente non si usano mai. La rete interna ammette solo Kiri 0.3.0 o successivo. Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
 
 Un analyzer che deve costruire il progetto lo fa con il build tool del progetto, come la sua CI, in due fasi. La preparazione (`preparation.py`) installa con mise le toolchain dichiarate, alla versione dichiarata, e ripristina le dipendenze con il gestore del progetto.
 
@@ -283,7 +283,7 @@ Per C e C++, una radice CMake che la via principale non indicizza si costruisce 
 
 La JVM non ha la via: quando un build Gradle si ferma su nomi che darebbero i `.proto` e solo il Dockerfile li copia nella cartella, il motivo nomina la riga del Dockerfile (`indexers/jvm.py`).
 
-Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguaggi.md`. Cosa Daodan supporta, per tipo, con le misure: `docs/plugins/codebase-map-supporto.md`, generato.
+Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguaggi.md`. Albero degli adattatori e architettura tecnica: `docs/pipeline/` e `docs/architecture/README.md`.
 
 <!-- Ancora per i link pubblicati prima della rinomina. -->
 <a name="lo-step-stack"></a>
@@ -329,7 +329,7 @@ Niente di ciò che il fork incontra ferma lo step: diventa un controllore `faile
 | Da quale record parte | Quello della completa, copiato nel run di lavoro quando questo nasce (`snapshot._working_state`) | Quello accanto al manifest (`technologies.recorded`) |
 | Dove va il tempo | I lettori, l'avvio di Node, il fork | In più i comandi nel container |
 | Tempo misurato, piano 2 (rilascio `.2`, Linux, 178 fixture) | Mediana 0,523 s, massimo 5,791 s (`fork_fast`); col registro di prima 0,013 s | Il riconoscimento dello stack da solo: mediana 0,548 s, massimo 16,736 s |
-| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | Non misurato |
+| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `git show d736df8be:docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | Non misurato |
 
 **I campi di un segno** (`stack_recognition._signs`, `found`; `technologies.merge`):
 
@@ -448,7 +448,7 @@ In `daodan/core/`, Python con sola libreria standard, salvo gli opzionali delle 
 - `confinement.py`, `tree_scope.py`: binding al progetto con rifiuto dei link e lock per progetto; perimetro; i programmi dell'host, presi solo dalle voci assolute del PATH, mai per nome nudo né dalla cartella del progetto (`tree_scope.program`).
 - `mcp_server.py` su `mcp_service.py`: il server MCP.
 
-Gli altri moduli sono librerie: `snapshot_store.py` e `semantic_store.py` (storage SQLite e binding semantici), `retrieval.py` (indice FTS5), `edge_view.py` (vista unita di riferimenti lessicali e archi del motore), `scope_planner.py`, `context_packet.py` e `map_slice.py` (contesto delimitato), `card_store.py` (schede), `dependency_graph.py` e `store_graph*.py` (grafo di import e metriche), `graph_algorithms.py` (gli algoritmi sui grafi, una sola implementazione per ciascuno), `languages/` (adattatori per linguaggio). Ogni algoritmo, con il nome, il riferimento e chi lo usa, è in `docs/modules/README.md` («Graph algorithms», «Syntax tree walks»).
+Gli altri moduli sono librerie: `snapshot_store.py` e `semantic_store.py` (storage SQLite e binding semantici), `retrieval.py` (indice FTS5), `edge_view.py` (vista unita di riferimenti lessicali e archi del motore), `scope_planner.py`, `context_packet.py` e `map_slice.py` (contesto delimitato), `card_store.py` (schede), `dependency_graph.py` e `store_graph*.py` (grafo di import e metriche), `graph_algorithms.py` (gli algoritmi sui grafi, una sola implementazione per ciascuno), `languages/` (adattatori per linguaggio). Ogni algoritmo, con il nome, il riferimento e chi lo usa, è in `docs/architecture/README.md` («Graph algorithms», «Syntax tree walks»).
 
 ## Server MCP
 
@@ -481,7 +481,7 @@ Il ciclo misurato è in `references/locate.md`; la scelta del tool per domanda i
 5. `codebase_map_edit_impact` sui simboli da cambiare.
 6. Riprodurre con un test e correggere.
 
-Budget: circa 6 ricerche e 10 letture per compito; una ricerca vuota si riformula una volta. Misura del 2026-10-27 su 23 compiti reali con test nascosti (`docs/research/context-building-benchmarks.md`): 21 risolti con ricerca lessicale, 19 con ricerca ibrida, 19 con pacchetto statico senza ricerca. Per questo la ricerca lessicale è il percorso predefinito e gli embedding restano opzionali.
+Budget: circa 6 ricerche e 10 letture per compito; una ricerca vuota si riformula una volta. Misura del 2026-10-27 su 23 compiti reali con test nascosti (`docs/research/context-retrieval-experiments.md`): 21 risolti con ricerca lessicale, 19 con ricerca ibrida, 19 con pacchetto statico senza ricerca. Per questo la ricerca lessicale è il percorso predefinito e gli embedding restano opzionali.
 
 ## Grafo, risoluzione e moduli
 

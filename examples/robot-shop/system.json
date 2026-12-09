@@ -5,351 +5,3817 @@
  "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
  "made": "2026-11-29",
  "nodes": [
-  {"name": "Stan's Robot Shop", "type": "altro", "members": ["."], "what": "A demonstration robot shop: an AngularJS site behind nginx, six HTTP services in Node.js, Java, PHP and Python, a Go consumer of the order queue, two databases with their initial data, a load generator and four ways to deploy it.", "proof": [{"at": "web/static/index.html:5", "has": "<title>Stan's Robot Shop</title>"}, {"at": "README.md:3", "has": "Stan's Robot Shop is a sample microservice application"}]},
-  {"name": "Storefront", "type": "applicazione", "inside": "Stan's Robot Shop", "on": ["Browser"], "members": ["web/static"], "what": "The shop's site: one AngularJS page with the views for search, product, login, cart, shipping and payment, served by nginx as static files.", "proof": [{"at": "web/static/js/controller.js:4", "has": "angular.module('robotshop', ['ngRoute'])"}, {"at": "web/static/index.html:16", "has": "ng-app=\"robotshop\""}]},
-  {"name": "Shop frame", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/index.html", "web/static/js/controller.js::shopform"], "what": "The page that always stays on screen: title, search box, the links Login / Register and Cart, the cart total, the list of categories with their products, the user's id in the footer.", "proof": [{"at": "web/static/index.html:17", "has": "ng-controller=\"shopform\""}, {"at": "web/static/js/controller.js:67", "has": "robotshop.controller('shopform'"}]},
-  {"name": "Welcome", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/splash.html"], "what": "The first view, «Welcome to Stan's Robot Shop»: fixed text with the links to Instana and to GitHub.", "proof": [{"at": "web/static/splash.html:3", "has": "Welcome to Stan's Robot Shop"}, {"at": "web/static/js/controller.js:21", "has": "templateUrl: 'splash.html'"}]},
-  {"name": "Search results", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/search.html", "web/static/js/controller.js::searchform"], "what": "The view /search/:text: the products that match the searched text, with description and price.", "proof": [{"at": "web/static/js/controller.js:23", "has": "'/search/:text'"}, {"at": "web/static/search.html:7", "has": "match your search"}]},
-  {"name": "Product page", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/product.html", "web/static/js/controller.js::productform"], "what": "The view /product/:sku, titled with the product's name: image, description, price, average rating with five stars to vote, quantity and the button «Add to cart».", "proof": [{"at": "web/static/js/controller.js:26", "has": "'/product/:sku'"}, {"at": "web/static/product.html:35", "has": "Add to cart"}]},
-  {"name": "Login / Register", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/login.html", "web/static/js/controller.js::loginform"], "what": "The view /login: the two forms, to sign in and to register, and after a login the greeting with the email and the order history.", "proof": [{"at": "web/static/js/controller.js:29", "has": "'/login'"}, {"at": "web/static/index.html:32", "has": "Login / Register"}, {"at": "web/static/login.html:48", "has": "Order History"}]},
-  {"name": "Shopping cart", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/cart.html", "web/static/js/controller.js::cartform"], "what": "The view /cart: rows with an editable quantity, tax, total and the button «Checkout».", "proof": [{"at": "web/static/js/controller.js:32", "has": "'/cart'"}, {"at": "web/static/cart.html:3", "has": "Shopping cart for"}]},
-  {"name": "Shipping information", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/shipping.html", "web/static/js/controller.js::shipform"], "what": "The view /shipping: choice of the country, location with auto-completion, calculation of distance and cost, confirmation.", "proof": [{"at": "web/static/js/controller.js:35", "has": "'/shipping'"}, {"at": "web/static/shipping.html:3", "has": "Shipping information"}]},
-  {"name": "Review your order", "type": "schermata", "inside": "Storefront", "on": ["Browser"], "members": ["web/static/payment.html", "web/static/js/controller.js::paymentform"], "what": "The view /payment: the cart's rows with the shipping, the button «Pay Now» and the order number after the payment.", "proof": [{"at": "web/static/js/controller.js:38", "has": "'/payment'"}, {"at": "web/static/payment.html:3", "has": "Review your order"}]},
-  {"name": "Web gateway", "type": "gateway", "inside": "Stan's Robot Shop", "members": ["web/default.conf.template", "web/entrypoint.sh", "web/Dockerfile"], "what": "nginx on port 8080: it serves the shop's files and forwards /api/<service>/ to the service of that name without the prefix; at start its entry script writes the configuration from the environment variables and the EUM fragment.", "routes": ["GET /", "GET /images/", "GET /nginx_status", "ANY /api/catalogue/", "ANY /api/user/", "ANY /api/cart/", "ANY /api/shipping/", "ANY /api/payment/", "ANY /api/ratings/"], "proof": [{"at": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"}, {"at": "web/Dockerfile:24", "has": "FROM nginx:1.21.6"}, {"at": "web/entrypoint.sh:42", "has": "envsubst"}]},
-  {"name": "EUM page fragment", "type": "filesystem", "inside": "Web gateway", "members": ["web/static/eum-tmpl.html", "web/static/empty.html"], "what": "The file eum.html that the entry script writes in the folder nginx serves: the Instana EUM fragment with key and address, or an empty comment; index.html includes it on the server.", "proof": [{"at": "web/entrypoint.sh:25", "has": "$BASE_DIR/eum.html"}, {"at": "web/static/index.html:4", "has": "include file=\"eum.html\""}]},
-  {"name": "Catalogue service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["catalogue"], "what": "The Express API of the catalogue: products, categories and text search on the MongoDB collection products.", "routes": ["GET /health", "GET /products", "GET /product/:sku", "GET /products/:cat", "GET /categories", "GET /search/:text"], "proof": [{"at": "catalogue/package.json:4", "has": "product catalogue REST API"}, {"at": "catalogue/server.js:163", "has": "db.collection('products')"}]},
-  {"name": "User service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["user"], "what": "The Express API of the users: anonymous id from a Redis counter, login, registration, existence check and order history on MongoDB.", "routes": ["GET /health", "GET /uniqueid", "GET /check/:id", "GET /users", "POST /login", "POST /register", "POST /order/:id", "GET /history/:id"], "proof": [{"at": "user/package.json:4", "has": "user REST API"}, {"at": "user/server.js:118", "has": "app.post('/login'"}]},
-  {"name": "Anonymous user counter", "type": "entità", "inside": "User service", "on": ["Redis"], "members": ["store:redis/anonymous-counter"], "what": "The Redis key that grows by one at every visit without a login and gives the id anonymous-N.", "proof": [{"at": "user/server.js:72", "has": "redisClient.incr('anonymous-counter'"}]},
-  {"name": "Cart service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["cart"], "what": "The Express API of the cart: adds, changes, renames and deletes the carts kept in Redis, with the price read from the catalogue and the tax worked out again.", "routes": ["GET /health", "GET /metrics", "GET /cart/:id", "DELETE /cart/:id", "GET /rename/:from/:to", "GET /add/:id/:sku/:qty", "GET /update/:id/:sku/:qty", "POST /shipping/:id"], "proof": [{"at": "cart/package.json:4", "has": "cart REST API"}, {"at": "cart/server.js:139", "has": "app.get('/add/:id/:sku/:qty'"}]},
-  {"name": "Cart", "type": "entità", "inside": "Cart service", "on": ["Redis"], "members": ["cart/server.js::saveCart", "store:redis/{id}"], "what": "A user's cart: rows, total and tax as JSON under the Redis key of the user's id, expiring after one hour.", "proof": [{"at": "cart/server.js:379", "has": "redisClient.setex(id, 3600, JSON.stringify(cart)"}]},
-  {"name": "Shipping service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["shipping"], "what": "The Spring Boot API of the shipping: countries and cities from the MySQL database cities, distance and cost, and the confirmation that adds the shipping to the cart.", "routes": ["GET /memory", "GET /free", "GET /health", "GET /count", "GET /codes", "GET /cities/{code}", "GET /match/{code}/{text}", "GET /calc/{id}", "POST /confirm/{id}"], "proof": [{"at": "shipping/pom.xml:15", "has": "Shipping calculations"}, {"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:20", "has": "@RestController"}]},
-  {"name": "Location routes", "type": "servizio o API", "inside": "Shipping service", "members": ["shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::codes", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::cities", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::match", "shipping/src/main/java/com/instana/robotshop/shipping/CityRepository.java", "shipping/src/main/java/com/instana/robotshop/shipping/CodeRepository.java"], "what": "The routes that list the countries, the cities of a country and the cities that begin with a text.", "routes": ["GET /codes", "GET /cities/{code}", "GET /match/{code}/{text}"], "proof": [{"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:87", "has": "@GetMapping(\"/match/{code}/{text}\")"}, {"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:69", "has": "@GetMapping(\"/codes\")"}]},
-  {"name": "Cost and confirmation routes", "type": "servizio o API", "inside": "Shipping service", "members": ["shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::caclc", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::confirm", "shipping/src/main/java/com/instana/robotshop/shipping/Calculator.java", "shipping/src/main/java/com/instana/robotshop/shipping/Ship.java", "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java"], "what": "The routes that work out distance and cost to a city and that, on confirmation, send the shipping to the cart service.", "routes": ["GET /calc/{id}", "POST /confirm/{id}"], "proof": [{"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:108", "has": "@GetMapping(\"/calc/{id}\")"}, {"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:131", "has": "path = \"/confirm/{id}\""}]},
-  {"name": "Diagnostic routes", "type": "servizio o API", "inside": "Shipping service", "members": ["shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::memory", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::free", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::health", "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::count"], "what": "The service routes: health, the number of cities, and the two that fill and free memory in blocks of 25 MB.", "routes": ["GET /memory", "GET /free", "GET /health", "GET /count"], "proof": [{"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:41", "has": "@GetMapping(path = \"/memory\")"}, {"at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:57", "has": "@GetMapping(\"/health\")"}]},
-  {"name": "Ratings service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["ratings"], "what": "The Symfony API of the ratings behind Apache on port 80: average and number of votes per product in the MySQL database ratings.", "routes": ["ANY /_health", "PUT /api/rate/{sku}/{score}", "GET /api/fetch/{sku}", "GET /info.php", "GET /server-status"], "proof": [{"at": "ratings/Dockerfile:4", "has": "FROM php:7.4-apache"}, {"at": "ratings/html/src/Kernel.php:134", "has": "'/Controller/', '/', 'annotation'"}]},
-  {"name": "Rating routes", "type": "servizio o API", "inside": "Ratings service", "members": ["ratings/html/src/Controller/RatingsApiController.php", "ratings/html/src/Service/RatingsService.php", "ratings/html/src/Service/CatalogueService.php"], "what": "The two routes under /api: the vote for a product, after the check of the sku on the catalogue, and the reading of the average.", "routes": ["PUT /api/rate/{sku}/{score}", "GET /api/fetch/{sku}"], "proof": [{"at": "ratings/html/src/Controller/RatingsApiController.php:42", "has": "@Route(path=\"/rate/{sku}/{score}\", methods={\"PUT\"})"}, {"at": "ratings/html/src/Controller/RatingsApiController.php:76", "has": "@Route(\"/fetch/{sku}\", methods={\"GET\"})"}]},
-  {"name": "Ratings health check", "type": "servizio o API", "inside": "Ratings service", "members": ["ratings/html/src/Controller/HealthController.php", "ratings/html/src/Service/HealthCheckService.php"], "what": "The route /_health: it answers 200 when a trial query to MySQL succeeds, 400 otherwise.", "routes": ["ANY /_health"], "proof": [{"at": "ratings/html/src/Controller/HealthController.php:16", "has": "@Route(\"/_health\")"}]},
-  {"name": "Payment service", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["payment"], "what": "The Flask API of the payments served by uWSGI: it validates the cart, calls the processor's address, queues the order, updates the history and deletes the cart.", "routes": ["GET /health", "GET /metrics", "POST /pay/<id>"], "proof": [{"at": "payment/payment.ini:2", "has": "wsgi-file = payment.py"}, {"at": "payment/payment.py:21", "has": "app = Flask(__name__)"}]},
-  {"name": "Pay route", "type": "servizio o API", "inside": "Payment service", "members": ["payment/payment.py::pay"], "what": "The route POST /pay/<id>: the whole payment of a cart in one function.", "routes": ["POST /pay/<id>"], "proof": [{"at": "payment/payment.py:54", "has": "@app.route('/pay/<id>', methods=['POST'])"}]},
-  {"name": "Order publisher", "type": "coda", "inside": "Payment service", "members": ["payment/rabbitmq.py"], "what": "The AMQP producer: it publishes the order on the direct exchange robot-shop with the key orders and reconnects when the connection has dropped.", "proof": [{"at": "payment/rabbitmq.py:10", "has": "ROUTING_KEY = 'orders'"}, {"at": "payment/rabbitmq.py:8", "has": "EXCHANGE='robot-shop'"}]},
-  {"name": "Dispatch service", "type": "coda", "inside": "Stan's Robot Shop", "members": ["dispatch"], "what": "The Go program dispatch: it declares the exchange and the queue orders, consumes the orders and for each opens the spans getOrder and processSale; it ships nothing.", "proof": [{"at": "dispatch/main.go:219", "has": "rabbitChan.Consume(\"orders\""}, {"at": "dispatch/main.go:20", "has": "Service = \"dispatch\""}]},
-  {"name": "MongoDB database", "type": "database", "inside": "Stan's Robot Shop", "members": ["mongo"], "what": "The image mongo:5 with the two scripts that at the first start create the databases catalogue and users, their sample data and the indexes.", "proof": [{"at": "mongo/Dockerfile:3", "has": "COPY *.js /docker-entrypoint-initdb.d/"}, {"at": "mongo/Dockerfile:1", "has": "FROM mongo:5"}]},
-  {"name": "Product", "type": "entità", "inside": "MongoDB database", "on": ["MongoDB database"], "members": ["mongo/catalogue.js", "store:mongodb/catalogue.products"], "what": "A product of the catalogue: sku, name, description, price, stock and categories; text index on name and description, unique sku.", "proof": [{"at": "mongo/catalogue.js:5", "has": "db.products.insertMany("}, {"at": "catalogue/server.js:163", "has": "db.collection('products')"}]},
-  {"name": "User", "type": "entità", "inside": "MongoDB database", "on": ["MongoDB database"], "members": ["mongo/users.js", "store:mongodb/users.users"], "what": "A registered user: unique name, password and email in the collection users.", "proof": [{"at": "mongo/users.js:5", "has": "db.users.insertMany("}, {"at": "user/server.js:278", "has": "db.collection('users')"}]},
-  {"name": "Order", "type": "entità", "inside": "MongoDB database", "on": ["MongoDB database", "RabbitMQ"], "members": ["store:mongodb/users.orders", "store:rabbitmq/orders"], "what": "A paid order: number, user and cart. It lives as a message on the queue orders and, for registered users, in the list history of the user's document in the collection orders.", "proof": [{"at": "user/server.js:279", "has": "db.collection('orders')"}, {"at": "payment/payment.py:101", "has": "queueOrder({ 'orderid': orderid"}]},
-  {"name": "MySQL database", "type": "database", "inside": "Stan's Robot Shop", "members": ["mysql"], "what": "The image mysql:5.7 with the scripts that at the first start load the database cities from a compressed dump and create the database ratings.", "proof": [{"at": "mysql/Dockerfile:1", "has": "FROM mysql:5.7"}, {"at": "mysql/Dockerfile:14", "has": "COPY scripts/* /docker-entrypoint-initdb.d/"}]},
-  {"name": "City", "type": "entità", "inside": "MySQL database", "on": ["MySQL database"], "members": ["shipping/src/main/java/com/instana/robotshop/shipping/City.java", "store:mysql/cities.cities"], "what": "A city with country code, name, region, latitude and longitude, in the table cities.", "proof": [{"at": "shipping/src/main/java/com/instana/robotshop/shipping/City.java:14", "has": "@Table(name = \"cities\")"}, {"at": "mysql/convert.sh:16", "has": "INSERT INTO cities(country_code, city, name, region, latitude, longitude)"}]},
-  {"name": "Country", "type": "entità", "inside": "MySQL database", "on": ["MySQL database"], "members": ["shipping/src/main/java/com/instana/robotshop/shipping/Code.java", "store:mysql/cities.codes"], "what": "A country with its code and its name, in the table codes.", "proof": [{"at": "shipping/src/main/java/com/instana/robotshop/shipping/Code.java:13", "has": "@Table(name = \"codes\")"}]},
-  {"name": "Rating", "type": "entità", "inside": "MySQL database", "on": ["MySQL database"], "members": ["mysql/scripts/20-ratings.sql", "store:mysql/ratings.ratings"], "what": "The rating of a product: sku, average and number of votes, in the table ratings.", "proof": [{"at": "mysql/scripts/20-ratings.sql:6", "has": "CREATE TABLE ratings"}, {"at": "ratings/html/src/Service/RatingsService.php:13", "has": "select avg_rating, rating_count from ratings where sku = ?"}]},
-  {"name": "Load generator", "type": "altro", "inside": "Stan's Robot Shop", "members": ["load-gen"], "what": "The Locust program that simulates customers: login, browsing, voting, cart, shipping and payment through the gateway, plus a wrong payment when ERROR is 1.", "proof": [{"at": "load-gen/robot-shop.py:8", "has": "class UserBehavior(HttpUser)"}, {"at": "load-gen/entrypoint.sh:43", "has": "locust -f robot-shop.py"}]},
-  {"name": "Log shipper", "type": "servizio o API", "inside": "Stan's Robot Shop", "members": ["fluentd"], "what": "The optional Fluentd container, with the Elasticsearch plugin, that receives the containers' logs and forwards them to Humio or to Elasticsearch.", "proof": [{"at": "fluentd/Dockerfile:6", "has": "fluent-gem install fluent-plugin-elasticsearch"}, {"at": "fluentd/Docker-Compose/fluent.conf:15", "has": "@type elasticsearch"}]},
-  {"name": "Deployment", "type": "altro", "inside": "Stan's Robot Shop", "members": ["docker-compose.yaml", "docker-compose-load.yaml", ".github", "K8s", "DCOS", "Swarm", "OpenShift", "pullbaseimages.sh"], "what": "Everything that builds the shop and puts it to run: the Compose files, the GitHub workflow, the Helm chart with its OpenShift and Istio variants, the Marathon manifests and the Docker Swarm scripts.", "proof": [{"at": "docker-compose.yaml:2", "has": "services:"}, {"at": "K8s/helm/Chart.yaml:2", "has": "name: robot-shop"}]},
-  {"name": "Compose files", "type": "altro", "inside": "Deployment", "members": ["docker-compose.yaml", "docker-compose-load.yaml"], "what": "The two Compose files of the root: the twelve containers of the shop with their health checks and, apart, the load generator.", "proof": [{"at": "docker-compose.yaml:155", "has": "8080:8080"}, {"at": "docker-compose-load.yaml:8", "has": "HOST: http://web:8080"}]},
-  {"name": "CI build", "type": "altro", "inside": "Deployment", "members": [".github/workflows/push.yml"], "what": "The only workflow: at every push to master it builds the images with docker-compose build.", "proof": [{"at": ".github/workflows/push.yml:19", "has": "docker-compose build"}]},
-  {"name": "Helm chart", "type": "altro", "inside": "Deployment", "members": ["K8s"], "what": "The chart robot-shop with a Deployment and a Service per workload, Redis as a StatefulSet, and beside it the files for Istio, quotas, autoscaling and load.", "proof": [{"at": "K8s/helm/Chart.yaml:2", "has": "name: robot-shop"}, {"at": "K8s/helm/templates/web-deployment.yaml:22", "has": "rs-web:{{ .Values.image.version }}"}]},
-  {"name": "Marathon manifests", "type": "altro", "inside": "Deployment", "members": ["DCOS"], "what": "One Marathon application per service, with the scripts that add them to DC/OS and remove them.", "proof": [{"at": "DCOS/manifest/web.json:2", "has": "/robotshop/web"}, {"at": "DCOS/deploy.sh:4", "has": "dcos marathon app add"}]},
-  {"name": "Swarm scripts", "type": "altro", "inside": "Deployment", "members": ["Swarm"], "what": "The scripts that create three machines with docker-machine, join them in a swarm, deploy the Compose file to it and start the Instana agent on each.", "proof": [{"at": "Swarm/deploy.sh:15", "has": "docker stack deploy"}, {"at": "Swarm/create-swarm.sh:49", "has": "docker swarm init"}]},
-  {"name": "Customer", "type": "attore", "position": "external", "evidence": ["web/static/index.html:25", "web/static/login.html:18", "web/static/payment.html:31"], "what": "Who visits the shop from the browser, anonymous or registered.", "proof": [{"at": "web/static/payment.html:31", "has": "Pay Now"}]},
-  {"name": "Operator", "type": "attore", "position": "external", "evidence": ["README.md:57", "K8s/README.md:11", "load-gen/README.md:12"], "what": "Who starts, deploys and puts the shop under load from the command line.", "proof": [{"at": "README.md:57", "has": "docker-compose up"}]},
-  {"name": "Browser", "type": "dispositivo", "position": "external", "evidence": ["web/default.conf.template:17", "web/static/index.html:66"], "what": "The browser that opens the shop on port 8080 of the gateway.", "proof": [{"at": "web/default.conf.template:17", "has": "/usr/share/nginx/html"}, {"at": "web/default.conf.template:6", "has": "8080;"}]},
-  {"name": "Redis", "type": "database", "position": "external", "registry": "redis", "family": "provider", "role": "store of the carts and counter of the anonymous users", "mode": "Redis protocol to the container redis of the shop's network", "evidence": ["docker-compose.yaml:15", "cart/server.js:390", "user/server.js:258", "K8s/helm/templates/redis-statefulset.yaml:23"], "what": "The Redis container of the public image: the project has no file of its own to configure it.", "proof": [{"at": "docker-compose.yaml:15", "has": "image: redis:6.2-alpine"}, {"at": "cart/server.js:390", "has": "redis.createClient({"}]},
-  {"name": "RabbitMQ", "type": "coda", "position": "external", "registry": "rabbitmq", "family": "provider", "role": "queue of the orders between the payment service and dispatch", "mode": "AMQP: direct exchange robot-shop, key and queue orders", "evidence": ["docker-compose.yaml:21", "payment/rabbitmq.py:23", "dispatch/main.go:41", "K8s/helm/templates/rabbitmq-deployment.yaml:22"], "what": "The RabbitMQ container of the public image: the project has no file of its own to configure it.", "proof": [{"at": "docker-compose.yaml:21", "has": "image: rabbitmq:3.8-management-alpine"}, {"at": "dispatch/main.go:76", "has": "rabbitChan.QueueDeclare(\"orders\""}]},
-  {"name": "Paypal", "type": "gateway", "position": "external", "registry": "paypal", "family": "provider", "role": "payment processor, only simulated", "mode": "one GET request to the address of PAYMENT_GATEWAY, with no data of the order", "evidence": ["payment/payment.py:26", "payment/payment.py:84", "K8s/helm/templates/payment-deployment.yaml:34"], "what": "The address the payment service calls before it accepts an order; the default value is PayPal's site.", "proof": [{"at": "payment/payment.py:26", "has": "os.getenv('PAYMENT_GATEWAY', 'https://paypal.com/')"}]},
-  {"name": "Instana", "type": "servizio o API", "position": "external", "registry": "instana", "family": "provider", "role": "request tracing and end-user monitoring", "mode": "sensors in each service's libraries to the agent on the host, and the EUM script in the page", "evidence": ["cart/server.js:1", "catalogue/server.js:1", "user/server.js:1", "payment/payment.py:3", "dispatch/main.go:12", "shipping/pom.xml:41", "ratings/html/composer.json:17", "web/default.conf.template:2", "web/static/eum-tmpl.html:6", "Swarm/instana-agent.sh:29"], "what": "The observability product the shop was written for: every service carries its sensor.", "proof": [{"at": "cart/server.js:1", "has": "require('@instana/collector')"}, {"at": "web/static/eum-tmpl.html:6", "has": "ineum('reportingUrl'"}]},
-  {"name": "Google Hosted Libraries", "type": "servizio o API", "position": "external", "family": "provider", "role": "delivery of AngularJS and angular-route", "mode": "scripts loaded by the browser", "evidence": ["web/static/index.html:66", "web/static/index.html:67"], "what": "The delivery network the page loads AngularJS 1.6.7 from.", "proof": [{"at": "web/static/index.html:66", "has": "https://ajax.googleapis.com/ajax/libs/angularjs/1.6.7/angular.js"}]},
-  {"name": "Google Fonts", "type": "servizio o API", "position": "external", "family": "provider", "role": "the page's Orbitron font", "mode": "style sheet imported by the browser", "evidence": ["web/static/index.html:8"], "what": "The service the page imports the Orbitron font from.", "proof": [{"at": "web/static/index.html:8", "has": "https://fonts.googleapis.com/css?family=Orbitron"}]},
-  {"name": "Humio", "type": "servizio o API", "position": "external", "registry": "humio", "family": "provider", "role": "store of the containers' logs", "mode": "Fluentd's Elasticsearch output over HTTPS", "evidence": ["fluentd/Docker-Compose/fluent.conf:16", "fluentd/Kubernetes/fluentd.yaml:82", "fluentd/README.md:3"], "what": "The destination written in Fluentd's configuration; the same output serves an Elasticsearch of one's own.", "proof": [{"at": "fluentd/Docker-Compose/fluent.conf:16", "has": "host cloud.humio.com"}]},
-  {"name": "Docker Hub", "type": "servizio o API", "position": "external", "registry": "docker-hub", "family": "provider", "role": "registry of the services' images", "mode": "docker pull and docker push", "evidence": ["README.md:79", "K8s/helm/values.yaml:4", "load-gen/build.sh:14", "fluentd/build.sh:10"], "what": "The registry the chart and the manifests take the images robotshop/rs-* from, and the scripts publish them to.", "proof": [{"at": "README.md:79", "has": "Docker Hub"}, {"at": "K8s/helm/values.yaml:4", "has": "repo: robotshop"}]},
-  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "build of the images at every push", "mode": "workflow in the repository", "evidence": [".github/workflows/push.yml"], "what": "The service that runs the repository's workflow.", "proof": [{"at": ".github/workflows/push.yml:15", "has": "runs-on: ubuntu-latest"}]},
-  {"name": "Kubernetes", "type": "servizio o API", "position": "external", "registry": "kubernetes", "family": "provider", "role": "platform that runs the containers", "mode": "Helm chart and kubectl", "evidence": ["K8s/helm/Chart.yaml", "K8s/helm/templates/web-deployment.yaml:2", "K8s/autoscale.sh:8"], "what": "The cluster the chart installs the shop on; OpenShift and Istio are variants of the same chart.", "proof": [{"at": "K8s/helm/templates/web-deployment.yaml:2", "has": "kind: Deployment"}]},
-  {"name": "Docker Swarm", "type": "servizio o API", "position": "external", "registry": "docker-swarm", "family": "provider", "role": "platform that runs the containers", "mode": "docker stack deploy of the Compose file", "evidence": ["Swarm/create-swarm.sh:49", "Swarm/deploy.sh:15"], "what": "The swarm of three machines the scripts create and deploy the shop to.", "proof": [{"at": "Swarm/create-swarm.sh:49", "has": "docker swarm init"}]},
-  {"name": "DC/OS", "type": "servizio o API", "position": "external", "family": "provider", "role": "platform that runs the containers", "mode": "Marathon applications added with the dcos command", "evidence": ["DCOS/deploy.sh:4", "DCOS/manifest/web.json:2", "README.md:72"], "what": "The DC/OS cluster with Marathon the scripts add the shop's applications to.", "proof": [{"at": "DCOS/deploy.sh:4", "has": "dcos marathon app add"}]}
+  {
+   "name": "Stan's Robot Shop",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "A demonstration robot shop: an AngularJS site behind nginx, six HTTP services in Node.js, Java, PHP and Python, a Go consumer of the order queue, two databases with their initial data, a load generator and four ways to deploy it.",
+   "proof": [
+    {
+     "at": "web/static/index.html:5",
+     "has": "<title>Stan's Robot Shop</title>"
+    },
+    {
+     "at": "README.md:3",
+     "has": "Stan's Robot Shop is a sample microservice application"
+    }
+   ]
+  },
+  {
+   "name": "Storefront",
+   "type": "applicazione",
+   "inside": "Stan's Robot Shop",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static"
+   ],
+   "what": "The shop's site: one AngularJS page with the views for search, product, login, cart, shipping and payment, served by nginx as static files.",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:4",
+     "has": "angular.module('robotshop', ['ngRoute'])"
+    },
+    {
+     "at": "web/static/index.html:16",
+     "has": "ng-app=\"robotshop\""
+    }
+   ]
+  },
+  {
+   "name": "Shop frame",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/index.html",
+    "web/static/js/controller.js::shopform"
+   ],
+   "what": "The page that always stays on screen: title, search box, the links Login / Register and Cart, the cart total, the list of categories with their products, the user's id in the footer.",
+   "proof": [
+    {
+     "at": "web/static/index.html:17",
+     "has": "ng-controller=\"shopform\""
+    },
+    {
+     "at": "web/static/js/controller.js:67",
+     "has": "robotshop.controller('shopform'"
+    }
+   ]
+  },
+  {
+   "name": "Welcome",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/splash.html"
+   ],
+   "what": "The first view, «Welcome to Stan's Robot Shop»: fixed text with the links to Instana and to GitHub.",
+   "proof": [
+    {
+     "at": "web/static/splash.html:3",
+     "has": "Welcome to Stan's Robot Shop"
+    },
+    {
+     "at": "web/static/js/controller.js:21",
+     "has": "templateUrl: 'splash.html'"
+    }
+   ]
+  },
+  {
+   "name": "Search results",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/search.html",
+    "web/static/js/controller.js::searchform"
+   ],
+   "what": "The view /search/:text: the products that match the searched text, with description and price.",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:23",
+     "has": "'/search/:text'"
+    },
+    {
+     "at": "web/static/search.html:7",
+     "has": "match your search"
+    }
+   ]
+  },
+  {
+   "name": "Product page",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/product.html",
+    "web/static/js/controller.js::productform"
+   ],
+   "what": "The view /product/:sku, titled with the product's name: image, description, price, average rating with five stars to vote, quantity and the button «Add to cart».",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:26",
+     "has": "'/product/:sku'"
+    },
+    {
+     "at": "web/static/product.html:35",
+     "has": "Add to cart"
+    }
+   ]
+  },
+  {
+   "name": "Login / Register",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/login.html",
+    "web/static/js/controller.js::loginform"
+   ],
+   "what": "The view /login: the two forms, to sign in and to register, and after a login the greeting with the email and the order history.",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:29",
+     "has": "'/login'"
+    },
+    {
+     "at": "web/static/index.html:32",
+     "has": "Login / Register"
+    },
+    {
+     "at": "web/static/login.html:48",
+     "has": "Order History"
+    }
+   ]
+  },
+  {
+   "name": "Shopping cart",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/cart.html",
+    "web/static/js/controller.js::cartform"
+   ],
+   "what": "The view /cart: rows with an editable quantity, tax, total and the button «Checkout».",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:32",
+     "has": "'/cart'"
+    },
+    {
+     "at": "web/static/cart.html:3",
+     "has": "Shopping cart for"
+    }
+   ]
+  },
+  {
+   "name": "Shipping information",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/shipping.html",
+    "web/static/js/controller.js::shipform"
+   ],
+   "what": "The view /shipping: choice of the country, location with auto-completion, calculation of distance and cost, confirmation.",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:35",
+     "has": "'/shipping'"
+    },
+    {
+     "at": "web/static/shipping.html:3",
+     "has": "Shipping information"
+    }
+   ]
+  },
+  {
+   "name": "Review your order",
+   "type": "schermata",
+   "inside": "Storefront",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "web/static/payment.html",
+    "web/static/js/controller.js::paymentform"
+   ],
+   "what": "The view /payment: the cart's rows with the shipping, the button «Pay Now» and the order number after the payment.",
+   "proof": [
+    {
+     "at": "web/static/js/controller.js:38",
+     "has": "'/payment'"
+    },
+    {
+     "at": "web/static/payment.html:3",
+     "has": "Review your order"
+    }
+   ]
+  },
+  {
+   "name": "Web gateway",
+   "type": "gateway",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "web/default.conf.template",
+    "web/entrypoint.sh",
+    "web/Dockerfile"
+   ],
+   "what": "nginx on port 8080: it serves the shop's files and forwards /api/<service>/ to the service of that name without the prefix; at start its entry script writes the configuration from the environment variables and the EUM fragment.",
+   "routes": [
+    "GET /",
+    "GET /images/",
+    "GET /nginx_status",
+    "ANY /api/catalogue/",
+    "ANY /api/user/",
+    "ANY /api/cart/",
+    "ANY /api/shipping/",
+    "ANY /api/payment/",
+    "ANY /api/ratings/"
+   ],
+   "proof": [
+    {
+     "at": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "at": "web/Dockerfile:24",
+     "has": "FROM nginx:1.21.6"
+    },
+    {
+     "at": "web/entrypoint.sh:42",
+     "has": "envsubst"
+    }
+   ]
+  },
+  {
+   "name": "EUM page fragment",
+   "type": "filesystem",
+   "inside": "Web gateway",
+   "members": [
+    "web/static/eum-tmpl.html",
+    "web/static/empty.html"
+   ],
+   "what": "The file eum.html that the entry script writes in the folder nginx serves: the Instana EUM fragment with key and address, or an empty comment; index.html includes it on the server.",
+   "proof": [
+    {
+     "at": "web/entrypoint.sh:25",
+     "has": "$BASE_DIR/eum.html"
+    },
+    {
+     "at": "web/static/index.html:4",
+     "has": "include file=\"eum.html\""
+    }
+   ]
+  },
+  {
+   "name": "Catalogue service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "catalogue"
+   ],
+   "what": "The Express API of the catalogue: products, categories and text search on the MongoDB collection products.",
+   "routes": [
+    "GET /health",
+    "GET /products",
+    "GET /product/:sku",
+    "GET /products/:cat",
+    "GET /categories",
+    "GET /search/:text"
+   ],
+   "proof": [
+    {
+     "at": "catalogue/package.json:4",
+     "has": "product catalogue REST API"
+    },
+    {
+     "at": "catalogue/server.js:163",
+     "has": "db.collection('products')"
+    }
+   ]
+  },
+  {
+   "name": "User service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "user"
+   ],
+   "what": "The Express API of the users: anonymous id from a Redis counter, login, registration, existence check and order history on MongoDB.",
+   "routes": [
+    "GET /health",
+    "GET /uniqueid",
+    "GET /check/:id",
+    "GET /users",
+    "POST /login",
+    "POST /register",
+    "POST /order/:id",
+    "GET /history/:id"
+   ],
+   "proof": [
+    {
+     "at": "user/package.json:4",
+     "has": "user REST API"
+    },
+    {
+     "at": "user/server.js:118",
+     "has": "app.post('/login'"
+    }
+   ]
+  },
+  {
+   "name": "Anonymous user counter",
+   "type": "entità",
+   "inside": "User service",
+   "on": [
+    "Redis"
+   ],
+   "members": [
+    "store:redis/anonymous-counter"
+   ],
+   "what": "The Redis key that grows by one at every visit without a login and gives the id anonymous-N.",
+   "proof": [
+    {
+     "at": "user/server.js:72",
+     "has": "redisClient.incr('anonymous-counter'"
+    }
+   ]
+  },
+  {
+   "name": "Cart service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "cart"
+   ],
+   "what": "The Express API of the cart: adds, changes, renames and deletes the carts kept in Redis, with the price read from the catalogue and the tax worked out again.",
+   "routes": [
+    "GET /health",
+    "GET /metrics",
+    "GET /cart/:id",
+    "DELETE /cart/:id",
+    "GET /rename/:from/:to",
+    "GET /add/:id/:sku/:qty",
+    "GET /update/:id/:sku/:qty",
+    "POST /shipping/:id"
+   ],
+   "proof": [
+    {
+     "at": "cart/package.json:4",
+     "has": "cart REST API"
+    },
+    {
+     "at": "cart/server.js:139",
+     "has": "app.get('/add/:id/:sku/:qty'"
+    }
+   ]
+  },
+  {
+   "name": "Cart",
+   "type": "entità",
+   "inside": "Cart service",
+   "on": [
+    "Redis"
+   ],
+   "members": [
+    "cart/server.js::saveCart",
+    "store:redis/{cart id}"
+   ],
+   "what": "A user's cart: rows, total and tax as JSON under the Redis key of the user's id, expiring after one hour.",
+   "proof": [
+    {
+     "at": "cart/server.js:379",
+     "has": "redisClient.setex(id, 3600, JSON.stringify(cart)"
+    }
+   ]
+  },
+  {
+   "name": "Shipping service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "shipping"
+   ],
+   "what": "The Spring Boot API of the shipping: countries and cities from the MySQL database cities, distance and cost, and the confirmation that adds the shipping to the cart.",
+   "routes": [
+    "GET /memory",
+    "GET /free",
+    "GET /health",
+    "GET /count",
+    "GET /codes",
+    "GET /cities/{code}",
+    "GET /match/{code}/{text}",
+    "GET /calc/{id}",
+    "POST /confirm/{id}"
+   ],
+   "proof": [
+    {
+     "at": "shipping/pom.xml:15",
+     "has": "Shipping calculations"
+    },
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:20",
+     "has": "@RestController"
+    }
+   ]
+  },
+  {
+   "name": "Location routes",
+   "type": "servizio o API",
+   "inside": "Shipping service",
+   "members": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::codes",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::cities",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::match",
+    "shipping/src/main/java/com/instana/robotshop/shipping/CityRepository.java",
+    "shipping/src/main/java/com/instana/robotshop/shipping/CodeRepository.java"
+   ],
+   "what": "The routes that list the countries, the cities of a country and the cities that begin with a text.",
+   "routes": [
+    "GET /codes",
+    "GET /cities/{code}",
+    "GET /match/{code}/{text}"
+   ],
+   "proof": [
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:87",
+     "has": "@GetMapping(\"/match/{code}/{text}\")"
+    },
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:69",
+     "has": "@GetMapping(\"/codes\")"
+    }
+   ]
+  },
+  {
+   "name": "Cost and confirmation routes",
+   "type": "servizio o API",
+   "inside": "Shipping service",
+   "members": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::caclc",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::confirm",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Calculator.java",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Ship.java",
+    "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java"
+   ],
+   "what": "The routes that work out distance and cost to a city and that, on confirmation, send the shipping to the cart service.",
+   "routes": [
+    "GET /calc/{id}",
+    "POST /confirm/{id}"
+   ],
+   "proof": [
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:108",
+     "has": "@GetMapping(\"/calc/{id}\")"
+    },
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:131",
+     "has": "path = \"/confirm/{id}\""
+    }
+   ]
+  },
+  {
+   "name": "Diagnostic routes",
+   "type": "servizio o API",
+   "inside": "Shipping service",
+   "members": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::memory",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::free",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::health",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java::count"
+   ],
+   "what": "The service routes: health, the number of cities, and the two that fill and free memory in blocks of 25 MB.",
+   "routes": [
+    "GET /memory",
+    "GET /free",
+    "GET /health",
+    "GET /count"
+   ],
+   "proof": [
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:41",
+     "has": "@GetMapping(path = \"/memory\")"
+    },
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:57",
+     "has": "@GetMapping(\"/health\")"
+    }
+   ]
+  },
+  {
+   "name": "Ratings service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "ratings"
+   ],
+   "what": "The Symfony API of the ratings behind Apache on port 80: average and number of votes per product in the MySQL database ratings.",
+   "routes": [
+    "ANY /_health",
+    "PUT /api/rate/{sku}/{score}",
+    "GET /api/fetch/{sku}",
+    "GET /info.php",
+    "GET /server-status"
+   ],
+   "proof": [
+    {
+     "at": "ratings/Dockerfile:4",
+     "has": "FROM php:7.4-apache"
+    },
+    {
+     "at": "ratings/html/src/Kernel.php:134",
+     "has": "'/Controller/', '/', 'annotation'"
+    }
+   ]
+  },
+  {
+   "name": "Rating routes",
+   "type": "servizio o API",
+   "inside": "Ratings service",
+   "members": [
+    "ratings/html/src/Controller/RatingsApiController.php",
+    "ratings/html/src/Service/RatingsService.php",
+    "ratings/html/src/Service/CatalogueService.php"
+   ],
+   "what": "The two routes under /api: the vote for a product, after the check of the sku on the catalogue, and the reading of the average.",
+   "routes": [
+    "PUT /api/rate/{sku}/{score}",
+    "GET /api/fetch/{sku}"
+   ],
+   "proof": [
+    {
+     "at": "ratings/html/src/Controller/RatingsApiController.php:42",
+     "has": "@Route(path=\"/rate/{sku}/{score}\", methods={\"PUT\"})"
+    },
+    {
+     "at": "ratings/html/src/Controller/RatingsApiController.php:76",
+     "has": "@Route(\"/fetch/{sku}\", methods={\"GET\"})"
+    }
+   ]
+  },
+  {
+   "name": "Ratings health check",
+   "type": "servizio o API",
+   "inside": "Ratings service",
+   "members": [
+    "ratings/html/src/Controller/HealthController.php",
+    "ratings/html/src/Service/HealthCheckService.php"
+   ],
+   "what": "The route /_health: it answers 200 when a trial query to MySQL succeeds, 400 otherwise.",
+   "routes": [
+    "ANY /_health"
+   ],
+   "proof": [
+    {
+     "at": "ratings/html/src/Controller/HealthController.php:16",
+     "has": "@Route(\"/_health\")"
+    }
+   ]
+  },
+  {
+   "name": "Payment service",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "payment"
+   ],
+   "what": "The Flask API of the payments served by uWSGI: it validates the cart, calls the processor's address, queues the order, updates the history and deletes the cart.",
+   "routes": [
+    "GET /health",
+    "GET /metrics",
+    "POST /pay/<id>"
+   ],
+   "proof": [
+    {
+     "at": "payment/payment.ini:2",
+     "has": "wsgi-file = payment.py"
+    },
+    {
+     "at": "payment/payment.py:21",
+     "has": "app = Flask(__name__)"
+    }
+   ]
+  },
+  {
+   "name": "Pay route",
+   "type": "servizio o API",
+   "inside": "Payment service",
+   "members": [
+    "payment/payment.py::pay"
+   ],
+   "what": "The route POST /pay/<id>: the whole payment of a cart in one function.",
+   "routes": [
+    "POST /pay/<id>"
+   ],
+   "proof": [
+    {
+     "at": "payment/payment.py:54",
+     "has": "@app.route('/pay/<id>', methods=['POST'])"
+    }
+   ]
+  },
+  {
+   "name": "Order publisher",
+   "type": "coda",
+   "inside": "Payment service",
+   "members": [
+    "payment/rabbitmq.py"
+   ],
+   "what": "The AMQP producer: it publishes the order on the direct exchange robot-shop with the key orders and reconnects when the connection has dropped.",
+   "proof": [
+    {
+     "at": "payment/rabbitmq.py:10",
+     "has": "ROUTING_KEY = 'orders'"
+    },
+    {
+     "at": "payment/rabbitmq.py:8",
+     "has": "EXCHANGE='robot-shop'"
+    }
+   ]
+  },
+  {
+   "name": "Dispatch service",
+   "type": "coda",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "dispatch"
+   ],
+   "what": "The Go program dispatch: it declares the exchange and the queue orders, consumes the orders and for each opens the spans getOrder and processSale; it ships nothing.",
+   "proof": [
+    {
+     "at": "dispatch/main.go:219",
+     "has": "rabbitChan.Consume(\"orders\""
+    },
+    {
+     "at": "dispatch/main.go:20",
+     "has": "Service = \"dispatch\""
+    }
+   ]
+  },
+  {
+   "name": "MongoDB database",
+   "type": "database",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "mongo"
+   ],
+   "what": "The image mongo:5 with the two scripts that at the first start create the databases catalogue and users, their sample data and the indexes.",
+   "proof": [
+    {
+     "at": "mongo/Dockerfile:3",
+     "has": "COPY *.js /docker-entrypoint-initdb.d/"
+    },
+    {
+     "at": "mongo/Dockerfile:1",
+     "has": "FROM mongo:5"
+    }
+   ]
+  },
+  {
+   "name": "Product",
+   "type": "entità",
+   "inside": "MongoDB database",
+   "on": [
+    "MongoDB database"
+   ],
+   "members": [
+    "mongo/catalogue.js",
+    "store:mongodb/catalogue.products"
+   ],
+   "what": "A product of the catalogue: sku, name, description, price, stock and categories; text index on name and description, unique sku.",
+   "proof": [
+    {
+     "at": "mongo/catalogue.js:5",
+     "has": "db.products.insertMany("
+    },
+    {
+     "at": "catalogue/server.js:163",
+     "has": "db.collection('products')"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "entità",
+   "inside": "MongoDB database",
+   "on": [
+    "MongoDB database"
+   ],
+   "members": [
+    "mongo/users.js",
+    "store:mongodb/users.users"
+   ],
+   "what": "A registered user: unique name, password and email in the collection users.",
+   "proof": [
+    {
+     "at": "mongo/users.js:5",
+     "has": "db.users.insertMany("
+    },
+    {
+     "at": "user/server.js:278",
+     "has": "db.collection('users')"
+    }
+   ]
+  },
+  {
+   "name": "Order",
+   "type": "entità",
+   "inside": "MongoDB database",
+   "on": [
+    "MongoDB database",
+    "RabbitMQ"
+   ],
+   "members": [
+    "store:mongodb/users.orders",
+    "store:rabbitmq/orders"
+   ],
+   "what": "A paid order: number, user and cart. It lives as a message on the queue orders and, for registered users, in the list history of the user's document in the collection orders.",
+   "proof": [
+    {
+     "at": "user/server.js:279",
+     "has": "db.collection('orders')"
+    },
+    {
+     "at": "payment/payment.py:101",
+     "has": "queueOrder({ 'orderid': orderid"
+    }
+   ]
+  },
+  {
+   "name": "MySQL database",
+   "type": "database",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "mysql"
+   ],
+   "what": "The image mysql:5.7 with the scripts that at the first start load the database cities from a compressed dump and create the database ratings.",
+   "proof": [
+    {
+     "at": "mysql/Dockerfile:1",
+     "has": "FROM mysql:5.7"
+    },
+    {
+     "at": "mysql/Dockerfile:14",
+     "has": "COPY scripts/* /docker-entrypoint-initdb.d/"
+    }
+   ]
+  },
+  {
+   "name": "City",
+   "type": "entità",
+   "inside": "MySQL database",
+   "on": [
+    "MySQL database"
+   ],
+   "members": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/City.java",
+    "store:mysql/cities.cities"
+   ],
+   "what": "A city with country code, name, region, latitude and longitude, in the table cities.",
+   "proof": [
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/City.java:14",
+     "has": "@Table(name = \"cities\")"
+    },
+    {
+     "at": "mysql/convert.sh:16",
+     "has": "INSERT INTO cities(country_code, city, name, region, latitude, longitude)"
+    }
+   ]
+  },
+  {
+   "name": "Country",
+   "type": "entità",
+   "inside": "MySQL database",
+   "on": [
+    "MySQL database"
+   ],
+   "members": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/Code.java",
+    "store:mysql/cities.codes"
+   ],
+   "what": "A country with its code and its name, in the table codes.",
+   "proof": [
+    {
+     "at": "shipping/src/main/java/com/instana/robotshop/shipping/Code.java:13",
+     "has": "@Table(name = \"codes\")"
+    }
+   ]
+  },
+  {
+   "name": "Rating",
+   "type": "entità",
+   "inside": "MySQL database",
+   "on": [
+    "MySQL database"
+   ],
+   "members": [
+    "mysql/scripts/20-ratings.sql",
+    "store:mysql/ratings.ratings"
+   ],
+   "what": "The rating of a product: sku, average and number of votes, in the table ratings.",
+   "proof": [
+    {
+     "at": "mysql/scripts/20-ratings.sql:6",
+     "has": "CREATE TABLE ratings"
+    },
+    {
+     "at": "ratings/html/src/Service/RatingsService.php:13",
+     "has": "select avg_rating, rating_count from ratings where sku = ?"
+    }
+   ]
+  },
+  {
+   "name": "Load generator",
+   "type": "altro",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "load-gen"
+   ],
+   "what": "The Locust program that simulates customers: login, browsing, voting, cart, shipping and payment through the gateway, plus a wrong payment when ERROR is 1.",
+   "proof": [
+    {
+     "at": "load-gen/robot-shop.py:8",
+     "has": "class UserBehavior(HttpUser)"
+    },
+    {
+     "at": "load-gen/entrypoint.sh:43",
+     "has": "locust -f robot-shop.py"
+    }
+   ]
+  },
+  {
+   "name": "Log shipper",
+   "type": "servizio o API",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "fluentd"
+   ],
+   "what": "The optional Fluentd container, with the Elasticsearch plugin, that receives the containers' logs and forwards them to Humio or to Elasticsearch.",
+   "proof": [
+    {
+     "at": "fluentd/Dockerfile:6",
+     "has": "fluent-gem install fluent-plugin-elasticsearch"
+    },
+    {
+     "at": "fluentd/Docker-Compose/fluent.conf:15",
+     "has": "@type elasticsearch"
+    }
+   ]
+  },
+  {
+   "name": "Deployment",
+   "type": "altro",
+   "inside": "Stan's Robot Shop",
+   "members": [
+    "docker-compose.yaml",
+    "docker-compose-load.yaml",
+    ".github",
+    "K8s",
+    "DCOS",
+    "Swarm",
+    "OpenShift",
+    "pullbaseimages.sh"
+   ],
+   "what": "Everything that builds the shop and puts it to run: the Compose files, the GitHub workflow, the Helm chart with its OpenShift and Istio variants, the Marathon manifests and the Docker Swarm scripts.",
+   "proof": [
+    {
+     "at": "docker-compose.yaml:2",
+     "has": "services:"
+    },
+    {
+     "at": "K8s/helm/Chart.yaml:2",
+     "has": "name: robot-shop"
+    }
+   ]
+  },
+  {
+   "name": "Compose files",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    "docker-compose.yaml",
+    "docker-compose-load.yaml"
+   ],
+   "what": "The two Compose files of the root: the twelve containers of the shop with their health checks and, apart, the load generator.",
+   "proof": [
+    {
+     "at": "docker-compose.yaml:155",
+     "has": "8080:8080"
+    },
+    {
+     "at": "docker-compose-load.yaml:8",
+     "has": "HOST: http://web:8080"
+    }
+   ]
+  },
+  {
+   "name": "CI build",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    ".github/workflows/push.yml"
+   ],
+   "what": "The only workflow: at every push to master it builds the images with docker-compose build.",
+   "proof": [
+    {
+     "at": ".github/workflows/push.yml:19",
+     "has": "docker-compose build"
+    }
+   ]
+  },
+  {
+   "name": "Helm chart",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    "K8s"
+   ],
+   "what": "The chart robot-shop with a Deployment and a Service per workload, Redis as a StatefulSet, and beside it the files for Istio, quotas, autoscaling and load.",
+   "proof": [
+    {
+     "at": "K8s/helm/Chart.yaml:2",
+     "has": "name: robot-shop"
+    },
+    {
+     "at": "K8s/helm/templates/web-deployment.yaml:22",
+     "has": "rs-web:{{ .Values.image.version }}"
+    }
+   ]
+  },
+  {
+   "name": "Marathon manifests",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    "DCOS"
+   ],
+   "what": "One Marathon application per service, with the scripts that add them to DC/OS and remove them.",
+   "proof": [
+    {
+     "at": "DCOS/manifest/web.json:2",
+     "has": "/robotshop/web"
+    },
+    {
+     "at": "DCOS/deploy.sh:4",
+     "has": "dcos marathon app add"
+    }
+   ]
+  },
+  {
+   "name": "Swarm scripts",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    "Swarm"
+   ],
+   "what": "The scripts that create three machines with docker-machine, join them in a swarm, deploy the Compose file to it and start the Instana agent on each.",
+   "proof": [
+    {
+     "at": "Swarm/deploy.sh:15",
+     "has": "docker stack deploy"
+    },
+    {
+     "at": "Swarm/create-swarm.sh:49",
+     "has": "docker swarm init"
+    }
+   ]
+  },
+  {
+   "name": "Customer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "web/static/index.html:25",
+    "web/static/login.html:18",
+    "web/static/payment.html:31"
+   ],
+   "what": "Who visits the shop from the browser, anonymous or registered.",
+   "proof": [
+    {
+     "at": "web/static/payment.html:31",
+     "has": "Pay Now"
+    }
+   ]
+  },
+  {
+   "name": "Operator",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:57",
+    "K8s/README.md:11",
+    "load-gen/README.md:12"
+   ],
+   "what": "Who starts, deploys and puts the shop under load from the command line.",
+   "proof": [
+    {
+     "at": "README.md:57",
+     "has": "docker-compose up"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "web/default.conf.template:17",
+    "web/static/index.html:66"
+   ],
+   "what": "The browser that opens the shop on port 8080 of the gateway.",
+   "proof": [
+    {
+     "at": "web/default.conf.template:17",
+     "has": "/usr/share/nginx/html"
+    },
+    {
+     "at": "web/default.conf.template:6",
+     "has": "8080;"
+    }
+   ]
+  },
+  {
+   "name": "Redis",
+   "type": "database",
+   "position": "external",
+   "registry": "redis",
+   "family": "provider",
+   "role": "store of the carts and counter of the anonymous users",
+   "mode": "Redis protocol to the container redis of the shop's network",
+   "evidence": [
+    "docker-compose.yaml:15",
+    "cart/server.js:390",
+    "user/server.js:258",
+    "K8s/helm/templates/redis-statefulset.yaml:23"
+   ],
+   "what": "The Redis container of the public image: the project has no file of its own to configure it.",
+   "proof": [
+    {
+     "at": "docker-compose.yaml:15",
+     "has": "image: redis:6.2-alpine"
+    },
+    {
+     "at": "cart/server.js:390",
+     "has": "redis.createClient({"
+    }
+   ]
+  },
+  {
+   "name": "RabbitMQ",
+   "type": "coda",
+   "position": "external",
+   "registry": "rabbitmq",
+   "family": "provider",
+   "role": "queue of the orders between the payment service and dispatch",
+   "mode": "AMQP: direct exchange robot-shop, key and queue orders",
+   "evidence": [
+    "docker-compose.yaml:21",
+    "payment/rabbitmq.py:23",
+    "dispatch/main.go:41",
+    "K8s/helm/templates/rabbitmq-deployment.yaml:22"
+   ],
+   "what": "The RabbitMQ container of the public image: the project has no file of its own to configure it.",
+   "proof": [
+    {
+     "at": "docker-compose.yaml:21",
+     "has": "image: rabbitmq:3.8-management-alpine"
+    },
+    {
+     "at": "dispatch/main.go:76",
+     "has": "rabbitChan.QueueDeclare(\"orders\""
+    }
+   ]
+  },
+  {
+   "name": "Paypal",
+   "type": "gateway",
+   "position": "external",
+   "registry": "paypal",
+   "family": "provider",
+   "role": "payment processor, only simulated",
+   "mode": "one GET request to the address of PAYMENT_GATEWAY, with no data of the order",
+   "evidence": [
+    "payment/payment.py:26",
+    "payment/payment.py:84",
+    "K8s/helm/templates/payment-deployment.yaml:34"
+   ],
+   "what": "The address the payment service calls before it accepts an order; the default value is PayPal's site.",
+   "proof": [
+    {
+     "at": "payment/payment.py:26",
+     "has": "os.getenv('PAYMENT_GATEWAY', 'https://paypal.com/')"
+    }
+   ]
+  },
+  {
+   "name": "Instana",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "instana",
+   "family": "provider",
+   "role": "request tracing and end-user monitoring",
+   "mode": "sensors in each service's libraries to the agent on the host, and the EUM script in the page",
+   "evidence": [
+    "cart/server.js:1",
+    "catalogue/server.js:1",
+    "user/server.js:1",
+    "payment/payment.py:3",
+    "dispatch/main.go:12",
+    "shipping/pom.xml:41",
+    "ratings/html/composer.json:17",
+    "web/default.conf.template:2",
+    "web/static/eum-tmpl.html:6",
+    "Swarm/instana-agent.sh:29"
+   ],
+   "what": "The observability product the shop was written for: every service carries its sensor.",
+   "proof": [
+    {
+     "at": "cart/server.js:1",
+     "has": "require('@instana/collector')"
+    },
+    {
+     "at": "web/static/eum-tmpl.html:6",
+     "has": "ineum('reportingUrl'"
+    }
+   ]
+  },
+  {
+   "name": "Google Hosted Libraries",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "delivery of AngularJS and angular-route",
+   "mode": "scripts loaded by the browser",
+   "evidence": [
+    "web/static/index.html:66",
+    "web/static/index.html:67"
+   ],
+   "what": "The delivery network the page loads AngularJS 1.6.7 from.",
+   "proof": [
+    {
+     "at": "web/static/index.html:66",
+     "has": "https://ajax.googleapis.com/ajax/libs/angularjs/1.6.7/angular.js"
+    }
+   ]
+  },
+  {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "the page's Orbitron font",
+   "mode": "style sheet imported by the browser",
+   "evidence": [
+    "web/static/index.html:8"
+   ],
+   "what": "The service the page imports the Orbitron font from.",
+   "proof": [
+    {
+     "at": "web/static/index.html:8",
+     "has": "https://fonts.googleapis.com/css?family=Orbitron"
+    }
+   ]
+  },
+  {
+   "name": "Humio",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "humio",
+   "family": "provider",
+   "role": "store of the containers' logs",
+   "mode": "Fluentd's Elasticsearch output over HTTPS",
+   "evidence": [
+    "fluentd/Docker-Compose/fluent.conf:16",
+    "fluentd/Kubernetes/fluentd.yaml:82",
+    "fluentd/README.md:3"
+   ],
+   "what": "The destination written in Fluentd's configuration; the same output serves an Elasticsearch of one's own.",
+   "proof": [
+    {
+     "at": "fluentd/Docker-Compose/fluent.conf:16",
+     "has": "host cloud.humio.com"
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "registry of the services' images",
+   "mode": "docker pull and docker push",
+   "evidence": [
+    "README.md:79",
+    "K8s/helm/values.yaml:4",
+    "load-gen/build.sh:14",
+    "fluentd/build.sh:10"
+   ],
+   "what": "The registry the chart and the manifests take the images robotshop/rs-* from, and the scripts publish them to.",
+   "proof": [
+    {
+     "at": "README.md:79",
+     "has": "Docker Hub"
+    },
+    {
+     "at": "K8s/helm/values.yaml:4",
+     "has": "repo: robotshop"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "build of the images at every push",
+   "mode": "workflow in the repository",
+   "evidence": [
+    ".github/workflows/push.yml"
+   ],
+   "what": "The service that runs the repository's workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/push.yml:15",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "Kubernetes",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "kubernetes",
+   "family": "provider",
+   "role": "platform that runs the containers",
+   "mode": "Helm chart and kubectl",
+   "evidence": [
+    "K8s/helm/Chart.yaml",
+    "K8s/helm/templates/web-deployment.yaml:2",
+    "K8s/autoscale.sh:8"
+   ],
+   "what": "The cluster the chart installs the shop on; OpenShift and Istio are variants of the same chart.",
+   "proof": [
+    {
+     "at": "K8s/helm/templates/web-deployment.yaml:2",
+     "has": "kind: Deployment"
+    }
+   ]
+  },
+  {
+   "name": "Docker Swarm",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-swarm",
+   "family": "provider",
+   "role": "platform that runs the containers",
+   "mode": "docker stack deploy of the Compose file",
+   "evidence": [
+    "Swarm/create-swarm.sh:49",
+    "Swarm/deploy.sh:15"
+   ],
+   "what": "The swarm of three machines the scripts create and deploy the shop to.",
+   "proof": [
+    {
+     "at": "Swarm/create-swarm.sh:49",
+     "has": "docker swarm init"
+    }
+   ]
+  },
+  {
+   "name": "DC/OS",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "platform that runs the containers",
+   "mode": "Marathon applications added with the dcos command",
+   "evidence": [
+    "DCOS/deploy.sh:4",
+    "DCOS/manifest/web.json:2",
+    "README.md:72"
+   ],
+   "what": "The DC/OS cluster with Marathon the scripts add the shop's applications to.",
+   "proof": [
+    {
+     "at": "DCOS/deploy.sh:4",
+     "has": "dcos marathon app add"
+    }
+   ]
+  }
  ],
  "flows": [
-  {"name": "Shop opening", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Web gateway", "Shop frame", "Welcome", "Google Hosted Libraries", "Google Fonts", "Catalogue service", "Product", "User service", "Anonymous user counter"], "entries": [{"node": "Web gateway", "kind": "rotta", "what": "GET /"}], "effects": [{"node": "Shop frame", "kind": "value shown", "what": "categories in the menu and the id anonymous-N in the footer"}, {"node": "Anonymous user counter", "kind": "state change", "what": "counter raised by one"}],
+  {
+   "name": "Shop opening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Web gateway",
+    "Shop frame",
+    "Welcome",
+    "Google Hosted Libraries",
+    "Google Fonts",
+    "Catalogue service",
+    "Product",
+    "User service",
+    "Anonymous user counter"
+   ],
+   "entries": [
+    {
+     "node": "Web gateway",
+     "kind": "rotta",
+     "what": "GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shop frame",
+     "kind": "value shown",
+     "what": "categories in the menu and the id anonymous-N in the footer"
+    },
+    {
+     "node": "Anonymous user counter",
+     "kind": "state change",
+     "what": "counter raised by one"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Web gateway", "data": "request for the shop's page", "kind": "chiama", "cite": "web/default.conf.template:16", "has": "location / {"},
-    {"from": "Web gateway", "to": "Shop frame", "data": "index.html with the EUM fragment included", "kind": "trasferisce", "cite": "web/default.conf.template:18", "has": "index.html index.htm"},
-    {"from": "Google Hosted Libraries", "to": "Shop frame", "data": "AngularJS scripts", "kind": "legge", "cite": "web/static/index.html:66", "has": "ajax.googleapis.com/ajax/libs/angularjs/1.6.7/angular.js"},
-    {"from": "Google Fonts", "to": "Shop frame", "data": "Orbitron font style sheet", "kind": "legge", "cite": "web/static/index.html:8", "has": "https://fonts.googleapis.com/css?family=Orbitron"},
-    {"from": "Shop frame", "to": "Welcome", "data": "view of the route /", "kind": "attiva", "cite": "web/static/js/controller.js:21", "has": "templateUrl: 'splash.html'"},
-    {"from": "Shop frame", "to": "Web gateway", "data": "request for the categories", "kind": "chiama", "cite": "web/static/js/controller.js:103", "has": "url: '/api/catalogue/categories'"},
-    {"from": "Web gateway", "to": "Catalogue service", "data": "request forwarded without the prefix /api/catalogue", "kind": "chiama", "cite": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"},
-    {"from": "Product", "to": "Catalogue service", "data": "distinct categories of the products", "kind": "legge", "cite": "catalogue/server.js:127", "has": "collection.distinct('categories')"},
-    {"from": "Shop frame", "to": "Web gateway", "data": "request for an anonymous id", "kind": "chiama", "cite": "web/static/js/controller.js:117", "has": "url: '/api/user/uniqueid'"},
-    {"from": "Web gateway", "to": "User service", "data": "request forwarded without the prefix /api/user", "kind": "chiama", "cite": "web/default.conf.template:65", "has": "proxy_pass http://${USER_HOST}:8080/"},
-    {"from": "User service", "to": "Anonymous user counter", "data": "increment of the counter", "kind": "scrive", "cite": "user/server.js:72", "has": "redisClient.incr('anonymous-counter'"}
-   ]},
-  {"name": "Category browsing", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shop frame", "Web gateway", "Catalogue service", "Product"], "entries": [{"node": "Shop frame", "kind": "controllo dell'interfaccia", "what": "click on the name of a category"}], "effects": [{"node": "Shop frame", "kind": "value shown", "what": "products of the category under its name, or the list closed at the second click"}],
+    {
+     "from": "Customer",
+     "to": "Web gateway",
+     "data": "request for the shop's page",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:16",
+     "has": "location / {"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Shop frame",
+     "data": "index.html with the EUM fragment included",
+     "kind": "trasferisce",
+     "cite": "web/default.conf.template:18",
+     "has": "index.html index.htm"
+    },
+    {
+     "from": "Google Hosted Libraries",
+     "to": "Shop frame",
+     "data": "AngularJS scripts",
+     "kind": "legge",
+     "cite": "web/static/index.html:66",
+     "has": "ajax.googleapis.com/ajax/libs/angularjs/1.6.7/angular.js"
+    },
+    {
+     "from": "Google Fonts",
+     "to": "Shop frame",
+     "data": "Orbitron font style sheet",
+     "kind": "legge",
+     "cite": "web/static/index.html:8",
+     "has": "https://fonts.googleapis.com/css?family=Orbitron"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Welcome",
+     "data": "view of the route /",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:21",
+     "has": "templateUrl: 'splash.html'"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Web gateway",
+     "data": "request for the categories",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:103",
+     "has": "url: '/api/catalogue/categories'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Catalogue service",
+     "data": "request forwarded without the prefix /api/catalogue",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "distinct categories of the products",
+     "kind": "legge",
+     "cite": "catalogue/server.js:127",
+     "has": "collection.distinct('categories')"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Web gateway",
+     "data": "request for an anonymous id",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:117",
+     "has": "url: '/api/user/uniqueid'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "User service",
+     "data": "request forwarded without the prefix /api/user",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:65",
+     "has": "proxy_pass http://${USER_HOST}:8080/"
+    },
+    {
+     "from": "User service",
+     "to": "Anonymous user counter",
+     "data": "increment of the counter",
+     "kind": "scrive",
+     "cite": "user/server.js:72",
+     "has": "redisClient.incr('anonymous-counter'"
+    }
+   ]
+  },
+  {
+   "name": "Category browsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shop frame",
+    "Web gateway",
+    "Catalogue service",
+    "Product"
+   ],
+   "entries": [
+    {
+     "node": "Shop frame",
+     "kind": "controllo dell'interfaccia",
+     "what": "click on the name of a category"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shop frame",
+     "kind": "value shown",
+     "what": "products of the category under its name, or the list closed at the second click"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shop frame", "data": "click on a category", "kind": "attiva", "cite": "web/static/index.html:43", "has": "getProducts(cat);"},
-    {"from": "Shop frame", "to": "Web gateway", "data": "name of the category", "kind": "chiama", "cite": "web/static/js/controller.js:84", "has": "url: '/api/catalogue/products/' + category"},
-    {"from": "Web gateway", "to": "Catalogue service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"},
-    {"from": "Product", "to": "Catalogue service", "data": "products of the category in order of name", "kind": "legge", "cite": "catalogue/server.js:108", "has": "collection.find({ categories: req.params.cat })"}
-   ]},
-  {"name": "Product search", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shop frame", "Search results", "Web gateway", "Catalogue service", "Product"], "entries": [{"node": "Shop frame", "kind": "controllo dell'interfaccia", "what": "button Search"}], "effects": [{"node": "Search results", "kind": "value shown", "what": "products found with description and price, or the message that nothing matches"}],
+    {
+     "from": "Customer",
+     "to": "Shop frame",
+     "data": "click on a category",
+     "kind": "attiva",
+     "cite": "web/static/index.html:43",
+     "has": "getProducts(cat);"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Web gateway",
+     "data": "name of the category",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:84",
+     "has": "url: '/api/catalogue/products/' + category"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Catalogue service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "products of the category in order of name",
+     "kind": "legge",
+     "cite": "catalogue/server.js:108",
+     "has": "collection.find({ categories: req.params.cat })"
+    }
+   ]
+  },
+  {
+   "name": "Product search",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shop frame",
+    "Search results",
+    "Web gateway",
+    "Catalogue service",
+    "Product"
+   ],
+   "entries": [
+    {
+     "node": "Shop frame",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Search"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Search results",
+     "kind": "value shown",
+     "what": "products found with description and price, or the message that nothing matches"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shop frame", "data": "searched text and click on Search", "kind": "attiva", "cite": "web/static/index.html:25", "has": "ng-click=\"search();\""},
-    {"from": "Shop frame", "to": "Search results", "data": "searched text in the address", "kind": "attiva", "cite": "web/static/js/controller.js:96", "has": "$location.url('/search/' + $scope.data.searchText)"},
-    {"from": "Search results", "to": "Web gateway", "data": "searched text", "kind": "chiama", "cite": "web/static/js/controller.js:176", "has": "url: '/api/catalogue/search/' + text"},
-    {"from": "Web gateway", "to": "Catalogue service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"},
-    {"from": "Product", "to": "Catalogue service", "data": "text search on name and description", "kind": "legge", "cite": "catalogue/server.js:142", "has": "'$search': req.params.text"}
-   ]},
-  {"name": "Product page view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shop frame", "Search results", "Product page", "Web gateway", "Catalogue service", "Product", "Rating routes", "Rating"], "entries": [{"node": "Shop frame", "kind": "controllo dell'interfaccia", "what": "link to a product in the menu of the categories"}, {"node": "Search results", "kind": "controllo dell'interfaccia", "what": "link to a product among the search results"}], "effects": [{"node": "Product page", "kind": "value shown", "what": "name, image, description, price, stock and average rating"}],
+    {
+     "from": "Customer",
+     "to": "Shop frame",
+     "data": "searched text and click on Search",
+     "kind": "attiva",
+     "cite": "web/static/index.html:25",
+     "has": "ng-click=\"search();\""
+    },
+    {
+     "from": "Shop frame",
+     "to": "Search results",
+     "data": "searched text in the address",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:96",
+     "has": "$location.url('/search/' + $scope.data.searchText)"
+    },
+    {
+     "from": "Search results",
+     "to": "Web gateway",
+     "data": "searched text",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:176",
+     "has": "url: '/api/catalogue/search/' + text"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Catalogue service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "text search on name and description",
+     "kind": "legge",
+     "cite": "catalogue/server.js:142",
+     "has": "'$search': req.params.text"
+    }
+   ]
+  },
+  {
+   "name": "Product page view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shop frame",
+    "Search results",
+    "Product page",
+    "Web gateway",
+    "Catalogue service",
+    "Product",
+    "Rating routes",
+    "Rating"
+   ],
+   "entries": [
+    {
+     "node": "Shop frame",
+     "kind": "controllo dell'interfaccia",
+     "what": "link to a product in the menu of the categories"
+    },
+    {
+     "node": "Search results",
+     "kind": "controllo dell'interfaccia",
+     "what": "link to a product among the search results"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Product page",
+     "kind": "value shown",
+     "what": "name, image, description, price, stock and average rating"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shop frame", "data": "click on a product of the menu", "kind": "attiva", "cite": "web/static/index.html:46", "has": "href=\"product/{{ prod.sku }}\""},
-    {"from": "Customer", "to": "Search results", "data": "click on a product found", "kind": "attiva", "cite": "web/static/search.html:10", "has": "href=\"/product/{{ item.sku }}\""},
-    {"from": "Search results", "to": "Product page", "data": "sku in the address", "kind": "attiva", "cite": "web/static/js/controller.js:26", "has": "'/product/:sku'"},
-    {"from": "Shop frame", "to": "Product page", "data": "sku in the address", "kind": "attiva", "cite": "web/static/js/controller.js:27", "has": "templateUrl: 'product.html'"},
-    {"from": "Product page", "to": "Web gateway", "data": "sku of the product", "kind": "chiama", "cite": "web/static/js/controller.js:244", "has": "url: '/api/catalogue/product/' + sku"},
-    {"from": "Web gateway", "to": "Catalogue service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"},
-    {"from": "Product", "to": "Catalogue service", "data": "product with that sku", "kind": "legge", "cite": "catalogue/server.js:87", "has": "collection.findOne({sku: req.params.sku})"},
-    {"from": "Product page", "to": "Web gateway", "data": "sku for the rating", "kind": "chiama", "cite": "web/static/js/controller.js:255", "has": "url: '/api/ratings/api/fetch/' + sku"},
-    {"from": "Web gateway", "to": "Rating routes", "data": "request forwarded to port 80 without the prefix /api/ratings", "kind": "chiama", "cite": "web/default.conf.template:81", "has": "proxy_pass http://${RATINGS_HOST}:80/"},
-    {"from": "Rating", "to": "Rating routes", "data": "average and number of votes", "kind": "legge", "cite": "ratings/html/src/Service/RatingsService.php:31", "has": "prepare(self::QUERY_RATINGS_BY_SKU)"},
-    {"from": "Product page", "to": "Web gateway", "data": "image of the product", "kind": "chiama", "cite": "web/static/product.html:9", "has": "/images/{{ data.product.sku }}.png"}
-   ]},
-  {"name": "Product rating", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Product page", "Web gateway", "Rating routes", "Catalogue service", "Product", "Rating"], "entries": [{"node": "Product page", "kind": "controllo dell'interfaccia", "what": "click on a star"}], "effects": [{"node": "Rating", "kind": "state change", "what": "row inserted, or average and count updated"}, {"node": "Product page", "kind": "value shown", "what": "thanks and the rating loaded again"}],
+    {
+     "from": "Customer",
+     "to": "Shop frame",
+     "data": "click on a product of the menu",
+     "kind": "attiva",
+     "cite": "web/static/index.html:46",
+     "has": "href=\"product/{{ prod.sku }}\""
+    },
+    {
+     "from": "Customer",
+     "to": "Search results",
+     "data": "click on a product found",
+     "kind": "attiva",
+     "cite": "web/static/search.html:10",
+     "has": "href=\"/product/{{ item.sku }}\""
+    },
+    {
+     "from": "Search results",
+     "to": "Product page",
+     "data": "sku in the address",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:26",
+     "has": "'/product/:sku'"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Product page",
+     "data": "sku in the address",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:27",
+     "has": "templateUrl: 'product.html'"
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "sku of the product",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:244",
+     "has": "url: '/api/catalogue/product/' + sku"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Catalogue service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "product with that sku",
+     "kind": "legge",
+     "cite": "catalogue/server.js:87",
+     "has": "collection.findOne({sku: req.params.sku})"
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "sku for the rating",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:255",
+     "has": "url: '/api/ratings/api/fetch/' + sku"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Rating routes",
+     "data": "request forwarded to port 80 without the prefix /api/ratings",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:81",
+     "has": "proxy_pass http://${RATINGS_HOST}:80/"
+    },
+    {
+     "from": "Rating",
+     "to": "Rating routes",
+     "data": "average and number of votes",
+     "kind": "legge",
+     "cite": "ratings/html/src/Service/RatingsService.php:31",
+     "has": "prepare(self::QUERY_RATINGS_BY_SKU)"
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "image of the product",
+     "kind": "chiama",
+     "cite": "web/static/product.html:9",
+     "has": "/images/{{ data.product.sku }}.png"
+    }
+   ]
+  },
+  {
+   "name": "Product rating",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Product page",
+    "Web gateway",
+    "Rating routes",
+    "Catalogue service",
+    "Product",
+    "Rating"
+   ],
+   "entries": [
+    {
+     "node": "Product page",
+     "kind": "controllo dell'interfaccia",
+     "what": "click on a star"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rating",
+     "kind": "state change",
+     "what": "row inserted, or average and count updated"
+    },
+    {
+     "node": "Product page",
+     "kind": "value shown",
+     "what": "thanks and the rating loaded again"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Product page", "data": "click on one of the five stars", "kind": "attiva", "cite": "web/static/product.html:21", "has": "ng-click=\"rateProduct(vote);\""},
-    {"from": "Product page", "to": "Web gateway", "data": "sku and vote from 1 to 5", "kind": "chiama", "cite": "web/static/js/controller.js:220", "has": "'/api/ratings/api/rate/'"},
-    {"from": "Web gateway", "to": "Rating routes", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:81", "has": "proxy_pass http://${RATINGS_HOST}:80/"},
-    {"from": "Rating routes", "to": "Catalogue service", "data": "check that the sku exists", "kind": "chiama", "cite": "ratings/html/src/Service/CatalogueService.php:27", "has": "sprintf('%s/product/%s', $this->catalogueUrl, $sku)"},
-    {"from": "Product", "to": "Catalogue service", "data": "product with that sku", "kind": "legge", "cite": "catalogue/server.js:87", "has": "collection.findOne({sku: req.params.sku})"},
-    {"from": "Rating", "to": "Rating routes", "data": "current average and vote count", "kind": "legge", "cite": "ratings/html/src/Controller/RatingsApiController.php:57", "has": "$this->ratingsService->ratingBySku($sku)"},
-    {"from": "Rating routes", "to": "Rating", "data": "first vote, or new average and count", "kind": "scrive", "cite": "ratings/html/src/Controller/RatingsApiController.php:64", "has": "updateRatingForSKU($sku, $newAvg"},
-    {"from": "Product page", "to": "Web gateway", "data": "sku to reload the updated rating", "kind": "chiama", "cite": "web/static/js/controller.js:227", "has": "loadRating($scope.data.product.sku)"}
-   ]},
-  {"name": "Product addition to the cart", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Product page", "Web gateway", "Cart service", "Catalogue service", "Product", "Cart", "Shop frame"], "entries": [{"node": "Product page", "kind": "controllo dell'interfaccia", "what": "button Add to cart"}], "effects": [{"node": "Cart", "kind": "state change", "what": "row added or quantity summed, expiry set again to one hour"}, {"node": "Shop frame", "kind": "value shown", "what": "cart total in the menu"}],
+    {
+     "from": "Customer",
+     "to": "Product page",
+     "data": "click on one of the five stars",
+     "kind": "attiva",
+     "cite": "web/static/product.html:21",
+     "has": "ng-click=\"rateProduct(vote);\""
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "sku and vote from 1 to 5",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:220",
+     "has": "'/api/ratings/api/rate/'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Rating routes",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:81",
+     "has": "proxy_pass http://${RATINGS_HOST}:80/"
+    },
+    {
+     "from": "Rating routes",
+     "to": "Catalogue service",
+     "data": "check that the sku exists",
+     "kind": "chiama",
+     "cite": "ratings/html/src/Service/CatalogueService.php:27",
+     "has": "sprintf('%s/product/%s', $this->catalogueUrl, $sku)"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "product with that sku",
+     "kind": "legge",
+     "cite": "catalogue/server.js:87",
+     "has": "collection.findOne({sku: req.params.sku})"
+    },
+    {
+     "from": "Rating",
+     "to": "Rating routes",
+     "data": "current average and vote count",
+     "kind": "legge",
+     "cite": "ratings/html/src/Controller/RatingsApiController.php:57",
+     "has": "$this->ratingsService->ratingBySku($sku)"
+    },
+    {
+     "from": "Rating routes",
+     "to": "Rating",
+     "data": "first vote, or new average and count",
+     "kind": "scrive",
+     "cite": "ratings/html/src/Controller/RatingsApiController.php:64",
+     "has": "updateRatingForSKU($sku, $newAvg"
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "sku to reload the updated rating",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:227",
+     "has": "loadRating($scope.data.product.sku)"
+    }
+   ]
+  },
+  {
+   "name": "Product addition to the cart",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Product page",
+    "Web gateway",
+    "Cart service",
+    "Catalogue service",
+    "Product",
+    "Cart",
+    "Shop frame"
+   ],
+   "entries": [
+    {
+     "node": "Product page",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Add to cart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "row added or quantity summed, expiry set again to one hour"
+    },
+    {
+     "node": "Shop frame",
+     "kind": "value shown",
+     "what": "cart total in the menu"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Product page", "data": "quantity and click on Add to cart", "kind": "attiva", "cite": "web/static/product.html:35", "has": "ng-click=\"addToCart();\""},
-    {"from": "Product page", "to": "Web gateway", "data": "user's id, sku and quantity", "kind": "chiama", "cite": "web/static/js/controller.js:201", "has": "'/api/cart/add/' + currentUser.uniqueid"},
-    {"from": "Web gateway", "to": "Cart service", "data": "request forwarded without the prefix /api/cart", "kind": "chiama", "cite": "web/default.conf.template:69", "has": "proxy_pass http://${CART_HOST}:8080/"},
-    {"from": "Cart service", "to": "Catalogue service", "data": "sku whose name, price and stock to read", "kind": "chiama", "cite": "cart/server.js:362", "has": "':8080/product/' + sku"},
-    {"from": "Product", "to": "Catalogue service", "data": "product with that sku", "kind": "legge", "cite": "catalogue/server.js:87", "has": "collection.findOne({sku: req.params.sku})"},
-    {"from": "Cart service", "to": "Cart", "data": "cart with the new row, total and tax", "kind": "scrive", "cite": "cart/server.js:197", "has": "saveCart(req.params.id, cart)"},
-    {"from": "Product page", "to": "Shop frame", "data": "updated cart in the shared state", "kind": "trasferisce", "cite": "web/static/js/controller.js:208", "has": "currentUser.cart = res.data"}
-   ]},
-  {"name": "Cart view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shop frame", "Shopping cart", "Web gateway", "Cart service", "Cart"], "entries": [{"node": "Shop frame", "kind": "controllo dell'interfaccia", "what": "link Cart"}], "effects": [{"node": "Shopping cart", "kind": "value shown", "what": "rows, tax and total, without the shipping"}, {"node": "Cart", "kind": "state change", "what": "shipping row removed if present"}],
+    {
+     "from": "Customer",
+     "to": "Product page",
+     "data": "quantity and click on Add to cart",
+     "kind": "attiva",
+     "cite": "web/static/product.html:35",
+     "has": "ng-click=\"addToCart();\""
+    },
+    {
+     "from": "Product page",
+     "to": "Web gateway",
+     "data": "user's id, sku and quantity",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:201",
+     "has": "'/api/cart/add/' + currentUser.uniqueid"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "request forwarded without the prefix /api/cart",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Cart service",
+     "to": "Catalogue service",
+     "data": "sku whose name, price and stock to read",
+     "kind": "chiama",
+     "cite": "cart/server.js:362",
+     "has": "':8080/product/' + sku"
+    },
+    {
+     "from": "Product",
+     "to": "Catalogue service",
+     "data": "product with that sku",
+     "kind": "legge",
+     "cite": "catalogue/server.js:87",
+     "has": "collection.findOne({sku: req.params.sku})"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "cart with the new row, total and tax",
+     "kind": "scrive",
+     "cite": "cart/server.js:197",
+     "has": "saveCart(req.params.id, cart)"
+    },
+    {
+     "from": "Product page",
+     "to": "Shop frame",
+     "data": "updated cart in the shared state",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:208",
+     "has": "currentUser.cart = res.data"
+    }
+   ]
+  },
+  {
+   "name": "Cart view",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shop frame",
+    "Shopping cart",
+    "Web gateway",
+    "Cart service",
+    "Cart"
+   ],
+   "entries": [
+    {
+     "node": "Shop frame",
+     "kind": "controllo dell'interfaccia",
+     "what": "link Cart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shopping cart",
+     "kind": "value shown",
+     "what": "rows, tax and total, without the shipping"
+    },
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "shipping row removed if present"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shop frame", "data": "click on Cart", "kind": "attiva", "cite": "web/static/index.html:33", "has": "<a href=\"cart\">Cart</a>"},
-    {"from": "Shop frame", "to": "Shopping cart", "data": "view of the route /cart", "kind": "attiva", "cite": "web/static/js/controller.js:33", "has": "templateUrl: 'cart.html'"},
-    {"from": "Shopping cart", "to": "Web gateway", "data": "user's id", "kind": "chiama", "cite": "web/static/js/controller.js:300", "has": "url: '/api/cart/cart/' + id"},
-    {"from": "Web gateway", "to": "Cart service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:69", "has": "proxy_pass http://${CART_HOST}:8080/"},
-    {"from": "Cart", "to": "Cart service", "data": "the user's cart", "kind": "legge", "cite": "cart/server.js:85", "has": "redisClient.get(req.params.id"},
-    {"from": "Shopping cart", "to": "Web gateway", "data": "removal of the shipping row left by an earlier checkout", "kind": "chiama", "cite": "web/static/js/controller.js:307", "has": "'/SHIP/0'"},
-    {"from": "Cart service", "to": "Cart", "data": "cart saved without the SHIP row", "kind": "scrive", "cite": "cart/server.js:256", "has": "saveCart(req.params.id, cart)"},
-    {"from": "Shopping cart", "to": "Shop frame", "data": "updated cart without shipping in the shared state", "kind": "trasferisce", "cite": "web/static/js/controller.js:310", "has": "currentUser.cart = res.data"}
-   ]},
-  {"name": "Cart quantity change", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shopping cart", "Web gateway", "Cart service", "Cart", "Shop frame"], "entries": [{"node": "Shopping cart", "kind": "controllo dell'interfaccia", "what": "quantity field of a row"}], "effects": [{"node": "Cart", "kind": "state change", "what": "quantity and subtotal changed; the row removed at quantity zero"}, {"node": "Shop frame", "kind": "value shown", "what": "cart total in the menu"}],
+    {
+     "from": "Customer",
+     "to": "Shop frame",
+     "data": "click on Cart",
+     "kind": "attiva",
+     "cite": "web/static/index.html:33",
+     "has": "<a href=\"cart\">Cart</a>"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Shopping cart",
+     "data": "view of the route /cart",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:33",
+     "has": "templateUrl: 'cart.html'"
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Web gateway",
+     "data": "user's id",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:300",
+     "has": "url: '/api/cart/cart/' + id"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "the user's cart",
+     "kind": "legge",
+     "cite": "cart/server.js:85",
+     "has": "redisClient.get(req.params.id"
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Web gateway",
+     "data": "removal of the shipping row left by an earlier checkout",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:307",
+     "has": "'/SHIP/0'"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "cart saved without the SHIP row",
+     "kind": "scrive",
+     "cite": "cart/server.js:256",
+     "has": "saveCart(req.params.id, cart)"
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Shop frame",
+     "data": "updated cart without shipping in the shared state",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:310",
+     "has": "currentUser.cart = res.data"
+    }
+   ]
+  },
+  {
+   "name": "Cart quantity change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shopping cart",
+    "Web gateway",
+    "Cart service",
+    "Cart",
+    "Shop frame"
+   ],
+   "entries": [
+    {
+     "node": "Shopping cart",
+     "kind": "controllo dell'interfaccia",
+     "what": "quantity field of a row"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "quantity and subtotal changed; the row removed at quantity zero"
+    },
+    {
+     "node": "Shop frame",
+     "kind": "value shown",
+     "what": "cart total in the menu"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shopping cart", "data": "new quantity of a row", "kind": "attiva", "cite": "web/static/cart.html:16", "has": "ng-change=\"change(item.sku, item.qty);\""},
-    {"from": "Shopping cart", "to": "Web gateway", "data": "user's id, sku and quantity", "kind": "chiama", "cite": "web/static/js/controller.js:285", "has": "'/api/cart/update/' + $scope.data.uniqueid"},
-    {"from": "Web gateway", "to": "Cart service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:69", "has": "proxy_pass http://${CART_HOST}:8080/"},
-    {"from": "Cart service", "to": "Cart", "data": "cart with the quantity changed or the row removed", "kind": "scrive", "cite": "cart/server.js:256", "has": "saveCart(req.params.id, cart)"},
-    {"from": "Shopping cart", "to": "Shop frame", "data": "updated cart in the shared state", "kind": "trasferisce", "cite": "web/static/js/controller.js:292", "has": "currentUser.cart = res.data"}
-   ]},
-  {"name": "User registration", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Customer", "Login / Register", "Web gateway", "User service", "User", "Shop frame"], "entries": [{"node": "Login / Register", "kind": "controllo dell'interfaccia", "what": "button Register"}], "effects": [{"node": "User", "kind": "state change", "what": "the user's document inserted"}, {"node": "Login / Register", "kind": "value shown", "what": "greeting with name and email, or the service's error"}],
+    {
+     "from": "Customer",
+     "to": "Shopping cart",
+     "data": "new quantity of a row",
+     "kind": "attiva",
+     "cite": "web/static/cart.html:16",
+     "has": "ng-change=\"change(item.sku, item.qty);\""
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Web gateway",
+     "data": "user's id, sku and quantity",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:285",
+     "has": "'/api/cart/update/' + $scope.data.uniqueid"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "cart with the quantity changed or the row removed",
+     "kind": "scrive",
+     "cite": "cart/server.js:256",
+     "has": "saveCart(req.params.id, cart)"
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Shop frame",
+     "data": "updated cart in the shared state",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:292",
+     "has": "currentUser.cart = res.data"
+    }
+   ]
+  },
+  {
+   "name": "User registration",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Login / Register",
+    "Web gateway",
+    "User service",
+    "User",
+    "Shop frame"
+   ],
+   "entries": [
+    {
+     "node": "Login / Register",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Register"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "the user's document inserted"
+    },
+    {
+     "node": "Login / Register",
+     "kind": "value shown",
+     "what": "greeting with name and email, or the service's error"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Login / Register", "data": "name, email, password and click on Register", "kind": "attiva", "cite": "web/static/login.html:40", "has": "ng-click=\"register();\""},
-    {"from": "Login / Register", "to": "Web gateway", "data": "name, email and password", "kind": "chiama", "cite": "web/static/js/controller.js:521", "has": "url: '/api/user/register'"},
-    {"from": "Web gateway", "to": "User service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:65", "has": "proxy_pass http://${USER_HOST}:8080/"},
-    {"from": "User", "to": "User service", "data": "search for a user with the same name", "kind": "legge", "cite": "user/server.js:155", "has": "usersCollection.findOne({name: req.body.name})"},
-    {"from": "User service", "to": "User", "data": "new user", "kind": "scrive", "cite": "user/server.js:161", "has": "usersCollection.insertOne({"},
-    {"from": "Login / Register", "to": "Shop frame", "data": "user's name as the current id", "kind": "trasferisce", "cite": "web/static/js/controller.js:535", "has": "currentUser.uniqueid = $scope.data.user.name"}
-   ]},
-  {"name": "User login", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Customer", "Login / Register", "Web gateway", "User service", "User", "Cart service", "Cart", "Order", "Shop frame"], "entries": [{"node": "Login / Register", "kind": "controllo dell'interfaccia", "what": "button Login"}], "effects": [{"node": "Login / Register", "kind": "value shown", "what": "greeting, email and order history, or the error"}, {"node": "Cart", "kind": "state change", "what": "cart saved under the user's name; the anonymous one stays until it expires"}, {"node": "Shop frame", "kind": "value shown", "what": "the user's name in the footer"}],
+    {
+     "from": "Customer",
+     "to": "Login / Register",
+     "data": "name, email, password and click on Register",
+     "kind": "attiva",
+     "cite": "web/static/login.html:40",
+     "has": "ng-click=\"register();\""
+    },
+    {
+     "from": "Login / Register",
+     "to": "Web gateway",
+     "data": "name, email and password",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:521",
+     "has": "url: '/api/user/register'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "User service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:65",
+     "has": "proxy_pass http://${USER_HOST}:8080/"
+    },
+    {
+     "from": "User",
+     "to": "User service",
+     "data": "search for a user with the same name",
+     "kind": "legge",
+     "cite": "user/server.js:155",
+     "has": "usersCollection.findOne({name: req.body.name})"
+    },
+    {
+     "from": "User service",
+     "to": "User",
+     "data": "new user",
+     "kind": "scrive",
+     "cite": "user/server.js:161",
+     "has": "usersCollection.insertOne({"
+    },
+    {
+     "from": "Login / Register",
+     "to": "Shop frame",
+     "data": "user's name as the current id",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:535",
+     "has": "currentUser.uniqueid = $scope.data.user.name"
+    }
+   ]
+  },
+  {
+   "name": "User login",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Login / Register",
+    "Web gateway",
+    "User service",
+    "User",
+    "Cart service",
+    "Cart",
+    "Order",
+    "Shop frame"
+   ],
+   "entries": [
+    {
+     "node": "Login / Register",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Login"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Login / Register",
+     "kind": "value shown",
+     "what": "greeting, email and order history, or the error"
+    },
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "cart saved under the user's name; the anonymous one stays until it expires"
+    },
+    {
+     "node": "Shop frame",
+     "kind": "value shown",
+     "what": "the user's name in the footer"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Login / Register", "data": "name, password and click on Login", "kind": "attiva", "cite": "web/static/login.html:18", "has": "ng-click=\"login();\""},
-    {"from": "Login / Register", "to": "Web gateway", "data": "name and password", "kind": "chiama", "cite": "web/static/js/controller.js:475", "has": "url: '/api/user/login'"},
-    {"from": "Web gateway", "to": "User service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:65", "has": "proxy_pass http://${USER_HOST}:8080/"},
-    {"from": "User", "to": "User service", "data": "user with that name, to compare the password", "kind": "legge", "cite": "user/server.js:124", "has": "usersCollection.findOne({"},
-    {"from": "Login / Register", "to": "Shop frame", "data": "user's name as the current id", "kind": "trasferisce", "cite": "web/static/js/controller.js:487", "has": "currentUser.uniqueid = $scope.data.user.name"},
-    {"from": "Login / Register", "to": "Web gateway", "data": "anonymous id and user's name", "kind": "chiama", "cite": "web/static/js/controller.js:490", "has": "url: '/api/cart/rename/' + oldId"},
-    {"from": "Web gateway", "to": "Cart service", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:69", "has": "proxy_pass http://${CART_HOST}:8080/"},
-    {"from": "Cart service", "to": "Cart", "data": "anonymous cart copied under the user's name", "kind": "scrive", "cite": "cart/server.js:127", "has": "saveCart(req.params.to, cart)"},
-    {"from": "Login / Register", "to": "Web gateway", "data": "user's name for the history", "kind": "chiama", "cite": "web/static/js/controller.js:545", "has": "url: '/api/user/history/' + id"},
-    {"from": "Order", "to": "User service", "data": "the user's order history", "kind": "legge", "cite": "user/server.js:239", "has": "ordersCollection.findOne({"}
-   ]},
-  {"name": "Shipping calculation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shopping cart", "Shipping information", "Web gateway", "Location routes", "Country", "City", "Cost and confirmation routes"], "entries": [{"node": "Shopping cart", "kind": "controllo dell'interfaccia", "what": "button Checkout"}, {"node": "Shipping information", "kind": "controllo dell'interfaccia", "what": "choice of the country, location field and button Calculate"}], "effects": [{"node": "Shipping information", "kind": "value shown", "what": "distance in kilometres and cost, five cents per kilometre"}],
+    {
+     "from": "Customer",
+     "to": "Login / Register",
+     "data": "name, password and click on Login",
+     "kind": "attiva",
+     "cite": "web/static/login.html:18",
+     "has": "ng-click=\"login();\""
+    },
+    {
+     "from": "Login / Register",
+     "to": "Web gateway",
+     "data": "name and password",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:475",
+     "has": "url: '/api/user/login'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "User service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:65",
+     "has": "proxy_pass http://${USER_HOST}:8080/"
+    },
+    {
+     "from": "User",
+     "to": "User service",
+     "data": "user with that name, to compare the password",
+     "kind": "legge",
+     "cite": "user/server.js:124",
+     "has": "usersCollection.findOne({"
+    },
+    {
+     "from": "Login / Register",
+     "to": "Shop frame",
+     "data": "user's name as the current id",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:487",
+     "has": "currentUser.uniqueid = $scope.data.user.name"
+    },
+    {
+     "from": "Login / Register",
+     "to": "Web gateway",
+     "data": "anonymous id and user's name",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:490",
+     "has": "url: '/api/cart/rename/' + oldId"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "anonymous cart copied under the user's name",
+     "kind": "scrive",
+     "cite": "cart/server.js:127",
+     "has": "saveCart(req.params.to, cart)"
+    },
+    {
+     "from": "Login / Register",
+     "to": "Web gateway",
+     "data": "user's name for the history",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:545",
+     "has": "url: '/api/user/history/' + id"
+    },
+    {
+     "from": "Order",
+     "to": "User service",
+     "data": "the user's order history",
+     "kind": "legge",
+     "cite": "user/server.js:239",
+     "has": "ordersCollection.findOne({"
+    }
+   ]
+  },
+  {
+   "name": "Shipping calculation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shopping cart",
+    "Shipping information",
+    "Web gateway",
+    "Location routes",
+    "Country",
+    "City",
+    "Cost and confirmation routes"
+   ],
+   "entries": [
+    {
+     "node": "Shopping cart",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Checkout"
+    },
+    {
+     "node": "Shipping information",
+     "kind": "controllo dell'interfaccia",
+     "what": "choice of the country, location field and button Calculate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shipping information",
+     "kind": "value shown",
+     "what": "distance in kilometres and cost, five cents per kilometre"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shopping cart", "data": "click on Checkout", "kind": "attiva", "cite": "web/static/cart.html:36", "has": "ng-click=\"buy();\""},
-    {"from": "Shopping cart", "to": "Shipping information", "data": "move to the shipping view", "kind": "attiva", "cite": "web/static/js/controller.js:280", "has": "$location.url('/shipping')"},
-    {"from": "Shipping information", "to": "Web gateway", "data": "request for the countries", "kind": "chiama", "cite": "web/static/js/controller.js:383", "has": "url: '/api/shipping/codes'"},
-    {"from": "Web gateway", "to": "Location routes", "data": "request forwarded without the prefix /api/shipping", "kind": "chiama", "cite": "web/default.conf.template:73", "has": "proxy_pass http://${SHIPPING_HOST}:8080/"},
-    {"from": "Country", "to": "Location routes", "data": "countries in order of name", "kind": "legge", "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:73", "has": "coderepo.findAll("},
-    {"from": "Customer", "to": "Shipping information", "data": "chosen country and first letters of the location", "kind": "attiva", "cite": "web/static/shipping.html:8", "has": "id=\"location\""},
-    {"from": "Shipping information", "to": "Web gateway", "data": "country code and typed text", "kind": "chiama", "cite": "web/static/js/controller.js:399", "has": "url: '/api/shipping/match/'"},
-    {"from": "City", "to": "Location routes", "data": "cities of the country that begin with the text, up to ten (truncated to nine when over ten)", "kind": "legge", "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:95", "has": "cityrepo.match(code, text)"},
-    {"from": "Customer", "to": "Shipping information", "data": "click on Calculate", "kind": "attiva", "cite": "web/static/shipping.html:11", "has": "ng-click=\"calcShipping();\""},
-    {"from": "Shipping information", "to": "Web gateway", "data": "id of the chosen city", "kind": "chiama", "cite": "web/static/js/controller.js:339", "has": "url: '/api/shipping/calc/' + uuid"},
-    {"from": "Web gateway", "to": "Cost and confirmation routes", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:73", "has": "proxy_pass http://${SHIPPING_HOST}:8080/"},
-    {"from": "City", "to": "Cost and confirmation routes", "data": "coordinates of the city", "kind": "legge", "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:115", "has": "cityrepo.findById(id)"}
-   ]},
-  {"name": "Shipping confirmation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Customer", "Shipping information", "Web gateway", "Cost and confirmation routes", "Cart service", "Cart", "Review your order"], "entries": [{"node": "Shipping information", "kind": "controllo dell'interfaccia", "what": "button Confirm"}], "effects": [{"node": "Cart", "kind": "state change", "what": "shipping row added or replaced"}, {"node": "Review your order", "kind": "value shown", "what": "rows, tax and total to pay"}],
+    {
+     "from": "Customer",
+     "to": "Shopping cart",
+     "data": "click on Checkout",
+     "kind": "attiva",
+     "cite": "web/static/cart.html:36",
+     "has": "ng-click=\"buy();\""
+    },
+    {
+     "from": "Shopping cart",
+     "to": "Shipping information",
+     "data": "move to the shipping view",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:280",
+     "has": "$location.url('/shipping')"
+    },
+    {
+     "from": "Shipping information",
+     "to": "Web gateway",
+     "data": "request for the countries",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:383",
+     "has": "url: '/api/shipping/codes'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Location routes",
+     "data": "request forwarded without the prefix /api/shipping",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:73",
+     "has": "proxy_pass http://${SHIPPING_HOST}:8080/"
+    },
+    {
+     "from": "Country",
+     "to": "Location routes",
+     "data": "countries in order of name",
+     "kind": "legge",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:73",
+     "has": "coderepo.findAll("
+    },
+    {
+     "from": "Customer",
+     "to": "Shipping information",
+     "data": "chosen country and first letters of the location",
+     "kind": "attiva",
+     "cite": "web/static/shipping.html:8",
+     "has": "id=\"location\""
+    },
+    {
+     "from": "Shipping information",
+     "to": "Web gateway",
+     "data": "country code and typed text",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:399",
+     "has": "url: '/api/shipping/match/'"
+    },
+    {
+     "from": "City",
+     "to": "Location routes",
+     "data": "cities of the country that begin with the text, up to ten (truncated to nine when over ten)",
+     "kind": "legge",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:95",
+     "has": "cityrepo.match(code, text)"
+    },
+    {
+     "from": "Customer",
+     "to": "Shipping information",
+     "data": "click on Calculate",
+     "kind": "attiva",
+     "cite": "web/static/shipping.html:11",
+     "has": "ng-click=\"calcShipping();\""
+    },
+    {
+     "from": "Shipping information",
+     "to": "Web gateway",
+     "data": "id of the chosen city",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:339",
+     "has": "url: '/api/shipping/calc/' + uuid"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cost and confirmation routes",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:73",
+     "has": "proxy_pass http://${SHIPPING_HOST}:8080/"
+    },
+    {
+     "from": "City",
+     "to": "Cost and confirmation routes",
+     "data": "coordinates of the city",
+     "kind": "legge",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:115",
+     "has": "cityrepo.findById(id)"
+    }
+   ]
+  },
+  {
+   "name": "Shipping confirmation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shipping information",
+    "Web gateway",
+    "Cost and confirmation routes",
+    "Cart service",
+    "Cart",
+    "Review your order"
+   ],
+   "entries": [
+    {
+     "node": "Shipping information",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Confirm"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "shipping row added or replaced"
+    },
+    {
+     "node": "Review your order",
+     "kind": "value shown",
+     "what": "rows, tax and total to pay"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Shipping information", "data": "click on Confirm", "kind": "attiva", "cite": "web/static/shipping.html:18", "has": "ng-click=\"confirmShipping();\""},
-    {"from": "Shipping information", "to": "Web gateway", "data": "distance, cost and location", "kind": "chiama", "cite": "web/static/js/controller.js:353", "has": "url: '/api/shipping/confirm/' + currentUser.uniqueid"},
-    {"from": "Web gateway", "to": "Cost and confirmation routes", "data": "forwarded request", "kind": "chiama", "cite": "web/default.conf.template:73", "has": "proxy_pass http://${SHIPPING_HOST}:8080/"},
-    {"from": "Cost and confirmation routes", "to": "Cart service", "data": "distance, cost and location for the user's cart", "kind": "chiama", "cite": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:40", "has": "new HttpPost(baseUrl + id)"},
-    {"from": "Cart service", "to": "Cart", "data": "cart with the row SHIP and the total worked out again", "kind": "scrive", "cite": "cart/server.js:312", "has": "saveCart(req.params.id, cart)"},
-    {"from": "Shipping information", "to": "Review your order", "data": "complete cart in the shared state", "kind": "attiva", "cite": "web/static/js/controller.js:361", "has": "$location.url('/payment')"}
-   ]},
-  {"name": "Order payment", "area": "pagamenti e abbonamenti", "types": ["funzionale"], "nodes": ["Customer", "Review your order", "Web gateway", "Pay route", "User service", "User", "Paypal", "Order publisher", "RabbitMQ", "Order", "Cart service", "Cart", "Shop frame"], "entries": [{"node": "Review your order", "kind": "controllo dell'interfaccia", "what": "button Pay Now"}], "effects": [{"node": "Review your order", "kind": "value shown", "what": "«Order placed» with the order number, or the error"}, {"node": "RabbitMQ", "kind": "event emitted", "what": "order message on the queue orders"}, {"node": "Order", "kind": "state change", "what": "history of the registered user updated"}, {"node": "Cart", "kind": "state change", "what": "cart deleted"}],
+    {
+     "from": "Customer",
+     "to": "Shipping information",
+     "data": "click on Confirm",
+     "kind": "attiva",
+     "cite": "web/static/shipping.html:18",
+     "has": "ng-click=\"confirmShipping();\""
+    },
+    {
+     "from": "Shipping information",
+     "to": "Web gateway",
+     "data": "distance, cost and location",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:353",
+     "has": "url: '/api/shipping/confirm/' + currentUser.uniqueid"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cost and confirmation routes",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:73",
+     "has": "proxy_pass http://${SHIPPING_HOST}:8080/"
+    },
+    {
+     "from": "Cost and confirmation routes",
+     "to": "Cart service",
+     "data": "distance, cost and location for the user's cart",
+     "kind": "chiama",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:40",
+     "has": "new HttpPost(baseUrl + id)"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "cart with the row SHIP and the total worked out again",
+     "kind": "scrive",
+     "cite": "cart/server.js:312",
+     "has": "saveCart(req.params.id, cart)"
+    },
+    {
+     "from": "Shipping information",
+     "to": "Review your order",
+     "data": "complete cart in the shared state",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:361",
+     "has": "$location.url('/payment')"
+    }
+   ]
+  },
+  {
+   "name": "Order payment",
+   "area": "pagamenti e abbonamenti",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Review your order",
+    "Web gateway",
+    "Pay route",
+    "User service",
+    "User",
+    "Paypal",
+    "Order publisher",
+    "RabbitMQ",
+    "Order",
+    "Cart service",
+    "Cart",
+    "Shop frame"
+   ],
+   "entries": [
+    {
+     "node": "Review your order",
+     "kind": "controllo dell'interfaccia",
+     "what": "button Pay Now"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Review your order",
+     "kind": "value shown",
+     "what": "«Order placed» with the order number, or the error"
+    },
+    {
+     "node": "RabbitMQ",
+     "kind": "event emitted",
+     "what": "order message on the queue orders"
+    },
+    {
+     "node": "Order",
+     "kind": "state change",
+     "what": "history of the registered user updated"
+    },
+    {
+     "node": "Cart",
+     "kind": "state change",
+     "what": "cart deleted"
+    }
+   ],
    "arrows": [
-    {"from": "Customer", "to": "Review your order", "data": "click on Pay Now", "kind": "attiva", "cite": "web/static/payment.html:31", "has": "ng-click=\"pay();\""},
-    {"from": "Review your order", "to": "Web gateway", "data": "user's id and cart", "kind": "chiama", "cite": "web/static/js/controller.js:440", "has": "url: '/api/payment/pay/' + $scope.data.uniqueid"},
-    {"from": "Web gateway", "to": "Pay route", "data": "request forwarded without the prefix /api/payment", "kind": "chiama", "cite": "web/default.conf.template:77", "has": "proxy_pass http://${PAYMENT_HOST}:8080/"},
-    {"from": "Pay route", "to": "User service", "data": "check that the user is registered", "kind": "chiama", "cite": "payment/payment.py:64", "has": "requests.get('http://{user}:8080/check/{id}'"},
-    {"from": "User", "to": "User service", "data": "user with that name", "kind": "legge", "cite": "user/server.js:87", "has": "usersCollection.findOne({name: req.params.id})"},
-    {"from": "Pay route", "to": "Paypal", "data": "GET request with no data of the order", "kind": "chiama", "cite": "payment/payment.py:84", "has": "requests.get(PAYMENT_GATEWAY)"},
-    {"from": "Pay route", "to": "Order publisher", "data": "order number, user and cart", "kind": "chiama", "cite": "payment/payment.py:135", "has": "publisher.publish(order, headers)"},
-    {"from": "Order publisher", "to": "RabbitMQ", "data": "order message with the key orders", "kind": "scrive", "cite": "payment/rabbitmq.py:29", "has": "basic_publish(exchange=self.EXCHANGE"},
-    {"from": "Pay route", "to": "User service", "data": "order number and cart for the history of the registered user", "kind": "chiama", "cite": "payment/payment.py:106", "has": "requests.post('http://{user}:8080/order/{id}'"},
-    {"from": "User service", "to": "Order", "data": "order appended to the user's list", "kind": "scrive", "cite": "user/server.js:199", "has": "ordersCollection.updateOne("},
-    {"from": "Pay route", "to": "Cart service", "data": "deletion of the paid cart", "kind": "chiama", "cite": "payment/payment.py:116", "has": "requests.delete('http://{cart}:8080/cart/{id}'"},
-    {"from": "Cart service", "to": "Cart", "data": "the cart's key deleted", "kind": "scrive", "cite": "cart/server.js:102", "has": "redisClient.del(req.params.id"},
-    {"from": "Review your order", "to": "Shop frame", "data": "empty cart in the shared state", "kind": "trasferisce", "cite": "web/static/js/controller.js:451", "has": "currentUser.cart = $scope.data.cart"}
-   ]},
-  {"name": "Order dispatch", "area": "funzioni principali", "types": ["operativo"], "nodes": ["RabbitMQ", "Dispatch service", "Instana"], "entries": [{"node": "Dispatch service", "kind": "messaggio", "what": "message on the queue orders"}], "effects": [{"node": "Dispatch service", "kind": "value shown", "what": "order written to the log; no shipment starts"}, {"node": "Instana", "kind": "event emitted", "what": "trace of the order, marked as an error in the share DISPATCH_ERROR_PERCENT gives"}],
+    {
+     "from": "Customer",
+     "to": "Review your order",
+     "data": "click on Pay Now",
+     "kind": "attiva",
+     "cite": "web/static/payment.html:31",
+     "has": "ng-click=\"pay();\""
+    },
+    {
+     "from": "Review your order",
+     "to": "Web gateway",
+     "data": "user's id and cart",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:440",
+     "has": "url: '/api/payment/pay/' + $scope.data.uniqueid"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Pay route",
+     "data": "request forwarded without the prefix /api/payment",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:77",
+     "has": "proxy_pass http://${PAYMENT_HOST}:8080/"
+    },
+    {
+     "from": "Pay route",
+     "to": "User service",
+     "data": "check that the user is registered",
+     "kind": "chiama",
+     "cite": "payment/payment.py:64",
+     "has": "requests.get('http://{user}:8080/check/{id}'"
+    },
+    {
+     "from": "User",
+     "to": "User service",
+     "data": "user with that name",
+     "kind": "legge",
+     "cite": "user/server.js:87",
+     "has": "usersCollection.findOne({name: req.params.id})"
+    },
+    {
+     "from": "Pay route",
+     "to": "Paypal",
+     "data": "GET request with no data of the order",
+     "kind": "chiama",
+     "cite": "payment/payment.py:84",
+     "has": "requests.get(PAYMENT_GATEWAY)"
+    },
+    {
+     "from": "Pay route",
+     "to": "Order publisher",
+     "data": "order number, user and cart",
+     "kind": "chiama",
+     "cite": "payment/payment.py:135",
+     "has": "publisher.publish(order, headers)"
+    },
+    {
+     "from": "Order publisher",
+     "to": "RabbitMQ",
+     "data": "order message with the key orders",
+     "kind": "scrive",
+     "cite": "payment/rabbitmq.py:29",
+     "has": "basic_publish(exchange=self.EXCHANGE"
+    },
+    {
+     "from": "Pay route",
+     "to": "User service",
+     "data": "order number and cart for the history of the registered user",
+     "kind": "chiama",
+     "cite": "payment/payment.py:106",
+     "has": "requests.post('http://{user}:8080/order/{id}'"
+    },
+    {
+     "from": "User service",
+     "to": "Order",
+     "data": "order appended to the user's list",
+     "kind": "scrive",
+     "cite": "user/server.js:199",
+     "has": "ordersCollection.updateOne("
+    },
+    {
+     "from": "Pay route",
+     "to": "Cart service",
+     "data": "deletion of the paid cart",
+     "kind": "chiama",
+     "cite": "payment/payment.py:116",
+     "has": "requests.delete('http://{cart}:8080/cart/{id}'"
+    },
+    {
+     "from": "Cart service",
+     "to": "Cart",
+     "data": "the cart's key deleted",
+     "kind": "scrive",
+     "cite": "cart/server.js:102",
+     "has": "redisClient.del(req.params.id"
+    },
+    {
+     "from": "Review your order",
+     "to": "Shop frame",
+     "data": "empty cart in the shared state",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:451",
+     "has": "currentUser.cart = $scope.data.cart"
+    }
+   ]
+  },
+  {
+   "name": "Order dispatch",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "RabbitMQ",
+    "Dispatch service",
+    "Instana"
+   ],
+   "entries": [
+    {
+     "node": "Dispatch service",
+     "kind": "messaggio",
+     "what": "message on the queue orders"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dispatch service",
+     "kind": "value shown",
+     "what": "order written to the log; no shipment starts"
+    },
+    {
+     "node": "Instana",
+     "kind": "event emitted",
+     "what": "trace of the order, marked as an error in the share DISPATCH_ERROR_PERCENT gives"
+    }
+   ],
    "arrows": [
-    {"from": "RabbitMQ", "to": "Dispatch service", "data": "order message from the queue orders", "kind": "attiva", "cite": "dispatch/main.go:219", "has": "rabbitChan.Consume(\"orders\""},
-    {"from": "Dispatch service", "to": "Instana", "data": "spans getOrder and processSale with the order number", "kind": "trasferisce", "cite": "dispatch/main.go:125", "has": "tracer.StartSpan(\"getOrder\""}
-   ]},
-  {"name": "Product copy in the cart and in the order", "area": "funzioni principali", "types": ["dati"], "nodes": ["Product", "Cart", "Order"], "entries": [{"node": "Product", "kind": "cambio di un dato", "what": "name and price read from the catalogue when the product enters the cart"}], "effects": [{"node": "Order", "kind": "state change", "what": "the paid cart stays in the queued message and in the history, with the prices of the moment it was filled"}],
+    {
+     "from": "RabbitMQ",
+     "to": "Dispatch service",
+     "data": "order message from the queue orders",
+     "kind": "attiva",
+     "cite": "dispatch/main.go:219",
+     "has": "rabbitChan.Consume(\"orders\""
+    },
+    {
+     "from": "Dispatch service",
+     "to": "Instana",
+     "data": "spans getOrder and processSale with the order number",
+     "kind": "trasferisce",
+     "cite": "dispatch/main.go:125",
+     "has": "tracer.StartSpan(\"getOrder\""
+    }
+   ]
+  },
+  {
+   "name": "Product copy in the cart and in the order",
+   "area": "funzioni principali",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Product",
+    "Cart",
+    "Order"
+   ],
+   "entries": [
+    {
+     "node": "Product",
+     "kind": "cambio di un dato",
+     "what": "name and price read from the catalogue when the product enters the cart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Order",
+     "kind": "state change",
+     "what": "the paid cart stays in the queued message and in the history, with the prices of the moment it was filled"
+    }
+   ],
    "arrows": [
-    {"from": "Product", "to": "Cart", "data": "name and price of the product, copied into the row", "kind": "stessa informazione", "cite": "cart/server.js:186", "has": "name: product.name"},
-    {"from": "Cart", "to": "Order", "data": "rows, tax and total of the cart, copied into the order", "kind": "stessa informazione", "cite": "payment/payment.py:101", "has": "'cart': cart"}
-   ]},
-  {"name": "Service health checks", "area": "esercizio", "types": ["operativo"], "nodes": ["Compose files", "Helm chart", "Catalogue service", "User service", "Cart service", "Diagnostic routes", "Ratings health check", "MySQL database", "Payment service", "Web gateway"], "entries": [{"node": "Compose files", "kind": "orario", "what": "healthcheck with interval 10s in seven containers, run with curl inside the container"}, {"node": "Helm chart", "kind": "orario", "what": "Kubernetes readinessProbe every 5s on shipping (/health) and ratings (/_health)"}], "effects": [{"node": "Ratings health check", "kind": "value returned", "what": "200 or 400 by the connection to MySQL"}, {"node": "Catalogue service", "kind": "value returned", "what": "state of the application and of the connection to MongoDB"}, {"node": "User service", "kind": "value returned", "what": "state of the application and of the connection to MongoDB"}, {"node": "Cart service", "kind": "value returned", "what": "state of the application and of the connection to Redis"}, {"node": "Diagnostic routes", "kind": "value returned", "what": "OK"}, {"node": "Payment service", "kind": "value returned", "what": "OK"}, {"node": "Web gateway", "kind": "value returned", "what": "the first page"}],
+    {
+     "from": "Product",
+     "to": "Cart",
+     "data": "name and price of the product, copied into the row",
+     "kind": "stessa informazione",
+     "cite": "cart/server.js:186",
+     "has": "name: product.name"
+    },
+    {
+     "from": "Cart",
+     "to": "Order",
+     "data": "rows, tax and total of the cart, copied into the order",
+     "kind": "stessa informazione",
+     "cite": "payment/payment.py:101",
+     "has": "'cart': cart"
+    }
+   ]
+  },
+  {
+   "name": "Service health checks",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Compose files",
+    "Helm chart",
+    "Catalogue service",
+    "User service",
+    "Cart service",
+    "Diagnostic routes",
+    "Ratings health check",
+    "MySQL database",
+    "Payment service",
+    "Web gateway"
+   ],
+   "entries": [
+    {
+     "node": "Compose files",
+     "kind": "orario",
+     "what": "healthcheck with interval 10s in seven containers, run with curl inside the container"
+    },
+    {
+     "node": "Helm chart",
+     "kind": "orario",
+     "what": "Kubernetes readinessProbe every 5s on shipping (/health) and ratings (/_health)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Ratings health check",
+     "kind": "value returned",
+     "what": "200 or 400 by the connection to MySQL"
+    },
+    {
+     "node": "Catalogue service",
+     "kind": "value returned",
+     "what": "state of the application and of the connection to MongoDB"
+    },
+    {
+     "node": "User service",
+     "kind": "value returned",
+     "what": "state of the application and of the connection to MongoDB"
+    },
+    {
+     "node": "Cart service",
+     "kind": "value returned",
+     "what": "state of the application and of the connection to Redis"
+    },
+    {
+     "node": "Diagnostic routes",
+     "kind": "value returned",
+     "what": "OK"
+    },
+    {
+     "node": "Payment service",
+     "kind": "value returned",
+     "what": "OK"
+    },
+    {
+     "node": "Web gateway",
+     "kind": "value returned",
+     "what": "the first page"
+    }
+   ],
    "arrows": [
-    {"from": "Compose files", "to": "Catalogue service", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:35", "has": "http://localhost:8080/health"},
-    {"from": "Compose files", "to": "User service", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:51", "has": "http://localhost:8080/health"},
-    {"from": "Compose files", "to": "Cart service", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:66", "has": "http://localhost:8080/health"},
-    {"from": "Compose files", "to": "Diagnostic routes", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:91", "has": "http://localhost:8080/health"},
-    {"from": "Helm chart", "to": "Diagnostic routes", "data": "readiness probe every five seconds", "kind": "attiva", "cite": "K8s/helm/templates/shipping-deployment.yaml:36", "has": "path: /health"},
-    {"from": "Compose files", "to": "Ratings health check", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:108", "has": "http://localhost/_health"},
-    {"from": "Helm chart", "to": "Ratings health check", "data": "readiness probe every five seconds", "kind": "attiva", "cite": "K8s/helm/templates/ratings-deployment.yaml:35", "has": "path: /_health"},
-    {"from": "MySQL database", "to": "Ratings health check", "data": "trial query", "kind": "legge", "cite": "ratings/html/src/Service/HealthCheckService.php:27", "has": "SELECT 1 + 1 FROM DUAL"},
-    {"from": "Compose files", "to": "Payment service", "data": "health request every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:123", "has": "http://localhost:8080/health"},
-    {"from": "Compose files", "to": "Web gateway", "data": "request for the first page every ten seconds", "kind": "attiva", "cite": "docker-compose.yaml:159", "has": "\"http://localhost:8080/\""}
-   ]},
-  {"name": "Load generation", "area": "esercizio", "types": ["operativo"], "nodes": ["Load generator", "Web gateway", "User service", "Catalogue service", "Rating routes", "Cart service", "Location routes", "Cost and confirmation routes", "Pay route"], "entries": [{"node": "Load generator", "kind": "avvio di un processo", "what": "entrypoint.sh starts locust headless with NUM_CLIENTS users, each with a task every 2 to 10 seconds"}], "effects": [{"node": "Pay route", "kind": "state change", "what": "sample orders like a customer's, and 400 errors when ERROR is 1"}],
+    {
+     "from": "Compose files",
+     "to": "Catalogue service",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:35",
+     "has": "http://localhost:8080/health"
+    },
+    {
+     "from": "Compose files",
+     "to": "User service",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:51",
+     "has": "http://localhost:8080/health"
+    },
+    {
+     "from": "Compose files",
+     "to": "Cart service",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:66",
+     "has": "http://localhost:8080/health"
+    },
+    {
+     "from": "Compose files",
+     "to": "Diagnostic routes",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:91",
+     "has": "http://localhost:8080/health"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Diagnostic routes",
+     "data": "readiness probe every five seconds",
+     "kind": "attiva",
+     "cite": "K8s/helm/templates/shipping-deployment.yaml:36",
+     "has": "path: /health"
+    },
+    {
+     "from": "Compose files",
+     "to": "Ratings health check",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:108",
+     "has": "http://localhost/_health"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Ratings health check",
+     "data": "readiness probe every five seconds",
+     "kind": "attiva",
+     "cite": "K8s/helm/templates/ratings-deployment.yaml:35",
+     "has": "path: /_health"
+    },
+    {
+     "from": "MySQL database",
+     "to": "Ratings health check",
+     "data": "trial query",
+     "kind": "legge",
+     "cite": "ratings/html/src/Service/HealthCheckService.php:27",
+     "has": "SELECT 1 + 1 FROM DUAL"
+    },
+    {
+     "from": "Compose files",
+     "to": "Payment service",
+     "data": "health request every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:123",
+     "has": "http://localhost:8080/health"
+    },
+    {
+     "from": "Compose files",
+     "to": "Web gateway",
+     "data": "request for the first page every ten seconds",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:159",
+     "has": "\"http://localhost:8080/\""
+    }
+   ]
+  },
+  {
+   "name": "Load generation",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Load generator",
+    "Web gateway",
+    "User service",
+    "Catalogue service",
+    "Rating routes",
+    "Cart service",
+    "Location routes",
+    "Cost and confirmation routes",
+    "Pay route"
+   ],
+   "entries": [
+    {
+     "node": "Load generator",
+     "kind": "avvio di un processo",
+     "what": "entrypoint.sh starts locust headless with NUM_CLIENTS users, each with a task every 2 to 10 seconds"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pay route",
+     "kind": "state change",
+     "what": "sample orders like a customer's, and 400 errors when ERROR is 1"
+    }
+   ],
    "arrows": [
-    {"from": "Load generator", "to": "Web gateway", "data": "login with the sample user", "kind": "chiama", "cite": "load-gen/robot-shop.py:41", "has": "self.client.post('/api/user/login'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "first page and anonymous id", "kind": "chiama", "cite": "load-gen/robot-shop.py:50", "has": "self.client.get('/api/user/uniqueid'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "categories, all products and two product pages", "kind": "chiama", "cite": "load-gen/robot-shop.py:56", "has": "self.client.get('/api/catalogue/products'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "random vote three times out of ten, and reading of the rating", "kind": "chiama", "cite": "load-gen/robot-shop.py:66", "has": "self.client.put('/api/ratings/api/rate/{}/{}'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "two products in the cart and one quantity changed", "kind": "chiama", "cite": "load-gen/robot-shop.py:70", "has": "self.client.get('/api/cart/add/{}/{}/1'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "countries and cities of a random country", "kind": "chiama", "cite": "load-gen/robot-shop.py:78", "has": "self.client.get('/api/shipping/cities/{}'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "calculation and confirmation of the shipping", "kind": "chiama", "cite": "load-gen/robot-shop.py:84", "has": "self.client.post('/api/shipping/confirm/{}'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "payment of the cart", "kind": "chiama", "cite": "load-gen/robot-shop.py:87", "has": "self.client.post('/api/payment/pay/{}'"},
-    {"from": "Load generator", "to": "Web gateway", "data": "payment with a cart that is not valid, when ERROR is 1", "kind": "chiama", "cite": "load-gen/robot-shop.py:96", "has": "self.client.post('/api/payment/pay/partner-57'"},
-    {"from": "Web gateway", "to": "User service", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:65", "has": "proxy_pass http://${USER_HOST}:8080/"},
-    {"from": "Web gateway", "to": "Catalogue service", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:61", "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"},
-    {"from": "Web gateway", "to": "Rating routes", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:81", "has": "proxy_pass http://${RATINGS_HOST}:80/"},
-    {"from": "Web gateway", "to": "Cart service", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:69", "has": "proxy_pass http://${CART_HOST}:8080/"},
-    {"from": "Web gateway", "to": "Location routes", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:73", "has": "proxy_pass http://${SHIPPING_HOST}:8080/"},
-    {"from": "Web gateway", "to": "Cost and confirmation routes", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:73", "has": "proxy_pass http://${SHIPPING_HOST}:8080/"},
-    {"from": "Web gateway", "to": "Pay route", "data": "forwarded requests", "kind": "chiama", "cite": "web/default.conf.template:77", "has": "proxy_pass http://${PAYMENT_HOST}:8080/"}
-   ]},
-  {"name": "Request tracing", "area": "esercizio", "types": ["tecnico"], "nodes": ["Web gateway", "Catalogue service", "User service", "Cart service", "Shipping service", "Ratings service", "Payment service", "Dispatch service", "Instana"], "entries": [{"node": "Web gateway", "kind": "rotta", "what": "every request received"}, {"node": "Catalogue service", "kind": "rotta", "what": "every request served"}, {"node": "User service", "kind": "rotta", "what": "every request served"}, {"node": "Cart service", "kind": "rotta", "what": "every request served"}, {"node": "Shipping service", "kind": "rotta", "what": "every request served"}, {"node": "Ratings service", "kind": "rotta", "what": "every request served"}, {"node": "Payment service", "kind": "rotta", "what": "every request served"}, {"node": "Dispatch service", "kind": "messaggio", "what": "every order consumed"}], "effects": [{"node": "Instana", "kind": "event emitted", "what": "end-to-end traces, sent to the agent on the host"}],
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "login with the sample user",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:41",
+     "has": "self.client.post('/api/user/login'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "first page and anonymous id",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:50",
+     "has": "self.client.get('/api/user/uniqueid'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "categories, all products and two product pages",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:56",
+     "has": "self.client.get('/api/catalogue/products'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "random vote three times out of ten, and reading of the rating",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:66",
+     "has": "self.client.put('/api/ratings/api/rate/{}/{}'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "two products in the cart and one quantity changed",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:70",
+     "has": "self.client.get('/api/cart/add/{}/{}/1'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "countries and cities of a random country",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:78",
+     "has": "self.client.get('/api/shipping/cities/{}'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "calculation and confirmation of the shipping",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:84",
+     "has": "self.client.post('/api/shipping/confirm/{}'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "payment of the cart",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:87",
+     "has": "self.client.post('/api/payment/pay/{}'"
+    },
+    {
+     "from": "Load generator",
+     "to": "Web gateway",
+     "data": "payment with a cart that is not valid, when ERROR is 1",
+     "kind": "chiama",
+     "cite": "load-gen/robot-shop.py:96",
+     "has": "self.client.post('/api/payment/pay/partner-57'"
+    },
+    {
+     "from": "Web gateway",
+     "to": "User service",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:65",
+     "has": "proxy_pass http://${USER_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Catalogue service",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:61",
+     "has": "proxy_pass http://${CATALOGUE_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Rating routes",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:81",
+     "has": "proxy_pass http://${RATINGS_HOST}:80/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Location routes",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:73",
+     "has": "proxy_pass http://${SHIPPING_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cost and confirmation routes",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:73",
+     "has": "proxy_pass http://${SHIPPING_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Pay route",
+     "data": "forwarded requests",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:77",
+     "has": "proxy_pass http://${PAYMENT_HOST}:8080/"
+    }
+   ]
+  },
+  {
+   "name": "Request tracing",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web gateway",
+    "Catalogue service",
+    "User service",
+    "Cart service",
+    "Shipping service",
+    "Ratings service",
+    "Payment service",
+    "Dispatch service",
+    "Instana"
+   ],
+   "entries": [
+    {
+     "node": "Web gateway",
+     "kind": "rotta",
+     "what": "every request received"
+    },
+    {
+     "node": "Catalogue service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "User service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "Cart service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "Shipping service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "Ratings service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "Payment service",
+     "kind": "rotta",
+     "what": "every request served"
+    },
+    {
+     "node": "Dispatch service",
+     "kind": "messaggio",
+     "what": "every order consumed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Instana",
+     "kind": "event emitted",
+     "what": "end-to-end traces, sent to the agent on the host"
+    }
+   ],
    "arrows": [
-    {"from": "Web gateway", "to": "Instana", "data": "nginx spans, when the tracing module is in the image", "kind": "trasferisce", "cite": "web/default.conf.template:2", "has": "opentracing_load_tracer /usr/local/lib/libinstana_sensor.so"},
-    {"from": "Catalogue service", "to": "Instana", "data": "request spans with a random datacenter", "kind": "trasferisce", "cite": "catalogue/server.js:50", "has": "span.annotate('custom.sdk.tags.datacenter'"},
-    {"from": "User service", "to": "Instana", "data": "request spans with a random datacenter", "kind": "trasferisce", "cite": "user/server.js:53", "has": "span.annotate('custom.sdk.tags.datacenter'"},
-    {"from": "Cart service", "to": "Instana", "data": "request spans with a random datacenter", "kind": "trasferisce", "cite": "cart/server.js:60", "has": "span.annotate('custom.sdk.tags.datacenter'"},
-    {"from": "Shipping service", "to": "Instana", "data": "request spans with a random datacenter", "kind": "trasferisce", "cite": "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java:71", "has": "SpanSupport.annotate(\"datacenter\""},
-    {"from": "Ratings service", "to": "Instana", "data": "request spans with a random datacenter", "kind": "trasferisce", "cite": "ratings/html/src/EventListener/InstanaDataCenterListener.php:35", "has": "$entry->annotate('datacenter', $dataCenter)"},
-    {"from": "Payment service", "to": "Instana", "data": "request spans, from the sensor the import loads", "kind": "trasferisce", "cite": "payment/payment.py:3", "has": "import instana"},
-    {"from": "Dispatch service", "to": "Instana", "data": "spans of the consumed orders", "kind": "trasferisce", "cite": "dispatch/main.go:171", "has": "instana.NewTracerWithOptions"}
-   ]},
-  {"name": "End-user monitoring", "area": "esercizio", "types": ["tecnico"], "nodes": ["Web gateway", "EUM page fragment", "Shop frame", "Instana"], "entries": [{"node": "Web gateway", "kind": "avvio di un processo", "what": "entrypoint.sh with INSTANA_EUM_KEY and INSTANA_EUM_REPORTING_URL in the environment"}], "effects": [{"node": "Instana", "kind": "event emitted", "what": "browser sessions and pages, only when the two variables are given"}],
+    {
+     "from": "Web gateway",
+     "to": "Instana",
+     "data": "nginx spans, when the tracing module is in the image",
+     "kind": "trasferisce",
+     "cite": "web/default.conf.template:2",
+     "has": "opentracing_load_tracer /usr/local/lib/libinstana_sensor.so"
+    },
+    {
+     "from": "Catalogue service",
+     "to": "Instana",
+     "data": "request spans with a random datacenter",
+     "kind": "trasferisce",
+     "cite": "catalogue/server.js:50",
+     "has": "span.annotate('custom.sdk.tags.datacenter'"
+    },
+    {
+     "from": "User service",
+     "to": "Instana",
+     "data": "request spans with a random datacenter",
+     "kind": "trasferisce",
+     "cite": "user/server.js:53",
+     "has": "span.annotate('custom.sdk.tags.datacenter'"
+    },
+    {
+     "from": "Cart service",
+     "to": "Instana",
+     "data": "request spans with a random datacenter",
+     "kind": "trasferisce",
+     "cite": "cart/server.js:60",
+     "has": "span.annotate('custom.sdk.tags.datacenter'"
+    },
+    {
+     "from": "Shipping service",
+     "to": "Instana",
+     "data": "request spans with a random datacenter",
+     "kind": "trasferisce",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java:71",
+     "has": "SpanSupport.annotate(\"datacenter\""
+    },
+    {
+     "from": "Ratings service",
+     "to": "Instana",
+     "data": "request spans with a random datacenter",
+     "kind": "trasferisce",
+     "cite": "ratings/html/src/EventListener/InstanaDataCenterListener.php:35",
+     "has": "$entry->annotate('datacenter', $dataCenter)"
+    },
+    {
+     "from": "Payment service",
+     "to": "Instana",
+     "data": "request spans, from the sensor the import loads",
+     "kind": "trasferisce",
+     "cite": "payment/payment.py:3",
+     "has": "import instana"
+    },
+    {
+     "from": "Dispatch service",
+     "to": "Instana",
+     "data": "spans of the consumed orders",
+     "kind": "trasferisce",
+     "cite": "dispatch/main.go:171",
+     "has": "instana.NewTracerWithOptions"
+    }
+   ]
+  },
+  {
+   "name": "End-user monitoring",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web gateway",
+    "EUM page fragment",
+    "Shop frame",
+    "Instana"
+   ],
+   "entries": [
+    {
+     "node": "Web gateway",
+     "kind": "avvio di un processo",
+     "what": "entrypoint.sh with INSTANA_EUM_KEY and INSTANA_EUM_REPORTING_URL in the environment"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Instana",
+     "kind": "event emitted",
+     "what": "browser sessions and pages, only when the two variables are given"
+    }
+   ],
    "arrows": [
-    {"from": "Web gateway", "to": "EUM page fragment", "data": "fragment with the key and the reporting address, or an empty comment", "kind": "scrive", "cite": "web/entrypoint.sh:25", "has": "cp $BASE_DIR/eum-tmpl.html $BASE_DIR/eum.html"},
-    {"from": "EUM page fragment", "to": "Shop frame", "data": "fragment included in the page's head", "kind": "trasferisce", "cite": "web/static/index.html:4", "has": "include file=\"eum.html\""},
-    {"from": "Shop frame", "to": "Instana", "data": "view changes, and the user's id, name and email", "kind": "trasferisce", "cite": "web/static/js/controller.js:62", "has": "ineum('page', next.loadedTemplateUrl)"}
-   ]},
-  {"name": "Database initialisation", "area": "esercizio", "types": ["tecnico"], "nodes": ["MongoDB database", "Product", "User", "MySQL database", "City", "Rating"], "entries": [{"node": "MongoDB database", "kind": "avvio di un processo", "what": "first start of the container: the scripts in docker-entrypoint-initdb.d"}, {"node": "MySQL database", "kind": "avvio di un processo", "what": "first start of the container: the scripts in docker-entrypoint-initdb.d, in order of name"}], "effects": [{"node": "Product", "kind": "state change", "what": "sample catalogue"}, {"node": "User", "kind": "state change", "what": "sample users"}, {"node": "City", "kind": "state change", "what": "cities loaded"}, {"node": "Rating", "kind": "state change", "what": "table created"}],
+    {
+     "from": "Web gateway",
+     "to": "EUM page fragment",
+     "data": "fragment with the key and the reporting address, or an empty comment",
+     "kind": "scrive",
+     "cite": "web/entrypoint.sh:25",
+     "has": "cp $BASE_DIR/eum-tmpl.html $BASE_DIR/eum.html"
+    },
+    {
+     "from": "EUM page fragment",
+     "to": "Shop frame",
+     "data": "fragment included in the page's head",
+     "kind": "trasferisce",
+     "cite": "web/static/index.html:4",
+     "has": "include file=\"eum.html\""
+    },
+    {
+     "from": "Shop frame",
+     "to": "Instana",
+     "data": "view changes, and the user's id, name and email",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:62",
+     "has": "ineum('page', next.loadedTemplateUrl)"
+    }
+   ]
+  },
+  {
+   "name": "Database initialisation",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "MongoDB database",
+    "Product",
+    "User",
+    "MySQL database",
+    "City",
+    "Rating"
+   ],
+   "entries": [
+    {
+     "node": "MongoDB database",
+     "kind": "avvio di un processo",
+     "what": "first start of the container: the scripts in docker-entrypoint-initdb.d"
+    },
+    {
+     "node": "MySQL database",
+     "kind": "avvio di un processo",
+     "what": "first start of the container: the scripts in docker-entrypoint-initdb.d, in order of name"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Product",
+     "kind": "state change",
+     "what": "sample catalogue"
+    },
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "sample users"
+    },
+    {
+     "node": "City",
+     "kind": "state change",
+     "what": "cities loaded"
+    },
+    {
+     "node": "Rating",
+     "kind": "state change",
+     "what": "table created"
+    }
+   ],
    "arrows": [
-    {"from": "MongoDB database", "to": "Product", "data": "eleven sample products and the two indexes", "kind": "scrive", "cite": "mongo/catalogue.js:5", "has": "db.products.insertMany("},
-    {"from": "MongoDB database", "to": "User", "data": "three sample users and the unique index on the name", "kind": "scrive", "cite": "mongo/users.js:5", "has": "db.users.insertMany("},
-    {"from": "MySQL database", "to": "City", "data": "compressed dump of the database cities", "kind": "scrive", "cite": "mysql/Dockerfile:14", "has": "COPY scripts/* /docker-entrypoint-initdb.d/"},
-    {"from": "MySQL database", "to": "Rating", "data": "database ratings with the empty table and the grants", "kind": "scrive", "cite": "mysql/scripts/20-ratings.sql:6", "has": "CREATE TABLE ratings"}
-   ]},
-  {"name": "Log forwarding", "area": "esercizio", "types": ["tecnico"], "nodes": ["Operator", "Log shipper", "Humio"], "entries": [{"node": "Log shipper", "kind": "comando", "what": "fluentd/Docker-Compose/run.sh"}], "effects": [{"node": "Humio", "kind": "event emitted", "what": "logs indexed in logstash format"}],
+    {
+     "from": "MongoDB database",
+     "to": "Product",
+     "data": "eleven sample products and the two indexes",
+     "kind": "scrive",
+     "cite": "mongo/catalogue.js:5",
+     "has": "db.products.insertMany("
+    },
+    {
+     "from": "MongoDB database",
+     "to": "User",
+     "data": "three sample users and the unique index on the name",
+     "kind": "scrive",
+     "cite": "mongo/users.js:5",
+     "has": "db.users.insertMany("
+    },
+    {
+     "from": "MySQL database",
+     "to": "City",
+     "data": "compressed dump of the database cities",
+     "kind": "scrive",
+     "cite": "mysql/Dockerfile:14",
+     "has": "COPY scripts/* /docker-entrypoint-initdb.d/"
+    },
+    {
+     "from": "MySQL database",
+     "to": "Rating",
+     "data": "database ratings with the empty table and the grants",
+     "kind": "scrive",
+     "cite": "mysql/scripts/20-ratings.sql:6",
+     "has": "CREATE TABLE ratings"
+    }
+   ]
+  },
+  {
+   "name": "Log forwarding",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Operator",
+    "Log shipper",
+    "Humio"
+   ],
+   "entries": [
+    {
+     "node": "Log shipper",
+     "kind": "comando",
+     "what": "fluentd/Docker-Compose/run.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Humio",
+     "kind": "event emitted",
+     "what": "logs indexed in logstash format"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Log shipper", "data": "start of the Fluentd container on port 24224", "kind": "attiva", "cite": "fluentd/Docker-Compose/run.sh:5", "has": "docker run"},
-    {"from": "Log shipper", "to": "Humio", "data": "the containers' log lines with image and container id", "kind": "trasferisce", "cite": "fluentd/Docker-Compose/fluent.conf:16", "has": "host cloud.humio.com"}
-   ]},
-  {"name": "CI image build", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "CI build", "Compose files"], "entries": [{"node": "CI build", "kind": "evento del repository", "what": "push to master that touches more than DCOS, K8s, load-gen, OpenShift or Swarm"}], "effects": [{"node": "Compose files", "kind": "state change", "what": "images built on the runner, neither tested nor published"}],
+    {
+     "from": "Operator",
+     "to": "Log shipper",
+     "data": "start of the Fluentd container on port 24224",
+     "kind": "attiva",
+     "cite": "fluentd/Docker-Compose/run.sh:5",
+     "has": "docker run"
+    },
+    {
+     "from": "Log shipper",
+     "to": "Humio",
+     "data": "the containers' log lines with image and container id",
+     "kind": "trasferisce",
+     "cite": "fluentd/Docker-Compose/fluent.conf:16",
+     "has": "host cloud.humio.com"
+    }
+   ]
+  },
+  {
+   "name": "CI image build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI build",
+    "Compose files"
+   ],
+   "entries": [
+    {
+     "node": "CI build",
+     "kind": "evento del repository",
+     "what": "push to master that touches more than DCOS, K8s, load-gen, OpenShift or Swarm"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Compose files",
+     "kind": "state change",
+     "what": "images built on the runner, neither tested nor published"
+    }
+   ],
    "arrows": [
-    {"from": "Github Actions", "to": "CI build", "data": "push to the branch master", "kind": "attiva", "cite": ".github/workflows/push.yml:3", "has": "push:"},
-    {"from": "CI build", "to": "Compose files", "data": "build of all the images", "kind": "usa", "cite": ".github/workflows/push.yml:19", "has": "run: docker-compose build"}
-   ]},
-  {"name": "Local start with Docker Compose", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Compose files", "Web gateway"], "entries": [{"node": "Compose files", "kind": "comando", "what": "docker-compose up, with -f docker-compose-load.yaml to add the load"}], "effects": [{"node": "Web gateway", "kind": "state change", "what": "shop reachable on localhost:8080"}],
+    {
+     "from": "Github Actions",
+     "to": "CI build",
+     "data": "push to the branch master",
+     "kind": "attiva",
+     "cite": ".github/workflows/push.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "CI build",
+     "to": "Compose files",
+     "data": "build of all the images",
+     "kind": "usa",
+     "cite": ".github/workflows/push.yml:19",
+     "has": "run: docker-compose build"
+    }
+   ]
+  },
+  {
+   "name": "Local start with Docker Compose",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Compose files",
+    "Web gateway"
+   ],
+   "entries": [
+    {
+     "node": "Compose files",
+     "kind": "comando",
+     "what": "docker-compose up, with -f docker-compose-load.yaml to add the load"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web gateway",
+     "kind": "state change",
+     "what": "shop reachable on localhost:8080"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Compose files", "data": "command docker-compose up", "kind": "attiva", "cite": "README.md:57", "has": "docker-compose up"},
-    {"from": "Compose files", "to": "Web gateway", "data": "port 8080 published on the host", "kind": "attiva", "cite": "docker-compose.yaml:155", "has": "8080:8080"}
-   ]},
-  {"name": "Release on Kubernetes", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Helm chart", "Kubernetes", "Docker Hub"], "entries": [{"node": "Helm chart", "kind": "comando", "what": "helm install in the folder K8s/helm"}], "effects": [{"node": "Kubernetes", "kind": "state change", "what": "shop installed in the namespace robot-shop, with the web service exposed"}],
+    {
+     "from": "Operator",
+     "to": "Compose files",
+     "data": "command docker-compose up",
+     "kind": "attiva",
+     "cite": "README.md:57",
+     "has": "docker-compose up"
+    },
+    {
+     "from": "Compose files",
+     "to": "Web gateway",
+     "data": "port 8080 published on the host",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:155",
+     "has": "8080:8080"
+    }
+   ]
+  },
+  {
+   "name": "Release on Kubernetes",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Helm chart",
+    "Kubernetes",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "helm install in the folder K8s/helm"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kubernetes",
+     "kind": "state change",
+     "what": "shop installed in the namespace robot-shop, with the web service exposed"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Helm chart", "data": "command helm install", "kind": "attiva", "cite": "K8s/README.md:11", "has": "helm install --name robot-shop --namespace robot-shop ."},
-    {"from": "Helm chart", "to": "Kubernetes", "data": "Deployments, Services and the StatefulSet of the twelve workloads", "kind": "trasferisce", "cite": "K8s/helm/templates/web-deployment.yaml:22", "has": "rs-web:{{ .Values.image.version }}"},
-    {"from": "Helm chart", "to": "Docker Hub", "data": "names of the images robotshop/rs-*", "kind": "usa", "cite": "K8s/helm/values.yaml:4", "has": "repo: robotshop"}
-   ]},
-  {"name": "Release on Docker Swarm", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Swarm scripts", "Compose files", "Docker Swarm", "Instana"], "entries": [{"node": "Swarm scripts", "kind": "comando", "what": "Swarm/create-swarm.sh, then Swarm/deploy.sh"}], "effects": [{"node": "Docker Swarm", "kind": "state change", "what": "shop running on the swarm, on port 8080 of the master"}],
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "command helm install",
+     "kind": "attiva",
+     "cite": "K8s/README.md:11",
+     "has": "helm install --name robot-shop --namespace robot-shop ."
+    },
+    {
+     "from": "Helm chart",
+     "to": "Kubernetes",
+     "data": "Deployments, Services and the StatefulSet of the twelve workloads",
+     "kind": "trasferisce",
+     "cite": "K8s/helm/templates/web-deployment.yaml:22",
+     "has": "rs-web:{{ .Values.image.version }}"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Docker Hub",
+     "data": "names of the images robotshop/rs-*",
+     "kind": "usa",
+     "cite": "K8s/helm/values.yaml:4",
+     "has": "repo: robotshop"
+    }
+   ]
+  },
+  {
+   "name": "Release on Docker Swarm",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Swarm scripts",
+    "Compose files",
+    "Docker Swarm",
+    "Instana"
+   ],
+   "entries": [
+    {
+     "node": "Swarm scripts",
+     "kind": "comando",
+     "what": "Swarm/create-swarm.sh, then Swarm/deploy.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Swarm",
+     "kind": "state change",
+     "what": "shop running on the swarm, on port 8080 of the master"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Swarm scripts", "data": "scripts create-swarm.sh, deploy.sh and instana-agent.sh", "kind": "attiva", "cite": "Swarm/create-swarm.sh:6", "has": "Usage: create-machines.sh [local|aws]"},
-    {"from": "Swarm scripts", "to": "Docker Swarm", "data": "three machines joined in a swarm", "kind": "attiva", "cite": "Swarm/create-swarm.sh:49", "has": "docker swarm init"},
-    {"from": "Compose files", "to": "Swarm scripts", "data": "definition of the services", "kind": "legge", "cite": "Swarm/deploy.sh:15", "has": "-c ../docker-compose.yaml"},
-    {"from": "Swarm scripts", "to": "Docker Swarm", "data": "stack robot-shop", "kind": "trasferisce", "cite": "Swarm/deploy.sh:15", "has": "docker stack deploy robot-shop"},
-    {"from": "Swarm scripts", "to": "Instana", "data": "agent started on every machine", "kind": "attiva", "cite": "Swarm/instana-agent.sh:29", "has": "instana/agent"}
-   ]},
-  {"name": "Release on DC/OS", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Marathon manifests", "DC/OS"], "entries": [{"node": "Marathon manifests", "kind": "comando", "what": "DCOS/deploy.sh"}], "effects": [{"node": "DC/OS", "kind": "state change", "what": "eleven applications under /robotshop"}],
+    {
+     "from": "Operator",
+     "to": "Swarm scripts",
+     "data": "scripts create-swarm.sh, deploy.sh and instana-agent.sh",
+     "kind": "attiva",
+     "cite": "Swarm/create-swarm.sh:6",
+     "has": "Usage: create-machines.sh [local|aws]"
+    },
+    {
+     "from": "Swarm scripts",
+     "to": "Docker Swarm",
+     "data": "three machines joined in a swarm",
+     "kind": "attiva",
+     "cite": "Swarm/create-swarm.sh:49",
+     "has": "docker swarm init"
+    },
+    {
+     "from": "Compose files",
+     "to": "Swarm scripts",
+     "data": "definition of the services",
+     "kind": "legge",
+     "cite": "Swarm/deploy.sh:15",
+     "has": "-c ../docker-compose.yaml"
+    },
+    {
+     "from": "Swarm scripts",
+     "to": "Docker Swarm",
+     "data": "stack robot-shop",
+     "kind": "trasferisce",
+     "cite": "Swarm/deploy.sh:15",
+     "has": "docker stack deploy robot-shop"
+    },
+    {
+     "from": "Swarm scripts",
+     "to": "Instana",
+     "data": "agent started on every machine",
+     "kind": "attiva",
+     "cite": "Swarm/instana-agent.sh:29",
+     "has": "instana/agent"
+    }
+   ]
+  },
+  {
+   "name": "Release on DC/OS",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Marathon manifests",
+    "DC/OS"
+   ],
+   "entries": [
+    {
+     "node": "Marathon manifests",
+     "kind": "comando",
+     "what": "DCOS/deploy.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "DC/OS",
+     "kind": "state change",
+     "what": "eleven applications under /robotshop"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Marathon manifests", "data": "script deploy.sh", "kind": "attiva", "cite": "DCOS/deploy.sh:3", "has": "cd manifest"},
-    {"from": "Marathon manifests", "to": "DC/OS", "data": "one Marathon application per file", "kind": "trasferisce", "cite": "DCOS/deploy.sh:4", "has": "dcos marathon app add $i"}
-   ]},
-  {"name": "Load generator image publication", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Load generator", "Docker Hub"], "entries": [{"node": "Load generator", "kind": "comando", "what": "load-gen/build.sh push"}], "effects": [{"node": "Docker Hub", "kind": "state change", "what": "image published in the registry of REPO"}],
+    {
+     "from": "Operator",
+     "to": "Marathon manifests",
+     "data": "script deploy.sh",
+     "kind": "attiva",
+     "cite": "DCOS/deploy.sh:3",
+     "has": "cd manifest"
+    },
+    {
+     "from": "Marathon manifests",
+     "to": "DC/OS",
+     "data": "one Marathon application per file",
+     "kind": "trasferisce",
+     "cite": "DCOS/deploy.sh:4",
+     "has": "dcos marathon app add $i"
+    }
+   ]
+  },
+  {
+   "name": "Load generator image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Load generator",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "Load generator",
+     "kind": "comando",
+     "what": "load-gen/build.sh push"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "image published in the registry of REPO"
+    }
+   ],
    "arrows": [
-    {"from": "Operator", "to": "Load generator", "data": "script build.sh with the argument push", "kind": "attiva", "cite": "load-gen/build.sh:9", "has": "docker build -t ${REPO}/rs-load:${TAG} ."},
-    {"from": "Load generator", "to": "Docker Hub", "data": "image rs-load with the tag and as latest", "kind": "trasferisce", "cite": "load-gen/build.sh:14", "has": "docker push ${REPO}/rs-load:${TAG}"}
-   ]}
+    {
+     "from": "Operator",
+     "to": "Load generator",
+     "data": "script build.sh with the argument push",
+     "kind": "attiva",
+     "cite": "load-gen/build.sh:9",
+     "has": "docker build -t ${REPO}/rs-load:${TAG} ."
+    },
+    {
+     "from": "Load generator",
+     "to": "Docker Hub",
+     "data": "image rs-load with the tag and as latest",
+     "kind": "trasferisce",
+     "cite": "load-gen/build.sh:14",
+     "has": "docker push ${REPO}/rs-load:${TAG}"
+    }
+   ]
+  }
  ],
  "areas": [
-  {"name": "accesso e identità", "present": true},
-  {"name": "funzioni principali", "present": true},
-  {"name": "pagamenti e abbonamenti", "present": true},
-  {"name": "dati dell'utente", "present": false},
-  {"name": "integrazioni esterne", "present": false},
-  {"name": "comunicazioni", "present": false},
-  {"name": "amministrazione", "present": false},
-  {"name": "esercizio", "present": true}
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": true
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
  ],
  "packages": [
-  {"path": "cart", "manifest": "cart/package.json", "kind": "npm-package"},
-  {"path": "catalogue", "manifest": "catalogue/package.json", "kind": "npm-package"},
-  {"path": "user", "manifest": "user/package.json", "kind": "npm-package"},
-  {"path": "shipping", "manifest": "shipping/pom.xml", "kind": "maven-module"},
-  {"path": "ratings/html", "manifest": "ratings/html/composer.json", "kind": "composer-package"},
-  {"path": "payment", "manifest": "payment/requirements.txt", "kind": "python-project"},
-  {"path": "load-gen", "manifest": "load-gen/requirements.txt", "kind": "python-project"},
-  {"path": "K8s/helm", "manifest": "K8s/helm/Chart.yaml", "kind": "helm-chart"}
+  {
+   "path": "cart",
+   "manifest": "cart/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "catalogue",
+   "manifest": "catalogue/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "user",
+   "manifest": "user/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "shipping",
+   "manifest": "shipping/pom.xml",
+   "kind": "maven-module"
+  },
+  {
+   "path": "ratings/html",
+   "manifest": "ratings/html/composer.json",
+   "kind": "composer-package"
+  },
+  {
+   "path": "payment",
+   "manifest": "payment/requirements.txt",
+   "kind": "python-project"
+  },
+  {
+   "path": "load-gen",
+   "manifest": "load-gen/requirements.txt",
+   "kind": "python-project"
+  },
+  {
+   "path": "K8s/helm",
+   "manifest": "K8s/helm/Chart.yaml",
+   "kind": "helm-chart"
+  }
  ],
  "gaps": [
-  {"what": "dispatch, web, mongo and mysql are not in packages", "why": "they are units without a manifest: dispatch gets its go.mod only inside the Dockerfile (go mod init), web is nginx with static files, mongo and mysql are images with initialisation scripts; packages asks for a manifest file."},
-  {"what": "the values of REPO and TAG, that is the registry and the version of the images", "why": "they are in the file .env of the root, which is not a template: only the names of its variables (REPO and TAG) were read, not the values; docker-compose.yaml, load-gen/build.sh, load-gen/load-gen.sh and Swarm/deploy.sh read them. That the registry is Docker Hub is said by README.md and K8s/helm/values.yaml."},
-  {"what": "the schema of the tables cities and codes of the database cities", "why": "it is only in the compressed dump mysql/scripts/10-dump.sql.gz, binary and not read; the columns come from City.java, Code.java and mysql/convert.sh."},
-  {"what": "who reads /metrics of the cart and payment services", "why": "the two Prometheus routes exist, but no file of the project configures a Prometheus server: there is neither a node nor an arrow."},
-  {"what": "how the containers' logs reach Fluentd with Docker Compose", "why": "docker-compose.yaml uses the json-file driver; switching to fluentd is an edit by hand that only fluentd/Docker-Compose/README.md describes. On Kubernetes the DaemonSet of fluentd/Kubernetes/fluentd.yaml does it, and it has no node of its own."},
-  {"what": "the Instana agent with Docker Compose", "why": "no Compose file starts it: it is only in Swarm/instana-agent.sh and as INSTANA_AGENT_HOST in the Helm templates; without an agent the sensors have nowhere to send the traces."},
-  {"what": "what the payment processor does with the order", "why": "the code makes one GET to the address of PAYMENT_GATEWAY with no data and looks at the status code: there is no real payment and no webhook."},
-  {"what": "OpenShift and Istio are not nodes", "why": "they are variants of the release on Kubernetes: OpenShift/setup.sh prepares the project and the permissions, the values openshift and ocCreateRoute change the chart, K8s/Istio adds a gateway and a canary; they are in the members of Deployment and of Helm chart."},
-  {"what": "whether the DC/OS manifests still match the rest", "why": "DCOS/manifest has no application for ratings and names the image rs-shipping-db where Compose and Helm use rs-mysql-db; the source cannot say whether that release still works."},
-  {"what": "who calls GET /users, GET /memory, GET /free, GET /count, /info.php, /server-status and /nginx_status", "why": "no file of the project calls them: they are debug and status routes for who gives the demonstration or for the monitoring agent."},
-  {"what": "the port of the cart service as the shipping service sees it outside the container", "why": "Controller.java uses CART_ENDPOINT with the default cart, without a port; it is shipping/Dockerfile that gives cart:8080."},
-  {"what": "payment/docker-compose.yaml and dispatch/docker-compose.yaml", "why": "they are partial Compose files to try the two services with RabbitMQ 3.7; no script or document uses them, and they stay in the members of the two services."},
-  {"what": "web/static/js/auto-complete.js and web/static/css/auto-complete.css", "why": "code of others copied into the repository; it is in the members of Storefront and has no node."}
+  {
+   "what": "dispatch, web, mongo and mysql are not in packages",
+   "why": "they are units without a manifest: dispatch gets its go.mod only inside the Dockerfile (go mod init), web is nginx with static files, mongo and mysql are images with initialisation scripts; packages asks for a manifest file."
+  },
+  {
+   "what": "the values of REPO and TAG, that is the registry and the version of the images",
+   "why": "they are in the file .env of the root, which is not a template: only the names of its variables (REPO and TAG) were read, not the values; docker-compose.yaml, load-gen/build.sh, load-gen/load-gen.sh and Swarm/deploy.sh read them. That the registry is Docker Hub is said by README.md and K8s/helm/values.yaml."
+  },
+  {
+   "what": "the schema of the tables cities and codes of the database cities",
+   "why": "it is only in the compressed dump mysql/scripts/10-dump.sql.gz, binary and not read; the columns come from City.java, Code.java and mysql/convert.sh."
+  },
+  {
+   "what": "who reads /metrics of the cart and payment services",
+   "why": "the two Prometheus routes exist, but no file of the project configures a Prometheus server: there is neither a node nor an arrow."
+  },
+  {
+   "what": "how the containers' logs reach Fluentd with Docker Compose",
+   "why": "docker-compose.yaml uses the json-file driver; switching to fluentd is an edit by hand that only fluentd/Docker-Compose/README.md describes. On Kubernetes the DaemonSet of fluentd/Kubernetes/fluentd.yaml does it, and it has no node of its own."
+  },
+  {
+   "what": "the Instana agent with Docker Compose",
+   "why": "no Compose file starts it: it is only in Swarm/instana-agent.sh and as INSTANA_AGENT_HOST in the Helm templates; without an agent the sensors have nowhere to send the traces."
+  },
+  {
+   "what": "what the payment processor does with the order",
+   "why": "the code makes one GET to the address of PAYMENT_GATEWAY with no data and looks at the status code: there is no real payment and no webhook."
+  },
+  {
+   "what": "OpenShift and Istio are not nodes",
+   "why": "they are variants of the release on Kubernetes: OpenShift/setup.sh prepares the project and the permissions, the values openshift and ocCreateRoute change the chart, K8s/Istio adds a gateway and a canary; they are in the members of Deployment and of Helm chart."
+  },
+  {
+   "what": "whether the DC/OS manifests still match the rest",
+   "why": "DCOS/manifest has no application for ratings and names the image rs-shipping-db where Compose and Helm use rs-mysql-db; the source cannot say whether that release still works."
+  },
+  {
+   "what": "who calls GET /users, GET /memory, GET /free, GET /count, /info.php, /server-status and /nginx_status",
+   "why": "no file of the project calls them: they are debug and status routes for who gives the demonstration or for the monitoring agent."
+  },
+  {
+   "what": "the port of the cart service as the shipping service sees it outside the container",
+   "why": "Controller.java uses CART_ENDPOINT with the default cart, without a port; it is shipping/Dockerfile that gives cart:8080."
+  },
+  {
+   "what": "payment/docker-compose.yaml and dispatch/docker-compose.yaml",
+   "why": "they are partial Compose files to try the two services with RabbitMQ 3.7; no script or document uses them, and they stay in the members of the two services."
+  },
+  {
+   "what": "web/static/js/auto-complete.js and web/static/css/auto-complete.css",
+   "why": "code of others copied into the repository; it is in the members of Storefront and has no node."
+  }
  ]
 }

@@ -106,8 +106,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Litestar backend of the full-stack reference app: REST and MCP APIs, authentication, a PostgreSQL-backed queue worker and the served React SPA."
+      "description": "Litestar backend of the full-stack reference app: REST and MCP APIs, authentication, a PostgreSQL-backed queue worker and the served React SPA.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "litestar-fullstack-spa",
@@ -142,7 +146,7 @@
         "tanstack-router",
         "tanstack-query",
         "tanstack-table",
-        "tailwindcss",
+        "tailwind",
         "radix-ui",
         "react-hook-form",
         "zod",
@@ -171,8 +175,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React single-page app built with Vite and TanStack Router, the browser interface of the Litestar app."
+      "description": "React single-page app built with Vite and TanStack Router, the browser interface of the Litestar app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@litestar-spa/email-templates",
@@ -201,29 +209,31 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "React Email templates and a Bun script that renders them to static HTML files the Python app sends."
+      "description": "React Email templates and a Bun script that renders them to static HTML files the Python app sends.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "litestar-fullstack-spa",
       "to": "app",
-      "kind": "http-client",
+      "kind": "http",
       "via": "src/js/web/openapi-ts.config.ts:4",
       "what": "SPA calls backend REST endpoints via OpenAPI-generated Hey API hooks and streams AsyncAPI queue events from /api/queues/events."
     },
     {
       "from": "app",
       "to": "litestar-fullstack-spa",
-      "kind": "asset-bundle",
+      "kind": "assets",
       "via": "src/py/app/lib/settings.py:442",
       "what": "VitePlugin generates the TypeScript SDK and channel metadata under src/js/web/src/lib/generated/ and serves the built SPA bundle from src/py/app/server/static/web/."
     },
     {
       "from": "@litestar-spa/email-templates",
       "to": "app",
-      "kind": "compiled-templates",
+      "kind": "build-dependency",
       "via": "src/js/templates/build-emails.ts:17",
       "what": "build-emails.ts compiles React Email TSX components to static HTML files under src/py/app/server/static/email/ loaded by AppEmailService."
     }

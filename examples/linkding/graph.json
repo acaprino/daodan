@@ -94,8 +94,12 @@
         "runner": "pytest"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Self-hosted Django bookmark manager with a web interface, REST API and Huey background tasks for archiving, favicons and previews."
+      "description": "Self-hosted Django bookmark manager with a web interface, REST API and Huey background tasks for archiving, favicons and previews.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "linkding-frontend",
@@ -136,8 +140,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Browser code of linkding (Lit web components, Turbo, keyboard shortcuts) and its themes, bundled by esbuild into the static files the Django pages load."
+      "description": "Browser code of linkding (Lit web components, Turbo, keyboard shortcuts) and its themes, bundled by esbuild into the static files the Django pages load.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "linkding-docs",
@@ -173,15 +179,17 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "Documentation site of linkding built with Astro and Starlight."
+      "description": "Documentation site of linkding built with Astro and Starlight.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "linkding-frontend",
       "to": "linkding",
-      "kind": "static-asset",
+      "kind": "assets",
       "at": "package.json:5",
       "via": "esbuild bundles bookmarks/frontend/index.js (or dev.js) and bookmarks/styles/theme-{light,dark}.css into bookmarks/static/ served by Django templates and uWSGI",
       "declared_in": [
@@ -195,7 +203,7 @@
     {
       "from": "linkding",
       "to": "linkding-frontend",
-      "kind": "script",
+      "kind": "build-dependency",
       "at": "Makefile:9",
       "via": "Makefile targets init, prepare-e2e, format, and frontend and GitHub Actions CI invoke npm install/ci, npm run build, npm run dev, and npx prettier",
       "declared_in": [

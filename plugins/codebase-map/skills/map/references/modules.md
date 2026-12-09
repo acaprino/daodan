@@ -91,6 +91,18 @@ unit for that split: the code never infers a module from a directory name.
 That split enters the graph through the other two provenances, `declared` by
 the project or `proposed` by a model and verified member by member.
 
+### Canonical classification (`daodan/core/module_taxonomy.py`)
+
+Every build unit is classified along four orthogonal fields (normative spec:
+`docs/architecture/steps/04-find-modules.md`):
+
+- `category`: `module` (product code/artifact participating in runtime or link flows) or `support` (build unit outside product flows: never runnable, `surfaces == []`).
+- `kind`: for `module`, one of `app`, `service`, `worker`, `cli`, `library`, `plugin` (`engine` is removed); for `support`, one of `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`.
+- `surfaces`: non-empty subset of `registry_build.SURFACES` (`web`, `webview`, `desktop`, `tui`, `android`, `ios`, `windows`) iff `category == "module"` and `kind == "app"`; empty `[]` otherwise.
+- `runnable`: `true` iff `category == "module"` and `kind in {"app", "service", "worker", "cli"}`; `false` for `library`, `plugin`, and all `support`.
+
+Same-directory manifests of the same ecosystem family describing the same target merge into one unit (e.g. `package.json` + `angular.json`); different ecosystems in the same directory (`composer.json` + `package.json`, `Cargo.toml` + `package.json`) or distinct named targets in multi-target manifests remain distinct units keyed by `module_taxonomy.unit_key()`.
+
 ## Node
 
 | Field | Meaning |

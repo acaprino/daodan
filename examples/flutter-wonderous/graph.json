@@ -72,8 +72,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "android",
-      "description": "Wonderous, a Flutter app that presents the wonders of the world with illustrations, timelines, artifacts and maps on mobile, web and desktop."
+      "description": "Wonderous, a Flutter app that presents the wonders of the world with illustrations, timelines, artifacts and maps on mobile, web and desktop.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": null,
@@ -102,8 +106,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root of the Android Gradle build that includes the :app host module of the Flutter app."
+      "description": "Root of the Android Gradle build that includes the :app host module of the Flutter app.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -142,8 +148,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "android",
-      "description": "Android host application of Wonderous: the Flutter activity, its manifest and Gradle build."
+      "description": "Android host application of Wonderous: the Flutter activity, its manifest and Gradle build.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": null,
@@ -190,8 +200,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "ios",
-      "description": "iOS host Xcode project of Wonderous, with the Runner app and the WidgetKit home-screen widget extension."
+      "description": "iOS host Xcode project of Wonderous, with the Runner app and the WidgetKit home-screen widget extension.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": null,
@@ -227,8 +241,12 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "macOS host Xcode project that runs Wonderous in a native window."
+      "description": "macOS host Xcode project that runs Wonderous in a native window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "flutter_wonders_app",
@@ -256,99 +274,63 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "windows",
-      "description": "Windows Win32 host runner, built with CMake, that runs Wonderous on Windows."
-    },
-    {
-      "name": null,
-      "root": "py",
-      "tool": "python",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "python"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "python",
-        "flutter"
-      ],
-      "start": null,
-      "test": null,
-      "runnable": false,
-      "type": "tooling",
-      "description": "Python one-line wrappers that regenerate the launcher icons, the splash screen and generated Dart code."
-    },
-    {
-      "name": null,
-      "root": "tools",
-      "tool": "html",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "html",
-        "javascript"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "html",
-        "javascript"
-      ],
-      "start": null,
-      "test": null,
-      "runnable": false,
-      "type": "tooling",
-      "description": "Standalone HTML pages that help developers generate the Dart data of collectibles and highlights."
+      "description": "Windows Win32 host runner, built with CMake, that runs Wonderous on Windows.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "android",
       "to": ":app",
-      "kind": "gradle include",
-      "at": "android/settings.gradle.kts:25"
+      "kind": "dependency",
+      "at": "android/settings.gradle.kts:25",
+      "via": "gradle include"
     },
     {
       "from": ":app",
       "to": "wonders",
-      "kind": "flutter source",
-      "at": "android/app/build.gradle.kts:52"
+      "kind": "dependency",
+      "at": "android/app/build.gradle.kts:52",
+      "via": "flutter source"
     },
     {
       "from": "ios",
       "to": "wonders",
-      "kind": "flutter plugin and asset host",
-      "at": "ios/Podfile:34"
+      "kind": "assets",
+      "at": "ios/Podfile:34",
+      "via": "flutter plugin and asset host"
     },
     {
       "from": "wonders",
       "to": "ios",
-      "kind": "App Group UserDefaults sync via home_widget",
-      "at": "lib/logic/native_widget_service.dart:13"
+      "kind": "dependency",
+      "at": "lib/logic/native_widget_service.dart:13",
+      "via": "App Group UserDefaults sync via home_widget"
     },
     {
       "from": "ios",
       "to": "wonders",
-      "kind": "WidgetKit deep link to /home/collection",
-      "at": "ios/WonderousWidget/WonderousWidgetView.swift:72"
+      "kind": "dependency",
+      "at": "ios/WonderousWidget/WonderousWidgetView.swift:72",
+      "via": "WidgetKit deep link to /home/collection"
     },
     {
       "from": "macos",
       "to": "wonders",
-      "kind": "flutter plugin host",
-      "at": "macos/Podfile:33"
+      "kind": "build-dependency",
+      "at": "macos/Podfile:33",
+      "via": "flutter plugin host"
     },
     {
       "from": "flutter_wonders_app",
       "to": "wonders",
-      "kind": "flutter Dart project embed",
-      "at": "windows/runner/main.cpp:20"
-    },
-    {
-      "from": "py",
-      "to": "wonders",
-      "kind": "asset generation wrapper scripts",
-      "at": "py/icon-builder.py:3"
+      "kind": "embeds",
+      "at": "windows/runner/main.cpp:20",
+      "via": "flutter Dart project embed"
     }
   ],
   "externals": [
@@ -515,17 +497,17 @@
         "at": "windows/runner/main.cpp:8"
       },
       {
-        "module": "py",
+        "module": null,
         "at": "py/builder.py:3",
         "what": "build_runner wrapper script"
       },
       {
-        "module": "py",
+        "module": null,
         "at": "py/icon-builder.py:3",
         "what": "icons_launcher wrapper script"
       },
       {
-        "module": "py",
+        "module": null,
         "at": "py/splash-builder.py:3",
         "what": "flutter_native_splash wrapper script"
       }

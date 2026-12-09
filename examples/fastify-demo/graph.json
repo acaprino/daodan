@@ -63,7 +63,7 @@
         "eslint",
         "neostandard",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "dependabot",
         "sonarcloud"
       ],
@@ -82,8 +82,10 @@
         "runner": "node:test"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Fastify reference REST API for task management with cookie sessions, role-based access, MySQL through Knex, file uploads and Swagger documentation."
+      "description": "Fastify reference REST API for task management with cookie sessions, role-based access, MySQL through Knex, file uploads and Swagger documentation.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [],

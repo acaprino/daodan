@@ -23,8 +23,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core subtitle library that reads, writes and converts hundreds of subtitle formats, shared by the editor and SeConv."
+      "description": "Core subtitle library that reads, writes and converts hundreds of subtitle formats, shared by the editor and SeConv.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "LibUiLogic",
@@ -47,8 +49,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "UI-independent application logic (spell checking, OCR, text shaping) shared by the Avalonia editor and SeConv."
+      "description": "UI-independent application logic (spell checking, OCR, text shaping) shared by the Avalonia editor and SeConv.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "SeConv",
@@ -70,8 +74,10 @@
         "net10.0"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Headless seconv command-line tool that batch converts subtitle files between formats."
+      "description": "Headless seconv command-line tool that batch converts subtitle files between formats.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "UI",
@@ -95,8 +101,12 @@
         "net10.0"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Cross-platform Avalonia Subtitle Edit desktop application for editing and timing subtitles with video preview."
+      "description": "Cross-platform Avalonia Subtitle Edit desktop application for editing and timing subtitles with video preview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "UITests",
@@ -118,8 +128,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit and Avalonia Headless tests of the desktop application's features and logic."
+      "description": "xUnit and Avalonia Headless tests of the desktop application's features and logic.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "UiBenchmarks",
@@ -141,8 +153,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "BenchmarkDotNet benchmarks of hot paths in the library and the editor."
+      "description": "BenchmarkDotNet benchmarks of hot paths in the library and the editor.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "LibSETests",
@@ -163,8 +177,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the LibSE subtitle library."
+      "description": "xUnit tests of the LibSE subtitle library.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "LibUiLogicTests",
@@ -185,8 +201,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the LibUiLogic shared logic."
+      "description": "xUnit tests of the LibUiLogic shared logic.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "SeConvTests",
@@ -207,8 +225,10 @@
         "net10.0"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the SeConv command-line converter."
+      "description": "xUnit tests of the SeConv command-line converter.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [

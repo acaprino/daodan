@@ -72,7 +72,7 @@
         "faker",
         "fast-xml-parser",
         "fontawesome",
-        "github-actions",
+        "github.actions",
         "google-analytics",
         "helmet",
         "heroicons",
@@ -127,7 +127,7 @@
         "swagger-ui-express",
         "swc",
         "swr",
-        "tailwindcss",
+        "tailwind",
         "telegram",
         "testing-library-react",
         "ts-jest",
@@ -153,8 +153,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Self-hosted task, project, note and habit manager: a React web app on an Express and Sequelize API, with a marketing site, a CalDAV server and an MCP server."
+      "description": "Self-hosted task, project, note and habit manager: a React web app on an Express and Sequelize API, with a marketing site, a CalDAV server and an MCP server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

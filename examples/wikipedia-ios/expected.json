@@ -1,391 +1,371 @@
 {
-  "languages": [
-    {
-      "path": "Wikipedia/Code/AppDelegate.swift",
-      "language": "Swift"
-    },
-    {
-      "path": "Wikipedia/Code/ArticleViewController.swift",
-      "language": "Swift"
-    },
-    {
-      "path": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift",
-      "language": "Swift"
-    },
-    {
-      "path": "WMF Framework/Configuration.swift",
-      "language": "Swift"
-    },
-    {
-      "path": "WikipediaUITests/HomeUITests.swift",
-      "language": "Swift"
-    },
-    {
-      "path": "WikipediaUnitTests/Code/TWNStringsTests.m",
-      "language": "Objective-C"
-    },
-    {
-      "path": "Wikipedia.xcodeproj/project.pbxproj",
-      "language": "OpenStep"
-    },
-    {
-      "path": "Wikipedia.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
-      "language": "XML"
-    },
-    {
-      "path": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme",
-      "language": "XML"
-    },
-    {
-      "path": "Test Plans/UITests.xctestplan",
-      "language": "JSON"
-    },
-    {
-      "path": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-      "language": "JSON"
-    },
-    {
-      "path": ".github/workflows/run_unit_tests.yml",
-      "language": "YAML"
-    },
-    {
-      "path": "scripts/setup",
-      "language": "Shell"
-    }
-  ],
-  "excluded": [
-    {
-      "path": "README.md",
-      "why": "documentation"
-    },
-    {
-      "path": "docs/ci.md",
-      "why": "documentation"
-    },
-    {
-      "path": "docs/web_dev.md",
-      "why": "documentation"
-    }
-  ],
-  "units": [
-    {
-      "name": "Wikipedia",
-      "root": "Wikipedia",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "Wikipedia/Code",
-        "Wikipedia/assets"
-      ],
-      "depends_on": [
-        "WMF",
-        "WMFComponents",
-        "WMFData",
-        "WMFLocalizations",
-        "WMFTestKitchen"
-      ],
-      "config": {
-        "entry_files": [
-          "Wikipedia/Code/AppDelegate.swift",
-          "Wikipedia/Code/ArticleViewController.swift"
-        ]
-      }
-    },
-    {
-      "name": "WMF",
-      "root": "WMF Framework",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "WMF Framework"
-      ],
-      "depends_on": []
-    },
-    {
-      "name": "WikipediaUnitTests",
-      "root": "WikipediaUnitTests",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "WikipediaUnitTests/Code"
-      ],
-      "depends_on": [
-        "Wikipedia"
-      ],
-      "config": {
-        "entry_files": [
-          "WikipediaUnitTests/Code/ArticleViewControllerTests.swift"
-        ]
-      }
-    },
-    {
-      "name": "WikipediaUITests",
-      "root": "WikipediaUITests",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "WikipediaUITests"
-      ],
-      "depends_on": [
-        "Wikipedia"
-      ],
-      "config": {
-        "entry_files": [
-          "WikipediaUITests/HomeUITests.swift"
-        ]
-      }
-    },
-    {
-      "name": "WidgetsExtension",
-      "root": "Widgets",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "Widgets/Extension",
-        "Widgets/Widgets"
-      ],
-      "depends_on": [],
-      "config": {
-        "entry_files": [
-          "Widgets/Extension/Widgets.swift"
-        ]
-      }
-    },
-    {
-      "name": "ContinueReadingWidget",
-      "root": "ContinueReadingWidget",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "ContinueReadingWidget"
-      ],
-      "depends_on": [
-        "WMF"
-      ]
-    },
-    {
-      "name": "NotificationServiceExtension",
-      "root": "NotificationServiceExtension",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "NotificationServiceExtension"
-      ],
-      "depends_on": [
-        "WMF"
-      ],
-      "config": {
-        "entry_files": [
-          "NotificationServiceExtension/NotificationService.swift"
-        ]
-      }
-    },
-    {
-      "name": "Wikipedia Stickers",
-      "root": "Wikipedia Stickers",
-      "kind": "xcode-target",
-      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
-      "source_roots": [
-        "Wikipedia Stickers"
-      ],
-      "depends_on": []
-    },
-    {
-      "name": "WMFComponents",
-      "root": "WMFComponents",
-      "kind": "swift-package",
-      "manifest": "WMFComponents/Package.swift",
-      "source_roots": [
-        "WMFComponents/Sources",
-        "WMFComponents/Tests"
-      ],
-      "depends_on": [
-        "WMFData",
-        "WMFLocalizations"
-      ]
-    },
-    {
-      "name": "WMFData",
-      "root": "WMFData",
-      "kind": "swift-package",
-      "manifest": "WMFData/Package.swift",
-      "source_roots": [
-        "WMFData/Sources",
-        "WMFData/Tests"
-      ],
-      "depends_on": [
-        "WMFTestKitchen"
-      ]
-    },
-    {
-      "name": "WMFLocalizations",
-      "root": "WMFLocalizations",
-      "kind": "swift-package",
-      "manifest": "WMFLocalizations/Package.swift",
-      "source_roots": [
-        "WMFLocalizations/Sources",
-        "WMFLocalizations/Tests"
-      ],
-      "depends_on": []
-    },
-    {
-      "name": "WMFTestKitchen",
-      "root": "WMFTestKitchen",
-      "kind": "swift-package",
-      "manifest": "WMFTestKitchen/Package.swift",
-      "source_roots": [
-        "WMFTestKitchen/Sources",
-        "WMFTestKitchen/Tests"
-      ],
-      "depends_on": []
-    }
-  ],
-  "workspace": {
-    "tool": "xcode",
-    "root": ".",
-    "members": [
-      "Wikipedia",
-      "WMF Framework",
-      "WikipediaUnitTests",
-      "WikipediaUITests",
-      "Widgets",
-      "ContinueReadingWidget",
-      "NotificationServiceExtension",
-      "Wikipedia Stickers",
-      "WMFComponents",
-      "WMFData",
-      "WMFLocalizations",
-      "WMFTestKitchen"
+ "languages": [
+  {
+   "path": "Wikipedia/Code/AppDelegate.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "Wikipedia/Code/ArticleViewController.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "WMF Framework/Configuration.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "WikipediaUITests/HomeUITests.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "WikipediaUnitTests/Code/TWNStringsTests.m",
+   "language": "Objective-C"
+  },
+  {
+   "path": "Wikipedia.xcodeproj/project.pbxproj",
+   "language": "OpenStep"
+  },
+  {
+   "path": "Wikipedia.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+   "language": "XML"
+  },
+  {
+   "path": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme",
+   "language": "XML"
+  },
+  {
+   "path": "Test Plans/UITests.xctestplan",
+   "language": "JSON"
+  },
+  {
+   "path": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+   "language": "JSON"
+  },
+  {
+   "path": ".github/workflows/run_unit_tests.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "scripts/setup",
+   "language": "Shell"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/ci.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/web_dev.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "Wikipedia",
+   "root": "Wikipedia",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Wikipedia/Code",
+    "Wikipedia/assets"
+   ],
+   "depends_on": [
+    "WMF",
+    "WMFComponents",
+    "WMFData",
+    "WMFLocalizations",
+    "WMFTestKitchen"
+   ],
+   "config": {
+    "entry_files": [
+     "Wikipedia/Code/AppDelegate.swift",
+     "Wikipedia/Code/ArticleViewController.swift"
     ]
+   }
   },
-  "toolchains": [
-    {
-      "tool": "xcode",
-      "version": "27.1 (CI)",
-      "declared_in": ".github/workflows/run_unit_tests.yml#XCODE_VERSION"
-    },
-    {
-      "tool": "swift",
-      "version": "6.2",
-      "declared_in": "WMFComponents/Package.swift"
-    },
-    {
-      "tool": "swift",
-      "version": "6.0",
-      "declared_in": "WMFData/Package.swift"
-    },
-    {
-      "tool": "swift",
-      "version": "6.1",
-      "declared_in": "WMFLocalizations/Package.swift"
-    },
-    {
-      "tool": "swift",
-      "version": "6.0",
-      "declared_in": "WMFTestKitchen/Package.swift"
-    }
-  ],
-  "dependencies": [
-    {
-      "unit": "Wikipedia",
-      "name": "hcaptcha-ios-sdk",
-      "scope": "runtime",
-      "declared": "up to next major from 2.10.0",
-      "resolved": "2.13.0",
-      "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
-    },
-    {
-      "unit": "Wikipedia",
-      "name": "cocoalumberjack",
-      "scope": "runtime",
-      "declared": "up to next major from 3.7.4",
-      "resolved": "3.9.0",
-      "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
-    },
-    {
-      "unit": "Wikipedia",
-      "name": "rive-ios",
-      "scope": "runtime",
-      "declared": "6.29.0",
-      "resolved": "6.29.0",
-      "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
-    },
-    {
-      "unit": "WMFComponents",
-      "name": "rive-ios",
-      "scope": "runtime",
-      "declared": "6.29.0",
-      "resolved": "6.29.0",
-      "declared_in": "WMFComponents/Package.swift"
-    },
-    {
-      "unit": "WMFComponents",
-      "name": "sdwebimage",
-      "scope": "runtime",
-      "declared": "up to next major from 5.19.0",
-      "resolved": "5.21.3",
-      "declared_in": "WMFComponents/Package.swift"
-    },
-    {
-      "unit": null,
-      "name": "rxswift",
-      "scope": "runtime",
-      "declared": null,
-      "resolved": "6.10.2",
-      "declared_in": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-    },
-    {
-      "unit": null,
-      "name": "swift-log",
-      "scope": "runtime",
-      "declared": null,
-      "resolved": "1.6.4",
-      "declared_in": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-    }
-  ],
-  "frameworks": [
-    {
-      "name": "SwiftUI",
-      "unit": "Wikipedia",
-      "evidence": "Wikipedia/Code/ArticleViewController.swift#L2"
-    },
-    {
-      "name": "WebKit",
-      "unit": "Wikipedia",
-      "evidence": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift#L1"
-    },
-    {
-      "name": "WidgetKit",
-      "unit": "WidgetsExtension",
-      "evidence": "Widgets/Extension/Widgets.swift#L1"
-    },
-    {
-      "name": "XCTest",
-      "unit": "WikipediaUITests",
-      "evidence": "WikipediaUITests/HomeUITests.swift#L1"
-    }
-  ],
-  "services": [
-    {
-      "name": "Github Actions",
-      "kind": "ci",
-      "evidence": ".github/workflows/run_unit_tests.yml#L1"
-    },
-    {
-      "name": "Wikipedia Page Content Service",
-      "kind": "https",
-      "evidence": "WMF Framework/Configuration.swift#L244"
-    }
-  ],
-  "needs": {
-    "container": true,
-    "reason": "The Xcode schemes require macOS, the iOS SDK and a simulator. The Windows export is for static references only."
+  {
+   "name": "WikipediaUnitTests",
+   "root": "WikipediaUnitTests",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "WikipediaUnitTests/Code"
+   ],
+   "depends_on": [
+    "Wikipedia"
+   ],
+   "config": {
+    "entry_files": [
+     "WikipediaUnitTests/Code/ArticleViewControllerTests.swift"
+    ]
+   }
   },
-  "traps": [
-    "The documented launch opens Wikipedia.xcodeproj. Xcode's internal workspace is a self-reference and its Package.resolved pins remote Swift dependencies.",
-    "The pinned CI workflows choose Xcode 27.1 and iOS 27.0 on iPhone 17.",
-    "The unit workflow builds the app and two packages before booting the simulator. The full UI lane builds test products once and then runs each checked-in configuration.",
-    "The standard UI configuration uses local fixtures and the E2E configuration uses live requests for an explicit subset.",
-    "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+  {
+   "name": "WikipediaUITests",
+   "root": "WikipediaUITests",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "WikipediaUITests"
+   ],
+   "depends_on": [
+    "Wikipedia"
+   ],
+   "config": {
+    "entry_files": [
+     "WikipediaUITests/HomeUITests.swift"
+    ]
+   }
+  },
+  {
+   "name": "WidgetsExtension",
+   "root": "Widgets",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Widgets/Extension",
+    "Widgets/Widgets"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Widgets/Extension/Widgets.swift"
+    ]
+   }
+  },
+  {
+   "name": "ContinueReadingWidget",
+   "root": "ContinueReadingWidget",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "ContinueReadingWidget"
+   ],
+   "depends_on": [
+    "WMF"
+   ]
+  },
+  {
+   "name": "NotificationServiceExtension",
+   "root": "NotificationServiceExtension",
+   "kind": "xcode-target",
+   "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "NotificationServiceExtension"
+   ],
+   "depends_on": [
+    "WMF"
+   ],
+   "config": {
+    "entry_files": [
+     "NotificationServiceExtension/NotificationService.swift"
+    ]
+   }
+  },
+  {
+   "name": "WMFComponents",
+   "root": "WMFComponents",
+   "kind": "swift-package",
+   "manifest": "WMFComponents/Package.swift",
+   "source_roots": [
+    "WMFComponents/Sources",
+    "WMFComponents/Tests"
+   ],
+   "depends_on": [
+    "WMFData",
+    "WMFLocalizations"
+   ]
+  },
+  {
+   "name": "WMFData",
+   "root": "WMFData",
+   "kind": "swift-package",
+   "manifest": "WMFData/Package.swift",
+   "source_roots": [
+    "WMFData/Sources",
+    "WMFData/Tests"
+   ],
+   "depends_on": [
+    "WMFTestKitchen"
+   ]
+  },
+  {
+   "name": "WMFLocalizations",
+   "root": "WMFLocalizations",
+   "kind": "swift-package",
+   "manifest": "WMFLocalizations/Package.swift",
+   "source_roots": [
+    "WMFLocalizations/Sources",
+    "WMFLocalizations/Tests"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "WMFTestKitchen",
+   "root": "WMFTestKitchen",
+   "kind": "swift-package",
+   "manifest": "WMFTestKitchen/Package.swift",
+   "source_roots": [
+    "WMFTestKitchen/Sources",
+    "WMFTestKitchen/Tests"
+   ],
+   "depends_on": []
+  }
+ ],
+ "workspace": {
+  "tool": "xcode",
+  "root": ".",
+  "members": [
+   "Wikipedia",
+   "WMF Framework",
+   "WikipediaUnitTests",
+   "WikipediaUITests",
+   "Widgets",
+   "ContinueReadingWidget",
+   "NotificationServiceExtension",
+   "Wikipedia Stickers",
+   "WMFComponents",
+   "WMFData",
+   "WMFLocalizations",
+   "WMFTestKitchen"
   ]
+ },
+ "toolchains": [
+  {
+   "tool": "xcode",
+   "version": "27.1 (CI)",
+   "declared_in": ".github/workflows/run_unit_tests.yml#XCODE_VERSION"
+  },
+  {
+   "tool": "swift",
+   "version": "6.2",
+   "declared_in": "WMFComponents/Package.swift"
+  },
+  {
+   "tool": "swift",
+   "version": "6.0",
+   "declared_in": "WMFData/Package.swift"
+  },
+  {
+   "tool": "swift",
+   "version": "6.1",
+   "declared_in": "WMFLocalizations/Package.swift"
+  },
+  {
+   "tool": "swift",
+   "version": "6.0",
+   "declared_in": "WMFTestKitchen/Package.swift"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "Wikipedia",
+   "name": "hcaptcha-ios-sdk",
+   "scope": "runtime",
+   "declared": "up to next major from 2.10.0",
+   "resolved": "2.13.0",
+   "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Wikipedia",
+   "name": "cocoalumberjack",
+   "scope": "runtime",
+   "declared": "up to next major from 3.7.4",
+   "resolved": "3.9.0",
+   "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Wikipedia",
+   "name": "rive-ios",
+   "scope": "runtime",
+   "declared": "6.29.0",
+   "resolved": "6.29.0",
+   "declared_in": "Wikipedia.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "WMFComponents",
+   "name": "rive-ios",
+   "scope": "runtime",
+   "declared": "6.29.0",
+   "resolved": "6.29.0",
+   "declared_in": "WMFComponents/Package.swift"
+  },
+  {
+   "unit": "WMFComponents",
+   "name": "sdwebimage",
+   "scope": "runtime",
+   "declared": "up to next major from 5.19.0",
+   "resolved": "5.21.3",
+   "declared_in": "WMFComponents/Package.swift"
+  },
+  {
+   "unit": null,
+   "name": "rxswift",
+   "scope": "runtime",
+   "declared": null,
+   "resolved": "6.10.2",
+   "declared_in": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  },
+  {
+   "unit": null,
+   "name": "swift-log",
+   "scope": "runtime",
+   "declared": null,
+   "resolved": "1.6.4",
+   "declared_in": "Wikipedia.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "SwiftUI",
+   "unit": "Wikipedia",
+   "evidence": "Wikipedia/Code/ArticleViewController.swift#L2"
+  },
+  {
+   "name": "WebKit",
+   "unit": "Wikipedia",
+   "evidence": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift#L1"
+  },
+  {
+   "name": "WidgetKit",
+   "unit": "WidgetsExtension",
+   "evidence": "Widgets/Extension/Widgets.swift#L1"
+  },
+  {
+   "name": "XCTest",
+   "unit": "WikipediaUITests",
+   "evidence": "WikipediaUITests/HomeUITests.swift#L1"
+  }
+ ],
+ "services": [
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/run_unit_tests.yml#L1"
+  },
+  {
+   "name": "Wikipedia Page Content Service",
+   "kind": "https",
+   "evidence": "WMF Framework/Configuration.swift#L244"
+  }
+ ],
+ "needs": {
+  "container": true,
+  "reason": "The Xcode schemes require macOS, the iOS SDK and a simulator. The Windows export is for static references only."
+ },
+ "traps": [
+  "The documented launch opens Wikipedia.xcodeproj. Xcode's internal workspace is a self-reference and its Package.resolved pins remote Swift dependencies.",
+  "The pinned CI workflows choose Xcode 27.1 and iOS 27.0 on iPhone 17.",
+  "The unit workflow builds the app and two packages before booting the simulator. The full UI lane builds test products once and then runs each checked-in configuration.",
+  "The standard UI configuration uses local fixtures and the E2E configuration uses live requests for an explicit subset.",
+  "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+ ]
 }

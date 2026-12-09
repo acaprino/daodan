@@ -46,8 +46,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Go module of Beszel: the PocketBase hub that serves the monitoring dashboard and API, and the monitoring agent that reports system and container metrics."
+      "description": "Go module of Beszel: the PocketBase hub that serves the monitoring dashboard and API, and the monitoring agent that reports system and container metrics.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "beszel",
@@ -63,7 +67,7 @@
       "technologies": [
         "react",
         "vite",
-        "tailwindcss",
+        "tailwind",
         "lingui",
         "radix-ui",
         "tanstack-table",
@@ -85,8 +89,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React, Vite and Tailwind single-page dashboard of the Beszel hub, embedded into the hub binary."
+      "description": "React, Vite and Tailwind single-page dashboard of the Beszel hub, embedded into the hub binary.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "beszel_lhm",
@@ -113,8 +121,10 @@
         "librehardwaremonitor"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Windows .NET helper that reads hardware sensors with LibreHardwareMonitor, run by the Windows agent as a child process."
+      "description": "Windows .NET helper that reads hardware sensors with LibreHardwareMonitor, run by the Windows agent as a child process.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "beszel-agent",
@@ -131,8 +141,10 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys the Beszel agent on Kubernetes."
+      "description": "Helm chart that deploys the Beszel agent on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "beszel-hub",
@@ -149,15 +161,17 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys the Beszel hub on Kubernetes."
+      "description": "Helm chart that deploys the Beszel hub on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "beszel",
       "to": "github.com/henrygd/beszel",
-      "kind": "embedded-assets",
+      "kind": "embeds",
       "via": "the built internal/site/dist is embedded into the hub binary and served by the Web UI server",
       "declared_in": [
         "internal/site/embed.go:9",
@@ -167,7 +181,7 @@
     {
       "from": "beszel_lhm",
       "to": "github.com/henrygd/beszel",
-      "kind": "embedded-binary",
+      "kind": "embeds",
       "via": "the net48 Release output is embedded into the Windows agent and run as a helper process",
       "declared_in": [
         "agent/sensors_windows.go:45",
@@ -177,7 +191,7 @@
     {
       "from": "beszel-hub",
       "to": "github.com/henrygd/beszel",
-      "kind": "deploys-image",
+      "kind": "config",
       "via": "the chart runs the henrygd/beszel image built from internal/dockerfile_hub",
       "declared_in": [
         "supplemental/helm/beszel-hub/values.yaml:9"
@@ -186,7 +200,7 @@
     {
       "from": "beszel-agent",
       "to": "github.com/henrygd/beszel",
-      "kind": "deploys-image",
+      "kind": "config",
       "via": "the chart runs the henrygd/beszel-agent image built from internal/dockerfile_agent",
       "declared_in": [
         "supplemental/helm/beszel-agent/values.yaml:11"
@@ -195,7 +209,7 @@
     {
       "from": "beszel",
       "to": "github.com/henrygd/beszel",
-      "kind": "http-api",
+      "kind": "http",
       "via": "the dashboard calls /api/beszel/* and the PocketBase collection API through the pocketbase JS SDK",
       "declared_in": [
         "internal/site/src/main.tsx:48",

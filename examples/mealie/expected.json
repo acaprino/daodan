@@ -123,5 +123,37 @@
   "framework-per-unit",
   "test-only-framework",
   "framework-through-plugin"
+ ],
+ "units": [
+  {
+   "name": ".",
+   "kind": "python-package",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "frontend",
+   "kind": "npm-package",
+   "root": "frontend",
+   "manifest": "frontend/package.json",
+   "source_roots": [
+    "frontend"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "e2e",
+   "kind": "npm-package",
+   "root": "tests/e2e",
+   "manifest": "tests/e2e/package.json",
+   "source_roots": [
+    "tests/e2e"
+   ],
+   "depends_on": []
+  }
  ]
 }

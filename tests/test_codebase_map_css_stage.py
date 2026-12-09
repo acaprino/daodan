@@ -36,10 +36,27 @@ def project(tmp_path):
 
 
 def stage(root, manifest, runner):
-    """The stage with `runner` for the engines on the host and for Tailwind's, the container's (`tailwind_runner`)."""
-    with mock.patch.object(css, "node_runner", return_value=runner), \
+    """The stage with `runner` for the stylesheet parsers and Tailwind, both containerized (`SPEC.needs_container`)."""
+    from daodan.core import container
+    with mock.patch.object(container, "find_engine", return_value=container.Engine("fake", ("x",))), \
+            mock.patch.object(css, "node_runner", return_value=runner), \
             mock.patch.object(css, "tailwind_runner", return_value=runner):
         return resolve_edges.index_stage(SPEC, manifest, root)
+
+
+def test_stylesheet_stage_requires_container_engine(project):
+    from daodan.core import container
+    root, manifest, _runner = project
+    assert SPEC.needs_container is True and css.NEEDS_CONTAINER is True
+
+    def no_engine(*_args, **_kwargs):
+        raise container.Gap("no container engine answers", "start Kiri")
+
+    with mock.patch.object(container, "find_engine", side_effect=no_engine):
+        report = resolve_edges.index_stage(SPEC, manifest, root)
+    assert not report["available"]
+    assert "runs only in a container" in report["reason"]
+    assert report["install"] == "start Kiri"
 
 
 def test_the_pass_serves_stylesheets_the_snapshot_reads_lexically(project):

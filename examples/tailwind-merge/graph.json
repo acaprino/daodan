@@ -28,8 +28,10 @@
         "Vitest"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks."
+      "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "metrics-report-action",
@@ -45,8 +47,10 @@
         "Github Actions"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Local GitHub Action that measures the bundle size of the packages and reports it on pull requests."
+      "description": "Local GitHub Action that measures the bundle size of the packages and reports it on pull requests.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "@tailwind-merge/configurator",
@@ -61,8 +65,10 @@
         "TypeScript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint."
+      "description": "Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@tailwind-merge/next",
@@ -79,8 +85,10 @@
         "tsdown"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS."
+      "description": "Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@tailwind-merge/plugin-core",
@@ -95,8 +103,10 @@
         "TypeScript"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session."
+      "description": "Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "tailwind-merge",
@@ -112,8 +122,10 @@
         "Rollup"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Library that merges Tailwind CSS classes without style conflicts."
+      "description": "Library that merges Tailwind CSS classes without style conflicts.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@tailwind-merge/vite",
@@ -130,73 +142,84 @@
         "tsdown"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS."
+      "description": "Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "@tailwind-merge/configurator",
       "to": "tailwind-merge",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/configurator/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/next",
       "to": "tailwind-merge",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/next/package.json",
-      "scope": "runtime"
+      "scope": "runtime",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/next",
       "to": "@tailwind-merge/configurator",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/next/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/next",
       "to": "@tailwind-merge/plugin-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/next/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/plugin-core",
       "to": "@tailwind-merge/configurator",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/plugin-core/package.json",
-      "scope": "runtime"
+      "scope": "runtime",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/plugin-core",
       "to": "tailwind-merge",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/plugin-core/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/vite",
       "to": "tailwind-merge",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/vite/package.json",
-      "scope": "runtime"
+      "scope": "runtime",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/vite",
       "to": "@tailwind-merge/configurator",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/vite/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     },
     {
       "from": "@tailwind-merge/vite",
       "to": "@tailwind-merge/plugin-core",
-      "kind": "depends_on",
+      "kind": "dependency",
       "at": "packages/vite/package.json",
-      "scope": "dev"
+      "scope": "dev",
+      "via": "depends_on"
     }
   ],
   "externals": [

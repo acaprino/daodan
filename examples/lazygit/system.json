@@ -1,291 +1,308 @@
 {
-  "case": "lazygit",
-  "root": "lazygit",
-  "scope": "sistema",
-  "commit": "509975043a0ac3965d1e72235a569063033e5703",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "lazygit",
+ "root": "lazygit",
+ "scope": "sistema",
+ "commit": "509975043a0ac3965d1e72235a569063033e5703",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Lazygit",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Terminal UI for Git commands, integration harness, and CI checks.",
+   "proof": [
     {
-      "name": "Repository user",
-      "type": "attore",
-      "what": "Starts a terminal session for a local repository.",
-      "proof": [
-        {
-          "at": "README.md:535",
-          "has": "go run main.go"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "LazyGit launcher",
-      "type": "applicazione",
-      "what": "Starts LazyGit and dispatches to the interactive application.",
-      "proof": [
-        {
-          "at": "main.go:23",
-          "has": "app.Start(ldFlagsBuildInfo, nil)"
-        }
-      ],
-      "members": [
-        "main.go",
-        "pkg/app"
-      ]
-    },
-    {
-      "name": "Terminal Git interface",
-      "type": "funzionalità",
-      "what": "Renders the repository and handles interactive file selection.",
-      "proof": [
-        {
-          "at": "pkg/app/app.go:134",
-          "has": "gui.NewGui("
-        }
-      ],
-      "inside": "LazyGit launcher",
-      "members": [
-        "pkg/gui"
-      ]
-    },
-    {
-      "name": "Working tree staging",
-      "type": "funzionalità",
-      "what": "Builds and runs Git staging commands.",
-      "proof": [
-        {
-          "at": "pkg/commands/git_commands/working_tree.go:46",
-          "has": "NewGitCmd(\"add\")"
-        }
-      ],
-      "inside": "LazyGit launcher",
-      "members": [
-        "pkg/commands/git_commands/working_tree.go"
-      ]
-    },
-    {
-      "name": "Git CLI",
-      "type": "servizio o API",
-      "what": "Executes Git operations in a local repository.",
-      "proof": [
-        {
-          "at": "pkg/commands/oscommands/cmd_obj_builder.go:48",
-          "has": "exec.Command(args[0], args[1:]...)"
-        }
-      ],
-      "position": "external",
-      "family": "provider",
-      "role": "local version control CLI",
-      "mode": "child process"
-    },
-    {
-      "name": "Local Git index",
-      "type": "filesystem",
-      "what": "Holds staged changes in the current repository index.",
-      "proof": [
-        {
-          "at": "pkg/commands/git_commands/working_tree.go:46",
-          "has": "NewGitCmd(\"add\")"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Integration harness",
-      "type": "altro",
-      "what": "Runs integration scenarios against temporary Git repositories.",
-      "proof": [
-        {
-          "at": "pkg/integration/clients/go_test.go:25",
-          "has": "func TestIntegration("
-        }
-      ],
-      "members": [
-        "cmd/integration_test",
-        "pkg/integration"
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "what": "Runs checks declared in the repository CI workflow.",
-      "proof": [
-        {
-          "at": ".github/workflows/ci.yml:38",
-          "has": "go test ./... -short"
-        }
-      ],
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "continuous integration",
-      "mode": "repository events"
-    },
-    {
-      "name": "Repository checks",
-      "type": "altro",
-      "what": "Declares unit tests, integration jobs and cross-compilation checks.",
-      "proof": [
-        {
-          "at": ".github/workflows/ci.yml:38",
-          "has": "go test ./... -short"
-        }
-      ],
-      "members": [
-        ".github/workflows/ci.yml"
-      ]
+     "at": "main.go:23",
+     "has": "app.Start(ldFlagsBuildInfo, nil)"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Repository user",
+   "type": "attore",
+   "what": "Starts a terminal session for a local repository.",
+   "proof": [
     {
-      "name": "Stage a selected file",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Repository user",
-        "LazyGit launcher",
-        "Terminal Git interface",
-        "Working tree staging",
-        "Git CLI",
-        "Local Git index"
-      ],
-      "entries": [
-        {
-          "node": "Repository user",
-          "kind": "comando",
-          "what": "Opens LazyGit from source in a terminal."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Repository user",
-          "to": "LazyGit launcher",
-          "kind": "attiva",
-          "data": "Interactive invocation",
-          "cite": "README.md:535",
-          "has": "go run main.go"
-        },
-        {
-          "from": "LazyGit launcher",
-          "to": "Terminal Git interface",
-          "kind": "chiama",
-          "data": "Initialize terminal UI",
-          "cite": "pkg/app/app.go:134",
-          "has": "gui.NewGui("
-        },
-        {
-          "from": "Terminal Git interface",
-          "to": "Working tree staging",
-          "kind": "chiama",
-          "data": "Selected file path",
-          "cite": "pkg/gui/controllers/files_controller.go:976",
-          "has": "WorkingTree.StageFile(path)"
-        },
-        {
-          "from": "Working tree staging",
-          "to": "Git CLI",
-          "kind": "attiva",
-          "data": "git add arguments",
-          "cite": "pkg/commands/git_commands/working_tree.go:46",
-          "has": "NewGitCmd(\"add\")"
-        },
-        {
-          "from": "Git CLI",
-          "to": "Local Git index",
-          "kind": "scrive",
-          "data": "Selected contents staged in the index",
-          "cite": "pkg/commands/git_commands/working_tree.go:46",
-          "has": "NewGitCmd(\"add\")"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Local Git index",
-          "what": "The selected change is staged for a later commit."
-        }
-      ]
-    },
-    {
-      "name": "Run repository checks",
-      "area": "esercizio",
-      "types": [
-        "operativo"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Repository checks"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "comando",
-          "what": "A repository event starts the workflow."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Repository checks",
-          "kind": "attiva",
-          "data": "Run short Go suite",
-          "cite": ".github/workflows/ci.yml:38",
-          "has": "go test ./... -short"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Repository checks",
-          "what": "Runs the short Go test suite."
-        }
-      ]
+     "at": "README.md:535",
+     "has": "go run main.go"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "LazyGit launcher",
+   "type": "applicazione",
+   "what": "Starts LazyGit and dispatches to the interactive application.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "main.go:23",
+     "has": "app.Start(ldFlagsBuildInfo, nil)"
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "main.go",
+    "pkg/app"
+   ],
+   "inside": "Lazygit"
+  },
+  {
+   "name": "Terminal Git interface",
+   "type": "funzionalità",
+   "what": "Renders the repository and handles interactive file selection.",
+   "proof": [
     {
-      "name": "github.com/jesseduffield/lazygit",
-      "path": ".",
-      "manifest": "go.mod"
+     "at": "pkg/app/app.go:134",
+     "has": "gui.NewGui("
     }
-  ],
-  "gaps": [
+   ],
+   "inside": "LazyGit launcher",
+   "members": [
+    "pkg/gui"
+   ]
+  },
+  {
+   "name": "Working tree staging",
+   "type": "funzionalità",
+   "what": "Builds and runs Git staging commands.",
+   "proof": [
     {
-      "what": "Representative local Git staging flow",
-      "why": "Other actions, integrations and platform packaging are outside this map."
+     "at": "pkg/commands/git_commands/working_tree.go:46",
+     "has": "NewGitCmd(\"add\")"
     }
-  ]
+   ],
+   "inside": "LazyGit launcher",
+   "members": [
+    "pkg/commands/git_commands/working_tree.go"
+   ]
+  },
+  {
+   "name": "Git CLI",
+   "type": "servizio o API",
+   "what": "Executes Git operations in a local repository.",
+   "proof": [
+    {
+     "at": "pkg/commands/oscommands/cmd_obj_builder.go:48",
+     "has": "exec.Command(args[0], args[1:]...)"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "local version control CLI",
+   "mode": "child process"
+  },
+  {
+   "name": "Local Git index",
+   "type": "filesystem",
+   "what": "Holds staged changes in the current repository index.",
+   "proof": [
+    {
+     "at": "pkg/commands/git_commands/working_tree.go:46",
+     "has": "NewGitCmd(\"add\")"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Integration harness",
+   "type": "altro",
+   "what": "Runs integration scenarios against temporary Git repositories.",
+   "proof": [
+    {
+     "at": "pkg/integration/clients/go_test.go:25",
+     "has": "func TestIntegration("
+    }
+   ],
+   "members": [
+    "cmd/integration_test",
+    "pkg/integration"
+   ],
+   "inside": "Lazygit"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs checks declared in the repository CI workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:38",
+     "has": "go test ./... -short"
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration",
+   "mode": "repository events"
+  },
+  {
+   "name": "Repository checks",
+   "type": "altro",
+   "what": "Declares unit tests, integration jobs and cross-compilation checks.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:38",
+     "has": "go test ./... -short"
+    }
+   ],
+   "members": [
+    ".github/workflows/ci.yml"
+   ],
+   "inside": "Lazygit"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Stage a selected file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository user",
+    "LazyGit launcher",
+    "Terminal Git interface",
+    "Working tree staging",
+    "Git CLI",
+    "Local Git index"
+   ],
+   "entries": [
+    {
+     "node": "Repository user",
+     "kind": "comando",
+     "what": "Opens LazyGit from source in a terminal."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository user",
+     "to": "LazyGit launcher",
+     "kind": "attiva",
+     "data": "Interactive invocation",
+     "cite": "README.md:535",
+     "has": "go run main.go"
+    },
+    {
+     "from": "LazyGit launcher",
+     "to": "Terminal Git interface",
+     "kind": "chiama",
+     "data": "Initialize terminal UI",
+     "cite": "pkg/app/app.go:134",
+     "has": "gui.NewGui("
+    },
+    {
+     "from": "Terminal Git interface",
+     "to": "Working tree staging",
+     "kind": "chiama",
+     "data": "Selected file path",
+     "cite": "pkg/gui/controllers/files_controller.go:976",
+     "has": "WorkingTree.StageFile(path)"
+    },
+    {
+     "from": "Working tree staging",
+     "to": "Git CLI",
+     "kind": "attiva",
+     "data": "git add arguments",
+     "cite": "pkg/commands/git_commands/working_tree.go:46",
+     "has": "NewGitCmd(\"add\")"
+    },
+    {
+     "from": "Git CLI",
+     "to": "Local Git index",
+     "kind": "scrive",
+     "data": "Selected contents staged in the index",
+     "cite": "pkg/commands/git_commands/working_tree.go:46",
+     "has": "NewGitCmd(\"add\")"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local Git index",
+     "what": "The selected change is staged for a later commit."
+    }
+   ]
+  },
+  {
+   "name": "Run repository checks",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Repository checks"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A repository event starts the workflow."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Repository checks",
+     "kind": "attiva",
+     "data": "Run short Go suite",
+     "cite": ".github/workflows/ci.yml:38",
+     "has": "go test ./... -short"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Repository checks",
+     "what": "Runs the short Go test suite."
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "name": "github.com/jesseduffield/lazygit",
+   "path": ".",
+   "manifest": "go.mod"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Representative local Git staging flow",
+   "why": "Other actions, integrations and platform packaging are outside this map."
+  }
+ ]
 }

@@ -121,18 +121,24 @@ def covers(command: dict, need: dict, spaces=()) -> bool:
     return same(command, need, plain=need["kind"] == "starts" and need["surface"] is None, spaces=spaces)
 
 
+def _norm_unit(unit: str) -> str:
+    return unit.replace(" @", "@")
+
+
 def covered_units(command: dict, need: dict) -> set[str]:
     """The units this command claims for the requested interface."""
     if "confirmed_surfaces" in command:
         surfaces = command["confirmed_surfaces"]
         if None in surfaces or need["surface"] in surfaces:
-            return set(need["units"])
+            return {_norm_unit(unit) for unit in need["units"]}
     if "modules" in command:
-        return {unit for unit in need["units"]
-                if (surfaces := command["modules"].get(unit)) and (None in surfaces or need["surface"] in surfaces)}
+        mod_map = {_norm_unit(k): v for k, v in command["modules"].items()}
+        return {_norm_unit(unit) for unit in need["units"]
+                if (surfaces := mod_map.get(_norm_unit(unit))) and (None in surfaces or need["surface"] in surfaces)}
     if command.get("surface") and command["surface"] != need["surface"]:
         return set()
-    return {unit for unit in need["units"] if not command.get("unit") or unit == command["unit"]}
+    cmd_unit = _norm_unit(command["unit"]) if command.get("unit") else None
+    return {_norm_unit(unit) for unit in need["units"] if not cmd_unit or _norm_unit(unit) == cmd_unit}
 
 
 def scored(truth: dict, commands: list[dict], roots: dict[str, str], spaces=()) -> dict:
@@ -143,7 +149,7 @@ def scored(truth: dict, commands: list[dict], roots: dict[str, str], spaces=()) 
                                  if brings_part(one, truth["needs"][index], key)]
     # a start that asks for a build is covered by a command that brings that build (README, «La misura principale»)
     by = {index: brings(index, "build") if need.get("build") else found[index] for index, need in enumerate(truth["needs"])}
-    group = lambda need: {(unit, need["kind"], need["surface"]) for unit in need["units"]}  # noqa: E731
+    group = lambda need: {(_norm_unit(unit), need["kind"], need["surface"]) for unit in need["units"]}  # noqa: E731
     groups = set().union(*map(group, truth["needs"]))
     covered = {(unit, need["kind"], need["surface"]) for index, need in enumerate(truth["needs"])
                for one in by[index] for unit in covered_units(one, need)}
@@ -157,7 +163,9 @@ def scored(truth: dict, commands: list[dict], roots: dict[str, str], spaces=()) 
                 len({id(one) for index in asked for one in brings(index, key)}))
 
     starts = [one for one in commands if one["kind"] == "starts"]
-    interest = {folder(roots[unit]) for one in truth["needs"] + truth["gaps"] for unit in one["units"] if unit in roots}
+    norm_roots = {_norm_unit(k): v for k, v in roots.items()}
+    interest = {folder(norm_roots[_norm_unit(unit)]) for one in truth["needs"] + truth["gaps"]
+                for unit in one["units"] if _norm_unit(unit) in norm_roots}
     hit = {id(one) for some in found.values() for one in some}
     builds, prepares = right("build"), right("prepare")
     return {"start_modules": len(units("starts", groups)), "start_modules_covered": len(units("starts", covered)),
@@ -231,10 +239,11 @@ def combined(premap: list[dict], output: list[dict]) -> list[dict]:
 
 
 def selection(truth: dict, roots: dict, passed: list[str]) -> dict:
-    relevant = {unit for group in truth["needs"] + truth["gaps"] for unit in group["units"]}
-    selected = set(passed)
+    relevant = {_norm_unit(unit) for group in truth["needs"] + truth["gaps"] for unit in group["units"]}
+    selected = {_norm_unit(unit) for unit in passed}
+    root_keys = {_norm_unit(unit) for unit in roots}
     return {"relevant": len(relevant), "relevant_passed": len(relevant & selected),
-            "irrelevant": len(roots.keys() - relevant), "irrelevant_passed": len(selected - relevant)}
+            "irrelevant": len(root_keys - relevant), "irrelevant_passed": len(selected - relevant)}
 
 
 def selection_gate(before: dict, after: dict) -> dict:

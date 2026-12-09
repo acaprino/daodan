@@ -40,7 +40,7 @@
         "ruff",
         "watchdog",
         "devcontainer",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "streamlit run Chatbot.py --server.enableCORS false --server.enableXsrfProtection false",
@@ -54,8 +54,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Streamlit multipage app of LLM examples: a chatbot, file Q&A with Anthropic, chat with web search, LangChain quickstarts and chat with user feedback."
+      "description": "Streamlit multipage app of LLM examples: a chatbot, file Q&A with Anthropic, chat with web search, LangChain quickstarts and chat with user feedback.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

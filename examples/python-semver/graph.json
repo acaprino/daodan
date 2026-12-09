@@ -1,1855 +1,1857 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "python-semver",
- "modules": [
-  {
-   "name": "semver",
-   "root": ".",
-   "tool": "uv",
-   "manifest": "pyproject.toml",
-   "lockfile": "uv.lock",
-   "languages": [
-    "python",
-    "makefile",
-    "batch",
-    "markup",
-    "css"
-   ],
-   "toolchains": [
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "python-semver",
+  "modules": [
     {
-     "tool": "python",
-     "version": ">=3.10",
-     "declared_in": "pyproject.toml:17"
-    },
-    {
-     "tool": "python",
-     "version": "3.10",
-     "declared_in": ".github/workflows/python-testing.yml:88"
-    },
-    {
-     "tool": "python",
-     "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
-     "declared_in": ".github/workflows/python-testing.yml:106"
-    },
-    {
-     "tool": "python",
-     "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
-     "declared_in": "tox.ini:4"
-    },
-    {
-     "tool": "python",
-     "version": "3.11",
-     "declared_in": ".readthedocs.yaml:12"
+      "name": "semver",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python",
+        "makefile",
+        "batch",
+        "markup",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "pyproject.toml:17"
+        },
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/python-testing.yml:88"
+        },
+        {
+          "tool": "python",
+          "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
+          "declared_in": ".github/workflows/python-testing.yml:106"
+        },
+        {
+          "tool": "python",
+          "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
+          "declared_in": "tox.ini:4"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".readthedocs.yaml:12"
+        }
+      ],
+      "technologies": [
+        "python",
+        "argparse",
+        "setuptools",
+        "setuptools-scm",
+        "uv",
+        "fast-semver-rs-backend",
+        "pytest",
+        "pytest-cov",
+        "coverage",
+        "tox",
+        "tox-gh-actions",
+        "ruff",
+        "mypy",
+        "pyright",
+        "docformatter",
+        "pycodestyle",
+        "black",
+        "sphinx",
+        "sphinx-argparse",
+        "sphinx-autodoc-typehints",
+        "alabaster",
+        "jinja",
+        "towncrier",
+        "twine",
+        "build",
+        "packaging",
+        "restructuredtext",
+        "make",
+        "github.actions",
+        "codeql",
+        "dependabot",
+        "readthedocs"
+      ],
+      "cli": {
+        "command": "pysemver",
+        "symbol": "src/semver/cli.py::main",
+        "declared_in": "pyproject.toml:62"
+      },
+      "test": {
+        "command": "uv run tox run -e ${{ matrix.python-version }}",
+        "declared_in": ".github/workflows/python-testing.yml:130",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "description": "Python library to parse, compare and bump Semantic Versioning strings, with the pysemver command line.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     }
-   ],
-   "technologies": [
-    "python",
-    "argparse",
-    "setuptools",
-    "setuptools-scm",
-    "uv",
-    "fast-semver-rs-backend",
-    "pytest",
-    "pytest-cov",
-    "coverage",
-    "tox",
-    "tox-gh-actions",
-    "ruff",
-    "mypy",
-    "pyright",
-    "docformatter",
-    "pycodestyle",
-    "black",
-    "sphinx",
-    "sphinx-argparse",
-    "sphinx-autodoc-typehints",
-    "alabaster",
-    "jinja",
-    "towncrier",
-    "twine",
-    "build",
-    "packaging",
-    "restructuredtext",
-    "make",
-    "github-actions",
-    "codeql",
-    "dependabot",
-    "readthedocs"
-   ],
-   "cli": {
-    "command": "pysemver",
-    "symbol": "src/semver/cli.py::main",
-    "declared_in": "pyproject.toml:62"
-   },
-   "test": {
-    "command": "uv run tox run -e ${{ matrix.python-version }}",
-    "declared_in": ".github/workflows/python-testing.yml:130",
-    "runner": "pytest",
-    "source": "ci"
-   },
-   "runnable": true,
-   "type": "cli",
-   "description": "Python library to parse, compare and bump Semantic Versioning strings, with the pysemver command line."
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/python-testing.yml:2",
-    ".github/workflows/codeql-analysis.yml:12"
-   ],
-   "used_by": [
-    ".github/workflows/python-testing.yml",
-    ".github/workflows/codeql-analysis.yml"
-   ]
-  },
-  {
-   "registry": "github.codeql",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/codeql-analysis.yml:42",
-    ".github/workflows/codeql-analysis.yml:67"
-   ],
-   "used_by": [
-    ".github/workflows/codeql-analysis.yml"
-   ]
-  },
-  {
-   "registry": "dependabot",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/dependabot.yml:8"
-   ],
-   "used_by": [
-    ".github/dependabot.yml"
-   ]
-  },
-  {
-   "registry": "readthedocs",
-   "type": "servizio o API",
-   "declared_in": [
-    ".readthedocs.yaml:6",
-    "docs/conf.py:218"
-   ],
-   "used_by": [
-    ".readthedocs.yaml",
-    "docs/conf.py"
-   ]
-  },
-  {
-   "registry": "github",
-   "type": "servizio o API",
-   "url": "https://github.com/python-semver/python-semver",
-   "declared_in": [
-    "pyproject.toml:49",
-    "tox.ini:96",
-    "release-procedure.md:138"
-   ],
-   "used_by": [
-    "tox.ini:96",
-    "docs/conf.py:114",
-    "release-procedure.md:138"
-   ]
-  },
-  {
-   "name": "PyPI",
-   "type": "servizio o API",
-   "url": "https://pypi.org",
-   "declared_in": [
-    "uv.lock:14",
-    "release-procedure.md:126",
-    "docs/contribute/release-procedure.rst:123"
-   ],
-   "used_by": [
-    ".github/workflows/python-testing.yml:92",
-    ".github/workflows/python-testing.yml:126",
-    ".readthedocs.yaml:16",
-    "release-procedure.md:126"
-   ]
-  },
-  {
-   "name": "TestPyPI",
-   "type": "servizio o API",
-   "url": "https://test.pypi.org",
-   "declared_in": [
-    "release-procedure.md:10",
-    "release-procedure.md:111",
-    "docs/contribute/release-procedure.rst:103"
-   ],
-   "used_by": [
-    "release-procedure.md:111",
-    "docs/contribute/release-procedure.rst:103"
-   ]
-  },
-  {
-   "name": "Python documentation",
-   "type": "servizio o API",
-   "url": "https://docs.python.org/3",
-   "declared_in": [
-    "docs/conf.py:123"
-   ],
-   "used_by": [
-    "docs/conf.py:123"
-   ]
-  },
-  {
-   "name": "Pydantic documentation",
-   "type": "servizio o API",
-   "url": "https://docs.pydantic.dev/latest/",
-   "declared_in": [
-    "docs/conf.py:126"
-   ],
-   "used_by": [
-    "docs/conf.py:126"
-   ]
-  },
-  {
-   "name": "Google Fonts",
-   "type": "servizio o API",
-   "url": "https://fonts.googleapis.com",
-   "declared_in": [
-    "docs/_static/css/custom.css:6"
-   ],
-   "used_by": [
-    "docs/_static/css/custom.css:6"
-   ]
-  }
- ],
- "entry_points": {
-  "route": [],
-  "main": [
-   {
-    "module": "semver",
-    "symbol": "src/semver/cli.py::main",
-    "at": "src/semver/cli.py:155",
-    "declared_in": "pyproject.toml:62",
-    "how": "console script pysemver = semver.cli:main"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/__main__.py::main",
-    "at": "src/semver/__main__.py:20",
-    "how": "python3 -m semver or direct wheel invocation (src/semver/__main__.py:28)"
-   }
   ],
-  "command": [
-   {
-    "module": "semver",
-    "what": "pysemver compare <VERSION1> <VERSION2>",
-    "symbol": "src/semver/cli.py::cmd_compare",
-    "at": "src/semver/cli.py:100",
-    "handler": "src/semver/cli.py::cmd_compare"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver bump major <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_bump",
-    "at": "src/semver/cli.py:112",
-    "handler": "src/semver/cli.py::cmd_bump"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver bump minor <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_bump",
-    "at": "src/semver/cli.py:113",
-    "handler": "src/semver/cli.py::cmd_bump"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver bump patch <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_bump",
-    "at": "src/semver/cli.py:114",
-    "handler": "src/semver/cli.py::cmd_bump"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver bump prerelease <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_bump",
-    "at": "src/semver/cli.py:115",
-    "handler": "src/semver/cli.py::cmd_bump"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver bump build <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_bump",
-    "at": "src/semver/cli.py:116",
-    "handler": "src/semver/cli.py::cmd_bump"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver check <VERSION>",
-    "symbol": "src/semver/cli.py::cmd_check",
-    "at": "src/semver/cli.py:121",
-    "handler": "src/semver/cli.py::cmd_check"
-   },
-   {
-    "module": "semver",
-    "what": "pysemver nextver <VERSION> <PART>",
-    "symbol": "src/semver/cli.py::cmd_nextver",
-    "at": "src/semver/cli.py:128",
-    "handler": "src/semver/cli.py::cmd_nextver"
-   }
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/python-testing.yml:2",
+        ".github/workflows/codeql-analysis.yml:12"
+      ],
+      "used_by": [
+        ".github/workflows/python-testing.yml",
+        ".github/workflows/codeql-analysis.yml"
+      ]
+    },
+    {
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:42",
+        ".github/workflows/codeql-analysis.yml:67"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:8"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "servizio o API",
+      "declared_in": [
+        ".readthedocs.yaml:6",
+        "docs/conf.py:218"
+      ],
+      "used_by": [
+        ".readthedocs.yaml",
+        "docs/conf.py"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/python-semver/python-semver",
+      "declared_in": [
+        "pyproject.toml:49",
+        "tox.ini:96",
+        "release-procedure.md:138"
+      ],
+      "used_by": [
+        "tox.ini:96",
+        "docs/conf.py:114",
+        "release-procedure.md:138"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "url": "https://pypi.org",
+      "declared_in": [
+        "uv.lock:14",
+        "release-procedure.md:126",
+        "docs/contribute/release-procedure.rst:123"
+      ],
+      "used_by": [
+        ".github/workflows/python-testing.yml:92",
+        ".github/workflows/python-testing.yml:126",
+        ".readthedocs.yaml:16",
+        "release-procedure.md:126"
+      ]
+    },
+    {
+      "name": "TestPyPI",
+      "type": "servizio o API",
+      "url": "https://test.pypi.org",
+      "declared_in": [
+        "release-procedure.md:10",
+        "release-procedure.md:111",
+        "docs/contribute/release-procedure.rst:103"
+      ],
+      "used_by": [
+        "release-procedure.md:111",
+        "docs/contribute/release-procedure.rst:103"
+      ]
+    },
+    {
+      "name": "Python documentation",
+      "type": "servizio o API",
+      "url": "https://docs.python.org/3",
+      "declared_in": [
+        "docs/conf.py:123"
+      ],
+      "used_by": [
+        "docs/conf.py:123"
+      ]
+    },
+    {
+      "name": "Pydantic documentation",
+      "type": "servizio o API",
+      "url": "https://docs.pydantic.dev/latest/",
+      "declared_in": [
+        "docs/conf.py:126"
+      ],
+      "used_by": [
+        "docs/conf.py:126"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com",
+      "declared_in": [
+        "docs/_static/css/custom.css:6"
+      ],
+      "used_by": [
+        "docs/_static/css/custom.css:6"
+      ]
+    }
   ],
-  "library_api": [
-   {
-    "module": "semver",
-    "symbol": "src/semver/version.py::Version",
-    "at": "src/semver/version.py:78",
-    "exported_in": "src/semver/__init__.py:30",
-    "what": "Immutable SemVer 2.0.0 class (parse, is_valid, compare, match, is_compatible, bump_*, next_version, replace, finalize_version, to_tuple, to_dict)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/version.py::VersionInfo",
-    "at": "src/semver/version.py:878",
-    "exported_in": "src/semver/__init__.py:30",
-    "what": "Compatibility alias for Version"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::compare",
-    "at": "src/semver/_deprecated.py:91",
-    "what": "Pending-deprecated top-level compare(ver1, ver2)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::parse",
-    "at": "src/semver/_deprecated.py:117",
-    "what": "Deprecated top-level parse(version) returning dict"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::parse_version_info",
-    "at": "src/semver/_deprecated.py:146",
-    "what": "Deprecated top-level parse_version_info(version)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::match",
-    "at": "src/semver/_deprecated.py:174",
-    "what": "Deprecated top-level match(version, match_expr)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::max_ver",
-    "at": "src/semver/_deprecated.py:202",
-    "what": "Deprecated top-level max_ver(ver1, ver2)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::min_ver",
-    "at": "src/semver/_deprecated.py:221",
-    "what": "Deprecated top-level min_ver(ver1, ver2)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::format_version",
-    "at": "src/semver/_deprecated.py:240",
-    "what": "Deprecated top-level format_version(...)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::bump_major",
-    "at": "src/semver/_deprecated.py:262",
-    "what": "Deprecated top-level bump_major(version)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::bump_minor",
-    "at": "src/semver/_deprecated.py:280",
-    "what": "Deprecated top-level bump_minor(version)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::bump_patch",
-    "at": "src/semver/_deprecated.py:298",
-    "what": "Deprecated top-level bump_patch(version)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::bump_prerelease",
-    "at": "src/semver/_deprecated.py:316",
-    "what": "Deprecated top-level bump_prerelease(version, token='rc')"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::bump_build",
-    "at": "src/semver/_deprecated.py:335",
-    "what": "Deprecated top-level bump_build(version, token='build')"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::finalize_version",
-    "at": "src/semver/_deprecated.py:354",
-    "what": "Deprecated top-level finalize_version(version)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::replace",
-    "at": "src/semver/_deprecated.py:376",
-    "what": "Deprecated top-level replace(version, **parts)"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::cmd_bump",
-    "at": "src/semver/_deprecated.py:399",
-    "what": "Deprecated top-level re-export of semver.cli.cmd_bump"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::cmd_check",
-    "at": "src/semver/_deprecated.py:400",
-    "what": "Deprecated top-level re-export of semver.cli.cmd_check"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::cmd_compare",
-    "at": "src/semver/_deprecated.py:401",
-    "what": "Deprecated top-level re-export of semver.cli.cmd_compare"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::cmd_nextver",
-    "at": "src/semver/_deprecated.py:404",
-    "what": "Deprecated top-level re-export of semver.cli.cmd_nextver"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::createparser",
-    "at": "src/semver/_deprecated.py:407",
-    "what": "Deprecated top-level re-export of semver.cli.createparser"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::process",
-    "at": "src/semver/_deprecated.py:410",
-    "what": "Deprecated top-level re-export of semver.cli.process"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/_deprecated.py::main",
-    "at": "src/semver/_deprecated.py:411",
-    "what": "Deprecated top-level re-export of semver.cli.main"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/__about__.py::__version__",
-    "at": "src/semver/__about__.py:19",
-    "what": "Package version string read dynamically by setuptools, Sphinx, and pysemver --version"
-   },
-   {
-    "module": "semver",
-    "symbol": "src/semver/__about__.py::SEMVER_SPEC_VERSION",
-    "at": "src/semver/__about__.py:37",
-    "what": "Implemented Semantic Versioning specification version (2.0.0)"
-   }
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "semver",
+        "symbol": "src/semver/cli.py::main",
+        "at": "src/semver/cli.py:155",
+        "declared_in": "pyproject.toml:62",
+        "how": "console script pysemver = semver.cli:main"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/__main__.py::main",
+        "at": "src/semver/__main__.py:20",
+        "how": "python3 -m semver or direct wheel invocation (src/semver/__main__.py:28)"
+      }
+    ],
+    "command": [
+      {
+        "module": "semver",
+        "what": "pysemver compare <VERSION1> <VERSION2>",
+        "symbol": "src/semver/cli.py::cmd_compare",
+        "at": "src/semver/cli.py:100",
+        "handler": "src/semver/cli.py::cmd_compare"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver bump major <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_bump",
+        "at": "src/semver/cli.py:112",
+        "handler": "src/semver/cli.py::cmd_bump"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver bump minor <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_bump",
+        "at": "src/semver/cli.py:113",
+        "handler": "src/semver/cli.py::cmd_bump"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver bump patch <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_bump",
+        "at": "src/semver/cli.py:114",
+        "handler": "src/semver/cli.py::cmd_bump"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver bump prerelease <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_bump",
+        "at": "src/semver/cli.py:115",
+        "handler": "src/semver/cli.py::cmd_bump"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver bump build <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_bump",
+        "at": "src/semver/cli.py:116",
+        "handler": "src/semver/cli.py::cmd_bump"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver check <VERSION>",
+        "symbol": "src/semver/cli.py::cmd_check",
+        "at": "src/semver/cli.py:121",
+        "handler": "src/semver/cli.py::cmd_check"
+      },
+      {
+        "module": "semver",
+        "what": "pysemver nextver <VERSION> <PART>",
+        "symbol": "src/semver/cli.py::cmd_nextver",
+        "at": "src/semver/cli.py:128",
+        "handler": "src/semver/cli.py::cmd_nextver"
+      }
+    ],
+    "library_api": [
+      {
+        "module": "semver",
+        "symbol": "src/semver/version.py::Version",
+        "at": "src/semver/version.py:78",
+        "exported_in": "src/semver/__init__.py:30",
+        "what": "Immutable SemVer 2.0.0 class (parse, is_valid, compare, match, is_compatible, bump_*, next_version, replace, finalize_version, to_tuple, to_dict)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/version.py::VersionInfo",
+        "at": "src/semver/version.py:878",
+        "exported_in": "src/semver/__init__.py:30",
+        "what": "Compatibility alias for Version"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::compare",
+        "at": "src/semver/_deprecated.py:91",
+        "what": "Pending-deprecated top-level compare(ver1, ver2)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::parse",
+        "at": "src/semver/_deprecated.py:117",
+        "what": "Deprecated top-level parse(version) returning dict"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::parse_version_info",
+        "at": "src/semver/_deprecated.py:146",
+        "what": "Deprecated top-level parse_version_info(version)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::match",
+        "at": "src/semver/_deprecated.py:174",
+        "what": "Deprecated top-level match(version, match_expr)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::max_ver",
+        "at": "src/semver/_deprecated.py:202",
+        "what": "Deprecated top-level max_ver(ver1, ver2)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::min_ver",
+        "at": "src/semver/_deprecated.py:221",
+        "what": "Deprecated top-level min_ver(ver1, ver2)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::format_version",
+        "at": "src/semver/_deprecated.py:240",
+        "what": "Deprecated top-level format_version(...)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::bump_major",
+        "at": "src/semver/_deprecated.py:262",
+        "what": "Deprecated top-level bump_major(version)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::bump_minor",
+        "at": "src/semver/_deprecated.py:280",
+        "what": "Deprecated top-level bump_minor(version)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::bump_patch",
+        "at": "src/semver/_deprecated.py:298",
+        "what": "Deprecated top-level bump_patch(version)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::bump_prerelease",
+        "at": "src/semver/_deprecated.py:316",
+        "what": "Deprecated top-level bump_prerelease(version, token='rc')"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::bump_build",
+        "at": "src/semver/_deprecated.py:335",
+        "what": "Deprecated top-level bump_build(version, token='build')"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::finalize_version",
+        "at": "src/semver/_deprecated.py:354",
+        "what": "Deprecated top-level finalize_version(version)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::replace",
+        "at": "src/semver/_deprecated.py:376",
+        "what": "Deprecated top-level replace(version, **parts)"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::cmd_bump",
+        "at": "src/semver/_deprecated.py:399",
+        "what": "Deprecated top-level re-export of semver.cli.cmd_bump"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::cmd_check",
+        "at": "src/semver/_deprecated.py:400",
+        "what": "Deprecated top-level re-export of semver.cli.cmd_check"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::cmd_compare",
+        "at": "src/semver/_deprecated.py:401",
+        "what": "Deprecated top-level re-export of semver.cli.cmd_compare"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::cmd_nextver",
+        "at": "src/semver/_deprecated.py:404",
+        "what": "Deprecated top-level re-export of semver.cli.cmd_nextver"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::createparser",
+        "at": "src/semver/_deprecated.py:407",
+        "what": "Deprecated top-level re-export of semver.cli.createparser"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::process",
+        "at": "src/semver/_deprecated.py:410",
+        "what": "Deprecated top-level re-export of semver.cli.process"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/_deprecated.py::main",
+        "at": "src/semver/_deprecated.py:411",
+        "what": "Deprecated top-level re-export of semver.cli.main"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/__about__.py::__version__",
+        "at": "src/semver/__about__.py:19",
+        "what": "Package version string read dynamically by setuptools, Sphinx, and pysemver --version"
+      },
+      {
+        "module": "semver",
+        "symbol": "src/semver/__about__.py::SEMVER_SPEC_VERSION",
+        "at": "src/semver/__about__.py:37",
+        "what": "Implemented Semantic Versioning specification version (2.0.0)"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "semver",
+        "what": "CodeQL Python security scan workflow",
+        "at": ".github/workflows/codeql-analysis.yml:21",
+        "cron": "50 16 * * 5"
+      },
+      {
+        "module": "semver",
+        "what": "Dependabot weekly pip dependency updates",
+        "at": ".github/dependabot.yml:10",
+        "every": "weekly on friday"
+      }
+    ],
+    "test": [
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:15",
+        "symbol": "tests/test_bump.py::test_should_bump_major",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:19",
+        "symbol": "tests/test_bump.py::test_should_bump_minor",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:23",
+        "symbol": "tests/test_bump.py::test_should_bump_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:27",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_major_and_minor",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:33",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_minor_and_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:40",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:47",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease_with_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:54",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_and_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:61",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_and_build_with_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:68",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_multiple",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:78",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_with_empty_str",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:85",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_with_none",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:92",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_nonnumeric",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:99",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_nonnumeric_nine",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:106",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_bump_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:113",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease_bump_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:120",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_build_with_empty_str",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:127",
+        "symbol": "tests/test_bump.py::test_should_versioninfo_bump_build_with_none",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:134",
+        "symbol": "tests/test_bump.py::test_should_ignore_extensions_for_bump",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:147",
+        "symbol": "tests/test_bump.py::test_should_bump_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:152",
+        "symbol": "tests/test_bump.py::test_should_ignore_build_on_prerelease_bump",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:166",
+        "symbol": "tests/test_bump.py::test_next_version_matches_literal_prerelease_token_family",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:180",
+        "symbol": "tests/test_bump.py::test_next_version_rejects_invalid_prerelease_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:186",
+        "symbol": "tests/test_bump.py::test_next_version_preserves_empty_token_semantics",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:199",
+        "symbol": "tests/test_bump.py::test_next_version_ignores_token_for_main_parts",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:212",
+        "symbol": "tests/test_bump.py::test_should_bump_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump.py:225",
+        "symbol": "tests/test_bump.py::test_should_bump_numeric_only_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:24",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_metadata_should_append_0",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:34",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_metadata_should_return_new_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:43",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_multi_identifier_should_append_0",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:49",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_numeric_ending_unchanged",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:57",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_token_ignored_for_existing_digitless_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:68",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_bump_is_repeatable",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_build_digitless.py:74",
+        "symbol": "tests/test_bump_build_digitless.py::test_bump_build_no_build_uses_token_unchanged",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:26",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_build_rejects_invalid_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:43",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_rejects_invalid_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:50",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_rejects_numeric_leading_zero_segment",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:66",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_build_still_accepts_valid_tokens",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:80",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_still_accepts_valid_tokens",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_bump_token_validation.py:93",
+        "symbol": "tests/test_bump_token_validation.py::test_bump_methods_still_accept_empty_and_none",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:7",
+        "symbol": "tests/test_compare.py::test_should_compare_long_numeric_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:29",
+        "symbol": "tests/test_compare.py::test_should_order_long_numeric_prereleases",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:37",
+        "symbol": "tests/test_compare.py::test_should_ignore_build_and_preserve_release_order_with_long_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:60",
+        "symbol": "tests/test_compare.py::test_should_preserve_constructor_prerelease_comparison",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:70",
+        "symbol": "tests/test_compare.py::test_should_reject_noncanonical_prerelease_when_parsing",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:78",
+        "symbol": "tests/test_compare.py::test_should_preserve_eager_invalid_unicode_digit_error",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:83",
+        "symbol": "tests/test_compare.py::test_should_compare_core_before_invalid_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:100",
+        "symbol": "tests/test_compare.py::test_should_get_less",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:117",
+        "symbol": "tests/test_compare.py::test_should_get_greater",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:124",
+        "symbol": "tests/test_compare.py::test_should_raise_value_error_for_invalid_value",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:129",
+        "symbol": "tests/test_compare.py::test_should_follow_specification_comparison",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:157",
+        "symbol": "tests/test_compare.py::test_should_compare_rc_builds",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:164",
+        "symbol": "tests/test_compare.py::test_should_compare_release_candidate_with_release",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:177",
+        "symbol": "tests/test_compare.py::test_should_say_equal_versions_are_equal",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:185",
+        "symbol": "tests/test_compare.py::test_should_compare_versions_with_build_and_release",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:198",
+        "symbol": "tests/test_compare.py::test_should_ignore_builds_on_compare",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:202",
+        "symbol": "tests/test_compare.py::test_should_get_more_rc1",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:206",
+        "symbol": "tests/test_compare.py::test_should_compare_prerelease_with_numbers_and_letters",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:213",
+        "symbol": "tests/test_compare.py::test_should_compare_version_info_objects",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:243",
+        "symbol": "tests/test_compare.py::test_should_compare_version_dictionaries",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:282",
+        "symbol": "tests/test_compare.py::test_should_compare_version_tuples",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:311",
+        "symbol": "tests/test_compare.py::test_should_compare_version_list",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:340",
+        "symbol": "tests/test_compare.py::test_should_compare_version_string",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:360",
+        "symbol": "tests/test_compare.py::test_should_not_allow_to_compare_invalid_versionstring",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:368",
+        "symbol": "tests/test_compare.py::test_should_not_allow_to_compare_version_with_int",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:378",
+        "symbol": "tests/test_compare.py::test_should_compare_prerelease_and_build_with_numbers",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:386",
+        "symbol": "tests/test_compare.py::test_direct_compare_with_collections",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare.py:407",
+        "symbol": "tests/test_compare.py::test_direct_compare_with_invalid_type",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare_invalid_operands.py:31",
+        "symbol": "tests/test_compare_invalid_operands.py::test_equality_with_malformed_collection_is_false",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare_invalid_operands.py:45",
+        "symbol": "tests/test_compare_invalid_operands.py::test_ordering_with_malformed_collection_raises_clean_typeerror",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_compare_invalid_operands.py:57",
+        "symbol": "tests/test_compare_invalid_operands.py::test_valid_collection_operands_still_compare",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_deprecated_functions.py:59",
+        "symbol": "tests/test_deprecated_functions.py::test_should_raise_deprecation_warnings",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_deprecated_functions.py:69",
+        "symbol": "tests/test_deprecated_functions.py::test_deprecated_deco_without_argument",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_deprecated_functions.py:78",
+        "symbol": "tests/test_deprecated_functions.py::test_deprecated_message_uses_the_remove_text",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_deprecated_functions.py:90",
+        "symbol": "tests/test_deprecated_functions.py::test_deprecated_message_names_the_function_when_no_replacement_given",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_docstrings.py:35",
+        "symbol": "tests/test_docstrings.py::test_fordocstrings",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_format.py:17",
+        "symbol": "tests/test_format.py::test_should_finalize_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_format.py:21",
+        "symbol": "tests/test_format.py::test_should_correctly_format_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_format.py:29",
+        "symbol": "tests/test_format.py::test_parse_method_for_version_info",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_format.py:64",
+        "symbol": "tests/test_format.py::test_repr",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:4",
+        "symbol": "tests/test_immutable.py::test_immutable_major",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:9",
+        "symbol": "tests/test_immutable.py::test_immutable_minor",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:14",
+        "symbol": "tests/test_immutable.py::test_immutable_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:19",
+        "symbol": "tests/test_immutable.py::test_immutable_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:24",
+        "symbol": "tests/test_immutable.py::test_immutable_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_immutable.py:29",
+        "symbol": "tests/test_immutable.py::test_immutable_unknown_attribute",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:26",
+        "symbol": "tests/test_index.py::test_version_info_should_be_accessed_with_index",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:54",
+        "symbol": "tests/test_index.py::test_version_info_should_be_accessed_with_slice_object",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:76",
+        "symbol": "tests/test_index.py::test_version_info_should_throw_index_error",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:92",
+        "symbol": "tests/test_index.py::test_version_info_should_throw_index_error_when_negative_index",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:106",
+        "symbol": "tests/test_index.py::test_version_accepts_index_protocol",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_index.py:115",
+        "symbol": "tests/test_index.py::test_invalid_version_index_type",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:19",
+        "symbol": "tests/test_issue484.py::test_token_switch_preserves_version_order",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:27",
+        "symbol": "tests/test_issue484.py::test_issue_484_rc3_to_rc4",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:33",
+        "symbol": "tests/test_issue484.py::test_issue_484_rc9_to_rc10",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:41",
+        "symbol": "tests/test_issue484.py::test_issue_484_dot_style_unchanged",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:47",
+        "symbol": "tests/test_issue484.py::test_issue_484_different_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:53",
+        "symbol": "tests/test_issue484.py::test_issue_484_custom_token",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_issue484.py:59",
+        "symbol": "tests/test_issue484.py::test_issue_484_old_style_drops_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:6",
+        "symbol": "tests/test_match.py::test_should_match_simple",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:10",
+        "symbol": "tests/test_match.py::test_should_no_match_simple",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:22",
+        "symbol": "tests/test_match.py::test_should_match_not_equal",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:34",
+        "symbol": "tests/test_match.py::test_should_match_equal_by_default",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:49",
+        "symbol": "tests/test_match.py::test_should_not_raise_value_error_for_expected_match_expression",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:58",
+        "symbol": "tests/test_match.py::test_should_raise_value_error_for_unexpected_match_expression",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:64",
+        "symbol": "tests/test_match.py::test_should_raise_value_error_for_invalid_match_expression",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_match.py:80",
+        "symbol": "tests/test_match.py::test_should_match_inclusive_operators_at_the_boundary",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_max-min.py:6",
+        "symbol": "tests/test_max-min.py::test_should_get_max",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_max-min.py:10",
+        "symbol": "tests/test_max-min.py::test_should_get_max_same",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_max-min.py:14",
+        "symbol": "tests/test_max-min.py::test_should_get_min",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_max-min.py:18",
+        "symbol": "tests/test_max-min.py::test_should_get_min_same",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_max-min.py:42",
+        "symbol": "tests/test_max-min.py::test_prerelease_order",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_next_version_legacy_order.py:25",
+        "symbol": "tests/test_next_version_legacy_order.py::test_next_legacy_counter_preserves_order",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_next_version_legacy_order.py:35",
+        "symbol": "tests/test_next_version_legacy_order.py::test_repeated_legacy_bumps_preserve_order_and_subclass",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_optional_native_backend.py:14",
+        "symbol": "tests/test_optional_native_backend.py::test_optional_backend_is_available_without_changing_public_objects",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_optional_native_backend.py:24",
+        "symbol": "tests/test_optional_native_backend.py::test_optional_backend_is_not_used_for_python_only_optional_parts",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:51",
+        "symbol": "tests/test_parsing.py::test_should_parse_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:101",
+        "symbol": "tests/test_parsing.py::test_should_parse_version_with_optional_minor_and_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:106",
+        "symbol": "tests/test_parsing.py::test_parse_version_info_str_hash",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:141",
+        "symbol": "tests/test_parsing.py::test_should_parse_zero_prerelease",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:147",
+        "symbol": "tests/test_parsing.py::test_should_raise_value_error_for_zero_prefixed_versions",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:152",
+        "symbol": "tests/test_parsing.py::test_equal_versions_have_equal_hashes",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:166",
+        "symbol": "tests/test_parsing.py::test_parse_method_for_version_info",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:172",
+        "symbol": "tests/test_parsing.py::test_next_version_with_invalid_parts",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_parsing.py:214",
+        "symbol": "tests/test_parsing.py::test_next_version_with_versioninfo",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:40",
+        "symbol": "tests/test_pysemver-cli.py::test_should_parse_cli_arguments",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:102",
+        "symbol": "tests/test_pysemver-cli.py::test_should_process_parsed_cli_arguments",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:108",
+        "symbol": "tests/test_pysemver-cli.py::test_should_process_print",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:115",
+        "symbol": "tests/test_pysemver-cli.py::test_should_process_raise_error",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:122",
+        "symbol": "tests/test_pysemver-cli.py::test_should_raise_systemexit_when_called_with_empty_arguments",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:127",
+        "symbol": "tests/test_pysemver-cli.py::test_should_raise_systemexit_when_bump_iscalled_with_empty_arguments",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:132",
+        "symbol": "tests/test_pysemver-cli.py::test_should_process_check_iscalled_with_valid_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:140",
+        "symbol": "tests/test_pysemver-cli.py::test_main_file_should_call_cli_main",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_pysemver-cli.py:154",
+        "symbol": "tests/test_pysemver-cli.py::test_should_return_documented_error_code_for_invalid_version",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_replace.py:25",
+        "symbol": "tests/test_replace.py::test_replace_method_replaces_requested_parts",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_replace.py:29",
+        "symbol": "tests/test_replace.py::test_replace_raises_TypeError_for_invalid_keyword_arg",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_replace.py:44",
+        "symbol": "tests/test_replace.py::test_should_return_versioninfo_with_replaced_parts",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_replace.py:48",
+        "symbol": "tests/test_replace.py::test_replace_raises_ValueError_for_non_numeric_values",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_replace.py:55",
+        "symbol": "tests/test_replace.py::test_replace_preserves_constructor_type_error",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:11",
+        "symbol": "tests/test_semver.py::test_should_private_increment_string",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:24",
+        "symbol": "tests/test_semver.py::test_should_not_allow_negative_numbers",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:29",
+        "symbol": "tests/test_semver.py::test_should_versioninfo_to_dict",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:35",
+        "symbol": "tests/test_semver.py::test_should_versioninfo_to_tuple",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:41",
+        "symbol": "tests/test_semver.py::test_version_info_should_be_iterable",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:51",
+        "symbol": "tests/test_semver.py::test_should_be_able_to_use_strings_as_major_minor_patch",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:61",
+        "symbol": "tests/test_semver.py::test_using_non_numeric_string_as_major_minor_patch_throws",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:70",
+        "symbol": "tests/test_semver.py::test_should_be_able_to_use_integers_as_prerelease_build",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:77",
+        "symbol": "tests/test_semver.py::test_should_versioninfo_isvalid",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:91",
+        "symbol": "tests/test_semver.py::test_is_valid_bytes",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:95",
+        "symbol": "tests/test_semver.py::test_versioninfo_compare_should_raise_when_passed_invalid_value",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:110",
+        "symbol": "tests/test_semver.py::test_should_succeed_compatible_match",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:128",
+        "symbol": "tests/test_semver.py::test_should_fail_compatible_match",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:142",
+        "symbol": "tests/test_semver.py::test_should_fail_with_incompatible_type_for_compatible_match",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:148",
+        "symbol": "tests/test_semver.py::test_should_succeed_with_compatible_subclass_for_is_compatible",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_semver.py:162",
+        "symbol": "tests/test_semver.py::test_should_ignore_build_metadata_in_is_compatible",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_strict_parsing.py:20",
+        "symbol": "tests/test_strict_parsing.py::test_parse_rejects_non_semver_characters",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_strict_parsing.py:26",
+        "symbol": "tests/test_strict_parsing.py::test_optional_parse_rejects_non_semver_characters",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_strict_parsing.py:32",
+        "symbol": "tests/test_strict_parsing.py::test_is_valid_rejects_non_semver_characters",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_subclass.py:5",
+        "symbol": "tests/test_subclass.py::test_subclass_from_versioninfo",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_subclass.py:23",
+        "symbol": "tests/test_subclass.py::test_replace_from_subclass",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_subclass.py:57",
+        "symbol": "tests/test_subclass.py::test_compare_with_subclass",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_typeerror-274.py:5",
+        "symbol": "tests/test_typeerror-274.py::test_should_work_with_string_and_bytes",
+        "runner": "pytest"
+      },
+      {
+        "module": "semver",
+        "at": "tests/test_typeerror-274.py:12",
+        "symbol": "tests/test_typeerror-274.py::test_should_not_work_with_invalid_args",
+        "runner": "pytest"
+      }
+    ],
+    "doctest": [
+      {
+        "module": "semver",
+        "at": "README.rst:25",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst'; outside default testpaths = tests docs)",
+        "examples": 13
+      },
+      {
+        "module": "semver",
+        "at": "src/semver/_deprecated.py:106",
+        "runner": "pytest",
+        "kind": "module docstring doctests (--doctest-modules; outside default testpaths = tests docs)",
+        "examples": 28
+      },
+      {
+        "module": "semver",
+        "at": "src/semver/version.py:267",
+        "runner": "pytest",
+        "kind": "module docstring doctests (--doctest-modules; outside default testpaths = tests docs)",
+        "examples": 31
+      },
+      {
+        "module": "semver",
+        "at": "docs/advanced/convert-pypi-to-semver.rst:67",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 26
+      },
+      {
+        "module": "semver",
+        "at": "docs/advanced/create-subclasses-from-version.rst:28",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 6
+      },
+      {
+        "module": "semver",
+        "at": "docs/advanced/deal-with-invalid-versions.rst:33",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 2
+      },
+      {
+        "module": "semver",
+        "at": "docs/contribute/doc-semver.rst:50",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 1
+      },
+      {
+        "module": "semver",
+        "at": "docs/migration/replace-deprecated-functions.rst:38",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 24
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/access-parts-of-a-version.rst:15",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 9
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/access-parts-through-index.rst:21",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 8
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/check-compatible-semver-version.rst:30",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 25
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/check-valid-semver-version.rst:13",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 2
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/compare-versions-through-expression.rst:27",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 4
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/compare-versions.rst:14",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 20
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/convert-version-into-different-types.rst:18",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 5
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/create-a-version.rst:30",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 14
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/determine-version-equality.rst:12",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 10
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/get-min-and-max-of-multiple-versions.rst:20",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 6
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/increase-parts-of-a-version_prereleases.rst:16",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 8
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/parse-version-string.rst:7",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 2
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/raise-parts-of-a-version.rst:34",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 13
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/replace-parts-of-a-version.rst:9",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 4
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/semver-version.rst:6",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 1
+      },
+      {
+        "module": "semver",
+        "at": "docs/usage/semver_org-version.rst:9",
+        "runner": "pytest",
+        "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
+        "examples": 1
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/python-testing.yml:92",
+      "to": "PyPI",
+      "what": "uv sync downloads locked packages and optional native extra for the CI checks job"
+    },
+    {
+      "caller": ".github/workflows/python-testing.yml:126",
+      "to": "PyPI",
+      "what": "uv sync and uv pip install download locked packages, optional native extra, tox, and tox-gh-actions for CI tests"
+    },
+    {
+      "caller": ".github/workflows/python-testing.yml:82",
+      "to": "github.actions",
+      "what": "uses astral-sh/setup-uv and actions/checkout on Ubuntu and macOS runners"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:67",
+      "to": "github.codeql",
+      "what": "initializes, autobuilds, and uploads Python CodeQL security analysis"
+    },
+    {
+      "caller": ".github/dependabot.yml:8",
+      "to": "dependabot",
+      "what": "weekly Friday check of pip dependencies in / against PyPI"
+    },
+    {
+      "caller": ".readthedocs.yaml:16",
+      "to": "PyPI",
+      "what": "pip install uv and pip install -r requirements-docs.txt during Read the Docs build"
+    },
+    {
+      "caller": ".readthedocs.yaml:25",
+      "to": "readthedocs",
+      "what": "builds and publishes Sphinx documentation from docs/conf.py"
+    },
+    {
+      "caller": "docs/conf.py:123",
+      "to": "Python documentation",
+      "what": "Sphinx intersphinx fetches Python 3 objects.inv (falling back to docs/inventories/python-objects.inv)"
+    },
+    {
+      "caller": "docs/conf.py:126",
+      "to": "Pydantic documentation",
+      "what": "Sphinx intersphinx fetches Pydantic objects.inv (falling back to docs/inventories/pydantic.inv)"
+    },
+    {
+      "caller": "docs/_static/css/custom.css:6",
+      "to": "Google Fonts",
+      "what": "CSS @import loads Roboto, Roboto Slab, and Roboto Mono fonts in browsers viewing rendered docs"
+    },
+    {
+      "caller": "tox.ini:96",
+      "to": "github",
+      "what": "tox changelog environment installs towncrier from git+https://github.com/twisted/towncrier.git"
+    },
+    {
+      "caller": "release-procedure.md:111",
+      "to": "TestPyPI",
+      "what": "twine upload publishes built sdist and wheel to TestPyPI for staging verification"
+    },
+    {
+      "caller": "release-procedure.md:126",
+      "to": "PyPI",
+      "what": "twine upload publishes verified sdist and wheel to PyPI"
+    },
+    {
+      "caller": "release-procedure.md:138",
+      "to": "github",
+      "what": "maintainer pushes annotated release tag to GitHub and publishes GitHub Release"
+    }
   ],
-  "scheduled": [
-   {
-    "module": "semver",
-    "what": "CodeQL Python security scan workflow",
-    "at": ".github/workflows/codeql-analysis.yml:21",
-    "cron": "50 16 * * 5"
-   },
-   {
-    "module": "semver",
-    "what": "Dependabot weekly pip dependency updates",
-    "at": ".github/dependabot.yml:10",
-    "every": "weekly on friday"
-   }
+  "stores": {},
+  "config": [
+    {
+      "key": "READTHEDOCS_CANONICAL_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/conf.py:218"
+      ],
+      "reads": [
+        "docs/conf.py:218",
+        "docs/conf.py:219"
+      ],
+      "note": "sets Sphinx html_baseurl on Read the Docs"
+    },
+    {
+      "key": "PIP_DISABLE_PIP_VERSION_CHECK",
+      "kind": "environment variable set by tox",
+      "value": "1",
+      "declared_in": [
+        "tox.ini:28"
+      ],
+      "reads": []
+    },
+    {
+      "key": "PYTHONPATH",
+      "kind": "environment variable exported by docs/Makefile",
+      "declared_in": [
+        "docs/Makefile:15"
+      ],
+      "reads": [
+        "docs/Makefile:15"
+      ],
+      "note": "prepends ../src so Sphinx autodoc imports semver from source"
+    },
+    {
+      "key": "SPHINXBUILD",
+      "kind": "Makefile and batch override variable",
+      "value": "sphinx-build / python -msphinx",
+      "declared_in": [
+        "docs/Makefile:6",
+        "docs/make.bat:7"
+      ],
+      "reads": [
+        "docs/Makefile:19",
+        "docs/Makefile:26",
+        "docs/make.bat:7",
+        "docs/make.bat:16",
+        "docs/make.bat:29",
+        "docs/make.bat:33"
+      ]
+    },
+    {
+      "key": "SPHINXOPTS",
+      "kind": "Makefile and batch override variable",
+      "declared_in": [
+        "docs/Makefile:5",
+        "docs/make.bat:29"
+      ],
+      "reads": [
+        "docs/Makefile:19",
+        "docs/Makefile:26",
+        "docs/make.bat:29",
+        "docs/make.bat:33"
+      ]
+    },
+    {
+      "key": "O",
+      "kind": "Makefile shortcut variable for Sphinx options",
+      "declared_in": [
+        "docs/Makefile:19"
+      ],
+      "reads": [
+        "docs/Makefile:19",
+        "docs/Makefile:26"
+      ]
+    },
+    {
+      "key": "project.scripts.pysemver",
+      "kind": "console script entry point",
+      "value": "semver.cli:main",
+      "declared_in": [
+        "pyproject.toml:62"
+      ],
+      "reads": []
+    },
+    {
+      "key": "tool.setuptools.dynamic.version",
+      "kind": "dynamic version attribute",
+      "value": "semver.__about__.__version__",
+      "declared_in": [
+        "pyproject.toml:123"
+      ],
+      "reads": [
+        "src/semver/__about__.py:19"
+      ]
+    },
+    {
+      "key": "project.optional-dependencies.native",
+      "kind": "optional CPython native backend extra",
+      "value": "fast-semver-rs-backend>=0.1.1; platform_python_implementation == 'CPython'",
+      "declared_in": [
+        "pyproject.toml:57"
+      ],
+      "reads": [
+        "src/semver/version.py:33"
+      ]
+    },
+    {
+      "key": "~/.pypirc",
+      "kind": "Twine upload credentials file outside repository",
+      "declared_in": [
+        "release-procedure.md:16",
+        "docs/contribute/release-procedure.rst:105"
+      ],
+      "reads": []
+    }
   ],
-  "test": [
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:15",
-    "symbol": "tests/test_bump.py::test_should_bump_major",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:19",
-    "symbol": "tests/test_bump.py::test_should_bump_minor",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:23",
-    "symbol": "tests/test_bump.py::test_should_bump_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:27",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_major_and_minor",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:33",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_minor_and_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:40",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:47",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease_with_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:54",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_and_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:61",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_and_build_with_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:68",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_multiple",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:78",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_with_empty_str",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:85",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_with_none",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:92",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_nonnumeric",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:99",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_nonnumeric_nine",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:106",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_prerelease_bump_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:113",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_patch_and_prerelease_bump_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:120",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_build_with_empty_str",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:127",
-    "symbol": "tests/test_bump.py::test_should_versioninfo_bump_build_with_none",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:134",
-    "symbol": "tests/test_bump.py::test_should_ignore_extensions_for_bump",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:147",
-    "symbol": "tests/test_bump.py::test_should_bump_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:152",
-    "symbol": "tests/test_bump.py::test_should_ignore_build_on_prerelease_bump",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:166",
-    "symbol": "tests/test_bump.py::test_next_version_matches_literal_prerelease_token_family",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:180",
-    "symbol": "tests/test_bump.py::test_next_version_rejects_invalid_prerelease_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:186",
-    "symbol": "tests/test_bump.py::test_next_version_preserves_empty_token_semantics",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:199",
-    "symbol": "tests/test_bump.py::test_next_version_ignores_token_for_main_parts",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:212",
-    "symbol": "tests/test_bump.py::test_should_bump_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump.py:225",
-    "symbol": "tests/test_bump.py::test_should_bump_numeric_only_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:24",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_metadata_should_append_0",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:34",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_metadata_should_return_new_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:43",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_multi_identifier_should_append_0",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:49",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_numeric_ending_unchanged",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:57",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_token_ignored_for_existing_digitless_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:68",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_digitless_bump_is_repeatable",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_build_digitless.py:74",
-    "symbol": "tests/test_bump_build_digitless.py::test_bump_build_no_build_uses_token_unchanged",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:26",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_build_rejects_invalid_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:43",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_rejects_invalid_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:50",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_rejects_numeric_leading_zero_segment",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:66",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_build_still_accepts_valid_tokens",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:80",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_prerelease_still_accepts_valid_tokens",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_bump_token_validation.py:93",
-    "symbol": "tests/test_bump_token_validation.py::test_bump_methods_still_accept_empty_and_none",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:7",
-    "symbol": "tests/test_compare.py::test_should_compare_long_numeric_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:29",
-    "symbol": "tests/test_compare.py::test_should_order_long_numeric_prereleases",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:37",
-    "symbol": "tests/test_compare.py::test_should_ignore_build_and_preserve_release_order_with_long_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:60",
-    "symbol": "tests/test_compare.py::test_should_preserve_constructor_prerelease_comparison",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:70",
-    "symbol": "tests/test_compare.py::test_should_reject_noncanonical_prerelease_when_parsing",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:78",
-    "symbol": "tests/test_compare.py::test_should_preserve_eager_invalid_unicode_digit_error",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:83",
-    "symbol": "tests/test_compare.py::test_should_compare_core_before_invalid_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:100",
-    "symbol": "tests/test_compare.py::test_should_get_less",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:117",
-    "symbol": "tests/test_compare.py::test_should_get_greater",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:124",
-    "symbol": "tests/test_compare.py::test_should_raise_value_error_for_invalid_value",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:129",
-    "symbol": "tests/test_compare.py::test_should_follow_specification_comparison",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:157",
-    "symbol": "tests/test_compare.py::test_should_compare_rc_builds",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:164",
-    "symbol": "tests/test_compare.py::test_should_compare_release_candidate_with_release",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:177",
-    "symbol": "tests/test_compare.py::test_should_say_equal_versions_are_equal",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:185",
-    "symbol": "tests/test_compare.py::test_should_compare_versions_with_build_and_release",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:198",
-    "symbol": "tests/test_compare.py::test_should_ignore_builds_on_compare",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:202",
-    "symbol": "tests/test_compare.py::test_should_get_more_rc1",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:206",
-    "symbol": "tests/test_compare.py::test_should_compare_prerelease_with_numbers_and_letters",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:213",
-    "symbol": "tests/test_compare.py::test_should_compare_version_info_objects",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:243",
-    "symbol": "tests/test_compare.py::test_should_compare_version_dictionaries",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:282",
-    "symbol": "tests/test_compare.py::test_should_compare_version_tuples",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:311",
-    "symbol": "tests/test_compare.py::test_should_compare_version_list",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:340",
-    "symbol": "tests/test_compare.py::test_should_compare_version_string",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:360",
-    "symbol": "tests/test_compare.py::test_should_not_allow_to_compare_invalid_versionstring",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:368",
-    "symbol": "tests/test_compare.py::test_should_not_allow_to_compare_version_with_int",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:378",
-    "symbol": "tests/test_compare.py::test_should_compare_prerelease_and_build_with_numbers",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:386",
-    "symbol": "tests/test_compare.py::test_direct_compare_with_collections",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare.py:407",
-    "symbol": "tests/test_compare.py::test_direct_compare_with_invalid_type",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare_invalid_operands.py:31",
-    "symbol": "tests/test_compare_invalid_operands.py::test_equality_with_malformed_collection_is_false",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare_invalid_operands.py:45",
-    "symbol": "tests/test_compare_invalid_operands.py::test_ordering_with_malformed_collection_raises_clean_typeerror",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_compare_invalid_operands.py:57",
-    "symbol": "tests/test_compare_invalid_operands.py::test_valid_collection_operands_still_compare",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_deprecated_functions.py:59",
-    "symbol": "tests/test_deprecated_functions.py::test_should_raise_deprecation_warnings",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_deprecated_functions.py:69",
-    "symbol": "tests/test_deprecated_functions.py::test_deprecated_deco_without_argument",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_deprecated_functions.py:78",
-    "symbol": "tests/test_deprecated_functions.py::test_deprecated_message_uses_the_remove_text",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_deprecated_functions.py:90",
-    "symbol": "tests/test_deprecated_functions.py::test_deprecated_message_names_the_function_when_no_replacement_given",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_docstrings.py:35",
-    "symbol": "tests/test_docstrings.py::test_fordocstrings",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_format.py:17",
-    "symbol": "tests/test_format.py::test_should_finalize_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_format.py:21",
-    "symbol": "tests/test_format.py::test_should_correctly_format_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_format.py:29",
-    "symbol": "tests/test_format.py::test_parse_method_for_version_info",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_format.py:64",
-    "symbol": "tests/test_format.py::test_repr",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:4",
-    "symbol": "tests/test_immutable.py::test_immutable_major",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:9",
-    "symbol": "tests/test_immutable.py::test_immutable_minor",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:14",
-    "symbol": "tests/test_immutable.py::test_immutable_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:19",
-    "symbol": "tests/test_immutable.py::test_immutable_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:24",
-    "symbol": "tests/test_immutable.py::test_immutable_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_immutable.py:29",
-    "symbol": "tests/test_immutable.py::test_immutable_unknown_attribute",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:26",
-    "symbol": "tests/test_index.py::test_version_info_should_be_accessed_with_index",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:54",
-    "symbol": "tests/test_index.py::test_version_info_should_be_accessed_with_slice_object",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:76",
-    "symbol": "tests/test_index.py::test_version_info_should_throw_index_error",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:92",
-    "symbol": "tests/test_index.py::test_version_info_should_throw_index_error_when_negative_index",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:106",
-    "symbol": "tests/test_index.py::test_version_accepts_index_protocol",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_index.py:115",
-    "symbol": "tests/test_index.py::test_invalid_version_index_type",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:19",
-    "symbol": "tests/test_issue484.py::test_token_switch_preserves_version_order",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:27",
-    "symbol": "tests/test_issue484.py::test_issue_484_rc3_to_rc4",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:33",
-    "symbol": "tests/test_issue484.py::test_issue_484_rc9_to_rc10",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:41",
-    "symbol": "tests/test_issue484.py::test_issue_484_dot_style_unchanged",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:47",
-    "symbol": "tests/test_issue484.py::test_issue_484_different_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:53",
-    "symbol": "tests/test_issue484.py::test_issue_484_custom_token",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_issue484.py:59",
-    "symbol": "tests/test_issue484.py::test_issue_484_old_style_drops_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:6",
-    "symbol": "tests/test_match.py::test_should_match_simple",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:10",
-    "symbol": "tests/test_match.py::test_should_no_match_simple",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:22",
-    "symbol": "tests/test_match.py::test_should_match_not_equal",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:34",
-    "symbol": "tests/test_match.py::test_should_match_equal_by_default",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:49",
-    "symbol": "tests/test_match.py::test_should_not_raise_value_error_for_expected_match_expression",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:58",
-    "symbol": "tests/test_match.py::test_should_raise_value_error_for_unexpected_match_expression",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:64",
-    "symbol": "tests/test_match.py::test_should_raise_value_error_for_invalid_match_expression",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_match.py:80",
-    "symbol": "tests/test_match.py::test_should_match_inclusive_operators_at_the_boundary",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_max-min.py:6",
-    "symbol": "tests/test_max-min.py::test_should_get_max",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_max-min.py:10",
-    "symbol": "tests/test_max-min.py::test_should_get_max_same",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_max-min.py:14",
-    "symbol": "tests/test_max-min.py::test_should_get_min",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_max-min.py:18",
-    "symbol": "tests/test_max-min.py::test_should_get_min_same",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_max-min.py:42",
-    "symbol": "tests/test_max-min.py::test_prerelease_order",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_next_version_legacy_order.py:25",
-    "symbol": "tests/test_next_version_legacy_order.py::test_next_legacy_counter_preserves_order",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_next_version_legacy_order.py:35",
-    "symbol": "tests/test_next_version_legacy_order.py::test_repeated_legacy_bumps_preserve_order_and_subclass",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_optional_native_backend.py:14",
-    "symbol": "tests/test_optional_native_backend.py::test_optional_backend_is_available_without_changing_public_objects",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_optional_native_backend.py:24",
-    "symbol": "tests/test_optional_native_backend.py::test_optional_backend_is_not_used_for_python_only_optional_parts",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:51",
-    "symbol": "tests/test_parsing.py::test_should_parse_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:101",
-    "symbol": "tests/test_parsing.py::test_should_parse_version_with_optional_minor_and_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:106",
-    "symbol": "tests/test_parsing.py::test_parse_version_info_str_hash",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:141",
-    "symbol": "tests/test_parsing.py::test_should_parse_zero_prerelease",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:147",
-    "symbol": "tests/test_parsing.py::test_should_raise_value_error_for_zero_prefixed_versions",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:152",
-    "symbol": "tests/test_parsing.py::test_equal_versions_have_equal_hashes",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:166",
-    "symbol": "tests/test_parsing.py::test_parse_method_for_version_info",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:172",
-    "symbol": "tests/test_parsing.py::test_next_version_with_invalid_parts",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_parsing.py:214",
-    "symbol": "tests/test_parsing.py::test_next_version_with_versioninfo",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:40",
-    "symbol": "tests/test_pysemver-cli.py::test_should_parse_cli_arguments",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:102",
-    "symbol": "tests/test_pysemver-cli.py::test_should_process_parsed_cli_arguments",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:108",
-    "symbol": "tests/test_pysemver-cli.py::test_should_process_print",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:115",
-    "symbol": "tests/test_pysemver-cli.py::test_should_process_raise_error",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:122",
-    "symbol": "tests/test_pysemver-cli.py::test_should_raise_systemexit_when_called_with_empty_arguments",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:127",
-    "symbol": "tests/test_pysemver-cli.py::test_should_raise_systemexit_when_bump_iscalled_with_empty_arguments",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:132",
-    "symbol": "tests/test_pysemver-cli.py::test_should_process_check_iscalled_with_valid_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:140",
-    "symbol": "tests/test_pysemver-cli.py::test_main_file_should_call_cli_main",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_pysemver-cli.py:154",
-    "symbol": "tests/test_pysemver-cli.py::test_should_return_documented_error_code_for_invalid_version",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_replace.py:25",
-    "symbol": "tests/test_replace.py::test_replace_method_replaces_requested_parts",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_replace.py:29",
-    "symbol": "tests/test_replace.py::test_replace_raises_TypeError_for_invalid_keyword_arg",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_replace.py:44",
-    "symbol": "tests/test_replace.py::test_should_return_versioninfo_with_replaced_parts",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_replace.py:48",
-    "symbol": "tests/test_replace.py::test_replace_raises_ValueError_for_non_numeric_values",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_replace.py:55",
-    "symbol": "tests/test_replace.py::test_replace_preserves_constructor_type_error",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:11",
-    "symbol": "tests/test_semver.py::test_should_private_increment_string",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:24",
-    "symbol": "tests/test_semver.py::test_should_not_allow_negative_numbers",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:29",
-    "symbol": "tests/test_semver.py::test_should_versioninfo_to_dict",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:35",
-    "symbol": "tests/test_semver.py::test_should_versioninfo_to_tuple",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:41",
-    "symbol": "tests/test_semver.py::test_version_info_should_be_iterable",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:51",
-    "symbol": "tests/test_semver.py::test_should_be_able_to_use_strings_as_major_minor_patch",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:61",
-    "symbol": "tests/test_semver.py::test_using_non_numeric_string_as_major_minor_patch_throws",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:70",
-    "symbol": "tests/test_semver.py::test_should_be_able_to_use_integers_as_prerelease_build",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:77",
-    "symbol": "tests/test_semver.py::test_should_versioninfo_isvalid",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:91",
-    "symbol": "tests/test_semver.py::test_is_valid_bytes",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:95",
-    "symbol": "tests/test_semver.py::test_versioninfo_compare_should_raise_when_passed_invalid_value",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:110",
-    "symbol": "tests/test_semver.py::test_should_succeed_compatible_match",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:128",
-    "symbol": "tests/test_semver.py::test_should_fail_compatible_match",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:142",
-    "symbol": "tests/test_semver.py::test_should_fail_with_incompatible_type_for_compatible_match",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:148",
-    "symbol": "tests/test_semver.py::test_should_succeed_with_compatible_subclass_for_is_compatible",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_semver.py:162",
-    "symbol": "tests/test_semver.py::test_should_ignore_build_metadata_in_is_compatible",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_strict_parsing.py:20",
-    "symbol": "tests/test_strict_parsing.py::test_parse_rejects_non_semver_characters",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_strict_parsing.py:26",
-    "symbol": "tests/test_strict_parsing.py::test_optional_parse_rejects_non_semver_characters",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_strict_parsing.py:32",
-    "symbol": "tests/test_strict_parsing.py::test_is_valid_rejects_non_semver_characters",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_subclass.py:5",
-    "symbol": "tests/test_subclass.py::test_subclass_from_versioninfo",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_subclass.py:23",
-    "symbol": "tests/test_subclass.py::test_replace_from_subclass",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_subclass.py:57",
-    "symbol": "tests/test_subclass.py::test_compare_with_subclass",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_typeerror-274.py:5",
-    "symbol": "tests/test_typeerror-274.py::test_should_work_with_string_and_bytes",
-    "runner": "pytest"
-   },
-   {
-    "module": "semver",
-    "at": "tests/test_typeerror-274.py:12",
-    "symbol": "tests/test_typeerror-274.py::test_should_not_work_with_invalid_args",
-    "runner": "pytest"
-   }
-  ],
-  "doctest": [
-   {
-    "module": "semver",
-    "at": "README.rst:25",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst'; outside default testpaths = tests docs)",
-    "examples": 13
-   },
-   {
-    "module": "semver",
-    "at": "src/semver/_deprecated.py:106",
-    "runner": "pytest",
-    "kind": "module docstring doctests (--doctest-modules; outside default testpaths = tests docs)",
-    "examples": 28
-   },
-   {
-    "module": "semver",
-    "at": "src/semver/version.py:267",
-    "runner": "pytest",
-    "kind": "module docstring doctests (--doctest-modules; outside default testpaths = tests docs)",
-    "examples": 31
-   },
-   {
-    "module": "semver",
-    "at": "docs/advanced/convert-pypi-to-semver.rst:67",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 26
-   },
-   {
-    "module": "semver",
-    "at": "docs/advanced/create-subclasses-from-version.rst:28",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 6
-   },
-   {
-    "module": "semver",
-    "at": "docs/advanced/deal-with-invalid-versions.rst:33",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 2
-   },
-   {
-    "module": "semver",
-    "at": "docs/contribute/doc-semver.rst:50",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 1
-   },
-   {
-    "module": "semver",
-    "at": "docs/migration/replace-deprecated-functions.rst:38",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 24
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/access-parts-of-a-version.rst:15",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 9
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/access-parts-through-index.rst:21",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 8
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/check-compatible-semver-version.rst:30",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 25
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/check-valid-semver-version.rst:13",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 2
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/compare-versions-through-expression.rst:27",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 4
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/compare-versions.rst:14",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 20
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/convert-version-into-different-types.rst:18",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 5
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/create-a-version.rst:30",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 14
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/determine-version-equality.rst:12",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 10
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/get-min-and-max-of-multiple-versions.rst:20",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 6
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/increase-parts-of-a-version_prereleases.rst:16",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 8
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/parse-version-string.rst:7",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 2
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/raise-parts-of-a-version.rst:34",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 13
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/replace-parts-of-a-version.rst:9",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 4
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/semver-version.rst:6",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 1
-   },
-   {
-    "module": "semver",
-    "at": "docs/usage/semver_org-version.rst:9",
-    "runner": "pytest",
-    "kind": "ReStructuredText doctests (--doctest-glob='*.rst')",
-    "examples": 1
-   }
+  "gaps": [
+    {
+      "what": "src layout (pyproject.toml:111, pyproject.toml:119) and pytest pythonpath = src tests (.pytest.ini:4): imports of semver resolve under src/ and doctest helpers under tests/ rather than repository root",
+      "class": "custom_source_roots"
+    },
+    {
+      "what": "dynamic package version: setuptools reads attr semver.__about__.__version__ (pyproject.toml:123) and docs/conf.py:89 parses src/semver/__about__.py via regex; [tool.setuptools_scm] is configured (pyproject.toml:127) while setuptools-scm is commented out in build-system.requires (pyproject.toml:11) yet listed in tox.ini:26",
+      "class": "dynamic_metadata"
+    },
+    {
+      "what": "optional native Rust parser fast-semver-rs-backend (pyproject.toml:57, CPython marker) is imported lazily inside try/except ImportError (src/semver/version.py:32-35) and bypassed when absent, when optional_minor_and_patch=True, or on ValueError",
+      "class": "optional_dependency"
+    },
+    {
+      "what": "dynamic dispatch in CLI and version bumping: src/semver/cli.py:152 calls args.func(args) registered via set_defaults, src/semver/cli.py:45 calls getattr(ver, maptable[...]), and src/semver/version.py:556 calls getattr(version, 'bump_' + part)()",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "tests/coerce.py and tests/semverwithvprefix.py are git symlinks (mode 120000) to ../docs/advanced/coerce.py and ../docs/advanced/semverwithvprefix.py, injected into pytest doctest_namespace by tests/conftest.py:16-17",
+      "class": "symlinks"
+    },
+    {
+      "what": "tests/conftest.py:9 imports packaging.version for doctests, but packaging is not directly declared in pyproject.toml (present only transitively via pytest/tox/build in uv.lock)",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "documentation dependency versions disagree: docs/requirements.txt (used by tox.ini:59) pins sphinx==7.0.1, sphinx-argparse==0.4.0, and sphinx-autodoc-typehints==1.24.0, whereas pyproject.toml:89-94 (exported by .readthedocs.yaml:17) declares sphinx<=8.1.3, sphinx-argparse<=0.5.2, and sphinx-autodoc-typehints==3.0.1",
+      "class": "version_disagree"
+    },
+    {
+      "what": "stale and missing tooling files: Makefile:2 runs python setup.py sdist bdist_wheel --universal though setup.py does not exist; [tool.black] (pyproject.toml:140) targets py37-py311 while requires-python is >=3.10 and black is undeclared; setup.cfg:7 configures undeclared pycodestyle; release-procedure.md:51 and docs/contribute/release-procedure.rst:35 reference nonexistent .git/workflows/pythonpackage.yml",
+      "class": "stale_config"
+    },
+    {
+      "what": "no HTTP routes and no runtime stores exist: semver is a pure in-memory Python library and pysemver is a one-shot CLI over argv, stdout, stderr, and exit codes (build-time artifacts are written to CHANGELOG.rst, docs/_build/, and dist/)",
+      "class": "note"
+    },
+    {
+      "what": "tests/test_pysemver-cli.py imports the deprecated top-level CLI re-exports from semver (src/semver/__init__.py) rather than semver.cli directly, relying on .pytest.ini:6 to ignore DeprecationWarning",
+      "class": "indirect_call"
+    },
+    {
+      "what": "tox.ini:96 installs towncrier from git+https://github.com/twisted/towncrier.git whereas pyproject.toml:87 pins towncrier==25.8.0 in the changelog dependency group",
+      "class": "version_disagree"
+    },
+    {
+      "what": ".pytest.ini:3 sets testpaths = tests docs while .pytest.ini:14-15 enables --doctest-glob='*.rst' and --doctest-modules, so doctests in src/semver/version.py, src/semver/_deprecated.py, and root README.rst are not collected by a bare pytest run unless those paths are passed explicitly",
+      "class": "note"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": ".github/workflows/python-testing.yml:92",
-   "to": "PyPI",
-   "what": "uv sync downloads locked packages and optional native extra for the CI checks job"
-  },
-  {
-   "caller": ".github/workflows/python-testing.yml:126",
-   "to": "PyPI",
-   "what": "uv sync and uv pip install download locked packages, optional native extra, tox, and tox-gh-actions for CI tests"
-  },
-  {
-   "caller": ".github/workflows/python-testing.yml:82",
-   "to": "github.actions",
-   "what": "uses astral-sh/setup-uv and actions/checkout on Ubuntu and macOS runners"
-  },
-  {
-   "caller": ".github/workflows/codeql-analysis.yml:67",
-   "to": "github.codeql",
-   "what": "initializes, autobuilds, and uploads Python CodeQL security analysis"
-  },
-  {
-   "caller": ".github/dependabot.yml:8",
-   "to": "dependabot",
-   "what": "weekly Friday check of pip dependencies in / against PyPI"
-  },
-  {
-   "caller": ".readthedocs.yaml:16",
-   "to": "PyPI",
-   "what": "pip install uv and pip install -r requirements-docs.txt during Read the Docs build"
-  },
-  {
-   "caller": ".readthedocs.yaml:25",
-   "to": "readthedocs",
-   "what": "builds and publishes Sphinx documentation from docs/conf.py"
-  },
-  {
-   "caller": "docs/conf.py:123",
-   "to": "Python documentation",
-   "what": "Sphinx intersphinx fetches Python 3 objects.inv (falling back to docs/inventories/python-objects.inv)"
-  },
-  {
-   "caller": "docs/conf.py:126",
-   "to": "Pydantic documentation",
-   "what": "Sphinx intersphinx fetches Pydantic objects.inv (falling back to docs/inventories/pydantic.inv)"
-  },
-  {
-   "caller": "docs/_static/css/custom.css:6",
-   "to": "Google Fonts",
-   "what": "CSS @import loads Roboto, Roboto Slab, and Roboto Mono fonts in browsers viewing rendered docs"
-  },
-  {
-   "caller": "tox.ini:96",
-   "to": "github",
-   "what": "tox changelog environment installs towncrier from git+https://github.com/twisted/towncrier.git"
-  },
-  {
-   "caller": "release-procedure.md:111",
-   "to": "TestPyPI",
-   "what": "twine upload publishes built sdist and wheel to TestPyPI for staging verification"
-  },
-  {
-   "caller": "release-procedure.md:126",
-   "to": "PyPI",
-   "what": "twine upload publishes verified sdist and wheel to PyPI"
-  },
-  {
-   "caller": "release-procedure.md:138",
-   "to": "github",
-   "what": "maintainer pushes annotated release tag to GitHub and publishes GitHub Release"
-  }
- ],
- "stores": {},
- "config": [
-  {
-   "key": "READTHEDOCS_CANONICAL_URL",
-   "kind": "environment variable",
-   "declared_in": [
-    "docs/conf.py:218"
-   ],
-   "reads": [
-    "docs/conf.py:218",
-    "docs/conf.py:219"
-   ],
-   "note": "sets Sphinx html_baseurl on Read the Docs"
-  },
-  {
-   "key": "PIP_DISABLE_PIP_VERSION_CHECK",
-   "kind": "environment variable set by tox",
-   "value": "1",
-   "declared_in": [
-    "tox.ini:28"
-   ],
-   "reads": []
-  },
-  {
-   "key": "PYTHONPATH",
-   "kind": "environment variable exported by docs/Makefile",
-   "declared_in": [
-    "docs/Makefile:15"
-   ],
-   "reads": [
-    "docs/Makefile:15"
-   ],
-   "note": "prepends ../src so Sphinx autodoc imports semver from source"
-  },
-  {
-   "key": "SPHINXBUILD",
-   "kind": "Makefile and batch override variable",
-   "value": "sphinx-build / python -msphinx",
-   "declared_in": [
-    "docs/Makefile:6",
-    "docs/make.bat:7"
-   ],
-   "reads": [
-    "docs/Makefile:19",
-    "docs/Makefile:26",
-    "docs/make.bat:7",
-    "docs/make.bat:16",
-    "docs/make.bat:29",
-    "docs/make.bat:33"
-   ]
-  },
-  {
-   "key": "SPHINXOPTS",
-   "kind": "Makefile and batch override variable",
-   "declared_in": [
-    "docs/Makefile:5",
-    "docs/make.bat:29"
-   ],
-   "reads": [
-    "docs/Makefile:19",
-    "docs/Makefile:26",
-    "docs/make.bat:29",
-    "docs/make.bat:33"
-   ]
-  },
-  {
-   "key": "O",
-   "kind": "Makefile shortcut variable for Sphinx options",
-   "declared_in": [
-    "docs/Makefile:19"
-   ],
-   "reads": [
-    "docs/Makefile:19",
-    "docs/Makefile:26"
-   ]
-  },
-  {
-   "key": "project.scripts.pysemver",
-   "kind": "console script entry point",
-   "value": "semver.cli:main",
-   "declared_in": [
-    "pyproject.toml:62"
-   ],
-   "reads": []
-  },
-  {
-   "key": "tool.setuptools.dynamic.version",
-   "kind": "dynamic version attribute",
-   "value": "semver.__about__.__version__",
-   "declared_in": [
-    "pyproject.toml:123"
-   ],
-   "reads": [
-    "src/semver/__about__.py:19"
-   ]
-  },
-  {
-   "key": "project.optional-dependencies.native",
-   "kind": "optional CPython native backend extra",
-   "value": "fast-semver-rs-backend>=0.1.1; platform_python_implementation == 'CPython'",
-   "declared_in": [
-    "pyproject.toml:57"
-   ],
-   "reads": [
-    "src/semver/version.py:33"
-   ]
-  },
-  {
-   "key": "~/.pypirc",
-   "kind": "Twine upload credentials file outside repository",
-   "declared_in": [
-    "release-procedure.md:16",
-    "docs/contribute/release-procedure.rst:105"
-   ],
-   "reads": []
-  }
- ],
- "gaps": [
-  {
-   "what": "src layout (pyproject.toml:111, pyproject.toml:119) and pytest pythonpath = src tests (.pytest.ini:4): imports of semver resolve under src/ and doctest helpers under tests/ rather than repository root",
-   "class": "custom_source_roots"
-  },
-  {
-   "what": "dynamic package version: setuptools reads attr semver.__about__.__version__ (pyproject.toml:123) and docs/conf.py:89 parses src/semver/__about__.py via regex; [tool.setuptools_scm] is configured (pyproject.toml:127) while setuptools-scm is commented out in build-system.requires (pyproject.toml:11) yet listed in tox.ini:26",
-   "class": "dynamic_metadata"
-  },
-  {
-   "what": "optional native Rust parser fast-semver-rs-backend (pyproject.toml:57, CPython marker) is imported lazily inside try/except ImportError (src/semver/version.py:32-35) and bypassed when absent, when optional_minor_and_patch=True, or on ValueError",
-   "class": "optional_dependency"
-  },
-  {
-   "what": "dynamic dispatch in CLI and version bumping: src/semver/cli.py:152 calls args.func(args) registered via set_defaults, src/semver/cli.py:45 calls getattr(ver, maptable[...]), and src/semver/version.py:556 calls getattr(version, 'bump_' + part)()",
-   "class": "dynamic_dispatch"
-  },
-  {
-   "what": "tests/coerce.py and tests/semverwithvprefix.py are git symlinks (mode 120000) to ../docs/advanced/coerce.py and ../docs/advanced/semverwithvprefix.py, injected into pytest doctest_namespace by tests/conftest.py:16-17",
-   "class": "symlinks"
-  },
-  {
-   "what": "tests/conftest.py:9 imports packaging.version for doctests, but packaging is not directly declared in pyproject.toml (present only transitively via pytest/tox/build in uv.lock)",
-   "class": "dependency_outside_manifest"
-  },
-  {
-   "what": "documentation dependency versions disagree: docs/requirements.txt (used by tox.ini:59) pins sphinx==7.0.1, sphinx-argparse==0.4.0, and sphinx-autodoc-typehints==1.24.0, whereas pyproject.toml:89-94 (exported by .readthedocs.yaml:17) declares sphinx<=8.1.3, sphinx-argparse<=0.5.2, and sphinx-autodoc-typehints==3.0.1",
-   "class": "version_disagree"
-  },
-  {
-   "what": "stale and missing tooling files: Makefile:2 runs python setup.py sdist bdist_wheel --universal though setup.py does not exist; [tool.black] (pyproject.toml:140) targets py37-py311 while requires-python is >=3.10 and black is undeclared; setup.cfg:7 configures undeclared pycodestyle; release-procedure.md:51 and docs/contribute/release-procedure.rst:35 reference nonexistent .git/workflows/pythonpackage.yml",
-   "class": "stale_config"
-  },
-  {
-   "what": "no HTTP routes and no runtime stores exist: semver is a pure in-memory Python library and pysemver is a one-shot CLI over argv, stdout, stderr, and exit codes (build-time artifacts are written to CHANGELOG.rst, docs/_build/, and dist/)",
-   "class": "note"
-  },
-  {
-   "what": "tests/test_pysemver-cli.py imports the deprecated top-level CLI re-exports from semver (src/semver/__init__.py) rather than semver.cli directly, relying on .pytest.ini:6 to ignore DeprecationWarning",
-   "class": "indirect_call"
-  },
-  {
-   "what": "tox.ini:96 installs towncrier from git+https://github.com/twisted/towncrier.git whereas pyproject.toml:87 pins towncrier==25.8.0 in the changelog dependency group",
-   "class": "version_disagree"
-  },
-  {
-   "what": ".pytest.ini:3 sets testpaths = tests docs while .pytest.ini:14-15 enables --doctest-glob='*.rst' and --doctest-modules, so doctests in src/semver/version.py, src/semver/_deprecated.py, and root README.rst are not collected by a bare pytest run unless those paths are passed explicitly",
-   "class": "note"
-  }
- ]
 }

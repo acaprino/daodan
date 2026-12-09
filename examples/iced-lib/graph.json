@@ -16,8 +16,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API."
+   "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_beacon",
@@ -33,8 +35,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Client/server protocol used to monitor and supervise iced applications."
+   "description": "Client/server protocol used to monitor and supervise iced applications.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_core",
@@ -50,8 +54,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors)."
+   "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors).",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_debug",
@@ -67,8 +73,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading."
+   "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_devtools",
@@ -84,8 +92,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Developer tools overlay that can be attached to any iced program."
+   "description": "Developer tools overlay that can be attached to any iced program.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "arc",
@@ -101,8 +111,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that uses the `Canvas` widget to draw a rotating arc."
+   "description": "Iced example: An application that uses the `Canvas` widget to draw a rotating arc.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "bezier_tool",
@@ -118,8 +130,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget."
+   "description": "Iced example: A Paint-like tool for drawing Bézier curves using the `Canvas` widget.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "changelog",
@@ -135,8 +149,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating changelog."
+   "description": "Iced example application demonstrating changelog.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "checkbox",
@@ -152,8 +168,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A box that can be checked."
+   "description": "Iced example: A box that can be checked.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "clock",
@@ -169,8 +187,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time."
+   "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "color_palette",
@@ -186,8 +206,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A color palette generator, based on a user-defined root color."
+   "description": "Iced example: A color palette generator, based on a user-defined root color.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "combo_box",
@@ -203,8 +225,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A dropdown list of searchable and selectable options."
+   "description": "Iced example: A dropdown list of searchable and selectable options.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "component",
@@ -220,8 +244,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating component."
+   "description": "Iced example application demonstrating component.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "counter",
@@ -237,8 +263,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: The classic counter example explained in the `README`."
+   "description": "Iced example: The classic counter example explained in the `README`.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "custom_quad",
@@ -254,8 +282,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating custom quad."
+   "description": "Iced example application demonstrating custom quad.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "custom_shader",
@@ -271,8 +301,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating custom shader."
+   "description": "Iced example application demonstrating custom shader.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "custom_widget",
@@ -288,8 +320,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A demonstration of how to build a custom widget that draws a circle."
+   "description": "Iced example: A demonstration of how to build a custom widget that draws a circle.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "delineate",
@@ -305,8 +339,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating delineate."
+   "description": "Iced example application demonstrating delineate.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "download_progress",
@@ -322,8 +358,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress."
+   "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "editor",
@@ -339,8 +377,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating editor."
+   "description": "Iced example application demonstrating editor.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "events",
@@ -356,8 +396,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A log of native events displayed using a conditional `Subscription`."
+   "description": "Iced example: A log of native events displayed using a conditional `Subscription`.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "exit",
@@ -373,8 +415,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: how to exit an application based on user input."
+   "description": "Iced example: how to exit an application based on user input.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "ferris",
@@ -390,8 +434,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating ferris."
+   "description": "Iced example application demonstrating ferris.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "gallery",
@@ -407,8 +453,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating gallery."
+   "description": "Iced example application demonstrating gallery.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "game_of_life",
@@ -424,8 +472,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway."
+   "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "geometry",
@@ -441,8 +491,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`."
+   "description": "Iced example: A custom widget showcasing how to draw geometry with the `Mesh2D` primitive in `iced_wgpu`.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "gradient",
@@ -458,8 +510,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating gradient."
+   "description": "Iced example application demonstrating gradient.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "integration",
@@ -475,8 +529,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application."
+   "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "layout",
@@ -492,8 +548,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating layout."
+   "description": "Iced example application demonstrating layout.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "lazy",
@@ -509,8 +567,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating lazy."
+   "description": "Iced example application demonstrating lazy.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "loading_spinners",
@@ -526,8 +586,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: Example implementation of animated indeterminate loading spinners."
+   "description": "Iced example: Example implementation of animated indeterminate loading spinners.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "loupe",
@@ -543,8 +605,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating loupe."
+   "description": "Iced example application demonstrating loupe.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "markdown",
@@ -560,8 +624,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating markdown."
+   "description": "Iced example application demonstrating markdown.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "modal",
@@ -577,8 +643,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating modal."
+   "description": "Iced example application demonstrating modal.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "multi_window",
@@ -594,8 +662,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating multi window."
+   "description": "Iced example application demonstrating multi window.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "multitouch",
@@ -611,8 +681,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating multitouch."
+   "description": "Iced example application demonstrating multitouch.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "pane_grid",
@@ -628,8 +700,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A grid of panes that can be split, resized, and reorganized."
+   "description": "Iced example: A grid of panes that can be split, resized, and reorganized.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "pick_list",
@@ -645,8 +719,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A dropdown list of selectable options."
+   "description": "Iced example: A dropdown list of selectable options.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "pokedex",
@@ -662,8 +738,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI."
+   "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "progress_bar",
@@ -679,8 +757,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple progress bar that can be filled by using a slider."
+   "description": "Iced example: A simple progress bar that can be filled by using a slider.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "qr_code",
@@ -696,8 +776,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A basic QR code generator that showcases the `QRCode` widget."
+   "description": "Iced example: A basic QR code generator that showcases the `QRCode` widget.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "sandpiles",
@@ -713,8 +795,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating sandpiles."
+   "description": "Iced example application demonstrating sandpiles.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "screenshot",
@@ -730,8 +814,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating screenshot."
+   "description": "Iced example application demonstrating screenshot.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "scrollable",
@@ -747,8 +833,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An example showcasing the various size and style options for the Scrollable."
+   "description": "Iced example: An example showcasing the various size and style options for the Scrollable.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "sierpinski_triangle",
@@ -764,8 +852,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider."
+   "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "slider",
@@ -781,8 +871,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values."
+   "description": "Iced example: A `Slider` is a bar and a handle that selects a single value from a range of values.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "solar_system",
@@ -798,8 +890,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms."
+   "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "stopwatch",
@@ -815,8 +909,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A watch with start/stop and reset buttons showcasing how to listen to time."
+   "description": "Iced example: A watch with start/stop and reset buttons showcasing how to listen to time.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "styling",
@@ -832,8 +928,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An example showcasing custom styling with a light and dark theme."
+   "description": "Iced example: An example showcasing custom styling with a light and dark theme.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "svg",
@@ -849,8 +947,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget."
+   "description": "Iced example: An application that renders the Ghostscript Tiger by leveraging the `Svg` widget.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "system_information",
@@ -866,8 +966,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating system information."
+   "description": "Iced example application demonstrating system information.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "table",
@@ -883,8 +985,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating table."
+   "description": "Iced example application demonstrating table.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "text",
@@ -900,8 +1004,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating text."
+   "description": "Iced example application demonstrating text.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "the_matrix",
@@ -917,8 +1023,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating the matrix."
+   "description": "Iced example application demonstrating the matrix.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "toast",
@@ -934,8 +1042,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating toast."
+   "description": "Iced example application demonstrating toast.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "todos",
@@ -951,8 +1061,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A todos tracker inspired by TodoMVC."
+   "description": "Iced example: A todos tracker inspired by TodoMVC.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "tour",
@@ -968,8 +1080,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced."
+   "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "url_handler",
@@ -985,8 +1099,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating url handler."
+   "description": "Iced example application demonstrating url handler.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "vectorial_text",
@@ -1002,8 +1118,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example application demonstrating vectorial text."
+   "description": "Iced example application demonstrating vectorial text.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "websocket",
@@ -1019,8 +1137,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "example",
-   "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server."
+   "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server.",
+   "category": "support",
+   "kind": "example",
+   "surfaces": []
   },
   {
    "name": "iced_futures",
@@ -1036,8 +1156,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Commands, subscriptions and future executors used by the iced runtime."
+   "description": "Commands, subscriptions and future executors used by the iced runtime.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_graphics",
@@ -1053,8 +1175,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Backend-agnostic graphics types used to build an iced renderer."
+   "description": "Backend-agnostic graphics types used to build an iced renderer.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_highlighter",
@@ -1070,8 +1194,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Syntax highlighter for iced text editors."
+   "description": "Syntax highlighter for iced text editors.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_program",
@@ -1087,8 +1213,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Definition of an iced program shared by the runtimes and tools."
+   "description": "Definition of an iced program shared by the runtimes and tools.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_renderer",
@@ -1104,8 +1232,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Official iced renderer that selects between the wgpu and vello_cpu backends."
+   "description": "Official iced renderer that selects between the wgpu and vello_cpu backends.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_runtime",
@@ -1121,8 +1251,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks."
+   "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_selector",
@@ -1138,8 +1270,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Abstractions for selecting data from the iced widget tree."
+   "description": "Abstractions for selecting data from the iced widget tree.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_test",
@@ -1155,8 +1289,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "test",
-   "description": "Library for testing iced applications in headless mode."
+   "description": "Library for testing iced applications in headless mode.",
+   "category": "support",
+   "kind": "test",
+   "surfaces": []
   },
   {
    "name": "iced_tester",
@@ -1172,8 +1308,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature."
+   "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_vello_cpu",
@@ -1189,8 +1327,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Software renderer for iced built on vello_cpu."
+   "description": "Software renderer for iced built on vello_cpu.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_wgpu",
@@ -1207,8 +1347,10 @@
     "wgpu"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "GPU renderer for iced built on wgpu."
+   "description": "GPU renderer for iced built on wgpu.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_widget",
@@ -1224,8 +1366,10 @@
     "rust"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Built-in widgets of iced."
+   "description": "Built-in widgets of iced.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "iced_winit",
@@ -1242,794 +1386,892 @@
     "winit"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "Native windowing runtime for iced built on winit."
+   "description": "Native windowing runtime for iced built on winit.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   }
  ],
  "module_edges": [
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_debug"
+   "to": "iced_debug",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_futures"
+   "to": "iced_futures",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_renderer"
+   "to": "iced_renderer",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_runtime"
+   "to": "iced_runtime",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_widget"
+   "to": "iced_widget",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_winit"
+   "to": "iced_winit",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_devtools"
+   "to": "iced_devtools",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_tester"
+   "to": "iced_tester",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "runtime",
    "from": "iced",
-   "to": "iced_highlighter"
+   "to": "iced_highlighter",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "dev",
    "from": "iced",
-   "to": "iced"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "Cargo.toml",
    "scope": "dev",
    "from": "iced",
-   "to": "iced_test"
+   "to": "iced_wgpu",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
-   "at": "Cargo.toml",
-   "scope": "dev",
-   "from": "iced",
-   "to": "iced_wgpu"
-  },
-  {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "beacon/Cargo.toml",
    "scope": "runtime",
    "from": "iced_beacon",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "debug/Cargo.toml",
    "scope": "runtime",
    "from": "iced_debug",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "debug/Cargo.toml",
    "scope": "runtime",
    "from": "iced_debug",
-   "to": "iced_futures"
+   "to": "iced_futures",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "debug/Cargo.toml",
    "scope": "runtime",
    "from": "iced_debug",
-   "to": "iced_beacon"
+   "to": "iced_beacon",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "devtools/Cargo.toml",
    "scope": "runtime",
    "from": "iced_devtools",
-   "to": "iced_debug"
+   "to": "iced_debug",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "devtools/Cargo.toml",
    "scope": "runtime",
    "from": "iced_devtools",
-   "to": "iced_widget"
+   "to": "iced_widget",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "devtools/Cargo.toml",
    "scope": "runtime",
    "from": "iced_devtools",
-   "to": "iced_program"
+   "to": "iced_program",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/arc/Cargo.toml",
    "scope": "runtime",
    "from": "arc",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/bezier_tool/Cargo.toml",
    "scope": "runtime",
    "from": "bezier_tool",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/changelog/Cargo.toml",
    "scope": "runtime",
    "from": "changelog",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/checkbox/Cargo.toml",
    "scope": "runtime",
    "from": "checkbox",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/clock/Cargo.toml",
    "scope": "runtime",
    "from": "clock",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/color_palette/Cargo.toml",
    "scope": "runtime",
    "from": "color_palette",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/combo_box/Cargo.toml",
    "scope": "runtime",
    "from": "combo_box",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/component/Cargo.toml",
    "scope": "runtime",
    "from": "component",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/counter/Cargo.toml",
    "scope": "runtime",
    "from": "counter",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/counter/Cargo.toml",
    "scope": "dev",
    "from": "counter",
-   "to": "iced_test"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/custom_quad/Cargo.toml",
    "scope": "runtime",
    "from": "custom_quad",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/custom_shader/Cargo.toml",
    "scope": "runtime",
    "from": "custom_shader",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/custom_widget/Cargo.toml",
    "scope": "runtime",
    "from": "custom_widget",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/delineate/Cargo.toml",
    "scope": "runtime",
    "from": "delineate",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/download_progress/Cargo.toml",
    "scope": "runtime",
    "from": "download_progress",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/editor/Cargo.toml",
    "scope": "runtime",
    "from": "editor",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/events/Cargo.toml",
    "scope": "runtime",
    "from": "events",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/exit/Cargo.toml",
    "scope": "runtime",
    "from": "exit",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/ferris/Cargo.toml",
    "scope": "runtime",
    "from": "ferris",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/gallery/Cargo.toml",
    "scope": "runtime",
    "from": "gallery",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/game_of_life/Cargo.toml",
    "scope": "runtime",
    "from": "game_of_life",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/geometry/Cargo.toml",
    "scope": "runtime",
    "from": "geometry",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/gradient/Cargo.toml",
    "scope": "runtime",
    "from": "gradient",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/integration/Cargo.toml",
    "scope": "runtime",
    "from": "integration",
-   "to": "iced_winit"
+   "to": "iced_winit",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/integration/Cargo.toml",
    "scope": "runtime",
    "from": "integration",
-   "to": "iced_wgpu"
+   "to": "iced_wgpu",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/integration/Cargo.toml",
    "scope": "runtime",
    "from": "integration",
-   "to": "iced_widget"
+   "to": "iced_widget",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/layout/Cargo.toml",
    "scope": "runtime",
    "from": "layout",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/lazy/Cargo.toml",
    "scope": "runtime",
    "from": "lazy",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/loading_spinners/Cargo.toml",
    "scope": "runtime",
    "from": "loading_spinners",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/loupe/Cargo.toml",
    "scope": "runtime",
    "from": "loupe",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/markdown/Cargo.toml",
    "scope": "runtime",
    "from": "markdown",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/modal/Cargo.toml",
    "scope": "runtime",
    "from": "modal",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/multi_window/Cargo.toml",
    "scope": "runtime",
    "from": "multi_window",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/multitouch/Cargo.toml",
    "scope": "runtime",
    "from": "multitouch",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/pane_grid/Cargo.toml",
    "scope": "runtime",
    "from": "pane_grid",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/pick_list/Cargo.toml",
    "scope": "runtime",
    "from": "pick_list",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/pokedex/Cargo.toml",
    "scope": "runtime",
    "from": "pokedex",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/progress_bar/Cargo.toml",
    "scope": "runtime",
    "from": "progress_bar",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/qr_code/Cargo.toml",
    "scope": "runtime",
    "from": "qr_code",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/sandpiles/Cargo.toml",
    "scope": "runtime",
    "from": "sandpiles",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/screenshot/Cargo.toml",
    "scope": "runtime",
    "from": "screenshot",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/scrollable/Cargo.toml",
    "scope": "runtime",
    "from": "scrollable",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/sierpinski_triangle/Cargo.toml",
    "scope": "runtime",
    "from": "sierpinski_triangle",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/slider/Cargo.toml",
    "scope": "runtime",
    "from": "slider",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/solar_system/Cargo.toml",
    "scope": "runtime",
    "from": "solar_system",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/stopwatch/Cargo.toml",
    "scope": "runtime",
    "from": "stopwatch",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/styling/Cargo.toml",
    "scope": "runtime",
    "from": "styling",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/styling/Cargo.toml",
    "scope": "dev",
    "from": "styling",
-   "to": "iced_test"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/svg/Cargo.toml",
    "scope": "runtime",
    "from": "svg",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/system_information/Cargo.toml",
    "scope": "runtime",
    "from": "system_information",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/table/Cargo.toml",
    "scope": "runtime",
    "from": "table",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/text/Cargo.toml",
    "scope": "runtime",
    "from": "text",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/the_matrix/Cargo.toml",
    "scope": "runtime",
    "from": "the_matrix",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/toast/Cargo.toml",
    "scope": "runtime",
    "from": "toast",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/todos/Cargo.toml",
    "scope": "runtime",
    "from": "todos",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/todos/Cargo.toml",
    "scope": "dev",
    "from": "todos",
-   "to": "iced_test"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/tour/Cargo.toml",
    "scope": "runtime",
    "from": "tour",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/url_handler/Cargo.toml",
    "scope": "runtime",
    "from": "url_handler",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/vectorial_text/Cargo.toml",
    "scope": "runtime",
    "from": "vectorial_text",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "examples/websocket/Cargo.toml",
    "scope": "runtime",
    "from": "websocket",
-   "to": "iced"
+   "to": "iced",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "futures/Cargo.toml",
    "scope": "runtime",
    "from": "iced_futures",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "graphics/Cargo.toml",
    "scope": "runtime",
    "from": "iced_graphics",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "graphics/Cargo.toml",
    "scope": "runtime",
    "from": "iced_graphics",
-   "to": "iced_futures"
+   "to": "iced_futures",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "highlighter/Cargo.toml",
    "scope": "runtime",
    "from": "iced_highlighter",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "program/Cargo.toml",
    "scope": "runtime",
    "from": "iced_program",
-   "to": "iced_graphics"
+   "to": "iced_graphics",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "program/Cargo.toml",
    "scope": "runtime",
    "from": "iced_program",
-   "to": "iced_runtime"
+   "to": "iced_runtime",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "renderer/Cargo.toml",
    "scope": "runtime",
    "from": "iced_renderer",
-   "to": "iced_graphics"
+   "to": "iced_graphics",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "renderer/Cargo.toml",
    "scope": "runtime",
    "from": "iced_renderer",
-   "to": "iced_vello_cpu"
+   "to": "iced_vello_cpu",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "renderer/Cargo.toml",
    "scope": "runtime",
    "from": "iced_renderer",
-   "to": "iced_wgpu"
+   "to": "iced_wgpu",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "runtime/Cargo.toml",
    "scope": "runtime",
    "from": "iced_runtime",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "runtime/Cargo.toml",
    "scope": "runtime",
    "from": "iced_runtime",
-   "to": "iced_futures"
+   "to": "iced_futures",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "runtime/Cargo.toml",
    "scope": "runtime",
    "from": "iced_runtime",
-   "to": "iced_selector"
+   "to": "iced_selector",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "selector/Cargo.toml",
    "scope": "runtime",
    "from": "iced_selector",
-   "to": "iced_core"
+   "to": "iced_core",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "test/Cargo.toml",
    "scope": "runtime",
    "from": "iced_test",
-   "to": "iced_runtime"
+   "to": "iced_runtime",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "test/Cargo.toml",
    "scope": "runtime",
    "from": "iced_test",
-   "to": "iced_program"
+   "to": "iced_program",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "test/Cargo.toml",
    "scope": "runtime",
    "from": "iced_test",
-   "to": "iced_selector"
+   "to": "iced_selector",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "test/Cargo.toml",
    "scope": "runtime",
    "from": "iced_test",
-   "to": "iced_futures"
+   "to": "iced_futures",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "test/Cargo.toml",
    "scope": "runtime",
    "from": "iced_test",
-   "to": "iced_renderer"
+   "to": "iced_renderer",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "tester/Cargo.toml",
    "scope": "runtime",
    "from": "iced_tester",
-   "to": "iced_test"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "tester/Cargo.toml",
    "scope": "runtime",
    "from": "iced_tester",
-   "to": "iced_widget"
+   "to": "iced_widget",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "vello_cpu/Cargo.toml",
    "scope": "runtime",
    "from": "iced_vello_cpu",
-   "to": "iced_debug"
+   "to": "iced_debug",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "vello_cpu/Cargo.toml",
    "scope": "runtime",
    "from": "iced_vello_cpu",
-   "to": "iced_graphics"
+   "to": "iced_graphics",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "wgpu/Cargo.toml",
    "scope": "runtime",
    "from": "iced_wgpu",
-   "to": "iced_debug"
+   "to": "iced_debug",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "wgpu/Cargo.toml",
    "scope": "runtime",
    "from": "iced_wgpu",
-   "to": "iced_graphics"
+   "to": "iced_graphics",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "widget/Cargo.toml",
    "scope": "runtime",
    "from": "iced_widget",
-   "to": "iced_renderer"
+   "to": "iced_renderer",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "widget/Cargo.toml",
    "scope": "runtime",
    "from": "iced_widget",
-   "to": "iced_runtime"
+   "to": "iced_runtime",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "widget/Cargo.toml",
    "scope": "runtime",
    "from": "iced_widget",
-   "to": "iced_highlighter"
+   "to": "iced_highlighter",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
-   "at": "widget/Cargo.toml",
-   "scope": "dev",
-   "from": "iced_widget",
-   "to": "iced_test"
-  },
-  {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "widget/Cargo.toml",
    "scope": "dev",
    "from": "iced_widget",
-   "to": "iced_widget"
+   "to": "iced_test",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "winit/Cargo.toml",
    "scope": "runtime",
    "from": "iced_winit",
-   "to": "iced_debug"
+   "to": "iced_debug",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "winit/Cargo.toml",
    "scope": "runtime",
    "from": "iced_winit",
-   "to": "iced_program"
+   "to": "iced_program",
+   "via": "cargo-path-dependency"
   },
   {
-   "kind": "cargo-path-dependency",
+   "kind": "dependency",
    "at": "winit/Cargo.toml",
    "scope": "runtime",
    "from": "iced_winit",
-   "to": "iced_runtime"
+   "to": "iced_runtime",
+   "via": "cargo-path-dependency"
   }
  ],
  "externals": [

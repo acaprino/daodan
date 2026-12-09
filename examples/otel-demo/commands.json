@@ -970,8 +970,7 @@
       "targets": [
         "src/agent",
         "src/mcp",
-        "src/chatbot",
-        "src/shared"
+        "src/chatbot"
       ]
     },
     {
@@ -4024,7 +4023,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "src/react-native-app",
+      "unit": "react-native-app",
       "root": "src/react-native-app/ios",
       "argv": [
         "bundle",
@@ -8296,7 +8295,6 @@
       "name": "APPLICATION_ENDPOINT",
       "secret": false,
       "units": [
-        "src/shared",
         "src/agent",
         "src/mcp"
       ],
@@ -8845,12 +8843,6 @@
       "unit": "react-native-app",
       "what": "No tests.",
       "why": "No test file and no test script in src/react-native-app/package.json."
-    },
-    {
-      "class": "no_tests",
-      "unit": "src/shared",
-      "what": "No tests.",
-      "why": "One file of tools."
     },
     {
       "class": "no_unit_tests",

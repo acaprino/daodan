@@ -54,8 +54,12 @@
         "apns"
       ],
       "runnable": true,
-      "type": "ios",
-      "description": "The Ice Cubes Mastodon client app in SwiftUI for iPhone, iPad, Mac Catalyst and visionOS, hosting the four extensions."
+      "description": "The Ice Cubes Mastodon client app in SwiftUI for iPhone, iPad, Mac Catalyst and visionOS, hosting the four extensions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "IceCubesActionExtension",
@@ -85,8 +89,10 @@
         "safari-action-extension"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Safari action extension that opens the current page's Mastodon link in Ice Cubes."
+      "description": "Safari action extension that opens the current page's Mastodon link in Ice Cubes.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "IceCubesNotifications",
@@ -117,8 +123,10 @@
         "keychain-swift"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Notification service extension that decrypts and formats Mastodon push notifications."
+      "description": "Notification service extension that decrypts and formats Mastodon push notifications.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "IceCubesShareExtension",
@@ -149,8 +157,10 @@
         "keychain-swift"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Share extension that composes a Mastodon post from content shared by another app."
+      "description": "Share extension that composes a Mastodon post from content shared by another app.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "IceCubesAppWidgetsExtensionExtension",
@@ -181,8 +191,10 @@
         "app-intents"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "WidgetKit extension with latest-posts, hashtag, list, mention and account widgets on the home screen."
+      "description": "WidgetKit extension with latest-posts, hashtag, list, mention and account widgets on the home screen.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "Account",
@@ -222,8 +234,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Account profile, followers, following and account-management views."
+      "description": "Account profile, followers, following and account-management views.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "AppAccount",
@@ -258,8 +272,10 @@
         "keychain-swift"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The app's signed-in accounts: storage in the keychain, switching and the account picker."
+      "description": "The app's signed-in accounts: storage in the keychain, switching and the account picker.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Conversations",
@@ -292,8 +308,10 @@
         "swiftui"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Direct-message conversation list and detail views."
+      "description": "Direct-message conversation list and detail views.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "DesignSystem",
@@ -331,8 +349,10 @@
         "gifu"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Themes, colors, fonts and reusable SwiftUI components of the app."
+      "description": "Themes, colors, fonts and reusable SwiftUI components of the app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Env",
@@ -375,8 +395,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "App-wide environment: router, current account and instance, preferences, push and telemetry services."
+      "description": "App-wide environment: router, current account and instance, preferences, push and telemetry services.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Explore",
@@ -409,8 +431,10 @@
         "swiftui"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Explore screen: trending posts, tags, links and account search."
+      "description": "Explore screen: trending posts, tags, links and account search.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lists",
@@ -444,8 +468,10 @@
         "observation"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Mastodon list management and list timeline views."
+      "description": "Mastodon list management and list timeline views.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "MediaUI",
@@ -480,8 +506,10 @@
         "avkit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Media viewer with zoom, video playback and sharing."
+      "description": "Media viewer with zoom, video playback and sharing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Models",
@@ -517,8 +545,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Data models of the Mastodon API entities."
+      "description": "Data models of the Mastodon API entities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "NetworkClient",
@@ -556,8 +586,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Mastodon API client over URLSession with endpoints, pagination and streaming."
+      "description": "Mastodon API client over URLSession with endpoints, pagination and streaming.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Notifications",
@@ -590,8 +622,10 @@
         "swiftui"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Notification list views and their filtering."
+      "description": "Notification list views and their filtering.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "StatusKit",
@@ -634,8 +668,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Status display, composer and editor components, with translation and AI helpers."
+      "description": "Status display, composer and editor components, with translation and AI helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Timeline",
@@ -676,521 +712,608 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Timeline views with filtering, caching and unread tracking."
+      "description": "Timeline views with filtering, caching and unread tracking.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "IceCubesApp",
       "to": "IceCubesActionExtension",
-      "kind": "embeds_extension",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:100"
+      "kind": "embeds",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:100",
+      "via": "embeds_extension"
     },
     {
       "from": "IceCubesApp",
       "to": "IceCubesNotifications",
-      "kind": "embeds_extension",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:101"
+      "kind": "embeds",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:101",
+      "via": "embeds_extension"
     },
     {
       "from": "IceCubesApp",
       "to": "IceCubesShareExtension",
-      "kind": "embeds_extension",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:102"
+      "kind": "embeds",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:102",
+      "via": "embeds_extension"
     },
     {
       "from": "IceCubesApp",
       "to": "IceCubesAppWidgetsExtensionExtension",
-      "kind": "embeds_extension",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:103"
+      "kind": "embeds",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:103",
+      "via": "embeds_extension"
     },
     {
       "from": "IceCubesApp",
       "to": "NetworkClient",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:470"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:470",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Timeline",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:471"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:471",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Account",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:472"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:472",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Models",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:473"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:473",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Notifications",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:475"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:475",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Env",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:476"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:476",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Explore",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:477"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:477",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Lists",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:478"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:478",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "Conversations",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:479"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:479",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "AppAccount",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:480"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:480",
+      "via": "package_product"
     },
     {
       "from": "IceCubesApp",
       "to": "StatusKit",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:482"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:482",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "Env",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:379"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:379",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "Models",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:381"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:381",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "AppAccount",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:382"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:382",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "Notifications",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:383"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:383",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "DesignSystem",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:384"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:384",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "Account",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:385"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:385",
+      "via": "package_product"
     },
     {
       "from": "IceCubesNotifications",
       "to": "StatusKit",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:386"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:386",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "Account",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:409"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:409",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "AppAccount",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:410"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:410",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "Env",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:411"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:411",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "Models",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:412"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:412",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "NetworkClient",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:413"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:413",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "Timeline",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:414"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:414",
+      "via": "package_product"
     },
     {
       "from": "IceCubesAppWidgetsExtensionExtension",
       "to": "IceCubesApp",
-      "kind": "shared_source_files",
+      "kind": "assets",
       "at": "IceCubesApp.xcodeproj/project.pbxproj:152",
-      "note": "AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception"
+      "note": "AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception",
+      "via": "shared_source_files"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "AppAccount",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:435"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:435",
+      "via": "package_product"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "Account",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:436"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:436",
+      "via": "package_product"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "Models",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:437"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:437",
+      "via": "package_product"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "Env",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:438"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:438",
+      "via": "package_product"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "DesignSystem",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:439"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:439",
+      "via": "package_product"
     },
     {
       "from": "IceCubesShareExtension",
       "to": "StatusKit",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:440"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:440",
+      "via": "package_product"
     },
     {
       "from": "IceCubesActionExtension",
       "to": "Models",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:507"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:507",
+      "via": "package_product"
     },
     {
       "from": "IceCubesActionExtension",
       "to": "NetworkClient",
-      "kind": "package_product",
-      "at": "IceCubesApp.xcodeproj/project.pbxproj:508"
+      "kind": "project-reference",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:508",
+      "via": "package_product"
     },
     {
       "from": "Account",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Account/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Account/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Account",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Account/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Account/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Account",
       "to": "StatusKit",
-      "kind": "swiftpm_path",
-      "at": "Packages/Account/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Account/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Account",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Account/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Account/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Account",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Account/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Account/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "AppAccount",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/AppAccount/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/AppAccount/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "AppAccount",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/AppAccount/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/AppAccount/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "AppAccount",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/AppAccount/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/AppAccount/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "AppAccount",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/AppAccount/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/AppAccount/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Conversations",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Conversations/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Conversations/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Conversations",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Conversations/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Conversations/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Conversations",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Conversations/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Conversations/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Conversations",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Conversations/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Conversations/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Conversations",
       "to": "StatusKit",
-      "kind": "swiftpm_path",
-      "at": "Packages/Conversations/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Conversations/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "DesignSystem",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/DesignSystem/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/DesignSystem/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "DesignSystem",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/DesignSystem/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/DesignSystem/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Env",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Env/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Env/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Env",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Env/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Env/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "Account",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "StatusKit",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "Explore",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Explore/Package.swift:25"
+      "kind": "project-reference",
+      "at": "Packages/Explore/Package.swift:25",
+      "via": "swiftpm_path"
     },
     {
       "from": "Lists",
       "to": "Account",
-      "kind": "swiftpm_path",
-      "at": "Packages/Lists/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Lists/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Lists",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Lists/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Lists/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Lists",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Lists/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Lists/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Lists",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Lists/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Lists/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Lists",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Lists/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Lists/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "MediaUI",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/MediaUI/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/MediaUI/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "MediaUI",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/MediaUI/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/MediaUI/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "NetworkClient",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/NetworkClient/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/NetworkClient/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Notifications",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Notifications/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Notifications/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Notifications",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Notifications/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Notifications/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Notifications",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Notifications/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Notifications/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Notifications",
       "to": "StatusKit",
-      "kind": "swiftpm_path",
-      "at": "Packages/Notifications/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Notifications/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Notifications",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Notifications/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Notifications/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "AppAccount",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "MediaUI",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:24",
+      "via": "swiftpm_path"
     },
     {
       "from": "StatusKit",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/StatusKit/Package.swift:25"
+      "kind": "project-reference",
+      "at": "Packages/StatusKit/Package.swift:25",
+      "via": "swiftpm_path"
     },
     {
       "from": "Timeline",
       "to": "NetworkClient",
-      "kind": "swiftpm_path",
-      "at": "Packages/Timeline/Package.swift:20"
+      "kind": "project-reference",
+      "at": "Packages/Timeline/Package.swift:20",
+      "via": "swiftpm_path"
     },
     {
       "from": "Timeline",
       "to": "Models",
-      "kind": "swiftpm_path",
-      "at": "Packages/Timeline/Package.swift:21"
+      "kind": "project-reference",
+      "at": "Packages/Timeline/Package.swift:21",
+      "via": "swiftpm_path"
     },
     {
       "from": "Timeline",
       "to": "Env",
-      "kind": "swiftpm_path",
-      "at": "Packages/Timeline/Package.swift:22"
+      "kind": "project-reference",
+      "at": "Packages/Timeline/Package.swift:22",
+      "via": "swiftpm_path"
     },
     {
       "from": "Timeline",
       "to": "StatusKit",
-      "kind": "swiftpm_path",
-      "at": "Packages/Timeline/Package.swift:23"
+      "kind": "project-reference",
+      "at": "Packages/Timeline/Package.swift:23",
+      "via": "swiftpm_path"
     },
     {
       "from": "Timeline",
       "to": "DesignSystem",
-      "kind": "swiftpm_path",
-      "at": "Packages/Timeline/Package.swift:24"
+      "kind": "project-reference",
+      "at": "Packages/Timeline/Package.swift:24",
+      "via": "swiftpm_path"
     }
   ],
   "externals": [
@@ -1604,223 +1727,223 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/apps",
       "caller": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::oauthURL",
-      "at": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:226"
+      "at": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:226",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/oauth/token",
       "caller": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::continueOauthFlow",
-      "at": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:241"
+      "at": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:241",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "browser_open",
       "url": "/oauth/authorize",
       "caller": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::signIn",
       "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:288",
-      "note": "web authentication session with the icecubesapp callback scheme"
+      "note": "web authentication session with the icecubesapp callback scheme",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/accounts/verify_credentials",
       "caller": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::continueSignIn",
-      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:306"
+      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:306",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/timelines/{home,public,list,tag,link}",
       "caller": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchFirstPage",
-      "at": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31"
+      "at": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/timelines/*",
       "caller": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift::loadStatuses",
-      "at": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:17"
+      "at": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:17",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/markers",
       "caller": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::fetchMarker",
-      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:600"
+      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:600",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/markers",
       "caller": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::saveMarker",
-      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:614"
+      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:614",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/statuses",
       "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::postStatus",
-      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:80"
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:80",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "PUT",
       "url": "/api/v1/statuses/{id}",
       "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift::editStatus",
-      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:84"
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:84",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/statuses",
       "caller": "IceCubesAppIntents/InlinePostIntent.swift::perform",
-      "at": "IceCubesAppIntents/InlinePostIntent.swift:60"
+      "at": "IceCubesAppIntents/InlinePostIntent.swift:60",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/statuses/{id}/translate",
       "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::translateWithInstance",
-      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456"
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/notifications",
       "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNotifications",
-      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:124"
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:124",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/notifications/{id}",
       "caller": "IceCubesNotifications/NotificationService.swift::toRemoteNotification",
-      "at": "IceCubesNotifications/NotificationService.swift:167"
+      "at": "IceCubesNotifications/NotificationService.swift:167",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "POST",
       "url": "/api/v1/push/subscription",
       "caller": "Packages/Env/Sources/Env/PushNotificationsService.swift::updateSubscription",
-      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:268"
+      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:268",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "http",
       "method": "GET",
       "url": "/api/v2/instance",
       "caller": "IceCubesActionExtension/ActionRequestHandler.swift::isMastodonInstance",
-      "at": "IceCubesActionExtension/ActionRequestHandler.swift:55"
+      "at": "IceCubesActionExtension/ActionRequestHandler.swift:55",
+      "to": "Mastodon server"
     },
     {
-      "external": "Mastodon server",
       "kind": "websocket",
       "method": "GET",
       "url": "wss://<server>/api/v1/streaming",
       "caller": "Packages/Env/Sources/Env/StreamWatcher.swift::connect",
-      "at": "Packages/Env/Sources/Env/StreamWatcher.swift:48"
+      "at": "Packages/Env/Sources/Env/StreamWatcher.swift:48",
+      "to": "Mastodon server"
     },
     {
-      "external": "instances.social",
       "kind": "http",
       "method": "GET",
       "url": "https://instances.social/api/1.0/instances/search",
       "caller": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::AddAccountView",
-      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:113"
+      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:113",
+      "to": "instances.social"
     },
     {
-      "external": "instances.social",
       "kind": "http",
       "method": "GET",
       "url": "https://instances.social/api/1.0/instances/list",
       "caller": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift::AddRemoteTimelineView",
-      "at": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85"
+      "at": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85",
+      "to": "instances.social"
     },
     {
-      "external": "DeepL",
       "kind": "http",
       "method": "POST",
       "url": "https://api.deepl.com/v2/translate",
       "caller": "Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift::request",
-      "at": "Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift:49"
+      "at": "Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift:49",
+      "to": "DeepL"
     },
     {
-      "external": "Ice Cubes relay",
       "kind": "http",
       "method": "POST",
       "url": "https://icecubesrelay.fly.dev/openai",
       "caller": "Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift::request",
-      "at": "Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift:95"
+      "at": "Packages/NetworkClient/Sources/NetworkClient/OpenAIClient.swift:95",
+      "to": "Ice Cubes relay"
     },
     {
-      "external": "Apple Push Notification service",
       "kind": "sdk",
       "what": "registerForRemoteNotifications",
       "caller": "Packages/Env/Sources/Env/PushNotificationsService.swift::requestPushNotifications",
-      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:145"
+      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:145",
+      "to": "Apple Push Notification service"
     },
     {
-      "external": "RevenueCat",
       "kind": "sdk",
       "what": "Purchases.shared.getCustomerInfo: supporter entitlement",
       "caller": "IceCubesApp/App/Main/IceCubesApp.swift::setupRevenueCat",
-      "at": "IceCubesApp/App/Main/IceCubesApp.swift:77"
+      "at": "IceCubesApp/App/Main/IceCubesApp.swift:77",
+      "to": "RevenueCat"
     },
     {
-      "external": "RevenueCat",
       "kind": "sdk",
       "what": "Purchases.shared.purchase: tip or subscription",
       "caller": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::purchase",
-      "at": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112"
+      "at": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112",
+      "to": "RevenueCat"
     },
     {
-      "external": "WishKit",
       "kind": "sdk",
       "what": "WishKit.FeedbackListView",
       "caller": "IceCubesApp/App/Tabs/Settings/WishlistView.swift::WishlistView",
-      "at": "IceCubesApp/App/Tabs/Settings/WishlistView.swift:8"
+      "at": "IceCubesApp/App/Tabs/Settings/WishlistView.swift:8",
+      "to": "WishKit"
     },
     {
-      "external": "TelemetryDeck",
       "kind": "sdk",
       "what": "TelemetryDeck.signal",
       "caller": "Packages/Env/Sources/Env/Telemetry.swift::signal",
-      "at": "Packages/Env/Sources/Env/Telemetry.swift:12"
+      "at": "Packages/Env/Sources/Env/Telemetry.swift:12",
+      "to": "TelemetryDeck"
     },
     {
-      "external": "DuckDuckGo Icons",
       "kind": "http",
       "method": "GET",
       "url": "https://icons.duckduckgo.com/ip3/<host>.ico",
       "caller": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift::StatusRowCardView",
-      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42"
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42",
+      "to": "DuckDuckGo Icons"
     },
     {
-      "external": "Emerge Tools",
       "kind": "http",
       "method": "POST",
       "url": "https://api.emergetools.com/upload",
       "caller": "ci_scripts/ci_post_xcodebuild.sh",
-      "at": "ci_scripts/ci_post_xcodebuild.sh:56"
+      "at": "ci_scripts/ci_post_xcodebuild.sh:56",
+      "to": "Emerge Tools"
     }
   ],
   "stores": {

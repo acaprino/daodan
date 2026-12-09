@@ -25,8 +25,10 @@
       ],
       "what": "the NuGet package of the dotnet new templates ca-sln (.template.config/template.json) and ca-usecase (templates/ca-use-case); no build of its own beyond the packing",
       "runnable": false,
-      "type": "config",
-      "description": "NuGet manifest that packs the repository as the dotnet new templates ca-sln and ca-usecase."
+      "description": "NuGet manifest that packs the repository as the dotnet new templates ca-sln and ca-usecase.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "CleanArchitecture",
@@ -57,8 +59,10 @@
       ],
       "what": "virtual root: the solution of the thirteen .NET projects, with central package versions in Directory.Packages.props",
       "runnable": false,
-      "type": "workspace",
-      "description": "Solution that groups the thirteen .NET projects, with central package versions."
+      "description": "Solution that groups the thirteen .NET projects, with central package versions.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "AppHost",
@@ -93,8 +97,10 @@
       ],
       "assembly": "CleanArchitecture.AppHost",
       "runnable": true,
-      "type": "service",
-      "description": "Aspire app host that starts the database, the Web API and the client, and describes their Azure deployment."
+      "description": "Aspire app host that starts the database, the Web API and the client, and describes their Azure deployment.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ServiceDefaults",
@@ -120,8 +126,10 @@
       ],
       "assembly": "CleanArchitecture.ServiceDefaults",
       "runnable": false,
-      "type": "library",
-      "description": "Aspire service defaults: OpenTelemetry, health checks, service discovery and resilience for the Web project."
+      "description": "Aspire service defaults: OpenTelemetry, health checks, service discovery and resilience for the Web project.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Application",
@@ -151,8 +159,10 @@
       ],
       "assembly": "CleanArchitecture.Application",
       "runnable": false,
-      "type": "library",
-      "description": "Application layer: MediatR commands, queries, validators and mappings of the todo lists and items."
+      "description": "Application layer: MediatR commands, queries, validators and mappings of the todo lists and items.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Domain",
@@ -178,8 +188,10 @@
       ],
       "assembly": "CleanArchitecture.Domain",
       "runnable": false,
-      "type": "library",
-      "description": "Domain layer: entities, value objects, enums and domain events of the todo lists."
+      "description": "Domain layer: entities, value objects, enums and domain events of the todo lists.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Infrastructure",
@@ -211,8 +223,10 @@
       ],
       "assembly": "CleanArchitecture.Infrastructure",
       "runnable": false,
-      "type": "library",
-      "description": "Infrastructure layer: Entity Framework Core persistence, ASP.NET Core Identity and the database initialiser."
+      "description": "Infrastructure layer: Entity Framework Core persistence, ASP.NET Core Identity and the database initialiser.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Shared",
@@ -235,8 +249,10 @@
       ],
       "assembly": "CleanArchitecture.Shared",
       "runnable": false,
-      "type": "library",
-      "description": "Constants of service and resource names shared by the hosts, Infrastructure and the tests."
+      "description": "Constants of service and resource names shared by the hosts, Infrastructure and the tests.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Web",
@@ -271,8 +287,10 @@
       ],
       "assembly": "CleanArchitecture.Web",
       "runnable": true,
-      "type": "service",
-      "description": "ASP.NET Core Web API with minimal-API endpoints, Identity and the Scalar API reference, that serves the built SPA client once published."
+      "description": "ASP.NET Core Web API with minimal-API endpoints, Identity and the Scalar API reference, that serves the built SPA client once published.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -317,8 +335,12 @@
       "when": "UseAngular",
       "workspace_project": "CleanArchitecture.Web in src/Web/ClientApp/angular.json",
       "runnable": true,
-      "type": "web",
-      "description": "Angular client of the todo app, with the API client generated by NSwag."
+      "description": "Angular client of the todo app, with the API client generated by NSwag.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -362,8 +384,12 @@
       ],
       "when": "UseReact; the folder is renamed src/Web/ClientApp in the generated solution",
       "runnable": true,
-      "type": "web",
-      "description": "React and Vite client of the todo app, with the API client generated by NSwag, used when the template is generated with React."
+      "description": "React and Vite client of the todo app, with the API client generated by NSwag, used when the template is generated with React.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "Application.FunctionalTests",
@@ -400,8 +426,10 @@
       ],
       "assembly": "CleanArchitecture.Application.FunctionalTests",
       "runnable": false,
-      "type": "test",
-      "description": "NUnit functional tests that run the application's commands and queries against a real database through the Web host."
+      "description": "NUnit functional tests that run the application's commands and queries against a real database through the Web host.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "TestAppHost",
@@ -435,8 +463,10 @@
       ],
       "assembly": "CleanArchitecture.TestAppHost",
       "runnable": false,
-      "type": "test",
-      "description": "Aspire app host that provides the database for the functional tests."
+      "description": "Aspire app host that provides the database for the functional tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Application.UnitTests",
@@ -466,8 +496,10 @@
       ],
       "assembly": "CleanArchitecture.Application.UnitTests",
       "runnable": false,
-      "type": "test",
-      "description": "NUnit unit tests of the application layer's behaviours, exceptions and mappings."
+      "description": "NUnit unit tests of the application layer's behaviours, exceptions and mappings.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Domain.UnitTests",
@@ -494,8 +526,10 @@
       ],
       "assembly": "CleanArchitecture.Domain.UnitTests",
       "runnable": false,
-      "type": "test",
-      "description": "NUnit unit tests of the domain's value objects."
+      "description": "NUnit unit tests of the domain's value objects.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Infrastructure.IntegrationTests",
@@ -520,8 +554,10 @@
       "assembly": "CleanArchitecture.Infrastructure.IntegrationTests",
       "what": "an empty test project: one global using and no project reference",
       "runnable": false,
-      "type": "test",
-      "description": "Empty NUnit test project reserved for infrastructure integration tests."
+      "description": "Empty NUnit test project reserved for infrastructure integration tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Web.AcceptanceTests",
@@ -553,124 +589,143 @@
       "assembly": "CleanArchitecture.Web.AcceptanceTests",
       "when": "!UseApiOnly",
       "runnable": false,
-      "type": "test",
-      "description": "Reqnroll and Playwright acceptance tests that start the app host and drive the client in Chromium."
+      "description": "Reqnroll and Playwright acceptance tests that start the app host and drive the client in Chromium.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "AppHost",
       "to": "Shared",
-      "kind": "project reference",
-      "at": "src/AppHost/AppHost.csproj:25"
+      "kind": "project-reference",
+      "at": "src/AppHost/AppHost.csproj:25",
+      "via": "project reference"
     },
     {
       "from": "AppHost",
       "to": "Web",
-      "kind": "project reference",
-      "at": "src/AppHost/AppHost.csproj:26"
+      "kind": "project-reference",
+      "at": "src/AppHost/AppHost.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "Application",
       "to": "Domain",
-      "kind": "project reference",
-      "at": "src/Application/Application.csproj:18"
+      "kind": "project-reference",
+      "at": "src/Application/Application.csproj:18",
+      "via": "project reference"
     },
     {
       "from": "Infrastructure",
       "to": "Application",
-      "kind": "project reference",
-      "at": "src/Infrastructure/Infrastructure.csproj:27"
+      "kind": "project-reference",
+      "at": "src/Infrastructure/Infrastructure.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "Infrastructure",
       "to": "Shared",
-      "kind": "project reference",
-      "at": "src/Infrastructure/Infrastructure.csproj:28"
+      "kind": "project-reference",
+      "at": "src/Infrastructure/Infrastructure.csproj:28",
+      "via": "project reference"
     },
     {
       "from": "Web",
       "to": "Application",
-      "kind": "project reference",
-      "at": "src/Web/Web.csproj:14"
+      "kind": "project-reference",
+      "at": "src/Web/Web.csproj:14",
+      "via": "project reference"
     },
     {
       "from": "Web",
       "to": "Infrastructure",
-      "kind": "project reference",
-      "at": "src/Web/Web.csproj:15"
+      "kind": "project-reference",
+      "at": "src/Web/Web.csproj:15",
+      "via": "project reference"
     },
     {
       "from": "Web",
       "to": "ServiceDefaults",
-      "kind": "project reference",
-      "at": "src/Web/Web.csproj:16"
+      "kind": "project-reference",
+      "at": "src/Web/Web.csproj:16",
+      "via": "project reference"
     },
     {
       "from": "Application.FunctionalTests",
       "to": "Shared",
-      "kind": "project reference",
-      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:35"
+      "kind": "project-reference",
+      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:35",
+      "via": "project reference"
     },
     {
       "from": "Application.FunctionalTests",
       "to": "Web",
-      "kind": "project reference",
-      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:36"
+      "kind": "project-reference",
+      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:36",
+      "via": "project reference"
     },
     {
       "from": "Application.FunctionalTests",
       "to": "TestAppHost",
-      "kind": "project reference",
-      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:37"
+      "kind": "project-reference",
+      "at": "tests/Application.FunctionalTests/Application.FunctionalTests.csproj:37",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "Application",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:26"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:26",
+      "via": "project reference"
     },
     {
       "from": "Application.UnitTests",
       "to": "Infrastructure",
-      "kind": "project reference",
-      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:27"
+      "kind": "project-reference",
+      "at": "tests/Application.UnitTests/Application.UnitTests.csproj:27",
+      "via": "project reference"
     },
     {
       "from": "Domain.UnitTests",
       "to": "Domain",
-      "kind": "project reference",
-      "at": "tests/Domain.UnitTests/Domain.UnitTests.csproj:24"
+      "kind": "project-reference",
+      "at": "tests/Domain.UnitTests/Domain.UnitTests.csproj:24",
+      "via": "project reference"
     },
     {
       "from": "TestAppHost",
       "to": "Shared",
-      "kind": "project reference",
-      "at": "tests/TestAppHost/TestAppHost.csproj:23"
+      "kind": "project-reference",
+      "at": "tests/TestAppHost/TestAppHost.csproj:23",
+      "via": "project reference"
     },
     {
       "from": "Web.AcceptanceTests",
       "to": "AppHost",
-      "kind": "project reference",
-      "at": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:28"
+      "kind": "project-reference",
+      "at": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:28",
+      "via": "project reference"
     },
     {
       "from": "Web.AcceptanceTests",
       "to": "Shared",
-      "kind": "project reference",
-      "at": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:29"
+      "kind": "project-reference",
+      "at": "tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj:29",
+      "via": "project reference"
     },
     {
       "from": "AppHost",
       "to": "Web",
-      "kind": "starts",
+      "kind": "launches",
       "at": "src/AppHost/Program.cs:25",
       "via": "Aspire resource webapi"
     },
     {
       "from": "AppHost",
       "to": "src/Web/ClientApp",
-      "kind": "starts",
+      "kind": "launches",
       "at": "src/AppHost/Program.cs:39",
       "via": "Aspire resource webfrontend, npm script start",
       "when": "!UseApiOnly, in run mode"
@@ -678,7 +733,7 @@
     {
       "from": "AppHost",
       "to": "src/Web/ClientApp-React",
-      "kind": "starts",
+      "kind": "launches",
       "at": "src/AppHost/Program.cs:39",
       "via": "Aspire resource webfrontend, npm script start",
       "when": "UseReact, where the React folder is renamed ClientApp: no start in the checkout as it is"
@@ -686,7 +741,7 @@
     {
       "from": "Web",
       "to": "src/Web/ClientApp",
-      "kind": "builds",
+      "kind": "build-dependency",
       "at": "src/Web/Web.csproj:44",
       "via": "publish target PublishRunWebpack",
       "when": "UseAngular"
@@ -694,7 +749,7 @@
     {
       "from": "Web",
       "to": "src/Web/ClientApp-React",
-      "kind": "builds",
+      "kind": "build-dependency",
       "at": "src/Web/Web.csproj:46",
       "via": "publish target PublishRunWebpack",
       "when": "UseReact, where the React folder is renamed ClientApp"
@@ -702,7 +757,7 @@
     {
       "from": "src/Web/ClientApp",
       "to": "Web",
-      "kind": "generated client",
+      "kind": "codegen",
       "at": "src/Web/ClientApp/nswag.json:7",
       "via": "OpenAPI document written by the build of Web",
       "when": "UseAngular"
@@ -710,7 +765,7 @@
     {
       "from": "src/Web/ClientApp-React",
       "to": "Web",
-      "kind": "generated client",
+      "kind": "codegen",
       "at": "src/Web/ClientApp-React/nswag.json:7",
       "via": "OpenAPI document written by the build of Web",
       "when": "UseReact"
@@ -742,7 +797,7 @@
     {
       "from": "Clean.Architecture.Solution.Template",
       "to": "CleanArchitecture",
-      "kind": "packages",
+      "kind": "dependency",
       "at": "CleanArchitecture.nuspec:33",
       "via": "every file of the repository but the excluded ones"
     }
@@ -826,8 +881,8 @@
       ]
     },
     {
-      "registry": "dotnet-aspire",
-      "name": ".NET Aspire dashboard",
+      "registry": null,
+      "name": ".NET Aspire OTLP Dashboard",
       "type": "servizio o API",
       "declared_in": [
         "src/AppHost/Properties/launchSettings.json:12"
@@ -2837,7 +2892,7 @@
     },
     {
       "caller": "src/ServiceDefaults/Extensions.cs:79",
-      "to": "dotnet-aspire",
+      "to": ".NET Aspire OTLP Dashboard",
       "what": "logs, metrics and traces over OTLP, when OTEL_EXPORTER_OTLP_ENDPOINT is set; the endpoint is the dashboard's when the app host starts the Web API"
     },
     {

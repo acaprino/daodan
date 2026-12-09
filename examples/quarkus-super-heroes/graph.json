@@ -38,8 +38,10 @@
         "sonarcloud"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven parent of the Quarkus Super Heroes sample, with the Compose, Kubernetes and Helm deployments of the whole system."
+      "description": "Maven parent of the Quarkus Super Heroes sample, with the Compose, Kubernetes and Helm deployments of the whole system.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "io.quarkus.sample.super-heroes:event-statistics",
@@ -101,8 +103,12 @@
         "helm"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Quarkus service that consumes fight events from Kafka and shows live statistics on a web page over WebSockets."
+      "description": "Quarkus service that consumes fight events from Kafka and shows live statistics on a web page over WebSockets.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "io.quarkus.sample.super-heroes:grpc-locations",
@@ -163,8 +169,10 @@
         "helm"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Kotlin Quarkus gRPC service that serves the fight locations stored in MariaDB."
+      "description": "Kotlin Quarkus gRPC service that serves the fight locations stored in MariaDB.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-fights",
@@ -235,8 +243,10 @@
         "helm"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Quarkus REST service that picks heroes, villains and locations, runs fights, stores them in MongoDB and publishes them to Kafka."
+      "description": "Quarkus REST service that picks heroes, villains and locations, runs fights, stores them in MongoDB and publishes them to Kafka.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-heroes",
@@ -301,8 +311,12 @@
         "helm"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Reactive Quarkus REST service for heroes in PostgreSQL, with a Qute administration page."
+      "description": "Reactive Quarkus REST service for heroes in PostgreSQL, with a Qute administration page.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-narration",
@@ -360,8 +374,10 @@
         "helm"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Quarkus REST service that narrates a fight with an LLM through LangChain4j."
+      "description": "Quarkus REST service that narrates a fight with an LLM through LangChain4j.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "io.quarkus.sample.super-heroes:rest-villains",
@@ -426,8 +442,12 @@
         "helm"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Quarkus REST service for villains in PostgreSQL, with a Qute administration page."
+      "description": "Quarkus REST service for villains in PostgreSQL, with a Qute administration page.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "io.quarkus.sample.super-heroes:ui-super-heroes",
@@ -488,8 +508,12 @@
         "helm"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Quarkus application that serves the React user interface of the fights through Quinoa."
+      "description": "Quarkus application that serves the React user interface of the fights through Quinoa.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
@@ -528,8 +552,12 @@
         "testing-library"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "React single-page frontend where users start fights between a random hero and villain and see recent fights."
+      "description": "React single-page frontend where users start fights between a random hero and villain and see recent fights.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "io.quarkus.sample.super-heroes:jmeter-scripts",
@@ -551,8 +579,10 @@
         "jmeter"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "JMeter load test plans run against the fight service."
+      "description": "JMeter load test plans run against the fight service.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "io.quarkus.sample.super-heroes:docs",
@@ -582,69 +612,80 @@
         "roq"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Roq (Quarkus) static site of the project's documentation."
+      "description": "Roq (Quarkus) static site of the project's documentation.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:event-statistics",
-      "kind": "maven module",
-      "at": "pom.xml:11"
+      "kind": "workspace-member",
+      "at": "pom.xml:11",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:grpc-locations",
-      "kind": "maven module",
-      "at": "pom.xml:12"
+      "kind": "workspace-member",
+      "at": "pom.xml:12",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-fights",
-      "kind": "maven module",
-      "at": "pom.xml:13"
+      "kind": "workspace-member",
+      "at": "pom.xml:13",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-heroes",
-      "kind": "maven module",
-      "at": "pom.xml:14"
+      "kind": "workspace-member",
+      "at": "pom.xml:14",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-narration",
-      "kind": "maven module",
-      "at": "pom.xml:15"
+      "kind": "workspace-member",
+      "at": "pom.xml:15",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-villains",
-      "kind": "maven module",
-      "at": "pom.xml:16"
+      "kind": "workspace-member",
+      "at": "pom.xml:16",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:ui-super-heroes",
-      "kind": "maven module",
-      "at": "pom.xml:17"
+      "kind": "workspace-member",
+      "at": "pom.xml:17",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:jmeter-scripts",
-      "kind": "maven module",
-      "at": "pom.xml:18"
+      "kind": "workspace-member",
+      "at": "pom.xml:18",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample:super-heroes",
       "to": "io.quarkus.sample.super-heroes:docs",
-      "kind": "maven module",
-      "at": "pom.xml:19"
+      "kind": "workspace-member",
+      "at": "pom.xml:19",
+      "via": "maven module"
     },
     {
       "from": "io.quarkus.sample.super-heroes:ui-super-heroes",
       "to": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
-      "kind": "builds and serves",
+      "kind": "embeds",
       "at": "ui-super-heroes/pom.xml:42",
       "via": "quarkus-quinoa, which takes src/main/webui"
     },
@@ -705,7 +746,7 @@
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:grpc-locations",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34",
       "via": "quarkus.grpc.clients.locations",
       "declared_in": [
@@ -728,35 +769,35 @@
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-narration",
-      "kind": "file, dev mode only",
+      "kind": "dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
       "via": "the contract loaded into Microcks"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-heroes",
-      "kind": "file, dev mode only",
+      "kind": "dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
       "via": "the contract loaded into Microcks"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-villains",
-      "kind": "file, dev mode only",
+      "kind": "dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
       "via": "the contract loaded into Microcks"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:grpc-locations",
-      "kind": "file, dev mode only",
+      "kind": "dependency",
       "at": "rest-fights/src/main/resources/application.properties:64",
       "via": "the Postman collection loaded into Microcks"
     },
     {
       "from": "io.quarkus.sample.super-heroes:ui-super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-fights",
-      "kind": "file, dev mode and tests",
+      "kind": "tests",
       "at": "ui-super-heroes/src/main/resources/application.properties:19",
       "via": "the contract loaded into Microcks"
     },
@@ -975,12 +1016,13 @@
       "used_by": []
     },
     {
-      "registry": "fontawesome",
+      "registry": null,
       "type": "servizio o API",
       "declared_in": [
         "ui-super-heroes/src/main/webui/public/index.html:14"
       ],
-      "used_by": []
+      "used_by": [],
+      "name": "Font Awesome Kit CDN"
     },
     {
       "name": "cdnjs",
@@ -2534,7 +2576,7 @@
     },
     {
       "caller": "ui-super-heroes/src/main/webui/public/index.html:14",
-      "to": "fontawesome",
+      "to": "Font Awesome Kit CDN",
       "what": "icon kit script"
     },
     {

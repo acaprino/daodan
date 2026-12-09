@@ -1,283 +1,300 @@
 {
-  "case": "responsively-app",
-  "root": "responsively-app",
-  "scope": "sistema",
-  "commit": "048d018de294791dab42e628269844dfb6471a0a",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "responsively-app",
+ "root": "responsively-app",
+ "scope": "sistema",
+ "commit": "048d018de294791dab42e628269844dfb6471a0a",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Responsively App",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Responsive web development desktop browser, extension, and MCP helper.",
+   "proof": [
     {
-      "name": "Frontend developer",
-      "type": "attore",
-      "what": "Starts the app and previews a page at several device sizes.",
-      "proof": [
-        {
-          "at": "CONTRIBUTING.md:51",
-          "has": "yarn dev"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Responsively desktop app",
-      "type": "applicazione",
-      "what": "Hosts the Electron window and routes deep links into the main window.",
-      "proof": [
-        {
-          "at": "desktop-app/src/main/main.ts:263",
-          "has": "new BrowserWindow("
-        }
-      ],
-      "members": [
-        "desktop-app/src/main"
-      ]
-    },
-    {
-      "name": "Desktop preview webviews",
-      "type": "schermata",
-      "what": "Renders and configures a webview for each preview device.",
-      "proof": [
-        {
-          "at": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts:17",
-          "has": "webview.addEventListener('dom-ready'"
-        }
-      ],
-      "inside": "Responsively desktop app",
-      "members": [
-        "desktop-app/src/renderer"
-      ]
-    },
-    {
-      "name": "Browser extension",
-      "type": "applicazione",
-      "what": "Sends the active browser tab to the desktop via a protocol link.",
-      "proof": [
-        {
-          "at": "browser-extension/src/popup.js:37",
-          "has": "responsively://"
-        }
-      ],
-      "members": [
-        "browser-extension/src"
-      ]
-    },
-    {
-      "name": "MCP bootstrap",
-      "type": "funzionalità",
-      "what": "Loads the built-in stdio bridge from the installed app.",
-      "proof": [
-        {
-          "at": "responsively-mcp/index.js:61",
-          "has": "require(entry)"
-        }
-      ],
-      "members": [
-        "responsively-mcp"
-      ]
-    },
-    {
-      "name": "MCP client",
-      "type": "attore",
-      "what": "Starts the documented stdio bootstrap from an MCP client.",
-      "proof": [
-        {
-          "at": "responsively-mcp/README.md:32",
-          "has": "@responsively/mcp"
-        }
-      ],
-      "position": "external"
+     "at": "desktop-app/src/main/main.ts:263",
+     "has": "new BrowserWindow("
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Frontend developer",
+   "type": "attore",
+   "what": "Starts the app and previews a page at several device sizes.",
+   "proof": [
     {
-      "name": "Start the Electron preview app",
-      "area": "esercizio",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Frontend developer",
-        "Responsively desktop app",
-        "Desktop preview webviews"
-      ],
-      "entries": [
-        {
-          "node": "Frontend developer",
-          "kind": "avvio di un processo",
-          "what": "Runs the contributor's dev command from desktop-app."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Desktop preview webviews",
-          "what": "Shows the React preview UI in the Electron window."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Frontend developer",
-          "to": "Responsively desktop app",
-          "kind": "attiva",
-          "data": "Start the live desktop development workflow",
-          "cite": "CONTRIBUTING.md:51",
-          "has": "yarn dev"
-        },
-        {
-          "from": "Responsively desktop app",
-          "to": "Desktop preview webviews",
-          "kind": "attiva",
-          "data": "Load the renderer in the desktop window",
-          "cite": "desktop-app/src/main/main.ts:291",
-          "has": "mainWindow.loadURL("
-        }
-      ]
-    },
-    {
-      "name": "Open an active browser tab in the preview app",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Browser extension",
-        "Responsively desktop app",
-        "Desktop preview webviews"
-      ],
-      "entries": [
-        {
-          "node": "Browser extension",
-          "kind": "controllo dell'interfaccia",
-          "what": "Clicks the browser helper for an active tab."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Desktop preview webviews",
-          "what": "Opens the validated page URL in the desktop preview."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Browser extension",
-          "to": "Responsively desktop app",
-          "kind": "chiama",
-          "data": "Send the browser tab as a native protocol link",
-          "cite": "browser-extension/src/popup.js:37",
-          "has": "responsively://"
-        },
-        {
-          "from": "Responsively desktop app",
-          "to": "Desktop preview webviews",
-          "kind": "attiva",
-          "data": "Route the accepted link into the main window",
-          "cite": "desktop-app/src/main/main.ts:373",
-          "has": "openUrl(actualURL, mainWindow)"
-        }
-      ]
-    },
-    {
-      "name": "Resolve the installed stdio bridge",
-      "area": "integrazioni esterne",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "MCP client",
-        "MCP bootstrap",
-        "Responsively desktop app"
-      ],
-      "entries": [
-        {
-          "node": "MCP client",
-          "kind": "avvio di un processo",
-          "what": "Runs the published bootstrap through npx."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Responsively desktop app",
-          "what": "Uses the bridge distributed with the local desktop app."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "MCP client",
-          "to": "MCP bootstrap",
-          "kind": "attiva",
-          "data": "Launch the documented MCP bootstrap",
-          "cite": "responsively-mcp/README.md:32",
-          "has": "@responsively/mcp"
-        },
-        {
-          "from": "MCP bootstrap",
-          "to": "Responsively desktop app",
-          "kind": "chiama",
-          "data": "Load the bridge entry from the installed application",
-          "cite": "responsively-mcp/index.js:61",
-          "has": "require(entry)"
-        }
-      ]
+     "at": "CONTRIBUTING.md:51",
+     "has": "yarn dev"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Responsively desktop app",
+   "type": "applicazione",
+   "what": "Hosts the Electron window and routes deep links into the main window.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": true
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "desktop-app/src/main/main.ts:263",
+     "has": "new BrowserWindow("
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "desktop-app/src/main"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "Desktop preview webviews",
+   "type": "schermata",
+   "what": "Renders and configures a webview for each preview device.",
+   "proof": [
     {
-      "path": "desktop-app",
-      "manifest": "desktop-app/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "browser-extension",
-      "manifest": "browser-extension/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "responsively-mcp",
-      "manifest": "responsively-mcp/package.json",
-      "kind": "npm-package"
-    },
-    {
-      "path": "desktop-app/release/app",
-      "manifest": "desktop-app/release/app/package.json",
-      "kind": "npm-package"
+     "at": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts:17",
+     "has": "webview.addEventListener('dom-ready'"
     }
-  ],
-  "gaps": [
+   ],
+   "inside": "Responsively desktop app",
+   "members": [
+    "desktop-app/src/renderer"
+   ]
+  },
+  {
+   "name": "Browser extension",
+   "type": "applicazione",
+   "what": "Sends the active browser tab to the desktop via a protocol link.",
+   "proof": [
     {
-      "what": "Published integration bootstrap requires a desktop install.",
-      "why": "The bootstrap resolves a bridge distributed with the installed desktop app. The standalone npm package does not contain the bridge."
+     "at": "browser-extension/src/popup.js:37",
+     "has": "responsively://"
     }
-  ]
+   ],
+   "members": [
+    "browser-extension/src"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "MCP bootstrap",
+   "type": "funzionalità",
+   "what": "Loads the built-in stdio bridge from the installed app.",
+   "proof": [
+    {
+     "at": "responsively-mcp/index.js:61",
+     "has": "require(entry)"
+    }
+   ],
+   "members": [
+    "responsively-mcp"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "MCP client",
+   "type": "attore",
+   "what": "Starts the documented stdio bootstrap from an MCP client.",
+   "proof": [
+    {
+     "at": "responsively-mcp/README.md:32",
+     "has": "@responsively/mcp"
+    }
+   ],
+   "position": "external"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Start the Electron preview app",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Responsively desktop app",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "avvio di un processo",
+     "what": "Runs the contributor's dev command from desktop-app."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "Shows the React preview UI in the Electron window."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Start the live desktop development workflow",
+     "cite": "CONTRIBUTING.md:51",
+     "has": "yarn dev"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Load the renderer in the desktop window",
+     "cite": "desktop-app/src/main/main.ts:291",
+     "has": "mainWindow.loadURL("
+    }
+   ]
+  },
+  {
+   "name": "Open an active browser tab in the preview app",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser extension",
+    "Responsively desktop app",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Browser extension",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the browser helper for an active tab."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "Opens the validated page URL in the desktop preview."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser extension",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Send the browser tab as a native protocol link",
+     "cite": "browser-extension/src/popup.js:37",
+     "has": "responsively://"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Route the accepted link into the main window",
+     "cite": "desktop-app/src/main/main.ts:373",
+     "has": "openUrl(actualURL, mainWindow)"
+    }
+   ]
+  },
+  {
+   "name": "Resolve the installed stdio bridge",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP bootstrap",
+    "Responsively desktop app"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "avvio di un processo",
+     "what": "Runs the published bootstrap through npx."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Responsively desktop app",
+     "what": "Uses the bridge distributed with the local desktop app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP bootstrap",
+     "kind": "attiva",
+     "data": "Launch the documented MCP bootstrap",
+     "cite": "responsively-mcp/README.md:32",
+     "has": "@responsively/mcp"
+    },
+    {
+     "from": "MCP bootstrap",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Load the bridge entry from the installed application",
+     "cite": "responsively-mcp/index.js:61",
+     "has": "require(entry)"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "desktop-app",
+   "manifest": "desktop-app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "browser-extension",
+   "manifest": "browser-extension/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "responsively-mcp",
+   "manifest": "responsively-mcp/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "desktop-app/release/app",
+   "manifest": "desktop-app/release/app/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Published integration bootstrap requires a desktop install.",
+   "why": "The bootstrap resolves a bridge distributed with the installed desktop app. The standalone npm package does not contain the bridge."
+  }
+ ]
 }

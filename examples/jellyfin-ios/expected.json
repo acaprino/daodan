@@ -76,5 +76,37 @@
   "framework-per-unit",
   "framework-from-files",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "jellyfin-ios",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "Jellyfin",
+   "kind": "cocoapods-pod",
+   "root": "ios",
+   "manifest": "ios/Podfile",
+   "source_roots": [
+    "ios"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": ".",
+   "kind": "ruby-gem",
+   "root": ".",
+   "manifest": "Gemfile",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

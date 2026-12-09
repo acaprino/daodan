@@ -82,8 +82,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "SvelteKit implementation of the RealWorld blogging app (articles, comments, profiles, sign-in), whose pages and server routes call an external REST API."
+      "description": "SvelteKit implementation of the RealWorld blogging app (articles, comments, profiles, sign-in), whose pages and server routes call an external REST API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],
@@ -118,8 +122,8 @@
       ]
     },
     {
-      "name": "Ionicons",
-      "registry": "ionicons",
+      "name": "Ionic Icons CDN",
+      "registry": null,
       "type": "servizio o API",
       "url": "https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css",
       "declared_in": [

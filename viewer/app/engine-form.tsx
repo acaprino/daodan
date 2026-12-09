@@ -1,9 +1,12 @@
-// The engine: which one, its endpoint and key where it has them, whether it answers; and the key's removal, confirmed first.
-import { useRef, useState } from 'react';
+// The engine: which one, its endpoint or Vago installation, Mukade model list and key, whether it answers; and the key's removal, confirmed first.
+import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text } from '@acaprino/sigrid/primitives';
 import { Dialog, FormField, Note } from '@acaprino/sigrid/components';
 import type { NoteTone } from '@acaprino/sigrid/components';
-import { engineDirty, engineLabel, engineOptions, hasKey, keyHelp, needsEndpoint, NO_ENGINE } from './engine.ts';
+import {
+  canonicalHarness, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions, harnessInstallOptions, hasKey,
+  isLocalHarness, keyHelp, modelChoiceOptions, needsEndpoint, needsProtocol, NO_ENGINE, protocolOptions,
+} from './engine.ts';
 import type { Snapshot } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
 
@@ -12,39 +15,110 @@ const TONE: Record<Snapshot['engineTone'], NoteTone> = { '': 'info', good: 'succ
 export function EngineForm() {
   const s = useModel();
   const key = useRef<HTMLInputElement>(null);
+  const loaded = useRef(false);
   const [removal, setRemoval] = useState<'' | 'asked' | 'confirmed'>('');
-  const engine = s.server?.engine, draft = s.engineDraft, endpoint = needsEndpoint(draft?.engine);
+  useEffect(() => {
+    if (!loaded.current && !s.harnesses) {
+      loaded.current = true;
+      void model.loadHarnesses();
+    }
+  }, [s.harnesses]);
+  const engine = s.server?.engine, draft = s.engineDraft;
+  const endpoint = needsEndpoint(draft?.engine), local = isLocalHarness(draft?.engine);
   const dirty = engineDirty(engine, draft);
   const said = s.engineSaid, tone = TONE[s.engineTone];
+  const installs = harnessInstallOptions(s.harnesses, draft?.engine, draft?.harness_target);
+  const modelChoices = modelChoiceOptions(s.models, draft?.engine);
+  const efforts = effortChoiceOptions(s.models, draft?.engine, draft?.model, draft?.effort);
+  const activeEngine = Boolean(draft?.engine && draft.engine !== NO_ENGINE);
+
+  const pickInstall = (target: string) => {
+    if (target === DEFAULT_CHOICE) {
+      model.editEngine({ harness_target: '', harness_exe: '', harness_root: '' });
+      return;
+    }
+    const wanted = canonicalHarness(draft?.engine);
+    const found = s.harnesses?.installations.find(item => item.selectable && item.harness === wanted && item.target === target);
+    model.editEngine({
+      harness_target: target,
+      harness_exe: found?.executable ?? '',
+      harness_root: found?.home ?? '',
+    });
+  };
+  const pickModel = (value: string) => {
+    const currentEffort = (draft?.effort ?? '').trim();
+    const nextEfforts = effortChoiceOptions(s.models, draft?.engine, value);
+    const keepEffort = Boolean(currentEffort && nextEfforts.some(option => option.value === currentEffort));
+    model.editEngine({ model: value, ...(keepEffort ? {} : { effort: '' }) });
+  };
+
   return <Section title="Motore" level={3} icon={<Icon name="ai" />} gap="lg"
     end={<Badge variant="secondary" tone={dirty ? 'warning' : engine?.engine ? 'success' : undefined}>{dirty ? 'Modifiche non salvate' : engineLabel(engine?.engine)}</Badge>}>
     <form noValidate onSubmit={event => { event.preventDefault(); model.saveEngine(); }}>
       <Column gap="md">
         <FormField label="Motore">
-          <Select value={draft?.engine ?? NO_ENGINE} options={engineOptions(engine?.engines)}
-            onValueChange={value => model.editEngine({ engine: value === NO_ENGINE ? null : value })} />
+          <Select value={draft?.engine ?? NO_ENGINE} options={engineOptions(engine?.engines, draft?.engine)}
+            onValueChange={value => model.editEngine({
+              engine: value === NO_ENGINE ? null : value,
+              model: '',
+              effort: '',
+              protocol: '',
+              api_key: '',
+              harness_target: '',
+              harness_exe: '',
+              harness_root: '',
+            })} />
         </FormField>
+        {local && installs.length > 1 && <FormField label="Installazione (Vago)">
+          <Select value={draft?.harness_target?.trim() || DEFAULT_CHOICE}
+            options={installs} onValueChange={pickInstall} />
+        </FormField>}
         {endpoint && <>
+          {needsProtocol(draft?.engine) && <FormField label="Protocollo">
+            <Select value={draft?.protocol || 'openai-chat'} options={protocolOptions(engine?.protocols)}
+              onValueChange={value => model.editEngine({ protocol: value })} />
+          </FormField>}
           <FormField label="Indirizzo dell’endpoint">
             <Input type="url" value={draft?.base_url ?? ''} onChange={event => model.editEngine({ base_url: event.target.value })} />
           </FormField>
+        </>}
+        {activeEngine && <>
+          {modelChoices.length > 0 && <FormField label="Modelli disponibili (Mukade)">
+            <Select value={draft?.model?.trim() ?? ''} options={modelChoices} placeholder="Seleziona un modello…"
+              onValueChange={pickModel} />
+          </FormField>}
           <FormField label="Modello">
             <Input value={draft?.model ?? ''} onChange={event => model.editEngine({ model: event.target.value })} />
           </FormField>
-          <FormField label="Chiave" help={keyHelp(engine)}>
-            <Input ref={key} type="password" autoComplete="off" value={draft?.api_key ?? ''}
-              onChange={event => model.editEngine({ api_key: event.target.value })} />
-          </FormField>
+          {efforts.length > 0 && <FormField label="Effort">
+            <Select value={draft?.effort?.trim() || DEFAULT_CHOICE}
+              options={efforts}
+              onValueChange={value => model.editEngine({ effort: value === DEFAULT_CHOICE ? '' : value })} />
+          </FormField>}
         </>}
+        {endpoint && <FormField label="Chiave" help={keyHelp(engine)}>
+          <Input ref={key} type="password" autoComplete="off" value={draft?.api_key ?? ''}
+            onChange={event => model.editEngine({ api_key: event.target.value })} />
+        </FormField>}
         <Cluster>
           <Button type="submit" variant="outline" loading={s.engineBusy.includes('save')} disabled={s.engineBusy.includes('forget')}><Icon name="check" />Salva</Button>
           <Button variant="outline" loading={s.engineBusy.includes('probe')}
-            disabled={!draft?.engine || draft.engine === NO_ENGINE || s.engineBusy.includes('forget')}
+            disabled={!activeEngine || s.engineBusy.includes('forget')}
             onClick={() => { model.probeEngine(); }}>
             <Icon name="refresh" />Prova il motore
           </Button>
+          {local && <Button variant="outline" loading={s.engineBusy.includes('harnesses')}
+            disabled={s.engineBusy.includes('forget')}
+            onClick={() => { model.loadHarnesses(true); }}>
+            <Icon name="search" />Cerca harness
+          </Button>}
+          {activeEngine && <Button variant="outline" loading={s.engineBusy.includes('models')}
+            disabled={s.engineBusy.includes('forget')}
+            onClick={() => { model.loadModels(); }}>
+            <Icon name="refresh" />Carica modelli
+          </Button>}
           {endpoint && hasKey(engine) && <Button variant="outline" loading={s.engineBusy.includes('forget')}
-            disabled={s.engineBusy.includes('save') || s.engineBusy.includes('probe')}
+            disabled={s.engineBusy.includes('save') || s.engineBusy.includes('probe') || s.engineBusy.includes('models')}
             onClick={() => setRemoval('asked')}>
             <Icon name="delete" />Rimuovi la chiave
           </Button>}

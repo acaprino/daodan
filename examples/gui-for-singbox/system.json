@@ -1,751 +1,750 @@
 {
-  "case": "gui-for-singbox",
-  "root": "gui-for-singbox",
-  "scope": "sistema",
-  "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "gui-for-singbox",
+ "root": "gui-for-singbox",
+ "scope": "sistema",
+ "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "GUI for SingBox",
+   "type": "applicazione",
+   "what": "Desktop application composed of a Go native host and a Vue webview.",
+   "proof": [
     {
-      "name": "GUI for SingBox",
-      "type": "applicazione",
-      "what": "Desktop application composed of a Go native host and a Vue webview.",
-      "proof": [
-        {
-          "at": "main.go:40",
-          "has": "wails.Run"
-        }
-      ],
-      "members": [
-        "main.go",
-        "bridge",
-        "frontend"
-      ]
-    },
-    {
-      "name": "Wails native host",
-      "type": "funzionalità",
-      "what": "Creates the embedded webview, exposes the app binding and manages native window lifetime.",
-      "proof": [
-        {
-          "at": "main.go:77",
-          "has": "AssetServer"
-        },
-        {
-          "at": "main.go:108",
-          "has": "Bind: []any"
-        }
-      ],
-      "members": [
-        "main.go",
-        "bridge/bridge.go",
-        "wails.json"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Vue desktop webview",
-      "type": "schermata",
-      "what": "Renders and initializes the Vue application inside the desktop webview.",
-      "proof": [
-        {
-          "at": "frontend/src/main.ts:24",
-          "has": "app.mount('#app')"
-        },
-        {
-          "at": "frontend/src/App.vue:20",
-          "has": "<AppShell v-else"
-        }
-      ],
-      "members": [
-        "frontend/src/main.ts",
-        "frontend/src/App.vue"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Webview bootstrap",
-      "type": "funzionalità",
-      "what": "Initializes local UI stores before switching from the splash to the app shell.",
-      "proof": [
-        {
-          "at": "frontend/src/hooks/useAppBootstrap.ts:34",
-          "has": "appSettings.setupAppSettings()"
-        },
-        {
-          "at": "frontend/src/hooks/useAppBootstrap.ts:59",
-          "has": "loading.value = false"
-        }
-      ],
-      "members": [
-        "frontend/src/hooks/useAppBootstrap.ts"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Desktop shell and navigation",
-      "type": "funzionalità",
-      "what": "Routes between desktop views in the webview and hosts shared overlays.",
-      "proof": [
-        {
-          "at": "frontend/src/components/_common/AppShell.vue:25",
-          "has": "<RouterView"
-        },
-        {
-          "at": "frontend/src/router/index.ts:6",
-          "has": "createWebHashHistory"
-        }
-      ],
-      "members": [
-        "frontend/src/components/_common/AppShell.vue",
-        "frontend/src/router",
-        "frontend/src/hooks/useAppLifecycle.ts"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Appearance and application settings",
-      "type": "funzionalità",
-      "what": "Loads and saves application settings, and applies appearance options in the webview.",
-      "proof": [
-        {
-          "at": "frontend/src/stores/appSettings.ts:131",
-          "has": "WriteFile(UserFilePath, config)"
-        },
-        {
-          "at": "frontend/src/stores/appSettings.ts:219",
-          "has": "applyAppSettings.theme"
-        }
-      ],
-      "members": [
-        "frontend/src/stores/appSettings.ts",
-        "frontend/src/views/SettingsView"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Local settings file bridge",
-      "type": "funzionalità",
-      "what": "Transports the app settings reads and writes between Vue and Go.",
-      "proof": [
-        {
-          "at": "frontend/src/bridge/io.ts:9",
-          "has": "Bridge.WriteFile"
-        },
-        {
-          "at": "frontend/src/bridge/io.ts:21",
-          "has": "Bridge.ReadFile"
-        },
-        {
-          "at": "bridge/io.go:81",
-          "has": "file.WriteAt(data, start)"
-        }
-      ],
-      "members": [
-        "frontend/src/bridge/io.ts",
-        "bridge/io.go"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "System tray lifecycle",
-      "type": "funzionalità",
-      "what": "Creates the system tray and exposes show and exit menu actions.",
-      "proof": [
-        {
-          "at": "bridge/tray.go:12",
-          "has": "systray.RunWithExternalLoop"
-        },
-        {
-          "at": "bridge/tray.go:33",
-          "has": "addClickMenuItem(\"Exit\""
-        }
-      ],
-      "members": [
-        "bridge/tray.go"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Frontend and package build",
-      "type": "altro",
-      "what": "Builds and packages platform binaries from common frontend artifacts.",
-      "proof": [
-        {
-          "at": ".github/workflows/release.yml:32",
-          "has": "pnpm build-only"
-        },
-        {
-          "at": ".github/workflows/release.yml:64",
-          "has": "wails build"
-        },
-        {
-          "at": ".github/workflows/release.yml:156",
-          "has": "webkit2_41"
-        }
-      ],
-      "members": [
-        ".github/workflows/release.yml",
-        ".github/workflows/rolling-release.yml",
-        "build",
-        "frontend/package.json"
-      ],
-      "inside": "GUI for SingBox"
-    },
-    {
-      "name": "Desktop user",
-      "type": "attore",
-      "what": "Interacts with desktop navigation, preferences, close behavior and tray actions.",
-      "proof": [
-        {
-          "at": "bridge/tray.go:31",
-          "has": "addClickMenuItem(\"Show\""
-        },
-        {
-          "at": "frontend/src/router/routes.ts:67",
-          "has": "'/settings'"
-        }
-      ],
-      "position": "external",
-      "evidence": [
-        "bridge/tray.go:31",
-        "frontend/src/router/routes.ts:67"
-      ]
-    },
-    {
-      "name": "Wails desktop runtime",
-      "type": "servizio o API",
-      "what": "Wails native host provides webview, event, window and notification lifecycle APIs.",
-      "proof": [
-        {
-          "at": "main.go:40",
-          "has": "wails.Run"
-        },
-        {
-          "at": "main.go:96",
-          "has": "runtime.InitializeNotifications"
-        }
-      ],
-      "position": "external",
-      "evidence": [
-        "main.go:40",
-        "main.go:96"
-      ],
-      "family": "provider",
-      "registry": "wails",
-      "role": "native window and webview runtime",
-      "mode": "local Wails API"
-    },
-    {
-      "name": "Operating system tray",
-      "type": "servizio o API",
-      "what": "Native desktop tray integrates the application's icon and menu callbacks.",
-      "proof": [
-        {
-          "at": "bridge/tray.go:13",
-          "has": "systray.SetIcon"
-        },
-        {
-          "at": "bridge/tray.go:26",
-          "has": "systray.AddMenuItem"
-        }
-      ],
-      "position": "external",
-      "evidence": [
-        "bridge/tray.go:13",
-        "bridge/tray.go:26"
-      ],
-      "family": "provider",
-      "role": "system tray menu and icon",
-      "mode": "local platform API via systray"
-    },
-    {
-      "name": "Local UI settings",
-      "type": "filesystem",
-      "what": "App-local YAML settings store under the selected data directory.",
-      "proof": [
-        {
-          "at": "frontend/src/constant/app.ts:18",
-          "has": "UserFilePath"
-        },
-        {
-          "at": "bridge/bridge.go:59",
-          "has": "initDataDir"
-        }
-      ],
-      "position": "external",
-      "evidence": [
-        "frontend/src/constant/app.ts:18",
-        "bridge/bridge.go:59"
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "what": "Runs release build stages and carries the shared frontend artifact between jobs.",
-      "proof": [
-        {
-          "at": ".github/workflows/release.yml:33",
-          "has": "actions/upload-artifact"
-        },
-        {
-          "at": ".github/workflows/release.yml:50",
-          "has": "actions/download-artifact"
-        }
-      ],
-      "position": "external",
-      "evidence": [
-        ".github/workflows/release.yml:33",
-        ".github/workflows/release.yml:50"
-      ],
-      "family": "provider",
-      "registry": "github.actions",
-      "role": "release packaging and shared artifacts",
-      "mode": "GitHub Actions workflow"
+     "at": "main.go:40",
+     "has": "wails.Run"
     }
-  ],
-  "flows": [
+   ],
+   "members": [
+    "main.go",
+    "bridge",
+    "frontend"
+   ]
+  },
+  {
+   "name": "Wails native host",
+   "type": "funzionalità",
+   "what": "Creates the embedded webview, exposes the app binding and manages native window lifetime.",
+   "proof": [
     {
-      "name": "Start and initialize the application webview",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Desktop user",
-        "Vue desktop webview",
-        "Wails native host",
-        "Wails desktop runtime",
-        "Webview bootstrap",
-        "Appearance and application settings"
-      ],
-      "entries": [
-        {
-          "node": "Desktop user",
-          "kind": "avvio di un processo",
-          "what": "Opens the desktop application."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Vue desktop webview",
-          "what": "The app transitions from its splash screen to the desktop shell."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Desktop user",
-          "to": "Wails native host",
-          "kind": "attiva",
-          "data": "create native application",
-          "cite": "main.go:30",
-          "has": "func main()"
-        },
-        {
-          "from": "Wails native host",
-          "to": "Wails desktop runtime",
-          "kind": "chiama",
-          "data": "initialize native webview",
-          "cite": "main.go:40",
-          "has": "wails.Run"
-        },
-        {
-          "from": "Wails desktop runtime",
-          "to": "Vue desktop webview",
-          "kind": "trasferisce",
-          "data": "embedded frontend assets",
-          "cite": "main.go:78",
-          "has": "Assets:     assets"
-        },
-        {
-          "from": "Vue desktop webview",
-          "to": "Webview bootstrap",
-          "kind": "chiama",
-          "data": "bootstrap the UI",
-          "cite": "frontend/src/App.vue:6",
-          "has": "useAppBootstrap()"
-        },
-        {
-          "from": "Webview bootstrap",
-          "to": "Appearance and application settings",
-          "kind": "chiama",
-          "data": "load app settings alongside the other stores",
-          "cite": "frontend/src/hooks/useAppBootstrap.ts:34",
-          "has": "appSettings.setupAppSettings()"
-        },
-        {
-          "from": "Webview bootstrap",
-          "to": "Vue desktop webview",
-          "kind": "trasferisce",
-          "data": "splash completion",
-          "cite": "frontend/src/hooks/useAppBootstrap.ts:59",
-          "has": "loading.value = false"
-        }
-      ]
+     "at": "main.go:77",
+     "has": "AssetServer"
     },
     {
-      "name": "Navigate desktop views",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Desktop user",
-        "Vue desktop webview",
-        "Desktop shell and navigation"
-      ],
-      "entries": [
-        {
-          "node": "Desktop user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Selects a view using the desktop navigation."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Vue desktop webview",
-          "what": "The selected component appears under the kept-alive route view."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Desktop user",
-          "to": "Desktop shell and navigation",
-          "kind": "attiva",
-          "data": "navigation control",
-          "cite": "frontend/src/components/_common/AppShell.vue:20",
-          "has": "<NavigationBar"
-        },
-        {
-          "from": "Desktop shell and navigation",
-          "to": "Vue desktop webview",
-          "kind": "trasferisce",
-          "data": "selected local route component",
-          "cite": "frontend/src/components/_common/AppShell.vue:25",
-          "has": "<RouterView"
-        }
-      ]
-    },
-    {
-      "name": "Read and persist application appearance settings",
-      "area": "dati dell'utente",
-      "types": [
-        "dati"
-      ],
-      "nodes": [
-        "Desktop user",
-        "Local UI settings",
-        "Appearance and application settings",
-        "Local settings file bridge"
-      ],
-      "entries": [
-        {
-          "node": "Desktop user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Adjusts appearance settings in the application."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Local UI settings",
-          "what": "The application settings YAML is updated locally."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Desktop user",
-          "to": "Appearance and application settings",
-          "kind": "attiva",
-          "data": "appearance choices",
-          "cite": "frontend/src/stores/appSettings.ts:219",
-          "has": "applyAppSettings.theme"
-        },
-        {
-          "from": "Local UI settings",
-          "to": "Local settings file bridge",
-          "kind": "legge",
-          "data": "saved UI settings",
-          "cite": "bridge/io.go:94",
-          "has": "os.Open(fullPath)"
-        },
-        {
-          "from": "Local settings file bridge",
-          "to": "Appearance and application settings",
-          "kind": "trasferisce",
-          "data": "load saved settings before editing",
-          "cite": "frontend/src/stores/appSettings.ts:135",
-          "has": "ignoredError(ReadFile, UserFilePath)"
-        },
-        {
-          "from": "Appearance and application settings",
-          "to": "Local settings file bridge",
-          "kind": "chiama",
-          "data": "debounced YAML save",
-          "cite": "frontend/src/stores/appSettings.ts:131",
-          "has": "WriteFile(UserFilePath, config)"
-        },
-        {
-          "from": "Local settings file bridge",
-          "to": "Local UI settings",
-          "kind": "scrive",
-          "data": "save settings file",
-          "cite": "bridge/io.go:81",
-          "has": "file.WriteAt(data, start)"
-        }
-      ]
-    },
-    {
-      "name": "Handle closing the window",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Desktop user",
-        "Wails desktop runtime",
-        "Wails native host",
-        "Desktop shell and navigation",
-        "Appearance and application settings"
-      ],
-      "entries": [
-        {
-          "node": "Desktop user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Closes the desktop window."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Wails desktop runtime",
-          "what": "The frontend chooses to hide the window or exit according to its setting."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Desktop user",
-          "to": "Wails native host",
-          "kind": "attiva",
-          "data": "close request",
-          "cite": "main.go:99",
-          "has": "OnBeforeClose:"
-        },
-        {
-          "from": "Wails native host",
-          "to": "Desktop shell and navigation",
-          "kind": "trasferisce",
-          "data": "before-exit event",
-          "cite": "main.go:105",
-          "has": "\"onBeforeExitApp\""
-        },
-        {
-          "from": "Appearance and application settings",
-          "to": "Desktop shell and navigation",
-          "kind": "legge",
-          "data": "reads exitOnClose preference",
-          "cite": "frontend/src/hooks/useAppLifecycle.ts:46",
-          "has": "appSettings.app.exitOnClose"
-        },
-        {
-          "from": "Desktop shell and navigation",
-          "to": "Wails desktop runtime",
-          "kind": "chiama",
-          "data": "hide the window when keeping the app active",
-          "cite": "frontend/src/hooks/useAppLifecycle.ts:51",
-          "has": "WindowHide()"
-        },
-        {
-          "from": "Desktop shell and navigation",
-          "to": "Wails native host",
-          "kind": "chiama",
-          "data": "request exit when enabled",
-          "cite": "frontend/src/hooks/useAppLifecycle.ts:47",
-          "has": "exitApp()"
-        }
-      ]
-    },
-    {
-      "name": "Open the main window from the system tray",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Desktop user",
-        "Vue desktop webview",
-        "Operating system tray",
-        "System tray lifecycle",
-        "Wails native host"
-      ],
-      "entries": [
-        {
-          "node": "Desktop user",
-          "kind": "controllo dell'interfaccia",
-          "what": "Selects Show from the native tray menu."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Vue desktop webview",
-          "what": "The main desktop window is shown."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Desktop user",
-          "to": "Operating system tray",
-          "kind": "attiva",
-          "data": "tray menu interaction",
-          "cite": "bridge/tray.go:16",
-          "has": "menu.ShowMenu()"
-        },
-        {
-          "from": "Operating system tray",
-          "to": "System tray lifecycle",
-          "kind": "trasferisce",
-          "data": "registered Show callback",
-          "cite": "bridge/tray.go:31",
-          "has": "addClickMenuItem(\"Show\""
-        },
-        {
-          "from": "System tray lifecycle",
-          "to": "Wails native host",
-          "kind": "chiama",
-          "data": "show window",
-          "cite": "bridge/tray.go:31",
-          "has": "a.ShowMainWindow()"
-        },
-        {
-          "from": "Wails native host",
-          "to": "Vue desktop webview",
-          "kind": "trasferisce",
-          "data": "show the existing main window",
-          "cite": "bridge/bridge.go:149",
-          "has": "runtime.WindowShow(a.Ctx)"
-        }
-      ]
-    },
-    {
-      "name": "Build frontend assets and native release packages",
-      "area": "esercizio",
-      "types": [
-        "devops"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Frontend and package build",
-        "Vue desktop webview",
-        "Wails native host"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Runs on a matching release tag."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Frontend and package build",
-          "what": "Windows, macOS and Linux jobs produce separate packages from the shared renderer assets."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Frontend and package build",
-          "kind": "attiva",
-          "data": "tag build and release job",
-          "cite": ".github/workflows/release.yml:6",
-          "has": "- \"v*\""
-        },
-        {
-          "from": "Frontend and package build",
-          "to": "Vue desktop webview",
-          "kind": "chiama",
-          "data": "compile renderer assets",
-          "cite": ".github/workflows/release.yml:32",
-          "has": "pnpm build-only"
-        },
-        {
-          "from": "Vue desktop webview",
-          "to": "Frontend and package build",
-          "kind": "trasferisce",
-          "data": "transfer frontend-dist artifact",
-          "cite": ".github/workflows/release.yml:52",
-          "has": "name: frontend-dist"
-        },
-        {
-          "from": "Frontend and package build",
-          "to": "Wails native host",
-          "kind": "chiama",
-          "data": "package platform Wails builds",
-          "cite": ".github/workflows/release.yml:107",
-          "has": "wails build"
-        },
-        {
-          "from": "Frontend and package build",
-          "to": "Github Actions",
-          "kind": "trasferisce",
-          "data": "upload native package output",
-          "cite": ".github/workflows/release.yml:78",
-          "has": "path: build/bin/*.zip"
-        }
-      ]
+     "at": "main.go:108",
+     "has": "Bind: []any"
     }
-  ],
-  "areas": [
+   ],
+   "members": [
+    "main.go",
+    "bridge/bridge.go",
+    "wails.json"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Vue desktop webview",
+   "type": "schermata",
+   "what": "Renders and initializes the Vue application inside the desktop webview.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
+     "at": "frontend/src/main.ts:24",
+     "has": "app.mount('#app')"
     },
     {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": true
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "frontend/src/App.vue:20",
+     "has": "<AppShell v-else"
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "frontend/src/main.ts",
+    "frontend/src/App.vue"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Webview bootstrap",
+   "type": "funzionalità",
+   "what": "Initializes local UI stores before switching from the splash to the app shell.",
+   "proof": [
     {
-      "path": ".",
-      "manifest": "go.mod",
-      "kind": "go-module"
+     "at": "frontend/src/hooks/useAppBootstrap.ts:34",
+     "has": "appSettings.setupAppSettings()"
     },
     {
-      "path": "frontend",
-      "manifest": "frontend/package.json",
-      "kind": "npm-package"
+     "at": "frontend/src/hooks/useAppBootstrap.ts:59",
+     "has": "loading.value = false"
     }
-  ],
-  "gaps": [
+   ],
+   "members": [
+    "frontend/src/hooks/useAppBootstrap.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Desktop shell and navigation",
+   "type": "funzionalità",
+   "what": "Routes between desktop views in the webview and hosts shared overlays.",
+   "proof": [
     {
-      "what": "Optional external core runtime behavior",
-      "why": "This case covers the desktop lifecycle, local UI state, generic bridge wiring and packaging. External core behavior depends on separately installed software."
+     "at": "frontend/src/components/_common/AppShell.vue:25",
+     "has": "<RouterView"
     },
     {
-      "what": "Platform display behavior",
-      "why": "Webview availability and tray behavior depend on the target operating system. The checkout records code paths and build stages."
+     "at": "frontend/src/router/index.ts:6",
+     "has": "createWebHashHistory"
     }
-  ]
+   ],
+   "members": [
+    "frontend/src/components/_common/AppShell.vue",
+    "frontend/src/router",
+    "frontend/src/hooks/useAppLifecycle.ts"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Appearance and application settings",
+   "type": "funzionalità",
+   "what": "Loads and saves application settings, and applies appearance options in the webview.",
+   "proof": [
+    {
+     "at": "frontend/src/stores/appSettings.ts:131",
+     "has": "WriteFile(UserFilePath, config)"
+    },
+    {
+     "at": "frontend/src/stores/appSettings.ts:219",
+     "has": "applyAppSettings.theme"
+    }
+   ],
+   "members": [
+    "frontend/src/stores/appSettings.ts",
+    "frontend/src/views/SettingsView"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Local settings file bridge",
+   "type": "funzionalità",
+   "what": "Transports the app settings reads and writes between Vue and Go.",
+   "proof": [
+    {
+     "at": "frontend/src/bridge/io.ts:9",
+     "has": "Bridge.WriteFile"
+    },
+    {
+     "at": "frontend/src/bridge/io.ts:21",
+     "has": "Bridge.ReadFile"
+    },
+    {
+     "at": "bridge/io.go:81",
+     "has": "file.WriteAt(data, start)"
+    }
+   ],
+   "members": [
+    "frontend/src/bridge/io.ts",
+    "bridge/io.go"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "System tray lifecycle",
+   "type": "funzionalità",
+   "what": "Creates the system tray and exposes show and exit menu actions.",
+   "proof": [
+    {
+     "at": "bridge/tray.go:12",
+     "has": "systray.RunWithExternalLoop"
+    },
+    {
+     "at": "bridge/tray.go:33",
+     "has": "addClickMenuItem(\"Exit\""
+    }
+   ],
+   "members": [
+    "bridge/tray.go"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Frontend and package build",
+   "type": "altro",
+   "what": "Builds and packages platform binaries from common frontend artifacts.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:32",
+     "has": "pnpm build-only"
+    },
+    {
+     "at": ".github/workflows/release.yml:64",
+     "has": "wails build"
+    },
+    {
+     "at": ".github/workflows/release.yml:156",
+     "has": "webkit2_41"
+    }
+   ],
+   "members": [
+    ".github/workflows/release.yml",
+    ".github/workflows/rolling-release.yml",
+    "build",
+    "frontend/package.json"
+   ],
+   "inside": "GUI for SingBox"
+  },
+  {
+   "name": "Desktop user",
+   "type": "attore",
+   "what": "Interacts with desktop navigation, preferences, close behavior and tray actions.",
+   "proof": [
+    {
+     "at": "bridge/tray.go:31",
+     "has": "addClickMenuItem(\"Show\""
+    },
+    {
+     "at": "frontend/src/router/routes.ts:67",
+     "has": "'/settings'"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "bridge/tray.go:31",
+    "frontend/src/router/routes.ts:67"
+   ]
+  },
+  {
+   "name": "Wails desktop runtime",
+   "type": "servizio o API",
+   "what": "Wails native host provides webview, event, window and notification lifecycle APIs.",
+   "proof": [
+    {
+     "at": "main.go:40",
+     "has": "wails.Run"
+    },
+    {
+     "at": "main.go:96",
+     "has": "runtime.InitializeNotifications"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "main.go:40",
+    "main.go:96"
+   ],
+   "family": "provider",
+   "role": "native window and webview runtime",
+   "mode": "local Wails API"
+  },
+  {
+   "name": "Operating system tray",
+   "type": "servizio o API",
+   "what": "Native desktop tray integrates the application's icon and menu callbacks.",
+   "proof": [
+    {
+     "at": "bridge/tray.go:13",
+     "has": "systray.SetIcon"
+    },
+    {
+     "at": "bridge/tray.go:26",
+     "has": "systray.AddMenuItem"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "bridge/tray.go:13",
+    "bridge/tray.go:26"
+   ],
+   "family": "provider",
+   "role": "system tray menu and icon",
+   "mode": "local platform API via systray"
+  },
+  {
+   "name": "Local UI settings",
+   "type": "filesystem",
+   "what": "App-local YAML settings store under the selected data directory.",
+   "proof": [
+    {
+     "at": "frontend/src/constant/app.ts:18",
+     "has": "UserFilePath"
+    },
+    {
+     "at": "bridge/bridge.go:59",
+     "has": "initDataDir"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "frontend/src/constant/app.ts:18",
+    "bridge/bridge.go:59"
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs release build stages and carries the shared frontend artifact between jobs.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:33",
+     "has": "actions/upload-artifact"
+    },
+    {
+     "at": ".github/workflows/release.yml:50",
+     "has": "actions/download-artifact"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release.yml:33",
+    ".github/workflows/release.yml:50"
+   ],
+   "family": "provider",
+   "registry": "github.actions",
+   "role": "release packaging and shared artifacts",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Start and initialize the application webview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Vue desktop webview",
+    "Wails native host",
+    "Wails desktop runtime",
+    "Webview bootstrap",
+    "Appearance and application settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "avvio di un processo",
+     "what": "Opens the desktop application."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vue desktop webview",
+     "what": "The app transitions from its splash screen to the desktop shell."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Wails native host",
+     "kind": "attiva",
+     "data": "create native application",
+     "cite": "main.go:30",
+     "has": "func main()"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Wails desktop runtime",
+     "kind": "chiama",
+     "data": "initialize native webview",
+     "cite": "main.go:40",
+     "has": "wails.Run"
+    },
+    {
+     "from": "Wails desktop runtime",
+     "to": "Vue desktop webview",
+     "kind": "trasferisce",
+     "data": "embedded frontend assets",
+     "cite": "main.go:78",
+     "has": "Assets:     assets"
+    },
+    {
+     "from": "Vue desktop webview",
+     "to": "Webview bootstrap",
+     "kind": "chiama",
+     "data": "bootstrap the UI",
+     "cite": "frontend/src/App.vue:6",
+     "has": "useAppBootstrap()"
+    },
+    {
+     "from": "Webview bootstrap",
+     "to": "Appearance and application settings",
+     "kind": "chiama",
+     "data": "load app settings alongside the other stores",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:34",
+     "has": "appSettings.setupAppSettings()"
+    },
+    {
+     "from": "Webview bootstrap",
+     "to": "Vue desktop webview",
+     "kind": "trasferisce",
+     "data": "splash completion",
+     "cite": "frontend/src/hooks/useAppBootstrap.ts:59",
+     "has": "loading.value = false"
+    }
+   ]
+  },
+  {
+   "name": "Navigate desktop views",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Vue desktop webview",
+    "Desktop shell and navigation"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects a view using the desktop navigation."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vue desktop webview",
+     "what": "The selected component appears under the kept-alive route view."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop shell and navigation",
+     "kind": "attiva",
+     "data": "navigation control",
+     "cite": "frontend/src/components/_common/AppShell.vue:20",
+     "has": "<NavigationBar"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Vue desktop webview",
+     "kind": "trasferisce",
+     "data": "selected local route component",
+     "cite": "frontend/src/components/_common/AppShell.vue:25",
+     "has": "<RouterView"
+    }
+   ]
+  },
+  {
+   "name": "Read and persist application appearance settings",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Local UI settings",
+    "Appearance and application settings",
+    "Local settings file bridge"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Adjusts appearance settings in the application."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local UI settings",
+     "what": "The application settings YAML is updated locally."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Appearance and application settings",
+     "kind": "attiva",
+     "data": "appearance choices",
+     "cite": "frontend/src/stores/appSettings.ts:219",
+     "has": "applyAppSettings.theme"
+    },
+    {
+     "from": "Local UI settings",
+     "to": "Local settings file bridge",
+     "kind": "legge",
+     "data": "saved UI settings",
+     "cite": "bridge/io.go:94",
+     "has": "os.Open(fullPath)"
+    },
+    {
+     "from": "Local settings file bridge",
+     "to": "Appearance and application settings",
+     "kind": "trasferisce",
+     "data": "load saved settings before editing",
+     "cite": "frontend/src/stores/appSettings.ts:135",
+     "has": "ignoredError(ReadFile, UserFilePath)"
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Local settings file bridge",
+     "kind": "chiama",
+     "data": "debounced YAML save",
+     "cite": "frontend/src/stores/appSettings.ts:131",
+     "has": "WriteFile(UserFilePath, config)"
+    },
+    {
+     "from": "Local settings file bridge",
+     "to": "Local UI settings",
+     "kind": "scrive",
+     "data": "save settings file",
+     "cite": "bridge/io.go:81",
+     "has": "file.WriteAt(data, start)"
+    }
+   ]
+  },
+  {
+   "name": "Handle closing the window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Wails desktop runtime",
+    "Wails native host",
+    "Desktop shell and navigation",
+    "Appearance and application settings"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Closes the desktop window."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wails desktop runtime",
+     "what": "The frontend chooses to hide the window or exit according to its setting."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Wails native host",
+     "kind": "attiva",
+     "data": "close request",
+     "cite": "main.go:99",
+     "has": "OnBeforeClose:"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Desktop shell and navigation",
+     "kind": "trasferisce",
+     "data": "before-exit event",
+     "cite": "main.go:105",
+     "has": "\"onBeforeExitApp\""
+    },
+    {
+     "from": "Appearance and application settings",
+     "to": "Desktop shell and navigation",
+     "kind": "legge",
+     "data": "reads exitOnClose preference",
+     "cite": "frontend/src/hooks/useAppLifecycle.ts:46",
+     "has": "appSettings.app.exitOnClose"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Wails desktop runtime",
+     "kind": "chiama",
+     "data": "hide the window when keeping the app active",
+     "cite": "frontend/src/hooks/useAppLifecycle.ts:51",
+     "has": "WindowHide()"
+    },
+    {
+     "from": "Desktop shell and navigation",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "request exit when enabled",
+     "cite": "frontend/src/hooks/useAppLifecycle.ts:47",
+     "has": "exitApp()"
+    }
+   ]
+  },
+  {
+   "name": "Open the main window from the system tray",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Vue desktop webview",
+    "Operating system tray",
+    "System tray lifecycle",
+    "Wails native host"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects Show from the native tray menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vue desktop webview",
+     "what": "The main desktop window is shown."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Operating system tray",
+     "kind": "attiva",
+     "data": "tray menu interaction",
+     "cite": "bridge/tray.go:16",
+     "has": "menu.ShowMenu()"
+    },
+    {
+     "from": "Operating system tray",
+     "to": "System tray lifecycle",
+     "kind": "trasferisce",
+     "data": "registered Show callback",
+     "cite": "bridge/tray.go:31",
+     "has": "addClickMenuItem(\"Show\""
+    },
+    {
+     "from": "System tray lifecycle",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "show window",
+     "cite": "bridge/tray.go:31",
+     "has": "a.ShowMainWindow()"
+    },
+    {
+     "from": "Wails native host",
+     "to": "Vue desktop webview",
+     "kind": "trasferisce",
+     "data": "show the existing main window",
+     "cite": "bridge/bridge.go:149",
+     "has": "runtime.WindowShow(a.Ctx)"
+    }
+   ]
+  },
+  {
+   "name": "Build frontend assets and native release packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Frontend and package build",
+    "Vue desktop webview",
+    "Wails native host"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Runs on a matching release tag."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Frontend and package build",
+     "what": "Windows, macOS and Linux jobs produce separate packages from the shared renderer assets."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Frontend and package build",
+     "kind": "attiva",
+     "data": "tag build and release job",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "- \"v*\""
+    },
+    {
+     "from": "Frontend and package build",
+     "to": "Vue desktop webview",
+     "kind": "chiama",
+     "data": "compile renderer assets",
+     "cite": ".github/workflows/release.yml:32",
+     "has": "pnpm build-only"
+    },
+    {
+     "from": "Vue desktop webview",
+     "to": "Frontend and package build",
+     "kind": "trasferisce",
+     "data": "transfer frontend-dist artifact",
+     "cite": ".github/workflows/release.yml:52",
+     "has": "name: frontend-dist"
+    },
+    {
+     "from": "Frontend and package build",
+     "to": "Wails native host",
+     "kind": "chiama",
+     "data": "package platform Wails builds",
+     "cite": ".github/workflows/release.yml:107",
+     "has": "wails build"
+    },
+    {
+     "from": "Frontend and package build",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "upload native package output",
+     "cite": ".github/workflows/release.yml:78",
+     "has": "path: build/bin/*.zip"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "go.mod",
+   "kind": "go-module"
+  },
+  {
+   "path": "frontend",
+   "manifest": "frontend/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Optional external core runtime behavior",
+   "why": "This case covers the desktop lifecycle, local UI state, generic bridge wiring and packaging. External core behavior depends on separately installed software."
+  },
+  {
+   "what": "Platform display behavior",
+   "why": "Webview availability and tray behavior depend on the target operating system. The checkout records code paths and build stages."
+  }
+ ]
 }

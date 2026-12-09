@@ -7,6 +7,7 @@ remain visible, while unrelated callable bodies are not silently read in depth.
 import builtins
 import copy
 import hashlib
+import io
 import json
 import os
 import re
@@ -15,15 +16,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
 
+import fake_secretlint  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import source_reader  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
@@ -949,6 +955,34 @@ class SourceGraphTests(unittest.TestCase):
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("--hops", invalid.stderr)
 
+    def test_cli_masks_secrets_and_withholds_fail_closed_when_secretlint_fails(self):
+        fake_key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+        write(self.root, "leak.py", f'KEY = """{fake_key}"""\ndef read_it():\n    return KEY\n')
+        manifest_path = self.root / "manifest-secret.json"
+        manifest_path.write_text(json.dumps(read_manifest(self.root)), encoding="utf-8")
+        program = fake_secretlint.install(self.root / ".fake-secretlint")
+
+        with mock.patch.object(secret_mask, "executable", lambda: program):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("MIIB0gIBAAJBAKj3", out.getvalue())
+        packet = json.loads(out.getvalue())
+        self.assertEqual(packet["masked_secrets"], 1)
+        self.assertIn("*****", packet["files"][0]["blocks"][0]["source"])
+
+        with mock.patch.object(secret_mask, "executable", lambda: program), \
+                mock.patch.dict(os.environ, {"FAKE_SECRETLINT": "fail"}):
+            failed_out = io.StringIO()
+            with redirect_stdout(failed_out):
+                failed_code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
+        self.assertEqual(failed_code, 1)
+        self.assertEqual(json.loads(failed_out.getvalue()), {
+            "status": "withheld", "error": secret_mask.UNAVAILABLE,
+        })
+        self.assertNotIn("read_it", failed_out.getvalue())
+
     def test_inventoried_alias_config_resolves_imports_and_changed_config_requires_refresh(self):
         write(self.root, "lib/core.ts", "export function save() { return 7; }\n")
         write(self.root, "app.ts", 'import { save } from "@app/core";\nsave();\n')
@@ -978,6 +1012,25 @@ class SourceGraphTests(unittest.TestCase):
 
         self.assertNotIn({"source": "app.ts", "target": "lib/core.ts"}, before["imports"])
         self.assertEqual(after, before)
+
+    def test_graph_packet_never_opens_suspect_file_through_symlink_or_gitignore(self):
+        write(self.root, "sub/my_secret.py", "def helper():\n    return 1\n")
+        self.manifest = read_manifest(self.root)
+        outside = Path(tempfile.mkdtemp(prefix="xray-outside-"))
+        self.addCleanup(lambda: shutil.rmtree(outside, ignore_errors=True))
+        ext_file = write(outside, "my_secret.py", "TOKEN = 'ghp_9f8e7d6c5b4a3210fedcba9876543210abcd'\n")
+        shutil.rmtree(self.root / "sub")
+        try:
+            os.symlink(outside, self.root / "sub", target_is_directory=True)
+        except OSError:
+            self.skipTest("directory symlinks unavailable on this host")
+        linked = self.root / "sub" / "my_secret.py"
+        with source_must_not_open([linked, ext_file]):
+            packet = self.graph(["leaf.py"])
+        self.assertEqual(packet["coverage"]["sub/my_secret.py"]["status"], "excluded")
+        with source_must_not_open([linked, ext_file]):
+            with self.assertRaises(ValueError):
+                self.graph(["sub/my_secret.py"])
 
 
 if __name__ == "__main__":

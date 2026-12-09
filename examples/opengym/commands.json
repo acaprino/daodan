@@ -364,9 +364,7 @@
     {
       "kind": "prepares",
       "unit": ".",
-      "targets": [
-        "website"
-      ],
+      "targets": [],
       "root": ".",
       "argv": [
         "node",
@@ -2196,28 +2194,6 @@
       ],
       "why": "Wrangler's local dev subcommand runs the Worker declared in cloudflare/wrangler.jsonc.",
       "what": "Starts the Cloudflare failover Worker locally via Wrangler dev.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "website",
-      "interface": "Marketing and docs website",
-      "surface": "web",
-      "root": "website",
-      "argv": [
-        "python3",
-        "-m",
-        "http.server",
-        "8000"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": 8000,
-      "rests_on": [
-        "website/index.html:1"
-      ],
-      "why": "website/ holds plain static HTML, CSS, JS, and images with no build step or dev server configured.",
-      "what": "Serves the static marketing and API documentation website locally on port 8000.",
       "in_daodan": "not measured"
     },
     {
@@ -5223,24 +5199,6 @@
       "unit": "cloudflare",
       "what": "No debug command declared for the Cloudflare Worker.",
       "why": "The Worker runs in Wrangler's workerd runtime without a declared attach configuration."
-    },
-    {
-      "class": "no_tests",
-      "unit": "website",
-      "what": "Marketing and docs website has no automated test suite.",
-      "why": "website/ contains static HTML, CSS, JS, and images (with website/api.html checked by root scripts/build-api-docs.mjs --check)."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "website",
-      "what": "Marketing and docs website has no automated UI tests.",
-      "why": "No browser test runner targets website/."
-    },
-    {
-      "class": "no_debug",
-      "unit": "website",
-      "what": "No debug command for the static marketing website.",
-      "why": "website/ is static files with no server-side runtime."
     },
     {
       "class": "other_kind",

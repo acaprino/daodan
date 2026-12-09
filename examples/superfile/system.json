@@ -1,301 +1,318 @@
 {
-  "case": "superfile",
-  "root": "superfile",
-  "scope": "sistema",
-  "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "superfile",
+ "root": "superfile",
+ "scope": "sistema",
+ "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Superfile",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Modern terminal file manager, CI checks, and documentation site.",
+   "proof": [
     {
-      "name": "Terminal user",
-      "type": "attore",
-      "what": "Starts the file manager and chooses a directory.",
-      "proof": [
-        {
-          "at": "website/src/content/docs/reference/cli.md:18",
-          "has": "spf ~/projects /tmp"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Superfile TUI",
-      "type": "applicazione",
-      "what": "Launches the Bubble Tea file manager.",
-      "proof": [
-        {
-          "at": "src/cmd/main.go:164",
-          "has": "tea.NewProgram("
-        }
-      ],
-      "members": [
-        "main.go",
-        "src/cmd"
-      ]
-    },
-    {
-      "name": "File manager model",
-      "type": "funzionalità",
-      "what": "Handles terminal messages and updates file panel state.",
-      "proof": [
-        {
-          "at": "src/internal/model.go:125",
-          "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
-        }
-      ],
-      "inside": "Superfile TUI",
-      "members": [
-        "src/internal/model.go"
-      ]
-    },
-    {
-      "name": "Directory panel",
-      "type": "funzionalità",
-      "what": "Resolves the current directory and refreshes visible entries.",
-      "proof": [
-        {
-          "at": "src/internal/ui/filepanel/get_elements.go:18",
-          "has": "os.ReadDir(m.Location)"
-        }
-      ],
-      "inside": "Superfile TUI",
-      "members": [
-        "src/internal/ui/filepanel",
-        "src/internal/ui/filemodel"
-      ]
-    },
-    {
-      "name": "Local filesystem",
-      "type": "filesystem",
-      "what": "Provides files and directories for the current panel.",
-      "proof": [
-        {
-          "at": "src/internal/ui/filepanel/get_elements.go:18",
-          "has": "os.ReadDir(m.Location)"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Interactive terminal",
-      "type": "dispositivo",
-      "what": "Displays file panels and supplies input.",
-      "proof": [
-        {
-          "at": "src/internal/model.go:600",
-          "has": "m.fileModel.Render()"
-        }
-      ],
-      "position": "external"
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "what": "Runs workflow tasks on repository events.",
-      "proof": [
-        {
-          "at": ".github/workflows/superfile-build-test.yml:55",
-          "has": "go test -v ./..."
-        }
-      ],
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "continuous integration",
-      "mode": "repository events"
-    },
-    {
-      "name": "Go CI checks",
-      "type": "altro",
-      "what": "Builds and tests Go packages on Linux, macOS and Windows.",
-      "proof": [
-        {
-          "at": ".github/workflows/superfile-build-test.yml:55",
-          "has": "go test -v ./..."
-        }
-      ],
-      "members": [
-        ".github/workflows/superfile-build-test.yml"
-      ]
-    },
-    {
-      "name": "Documentation website",
-      "type": "applicazione",
-      "what": "Serves the separate Astro documentation.",
-      "proof": [
-        {
-          "at": "website/README.md:12",
-          "has": "pnpm dev"
-        }
-      ],
-      "members": [
-        "website"
-      ]
+     "at": "src/cmd/main.go:164",
+     "has": "tea.NewProgram("
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Terminal user",
+   "type": "attore",
+   "what": "Starts the file manager and chooses a directory.",
+   "proof": [
     {
-      "name": "Browse a local directory",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Terminal user",
-        "Superfile TUI",
-        "File manager model",
-        "Directory panel",
-        "Local filesystem",
-        "Interactive terminal"
-      ],
-      "entries": [
-        {
-          "node": "Terminal user",
-          "kind": "comando",
-          "what": "Opens the TUI and navigates to a directory."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Terminal user",
-          "to": "Superfile TUI",
-          "kind": "attiva",
-          "data": "Starts spf with an optional directory",
-          "cite": "website/src/content/docs/reference/cli.md:18",
-          "has": "spf ~/projects /tmp"
-        },
-        {
-          "from": "Superfile TUI",
-          "to": "File manager model",
-          "kind": "chiama",
-          "data": "Initialize and run Bubble Tea model",
-          "cite": "src/cmd/main.go:164",
-          "has": "tea.NewProgram("
-        },
-        {
-          "from": "File manager model",
-          "to": "Directory panel",
-          "kind": "chiama",
-          "data": "Open the selected directory",
-          "cite": "src/internal/model.go:470",
-          "has": "panel.UpdateCurrentFilePanelDir(path)"
-        },
-        {
-          "from": "Local filesystem",
-          "to": "Directory panel",
-          "kind": "legge",
-          "data": "Directory entries",
-          "cite": "src/internal/ui/filepanel/get_elements.go:18",
-          "has": "os.ReadDir(m.Location)"
-        },
-        {
-          "from": "Directory panel",
-          "to": "File manager model",
-          "kind": "trasferisce",
-          "data": "Refreshed panel entries",
-          "cite": "src/internal/model.go:125",
-          "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
-        },
-        {
-          "from": "File manager model",
-          "to": "Interactive terminal",
-          "kind": "scrive",
-          "data": "Rendered file panel",
-          "cite": "src/internal/model.go:600",
-          "has": "m.fileModel.Render()"
-        }
-      ],
-      "effects": [
-        {
-          "node": "Interactive terminal",
-          "what": "Shows the current directory contents."
-        }
-      ]
-    },
-    {
-      "name": "Run Go tests in CI",
-      "area": "esercizio",
-      "types": [
-        "operativo"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Go CI checks"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "comando",
-          "what": "A repository event starts the Go CI workflow."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Go CI checks",
-          "kind": "attiva",
-          "data": "Run the declared Go test command",
-          "cite": ".github/workflows/superfile-build-test.yml:55",
-          "has": "go test -v ./..."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Go CI checks",
-          "what": "Runs the Go package tests on the matrix hosts."
-        }
-      ]
+     "at": "website/src/content/docs/reference/cli.md:18",
+     "has": "spf ~/projects /tmp"
     }
-  ],
-  "areas": [
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Superfile TUI",
+   "type": "applicazione",
+   "what": "Launches the Bubble Tea file manager.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": false
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": false
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "src/cmd/main.go:164",
+     "has": "tea.NewProgram("
     }
-  ],
-  "packages": [
+   ],
+   "members": [
+    "main.go",
+    "src/cmd"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "File manager model",
+   "type": "funzionalità",
+   "what": "Handles terminal messages and updates file panel state.",
+   "proof": [
     {
-      "name": "github.com/yorukot/superfile",
-      "path": ".",
-      "manifest": "go.mod"
+     "at": "src/internal/model.go:125",
+     "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
+    }
+   ],
+   "inside": "Superfile TUI",
+   "members": [
+    "src/internal/model.go"
+   ]
+  },
+  {
+   "name": "Directory panel",
+   "type": "funzionalità",
+   "what": "Resolves the current directory and refreshes visible entries.",
+   "proof": [
+    {
+     "at": "src/internal/ui/filepanel/get_elements.go:18",
+     "has": "os.ReadDir(m.Location)"
+    }
+   ],
+   "inside": "Superfile TUI",
+   "members": [
+    "src/internal/ui/filepanel",
+    "src/internal/ui/filemodel"
+   ]
+  },
+  {
+   "name": "Local filesystem",
+   "type": "filesystem",
+   "what": "Provides files and directories for the current panel.",
+   "proof": [
+    {
+     "at": "src/internal/ui/filepanel/get_elements.go:18",
+     "has": "os.ReadDir(m.Location)"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Interactive terminal",
+   "type": "dispositivo",
+   "what": "Displays file panels and supplies input.",
+   "proof": [
+    {
+     "at": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs workflow tasks on repository events.",
+   "proof": [
+    {
+     "at": ".github/workflows/superfile-build-test.yml:55",
+     "has": "go test -v ./..."
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration",
+   "mode": "repository events"
+  },
+  {
+   "name": "Go CI checks",
+   "type": "altro",
+   "what": "Builds and tests Go packages on Linux, macOS and Windows.",
+   "proof": [
+    {
+     "at": ".github/workflows/superfile-build-test.yml:55",
+     "has": "go test -v ./..."
+    }
+   ],
+   "members": [
+    ".github/workflows/superfile-build-test.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Documentation website",
+   "type": "applicazione",
+   "what": "Serves the separate Astro documentation.",
+   "proof": [
+    {
+     "at": "website/README.md:12",
+     "has": "pnpm dev"
+    }
+   ],
+   "members": [
+    "website"
+   ],
+   "inside": "Superfile"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Browse a local directory",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Superfile TUI",
+    "File manager model",
+    "Directory panel",
+    "Local filesystem",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Opens the TUI and navigates to a directory."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Superfile TUI",
+     "kind": "attiva",
+     "data": "Starts spf with an optional directory",
+     "cite": "website/src/content/docs/reference/cli.md:18",
+     "has": "spf ~/projects /tmp"
     },
     {
-      "name": "superfile-website",
-      "path": "website",
-      "manifest": "website/package.json"
-    }
-  ],
-  "gaps": [
+     "from": "Superfile TUI",
+     "to": "File manager model",
+     "kind": "chiama",
+     "data": "Initialize and run Bubble Tea model",
+     "cite": "src/cmd/main.go:164",
+     "has": "tea.NewProgram("
+    },
     {
-      "what": "Representative local directory browsing",
-      "why": "File operations and optional preview tools are available through other handlers. The documentation site builds independently from the TUI."
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "Open the selected directory",
+     "cite": "src/internal/model.go:470",
+     "has": "panel.UpdateCurrentFilePanelDir(path)"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "Directory panel",
+     "kind": "legge",
+     "data": "Directory entries",
+     "cite": "src/internal/ui/filepanel/get_elements.go:18",
+     "has": "os.ReadDir(m.Location)"
+    },
+    {
+     "from": "Directory panel",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Refreshed panel entries",
+     "cite": "src/internal/model.go:125",
+     "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Rendered file panel",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
     }
-  ]
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the current directory contents."
+    }
+   ]
+  },
+  {
+   "name": "Run Go tests in CI",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Go CI checks"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "A repository event starts the Go CI workflow."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Go CI checks",
+     "kind": "attiva",
+     "data": "Run the declared Go test command",
+     "cite": ".github/workflows/superfile-build-test.yml:55",
+     "has": "go test -v ./..."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Go CI checks",
+     "what": "Runs the Go package tests on the matrix hosts."
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "name": "github.com/yorukot/superfile",
+   "path": ".",
+   "manifest": "go.mod"
+  },
+  {
+   "name": "superfile-website",
+   "path": "website",
+   "manifest": "website/package.json"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Representative local directory browsing",
+   "why": "File operations and optional preview tools are available through other handlers. The documentation site builds independently from the TUI."
+  }
+ ]
 }

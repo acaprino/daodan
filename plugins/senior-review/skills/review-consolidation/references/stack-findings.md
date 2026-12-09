@@ -9,8 +9,9 @@ include the evidence supporting that assessment. Never derive confidence from a
 specialist's priority label.
 
 Normalize severity into the review vocabulary (Critical, High, Medium, Low) before
-filtering, sorting or applying gates. No stack specialist exists yet; when one is
-added, declare its native labels and their mapping here before its first dispatch.
+filtering, sorting or applying gates. Active stack specialists (React, TypeScript,
+Python, Tauri, Stripe) emit those labels directly; when a specialist with distinct
+native labels is added, declare its mapping here before its first dispatch.
 
 Preserve the original label in native_severity when the mapping changes it. A
 reviewer can justify a different review severity with concrete user impact and the

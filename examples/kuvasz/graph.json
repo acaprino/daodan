@@ -33,13 +33,15 @@
         "kotlin",
         "detekt",
         "kover",
-        "github-actions",
+        "github.actions",
         "docker",
         "bats"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle project that aggregates the four subprojects, with the image build script, the install script and the CI workflows."
+      "description": "Root Gradle project that aggregates the four subprojects, with the image build script, the install script and the CI workflows.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -87,8 +89,12 @@
         "docker"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "The Kuvasz uptime monitoring server: a Micronaut application that runs the checks, serves the web UI, the REST API and the MCP tools, and sends the notifications."
+      "description": "The Kuvasz uptime monitoring server: a Micronaut application that runs the checks, serves the web UI, the REST API and the MCP tools, and sends the notifications.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": ":model",
@@ -118,8 +124,10 @@
         "kover"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Database model of Kuvasz: the Flyway migrations and the generated jOOQ classes."
+      "description": "Database model of Kuvasz: the Flyway migrations and the generated jOOQ classes.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":shared",
@@ -144,8 +152,10 @@
         "kover"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Code shared by the other subprojects, with the i18n4k translations."
+      "description": "Code shared by the other subprojects, with the i18n4k translations.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":ui",
@@ -183,8 +193,10 @@
         "kover"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Page renderers in kotlinx-html and the browser files (htmx, Alpine.js, Tabler, charts) that the application serves."
+      "description": "Page renderers in kotlinx-html and the browser files (htmx, Alpine.js, Tabler, charts) that the application serves.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -217,8 +229,10 @@
         "katex"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The documentation site of Kuvasz, built with MkDocs Material."
+      "description": "The documentation site of Kuvasz, built with MkDocs Material.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "kbench",
@@ -253,8 +267,10 @@
         "docker-compose"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Capacity benchmark harness for the Kuvasz docker image, run as Python modules from the command line."
+      "description": "Capacity benchmark harness for the Kuvasz docker image, run as Python modules from the command line.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": "kuvasz-uptime",
@@ -282,101 +298,117 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that installs Kuvasz Uptime on Kubernetes."
+      "description": "Helm chart that installs Kuvasz Uptime on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":app",
       "to": ":model",
-      "kind": "build dependency",
-      "at": "app/build.gradle.kts:44"
+      "kind": "build-dependency",
+      "at": "app/build.gradle.kts:44",
+      "via": "build dependency"
     },
     {
       "from": ":app",
       "to": ":shared",
-      "kind": "build dependency",
-      "at": "app/build.gradle.kts:45"
+      "kind": "build-dependency",
+      "at": "app/build.gradle.kts:45",
+      "via": "build dependency"
     },
     {
       "from": ":app",
       "to": ":ui",
-      "kind": "build dependency",
-      "at": "app/build.gradle.kts:46"
+      "kind": "build-dependency",
+      "at": "app/build.gradle.kts:46",
+      "via": "build dependency"
     },
     {
       "from": ":app",
       "to": ":ui",
-      "kind": "copied resources (the public folder, after jsMinify)",
-      "at": "app/build.gradle.kts:346"
+      "kind": "dependency",
+      "at": "app/build.gradle.kts:346",
+      "via": "copied resources (the public folder, after jsMinify)"
     },
     {
       "from": ":app",
       "to": "docs",
-      "kind": "generated file (the OpenAPI document, by kapt)",
-      "at": "app/build.gradle.kts:37"
+      "kind": "http",
+      "at": "app/build.gradle.kts:37",
+      "via": "generated file (the OpenAPI document, by kapt)"
     },
     {
       "from": ":model",
       "to": ":shared",
-      "kind": "build dependency",
-      "at": "model/build.gradle.kts:39"
+      "kind": "build-dependency",
+      "at": "model/build.gradle.kts:39",
+      "via": "build dependency"
     },
     {
       "from": ":ui",
       "to": ":model",
-      "kind": "build dependency",
-      "at": "ui/build.gradle.kts:10"
+      "kind": "build-dependency",
+      "at": "ui/build.gradle.kts:10",
+      "via": "build dependency"
     },
     {
       "from": ":ui",
       "to": ":shared",
-      "kind": "build dependency",
-      "at": "ui/build.gradle.kts:11"
+      "kind": "build-dependency",
+      "at": "ui/build.gradle.kts:11",
+      "via": "build dependency"
     },
     {
       "from": ":ui",
       "to": ":app",
-      "kind": "http (the pages and kuvasz.js in the browser)",
-      "at": "ui/src/main/resources/js/kuvasz.js:194"
+      "kind": "http",
+      "at": "ui/src/main/resources/js/kuvasz.js:194",
+      "via": "http (the pages and kuvasz.js in the browser)"
     },
     {
       "from": "kuvasz",
       "to": ":app",
-      "kind": "coverage aggregation",
-      "at": "build.gradle.kts:47"
+      "kind": "dependency",
+      "at": "build.gradle.kts:47",
+      "via": "coverage aggregation"
     },
     {
       "from": "kuvasz",
       "to": ":model",
-      "kind": "coverage aggregation",
-      "at": "build.gradle.kts:48"
+      "kind": "dependency",
+      "at": "build.gradle.kts:48",
+      "via": "coverage aggregation"
     },
     {
       "from": "kuvasz",
       "to": ":shared",
-      "kind": "coverage aggregation",
-      "at": "build.gradle.kts:49"
+      "kind": "dependency",
+      "at": "build.gradle.kts:49",
+      "via": "coverage aggregation"
     },
     {
       "from": "kbench",
       "to": ":app",
-      "kind": "http to the published image",
+      "kind": "http",
       "at": "benchmark/kbench/stack.py:17",
       "via": "http://127.0.0.1:18080"
     },
     {
       "from": "kbench",
       "to": ":app",
-      "kind": "reads and writes its database tables",
-      "at": "benchmark/kbench/schema.py:1"
+      "kind": "database",
+      "at": "benchmark/kbench/schema.py:1",
+      "via": "reads and writes its database tables"
     },
     {
       "from": "kuvasz-uptime",
       "to": ":app",
-      "kind": "runs the published image",
-      "at": "helm/kuvasz-uptime/templates/deployment.yaml:39"
+      "kind": "launches",
+      "at": "helm/kuvasz-uptime/templates/deployment.yaml:39",
+      "via": "runs the published image"
     }
   ],
   "externals": [
@@ -431,7 +463,7 @@
       ]
     },
     {
-      "registry": "opentelemetry",
+      "registry": null,
       "type": "servizio o API",
       "declared_in": [
         "app/src/main/resources/application.yml:9",
@@ -439,7 +471,8 @@
       ],
       "used_by": [
         "app/src/main/kotlin/com/kuvaszuptime/kuvasz/metrics"
-      ]
+      ],
+      "name": "OpenTelemetry Collector"
     },
     {
       "name": "SMTP",

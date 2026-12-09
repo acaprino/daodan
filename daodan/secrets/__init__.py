@@ -166,8 +166,13 @@ def _match_secret_path(name: str, path: Path | None) -> str | None:
 
 
 def _is_env_example_lower(lowered: str) -> bool:
+    if lowered.startswith(DOTTED_ENV) or lowered.startswith(".flaskenv."):
+        return lowered.rsplit(".", 1)[-1] in ENV_EXAMPLES
+    if lowered.startswith((".env-", ".env_")):
+        tail = lowered[5:].replace("-", ".").replace("_", ".")
+        return tail.rsplit(".", 1)[-1] in ENV_EXAMPLES
     parts = lowered.split(".")
-    return parts[-1] in ENV_EXAMPLES if lowered.startswith(DOTTED_ENV) else any(part in ENV_EXAMPLES for part in parts[:-1])
+    return any(part in ENV_EXAMPLES for part in parts[:-1])
 
 
 def _generated(run: str) -> bool:
@@ -396,15 +401,25 @@ def check() -> list[str]:
         val = data.get(key)
         if not isinstance(val, list) or not val or not all(isinstance(x, str) and x for x in val):
             problems.append(f"{PATH.name}: `{key}` must be a non-empty list of strings")
-    if ENV_PATTERNS != (".env", ".env.*", "*.env"):
-        problems.append(f"ENV_PATTERNS expected ('.env', '.env.*', '*.env'), got {ENV_PATTERNS!r}")
+    expected_env = (".env", ".env.*", ".env-*", ".env_*", ".flaskenv", ".flaskenv.*", "*.env")
+    if ENV_PATTERNS != expected_env:
+        problems.append(f"ENV_PATTERNS expected {expected_env!r}, got {ENV_PATTERNS!r}")
     samples = (
         (".env", "env_secret"),
         (".env.example", "env_example"),
         (".env.example.local", "env_secret"),
+        (".env-prod", "env_secret"),
+        (".env-example", "env_example"),
+        (".env_local", "env_secret"),
+        (".env_example", "env_example"),
+        (".flaskenv", "env_secret"),
+        (".flaskenv.example", "env_example"),
         ("C:.env.local", "env_secret"),
         ("service.env", "env_secret"),
         ("template.env", "env_example"),
+        (".envrc", "secret_file"),
+        ("prod.tfvars", "secret_file"),
+        ("serviceAccountKey.json", "secret_file"),
         ("server.pem", "secret_file"),
         ("id_ecdsa", "secret_file"),
         (".aws/credentials", "secret_file"),

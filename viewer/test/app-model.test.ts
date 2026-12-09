@@ -467,6 +467,26 @@ test('the engine leads back to the step that asked for it, and to none from its 
   assert.equal(now().engineFromStep, false);
 });
 
+test('the plan graph toggles inside Analysis, closes on stage selection and clears without a plan', () => {
+  const { model, sources, now } = setup({}, { ...DEFAULTS, screen: 'graph', analysisStage: 'link_calls', runId: 'r1' });
+  model.start();
+  sources[0].send('app', none);
+  model.togglePlanGraph();
+  assert.equal(now().planGraph, false);  // ignored while no plan exists
+  sources[0].send('app', ready);
+  model.togglePlanGraph();  // from another screen, enters Analysis showing the plan graph
+  assert.deepEqual([now().kept.screen, now().planGraph], ['analysis', true]);
+  model.togglePlanGraph();  // pressed again on Analysis, returns to the active step
+  assert.deepEqual([now().kept.screen, now().planGraph], ['analysis', false]);
+  model.togglePlanGraph();
+  model.selectStage('find_modules');  // selecting a step exits the plan graph
+  assert.deepEqual([now().kept.analysisStage, now().planGraph], ['find_modules', false]);
+  model.togglePlanGraph();
+  assert.equal(now().planGraph, true);
+  sources[0].send('app', none);  // losing the plan clears the view
+  assert.equal(now().planGraph, false);
+});
+
 test('a choice is asked once, and a frame that comes before its answer is of what was before it', async () => {
   let answer: (found: unknown) => void = () => {};
   const { model, sources, now, asked, said } = setup({
@@ -836,6 +856,54 @@ test('the engine is asked each thing once at a time, and is busy with it until i
   assert.deepEqual([now().engineBusy, now().engineSaid, now().engineTone], [[], 'caduto', 'bad']);
 });
 
+test('Vago harnesses and Mukade models load through the engine actions, stay quiet on mount errors, and drop stale model responses', async () => {
+  const harnesses = { available: true, vago: '/tools/vago', installations: [
+    { target: 'claude_code@native', harness: 'claude_code', display: 'Claude Code', name: 'claude_code@native', kind: 'system', bundled: false, status: 'ok', active: true, version: '2.1', executable: '/bin/claude', home: '/h', selectable: true },
+  ], error: null };
+  const models = { ok: true, harness: 'remote', source: 'endpoint', note: null, models: [{ spec: 'gpt-6', efforts: [] }], error: null };
+  let harnessReply: unknown = fails(503, 'occupato');
+  const { model, now, asked } = setup({
+    '/api/app/engine/harnesses': () => harnessReply,
+    '/api/app/engine/models': () => models,
+  });
+  await model.loadHarnesses(false);
+  assert.deepEqual([now().harnesses, now().engineSaid, now().engineTone], [null, '', '']);
+  harnessReply = harnesses;
+  await model.loadHarnesses(true);
+  assert.deepEqual([now().harnesses, asked('/api/app/engine/harnesses').at(-1)!.query.get('refresh'), now().engineSaid], [
+    harnesses, '1', 'Trovata 1 installazione utilizzabile.',
+  ]);
+  model.editEngine({ engine: 'remote', base_url: 'https://api.test/v1', protocol: 'anthropic', model: 'm' });
+  await model.loadModels();
+  assert.deepEqual([now().models, now().engineSaid, asked('/api/app/engine/models')[0].body], [models, 'Trovato 1 modello.', {
+    engine: 'remote', base_url: 'https://api.test/v1', model: 'm', protocol: 'anthropic',
+  }]);
+  // Editing endpoint invalidates cached models, clears busy lock immediately, allows a second loadModels, and discards stale responses
+  const settles: ((value: unknown) => void)[] = [];
+  const { model: racing, now: racingNow, asked: racingAsked } = setup({
+    '/api/app/engine/models': () => new Promise(resolve => { settles.push(resolve); }),
+    '/api/app/engine': () => ({ engine: 'claude', engines: ['claude', 'openai'] }),
+  });
+  racing.editEngine({ engine: 'remote', base_url: 'https://a.test/v1', protocol: 'anthropic', model: 'm' });
+  const first = racing.loadModels();
+  assert.deepEqual(racingNow().engineBusy, ['models']);
+  racing.editEngine({ engine: 'openai', base_url: 'https://b.test/v1' });
+  assert.deepEqual([racingNow().models, racingNow().engineBusy], [null, []]);
+  const second = racing.loadModels();
+  assert.deepEqual(racingNow().engineBusy, ['models']);
+  settles[0](models);
+  await first;
+  assert.deepEqual([racingNow().models, racingNow().engineBusy], [null, ['models']]);
+  const secondModels = { ...models, models: [{ spec: 'gpt-7', efforts: [] }] };
+  settles[1](secondModels);
+  await second;
+  assert.deepEqual([racingNow().models, racingNow().engineBusy], [secondModels, []]);
+  // Non-endpoint engine never sends hidden base_url or api_key on save
+  racing.editEngine({ engine: 'claude', base_url: 'https://evil.test/v1', api_key: 'sk-hidden', model: '' });
+  await racing.saveEngine();
+  assert.deepEqual(racingAsked('/api/app/engine')[0].body, { engine: 'claude', model: '' });
+});
+
 test('a question is asked once and its answer read to the end', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const answers = [{ events: [{ kind: 'tool', name: 'cerca', arguments: 'token' }], next: 1, state: 'running', text: '', cause: null },
@@ -853,6 +921,38 @@ test('a question is asked once and its answer read to the end', async t => {
   sources[0].send('app', { ...none, asked: { state: 'running', question: 'altra' } });  // asked elsewhere: nothing is sent
   await model.ask();
   assert.equal(asked('/api/app/ask').length, 1);
+});
+
+test('stopAsk cancels an active question, elapsed_ms populates asked.ms, and re-asking keeps an unrelated draft', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const answers = [
+    { events: [{ kind: 'text', text: 'parziale' }], next: 1, state: 'running', text: 'parziale', cause: null },
+    { events: [], next: 1, state: 'cancelled', text: 'parziale', cause: null, elapsed_ms: 420 },
+  ];
+  let step = 0;
+  const { model, now, asked } = setup({
+    '/api/app/ask': () => ({}),
+    '/api/app/ask/stop': () => ({ stopping: true }),
+    '/api/app/answer': () => answers[Math.min(step++, answers.length - 1)],
+  });
+  await model.stopAsk();  // idle: no-op
+  assert.equal(asked('/api/app/ask/stop').length, 0);
+  model.setQuestion('  bozza in corso  ');
+  model.ask('Domanda precedente');
+  await turn();
+  assert.equal(now().question, '  bozza in corso  ');
+  await model.stopAsk();
+  assert.equal(asked('/api/app/ask/stop').length, 1);
+  t.mock.timers.tick(700);
+  await turn();
+  assert.deepEqual(now().asked.map(({ run: _, ...rest }) => rest), [
+    { question: 'Domanda precedente', state: 'cancelled', text: 'parziale', tools: [], cause: null, ms: 420 },
+  ]);
+  // Submitting the active draft with surrounding spaces clears the draft cleanly.
+  step = 1;
+  model.ask('bozza in corso');
+  await turn();
+  assert.equal(now().question, '');
 });
 
 test('what is asked of the run is answered by its new state, or said as an error', async () => {

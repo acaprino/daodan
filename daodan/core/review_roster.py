@@ -85,6 +85,10 @@ LANGUAGE_BY_SUFFIX = {
 }
 # A JSX file is React code as well as its language.
 FRAMEWORK_BY_SUFFIX = {".tsx": "react", ".jsx": "react"}
+# Presentation/view suffixes (excluding stylesheets) and UI technologies that
+# activate backend->state->UI coherence review without adding regex calls.
+UI_VIEW_SUFFIXES = {".html", ".htm", ".xhtml", ".jsx", ".tsx", ".vue", ".svelte"}
+UI_TECHNOLOGIES = {"react", "tauri"}
 
 KINDS = ("changeset", "plan", "spec", "doc")
 
@@ -146,6 +150,7 @@ SIGNAL_ROLE = {
     "timers": "senior-review:temporal-resilience-auditor",
     "resources": "senior-review:resource-lifecycle-auditor",
     "ui": "senior-review:ui-race-auditor",
+    "ui_coherence": "senior-review:ui-coherence-auditor",
     "startup": "senior-review:chicken-egg-detector",
     "distributed": "senior-review:distributed-flow-auditor",
     "contract": "senior-review:api-contract-auditor",
@@ -663,6 +668,7 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     bound = technologies_bound(technologies, context)
     content = content_signals(diff) if basis != "content" else {name: False for name in SIGNAL_PATTERNS}
     content["testing"] = False
+    content["ui_coherence"] = False
     text = "\n".join(item.get("text", "") for key in ("requirements", "sources", "configurations")
                      for item in context.get(key, []))
     for name, pattern in SIGNAL_PATTERNS.items():
@@ -678,6 +684,15 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
         content[name] = content[name] or any(SIGNAL_PATHS[name].search(path) for path in all_paths)
     content["testing"] = any(kind == "test" for kind in kinds.values())
     declared = unit_technologies(technologies if bound else None, production)
+    content["ui_coherence"] = (
+        content["ui"]
+        or content["tauri"]
+        or any(
+            Path(p[:-3] if p.lower().endswith(".j2") else p).suffix.lower() in UI_VIEW_SUFFIXES
+            for p in changed_paths
+        )
+        or any(tech in UI_TECHNOLOGIES for tech in declared)
+    )
     suppressed, usage_gaps = unused_technologies(declared, changed_paths, map_signals, files,
                                                  technologies if bound else None)
     signals = {

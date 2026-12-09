@@ -1,0 +1,672 @@
+{
+ "sandbox": "sb-01M9AJZYHG3E08B7XH0W7QWYBJ",
+ "date": "2026-12-08T10:25:56+00:00",
+ "variant": "leaf",
+ "root_mode": "pivot",
+ "kernel": "Linux 7.3.4 x86_64",
+ "versions": {
+  "kiri": {
+   "pinned": "0.3.0",
+   "server": "0.3.0"
+  },
+  "kiri_package": "kiri-0.3.0-1.x86_64.rpm",
+  "alpine": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-minirootfs-3.24.4-x86_64.tar.gz",
+  "pasta": "2026.05.26-r0",
+  "docker_cli": "Docker version 29.9.2, build a82e528",
+  "util_linux": "2.38.1",
+  "python": "3.13.3",
+  "os": "Debian GNU/Linux 12 (bookworm)"
+ },
+ "measurements": {
+  "M1": {
+   "title": "kernel",
+   "status": "pass",
+   "cause": "all present; kernel Linux 7.3.4 x86_64, AppArmor absent, SELinux absent",
+   "facts": {
+    "uname": "Linux 7.3.4 x86_64",
+    "os": "Debian GNU/Linux 12 (bookworm)",
+    "cgroup2": true,
+    "controllers": [
+     "cpuset",
+     "cpu",
+     "io",
+     "memory",
+     "hugetlb",
+     "pids",
+     "misc"
+    ],
+    "root_subtree_control": [
+     "cpuset",
+     "cpu",
+     "io",
+     "memory",
+     "hugetlb",
+     "pids",
+     "misc"
+    ],
+    "own_cgroup": "0::/",
+    "processes_in_cgroup_root": 200,
+    "nf_tables": true,
+    "overlay": true,
+    "tun_device": true,
+    "tun": true,
+    "veth": true,
+    "max_user_namespaces": "31763",
+    "user_namespace": true,
+    "apparmor": "absent",
+    "selinux": "absent",
+    "unshare_version": "unshare from util-linux 2.38.1",
+    "nsenter_version": "nsenter from util-linux 2.38.1",
+    "util_linux": "2.38.1",
+    "unshare_root": true,
+    "unshare_kill_child": true,
+    "nsenter_root": true,
+    "controllers_present": true
+   },
+   "steps": [
+    {
+     "cmd": [
+      "uname",
+      "-srm"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "Linux 7.3.4 x86_64\n"
+    },
+    {
+     "cmd": [
+      "stat",
+      "-fc",
+      "%T",
+      "/sys/fs/cgroup"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "cgroup2fs\n"
+    },
+    {
+     "cmd": [
+      "/usr/sbin/nft",
+      "-j",
+      "list",
+      "ruleset"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "{\"nftables\": [{\"metainfo\": {\"version\": \"1.0.6\", \"release_name\": \"Lester Gooch #5\", \"json_schema_version\": 1}}]}\n"
+    },
+    {
+     "cmd": [
+      "/bin/sh",
+      "-c",
+      "grep -E '^(nf_tables|overlay|veth|tun) ' /proc/modules; true"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "grep: /proc/modules: No such file or directory\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--net",
+      "/usr/sbin/ip",
+      "link",
+      "add",
+      "daodanp0",
+      "type",
+      "veth",
+      "peer",
+      "name",
+      "daodanp1"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": ""
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--user",
+      "true"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": ""
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--version"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "unshare from util-linux 2.38.1\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--help"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "\nUsage:\n unshare [options] [<program> [<argument>...]]\n\nRun a program with some namespaces unshared from the parent.\n\nOptions:\n -m, --mount[=<file>]      unshare mounts namespace\n -u, --uts[=<file>]        unshare UTS namespace (hostname etc)\n -i, --ipc[=<file>]        unshare System V IPC namespace\n -n, --net[=<file>]        unshare network namespace\n -p, --pid[=<file>]        unshare pid namespace\n -U, --user[=<file>]       unshare user namespace\n -C, --cgroup[=<file>]     unshare cgroup namespace\n -T, --time[=<file>]       unshare time namespace\n\n -f, --fork                fork before launching <program>\n --map-user=<uid>|<name>   map current user to uid (implies --user)\n --map-group=<gid>|<name>  map current group to gid (implies --user)\n -r, --map-root-user       map current user to root (implies --user)\n -c, --map-current-user    map current user to itself (implies --user)\n --map-auto                map users and groups automatically (implies --user)\n --map-users=<outeruid>,<inneruid>,<count>\n                           map count users from outeruid to inneruid (implies --user)\n --map-groups=<outergid>,<innergid>,<count>\n                           map count groups from outergid to innergid (implies --user)\n\n --kill-child[=<signame>]  when dying, kill the forked child (implies --fork)\n                             defaults to SIGKILL\n --mount-proc[=<dir>]      mount proc filesystem first (implies --mount)\n --propagation slave|shared|private|unchanged\n                           modify mount propagation in mount namespace\n --setgroups allow|deny    control the setgroups syscall in user namespaces\n --keep-caps               retain capabilities granted in user namespaces\n\n -R, --root=<dir>          run the command with root directory set to <dir>\n -w, --wd=<dir>            change working directory to <dir>\n -S, --setuid <uid>        set uid in entered namespace\n -G, --setgid <gid>        set gid in entered namespace\n --monotonic <offset>      set clock monotonic offset (seconds) in time namespaces\n --boottime <offset>       set clock boottime offset (seconds) in time namespaces\n\n -h, --help                display this help\n -V, --version             display version\n\nFor more details see unshare(1).\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--version"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "nsenter from util-linux 2.38.1\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--help"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "\nUsage:\n nsenter [options] [<program> [<argument>...]]\n\nRun a program with namespaces of other processes.\n\nOptions:\n -a, --all              enter all namespaces\n -t, --target <pid>     target process to get namespaces from\n -m, --mount[=<file>]   enter mount namespace\n -u, --uts[=<file>]     enter UTS namespace (hostname etc)\n -i, --ipc[=<file>]     enter System V IPC namespace\n -n, --net[=<file>]     enter network namespace\n -p, --pid[=<file>]     enter pid namespace\n -C, --cgroup[=<file>]  enter cgroup namespace\n -U, --user[=<file>]    enter user namespace\n -T, --time[=<file>]    enter time namespace\n -S, --setuid <uid>     set uid in entered namespace\n -G, --setgid <gid>     set gid in entered namespace\n     --preserve-credentials do not touch uids or gids\n -r, --root[=<dir>]     set the root directory\n -w, --wd[=<dir>]       set the working directory\n -W. --wdns <dir>       set the working directory in namespace\n -F, --no-fork          do not fork before exec'ing <program>\n -Z, --follow-context   set SELinux context according to --target PID\n\n -h, --help             display this help\n -V, --version          display version\n\nFor more details see nsenter(1).\n"
+    }
+   ]
+  },
+  "M2": {
+   "title": "root",
+   "status": "pass",
+   "cause": "root built, passt 2026.05.26-r0",
+   "facts": {
+    "alpine": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-minirootfs-3.24.4-x86_64.tar.gz",
+    "kiri_package": "kiri-0.3.0-1.x86_64.rpm",
+    "modes": {
+     "tmp": "0o1777",
+     "var/tmp": "0o1777"
+    },
+    "root": "/root/.cache/daodan/engines/kiri/0.3.0/root",
+    "filesystem": "ext2/ext3",
+    "resolv_conf_in_base": null,
+    "host_resolv_conf": "\n# resolv.conf(5) file generated by modal\n# DO NOT EDIT THIS FILE BY HAND -- CHANGES WILL BE OVERWRITTEN\n\n# modal resolver\nnameserver 172.21.0.1\n\n# global resolvers (cloudflare and google)\nnameserver 1.1.1.1\nnameserver 8.8.8.8\n\noptions edns0 trust-ad attempts:5 timeout:10\n",
+    "dns_for_apk": "the host's resolv.conf, copied for apk and removed after: worked",
+    "apk_first_error": "WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: DNS: transient error (try again later)",
+    "pasta": "2026.05.26-r0",
+    "pasta_says": "Failed to read own /proc/self/exe link: No such file or directory",
+    "docker_cli": "Docker version 29.9.2, build a82e528"
+   },
+   "steps": [
+    {
+     "cmd": [
+      "stat",
+      "-fc",
+      "%T",
+      "/root/.cache/daodan/engines/kiri/0.3.0/root"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "ext2/ext3\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--mount",
+      "--fork",
+      "--root=/root/.cache/daodan/engines/kiri/0.3.0/root",
+      "/sbin/apk",
+      "add",
+      "--no-cache",
+      "passt"
+     ],
+     "code": 1,
+     "seconds": 10.0,
+     "out": "WARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz: DNS: transient error (try again later)\nWARNING: fetching https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/APKINDEX.tar.gz: DNS: transient error (try again later)\nERROR: unable to select packages:\n  passt (no such package):\n    required by: world[passt]\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--mount",
+      "--fork",
+      "--root=/root/.cache/daodan/engines/kiri/0.3.0/root",
+      "/sbin/apk",
+      "add",
+      "--no-cache",
+      "passt"
+     ],
+     "code": 0,
+     "seconds": 0.2,
+     "out": "(1/1) Installing passt (2026.05.26-r0)\nExecuting busybox-1.37.0-r31.trigger\nOK: 8784 KiB in 17 packages\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--mount",
+      "--fork",
+      "--root=/root/.cache/daodan/engines/kiri/0.3.0/root",
+      "/usr/bin/pasta",
+      "--version"
+     ],
+     "code": 1,
+     "seconds": 0.0,
+     "out": "Failed to read own /proc/self/exe link: No such file or directory\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/unshare",
+      "--mount",
+      "--fork",
+      "--root=/root/.cache/daodan/engines/kiri/0.3.0/root",
+      "/usr/bin/docker",
+      "--version"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "Docker version 29.9.2, build a82e528\n"
+    }
+   ]
+  },
+  "M3": {
+   "title": "start",
+   "status": "pass",
+   "cause": "answered after 0.7 s through the plan entry",
+   "facts": {
+    "variant": "leaf",
+    "root_mode": "pivot",
+    "host_setup": {
+     "root_subtree_control": [
+      "cpuset",
+      "cpu",
+      "io",
+      "memory",
+      "hugetlb",
+      "pids",
+      "misc"
+     ]
+    },
+    "own_cgroup_controllers": [
+     "cpuset",
+     "cpu",
+     "io",
+     "memory",
+     "hugetlb",
+     "pids",
+     "misc"
+    ],
+    "argv": [
+     "/usr/bin/unshare",
+     "--mount",
+     "--pid",
+     "--cgroup",
+     "--uts",
+     "--ipc",
+     "--fork",
+     "--kill-child",
+     "--propagation",
+     "private",
+     "/bin/sh",
+     "-c",
+     "set -e; mount --bind \"$1\" \"$1\"; cd \"$1\"; mkdir -p .daodan-old-root; pivot_root . .daodan-old-root || { echo 'daodan-probe: pivot_root refused'; exit 8; }; cd /; exec /bin/sh -c \"$2\" daodan-probe \"$3\"",
+     "daodan-probe",
+     "/root/.cache/daodan/engines/kiri/0.3.0/root",
+     "set -e; umount -l /.daodan-old-root || { echo 'daodan-probe: the old root stayed'; exit 9; }; rmdir /.daodan-old-root; set -e; mount -t proc -o nosuid,nodev,noexec proc /proc; mount -t sysfs -o nosuid,nodev,noexec sysfs /sys; mount -t cgroup2 -o nosuid,nodev,noexec cgroup2 /sys/fs/cgroup; mkdir /sys/fs/cgroup/daemon; echo 0 > /sys/fs/cgroup/daemon/cgroup.procs; i=0; while [ -n \"$(cat /sys/fs/cgroup/cgroup.procs)\" ]; do i=$((i+1)); if [ $i -gt 300 ]; then echo 'daodan-probe: the launcher stayed in the namespace root cgroup'; exit 6; fi; sleep 0.1; done; echo '+cpu +memory +pids' > /sys/fs/cgroup/cgroup.subtree_control || { echo 'daodan-probe: cgroup.subtree_control refused cpu, memory or pids'; exit 7; }; mount -t tmpfs -o nosuid,noexec,mode=0755,size=1m tmpfs /dev; mknod -m 0666 /dev/null c 1 3; mknod -m 0666 /dev/zero c 1 5; mknod -m 0666 /dev/full c 1 7; mknod -m 0666 /dev/random c 1 8; mknod -m 0666 /dev/urandom c 1 9; mknod -m 0666 /dev/tty c 5 0; mkdir -p /dev/pts /dev/net /dev/shm; mount -t devpts -o newinstance,nosuid,noexec,ptmxmode=0666,mode=0620 devpts /dev/pts; ln -s pts/ptmx /dev/ptmx; mknod -m 0666 /dev/net/tun c 10 200; mount -t tmpfs -o nosuid,nodev,noexec,mode=1777 shm /dev/shm; ln -s /proc/self/fd /dev/fd; ln -s /proc/self/fd/0 /dev/stdin; ln -s /proc/self/fd/1 /dev/stdout; ln -s /proc/self/fd/2 /dev/stderr; mkdir -p /run; mount -t tmpfs -o nosuid,nodev,mode=0755 tmpfs /run; echo 'daodan-probe: mounts in place'; exec /bin/sh -c \"$1\"",
+     "grep -qs ' /sys/fs/cgroup cgroup2 ' /proc/mounts || { echo 'daodan: no cgroup v2 at /sys/fs/cgroup'; exit 3; }; mkdir -p /run/daodan && : > /run/daodan/net && unshare --net=/run/daodan/net true && /usr/bin/pasta --config-net -q -t none -u none -T none -U none --no-map-gw --runas 0 --netns /run/daodan/net || { echo 'daodan: no network namespace of its own for the engine'; exit 4; }; export HOME=/root KIRI_HTTP_PORT=47080 KIRI_HTTPS_PORT=47443 KIRI_WSL_DIR=/run/daodan/wsl; exec nsenter --net=/run/daodan/net /usr/bin/kiri daemon"
+    ],
+    "pid": 1309,
+    "start_time": "1252",
+    "child": 1310,
+    "child_start_time": "1254",
+    "launcher_moved_to": "/sys/fs/cgroup",
+    "last_answer": "linux\n",
+    "exit_code": null,
+    "seconds": 0.7,
+    "own_cgroup_tree": [
+     {
+      "cgroup": "daodan-kiri-probe",
+      "procs": 0,
+      "subtree_control": [
+       "cpu",
+       "memory",
+       "pids"
+      ]
+     },
+     {
+      "cgroup": "daodan-kiri-probe/daemon",
+      "procs": 2,
+      "subtree_control": []
+     }
+    ]
+   },
+   "steps": [
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1310",
+      "--mount",
+      "--root",
+      "/bin/sh",
+      "-c",
+      "if [ -S /run/kiri/docker.sock ]; then echo socket /run/kiri/docker.sock; fi; if [ -S /root/.kiri/run/docker.sock ]; then echo socket /root/.kiri/run/docker.sock; fi;"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "socket /run/kiri/docker.sock\nsocket /root/.kiri/run/docker.sock\n"
+    }
+   ]
+  },
+  "M4": {
+   "title": "enter",
+   "status": "pass",
+   "cause": "Kiri 0.3.0 through the plan entry; the plan's entry works",
+   "facts": {
+    "api": "1.47",
+    "engine_version": "27.5.1",
+    "forms": {
+     "plan": true,
+     "target-root": true
+    },
+    "components": {
+     "Engine": "27.5.1",
+     "Kiri": "0.3.0"
+    },
+    "form": "plan"
+   },
+   "steps": [
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1309",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "version",
+      "--format",
+      "{{json .Server}}"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "{\"Platform\":{\"Name\":\"Kiri\"},\"Version\":\"27.5.1\",\"ApiVersion\":\"1.47\",\"MinAPIVersion\":\"1.24\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"27.5.1\",\"Details\":{\"ApiVersion\":\"1.47\",\"Arch\":\"amd64\",\"GitCommit\":\"\",\"GoVersion\":\"n/a (Rust)\",\"KernelVersion\":\"7.3.4\",\"MinAPIVersion\":\"1.24\",\"Os\":\"linux\"}},{\"Name\":\"Kiri\",\"Version\":\"0.3.0\"}],\"GoVersion\":\"n/a (Rust)\",\"KernelVersion\":\"7.3.4\"}\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1310",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "version",
+      "--format",
+      "{{json .Server}}"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "{\"Platform\":{\"Name\":\"Kiri\"},\"Version\":\"27.5.1\",\"ApiVersion\":\"1.47\",\"MinAPIVersion\":\"1.24\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"27.5.1\",\"Details\":{\"ApiVersion\":\"1.47\",\"Arch\":\"amd64\",\"GitCommit\":\"\",\"GoVersion\":\"n/a (Rust)\",\"KernelVersion\":\"7.3.4\",\"MinAPIVersion\":\"1.24\",\"Os\":\"linux\"}},{\"Name\":\"Kiri\",\"Version\":\"0.3.0\"}],\"GoVersion\":\"n/a (Rust)\",\"KernelVersion\":\"7.3.4\"}\n"
+    }
+   ]
+  },
+  "M5": {
+   "title": "a container",
+   "status": "fail",
+   "cause": "run gave 0 ['daodan-kiri-probe-word', 'bonding_masters', 'erspan0', 'gre0', 'gretap0', 'ip6_vti0', 'ip6gre0', 'ip6tnl0', 'ip_vti0', 'lo', 'sit0', 'tunl0'], not the word and lo alone; daemon.log: 2026-12-08T10:25:56.300Z INFO  container destroy id=1db4f1afb7a2 name=brave_curie image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+   "facts": {
+    "resolv_conf": null,
+    "pull_without_resolv_conf": "pull of docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e failed with code 1: couldn't look up Docker Hub: check the network or DNS, or set a proxy in Settings → Network (network error: io: failed to lookup address information: Try again)",
+    "dns": "pulled only after the host's resolv.conf was copied into the root",
+    "image": "python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+    "interfaces": [
+     "bonding_masters",
+     "erspan0",
+     "gre0",
+     "gretap0",
+     "ip6_vti0",
+     "ip6gre0",
+     "ip6tnl0",
+     "ip_vti0",
+     "lo",
+     "sit0",
+     "tunl0"
+    ]
+   },
+   "steps": [
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1309",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "pull",
+      "docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+     ],
+     "code": 1,
+     "seconds": 5.0,
+     "out": "sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e: Pulling from library/python\ncouldn't look up Docker Hub: check the network or DNS, or set a proxy in Settings → Network (network error: io: failed to lookup address information: Try again)\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1309",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "pull",
+      "docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+     ],
+     "code": 0,
+     "seconds": 0.5,
+     "out": "sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e: Pulling from library/python\n881fc932939e: Pulling fs layer\nce6949f6b532: Pulling fs layer\nf9abc654947e: Pulling fs layer\n17af2db0edc9: Pulling fs layer\n17af2db0edc9: Pull complete\n881fc932939e: Pull complete\nce6949f6b532: Pull complete\nf9abc654947e: Pull complete\nDigest: sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\nStatus: Downloaded newer image for python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\ndocker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1309",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "image",
+      "inspect",
+      "--format",
+      "{{json .RepoDigests}}",
+      "docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "[\"python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\"]\n"
+    },
+    {
+     "cmd": [
+      "/usr/bin/nsenter",
+      "--target",
+      "1309",
+      "--mount",
+      "--root",
+      "/usr/bin/env",
+      "-i",
+      "HOME=/root",
+      "/usr/bin/docker",
+      "-H",
+      "unix:///run/kiri/docker.sock",
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+      "sh",
+      "-c",
+      "echo daodan-kiri-probe-word; ls /sys/class/net"
+     ],
+     "code": 0,
+     "seconds": 0.0,
+     "out": "daodan-kiri-probe-word\nbonding_masters\nerspan0\ngre0\ngretap0\nip6_vti0\nip6gre0\nip6tnl0\nip_vti0\nlo\nsit0\ntunl0\n"
+    }
+   ]
+  },
+  "M6": {
+   "title": "isolation",
+   "status": "skipped",
+   "cause": "M5 did not pass (fail)",
+   "facts": {},
+   "steps": []
+  },
+  "M7": {
+   "title": "cgroups",
+   "status": "skipped",
+   "cause": "M5 did not pass (fail)",
+   "facts": {},
+   "steps": []
+  },
+  "M8": {
+   "title": "cleanup after SIGKILL",
+   "status": "pass",
+   "cause": "nothing of the engine left on the host",
+   "facts": {
+    "daemon_namespaces": {
+     "net": "net:[4026532639]",
+     "mnt": "mnt:[4026532634]"
+    },
+    "killed": true,
+    "processes_left": [],
+    "cgroups_with_processes": [],
+    "cgroups_left_before_rmdir": [
+     "daodan-kiri-probe",
+     "daodan-kiri-probe/daemon",
+     "daodan-kiri-probe/kiri"
+    ],
+    "rmdir_refused": [],
+    "kiri_or_daodan_cgroups": [],
+    "mounts_of_the_engine": [],
+    "differences": {},
+    "modules_loaded": [],
+    "events": ""
+   },
+   "steps": []
+  },
+  "M9": {
+   "title": "home ownership",
+   "status": "pass",
+   "cause": "all root's, 0o022 clear; the sudo -E home is reported (/home/daodan-probe-user/.cache, /home/daodan-probe-user)",
+   "facts": {
+    "paths": [
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/root/usr/bin/kiri",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/root/usr/bin/kiri-init",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/root/usr/bin/docker",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/bin/kiri",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o644"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/bin/kiri-init",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o644"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/bin/docker",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o644"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0/root",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri/0.3.0",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines/kiri",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan/engines",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache/daodan",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root/.cache",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     },
+     {
+      "path": "/root",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o700"
+     },
+     {
+      "path": "/",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+     }
+    ],
+    "sudo_e_home": "/home/daodan-probe-user/.cache/daodan/engines/kiri/0.3.0",
+    "sudo_e_flagged": [
+     "/home/daodan-probe-user/.cache",
+     "/home/daodan-probe-user"
+    ]
+   },
+   "steps": []
+  }
+ },
+ "daemon_log": "daodan-probe: mounts in place\nCouldn't get any nameserver address\n2026-12-08T10:25:50.304Z INFO  image store checked ms=0 repairs=0\n2026-12-08T10:25:50.304Z INFO  engine ready version=0.3.0 ms=8 socket=unix:///run/kiri/docker.sock\n2026-12-08T10:25:50.304Z INFO  image mirror for builds port=47391\n2026-12-08T10:25:50.305Z INFO  HTTPS for container domains port=47443 trusted=false\n2026-12-08T10:25:50.305Z INFO  container domains on http://<name>.kiri.localhost:47080\n2026-12-08T10:25:50.740Z INFO  image pull started image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e platform=linux/amd64\n2026-12-08T10:25:50.757Z INFO  VM booted ms=16 cpus=20 memory_mib=3973 shared_nat=false\n2026-12-08T10:25:55.758Z WARN  image pull failed image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e error=network error: io: failed to lookup address information: Try again\n2026-12-08T10:25:55.771Z INFO  image pull started image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e platform=linux/amd64\n2026-12-08T10:25:56.266Z INFO  image pull id=67fd5f7b4b12 name=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\n2026-12-08T10:25:56.266Z INFO  image pulled image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e ms=494\n2026-12-08T10:25:56.292Z INFO  container create id=1db4f1afb7a2 name=brave_curie image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\n2026-12-08T10:25:56.298Z INFO  container start id=1db4f1afb7a2 name=brave_curie image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\n2026-12-08T10:25:56.300Z INFO  container exited id=1db4f1afb7a2 name=brave_curie image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e exit_code=0\n2026-12-08T10:25:56.300Z INFO  container destroy id=1db4f1afb7a2 name=brave_curie image=python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\n"
+}

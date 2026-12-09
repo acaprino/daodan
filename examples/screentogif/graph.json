@@ -42,8 +42,12 @@
         "surface": "windows"
       },
       "runnable": true,
-      "type": "windows",
-      "description": "WPF desktop app that records the screen, a webcam or a sketch board, with an editor that exports to GIF, video and other formats."
+      "description": "WPF desktop app that records the screen, a webcam or a sketch board, with an editor that exports to GIF, video and other formats.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "ScreenToGif.Domain",
@@ -68,8 +72,10 @@
         "wpf"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Class library of the domain: enums, events, exceptions, interfaces, models and structs shared by the other projects."
+      "description": "Class library of the domain: enums, events, exceptions, interfaces, models and structs shared by the other projects.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ScreenToGif.Native",
@@ -96,8 +102,10 @@
         "win32"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Class library of the Win32 interop: external declarations, structs, constants and helpers."
+      "description": "Class library of the Win32 interop: external declarations, structs, constants and helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ScreenToGif.Util",
@@ -128,8 +136,10 @@
         "gifski"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Class library of utilities: settings, codecs and encoders interop, inter-process channel, localization and helpers."
+      "description": "Class library of utilities: settings, codecs and encoders interop, inter-process channel, localization and helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ScreenToGif.ViewModel",
@@ -158,8 +168,10 @@
         "gifski"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Class library of the view models of the recorders and the editor, with export and upload presets and tasks."
+      "description": "Class library of the view models of the recorders and the editor, with export and upload presets and tasks.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ScreenToGif.Test",
@@ -192,8 +204,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "test",
-      "description": "xUnit test project: theme contrast, image comparison and Yandex upload tests."
+      "description": "xUnit test project: theme contrast, image comparison and Yandex upload tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Translator",
@@ -224,64 +238,77 @@
         "surface": "windows"
       },
       "runnable": true,
-      "type": "windows",
-      "description": "WPF companion app to translate the localization resources of ScreenToGif."
+      "description": "WPF companion app to translate the localization resources of ScreenToGif.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "ScreenToGif",
       "to": "ScreenToGif.Native",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif/ScreenToGif.csproj:167"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif/ScreenToGif.csproj:167",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif",
       "to": "ScreenToGif.ViewModel",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif/ScreenToGif.csproj:168"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif/ScreenToGif.csproj:168",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.Native",
       "to": "ScreenToGif.Domain",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:75"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:75",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.Util",
       "to": "ScreenToGif.Domain",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:91"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:91",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.Util",
       "to": "ScreenToGif.Native",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:92"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:92",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.ViewModel",
       "to": "ScreenToGif.Domain",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:15"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:15",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.ViewModel",
       "to": "ScreenToGif.Util",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:16"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:16",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.Test",
       "to": "ScreenToGif.ViewModel",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:27"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:27",
+      "via": "project_reference"
     },
     {
       "from": "ScreenToGif.Test",
       "to": "ScreenToGif",
-      "kind": "project_reference",
-      "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:28"
+      "kind": "project-reference",
+      "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:28",
+      "via": "project_reference"
     }
   ],
   "externals": [

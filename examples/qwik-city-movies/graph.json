@@ -58,8 +58,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Qwik City server-rendered web app for browsing and searching movies and TV shows from the TMDB API, deployable to Cloudflare Pages."
+      "description": "Qwik City server-rendered web app for browsing and searching movies and TV shows from the TMDB API, deployable to Cloudflare Pages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

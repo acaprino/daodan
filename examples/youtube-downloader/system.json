@@ -1,1197 +1,2703 @@
 {
-  "case": "youtube-downloader",
-  "root": "youtube-downloader-1a082671-git",
-  "scope": "sistema",
-  "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
-  "made": "2026-12-01",
-  "nodes": [
+ "case": "youtube-downloader",
+ "root": "youtube-downloader-1a082671-git",
+ "scope": "sistema",
+ "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "YoutubeDownloader",
+   "type": "altro",
+   "members": [
+    "YoutubeDownloader",
+    "YoutubeDownloader.Core",
+    ".github",
+    ".devcontainer",
+    "YoutubeDownloader.slnx",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "global.json",
+    "NuGet.config"
+   ],
+   "what": "Cross-platform C# / .NET 11 Avalonia UI desktop application for searching, selecting, downloading, muxing, and tagging YouTube videos, playlists, and channels.",
+   "proof": [
     {
-      "name": "YoutubeDownloader",
-      "type": "altro",
-      "members": [
-        "YoutubeDownloader",
-        "YoutubeDownloader.Core",
-        ".github",
-        ".devcontainer",
-        "YoutubeDownloader.slnx",
-        "Directory.Build.props",
-        "Directory.Packages.props",
-        "global.json",
-        "NuGet.config"
-      ],
-      "what": "Cross-platform C# / .NET 11 Avalonia UI desktop application for searching, selecting, downloading, muxing, and tagging YouTube videos, playlists, and channels.",
-      "proof": [
-        {"at": "Readme.md:1", "has": "# YoutubeDownloader"},
-        {"at": "YoutubeDownloader.slnx:11", "has": "YoutubeDownloader/YoutubeDownloader.csproj"}
-      ]
-    },
-
-    {
-      "name": "Desktop app",
-      "type": "applicazione",
-      "inside": "YoutubeDownloader",
-      "members": ["YoutubeDownloader"],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Cross-platform Avalonia UI desktop application hosting the main window, download dashboard, setup/auth/settings/message dialogs, settings persistence, and Windows auto-updater.",
-      "proof": [
-        {"at": "YoutubeDownloader/YoutubeDownloader.csproj:3", "has": "<OutputType>WinExe</OutputType>"},
-        {"at": "YoutubeDownloader/Program.cs:35", "has": "StartWithClassicDesktopLifetime"}
-      ]
+     "at": "Readme.md:1",
+     "has": "# YoutubeDownloader"
     },
     {
-      "name": "Core library",
-      "type": "altro",
-      "inside": "YoutubeDownloader",
-      "members": ["YoutubeDownloader.Core"],
-      "what": ".NET class library providing YouTube query resolution, stream selection, FFmpeg discovery/download and muxing, and MusicBrainz/TagLibSharp media tagging.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj:1", "has": "Microsoft.NET.Sdk"},
-        {"at": "YoutubeDownloader/YoutubeDownloader.csproj:56", "has": "YoutubeDownloader.Core.csproj"}
-      ]
-    },
-    {
-      "name": "Repository automation",
-      "type": "altro",
-      "inside": "YoutubeDownloader",
-      "members": [".github"],
-      "what": "GitHub Actions CI/CD workflow, Dependabot schedule, and automated release-notes configuration.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:1", "has": "name: main"}
-      ]
-    },
-    {
-      "name": "Development container",
-      "type": "altro",
-      "inside": "YoutubeDownloader",
-      "members": [".devcontainer"],
-      "what": "VS Code DevContainer definition and startup script providing a .NET SDK environment with CSharpier and an XFCE4 VNC web desktop on port 6080.",
-      "proof": [
-        {"at": ".devcontainer/devcontainer.json:2", "has": "mcr.microsoft.com/devcontainers/dotnet"}
-      ]
-    },
-
-    {
-      "name": "Application host",
-      "type": "altro",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Program.cs",
-        "YoutubeDownloader/StartOptions.cs",
-        "YoutubeDownloader/App.axaml",
-        "YoutubeDownloader/App.axaml.cs",
-        "YoutubeDownloader/Framework",
-        "YoutubeDownloader/Localization",
-        "YoutubeDownloader/Converters",
-        "YoutubeDownloader/Utils"
-      ],
-      "what": "Application bootstrap, dependency injection container, Avalonia classic desktop lifetime, dialog/snackbar/view/viewmodel managers, Material theme switching, multi-language localization, value converters, and OS interop utilities.",
-      "proof": [
-        {"at": "YoutubeDownloader/Program.cs:28", "has": "public static int Main"},
-        {"at": "YoutubeDownloader/App.axaml.cs:31", "has": "new ServiceCollection()"}
-      ]
-    },
-    {
-      "name": "Main window",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/MainView.axaml",
-        "YoutubeDownloader/Views/MainView.axaml.cs",
-        "YoutubeDownloader/ViewModels/MainViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Top-level Avalonia window hosting the DialogHost overlay, SnackbarHost notifications, and Dashboard; orchestrates startup notices, auto-updates, and shutdown cleanup.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/MainView.axaml:8", "has": "Title=\"{Binding Title}\""},
-        {"at": "YoutubeDownloader/Views/MainView.axaml:25", "has": "Content=\"{Binding Dashboard}\""}
-      ]
-    },
-    {
-      "name": "Dashboard",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Components/DashboardView.axaml",
-        "YoutubeDownloader/Views/Components/DashboardView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs",
-        "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs",
-        "YoutubeDownloader/ViewModels/Components/DownloadStatus.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Primary workspace screen with multi-line URL/search input, Authentication and Settings buttons, global progress bar, and the active downloads table with per-item and bulk queue actions.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Components/DashboardView.axaml:48", "has": "ProcessQueryCommand"},
-        {"at": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:82", "has": "ObservableCollection<DownloadViewModel> Downloads"}
-      ]
-    },
-    {
-      "name": "Single video download dialog",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml",
-        "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Modal dialog showing a single resolved video's title, author, duration, high-resolution thumbnail, format/quality picker, and save-file confirmation.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73", "has": "VideoToHighestQualityThumbnailUrlStringConverter"},
-        {"at": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:56", "has": "ConfirmAsync()"}
-      ]
-    },
-    {
-      "name": "Multiple videos download dialog",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
-        "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Modal dialog listing playlist, channel, search, or multi-query videos with multi-select toggles, container and video-quality selectors, and target folder confirmation.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:40", "has": "AvailableVideos"},
-        {"at": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:85", "has": "ConfirmAsync()"}
-      ]
-    },
-    {
-      "name": "Authentication dialog",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Modal dialog titled Authentication embedding a private NativeWebView to sign in to Google/YouTube, capture YouTube cookies on redirect, check login status, and log out.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:18", "has": "LocalizationManager.AuthenticationTitle"},
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81", "has": "<NativeWebView"}
-      ]
-    },
-    {
-      "name": "Settings dialog",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Dialogs/SettingsView.axaml",
-        "YoutubeDownloader/Views/Dialogs/SettingsView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Modal dialog titled Settings for configuring theme, language, auto-update, cookie persistence, custom FFmpeg path, audio/subtitle/tag injection, existing-file skip, filename template, and parallel limit.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:17", "has": "LocalizationManager.SettingsTitle"},
-        {"at": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:109", "has": "BrowseFFmpegFilePathAsync"}
-      ]
-    },
-    {
-      "name": "Message dialog",
-      "type": "schermata",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml",
-        "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml.cs",
-        "YoutubeDownloader/ViewModels/Dialogs/MessageBoxViewModel.cs"
-      ],
-      "on": ["Windows PC", "Linux PC", "macOS PC"],
-      "what": "Reusable modal dialog displaying startup notices, missing-FFmpeg prompts, empty-result notices, and error messages with configurable confirm/cancel buttons.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:33", "has": "Text=\"{Binding Message}\""},
-        {"at": "YoutubeDownloader/ViewModels/Dialogs/MessageBoxViewModel.cs:6", "has": "class MessageBoxViewModel"}
-      ]
-    },
-    {
-      "name": "Settings service",
-      "type": "funzionalità",
-      "inside": "Desktop app",
-      "members": [
-        "YoutubeDownloader/Services/SettingsService.cs",
-        "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs",
-        "YoutubeDownloader/Services/SettingsService.ContainerConverter.cs"
-      ],
-      "what": "Cogwheel-based settings service that loads and saves JSON preferences and encrypts/decrypts persisted YouTube auth cookies with AES-GCM and a PBKDF2 key derived from machine ID and EncryptionSalt.",
-      "proof": [
-        {"at": "YoutubeDownloader/Services/SettingsService.cs:15", "has": "SettingsBase(StartOptions.Current.SettingsPath"},
-        {"at": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:18", "has": "Rfc2898DeriveBytes.Pbkdf2"}
-      ]
-    },
-    {
-      "name": "Update service",
-      "type": "funzionalità",
-      "inside": "Desktop app",
-      "members": ["YoutubeDownloader/Services/UpdateService.cs"],
-      "what": "Windows-only Onova auto-update service that checks GitHub Releases for newer RID zip packages, downloads and extracts updates, and launches the external updater on restart or exit.",
-      "proof": [
-        {"at": "YoutubeDownloader/Services/UpdateService.cs:15", "has": "new GithubPackageResolver("},
-        {"at": "YoutubeDownloader/Services/UpdateService.cs:80", "has": "_updateManager.LaunchUpdater("}
-      ]
-    },
-    {
-      "name": "Settings file",
-      "type": "filesystem",
-      "inside": "Desktop app",
-      "members": ["store:settings-file/Settings.dat"],
-      "what": "Local JSON settings file (Settings.dat) stored in AppContext.BaseDirectory by default or at the path set in YOUTUBEDOWNLOADER_SETTINGS_PATH.",
-      "proof": [
-        {"at": "YoutubeDownloader/StartOptions.cs:24", "has": "Settings.dat"},
-        {"at": "YoutubeDownloader/Services/SettingsService.cs:72", "has": "base.Save();"}
-      ]
-    },
-    {
-      "name": "User settings",
-      "type": "entità",
-      "inside": "Desktop app",
-      "members": [
-        "store:settings-file/Settings.dat",
-        "YoutubeDownloader/Services/SettingsService.cs::SettingsService"
-      ],
-      "on": ["Settings file"],
-      "what": "Persisted user configuration including UI theme and language, download/muxing/tagging flags, filename template, parallel limit, custom FFmpeg path, last container/quality, and encrypted YouTube auth cookies.",
-      "proof": [
-        {"at": "YoutubeDownloader/Services/SettingsService.cs:14", "has": "class SettingsService"},
-        {"at": "YoutubeDownloader/Services/SettingsService.cs:55", "has": "LastAuthCookies"}
-      ]
-    },
-    {
-      "name": "Machine ID store",
-      "type": "filesystem",
-      "inside": "Desktop app",
-      "members": [
-        "store:os-machine-id/machine-id",
-        "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs::TryGetMachineId"
-      ],
-      "what": "Operating-system machine identifier read from Windows Registry HKLM\\SOFTWARE\\Microsoft\\Cryptography\\MachineGuid or Unix /etc/machine-id and /var/lib/dbus/machine-id for cookie encryption key derivation.",
-      "proof": [
-        {"at": "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:18", "has": "SOFTWARE\\Microsoft\\Cryptography"},
-        {"at": "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:31", "has": "/etc/machine-id"}
-      ]
-    },
-    {
-      "name": "Output media files",
-      "type": "filesystem",
-      "inside": "Desktop app",
-      "members": ["store:output-dir/media-files"],
-      "what": "User-selected output media files on disk where placeholders are reserved before queueing, FFmpeg writes muxed streams, TagLibSharp injects metadata tags, and incomplete files are deleted on error or cancellation.",
-      "proof": [
-        {"at": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:78", "has": "File.WriteAllBytesAsync(filePath, []);"},
-        {"at": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:210", "has": "File.Delete(download.FilePath);"}
-      ]
-    },
-
-    {
-      "name": "Query resolver",
-      "type": "funzionalità",
-      "inside": "Core library",
-      "members": ["YoutubeDownloader.Core/Resolving"],
-      "what": "Resolves YouTube video, playlist (including authenticated personal playlists WL/LL/LM), channel (ID, handle, slug, username), and search queries via YoutubeExplode and aggregates multi-line queries.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:16", "has": "class QueryResolver"},
-        {"at": "YoutubeDownloader.Core/Resolving/QueryResult.cs:10", "has": "QueryResult Aggregate"}
-      ]
-    },
-    {
-      "name": "Video downloader",
-      "type": "funzionalità",
-      "inside": "Core library",
-      "members": [
-        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs",
-        "YoutubeDownloader.Core/Downloading/VideoDownloadOption.cs",
-        "YoutubeDownloader.Core/Downloading/VideoDownloadPreference.cs",
-        "YoutubeDownloader.Core/Downloading/VideoQualityPreference.cs",
-        "YoutubeDownloader.Core/Downloading/FileNameTemplate.cs",
-        "YoutubeDownloader.Core/Utils/Http.cs"
-      ],
-      "what": "Fetches YouTube stream and closed-caption manifests, builds and selects format/quality options, formats output filenames from templates, and downloads/muxes streams via YoutubeExplode.Converter and FFmpeg.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:16", "has": "class VideoDownloader"},
-        {"at": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73", "has": "_youtube.Videos.DownloadAsync("}
-      ]
-    },
-    {
-      "name": "FFmpeg manager",
-      "type": "funzionalità",
-      "inside": "Core library",
-      "members": ["YoutubeDownloader.Core/Downloading/FFmpeg.cs"],
-      "what": "Probes application base directory, working directory, and process/Windows-registry PATH for ffmpeg, and downloads/extracts OS- and architecture-specific FFmpeg binaries from Tyrrrz/FFmpegBin releases.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:69", "has": "TryGetCliFilePath()"},
-        {"at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:113", "has": "DownloadAsync("}
-      ]
-    },
-    {
-      "name": "Media tag injector",
-      "type": "funzionalità",
-      "inside": "Core library",
-      "members": [
-        "YoutubeDownloader.Core/Tagging",
-        "YoutubeDownloader.Core/Utils/Extensions/ThumbnailExtensions.cs"
-      ],
-      "what": "Opens downloaded media files via TagLibSharp and injects YouTube description/comment metadata, MusicBrainz artist/title/album tags, and downloaded JPEG cover art thumbnails.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:12", "has": "class MediaTagInjector"},
-        {"at": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23", "has": "https://musicbrainz.org/ws/2/recording/"}
-      ]
-    },
-    {
-      "name": "Local FFmpeg binary",
-      "type": "filesystem",
-      "inside": "Core library",
-      "members": ["store:ffmpeg-cli/ffmpeg"],
-      "what": "Local ffmpeg/ffmpeg.exe CLI executable probed from disk or downloaded via a temporary zip into AppContext.BaseDirectory and invoked by YoutubeExplode.Converter for muxing.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:20", "has": "ffmpeg.exe"},
-        {"at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:136", "has": "entry.ExtractToFile(outputFilePath, true);"}
-      ]
-    },
-
-    {
-      "name": "CI and release workflow",
-      "type": "altro",
-      "inside": "Repository automation",
-      "members": [".github/workflows/main.yml"],
-      "on": ["Github Actions"],
-      "what": "GitHub Actions pipeline that builds the solution, checks CSharpier formatting, publishes self-contained binaries for 7 desktop RIDs, creates GitHub Releases on tags, uploads zipped assets, and notifies Discord.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:37", "has": "dotnet build"},
-        {"at": ".github/workflows/main.yml:83", "has": "dotnet publish YoutubeDownloader"}
-      ]
-    },
-    {
-      "name": "Dependency update settings",
-      "type": "altro",
-      "inside": "Repository automation",
-      "members": [".github/dependabot.yml"],
-      "what": "Monthly grouped Dependabot configuration for GitHub Actions and NuGet package updates.",
-      "proof": [
-        {"at": ".github/dependabot.yml:2", "has": "updates:"},
-        {"at": ".github/dependabot.yml:13", "has": "package-ecosystem: nuget"}
-      ]
-    },
-    {
-      "name": "Release notes settings",
-      "type": "altro",
-      "inside": "Repository automation",
-      "members": [".github/release.yml"],
-      "what": "GitHub release-notes categorization rules excluding Dependabot commits and grouping Enhancements, Bugs, and Other changes.",
-      "proof": [
-        {"at": ".github/release.yml:1", "has": "changelog:"}
-      ]
-    },
-    {
-      "name": "DevContainer setup",
-      "type": "altro",
-      "inside": "Development container",
-      "members": [
-        ".devcontainer/devcontainer.json",
-        ".devcontainer/devcontainer-lock.json",
-        ".devcontainer/onCreateCommand.sh"
-      ],
-      "what": "Containerized development workspace configuring the .NET base image, CSharpier, XFCE4 desktop-lite VNC server on port 6080, VS Code extensions, and ~/.vnc/xstartup.",
-      "proof": [
-        {"at": ".devcontainer/devcontainer.json:24", "has": "onCreateCommand"},
-        {"at": ".devcontainer/onCreateCommand.sh:8", "has": "cat > \"$HOME/.vnc/xstartup\""}
-      ]
-    },
-
-    {
-      "name": "User",
-      "type": "attore",
-      "position": "external",
-      "evidence": [
-        "YoutubeDownloader/Views/Components/DashboardView.axaml:25",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81"
-      ],
-      "what": "Person using the desktop application to query, download, tag, and manage YouTube media files.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Components/DashboardView.axaml:48", "has": "ProcessQueryCommand"}
-      ]
-    },
-    {
-      "name": "Developer",
-      "type": "attore",
-      "position": "external",
-      "evidence": [
-        "Contributing.md:5",
-        ".github/workflows/main.yml:5"
-      ],
-      "what": "Contributor building, formatting, developing in the DevContainer, or tagging releases of the project.",
-      "proof": [
-        {"at": "Contributing.md:5", "has": "DevContainers"}
-      ]
-    },
-    {
-      "name": "Windows PC",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": [
-        ".github/workflows/main.yml:57",
-        "YoutubeDownloader/app.manifest:7",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:40",
-        "YoutubeDownloader/Services/UpdateService.cs:13"
-      ],
-      "what": "Windows desktop machine (x64, x86, arm64) hosting the Avalonia GUI, Edge WebView2, Explorer file reveal, Win32 fatal MessageBox, Windows Registry MachineGuid/PATH, and Onova auto-updates.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:57", "has": "win-arm64"},
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:40", "has": "WindowsWebView2EnvironmentRequestedEventArgs"}
-      ]
-    },
-    {
-      "name": "Linux PC",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": [
-        ".github/workflows/main.yml:60",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:46",
-        "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:31"
-      ],
-      "what": "Linux desktop machine (x64, arm64) hosting the Avalonia GUI, GTK3/WebKitGTK4.1 WebView, and /etc/machine-id.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:60", "has": "linux-arm64"},
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:46", "has": "GtkWebViewEnvironmentRequestedEventArgs"}
-      ]
-    },
-    {
-      "name": "macOS PC",
-      "type": "dispositivo",
-      "position": "external",
-      "evidence": [
-        ".github/workflows/main.yml:64",
-        "YoutubeDownloader/YoutubeDownloader.csproj:14",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:43"
-      ],
-      "what": "macOS desktop machine (x64, arm64) running the packaged YoutubeDownloader.app bundle and Apple WKWebView.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:64", "has": "osx-arm64"},
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:43", "has": "AppleWKWebViewEnvironmentRequestedEventArgs"}
-      ]
-    },
-
-    {
-      "name": "Youtube",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "youtube",
-      "family": "piattaforma di integrazione",
-      "role": "source of videos, playlists, channels, search results, media streams, subtitles, and thumbnails",
-      "mode": "HTTPS requests via YoutubeExplode, direct thumbnail downloads, and embedded WebView redirect",
-      "evidence": [
-        "YoutubeDownloader.Core/Resolving/QueryResolver.cs:18",
-        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:18",
-        "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:77",
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:14"
-      ],
-      "what": "YouTube platform and thumbnail CDN (i.ytimg.com) queried for metadata, streams, closed captions, thumbnails, and authenticated session cookies.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:18", "has": "new(Http.Client, initialCookies"},
-        {"at": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:77", "has": "https://i.ytimg.com/vi/"}
-      ]
-    },
-    {
-      "name": "Google Accounts",
-      "type": "autenticazione",
-      "position": "external",
-      "registry": "google",
-      "family": "provider",
-      "role": "identity provider for optional YouTube account sign-in",
-      "mode": "embedded NativeWebView navigation to accounts.google.com/ServiceLogin",
-      "evidence": [
-        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16"
-      ],
-      "what": "Google sign-in page loaded inside the private NativeWebView that authenticates the user and redirects to www.youtube.com.",
-      "proof": [
-        {"at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16", "has": "accounts.google.com/ServiceLogin"}
-      ]
-    },
-    {
-      "name": "MusicBrainz",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "musicbrainz",
-      "family": "piattaforma di integrazione",
-      "role": "music recording metadata source for downloaded media tagging",
-      "mode": "rate-limited HTTPS GET requests to /ws/2/recording/",
-      "evidence": [
-        "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23"
-      ],
-      "what": "Public MusicBrainz web service queried (throttled to 4 req/s) to match video titles to artist, sort name, title, and album metadata.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23", "has": "https://musicbrainz.org/ws/2/recording/"}
-      ]
-    },
-    {
-      "name": "GitHub",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github",
-      "family": "provider",
-      "role": "host for application releases, FFmpeg binary releases, and repository pull requests",
-      "mode": "HTTPS downloads from GitHub Releases, browser links, and gh CLI release API calls",
-      "evidence": [
-        "YoutubeDownloader/Services/UpdateService.cs:15",
-        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:110",
-        "YoutubeDownloader/Program.cs:20",
-        ".github/workflows/main.yml:133"
-      ],
-      "what": "GitHub platform serving Tyrrrz/YoutubeDownloader updates for Onova, Tyrrrz/FFmpegBin archives for FFmpeg auto-download, release pages, and CI release publishing.",
-      "proof": [
-        {"at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:110", "has": "https://github.com/Tyrrrz/FFmpegBin/releases/download/"},
-        {"at": "YoutubeDownloader/Services/UpdateService.cs:15", "has": "new GithubPackageResolver("}
-      ]
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "CI/CD workflow runner and build artifact host",
-      "mode": "workflow YAML executed on push, pull request, tag, and manual dispatch",
-      "evidence": [
-        ".github/workflows/main.yml:1"
-      ],
-      "what": "Executes formatting checks, 7-target self-contained builds, release publishing, and Discord webhook notifications.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:21", "has": "runs-on: ubuntu-latest"}
-      ]
-    },
-    {
-      "name": "Discord",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "discord",
-      "family": "provider",
-      "role": "release announcement notification channel",
-      "mode": "HTTPS POST webhook call from the release workflow",
-      "evidence": [
-        ".github/workflows/main.yml:204"
-      ],
-      "what": "Receives automated release announcements via DISCORD_WEBHOOK after tagged release assets finish uploading.",
-      "proof": [
-        {"at": ".github/workflows/main.yml:204", "has": "secrets.DISCORD_WEBHOOK"}
-      ]
-    },
-    {
-      "name": "NuGet",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "nuget",
-      "family": "provider",
-      "role": ".NET package registry",
-      "mode": "HTTPS package restore configured in NuGet.config",
-      "evidence": [
-        "NuGet.config:5",
-        ".github/dependabot.yml:13"
-      ],
-      "what": "nuget.org v3 package feed used to restore dependencies for YoutubeDownloader and YoutubeDownloader.Core.",
-      "proof": [
-        {"at": "NuGet.config:5", "has": "https://api.nuget.org/v3/index.json"}
-      ]
-    },
-    {
-      "name": "Dependabot",
-      "type": "servizio o API",
-      "position": "external",
-      "registry": "dependabot",
-      "family": "provider",
-      "role": "automated monthly dependency updates",
-      "mode": "repository configuration file read by GitHub Dependabot",
-      "evidence": [
-        ".github/dependabot.yml:1"
-      ],
-      "what": "GitHub bot proposing grouped monthly updates for NuGet packages and GitHub Actions.",
-      "proof": [
-        {"at": ".github/dependabot.yml:2", "has": "updates:"}
-      ]
-    },
-    {
-      "name": "tyrrrz.me",
-      "type": "servizio o API",
-      "position": "external",
-      "family": "provider",
-      "role": "author information page linked from the startup Ukraine support dialog",
-      "mode": "external URL opened in the default browser via shell execute",
-      "evidence": [
-        "YoutubeDownloader/ViewModels/MainViewModel.cs:44"
-      ],
-      "what": "Author website opened when the user clicks Learn More in the first-run Ukraine support notice.",
-      "proof": [
-        {"at": "YoutubeDownloader/ViewModels/MainViewModel.cs:44", "has": "https://tyrrrz.me/ukraine?source=youtubedownloader"}
-      ]
-    },
-    {
-      "name": "Microsoft Artifact Registry",
-      "type": "altro",
-      "position": "external",
-      "family": "provider",
-      "role": "container image registry for the .NET devcontainer base image",
-      "mode": "OCI image pull at devcontainer creation",
-      "evidence": [
-        ".devcontainer/devcontainer.json:2"
-      ],
-      "what": "mcr.microsoft.com hosting the base .NET devcontainer image.",
-      "proof": [
-        {"at": ".devcontainer/devcontainer.json:2", "has": "mcr.microsoft.com/devcontainers/dotnet"}
-      ]
-    },
-    {
-      "name": "GitHub Container Registry",
-      "type": "altro",
-      "position": "external",
-      "family": "provider",
-      "role": "OCI registry for devcontainer features",
-      "mode": "feature pulls locked in devcontainer-lock.json at devcontainer creation",
-      "evidence": [
-        ".devcontainer/devcontainer.json:4",
-        ".devcontainer/devcontainer-lock.json:3"
-      ],
-      "what": "ghcr.io serving the CSharpier, desktop-lite VNC, and apt-get-packages devcontainer features.",
-      "proof": [
-        {"at": ".devcontainer/devcontainer.json:4", "has": "ghcr.io/nikiforovall/devcontainer-features/dotnet-csharpier"}
-      ]
+     "at": "YoutubeDownloader.slnx:11",
+     "has": "YoutubeDownloader/YoutubeDownloader.csproj"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Desktop app",
+   "type": "applicazione",
+   "inside": "YoutubeDownloader",
+   "members": [
+    "YoutubeDownloader"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Cross-platform Avalonia UI desktop application hosting the main window, download dashboard, setup/auth/settings/message dialogs, settings persistence, and Windows auto-updater.",
+   "proof": [
     {
-      "name": "YouTube account sign-in",
-      "area": "accesso e identità",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "Authentication dialog",
-        "Google Accounts",
-        "Youtube",
-        "Settings service",
-        "User settings"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "click on Authentication toolbar button", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:69", "has": "ShowAuthSetupCommand"},
-        {"from": "Dashboard", "to": "Authentication dialog", "data": "opens Authentication dialog", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:146", "has": "GetAuthSetupViewModel()"},
-        {"from": "Authentication dialog", "to": "Google Accounts", "data": "loads ServiceLogin URL continuing to YouTube in private NativeWebView", "kind": "chiama", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:21", "has": "WebBrowser.Source = LoginPageUri;"},
-        {"from": "User", "to": "Google Accounts", "data": "Google account credentials in embedded WebView", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81", "has": "<NativeWebView"},
-        {"from": "Google Accounts", "to": "Youtube", "data": "post-login redirect to www.youtube.com", "kind": "chiama", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16", "has": "accounts.google.com/ServiceLogin"},
-        {"from": "Youtube", "to": "Authentication dialog", "data": "YouTube session cookies captured from WebView cookie manager", "kind": "trasferisce", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:80", "has": "cookieManager.GetCookiesAsync()"},
-        {"from": "Authentication dialog", "to": "Settings service", "data": "applicable YouTube cookies", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs:40", "has": "_settingsService.LastAuthCookies = value;"},
-        {"from": "Settings service", "to": "User settings", "data": "LastAuthCookies updated in memory", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:55", "has": "LastAuthCookies"},
-        {"from": "User settings", "to": "Authentication dialog", "data": "non-expired __SECURE cookies checked for login state", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs:51", "has": "Cookies.Where("}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Authentication toolbar button"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "YouTube authentication cookies stored for subsequent queries and downloads"},
-        {"node": "Authentication dialog", "kind": "shown value", "what": "authenticated confirmation view with Log out button"}
-      ]
+     "at": "YoutubeDownloader/YoutubeDownloader.csproj:3",
+     "has": "<OutputType>WinExe</OutputType>"
     },
     {
-      "name": "YouTube account sign-out",
-      "area": "accesso e identità",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Authentication dialog",
-        "Settings service",
-        "User settings",
-        "Google Accounts"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Authentication dialog", "data": "click on Log out button", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:61", "has": "LogOutButton_OnClick"},
-        {"from": "Authentication dialog", "to": "Settings service", "data": "clears stored cookies to null", "kind": "scrive", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:25", "has": "DataContext.Cookies = null;"},
-        {"from": "Settings service", "to": "User settings", "data": "clears LastAuthCookies", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:55", "has": "LastAuthCookies"},
-        {"from": "Authentication dialog", "to": "Google Accounts", "data": "navigates WebView back to Google login page and deletes WebView cookies", "kind": "chiama", "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:26", "has": "NavigateToLoginPage();"}
-      ],
-      "entries": [
-        {"node": "Authentication dialog", "kind": "controllo dell'interfaccia", "what": "Log out button"}
-      ],
-      "effects": [
-        {"node": "User settings", "kind": "state change", "what": "YouTube authentication cookies cleared"},
-        {"node": "Authentication dialog", "kind": "shown value", "what": "Google sign-in WebView shown again"}
-      ]
-    },
-    {
-      "name": "Single video download",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "User settings",
-        "Query resolver",
-        "Youtube",
-        "Video downloader",
-        "Single video download dialog",
-        "Settings service",
-        "Local FFmpeg binary",
-        "Output media files",
-        "Media tag injector",
-        "MusicBrainz"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "single video URL or ID submitted via Enter or arrow button", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48", "has": "ProcessQueryCommand"},
-        {"from": "User settings", "to": "Dashboard", "data": "auth cookies, stream/subtitle/tag flags, FFmpeg path, and parallel limit", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:245", "has": "new QueryResolver(_settingsService.LastAuthCookies)"},
-        {"from": "Dashboard", "to": "Query resolver", "data": "query string and optional auth cookies", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259", "has": "resolver.ResolveAsync(query)"},
-        {"from": "Query resolver", "to": "Youtube", "data": "video metadata lookup", "kind": "chiama", "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:50", "has": "_youtube.Videos.GetAsync("},
-        {"from": "Dashboard", "to": "Video downloader", "data": "request for available stream download options", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:285", "has": "downloader.GetDownloadOptionsAsync("},
-        {"from": "Video downloader", "to": "Youtube", "data": "stream manifest request", "kind": "chiama", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26", "has": "_youtube.Videos.Streams.GetManifestAsync("},
-        {"from": "Dashboard", "to": "Single video download dialog", "data": "resolved video and download options", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:291", "has": "GetDownloadSingleSetupViewModel("},
-        {"from": "User settings", "to": "Single video download dialog", "data": "last container and filename template", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:42", "has": "settingsService.LastContainer"},
-        {"from": "Youtube", "to": "Single video download dialog", "data": "highest-resolution video thumbnail preview", "kind": "legge", "cite": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73", "has": "VideoToHighestQualityThumbnailUrlStringConverter"},
-        {"from": "User", "to": "Single video download dialog", "data": "chosen format and save file path confirmation", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:140", "has": "Command=\"{Binding ConfirmCommand}\""},
-        {"from": "Single video download dialog", "to": "Output media files", "data": "empty placeholder file reserving destination path", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:78", "has": "File.WriteAllBytesAsync(filePath, []);"},
-        {"from": "Single video download dialog", "to": "Settings service", "data": "chosen output container", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:80", "has": "settingsService.LastContainer = container;"},
-        {"from": "Settings service", "to": "User settings", "data": "LastContainer updated", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:59", "has": "LastContainer"},
-        {"from": "Single video download dialog", "to": "Dashboard", "data": "configured download entry for queue execution", "kind": "trasferisce", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:82", "has": "Close(viewModelManager.GetDownloadViewModel("},
-        {"from": "Youtube", "to": "Dashboard", "data": "low-resolution thumbnail displayed in the downloads table row", "kind": "legge", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:167", "has": "VideoToLowestQualityThumbnailUrlStringConverter"},
-        {"from": "Dashboard", "to": "Video downloader", "data": "video, selected stream option, subtitle flag, and output path", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176", "has": "downloader.DownloadVideoAsync("},
-        {"from": "Video downloader", "to": "Youtube", "data": "closed-caption manifest and media stream downloads", "kind": "chiama", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:61", "has": "_youtube.Videos.ClosedCaptions.GetManifestAsync("},
-        {"from": "Local FFmpeg binary", "to": "Video downloader", "data": "FFmpeg CLI executable path for muxing", "kind": "legge", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:77", "has": ".SetFFmpegPath("},
-        {"from": "Video downloader", "to": "Output media files", "data": "muxed video or audio file written to disk", "kind": "scrive", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73", "has": "_youtube.Videos.DownloadAsync("},
-        {"from": "Dashboard", "to": "Media tag injector", "data": "output file path and video metadata for optional tagging", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190", "has": "tagInjector.InjectTagsAsync("},
-        {"from": "Media tag injector", "to": "MusicBrainz", "data": "recording search query by video title", "kind": "chiama", "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31", "has": "Http.Client.GetJsonAsync(url"},
-        {"from": "Youtube", "to": "Media tag injector", "data": "JPEG cover thumbnail image bytes", "kind": "legge", "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80", "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"},
-        {"from": "Media tag injector", "to": "Output media files", "data": "embedded metadata tags and cover art saved to file", "kind": "scrive", "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27", "has": "file.Save();"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Query box submission (Enter or Process query button)"}
-      ],
-      "effects": [
-        {"node": "Output media files", "kind": "state change", "what": "downloaded, muxed, and tagged media file on disk"},
-        {"node": "Dashboard", "kind": "shown value", "what": "download row progress and Done status"},
-        {"node": "User settings", "kind": "state change", "what": "LastContainer updated"}
-      ]
-    },
-    {
-      "name": "Multiple videos download",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "User settings",
-        "Query resolver",
-        "Youtube",
-        "Multiple videos download dialog",
-        "Output media files",
-        "Settings service",
-        "Video downloader",
-        "Local FFmpeg binary",
-        "Media tag injector",
-        "MusicBrainz"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "playlist, channel, search, or multi-line query submitted", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48", "has": "ProcessQueryCommand"},
-        {"from": "User settings", "to": "Dashboard", "data": "auth cookies, concurrency limit, and download preferences", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:245", "has": "new QueryResolver(_settingsService.LastAuthCookies)"},
-        {"from": "Dashboard", "to": "Query resolver", "data": "each query line resolved and aggregated", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259", "has": "resolver.ResolveAsync(query)"},
-        {"from": "Query resolver", "to": "Youtube", "data": "playlist videos, channel uploads, or search results request", "kind": "chiama", "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:37", "has": "_youtube.Playlists.GetVideosAsync("},
-        {"from": "Dashboard", "to": "Multiple videos download dialog", "data": "title, aggregated videos list, and pre-selection flag", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:305", "has": "GetDownloadMultipleSetupViewModel("},
-        {"from": "User settings", "to": "Multiple videos download dialog", "data": "last container, quality preference, filename template, and skip-existing setting", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:56", "has": "settingsService.LastContainer"},
-        {"from": "Youtube", "to": "Multiple videos download dialog", "data": "low-resolution video thumbnails loaded asynchronously", "kind": "legge", "cite": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:72", "has": "VideoToLowestQualityThumbnailUrlStringConverter"},
-        {"from": "User", "to": "Multiple videos download dialog", "data": "selected videos, container, video quality, and destination directory", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:171", "has": "Command=\"{Binding ConfirmCommand}\""},
-        {"from": "Output media files", "to": "Multiple videos download dialog", "data": "file existence check for skipping or ensuring unique paths", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:104", "has": "File.Exists(baseFilePath)"},
-        {"from": "Multiple videos download dialog", "to": "Output media files", "data": "placeholder files reserving output paths for selected videos", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:111", "has": "File.WriteAllBytesAsync(filePath, []);"},
-        {"from": "Multiple videos download dialog", "to": "Settings service", "data": "chosen container and video quality preference", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:122", "has": "settingsService.LastContainer = SelectedContainer;"},
-        {"from": "Settings service", "to": "User settings", "data": "LastContainer and LastVideoQualityPreference updated", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:62", "has": "LastVideoQualityPreference"},
-        {"from": "Multiple videos download dialog", "to": "Dashboard", "data": "batch of configured DownloadViewModels enqueued", "kind": "trasferisce", "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:125", "has": "Close(downloads);"},
-        {"from": "Youtube", "to": "Dashboard", "data": "low-resolution thumbnails displayed in the downloads table rows", "kind": "legge", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:167", "has": "VideoToLowestQualityThumbnailUrlStringConverter"},
-        {"from": "Dashboard", "to": "Video downloader", "data": "best stream option lookup and download per queued video", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:169", "has": "GetBestDownloadOptionAsync("},
-        {"from": "Video downloader", "to": "Youtube", "data": "stream and closed-caption manifest fetches and stream downloads", "kind": "chiama", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26", "has": "_youtube.Videos.Streams.GetManifestAsync("},
-        {"from": "Local FFmpeg binary", "to": "Video downloader", "data": "FFmpeg executable path for muxing", "kind": "legge", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:77", "has": ".SetFFmpegPath("},
-        {"from": "Video downloader", "to": "Output media files", "data": "muxed media files written into destination folder", "kind": "scrive", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73", "has": "_youtube.Videos.DownloadAsync("},
-        {"from": "Dashboard", "to": "Media tag injector", "data": "optional metadata tagging for each downloaded file", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190", "has": "tagInjector.InjectTagsAsync("},
-        {"from": "Media tag injector", "to": "MusicBrainz", "data": "recording metadata query by video title", "kind": "chiama", "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31", "has": "Http.Client.GetJsonAsync(url"},
-        {"from": "Youtube", "to": "Media tag injector", "data": "JPEG thumbnail image bytes", "kind": "legge", "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80", "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"},
-        {"from": "Media tag injector", "to": "Output media files", "data": "tags and cover art saved into each file", "kind": "scrive", "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27", "has": "file.Save();"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Query box submission returning multiple videos"}
-      ],
-      "effects": [
-        {"node": "Output media files", "kind": "state change", "what": "batch of downloaded and tagged media files written to target folder"},
-        {"node": "Dashboard", "kind": "shown value", "what": "per-video download rows with live progress and completion states"},
-        {"node": "User settings", "kind": "state change", "what": "LastContainer and LastVideoQualityPreference updated"}
-      ]
-    },
-    {
-      "name": "Download cancellation and restart",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "Output media files",
-        "Video downloader"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "click on Cancel, Restart, or queue context-menu item", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:367", "has": "CancelCommand"},
-        {"from": "Dashboard", "to": "Output media files", "data": "deletes incomplete file after cancellation or failure", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:210", "has": "File.Delete(download.FilePath);"},
-        {"from": "Dashboard", "to": "Video downloader", "data": "re-enqueues restarted download with original option or preference", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:403", "has": "EnqueueDownload(newDownload, position);"},
-        {"from": "Video downloader", "to": "Output media files", "data": "writes restarted output media file", "kind": "scrive", "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73", "has": "_youtube.Videos.DownloadAsync("}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Per-download Cancel/Restart buttons and DataGrid context menu"}
-      ],
-      "effects": [
-        {"node": "Output media files", "kind": "state change", "what": "partial files removed on cancel/failure or overwritten on restart"},
-        {"node": "Dashboard", "kind": "shown value", "what": "download queue updated with Canceled, removed, or restarted rows"}
-      ]
-    },
-    {
-      "name": "Downloaded file playback and reveal",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "Output media files",
-        "Windows PC",
-        "Linux PC",
-        "macOS PC"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "click on Play or Show file button of a completed download", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:351", "has": "OpenFileCommand"},
-        {"from": "Output media files", "to": "Dashboard", "data": "completed output file path", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127", "has": "Process.StartShellExecute(FilePath);"},
-        {"from": "Dashboard", "to": "Windows PC", "data": "launches Windows Explorer /select or default OS media player", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:107", "has": "Process.Start(\"explorer\""},
-        {"from": "Dashboard", "to": "Linux PC", "data": "opens downloaded media file with default desktop handler", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127", "has": "Process.StartShellExecute(FilePath);"},
-        {"from": "Dashboard", "to": "macOS PC", "data": "opens downloaded media file with default desktop handler", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127", "has": "Process.StartShellExecute(FilePath);"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Play and Show file row buttons"}
-      ],
-      "effects": [
-        {"node": "Windows PC", "kind": "state change", "what": "file selected in Explorer or opened in default player"},
-        {"node": "Linux PC", "kind": "state change", "what": "file opened in default player"},
-        {"node": "macOS PC", "kind": "state change", "what": "file opened in default player"}
-      ]
-    },
-    {
-      "name": "Query error and empty result notice",
-      "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "Query resolver",
-        "Youtube",
-        "Message dialog"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "query yielding no videos or failing with an exception", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48", "has": "ProcessQueryCommand"},
-        {"from": "Dashboard", "to": "Query resolver", "data": "query resolution call", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259", "has": "resolver.ResolveAsync(query)"},
-        {"from": "Query resolver", "to": "Youtube", "data": "search or metadata lookup", "kind": "chiama", "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:104", "has": ".Search.GetVideosAsync("},
-        {"from": "Dashboard", "to": "Message dialog", "data": "opens Nothing found or Error modal dialog", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:326", "has": "_dialogManager.ShowDialogAsync("},
-        {"from": "Message dialog", "to": "User", "data": "empty-result or exception error text", "kind": "trasferisce", "cite": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:33", "has": "Text=\"{Binding Message}\""}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Query submission producing empty results or an error"}
-      ],
-      "effects": [
-        {"node": "Message dialog", "kind": "shown value", "what": "Nothing found or Error modal message"}
-      ]
-    },
-    {
-      "name": "Preferences configuration and persistence",
-      "area": "dati dell'utente",
-      "types": ["funzionale", "dati"],
-      "nodes": [
-        "User",
-        "Dashboard",
-        "Settings dialog",
-        "User settings",
-        "Settings service",
-        "Application host",
-        "Machine ID store",
-        "Main window",
-        "Settings file"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Dashboard", "data": "click on Settings toolbar button", "kind": "attiva", "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:83", "has": "ShowSettingsCommand"},
-        {"from": "Dashboard", "to": "Settings dialog", "data": "opens Settings dialog", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:152", "has": "GetSettingsViewModel()"},
-        {"from": "User settings", "to": "Settings dialog", "data": "current theme, language, FFmpeg path, and download settings", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:39", "has": "get => _settingsService.Theme;"},
-        {"from": "User", "to": "Settings dialog", "data": "edited preferences or browsed FFmpeg path", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:145", "has": "BrowseFFmpegFilePathCommand"},
-        {"from": "Settings dialog", "to": "Settings service", "data": "updated preference values", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:40", "has": "set => _settingsService.Theme = value;"},
-        {"from": "Settings service", "to": "User settings", "data": "updates in-memory preference fields", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:21", "has": "ThemeVariant Theme"},
-        {"from": "Settings service", "to": "Application host", "data": "property-change notifications re-applying Material theme and localization", "kind": "chiama", "cite": "YoutubeDownloader/App.axaml.cs:60", "has": "_settingsService.WatchProperty("},
-        {"from": "Main window", "to": "Settings service", "data": "triggers settings save on window disposal", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:115", "has": "settingsService.Save();"},
-        {"from": "Machine ID store", "to": "Settings service", "data": "OS machine ID used to derive AES-GCM key for auth cookies", "kind": "legge", "cite": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:19", "has": "Environment.TryGetMachineId()"},
-        {"from": "Settings service", "to": "Settings file", "data": "JSON settings with optionally encrypted LastAuthCookies", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:72", "has": "base.Save();"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "Settings toolbar button"}
-      ],
-      "effects": [
-        {"node": "Settings file", "kind": "state change", "what": "Settings.dat written on disk"},
-        {"node": "Application host", "kind": "shown value", "what": "updated Material theme and localized UI text"}
-      ]
-    },
-    {
-      "name": "Media metadata tagging",
-      "area": "integrazioni esterne",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "User settings",
-        "Dashboard",
-        "Media tag injector",
-        "Output media files",
-        "MusicBrainz",
-        "Youtube"
-      ],
-      "arrows": [
-        {"from": "User settings", "to": "Dashboard", "data": "ShouldInjectTags flag", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:186", "has": "_settingsService.ShouldInjectTags"},
-        {"from": "Dashboard", "to": "Media tag injector", "data": "output file path and downloaded video metadata", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190", "has": "tagInjector.InjectTagsAsync("},
-        {"from": "Output media files", "to": "Media tag injector", "data": "opens downloaded media file via TagLibSharp", "kind": "legge", "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:35", "has": "TagFile.Create(filePath)"},
-        {"from": "Media tag injector", "to": "MusicBrainz", "data": "throttled GET recording search by video title", "kind": "chiama", "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31", "has": "Http.Client.GetJsonAsync(url"},
-        {"from": "MusicBrainz", "to": "Media tag injector", "data": "matching artist, sort name, recording title, and album", "kind": "trasferisce", "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:68", "has": "new MusicBrainzRecording("},
-        {"from": "Media tag injector", "to": "Youtube", "data": "HTTP GET for highest-area JPG thumbnail or i.ytimg.com fallback", "kind": "chiama", "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80", "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"},
-        {"from": "Youtube", "to": "Media tag injector", "data": "JPEG thumbnail image bytes", "kind": "trasferisce", "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80", "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"},
-        {"from": "Media tag injector", "to": "Output media files", "data": "writes description, comment, music tags, and cover picture", "kind": "scrive", "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27", "has": "file.Save();"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "avvio di un processo", "what": "Post-download tagging step inside EnqueueDownload"}
-      ],
-      "effects": [
-        {"node": "Output media files", "kind": "state change", "what": "media tags and embedded JPEG cover art persisted in file"}
-      ]
-    },
-    {
-      "name": "FFmpeg verification and automatic download",
-      "area": "integrazioni esterne",
-      "types": ["funzionale", "tecnico"],
-      "nodes": [
-        "Application host",
-        "Dashboard",
-        "User settings",
-        "FFmpeg manager",
-        "Local FFmpeg binary",
-        "Message dialog",
-        "User",
-        "Settings dialog",
-        "GitHub"
-      ],
-      "arrows": [
-        {"from": "Application host", "to": "Dashboard", "data": "invokes DashboardViewModel.InitializeAsync on view load", "kind": "chiama", "cite": "YoutubeDownloader/Framework/ViewManager.cs:34", "has": "viewModel.InitializeAsync()"},
-        {"from": "User settings", "to": "Dashboard", "data": "checks custom FFmpegFilePath override", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:87", "has": "_settingsService.FFmpegFilePath"},
-        {"from": "Dashboard", "to": "FFmpeg manager", "data": "probes for local FFmpeg binary", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:91", "has": "FFmpeg.TryGetCliFilePath()"},
-        {"from": "Local FFmpeg binary", "to": "FFmpeg manager", "data": "existence check across base dir, working dir, and PATH", "kind": "legge", "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:73", "has": ".FirstOrDefault(File.Exists);"},
-        {"from": "Dashboard", "to": "Message dialog", "data": "prompts user when FFmpeg is missing", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:103", "has": "_dialogManager.ShowDialogAsync(dialog)"},
-        {"from": "User", "to": "Message dialog", "data": "clicks DOWNLOAD or CLOSE", "kind": "attiva", "cite": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:42", "has": "Command=\"{Binding CloseCommand}\""},
-        {"from": "Dashboard", "to": "Settings dialog", "data": "opens Settings if user declines automatic download", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:105", "has": "GetSettingsViewModel()"},
-        {"from": "Dashboard", "to": "FFmpeg manager", "data": "starts FFmpeg download to AppContext.BaseDirectory", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:115", "has": "FFmpeg.DownloadAsync("},
-        {"from": "FFmpeg manager", "to": "GitHub", "data": "HTTPS GET for OS/arch zip from Tyrrrz/FFmpegBin releases", "kind": "chiama", "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123", "has": "Http.Client.DownloadAsync("},
-        {"from": "GitHub", "to": "FFmpeg manager", "data": "FFmpeg zip archive stream", "kind": "trasferisce", "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123", "has": "Http.Client.DownloadAsync("},
-        {"from": "FFmpeg manager", "to": "Local FFmpeg binary", "data": "extracts ffmpeg executable and sets Unix execute bit", "kind": "scrive", "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:136", "has": "entry.ExtractToFile(outputFilePath, true);"}
-      ],
-      "entries": [
-        {"node": "Dashboard", "kind": "avvio di un processo", "what": "DashboardViewModel.InitializeAsync on view load"}
-      ],
-      "effects": [
-        {"node": "Local FFmpeg binary", "kind": "state change", "what": "ffmpeg executable installed in application directory"},
-        {"node": "Dashboard", "kind": "shown value", "what": "snackbar notification of FFmpeg download progress and completion"}
-      ]
-    },
-    {
-      "name": "Application startup and notices",
-      "area": "esercizio",
-      "types": ["tecnico"],
-      "nodes": [
-        "User",
-        "Application host",
-        "Settings service",
-        "Settings file",
-        "Machine ID store",
-        "User settings",
-        "Main window",
-        "Message dialog",
-        "tyrrrz.me",
-        "GitHub",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "User", "to": "Application host", "data": "starts YoutubeDownloader desktop process", "kind": "attiva", "cite": "YoutubeDownloader/Program.cs:28", "has": "public static int Main"},
-        {"from": "Application host", "to": "Settings service", "data": "loads persisted settings during framework initialization", "kind": "chiama", "cite": "YoutubeDownloader/App.axaml.cs:101", "has": "_settingsService.Load();"},
-        {"from": "Settings file", "to": "Settings service", "data": "JSON settings from default or YOUTUBEDOWNLOADER_SETTINGS_PATH location", "kind": "legge", "cite": "YoutubeDownloader/StartOptions.cs:19", "has": "YOUTUBEDOWNLOADER_SETTINGS_PATH"},
-        {"from": "Machine ID store", "to": "Settings service", "data": "OS machine ID for decrypting LastAuthCookies", "kind": "legge", "cite": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:19", "has": "Environment.TryGetMachineId()"},
-        {"from": "Settings service", "to": "User settings", "data": "hydrated settings and decrypted cookies", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:15", "has": "SettingsBase(StartOptions.Current.SettingsPath"},
-        {"from": "Application host", "to": "Main window", "data": "creates and binds MainView with MainViewModel", "kind": "chiama", "cite": "YoutubeDownloader/App.axaml.cs:109", "has": "viewModelManager.GetMainViewModel()"},
-        {"from": "User settings", "to": "Main window", "data": "IsUkraineSupportMessageEnabled flag checked before showing first-run notice", "kind": "legge", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:29", "has": "settingsService.IsUkraineSupportMessageEnabled"},
-        {"from": "Main window", "to": "Message dialog", "data": "shows first-run Ukraine support message and unstable dev-build warning", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:43", "has": "dialogManager.ShowDialogAsync(dialog)"},
-        {"from": "Main window", "to": "Settings service", "data": "disables future Ukraine support notice and saves immediately", "kind": "scrive", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:41", "has": "settingsService.Save();"},
-        {"from": "Settings service", "to": "Settings file", "data": "persists updated IsUkraineSupportMessageEnabled flag to Settings.dat", "kind": "scrive", "cite": "YoutubeDownloader/Services/SettingsService.cs:72", "has": "base.Save();"},
-        {"from": "Main window", "to": "tyrrrz.me", "data": "opens Ukraine support URL in default browser when Learn More is clicked", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:44", "has": "https://tyrrrz.me/ukraine?source=youtubedownloader"},
-        {"from": "Main window", "to": "GitHub", "data": "opens project releases URL in default browser when See Releases is clicked", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:64", "has": "Process.StartShellExecute(Program.ProjectReleasesUrl);"},
-        {"from": "Application host", "to": "Windows PC", "data": "shows Win32 MessageBox on unhandled fatal startup crash", "kind": "chiama", "cite": "YoutubeDownloader/Program.cs:40", "has": "NativeMethods.Windows.MessageBox"}
-      ],
-      "entries": [
-        {"node": "Application host", "kind": "avvio di un processo", "what": "Program.Main desktop launch"}
-      ],
-      "effects": [
-        {"node": "Main window", "kind": "shown value", "what": "themed main desktop window ready for input"},
-        {"node": "Settings file", "kind": "state change", "what": "first-run notice flag persisted"}
-      ]
-    },
-    {
-      "name": "Windows application auto-update",
-      "area": "esercizio",
-      "types": ["operativo", "tecnico"],
-      "nodes": [
-        "Main window",
-        "Update service",
-        "User settings",
-        "GitHub",
-        "User",
-        "Windows PC"
-      ],
-      "arrows": [
-        {"from": "Main window", "to": "Update service", "data": "checks for available release update on startup", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:71", "has": "updateService.CheckForUpdatesAsync()"},
-        {"from": "User settings", "to": "Update service", "data": "IsAutoUpdateEnabled preference", "kind": "legge", "cite": "YoutubeDownloader/Services/UpdateService.cs:37", "has": "settingsService.IsAutoUpdateEnabled"},
-        {"from": "Update service", "to": "GitHub", "data": "queries Tyrrrz/YoutubeDownloader releases and downloads Windows RID zip", "kind": "chiama", "cite": "YoutubeDownloader/Services/UpdateService.cs:40", "has": "_updateManager.CheckForUpdatesAsync()"},
-        {"from": "GitHub", "to": "Update service", "data": "latest release metadata and Windows zip package", "kind": "trasferisce", "cite": "YoutubeDownloader/Services/UpdateService.cs:54", "has": "_updateManager.PrepareUpdateAsync("},
-        {"from": "Main window", "to": "User", "data": "snackbar notification with INSTALL NOW action", "kind": "trasferisce", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:84", "has": "snackbarManager.Notify("},
-        {"from": "User", "to": "Main window", "data": "clicks INSTALL NOW or closes application", "kind": "attiva", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:89", "has": "updateService.FinalizeUpdate(true);"},
-        {"from": "Main window", "to": "Update service", "data": "finalizes prepared update on restart or exit", "kind": "chiama", "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:118", "has": "updateService.FinalizeUpdate(false);"},
-        {"from": "Update service", "to": "Windows PC", "data": "launches external Onova updater process to replace binaries", "kind": "chiama", "cite": "YoutubeDownloader/Services/UpdateService.cs:80", "has": "_updateManager.LaunchUpdater("}
-      ],
-      "entries": [
-        {"node": "Main window", "kind": "avvio di un processo", "what": "MainViewModel.InitializeAsync update check on Windows"}
-      ],
-      "effects": [
-        {"node": "Windows PC", "kind": "state change", "what": "Onova updater installs newer application release"}
-      ]
-    },
-    {
-      "name": "CI build and format verification",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "Github Actions",
-        "CI and release workflow",
-        "NuGet",
-        "Core library",
-        "Desktop app"
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "push to prime, tag, pull request, or manual dispatch", "kind": "attiva", "cite": ".github/workflows/main.yml:5", "has": "push:"},
-        {"from": "Github Actions", "to": "CI and release workflow", "data": "runs format and pack matrix jobs across Ubuntu, Windows, and macOS runners", "kind": "chiama", "cite": ".github/workflows/main.yml:20", "has": "format:"},
-        {"from": "CI and release workflow", "to": "NuGet", "data": "restores NuGet packages from api.nuget.org", "kind": "chiama", "cite": "NuGet.config:5", "has": "https://api.nuget.org/v3/index.json"},
-        {"from": "CI and release workflow", "to": "Core library", "data": "Release build and CSharpier formatting verification", "kind": "chiama", "cite": ".github/workflows/main.yml:37", "has": "dotnet build"},
-        {"from": "CI and release workflow", "to": "Desktop app", "data": "self-contained dotnet publish for 7 desktop RIDs with EncryptionSalt", "kind": "chiama", "cite": ".github/workflows/main.yml:83", "has": "dotnet publish YoutubeDownloader"},
-        {"from": "CI and release workflow", "to": "Github Actions", "data": "uploads 7 platform binary artifacts", "kind": "scrive", "cite": ".github/workflows/main.yml:109", "has": "actions/upload-artifact"}
-      ],
-      "entries": [
-        {"node": "CI and release workflow", "kind": "evento del repository", "what": "push to prime, tag push, pull request, or workflow_dispatch"}
-      ],
-      "effects": [
-        {"node": "Github Actions", "kind": "state change", "what": "formatting verified and 7 platform publish artifacts uploaded"}
-      ]
-    },
-    {
-      "name": "Tagged release publication and Discord notification",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "Github Actions",
-        "CI and release workflow",
-        "Release notes settings",
-        "GitHub",
-        "Discord"
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "Github Actions", "data": "git tag push", "kind": "attiva", "cite": ".github/workflows/main.yml:8", "has": "tags:"},
-        {"from": "Github Actions", "to": "CI and release workflow", "data": "runs release, deploy matrix, and notify jobs on tags", "kind": "chiama", "cite": ".github/workflows/main.yml:116", "has": "github.ref_type == 'tag'"},
-        {"from": "Release notes settings", "to": "GitHub", "data": "changelog categories and Dependabot exclusions used by --generate-notes", "kind": "legge", "cite": ".github/release.yml:1", "has": "changelog:"},
-        {"from": "CI and release workflow", "to": "GitHub", "data": "creates GitHub Release with generated notes and uploads 7 zipped RID assets", "kind": "scrive", "cite": ".github/workflows/main.yml:133", "has": "gh release create"},
-        {"from": "CI and release workflow", "to": "Discord", "data": "POST release announcement payload to DISCORD_WEBHOOK", "kind": "chiama", "cite": ".github/workflows/main.yml:204", "has": "secrets.DISCORD_WEBHOOK"}
-      ],
-      "entries": [
-        {"node": "CI and release workflow", "kind": "evento del repository", "what": "tag push after format and pack jobs succeed"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "published GitHub Release with 7 zipped platform binaries"},
-        {"node": "Discord", "kind": "state change", "what": "release announcement posted to Discord channel"}
-      ]
-    },
-    {
-      "name": "DevContainer environment setup",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Developer",
-        "DevContainer setup",
-        "Microsoft Artifact Registry",
-        "GitHub Container Registry",
-        "Linux PC"
-      ],
-      "arrows": [
-        {"from": "Developer", "to": "DevContainer setup", "data": "opens repository in VS Code DevContainers", "kind": "attiva", "cite": "Contributing.md:5", "has": "DevContainers"},
-        {"from": "DevContainer setup", "to": "Microsoft Artifact Registry", "data": "pulls .NET devcontainer base image", "kind": "chiama", "cite": ".devcontainer/devcontainer.json:2", "has": "mcr.microsoft.com/devcontainers/dotnet"},
-        {"from": "DevContainer setup", "to": "GitHub Container Registry", "data": "pulls CSharpier, desktop-lite VNC, and apt-get-packages features", "kind": "chiama", "cite": ".devcontainer/devcontainer.json:4", "has": "ghcr.io/nikiforovall/devcontainer-features/dotnet-csharpier"},
-        {"from": "DevContainer setup", "to": "Linux PC", "data": "writes ~/.vnc/xstartup to launch XFCE4 desktop on port 6080", "kind": "scrive", "cite": ".devcontainer/onCreateCommand.sh:8", "has": "cat > \"$HOME/.vnc/xstartup\""}
-      ],
-      "entries": [
-        {"node": "DevContainer setup", "kind": "comando", "what": "DevContainer creation running .devcontainer/onCreateCommand.sh"}
-      ],
-      "effects": [
-        {"node": "Linux PC", "kind": "state change", "what": "containerized Linux desktop ready with .NET SDK, CSharpier, and VNC on port 6080"}
-      ]
-    },
-    {
-      "name": "Monthly dependency updates",
-      "area": "esercizio",
-      "types": ["devops"],
-      "nodes": [
-        "Dependency update settings",
-        "Dependabot",
-        "NuGet",
-        "GitHub"
-      ],
-      "arrows": [
-        {"from": "Dependency update settings", "to": "Dependabot", "data": "monthly grouped update rules for github-actions and nuget", "kind": "legge", "cite": ".github/dependabot.yml:2", "has": "updates:"},
-        {"from": "Dependabot", "to": "NuGet", "data": "checks for newer NuGet package versions", "kind": "chiama", "cite": ".github/dependabot.yml:13", "has": "package-ecosystem: nuget"},
-        {"from": "Dependabot", "to": "GitHub", "data": "opens grouped dependency update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:10", "has": "actions:"}
-      ],
-      "entries": [
-        {"node": "Dependency update settings", "kind": "orario", "what": "Monthly Dependabot schedule"}
-      ],
-      "effects": [
-        {"node": "GitHub", "kind": "state change", "what": "grouped dependency update pull requests created"}
-      ]
+     "at": "YoutubeDownloader/Program.cs:35",
+     "has": "StartWithClassicDesktopLifetime"
     }
-  ],
-  "areas": [
-    {"name": "accesso e identità", "present": true},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": false},
-    {"name": "amministrazione", "present": false},
-    {"name": "esercizio", "present": true}
-  ],
-  "packages": [
-    {"path": "YoutubeDownloader", "manifest": "YoutubeDownloader/YoutubeDownloader.csproj", "kind": "dotnet-project"},
-    {"path": "YoutubeDownloader.Core", "manifest": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj", "kind": "dotnet-project"}
-  ],
-  "gaps": [
+   ]
+  },
+  {
+   "name": "Core library",
+   "type": "altro",
+   "inside": "YoutubeDownloader",
+   "members": [
+    "YoutubeDownloader.Core"
+   ],
+   "what": ".NET class library providing YouTube query resolution, stream selection, FFmpeg discovery/download and muxing, and MusicBrainz/TagLibSharp media tagging.",
+   "proof": [
     {
-      "what": "Root documentation, icon/screenshot binaries, and repository metadata files (.assets/, Readme.md, Contributing.md, License.txt, favicon.ico, favicon.png, .editorconfig, .gitignore)",
-      "why": "Documentation, binary assets, and editor/git metadata rather than executable system components."
+     "at": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj:1",
+     "has": "Microsoft.NET.Sdk"
     },
     {
-      "what": "Automated test suite",
-      "why": "No test project or test files exist in YoutubeDownloader.slnx or the repository."
-    },
-    {
-      "what": "Exact YouTube InnerTube/web HTTP endpoints and Onova GitHub API calls",
-      "why": "Implemented inside external NuGet packages (YoutubeExplode, YoutubeExplode.Converter, Onova) whose source is outside the repository."
-    },
-    {
-      "what": "Deorcify runtime package behavior",
-      "why": "Referenced in YoutubeDownloader/YoutubeDownloader.csproj:41 as a NuGet dependency with no calls in repository source; its module-initializer behavior lives outside this checkout."
+     "at": "YoutubeDownloader/YoutubeDownloader.csproj:56",
+     "has": "YoutubeDownloader.Core.csproj"
     }
-  ]
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "YoutubeDownloader",
+   "members": [
+    ".github"
+   ],
+   "what": "GitHub Actions CI/CD workflow, Dependabot schedule, and automated release-notes configuration.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:1",
+     "has": "name: main"
+    }
+   ]
+  },
+  {
+   "name": "Development container",
+   "type": "altro",
+   "inside": "YoutubeDownloader",
+   "members": [
+    ".devcontainer"
+   ],
+   "what": "VS Code DevContainer definition and startup script providing a .NET SDK environment with CSharpier and an XFCE4 VNC web desktop on port 6080.",
+   "proof": [
+    {
+     "at": ".devcontainer/devcontainer.json:2",
+     "has": "mcr.microsoft.com/devcontainers/dotnet"
+    }
+   ]
+  },
+  {
+   "name": "Application host",
+   "type": "altro",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Program.cs",
+    "YoutubeDownloader/StartOptions.cs",
+    "YoutubeDownloader/App.axaml",
+    "YoutubeDownloader/App.axaml.cs",
+    "YoutubeDownloader/Framework",
+    "YoutubeDownloader/Localization",
+    "YoutubeDownloader/Converters",
+    "YoutubeDownloader/Utils"
+   ],
+   "what": "Application bootstrap, dependency injection container, Avalonia classic desktop lifetime, dialog/snackbar/view/viewmodel managers, Material theme switching, multi-language localization, value converters, and OS interop utilities.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Program.cs:28",
+     "has": "public static int Main"
+    },
+    {
+     "at": "YoutubeDownloader/App.axaml.cs:31",
+     "has": "new ServiceCollection()"
+    }
+   ]
+  },
+  {
+   "name": "Main window",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/MainView.axaml",
+    "YoutubeDownloader/Views/MainView.axaml.cs",
+    "YoutubeDownloader/ViewModels/MainViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Top-level Avalonia window hosting the DialogHost overlay, SnackbarHost notifications, and Dashboard; orchestrates startup notices, auto-updates, and shutdown cleanup.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/MainView.axaml:8",
+     "has": "Title=\"{Binding Title}\""
+    },
+    {
+     "at": "YoutubeDownloader/Views/MainView.axaml:25",
+     "has": "Content=\"{Binding Dashboard}\""
+    }
+   ]
+  },
+  {
+   "name": "Dashboard",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Components/DashboardView.axaml",
+    "YoutubeDownloader/Views/Components/DashboardView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs",
+    "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs",
+    "YoutubeDownloader/ViewModels/Components/DownloadStatus.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Primary workspace screen with multi-line URL/search input, Authentication and Settings buttons, global progress bar, and the active downloads table with per-item and bulk queue actions.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+     "has": "ProcessQueryCommand"
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:82",
+     "has": "ObservableCollection<DownloadViewModel> Downloads"
+    }
+   ]
+  },
+  {
+   "name": "Single video download dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml",
+    "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Modal dialog showing a single resolved video's title, author, duration, high-resolution thumbnail, format/quality picker, and save-file confirmation.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73",
+     "has": "VideoToHighestQualityThumbnailUrlStringConverter"
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:56",
+     "has": "ConfirmAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Multiple videos download dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+    "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Modal dialog listing playlist, channel, search, or multi-query videos with multi-select toggles, container and video-quality selectors, and target folder confirmation.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:40",
+     "has": "AvailableVideos"
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:85",
+     "has": "ConfirmAsync()"
+    }
+   ]
+  },
+  {
+   "name": "Authentication dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Modal dialog titled Authentication embedding a private NativeWebView to sign in to Google/YouTube, capture YouTube cookies on redirect, check login status, and log out.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:18",
+     "has": "LocalizationManager.AuthenticationTitle"
+    },
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81",
+     "has": "<NativeWebView"
+    }
+   ]
+  },
+  {
+   "name": "Settings dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Dialogs/SettingsView.axaml",
+    "YoutubeDownloader/Views/Dialogs/SettingsView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Modal dialog titled Settings for configuring theme, language, auto-update, cookie persistence, custom FFmpeg path, audio/subtitle/tag injection, existing-file skip, filename template, and parallel limit.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:17",
+     "has": "LocalizationManager.SettingsTitle"
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:109",
+     "has": "BrowseFFmpegFilePathAsync"
+    }
+   ]
+  },
+  {
+   "name": "Message dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml",
+    "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml.cs",
+    "YoutubeDownloader/ViewModels/Dialogs/MessageBoxViewModel.cs"
+   ],
+   "on": [
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "what": "Reusable modal dialog displaying startup notices, missing-FFmpeg prompts, empty-result notices, and error messages with configurable confirm/cancel buttons.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:33",
+     "has": "Text=\"{Binding Message}\""
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Dialogs/MessageBoxViewModel.cs:6",
+     "has": "class MessageBoxViewModel"
+    }
+   ]
+  },
+  {
+   "name": "Settings service",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Services/SettingsService.cs",
+    "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs",
+    "YoutubeDownloader/Services/SettingsService.ContainerConverter.cs"
+   ],
+   "what": "Cogwheel-based settings service that loads and saves JSON preferences and encrypts/decrypts persisted YouTube auth cookies with AES-GCM and a PBKDF2 key derived from machine ID and EncryptionSalt.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Services/SettingsService.cs:15",
+     "has": "SettingsBase(StartOptions.Current.SettingsPath"
+    },
+    {
+     "at": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:18",
+     "has": "Rfc2898DeriveBytes.Pbkdf2"
+    }
+   ]
+  },
+  {
+   "name": "Update service",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "YoutubeDownloader/Services/UpdateService.cs"
+   ],
+   "what": "Windows-only Onova auto-update service that checks GitHub Releases for newer RID zip packages, downloads and extracts updates, and launches the external updater on restart or exit.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Services/UpdateService.cs:15",
+     "has": "new GithubPackageResolver("
+    },
+    {
+     "at": "YoutubeDownloader/Services/UpdateService.cs:80",
+     "has": "_updateManager.LaunchUpdater("
+    }
+   ]
+  },
+  {
+   "name": "Settings file",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "store:filesystem/Settings.dat"
+   ],
+   "what": "Local JSON settings file (Settings.dat) stored in AppContext.BaseDirectory by default or at the path set in YOUTUBEDOWNLOADER_SETTINGS_PATH.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/StartOptions.cs:24",
+     "has": "Settings.dat"
+    },
+    {
+     "at": "YoutubeDownloader/Services/SettingsService.cs:72",
+     "has": "base.Save();"
+    }
+   ]
+  },
+  {
+   "name": "User settings",
+   "type": "entità",
+   "inside": "Desktop app",
+   "members": [
+    "store:filesystem/Settings.dat",
+    "YoutubeDownloader/Services/SettingsService.cs::SettingsService"
+   ],
+   "on": [
+    "Settings file"
+   ],
+   "what": "Persisted user configuration including UI theme and language, download/muxing/tagging flags, filename template, parallel limit, custom FFmpeg path, last container/quality, and encrypted YouTube auth cookies.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Services/SettingsService.cs:14",
+     "has": "class SettingsService"
+    },
+    {
+     "at": "YoutubeDownloader/Services/SettingsService.cs:55",
+     "has": "LastAuthCookies"
+    }
+   ]
+  },
+  {
+   "name": "Machine ID store",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "store:os/machine-id",
+    "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs::TryGetMachineId"
+   ],
+   "what": "Operating-system machine identifier read from Windows Registry HKLM\\SOFTWARE\\Microsoft\\Cryptography\\MachineGuid or Unix /etc/machine-id and /var/lib/dbus/machine-id for cookie encryption key derivation.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:18",
+     "has": "SOFTWARE\\Microsoft\\Cryptography"
+    },
+    {
+     "at": "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:31",
+     "has": "/etc/machine-id"
+    }
+   ]
+  },
+  {
+   "name": "Output media files",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "store:filesystem/output-media-files"
+   ],
+   "what": "User-selected output media files on disk where placeholders are reserved before queueing, FFmpeg writes muxed streams, TagLibSharp injects metadata tags, and incomplete files are deleted on error or cancellation.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:78",
+     "has": "File.WriteAllBytesAsync(filePath, []);"
+    },
+    {
+     "at": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:210",
+     "has": "File.Delete(download.FilePath);"
+    }
+   ]
+  },
+  {
+   "name": "Query resolver",
+   "type": "funzionalità",
+   "inside": "Core library",
+   "members": [
+    "YoutubeDownloader.Core/Resolving"
+   ],
+   "what": "Resolves YouTube video, playlist (including authenticated personal playlists WL/LL/LM), channel (ID, handle, slug, username), and search queries via YoutubeExplode and aggregates multi-line queries.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:16",
+     "has": "class QueryResolver"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Resolving/QueryResult.cs:10",
+     "has": "QueryResult Aggregate"
+    }
+   ]
+  },
+  {
+   "name": "Video downloader",
+   "type": "funzionalità",
+   "inside": "Core library",
+   "members": [
+    "YoutubeDownloader.Core/Downloading/VideoDownloader.cs",
+    "YoutubeDownloader.Core/Downloading/VideoDownloadOption.cs",
+    "YoutubeDownloader.Core/Downloading/VideoDownloadPreference.cs",
+    "YoutubeDownloader.Core/Downloading/VideoQualityPreference.cs",
+    "YoutubeDownloader.Core/Downloading/FileNameTemplate.cs",
+    "YoutubeDownloader.Core/Utils/Http.cs"
+   ],
+   "what": "Fetches YouTube stream and closed-caption manifests, builds and selects format/quality options, formats output filenames from templates, and downloads/muxes streams via YoutubeExplode.Converter and FFmpeg.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:16",
+     "has": "class VideoDownloader"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
+     "has": "_youtube.Videos.DownloadAsync("
+    }
+   ]
+  },
+  {
+   "name": "FFmpeg manager",
+   "type": "funzionalità",
+   "inside": "Core library",
+   "members": [
+    "YoutubeDownloader.Core/Downloading/FFmpeg.cs"
+   ],
+   "what": "Probes application base directory, working directory, and process/Windows-registry PATH for ffmpeg, and downloads/extracts OS- and architecture-specific FFmpeg binaries from Tyrrrz/FFmpegBin releases.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:69",
+     "has": "TryGetCliFilePath()"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:113",
+     "has": "DownloadAsync("
+    }
+   ]
+  },
+  {
+   "name": "Media tag injector",
+   "type": "funzionalità",
+   "inside": "Core library",
+   "members": [
+    "YoutubeDownloader.Core/Tagging",
+    "YoutubeDownloader.Core/Utils/Extensions/ThumbnailExtensions.cs"
+   ],
+   "what": "Opens downloaded media files via TagLibSharp and injects YouTube description/comment metadata, MusicBrainz artist/title/album tags, and downloaded JPEG cover art thumbnails.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:12",
+     "has": "class MediaTagInjector"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23",
+     "has": "https://musicbrainz.org/ws/2/recording/"
+    }
+   ]
+  },
+  {
+   "name": "Local FFmpeg binary",
+   "type": "filesystem",
+   "inside": "Core library",
+   "members": [
+    "store:filesystem/ffmpeg-binary"
+   ],
+   "what": "Local ffmpeg/ffmpeg.exe CLI executable probed from disk or downloaded via a temporary zip into AppContext.BaseDirectory and invoked by YoutubeExplode.Converter for muxing.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:20",
+     "has": "ffmpeg.exe"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:136",
+     "has": "entry.ExtractToFile(outputFilePath, true);"
+    }
+   ]
+  },
+  {
+   "name": "CI and release workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/main.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "GitHub Actions pipeline that builds the solution, checks CSharpier formatting, publishes self-contained binaries for 7 desktop RIDs, creates GitHub Releases on tags, uploads zipped assets, and notifies Discord.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:37",
+     "has": "dotnet build"
+    },
+    {
+     "at": ".github/workflows/main.yml:83",
+     "has": "dotnet publish YoutubeDownloader"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Monthly grouped Dependabot configuration for GitHub Actions and NuGet package updates.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:2",
+     "has": "updates:"
+    },
+    {
+     "at": ".github/dependabot.yml:13",
+     "has": "package-ecosystem: nuget"
+    }
+   ]
+  },
+  {
+   "name": "Release notes settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/release.yml"
+   ],
+   "what": "GitHub release-notes categorization rules excluding Dependabot commits and grouping Enhancements, Bugs, and Other changes.",
+   "proof": [
+    {
+     "at": ".github/release.yml:1",
+     "has": "changelog:"
+    }
+   ]
+  },
+  {
+   "name": "DevContainer setup",
+   "type": "altro",
+   "inside": "Development container",
+   "members": [
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/devcontainer-lock.json",
+    ".devcontainer/onCreateCommand.sh"
+   ],
+   "what": "Containerized development workspace configuring the .NET base image, CSharpier, XFCE4 desktop-lite VNC server on port 6080, VS Code extensions, and ~/.vnc/xstartup.",
+   "proof": [
+    {
+     "at": ".devcontainer/devcontainer.json:24",
+     "has": "onCreateCommand"
+    },
+    {
+     "at": ".devcontainer/onCreateCommand.sh:8",
+     "has": "cat > \"$HOME/.vnc/xstartup\""
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "YoutubeDownloader/Views/Components/DashboardView.axaml:25",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81"
+   ],
+   "what": "Person using the desktop application to query, download, tag, and manage YouTube media files.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+     "has": "ProcessQueryCommand"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "Contributing.md:5",
+    ".github/workflows/main.yml:5"
+   ],
+   "what": "Contributor building, formatting, developing in the DevContainer, or tagging releases of the project.",
+   "proof": [
+    {
+     "at": "Contributing.md:5",
+     "has": "DevContainers"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/main.yml:57",
+    "YoutubeDownloader/app.manifest:7",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:40",
+    "YoutubeDownloader/Services/UpdateService.cs:13"
+   ],
+   "what": "Windows desktop machine (x64, x86, arm64) hosting the Avalonia GUI, Edge WebView2, Explorer file reveal, Win32 fatal MessageBox, Windows Registry MachineGuid/PATH, and Onova auto-updates.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:57",
+     "has": "win-arm64"
+    },
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:40",
+     "has": "WindowsWebView2EnvironmentRequestedEventArgs"
+    }
+   ]
+  },
+  {
+   "name": "Linux PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/main.yml:60",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:46",
+    "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:31"
+   ],
+   "what": "Linux desktop machine (x64, arm64) hosting the Avalonia GUI, GTK3/WebKitGTK4.1 WebView, and /etc/machine-id.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:60",
+     "has": "linux-arm64"
+    },
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:46",
+     "has": "GtkWebViewEnvironmentRequestedEventArgs"
+    }
+   ]
+  },
+  {
+   "name": "macOS PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/main.yml:64",
+    "YoutubeDownloader/YoutubeDownloader.csproj:14",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:43"
+   ],
+   "what": "macOS desktop machine (x64, arm64) running the packaged YoutubeDownloader.app bundle and Apple WKWebView.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:64",
+     "has": "osx-arm64"
+    },
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:43",
+     "has": "AppleWKWebViewEnvironmentRequestedEventArgs"
+    }
+   ]
+  },
+  {
+   "name": "Youtube",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "youtube",
+   "family": "piattaforma di integrazione",
+   "role": "source of videos, playlists, channels, search results, media streams, subtitles, and thumbnails",
+   "mode": "HTTPS requests via YoutubeExplode, direct thumbnail downloads, and embedded WebView redirect",
+   "evidence": [
+    "YoutubeDownloader.Core/Resolving/QueryResolver.cs:18",
+    "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:18",
+    "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:77",
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:14"
+   ],
+   "what": "YouTube platform and thumbnail CDN (i.ytimg.com) queried for metadata, streams, closed captions, thumbnails, and authenticated session cookies.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:18",
+     "has": "new(Http.Client, initialCookies"
+    },
+    {
+     "at": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:77",
+     "has": "https://i.ytimg.com/vi/"
+    }
+   ]
+  },
+  {
+   "name": "Google Accounts",
+   "type": "autenticazione",
+   "position": "external",
+   "registry": "google",
+   "family": "provider",
+   "role": "identity provider for optional YouTube account sign-in",
+   "mode": "embedded NativeWebView navigation to accounts.google.com/ServiceLogin",
+   "evidence": [
+    "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16"
+   ],
+   "what": "Google sign-in page loaded inside the private NativeWebView that authenticates the user and redirects to www.youtube.com.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16",
+     "has": "accounts.google.com/ServiceLogin"
+    }
+   ]
+  },
+  {
+   "name": "MusicBrainz",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "musicbrainz",
+   "family": "piattaforma di integrazione",
+   "role": "music recording metadata source for downloaded media tagging",
+   "mode": "rate-limited HTTPS GET requests to /ws/2/recording/",
+   "evidence": [
+    "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23"
+   ],
+   "what": "Public MusicBrainz web service queried (throttled to 4 req/s) to match video titles to artist, sort name, title, and album metadata.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23",
+     "has": "https://musicbrainz.org/ws/2/recording/"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "host for application releases, FFmpeg binary releases, and repository pull requests",
+   "mode": "HTTPS downloads from GitHub Releases, browser links, and gh CLI release API calls",
+   "evidence": [
+    "YoutubeDownloader/Services/UpdateService.cs:15",
+    "YoutubeDownloader.Core/Downloading/FFmpeg.cs:110",
+    "YoutubeDownloader/Program.cs:20",
+    ".github/workflows/main.yml:133"
+   ],
+   "what": "GitHub platform serving Tyrrrz/YoutubeDownloader updates for Onova, Tyrrrz/FFmpegBin archives for FFmpeg auto-download, release pages, and CI release publishing.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:110",
+     "has": "https://github.com/Tyrrrz/FFmpegBin/releases/download/"
+    },
+    {
+     "at": "YoutubeDownloader/Services/UpdateService.cs:15",
+     "has": "new GithubPackageResolver("
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI/CD workflow runner and build artifact host",
+   "mode": "workflow YAML executed on push, pull request, tag, and manual dispatch",
+   "evidence": [
+    ".github/workflows/main.yml:1"
+   ],
+   "what": "Executes formatting checks, 7-target self-contained builds, release publishing, and Discord webhook notifications.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:21",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "Discord",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "discord",
+   "family": "provider",
+   "role": "release announcement notification channel",
+   "mode": "HTTPS POST webhook call from the release workflow",
+   "evidence": [
+    ".github/workflows/main.yml:204"
+   ],
+   "what": "Receives automated release announcements via DISCORD_WEBHOOK after tagged release assets finish uploading.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:204",
+     "has": "secrets.DISCORD_WEBHOOK"
+    }
+   ]
+  },
+  {
+   "name": "NuGet",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "nuget",
+   "family": "provider",
+   "role": ".NET package registry",
+   "mode": "HTTPS package restore configured in NuGet.config",
+   "evidence": [
+    "NuGet.config:5",
+    ".github/dependabot.yml:13"
+   ],
+   "what": "nuget.org v3 package feed used to restore dependencies for YoutubeDownloader and YoutubeDownloader.Core.",
+   "proof": [
+    {
+     "at": "NuGet.config:5",
+     "has": "https://api.nuget.org/v3/index.json"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "automated monthly dependency updates",
+   "mode": "repository configuration file read by GitHub Dependabot",
+   "evidence": [
+    ".github/dependabot.yml:1"
+   ],
+   "what": "GitHub bot proposing grouped monthly updates for NuGet packages and GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:2",
+     "has": "updates:"
+    }
+   ]
+  },
+  {
+   "name": "tyrrrz.me",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "author information page linked from the startup Ukraine support dialog",
+   "mode": "external URL opened in the default browser via shell execute",
+   "evidence": [
+    "YoutubeDownloader/ViewModels/MainViewModel.cs:44"
+   ],
+   "what": "Author website opened when the user clicks Learn More in the first-run Ukraine support notice.",
+   "proof": [
+    {
+     "at": "YoutubeDownloader/ViewModels/MainViewModel.cs:44",
+     "has": "https://tyrrrz.me/ukraine?source=youtubedownloader"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft Artifact Registry",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "container image registry for the .NET devcontainer base image",
+   "mode": "OCI image pull at devcontainer creation",
+   "evidence": [
+    ".devcontainer/devcontainer.json:2"
+   ],
+   "what": "mcr.microsoft.com hosting the base .NET devcontainer image.",
+   "proof": [
+    {
+     "at": ".devcontainer/devcontainer.json:2",
+     "has": "mcr.microsoft.com/devcontainers/dotnet"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "OCI registry for devcontainer features",
+   "mode": "feature pulls locked in devcontainer-lock.json at devcontainer creation",
+   "evidence": [
+    ".devcontainer/devcontainer.json:4",
+    ".devcontainer/devcontainer-lock.json:3"
+   ],
+   "what": "ghcr.io serving the CSharpier, desktop-lite VNC, and apt-get-packages devcontainer features.",
+   "proof": [
+    {
+     "at": ".devcontainer/devcontainer.json:4",
+     "has": "ghcr.io/nikiforovall/devcontainer-features/dotnet-csharpier"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "YouTube account sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "Authentication dialog",
+    "Google Accounts",
+    "Youtube",
+    "Settings service",
+    "User settings"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "click on Authentication toolbar button",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:69",
+     "has": "ShowAuthSetupCommand"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Authentication dialog",
+     "data": "opens Authentication dialog",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:146",
+     "has": "GetAuthSetupViewModel()"
+    },
+    {
+     "from": "Authentication dialog",
+     "to": "Google Accounts",
+     "data": "loads ServiceLogin URL continuing to YouTube in private NativeWebView",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:21",
+     "has": "WebBrowser.Source = LoginPageUri;"
+    },
+    {
+     "from": "User",
+     "to": "Google Accounts",
+     "data": "Google account credentials in embedded WebView",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:81",
+     "has": "<NativeWebView"
+    },
+    {
+     "from": "Google Accounts",
+     "to": "Youtube",
+     "data": "post-login redirect to www.youtube.com",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16",
+     "has": "accounts.google.com/ServiceLogin"
+    },
+    {
+     "from": "Youtube",
+     "to": "Authentication dialog",
+     "data": "YouTube session cookies captured from WebView cookie manager",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:80",
+     "has": "cookieManager.GetCookiesAsync()"
+    },
+    {
+     "from": "Authentication dialog",
+     "to": "Settings service",
+     "data": "applicable YouTube cookies",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs:40",
+     "has": "_settingsService.LastAuthCookies = value;"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "LastAuthCookies updated in memory",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:55",
+     "has": "LastAuthCookies"
+    },
+    {
+     "from": "User settings",
+     "to": "Authentication dialog",
+     "data": "non-expired __SECURE cookies checked for login state",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs:51",
+     "has": "Cookies.Where("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Authentication toolbar button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "YouTube authentication cookies stored for subsequent queries and downloads"
+    },
+    {
+     "node": "Authentication dialog",
+     "kind": "shown value",
+     "what": "authenticated confirmation view with Log out button"
+    }
+   ]
+  },
+  {
+   "name": "YouTube account sign-out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Authentication dialog",
+    "Settings service",
+    "User settings",
+    "Google Accounts"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Authentication dialog",
+     "data": "click on Log out button",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:61",
+     "has": "LogOutButton_OnClick"
+    },
+    {
+     "from": "Authentication dialog",
+     "to": "Settings service",
+     "data": "clears stored cookies to null",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:25",
+     "has": "DataContext.Cookies = null;"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "clears LastAuthCookies",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:55",
+     "has": "LastAuthCookies"
+    },
+    {
+     "from": "Authentication dialog",
+     "to": "Google Accounts",
+     "data": "navigates WebView back to Google login page and deletes WebView cookies",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:26",
+     "has": "NavigateToLoginPage();"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Authentication dialog",
+     "kind": "controllo dell'interfaccia",
+     "what": "Log out button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "YouTube authentication cookies cleared"
+    },
+    {
+     "node": "Authentication dialog",
+     "kind": "shown value",
+     "what": "Google sign-in WebView shown again"
+    }
+   ]
+  },
+  {
+   "name": "Single video download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "User settings",
+    "Query resolver",
+    "Youtube",
+    "Video downloader",
+    "Single video download dialog",
+    "Settings service",
+    "Local FFmpeg binary",
+    "Output media files",
+    "Media tag injector",
+    "MusicBrainz"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "single video URL or ID submitted via Enter or arrow button",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+     "has": "ProcessQueryCommand"
+    },
+    {
+     "from": "User settings",
+     "to": "Dashboard",
+     "data": "auth cookies, stream/subtitle/tag flags, FFmpeg path, and parallel limit",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:245",
+     "has": "new QueryResolver(_settingsService.LastAuthCookies)"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Query resolver",
+     "data": "query string and optional auth cookies",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259",
+     "has": "resolver.ResolveAsync(query)"
+    },
+    {
+     "from": "Query resolver",
+     "to": "Youtube",
+     "data": "video metadata lookup",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:50",
+     "has": "_youtube.Videos.GetAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Video downloader",
+     "data": "request for available stream download options",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:285",
+     "has": "downloader.GetDownloadOptionsAsync("
+    },
+    {
+     "from": "Video downloader",
+     "to": "Youtube",
+     "data": "stream manifest request",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26",
+     "has": "_youtube.Videos.Streams.GetManifestAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Single video download dialog",
+     "data": "resolved video and download options",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:291",
+     "has": "GetDownloadSingleSetupViewModel("
+    },
+    {
+     "from": "User settings",
+     "to": "Single video download dialog",
+     "data": "last container and filename template",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:42",
+     "has": "settingsService.LastContainer"
+    },
+    {
+     "from": "Youtube",
+     "to": "Single video download dialog",
+     "data": "highest-resolution video thumbnail preview",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73",
+     "has": "VideoToHighestQualityThumbnailUrlStringConverter"
+    },
+    {
+     "from": "User",
+     "to": "Single video download dialog",
+     "data": "chosen format and save file path confirmation",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:140",
+     "has": "Command=\"{Binding ConfirmCommand}\""
+    },
+    {
+     "from": "Single video download dialog",
+     "to": "Output media files",
+     "data": "empty placeholder file reserving destination path",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:78",
+     "has": "File.WriteAllBytesAsync(filePath, []);"
+    },
+    {
+     "from": "Single video download dialog",
+     "to": "Settings service",
+     "data": "chosen output container",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:80",
+     "has": "settingsService.LastContainer = container;"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "LastContainer updated",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:59",
+     "has": "LastContainer"
+    },
+    {
+     "from": "Single video download dialog",
+     "to": "Dashboard",
+     "data": "configured download entry for queue execution",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:82",
+     "has": "Close(viewModelManager.GetDownloadViewModel("
+    },
+    {
+     "from": "Youtube",
+     "to": "Dashboard",
+     "data": "low-resolution thumbnail displayed in the downloads table row",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:167",
+     "has": "VideoToLowestQualityThumbnailUrlStringConverter"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Video downloader",
+     "data": "video, selected stream option, subtitle flag, and output path",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176",
+     "has": "downloader.DownloadVideoAsync("
+    },
+    {
+     "from": "Video downloader",
+     "to": "Youtube",
+     "data": "closed-caption manifest and media stream downloads",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:61",
+     "has": "_youtube.Videos.ClosedCaptions.GetManifestAsync("
+    },
+    {
+     "from": "Local FFmpeg binary",
+     "to": "Video downloader",
+     "data": "FFmpeg CLI executable path for muxing",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:77",
+     "has": ".SetFFmpegPath("
+    },
+    {
+     "from": "Video downloader",
+     "to": "Output media files",
+     "data": "muxed video or audio file written to disk",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
+     "has": "_youtube.Videos.DownloadAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Media tag injector",
+     "data": "output file path and video metadata for optional tagging",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190",
+     "has": "tagInjector.InjectTagsAsync("
+    },
+    {
+     "from": "Media tag injector",
+     "to": "MusicBrainz",
+     "data": "recording search query by video title",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31",
+     "has": "Http.Client.GetJsonAsync(url"
+    },
+    {
+     "from": "Youtube",
+     "to": "Media tag injector",
+     "data": "JPEG cover thumbnail image bytes",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
+     "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"
+    },
+    {
+     "from": "Media tag injector",
+     "to": "Output media files",
+     "data": "embedded metadata tags and cover art saved to file",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27",
+     "has": "file.Save();"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Query box submission (Enter or Process query button)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Output media files",
+     "kind": "state change",
+     "what": "downloaded, muxed, and tagged media file on disk"
+    },
+    {
+     "node": "Dashboard",
+     "kind": "shown value",
+     "what": "download row progress and Done status"
+    },
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "LastContainer updated"
+    }
+   ]
+  },
+  {
+   "name": "Multiple videos download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "User settings",
+    "Query resolver",
+    "Youtube",
+    "Multiple videos download dialog",
+    "Output media files",
+    "Settings service",
+    "Video downloader",
+    "Local FFmpeg binary",
+    "Media tag injector",
+    "MusicBrainz"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "playlist, channel, search, or multi-line query submitted",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+     "has": "ProcessQueryCommand"
+    },
+    {
+     "from": "User settings",
+     "to": "Dashboard",
+     "data": "auth cookies, concurrency limit, and download preferences",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:245",
+     "has": "new QueryResolver(_settingsService.LastAuthCookies)"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Query resolver",
+     "data": "each query line resolved and aggregated",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259",
+     "has": "resolver.ResolveAsync(query)"
+    },
+    {
+     "from": "Query resolver",
+     "to": "Youtube",
+     "data": "playlist videos, channel uploads, or search results request",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:37",
+     "has": "_youtube.Playlists.GetVideosAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Multiple videos download dialog",
+     "data": "title, aggregated videos list, and pre-selection flag",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:305",
+     "has": "GetDownloadMultipleSetupViewModel("
+    },
+    {
+     "from": "User settings",
+     "to": "Multiple videos download dialog",
+     "data": "last container, quality preference, filename template, and skip-existing setting",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:56",
+     "has": "settingsService.LastContainer"
+    },
+    {
+     "from": "Youtube",
+     "to": "Multiple videos download dialog",
+     "data": "low-resolution video thumbnails loaded asynchronously",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:72",
+     "has": "VideoToLowestQualityThumbnailUrlStringConverter"
+    },
+    {
+     "from": "User",
+     "to": "Multiple videos download dialog",
+     "data": "selected videos, container, video quality, and destination directory",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:171",
+     "has": "Command=\"{Binding ConfirmCommand}\""
+    },
+    {
+     "from": "Output media files",
+     "to": "Multiple videos download dialog",
+     "data": "file existence check for skipping or ensuring unique paths",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:104",
+     "has": "File.Exists(baseFilePath)"
+    },
+    {
+     "from": "Multiple videos download dialog",
+     "to": "Output media files",
+     "data": "placeholder files reserving output paths for selected videos",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:111",
+     "has": "File.WriteAllBytesAsync(filePath, []);"
+    },
+    {
+     "from": "Multiple videos download dialog",
+     "to": "Settings service",
+     "data": "chosen container and video quality preference",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:122",
+     "has": "settingsService.LastContainer = SelectedContainer;"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "LastContainer and LastVideoQualityPreference updated",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:62",
+     "has": "LastVideoQualityPreference"
+    },
+    {
+     "from": "Multiple videos download dialog",
+     "to": "Dashboard",
+     "data": "batch of configured DownloadViewModels enqueued",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:125",
+     "has": "Close(downloads);"
+    },
+    {
+     "from": "Youtube",
+     "to": "Dashboard",
+     "data": "low-resolution thumbnails displayed in the downloads table rows",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:167",
+     "has": "VideoToLowestQualityThumbnailUrlStringConverter"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Video downloader",
+     "data": "best stream option lookup and download per queued video",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:169",
+     "has": "GetBestDownloadOptionAsync("
+    },
+    {
+     "from": "Video downloader",
+     "to": "Youtube",
+     "data": "stream and closed-caption manifest fetches and stream downloads",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26",
+     "has": "_youtube.Videos.Streams.GetManifestAsync("
+    },
+    {
+     "from": "Local FFmpeg binary",
+     "to": "Video downloader",
+     "data": "FFmpeg executable path for muxing",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:77",
+     "has": ".SetFFmpegPath("
+    },
+    {
+     "from": "Video downloader",
+     "to": "Output media files",
+     "data": "muxed media files written into destination folder",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
+     "has": "_youtube.Videos.DownloadAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Media tag injector",
+     "data": "optional metadata tagging for each downloaded file",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190",
+     "has": "tagInjector.InjectTagsAsync("
+    },
+    {
+     "from": "Media tag injector",
+     "to": "MusicBrainz",
+     "data": "recording metadata query by video title",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31",
+     "has": "Http.Client.GetJsonAsync(url"
+    },
+    {
+     "from": "Youtube",
+     "to": "Media tag injector",
+     "data": "JPEG thumbnail image bytes",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
+     "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"
+    },
+    {
+     "from": "Media tag injector",
+     "to": "Output media files",
+     "data": "tags and cover art saved into each file",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27",
+     "has": "file.Save();"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Query box submission returning multiple videos"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Output media files",
+     "kind": "state change",
+     "what": "batch of downloaded and tagged media files written to target folder"
+    },
+    {
+     "node": "Dashboard",
+     "kind": "shown value",
+     "what": "per-video download rows with live progress and completion states"
+    },
+    {
+     "node": "User settings",
+     "kind": "state change",
+     "what": "LastContainer and LastVideoQualityPreference updated"
+    }
+   ]
+  },
+  {
+   "name": "Download cancellation and restart",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "Output media files",
+    "Video downloader"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "click on Cancel, Restart, or queue context-menu item",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:367",
+     "has": "CancelCommand"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Output media files",
+     "data": "deletes incomplete file after cancellation or failure",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:210",
+     "has": "File.Delete(download.FilePath);"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Video downloader",
+     "data": "re-enqueues restarted download with original option or preference",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:403",
+     "has": "EnqueueDownload(newDownload, position);"
+    },
+    {
+     "from": "Video downloader",
+     "to": "Output media files",
+     "data": "writes restarted output media file",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
+     "has": "_youtube.Videos.DownloadAsync("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Per-download Cancel/Restart buttons and DataGrid context menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Output media files",
+     "kind": "state change",
+     "what": "partial files removed on cancel/failure or overwritten on restart"
+    },
+    {
+     "node": "Dashboard",
+     "kind": "shown value",
+     "what": "download queue updated with Canceled, removed, or restarted rows"
+    }
+   ]
+  },
+  {
+   "name": "Downloaded file playback and reveal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "Output media files",
+    "Windows PC",
+    "Linux PC",
+    "macOS PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "click on Play or Show file button of a completed download",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:351",
+     "has": "OpenFileCommand"
+    },
+    {
+     "from": "Output media files",
+     "to": "Dashboard",
+     "data": "completed output file path",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127",
+     "has": "Process.StartShellExecute(FilePath);"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Windows PC",
+     "data": "launches Windows Explorer /select or default OS media player",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:107",
+     "has": "Process.Start(\"explorer\""
+    },
+    {
+     "from": "Dashboard",
+     "to": "Linux PC",
+     "data": "opens downloaded media file with default desktop handler",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127",
+     "has": "Process.StartShellExecute(FilePath);"
+    },
+    {
+     "from": "Dashboard",
+     "to": "macOS PC",
+     "data": "opens downloaded media file with default desktop handler",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs:127",
+     "has": "Process.StartShellExecute(FilePath);"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Play and Show file row buttons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "state change",
+     "what": "file selected in Explorer or opened in default player"
+    },
+    {
+     "node": "Linux PC",
+     "kind": "state change",
+     "what": "file opened in default player"
+    },
+    {
+     "node": "macOS PC",
+     "kind": "state change",
+     "what": "file opened in default player"
+    }
+   ]
+  },
+  {
+   "name": "Query error and empty result notice",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "Query resolver",
+    "Youtube",
+    "Message dialog"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "query yielding no videos or failing with an exception",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+     "has": "ProcessQueryCommand"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Query resolver",
+     "data": "query resolution call",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259",
+     "has": "resolver.ResolveAsync(query)"
+    },
+    {
+     "from": "Query resolver",
+     "to": "Youtube",
+     "data": "search or metadata lookup",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:104",
+     "has": ".Search.GetVideosAsync("
+    },
+    {
+     "from": "Dashboard",
+     "to": "Message dialog",
+     "data": "opens Nothing found or Error modal dialog",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:326",
+     "has": "_dialogManager.ShowDialogAsync("
+    },
+    {
+     "from": "Message dialog",
+     "to": "User",
+     "data": "empty-result or exception error text",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:33",
+     "has": "Text=\"{Binding Message}\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Query submission producing empty results or an error"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Message dialog",
+     "kind": "shown value",
+     "what": "Nothing found or Error modal message"
+    }
+   ]
+  },
+  {
+   "name": "Preferences configuration and persistence",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Dashboard",
+    "Settings dialog",
+    "User settings",
+    "Settings service",
+    "Application host",
+    "Machine ID store",
+    "Main window",
+    "Settings file"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Dashboard",
+     "data": "click on Settings toolbar button",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Components/DashboardView.axaml:83",
+     "has": "ShowSettingsCommand"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Settings dialog",
+     "data": "opens Settings dialog",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:152",
+     "has": "GetSettingsViewModel()"
+    },
+    {
+     "from": "User settings",
+     "to": "Settings dialog",
+     "data": "current theme, language, FFmpeg path, and download settings",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:39",
+     "has": "get => _settingsService.Theme;"
+    },
+    {
+     "from": "User",
+     "to": "Settings dialog",
+     "data": "edited preferences or browsed FFmpeg path",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:145",
+     "has": "BrowseFFmpegFilePathCommand"
+    },
+    {
+     "from": "Settings dialog",
+     "to": "Settings service",
+     "data": "updated preference values",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs:40",
+     "has": "set => _settingsService.Theme = value;"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "updates in-memory preference fields",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:21",
+     "has": "ThemeVariant Theme"
+    },
+    {
+     "from": "Settings service",
+     "to": "Application host",
+     "data": "property-change notifications re-applying Material theme and localization",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/App.axaml.cs:60",
+     "has": "_settingsService.WatchProperty("
+    },
+    {
+     "from": "Main window",
+     "to": "Settings service",
+     "data": "triggers settings save on window disposal",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:115",
+     "has": "settingsService.Save();"
+    },
+    {
+     "from": "Machine ID store",
+     "to": "Settings service",
+     "data": "OS machine ID used to derive AES-GCM key for auth cookies",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:19",
+     "has": "Environment.TryGetMachineId()"
+    },
+    {
+     "from": "Settings service",
+     "to": "Settings file",
+     "data": "JSON settings with optionally encrypted LastAuthCookies",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:72",
+     "has": "base.Save();"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Settings toolbar button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings file",
+     "kind": "state change",
+     "what": "Settings.dat written on disk"
+    },
+    {
+     "node": "Application host",
+     "kind": "shown value",
+     "what": "updated Material theme and localized UI text"
+    }
+   ]
+  },
+  {
+   "name": "Media metadata tagging",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User settings",
+    "Dashboard",
+    "Media tag injector",
+    "Output media files",
+    "MusicBrainz",
+    "Youtube"
+   ],
+   "arrows": [
+    {
+     "from": "User settings",
+     "to": "Dashboard",
+     "data": "ShouldInjectTags flag",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:186",
+     "has": "_settingsService.ShouldInjectTags"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Media tag injector",
+     "data": "output file path and downloaded video metadata",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190",
+     "has": "tagInjector.InjectTagsAsync("
+    },
+    {
+     "from": "Output media files",
+     "to": "Media tag injector",
+     "data": "opens downloaded media file via TagLibSharp",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:35",
+     "has": "TagFile.Create(filePath)"
+    },
+    {
+     "from": "Media tag injector",
+     "to": "MusicBrainz",
+     "data": "throttled GET recording search by video title",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31",
+     "has": "Http.Client.GetJsonAsync(url"
+    },
+    {
+     "from": "MusicBrainz",
+     "to": "Media tag injector",
+     "data": "matching artist, sort name, recording title, and album",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:68",
+     "has": "new MusicBrainzRecording("
+    },
+    {
+     "from": "Media tag injector",
+     "to": "Youtube",
+     "data": "HTTP GET for highest-area JPG thumbnail or i.ytimg.com fallback",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
+     "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"
+    },
+    {
+     "from": "Youtube",
+     "to": "Media tag injector",
+     "data": "JPEG thumbnail image bytes",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
+     "has": "Http.Client.GetByteArrayAsync(thumbnailUrl"
+    },
+    {
+     "from": "Media tag injector",
+     "to": "Output media files",
+     "data": "writes description, comment, music tags, and cover picture",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Tagging/MediaFile.cs:27",
+     "has": "file.Save();"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "avvio di un processo",
+     "what": "Post-download tagging step inside EnqueueDownload"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Output media files",
+     "kind": "state change",
+     "what": "media tags and embedded JPEG cover art persisted in file"
+    }
+   ]
+  },
+  {
+   "name": "FFmpeg verification and automatic download",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Application host",
+    "Dashboard",
+    "User settings",
+    "FFmpeg manager",
+    "Local FFmpeg binary",
+    "Message dialog",
+    "User",
+    "Settings dialog",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Application host",
+     "to": "Dashboard",
+     "data": "invokes DashboardViewModel.InitializeAsync on view load",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Framework/ViewManager.cs:34",
+     "has": "viewModel.InitializeAsync()"
+    },
+    {
+     "from": "User settings",
+     "to": "Dashboard",
+     "data": "checks custom FFmpegFilePath override",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:87",
+     "has": "_settingsService.FFmpegFilePath"
+    },
+    {
+     "from": "Dashboard",
+     "to": "FFmpeg manager",
+     "data": "probes for local FFmpeg binary",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:91",
+     "has": "FFmpeg.TryGetCliFilePath()"
+    },
+    {
+     "from": "Local FFmpeg binary",
+     "to": "FFmpeg manager",
+     "data": "existence check across base dir, working dir, and PATH",
+     "kind": "legge",
+     "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:73",
+     "has": ".FirstOrDefault(File.Exists);"
+    },
+    {
+     "from": "Dashboard",
+     "to": "Message dialog",
+     "data": "prompts user when FFmpeg is missing",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:103",
+     "has": "_dialogManager.ShowDialogAsync(dialog)"
+    },
+    {
+     "from": "User",
+     "to": "Message dialog",
+     "data": "clicks DOWNLOAD or CLOSE",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:42",
+     "has": "Command=\"{Binding CloseCommand}\""
+    },
+    {
+     "from": "Dashboard",
+     "to": "Settings dialog",
+     "data": "opens Settings if user declines automatic download",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:105",
+     "has": "GetSettingsViewModel()"
+    },
+    {
+     "from": "Dashboard",
+     "to": "FFmpeg manager",
+     "data": "starts FFmpeg download to AppContext.BaseDirectory",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:115",
+     "has": "FFmpeg.DownloadAsync("
+    },
+    {
+     "from": "FFmpeg manager",
+     "to": "GitHub",
+     "data": "HTTPS GET for OS/arch zip from Tyrrrz/FFmpegBin releases",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123",
+     "has": "Http.Client.DownloadAsync("
+    },
+    {
+     "from": "GitHub",
+     "to": "FFmpeg manager",
+     "data": "FFmpeg zip archive stream",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123",
+     "has": "Http.Client.DownloadAsync("
+    },
+    {
+     "from": "FFmpeg manager",
+     "to": "Local FFmpeg binary",
+     "data": "extracts ffmpeg executable and sets Unix execute bit",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:136",
+     "has": "entry.ExtractToFile(outputFilePath, true);"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dashboard",
+     "kind": "avvio di un processo",
+     "what": "DashboardViewModel.InitializeAsync on view load"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local FFmpeg binary",
+     "kind": "state change",
+     "what": "ffmpeg executable installed in application directory"
+    },
+    {
+     "node": "Dashboard",
+     "kind": "shown value",
+     "what": "snackbar notification of FFmpeg download progress and completion"
+    }
+   ]
+  },
+  {
+   "name": "Application startup and notices",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Application host",
+    "Settings service",
+    "Settings file",
+    "Machine ID store",
+    "User settings",
+    "Main window",
+    "Message dialog",
+    "tyrrrz.me",
+    "GitHub",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application host",
+     "data": "starts YoutubeDownloader desktop process",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/Program.cs:28",
+     "has": "public static int Main"
+    },
+    {
+     "from": "Application host",
+     "to": "Settings service",
+     "data": "loads persisted settings during framework initialization",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/App.axaml.cs:101",
+     "has": "_settingsService.Load();"
+    },
+    {
+     "from": "Settings file",
+     "to": "Settings service",
+     "data": "JSON settings from default or YOUTUBEDOWNLOADER_SETTINGS_PATH location",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/StartOptions.cs:19",
+     "has": "YOUTUBEDOWNLOADER_SETTINGS_PATH"
+    },
+    {
+     "from": "Machine ID store",
+     "to": "Settings service",
+     "data": "OS machine ID for decrypting LastAuthCookies",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:19",
+     "has": "Environment.TryGetMachineId()"
+    },
+    {
+     "from": "Settings service",
+     "to": "User settings",
+     "data": "hydrated settings and decrypted cookies",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:15",
+     "has": "SettingsBase(StartOptions.Current.SettingsPath"
+    },
+    {
+     "from": "Application host",
+     "to": "Main window",
+     "data": "creates and binds MainView with MainViewModel",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/App.axaml.cs:109",
+     "has": "viewModelManager.GetMainViewModel()"
+    },
+    {
+     "from": "User settings",
+     "to": "Main window",
+     "data": "IsUkraineSupportMessageEnabled flag checked before showing first-run notice",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:29",
+     "has": "settingsService.IsUkraineSupportMessageEnabled"
+    },
+    {
+     "from": "Main window",
+     "to": "Message dialog",
+     "data": "shows first-run Ukraine support message and unstable dev-build warning",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:43",
+     "has": "dialogManager.ShowDialogAsync(dialog)"
+    },
+    {
+     "from": "Main window",
+     "to": "Settings service",
+     "data": "disables future Ukraine support notice and saves immediately",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:41",
+     "has": "settingsService.Save();"
+    },
+    {
+     "from": "Settings service",
+     "to": "Settings file",
+     "data": "persists updated IsUkraineSupportMessageEnabled flag to Settings.dat",
+     "kind": "scrive",
+     "cite": "YoutubeDownloader/Services/SettingsService.cs:72",
+     "has": "base.Save();"
+    },
+    {
+     "from": "Main window",
+     "to": "tyrrrz.me",
+     "data": "opens Ukraine support URL in default browser when Learn More is clicked",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:44",
+     "has": "https://tyrrrz.me/ukraine?source=youtubedownloader"
+    },
+    {
+     "from": "Main window",
+     "to": "GitHub",
+     "data": "opens project releases URL in default browser when See Releases is clicked",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:64",
+     "has": "Process.StartShellExecute(Program.ProjectReleasesUrl);"
+    },
+    {
+     "from": "Application host",
+     "to": "Windows PC",
+     "data": "shows Win32 MessageBox on unhandled fatal startup crash",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Program.cs:40",
+     "has": "NativeMethods.Windows.MessageBox"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application host",
+     "kind": "avvio di un processo",
+     "what": "Program.Main desktop launch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main window",
+     "kind": "shown value",
+     "what": "themed main desktop window ready for input"
+    },
+    {
+     "node": "Settings file",
+     "kind": "state change",
+     "what": "first-run notice flag persisted"
+    }
+   ]
+  },
+  {
+   "name": "Windows application auto-update",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Main window",
+    "Update service",
+    "User settings",
+    "GitHub",
+    "User",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Main window",
+     "to": "Update service",
+     "data": "checks for available release update on startup",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:71",
+     "has": "updateService.CheckForUpdatesAsync()"
+    },
+    {
+     "from": "User settings",
+     "to": "Update service",
+     "data": "IsAutoUpdateEnabled preference",
+     "kind": "legge",
+     "cite": "YoutubeDownloader/Services/UpdateService.cs:37",
+     "has": "settingsService.IsAutoUpdateEnabled"
+    },
+    {
+     "from": "Update service",
+     "to": "GitHub",
+     "data": "queries Tyrrrz/YoutubeDownloader releases and downloads Windows RID zip",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Services/UpdateService.cs:40",
+     "has": "_updateManager.CheckForUpdatesAsync()"
+    },
+    {
+     "from": "GitHub",
+     "to": "Update service",
+     "data": "latest release metadata and Windows zip package",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/Services/UpdateService.cs:54",
+     "has": "_updateManager.PrepareUpdateAsync("
+    },
+    {
+     "from": "Main window",
+     "to": "User",
+     "data": "snackbar notification with INSTALL NOW action",
+     "kind": "trasferisce",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:84",
+     "has": "snackbarManager.Notify("
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "clicks INSTALL NOW or closes application",
+     "kind": "attiva",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:89",
+     "has": "updateService.FinalizeUpdate(true);"
+    },
+    {
+     "from": "Main window",
+     "to": "Update service",
+     "data": "finalizes prepared update on restart or exit",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/ViewModels/MainViewModel.cs:118",
+     "has": "updateService.FinalizeUpdate(false);"
+    },
+    {
+     "from": "Update service",
+     "to": "Windows PC",
+     "data": "launches external Onova updater process to replace binaries",
+     "kind": "chiama",
+     "cite": "YoutubeDownloader/Services/UpdateService.cs:80",
+     "has": "_updateManager.LaunchUpdater("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Main window",
+     "kind": "avvio di un processo",
+     "what": "MainViewModel.InitializeAsync update check on Windows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "state change",
+     "what": "Onova updater installs newer application release"
+    }
+   ]
+  },
+  {
+   "name": "CI build and format verification",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "CI and release workflow",
+    "NuGet",
+    "Core library",
+    "Desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push to prime, tag, pull request, or manual dispatch",
+     "kind": "attiva",
+     "cite": ".github/workflows/main.yml:5",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflow",
+     "data": "runs format and pack matrix jobs across Ubuntu, Windows, and macOS runners",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:20",
+     "has": "format:"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "NuGet",
+     "data": "restores NuGet packages from api.nuget.org",
+     "kind": "chiama",
+     "cite": "NuGet.config:5",
+     "has": "https://api.nuget.org/v3/index.json"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Core library",
+     "data": "Release build and CSharpier formatting verification",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:37",
+     "has": "dotnet build"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Desktop app",
+     "data": "self-contained dotnet publish for 7 desktop RIDs with EncryptionSalt",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:83",
+     "has": "dotnet publish YoutubeDownloader"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Github Actions",
+     "data": "uploads 7 platform binary artifacts",
+     "kind": "scrive",
+     "cite": ".github/workflows/main.yml:109",
+     "has": "actions/upload-artifact"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI and release workflow",
+     "kind": "evento del repository",
+     "what": "push to prime, tag push, pull request, or workflow_dispatch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "state change",
+     "what": "formatting verified and 7 platform publish artifacts uploaded"
+    }
+   ]
+  },
+  {
+   "name": "Tagged release publication and Discord notification",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "CI and release workflow",
+    "Release notes settings",
+    "GitHub",
+    "Discord"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "git tag push",
+     "kind": "attiva",
+     "cite": ".github/workflows/main.yml:8",
+     "has": "tags:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflow",
+     "data": "runs release, deploy matrix, and notify jobs on tags",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:116",
+     "has": "github.ref_type == 'tag'"
+    },
+    {
+     "from": "Release notes settings",
+     "to": "GitHub",
+     "data": "changelog categories and Dependabot exclusions used by --generate-notes",
+     "kind": "legge",
+     "cite": ".github/release.yml:1",
+     "has": "changelog:"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "GitHub",
+     "data": "creates GitHub Release with generated notes and uploads 7 zipped RID assets",
+     "kind": "scrive",
+     "cite": ".github/workflows/main.yml:133",
+     "has": "gh release create"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Discord",
+     "data": "POST release announcement payload to DISCORD_WEBHOOK",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:204",
+     "has": "secrets.DISCORD_WEBHOOK"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI and release workflow",
+     "kind": "evento del repository",
+     "what": "tag push after format and pack jobs succeed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "published GitHub Release with 7 zipped platform binaries"
+    },
+    {
+     "node": "Discord",
+     "kind": "state change",
+     "what": "release announcement posted to Discord channel"
+    }
+   ]
+  },
+  {
+   "name": "DevContainer environment setup",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "DevContainer setup",
+    "Microsoft Artifact Registry",
+    "GitHub Container Registry",
+    "Linux PC"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "DevContainer setup",
+     "data": "opens repository in VS Code DevContainers",
+     "kind": "attiva",
+     "cite": "Contributing.md:5",
+     "has": "DevContainers"
+    },
+    {
+     "from": "DevContainer setup",
+     "to": "Microsoft Artifact Registry",
+     "data": "pulls .NET devcontainer base image",
+     "kind": "chiama",
+     "cite": ".devcontainer/devcontainer.json:2",
+     "has": "mcr.microsoft.com/devcontainers/dotnet"
+    },
+    {
+     "from": "DevContainer setup",
+     "to": "GitHub Container Registry",
+     "data": "pulls CSharpier, desktop-lite VNC, and apt-get-packages features",
+     "kind": "chiama",
+     "cite": ".devcontainer/devcontainer.json:4",
+     "has": "ghcr.io/nikiforovall/devcontainer-features/dotnet-csharpier"
+    },
+    {
+     "from": "DevContainer setup",
+     "to": "Linux PC",
+     "data": "writes ~/.vnc/xstartup to launch XFCE4 desktop on port 6080",
+     "kind": "scrive",
+     "cite": ".devcontainer/onCreateCommand.sh:8",
+     "has": "cat > \"$HOME/.vnc/xstartup\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "DevContainer setup",
+     "kind": "comando",
+     "what": "DevContainer creation running .devcontainer/onCreateCommand.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Linux PC",
+     "kind": "state change",
+     "what": "containerized Linux desktop ready with .NET SDK, CSharpier, and VNC on port 6080"
+    }
+   ]
+  },
+  {
+   "name": "Monthly dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update settings",
+    "Dependabot",
+    "NuGet",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Dependabot",
+     "data": "monthly grouped update rules for github-actions and nuget",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:2",
+     "has": "updates:"
+    },
+    {
+     "from": "Dependabot",
+     "to": "NuGet",
+     "data": "checks for newer NuGet package versions",
+     "kind": "chiama",
+     "cite": ".github/dependabot.yml:13",
+     "has": "package-ecosystem: nuget"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "opens grouped dependency update pull requests",
+     "kind": "scrive",
+     "cite": ".github/dependabot.yml:10",
+     "has": "actions:"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependency update settings",
+     "kind": "orario",
+     "what": "Monthly Dependabot schedule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "grouped dependency update pull requests created"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "YoutubeDownloader",
+   "manifest": "YoutubeDownloader/YoutubeDownloader.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "YoutubeDownloader.Core",
+   "manifest": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj",
+   "kind": "dotnet-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Root documentation, icon/screenshot binaries, and repository metadata files (.assets/, Readme.md, Contributing.md, License.txt, favicon.ico, favicon.png, .editorconfig, .gitignore)",
+   "why": "Documentation, binary assets, and editor/git metadata rather than executable system components."
+  },
+  {
+   "what": "Automated test suite",
+   "why": "No test project or test files exist in YoutubeDownloader.slnx or the repository."
+  },
+  {
+   "what": "Exact YouTube InnerTube/web HTTP endpoints and Onova GitHub API calls",
+   "why": "Implemented inside external NuGet packages (YoutubeExplode, YoutubeExplode.Converter, Onova) whose source is outside the repository."
+  },
+  {
+   "what": "Deorcify runtime package behavior",
+   "why": "Referenced in YoutubeDownloader/YoutubeDownloader.csproj:41 as a NuGet dependency with no calls in repository source; its module-initializer behavior lives outside this checkout."
+  }
+ ]
 }

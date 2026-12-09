@@ -53,7 +53,7 @@
         "afl",
         "libfuzzer",
         "pkg-config",
-        "github-actions",
+        "github.actions",
         "travis-ci",
         "appveyor",
         "oss-fuzz",
@@ -110,8 +110,10 @@
         "runner": "ctest"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Ultralightweight JSON parser and printer in ANSI C, with the optional cJSON_Utils library for JSON Pointer, Patch and Merge Patch, built with CMake or Make."
+      "description": "Ultralightweight JSON parser and printer in ANSI C, with the optional cJSON_Utils library for JSON Pointer, Patch and Merge Patch, built with CMake or Make.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

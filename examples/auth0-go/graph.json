@@ -53,8 +53,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Gin web app sample that signs users in with Auth0 through OpenID Connect and shows their profile."
+      "description": "Gin web app sample that signs users in with Auth0 through OpenID Connect and shows their profile.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "myapp",
@@ -100,8 +104,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "net/http web app quickstart that signs users in with Auth0 through go-auth0 and shows their profile."
+      "description": "net/http web app quickstart that signs users in with Auth0 through go-auth0 and shows their profile.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "auth0-golang-web-app-tests",
@@ -131,8 +139,10 @@
         "needs": "one of the two samples listening on port 3000 and an Auth0 tenant that has the test account"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright browser test of the sign-in flow of the sample listening on port 3000."
+      "description": "Playwright browser test of the sign-in flow of the sample listening on port 3000.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [

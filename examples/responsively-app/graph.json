@@ -21,8 +21,12 @@
         "Electron Builder"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development."
+      "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "Responsively-Helper",
@@ -39,8 +43,10 @@
         "Webpack"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Browser extension that opens the current page in Responsively App."
+      "description": "Browser extension that opens the current page in Responsively App.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "@responsively/mcp",
@@ -56,8 +62,10 @@
         "MCP stdio"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge."
+      "description": "Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ResponsivelyApp",
@@ -72,28 +80,33 @@
         "Electron Builder"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Release manifest of the packaged Electron app, holding its native dependencies for electron-builder."
+      "description": "Release manifest of the packaged Electron app, holding its native dependencies for electron-builder.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "Responsively-App",
       "to": "ResponsivelyApp",
-      "kind": "packaging",
-      "at": "desktop-app/package.json:33"
+      "kind": "dependency",
+      "at": "desktop-app/package.json:33",
+      "via": "packaging"
     },
     {
       "from": "Responsively-Helper",
       "to": "Responsively-App",
-      "kind": "native protocol",
-      "at": "browser-extension/src/popup.js:37"
+      "kind": "codegen",
+      "at": "browser-extension/src/popup.js:37",
+      "via": "native protocol"
     },
     {
       "from": "@responsively/mcp",
       "to": "Responsively-App",
-      "kind": "loads bundled bridge",
-      "at": "responsively-mcp/index.js:61"
+      "kind": "assets",
+      "at": "responsively-mcp/index.js:61",
+      "via": "loads bundled bridge"
     }
   ],
   "externals": [],

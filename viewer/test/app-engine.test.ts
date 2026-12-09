@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  askedWord, askFailed, askNote, engineDirty, engineLabel, engineOptions, hasKey, keyHelp, lastQuestion, mcpFacts, needsEndpoint, NO_ENGINE, toolUse,
+  askedWord, askFailed, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
+  harnessInstallOptions, hasKey, isLocalHarness, keyHelp, lastQuestion, mcpFacts, modelChoiceOptions, needsEndpoint,
+  needsProtocol, NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, toolUse,
 } from '../app/engine.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
@@ -53,4 +55,82 @@ test('a tool is its name and what it was given; the server is its command and ho
     { name: 'Comando', value: 'uv run mcp_server.py', code: true }, { name: 'Pacchetti del server', value: 'pronti' },
   ]);
   assert.deepEqual(['not ready: timeout', 'not prepared', undefined].map(mcp_ready => mcpFacts({ mcp, mcp_ready })![1].value), ['non pronti: timeout', 'non preparati', '']);
+});
+
+test('Vago installations, Mukade models, remote protocol and efforts are mapped cleanly', () => {
+  assert.deepEqual(['openai', 'remote', 'claude', 'codex', null].map(needsEndpoint), [true, true, false, false, false]);
+  assert.deepEqual(['openai', 'remote', 'claude'].map(needsProtocol), [false, true, false]);
+  assert.deepEqual(['openai', 'remote', 'claude', 'codex', NO_ENGINE, null].map(isLocalHarness), [false, false, true, true, false, false]);
+  assert.equal(protocolOptions().length, 3);
+  const harnesses = {
+    available: true, vago: '/tools/vago', error: null,
+    installations: [
+      { target: 'claude_code@native', harness: 'claude_code', display: 'Claude Code', name: 'claude_code@native', kind: 'system', bundled: false, status: 'ok', active: true, version: '2.1.340', executable: '/bin/claude', home: '/h', selectable: true },
+      { target: 'claude_code@vscode', harness: 'claude_code', display: 'Claude Code', name: 'claude_code@vscode', kind: 'system', bundled: true, status: 'ok', active: false, version: '2.1.330', executable: '/vs/claude', home: '/h', selectable: false },
+    ],
+  };
+  assert.deepEqual(harnessInstallOptions(harnesses, 'claude'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
+    { value: 'claude_code@native', label: 'claude_code@native · 2.1.340' },
+  ]);
+  assert.deepEqual(harnessInstallOptions(harnesses, 'claude', 'claude_code@gone'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
+    { value: 'claude_code@native', label: 'claude_code@native · 2.1.340' },
+    { value: 'claude_code@gone', label: 'claude_code@gone (non trovata)' },
+  ]);
+  assert.deepEqual(harnessInstallOptions(null, 'claude', 'claude_code@portable'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
+    { value: 'claude_code@portable', label: 'claude_code@portable' },
+  ]);
+  assert.deepEqual(harnessInstallOptions(harnesses, null), [{ value: DEFAULT_CHOICE, label: 'Predefinita di sistema' }]);
+  assert.deepEqual(engineOptions(['claude'], 'claude_code').at(-1), { value: 'claude_code', label: 'Claude Code' });
+  const models = {
+    ok: true, harness: 'claude_code', source: 'catalog', note: null, error: null,
+    models: [
+      { spec: 'sonnet', name: 'Sonnet', efforts: ['low', 'high'], hidden: false },
+      { spec: 'sonnet', name: 'Dup', efforts: ['low'], hidden: false },
+      { spec: '  ', name: 'Blank', efforts: [], hidden: false },
+      { spec: 'old', name: 'Old', efforts: [], hidden: true },
+    ],
+  };
+  assert.deepEqual(modelChoiceOptions(models, 'claude'), [
+    { value: 'sonnet', label: 'Sonnet (sonnet)' },
+  ]);
+  assert.deepEqual(modelChoiceOptions(models, null), []);
+  assert.deepEqual(effortChoiceOptions(models, null, ''), []);
+  assert.deepEqual(effortChoiceOptions(models, 'openai', 'gpt-4o', 'high'), []);
+  assert.deepEqual(effortChoiceOptions(models, 'claude', 'old'), []);
+  assert.deepEqual(effortChoiceOptions(models, 'claude', 'sonnet'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinito' },
+    { value: 'low', label: 'low' },
+    { value: 'high', label: 'high' },
+  ]);
+  assert.deepEqual(effortChoiceOptions(models, 'claude', 'sonnet', 'xhigh'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinito' },
+    { value: 'low', label: 'low' },
+    { value: 'high', label: 'high' },
+    { value: 'xhigh', label: 'xhigh' },
+  ]);
+  assert.deepEqual(effortChoiceOptions(null, 'claude', '', 'high'), [
+    { value: DEFAULT_CHOICE, label: 'Predefinito' },
+    { value: 'high', label: 'high' },
+  ]);
+  assert.ok(effortChoiceOptions(null, 'remote', '').length > 1);
+  assert.equal(engineDirty(
+    { engine: 'remote', engines: ['remote'], base_url: 'https://api.test/v1', model: 'm', protocol: 'openai-chat' },
+    { engine: 'remote', base_url: 'https://api.test/v1', model: 'm', protocol: '', api_key: '' },
+  ), false);
+  assert.equal(engineDirty(
+    { engine: 'claude', engines: ['claude'], harness_exe: '/a/claude' },
+    { engine: 'claude', harness_exe: '/b/claude', api_key: '' },
+  ), true);
+  assert.deepEqual(['running', 'cancelled', 'done', 'failed', 'no_engine', 'other'].map(responseStreamStatus), [
+    'streaming', 'stopped', 'done', 'failed', 'failed', 'failed',
+  ]);
+  assert.deepEqual([responseAgent('claude'), responseAgent(null), responseAgent(NO_ENGINE), responseAgent('custom')], [
+    { id: 'claude', name: 'Claude Code (riga di comando)' },
+    { id: 'motore', name: 'Motore' },
+    { id: 'motore', name: 'Motore' },
+    { id: 'custom', name: 'custom' },
+  ]);
 });

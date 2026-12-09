@@ -1,1036 +1,1038 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "gin",
- "modules": [
-  {
-   "name": "github.com/gin-gonic/gin",
-   "root": ".",
-   "tool": "go",
-   "manifest": "go.mod",
-   "lockfile": "go.sum",
-   "languages": [
-    "go",
-    "makefile",
-    "protocol buffer",
-    "yaml"
-   ],
-   "toolchains": [
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gin",
+  "modules": [
     {
-     "tool": "go",
-     "version": "1.26.0",
-     "declared_in": "go.mod:3"
-    },
-    {
-     "tool": "go",
-     "version": "^1",
-     "declared_in": ".github/workflows/gin.yml:25"
-    },
-    {
-     "tool": "go",
-     "version": "1.26",
-     "declared_in": ".github/workflows/gin.yml:39"
-    },
-    {
-     "tool": "go",
-     "version": "1.27",
-     "declared_in": ".github/workflows/gin.yml:39"
-    },
-    {
-     "tool": "go",
-     "version": "^1",
-     "declared_in": ".github/workflows/goreleaser.yml:22"
+      "name": "github.com/gin-gonic/gin",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "makefile",
+        "protocol buffer",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/gin.yml:25"
+        },
+        {
+          "tool": "go",
+          "version": "1.26",
+          "declared_in": ".github/workflows/gin.yml:39"
+        },
+        {
+          "tool": "go",
+          "version": "1.27",
+          "declared_in": ".github/workflows/gin.yml:39"
+        },
+        {
+          "tool": "go",
+          "version": "^1",
+          "declared_in": ".github/workflows/goreleaser.yml:22"
+        }
+      ],
+      "technologies": [
+        "go",
+        "net/http",
+        "quic-go/http3",
+        "golang.org/x/net/http2/h2c",
+        "encoding/json",
+        "json-iterator",
+        "goccy/go-json",
+        "bytedance/sonic",
+        "go-playground/validator",
+        "ugorji/go msgpack",
+        "protobuf",
+        "mongo-driver bson",
+        "goccy/go-yaml",
+        "pelletier/go-toml",
+        "gin-contrib/sse",
+        "html/template",
+        "mattn/go-isatty",
+        "testify",
+        "make",
+        "github.actions",
+        "golangci-lint",
+        "goreleaser",
+        "codeql",
+        "trivy",
+        "codecov",
+        "dependabot"
+      ],
+      "build_tags": [
+        {
+          "tag": "nomsgpack",
+          "declared_in": "binding/binding_nomsgpack.go:5"
+        },
+        {
+          "tag": "jsoniter",
+          "declared_in": "codec/json/jsoniter.go:5"
+        },
+        {
+          "tag": "go_json",
+          "declared_in": "codec/json/go_json.go:5"
+        },
+        {
+          "tag": "sonic",
+          "declared_in": "codec/json/sonic.go:5"
+        },
+        {
+          "tag": "appengine",
+          "declared_in": "context_appengine.go:5"
+        }
+      ],
+      "test": {
+        "command": "make test",
+        "declared_in": ".github/workflows/gin.yml:81",
+        "runner": "go test",
+        "source": "ci"
+      },
+      "runnable": false,
+      "description": "Gin, an HTTP web framework for Go: router, context, middleware, request binding and rendering.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
-   ],
-   "technologies": [
-    "go",
-    "net/http",
-    "quic-go/http3",
-    "golang.org/x/net/http2/h2c",
-    "encoding/json",
-    "json-iterator",
-    "goccy/go-json",
-    "bytedance/sonic",
-    "go-playground/validator",
-    "ugorji/go msgpack",
-    "protobuf",
-    "mongo-driver bson",
-    "goccy/go-yaml",
-    "pelletier/go-toml",
-    "gin-contrib/sse",
-    "html/template",
-    "mattn/go-isatty",
-    "testify",
-    "make",
-    "github-actions",
-    "golangci-lint",
-    "goreleaser",
-    "codeql",
-    "trivy",
-    "codecov",
-    "dependabot"
-   ],
-   "build_tags": [
-    {
-     "tag": "nomsgpack",
-     "declared_in": "binding/binding_nomsgpack.go:5"
-    },
-    {
-     "tag": "jsoniter",
-     "declared_in": "codec/json/jsoniter.go:5"
-    },
-    {
-     "tag": "go_json",
-     "declared_in": "codec/json/go_json.go:5"
-    },
-    {
-     "tag": "sonic",
-     "declared_in": "codec/json/sonic.go:5"
-    },
-    {
-     "tag": "appengine",
-     "declared_in": "context_appengine.go:5"
-    }
-   ],
-   "test": {
-    "command": "make test",
-    "declared_in": ".github/workflows/gin.yml:81",
-    "runner": "go test",
-    "source": "ci"
-   },
-   "runnable": false,
-   "type": "library",
-   "description": "Gin, an HTTP web framework for Go: router, context, middleware, request binding and rendering."
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/gin.yml:54",
-    ".github/workflows/goreleaser.yml:13",
-    ".github/workflows/codeql.yml:20",
-    ".github/workflows/trivy-scan.yml:22"
-   ],
-   "used_by": [
-    ".github/workflows/gin.yml",
-    ".github/workflows/goreleaser.yml",
-    ".github/workflows/codeql.yml",
-    ".github/workflows/trivy-scan.yml"
-   ]
-  },
-  {
-   "registry": "github",
-   "type": "servizio o API",
-   "declared_in": [
-    ".goreleaser.yaml:23",
-    ".github/workflows/trivy-scan.yml:41",
-    ".github/workflows/codeql.yml:49"
-   ],
-   "used_by": [
-    ".github/workflows/goreleaser.yml",
-    ".github/workflows/trivy-scan.yml",
-    ".github/workflows/codeql.yml"
-   ]
-  },
-  {
-   "registry": "codecov",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/gin.yml:84",
-    "codecov.yml:1"
-   ],
-   "used_by": [
-    ".github/workflows/gin.yml:84"
-   ]
-  },
-  {
-   "registry": "dependabot",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/dependabot.yml:1"
-   ],
-   "used_by": [
-    ".github/dependabot.yml"
-   ]
-  },
-  {
-   "name": "Go module proxy",
-   "type": "servizio o API",
-   "declared_in": [
-    ".github/workflows/gin.yml:58",
-    ".github/workflows/goreleaser.yml:33"
-   ],
-   "used_by": [
-    ".github/workflows/gin.yml:58",
-    ".github/workflows/goreleaser.yml:33"
-   ]
-  },
-  {
-   "registry": "cloudflare",
-   "type": "servizio o API",
-   "declared_in": [
-    "gin.go:92"
-   ],
-   "used_by": [
-    "context.go:1001"
-   ]
-  },
-  {
-   "registry": "gcp.appengine",
-   "type": "servizio o API",
-   "declared_in": [
-    "gin.go:89",
-    "context_appengine.go:10"
-   ],
-   "used_by": [
-    "context.go:1001",
-    "context.go:1009"
-   ]
-  },
-  {
-   "registry": "flyio",
-   "type": "servizio o API",
-   "declared_in": [
-    "gin.go:94"
-   ],
-   "used_by": [
-    "context.go:1001"
-   ]
-  }
- ],
- "entry_points": {
-  "http_handler": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::ServeHTTP",
-    "at": "gin.go:691",
-    "how": "Engine implements http.Handler; every request of a host program enters here"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::HandleContext",
-    "at": "gin.go:709",
-    "how": "re-enters the router with a rewritten request path"
-   }
   ],
-  "server": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::Run",
-    "at": "gin.go:566",
-    "how": "HTTP on the given address, else :$PORT, else :8080 (utils.go:156)"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::RunTLS",
-    "at": "gin.go:588",
-    "how": "HTTPS with a certificate and key file"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::RunUnix",
-    "at": "gin.go:609",
-    "how": "HTTP on a unix socket file"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::RunFd",
-    "at": "gin.go:635",
-    "how": "HTTP on an inherited file descriptor"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::RunQUIC",
-    "at": "gin.go:658",
-    "how": "HTTP/3 over QUIC with quic-go"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "gin.go::RunListener",
-    "at": "gin.go:673",
-    "how": "HTTP on a listener given by the host"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "ginS/gins.go::Run",
-    "at": "ginS/gins.go:141",
-    "how": "Run of the package-level default engine"
-   }
-  ],
-  "hook": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "mode.go::init",
-    "at": "mode.go:52",
-    "runs": "reads GIN_MODE and sets the run mode"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "codec/json/json.go::init",
-    "at": "codec/json/json.go:17",
-    "runs": "sets json.API to encoding/json (default build)"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "codec/json/jsoniter.go::init",
-    "at": "codec/json/jsoniter.go:18",
-    "runs": "sets json.API to jsoniter (tag jsoniter)"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "codec/json/go_json.go::init",
-    "at": "codec/json/go_json.go:18",
-    "runs": "sets json.API to go-json (tag go_json)"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "symbol": "codec/json/sonic.go::init",
-    "at": "codec/json/sonic.go:18",
-    "runs": "sets json.API to sonic (tag sonic on linux, windows, darwin)"
-   }
-  ],
-  "event": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "push or pull request to master runs lint and the test matrix",
-    "at": ".github/workflows/gin.yml:3"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "push of any tag runs GoReleaser",
-    "at": ".github/workflows/goreleaser.yml:3"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "push or pull request to master runs CodeQL",
-    "at": ".github/workflows/codeql.yml:8"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "push, pull request or manual dispatch runs the Trivy scan",
-    "at": ".github/workflows/trivy-scan.yml:3"
-   }
-  ],
-  "scheduled": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "CodeQL analysis every Friday at 17:00 UTC",
-    "at": ".github/workflows/codeql.yml:15",
-    "cron": "0 17 * * 5"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "Trivy scan every day at 00:00 UTC",
-    "at": ".github/workflows/trivy-scan.yml:12",
-    "cron": "0 0 * * *"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "what": "Dependabot daily updates of Go modules and GitHub Actions",
-    "at": ".github/dependabot.yml:6"
-   }
-  ],
-  "test": [
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "auth_test.go:16",
-    "symbol": "auth_test.go::TestBasicAuth",
-    "runner": "go test",
-    "count": {
-     "tests": 9,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "benchmarks_test.go:14",
-    "symbol": "benchmarks_test.go::BenchmarkOneRoute",
-    "runner": "go test",
-    "count": {
-     "tests": 0,
-     "benchmarks": 13
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/binding_msgpack_test.go:19",
-    "symbol": "binding/binding_msgpack_test.go::TestBindingMsgPack",
-    "runner": "go test",
-    "count": {
-     "tests": 2,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/binding_test.go:150",
-    "symbol": "binding/binding_test.go::TestBindingDefault",
-    "runner": "go test",
-    "count": {
-     "tests": 59,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/default_validator_benchmark_test.go:13",
-    "symbol": "binding/default_validator_benchmark_test.go::BenchmarkSliceValidationError",
-    "runner": "go test",
-    "count": {
-     "tests": 0,
-     "benchmarks": 1
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/default_validator_test.go:12",
-    "symbol": "binding/default_validator_test.go::TestSliceValidationError",
-    "runner": "go test",
-    "count": {
-     "tests": 2,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/form_mapping_benchmark_test.go:32",
-    "symbol": "binding/form_mapping_benchmark_test.go::BenchmarkMapFormFull",
-    "runner": "go test",
-    "count": {
-     "tests": 0,
-     "benchmarks": 2
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/form_mapping_test.go:22",
-    "symbol": "binding/form_mapping_test.go::TestMappingBaseTypes",
-    "runner": "go test",
-    "count": {
-     "tests": 62,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/json_test.go:22",
-    "symbol": "binding/json_test.go::TestJSONBindingBindBody",
-    "runner": "go test",
-    "count": {
-     "tests": 3,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/msgpack_test.go:18",
-    "symbol": "binding/msgpack_test.go::TestMsgpackBindingBindBody",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/multipart_form_mapping_test.go:18",
-    "symbol": "binding/multipart_form_mapping_test.go::TestFormMultipartBindingBindOneFile",
-    "runner": "go test",
-    "count": {
-     "tests": 3,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/toml_test.go:14",
-    "symbol": "binding/toml_test.go::TestTOMLBindingBindBody",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/validate_test.go:112",
-    "symbol": "binding/validate_test.go::TestValidateNoValidationValues",
-    "runner": "go test",
-    "count": {
-     "tests": 5,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/xml_test.go:14",
-    "symbol": "binding/xml_test.go::TestXMLBindingBindBody",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "binding/yaml_test.go:14",
-    "symbol": "binding/yaml_test.go::TestYAMLBindingBindBody",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "context_file_test.go:12",
-    "symbol": "context_file_test.go::TestContextFileSimple",
-    "runner": "go test",
-    "count": {
-     "tests": 2,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "context_test.go:81",
-    "symbol": "context_test.go::TestContextFile",
-    "runner": "go test",
-    "count": {
-     "tests": 183,
-     "benchmarks": 1
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "debug_test.go:23",
-    "symbol": "debug_test.go::TestIsDebugging",
-    "runner": "go test",
-    "count": {
-     "tests": 12,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "deprecated_test.go:17",
-    "symbol": "deprecated_test.go::TestBindWith",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "errors_test.go:17",
-    "symbol": "errors_test.go::TestError",
-    "runner": "go test",
-    "count": {
-     "tests": 3,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "fs_test.go:21",
-    "symbol": "fs_test.go::TestOnlyFilesFS_Open",
-    "runner": "go test",
-    "count": {
-     "tests": 5,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "ginS/gins_test.go:21",
-    "symbol": "ginS/gins_test.go::TestGET",
-    "runner": "go test",
-    "count": {
-     "tests": 19,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "gin_integration_test.go:67",
-    "symbol": "gin_integration_test.go::TestRunEmpty",
-    "runner": "go test",
-    "count": {
-     "tests": 23,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "gin_test.go:65",
-    "symbol": "gin_test.go::TestLoadHTMLGlobDebugMode",
-    "runner": "go test",
-    "count": {
-     "tests": 48,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "githubapi_test.go:290",
-    "symbol": "githubapi_test.go::TestShouldBindUri",
-    "runner": "go test",
-    "count": {
-     "tests": 5,
-     "benchmarks": 3
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "internal/bytesconv/bytesconv_test.go:31",
-    "symbol": "internal/bytesconv/bytesconv_test.go::TestBytesToString",
-    "runner": "go test",
-    "count": {
-     "tests": 4,
-     "benchmarks": 4
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/gin.yml:54",
+        ".github/workflows/goreleaser.yml:13",
+        ".github/workflows/codeql.yml:20",
+        ".github/workflows/trivy-scan.yml:22"
+      ],
+      "used_by": [
+        ".github/workflows/gin.yml",
+        ".github/workflows/goreleaser.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/trivy-scan.yml"
+      ]
     },
-    "note": "not run by make test: Makefile:7 keeps only the packages ending in gin, ginS, binding or render"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "internal/fs/fs_test.go:21",
-    "symbol": "internal/fs/fs_test.go::TestFileSystem_Open",
-    "runner": "go test",
-    "count": {
-     "tests": 2,
-     "benchmarks": 0
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".goreleaser.yaml:23",
+        ".github/workflows/trivy-scan.yml:41",
+        ".github/workflows/codeql.yml:49"
+      ],
+      "used_by": [
+        ".github/workflows/goreleaser.yml",
+        ".github/workflows/trivy-scan.yml",
+        ".github/workflows/codeql.yml"
+      ]
     },
-    "note": "not run by make test: Makefile:7 keeps only the packages ending in gin, ginS, binding or render"
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "logger_test.go:22",
-    "symbol": "logger_test.go::TestLogger",
-    "runner": "go test",
-    "count": {
-     "tests": 17,
-     "benchmarks": 0
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/gin.yml:84",
+        "codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/gin.yml:84"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/gin.yml:58",
+        ".github/workflows/goreleaser.yml:33"
+      ],
+      "used_by": [
+        ".github/workflows/gin.yml:58",
+        ".github/workflows/goreleaser.yml:33"
+      ]
+    },
+    {
+      "registry": "cloudflare",
+      "type": "servizio o API",
+      "declared_in": [
+        "gin.go:92"
+      ],
+      "used_by": [
+        "context.go:1001"
+      ]
+    },
+    {
+      "registry": "gcp.appengine",
+      "type": "servizio o API",
+      "declared_in": [
+        "gin.go:89",
+        "context_appengine.go:10"
+      ],
+      "used_by": [
+        "context.go:1001",
+        "context.go:1009"
+      ]
+    },
+    {
+      "registry": "flyio",
+      "type": "servizio o API",
+      "declared_in": [
+        "gin.go:94"
+      ],
+      "used_by": [
+        "context.go:1001"
+      ]
     }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "middleware_test.go:17",
-    "symbol": "middleware_test.go::TestMiddlewareGeneralCase",
-    "runner": "go test",
-    "count": {
-     "tests": 8,
-     "benchmarks": 0
+  ],
+  "entry_points": {
+    "http_handler": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::ServeHTTP",
+        "at": "gin.go:691",
+        "how": "Engine implements http.Handler; every request of a host program enters here"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::HandleContext",
+        "at": "gin.go:709",
+        "how": "re-enters the router with a rewritten request path"
+      }
+    ],
+    "server": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::Run",
+        "at": "gin.go:566",
+        "how": "HTTP on the given address, else :$PORT, else :8080 (utils.go:156)"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::RunTLS",
+        "at": "gin.go:588",
+        "how": "HTTPS with a certificate and key file"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::RunUnix",
+        "at": "gin.go:609",
+        "how": "HTTP on a unix socket file"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::RunFd",
+        "at": "gin.go:635",
+        "how": "HTTP on an inherited file descriptor"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::RunQUIC",
+        "at": "gin.go:658",
+        "how": "HTTP/3 over QUIC with quic-go"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "gin.go::RunListener",
+        "at": "gin.go:673",
+        "how": "HTTP on a listener given by the host"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "ginS/gins.go::Run",
+        "at": "ginS/gins.go:141",
+        "how": "Run of the package-level default engine"
+      }
+    ],
+    "hook": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "mode.go::init",
+        "at": "mode.go:52",
+        "runs": "reads GIN_MODE and sets the run mode"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "codec/json/json.go::init",
+        "at": "codec/json/json.go:17",
+        "runs": "sets json.API to encoding/json (default build)"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "codec/json/jsoniter.go::init",
+        "at": "codec/json/jsoniter.go:18",
+        "runs": "sets json.API to jsoniter (tag jsoniter)"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "codec/json/go_json.go::init",
+        "at": "codec/json/go_json.go:18",
+        "runs": "sets json.API to go-json (tag go_json)"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "symbol": "codec/json/sonic.go::init",
+        "at": "codec/json/sonic.go:18",
+        "runs": "sets json.API to sonic (tag sonic on linux, windows, darwin)"
+      }
+    ],
+    "event": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "push or pull request to master runs lint and the test matrix",
+        "at": ".github/workflows/gin.yml:3"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "push of any tag runs GoReleaser",
+        "at": ".github/workflows/goreleaser.yml:3"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "push or pull request to master runs CodeQL",
+        "at": ".github/workflows/codeql.yml:8"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "push, pull request or manual dispatch runs the Trivy scan",
+        "at": ".github/workflows/trivy-scan.yml:3"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "CodeQL analysis every Friday at 17:00 UTC",
+        "at": ".github/workflows/codeql.yml:15",
+        "cron": "0 17 * * 5"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "Trivy scan every day at 00:00 UTC",
+        "at": ".github/workflows/trivy-scan.yml:12",
+        "cron": "0 0 * * *"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "what": "Dependabot daily updates of Go modules and GitHub Actions",
+        "at": ".github/dependabot.yml:6"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "auth_test.go:16",
+        "symbol": "auth_test.go::TestBasicAuth",
+        "runner": "go test",
+        "count": {
+          "tests": 9,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "benchmarks_test.go:14",
+        "symbol": "benchmarks_test.go::BenchmarkOneRoute",
+        "runner": "go test",
+        "count": {
+          "tests": 0,
+          "benchmarks": 13
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/binding_msgpack_test.go:19",
+        "symbol": "binding/binding_msgpack_test.go::TestBindingMsgPack",
+        "runner": "go test",
+        "count": {
+          "tests": 2,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/binding_test.go:150",
+        "symbol": "binding/binding_test.go::TestBindingDefault",
+        "runner": "go test",
+        "count": {
+          "tests": 59,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/default_validator_benchmark_test.go:13",
+        "symbol": "binding/default_validator_benchmark_test.go::BenchmarkSliceValidationError",
+        "runner": "go test",
+        "count": {
+          "tests": 0,
+          "benchmarks": 1
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/default_validator_test.go:12",
+        "symbol": "binding/default_validator_test.go::TestSliceValidationError",
+        "runner": "go test",
+        "count": {
+          "tests": 2,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/form_mapping_benchmark_test.go:32",
+        "symbol": "binding/form_mapping_benchmark_test.go::BenchmarkMapFormFull",
+        "runner": "go test",
+        "count": {
+          "tests": 0,
+          "benchmarks": 2
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/form_mapping_test.go:22",
+        "symbol": "binding/form_mapping_test.go::TestMappingBaseTypes",
+        "runner": "go test",
+        "count": {
+          "tests": 62,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/json_test.go:22",
+        "symbol": "binding/json_test.go::TestJSONBindingBindBody",
+        "runner": "go test",
+        "count": {
+          "tests": 3,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/msgpack_test.go:18",
+        "symbol": "binding/msgpack_test.go::TestMsgpackBindingBindBody",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/multipart_form_mapping_test.go:18",
+        "symbol": "binding/multipart_form_mapping_test.go::TestFormMultipartBindingBindOneFile",
+        "runner": "go test",
+        "count": {
+          "tests": 3,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/toml_test.go:14",
+        "symbol": "binding/toml_test.go::TestTOMLBindingBindBody",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/validate_test.go:112",
+        "symbol": "binding/validate_test.go::TestValidateNoValidationValues",
+        "runner": "go test",
+        "count": {
+          "tests": 5,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/xml_test.go:14",
+        "symbol": "binding/xml_test.go::TestXMLBindingBindBody",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "binding/yaml_test.go:14",
+        "symbol": "binding/yaml_test.go::TestYAMLBindingBindBody",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "context_file_test.go:12",
+        "symbol": "context_file_test.go::TestContextFileSimple",
+        "runner": "go test",
+        "count": {
+          "tests": 2,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "context_test.go:81",
+        "symbol": "context_test.go::TestContextFile",
+        "runner": "go test",
+        "count": {
+          "tests": 183,
+          "benchmarks": 1
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "debug_test.go:23",
+        "symbol": "debug_test.go::TestIsDebugging",
+        "runner": "go test",
+        "count": {
+          "tests": 12,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "deprecated_test.go:17",
+        "symbol": "deprecated_test.go::TestBindWith",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "errors_test.go:17",
+        "symbol": "errors_test.go::TestError",
+        "runner": "go test",
+        "count": {
+          "tests": 3,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "fs_test.go:21",
+        "symbol": "fs_test.go::TestOnlyFilesFS_Open",
+        "runner": "go test",
+        "count": {
+          "tests": 5,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "ginS/gins_test.go:21",
+        "symbol": "ginS/gins_test.go::TestGET",
+        "runner": "go test",
+        "count": {
+          "tests": 19,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "gin_integration_test.go:67",
+        "symbol": "gin_integration_test.go::TestRunEmpty",
+        "runner": "go test",
+        "count": {
+          "tests": 23,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "gin_test.go:65",
+        "symbol": "gin_test.go::TestLoadHTMLGlobDebugMode",
+        "runner": "go test",
+        "count": {
+          "tests": 48,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "githubapi_test.go:290",
+        "symbol": "githubapi_test.go::TestShouldBindUri",
+        "runner": "go test",
+        "count": {
+          "tests": 5,
+          "benchmarks": 3
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "internal/bytesconv/bytesconv_test.go:31",
+        "symbol": "internal/bytesconv/bytesconv_test.go::TestBytesToString",
+        "runner": "go test",
+        "count": {
+          "tests": 4,
+          "benchmarks": 4
+        },
+        "note": "not run by make test: Makefile:7 keeps only the packages ending in gin, ginS, binding or render"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "internal/fs/fs_test.go:21",
+        "symbol": "internal/fs/fs_test.go::TestFileSystem_Open",
+        "runner": "go test",
+        "count": {
+          "tests": 2,
+          "benchmarks": 0
+        },
+        "note": "not run by make test: Makefile:7 keeps only the packages ending in gin, ginS, binding or render"
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "logger_test.go:22",
+        "symbol": "logger_test.go::TestLogger",
+        "runner": "go test",
+        "count": {
+          "tests": 17,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "middleware_test.go:17",
+        "symbol": "middleware_test.go::TestMiddlewareGeneralCase",
+        "runner": "go test",
+        "count": {
+          "tests": 8,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "mode_test.go:20",
+        "symbol": "mode_test.go::TestSetMode",
+        "runner": "go test",
+        "count": {
+          "tests": 4,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "path_test.go:72",
+        "symbol": "path_test.go::TestPathClean",
+        "runner": "go test",
+        "count": {
+          "tests": 4,
+          "benchmarks": 2
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "recovery_test.go:19",
+        "symbol": "recovery_test.go::TestPanicClean",
+        "runner": "go test",
+        "count": {
+          "tests": 12,
+          "benchmarks": 1
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "render/reader_test.go:15",
+        "symbol": "render/reader_test.go::TestReaderRenderNoHeaders",
+        "runner": "go test",
+        "count": {
+          "tests": 1,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "render/render_msgpack_test.go:19",
+        "symbol": "render/render_msgpack_test.go::TestRenderMsgPack",
+        "runner": "go test",
+        "count": {
+          "tests": 3,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "render/render_test.go:26",
+        "symbol": "render/render_test.go::TestRenderJSON",
+        "runner": "go test",
+        "count": {
+          "tests": 43,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "response_writer_test.go:19",
+        "symbol": "response_writer_test.go::TestResponseWriterFlushWithFlusher",
+        "runner": "go test",
+        "count": {
+          "tests": 14,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "routergroup_test.go:20",
+        "symbol": "routergroup_test.go::TestRouterGroupBasic",
+        "runner": "go test",
+        "count": {
+          "tests": 11,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "routes_test.go:92",
+        "symbol": "routes_test.go::TestRouteQuery",
+        "runner": "go test",
+        "count": {
+          "tests": 35,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "tree_test.go:92",
+        "symbol": "tree_test.go::TestCountParams",
+        "runner": "go test",
+        "count": {
+          "tests": 25,
+          "benchmarks": 0
+        }
+      },
+      {
+        "module": "github.com/gin-gonic/gin",
+        "at": "utils_test.go:23",
+        "symbol": "utils_test.go::BenchmarkParseAccept",
+        "runner": "go test",
+        "count": {
+          "tests": 13,
+          "benchmarks": 1
+        }
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/gin.yml:23",
+      "to": "github.actions",
+      "what": "actions/setup-go installs Go for the lint job"
+    },
+    {
+      "caller": ".github/workflows/gin.yml:27",
+      "to": "github.actions",
+      "what": "golangci-lint-action v2.11 lints the module"
+    },
+    {
+      "caller": ".github/workflows/gin.yml:61",
+      "to": "github.actions",
+      "what": "actions/setup-go installs the matrix Go version"
+    },
+    {
+      "caller": ".github/workflows/gin.yml:58",
+      "to": "Go module proxy",
+      "what": "GOPROXY for module downloads of go test"
+    },
+    {
+      "caller": ".github/workflows/gin.yml:84",
+      "to": "codecov",
+      "what": "uploads the coverage profile with OIDC and matrix flags"
+    },
+    {
+      "caller": ".github/workflows/goreleaser.yml:24",
+      "to": "github",
+      "what": "GoReleaser publishes the GitHub release with the changelog"
+    },
+    {
+      "caller": ".github/workflows/goreleaser.yml:36",
+      "to": "Go module proxy",
+      "what": "requests the new tag from proxy.golang.org so pkg.go.dev reindexes it"
+    },
+    {
+      "caller": ".github/workflows/codeql.yml:49",
+      "to": "github",
+      "what": "CodeQL analysis results to code scanning"
+    },
+    {
+      "caller": ".github/workflows/trivy-scan.yml:41",
+      "to": "github",
+      "what": "uploads Trivy SARIF results to the Security tab"
     }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "mode_test.go:20",
-    "symbol": "mode_test.go::TestSetMode",
-    "runner": "go test",
-    "count": {
-     "tests": 4,
-     "benchmarks": 0
+  ],
+  "stores": {
+    "memory/gin/route-trees": {
+      "node_type": "entità",
+      "kind": "per-method radix trees of the Engine",
+      "declared_in": [
+        "gin.go:197"
+      ],
+      "writes": [
+        "gin.go::addRoute"
+      ],
+      "reads": [
+        "gin.go::handleHTTPRequest",
+        "gin.go::Routes",
+        "gin.go::updateRouteTrees"
+      ]
+    },
+    "memory/gin/context-keys": {
+      "node_type": "entità",
+      "kind": "per-request key/value map of the Context",
+      "declared_in": [
+        "context.go:79"
+      ],
+      "writes": [
+        "context.go::Set",
+        "auth.go::BasicAuthForRealm"
+      ],
+      "reads": [
+        "context.go::Get",
+        "logger.go::LoggerWithConfig"
+      ]
+    },
+    "memory/gin/mode": {
+      "node_type": "entità",
+      "kind": "package-level run mode, set from GIN_MODE at init",
+      "declared_in": [
+        "mode.go:49"
+      ],
+      "writes": [
+        "mode.go::SetMode"
+      ],
+      "reads": [
+        "mode.go::Mode",
+        "debug.go::IsDebugging"
+      ]
+    },
+    "memory/binding/Validator": {
+      "node_type": "entità",
+      "kind": "package-level struct validator, go-playground/validator by default",
+      "declared_in": [
+        "binding/binding.go:72"
+      ],
+      "writes": [
+        "mode.go::DisableBindValidation"
+      ],
+      "reads": [
+        "binding/binding.go::validate"
+      ]
+    },
+    "memory/codec/json/API": {
+      "node_type": "entità",
+      "kind": "package-level JSON codec chosen by build tag",
+      "declared_in": [
+        "codec/json/api.go:10"
+      ],
+      "writes": [
+        "codec/json/json.go::init",
+        "codec/json/jsoniter.go::init",
+        "codec/json/go_json.go::init",
+        "codec/json/sonic.go::init"
+      ],
+      "reads": [
+        "binding/json.go::decodeJSON",
+        "render/json.go::WriteJSON"
+      ]
+    },
+    "files/host": {
+      "node_type": "filesystem",
+      "kind": "files and folders the host program names: static folders, templates, uploads, unix socket",
+      "declared_in": [
+        "routergroup.go:233",
+        "gin.go:298",
+        "context.go:760",
+        "gin.go:618"
+      ],
+      "writes": [
+        "context.go::SaveUploadedFile",
+        "gin.go::RunUnix"
+      ],
+      "reads": [
+        "routergroup.go::createStaticHandler",
+        "gin.go::LoadHTMLGlob",
+        "gin.go::LoadHTMLFiles",
+        "render/html.go::loadTemplate",
+        "context.go::File"
+      ]
+    },
+    "files/testdata": {
+      "node_type": "filesystem",
+      "kind": "test fixtures: TLS certificate and key, templates, protobuf message, sample file",
+      "declared_in": [
+        "testdata"
+      ],
+      "writes": [],
+      "reads": [
+        "gin_integration_test.go:163",
+        "context_file_test.go:14",
+        "render/render_test.go:662"
+      ]
+    },
+    "files/coverage": {
+      "node_type": "filesystem",
+      "kind": "coverage.out, profile.out and tmp.out written by make test in the working folder",
+      "declared_in": [
+        "Makefile:13"
+      ],
+      "writes": [
+        "Makefile:13",
+        "Makefile:32"
+      ],
+      "reads": [
+        ".github/workflows/gin.yml:84"
+      ]
     }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "path_test.go:72",
-    "symbol": "path_test.go::TestPathClean",
-    "runner": "go test",
-    "count": {
-     "tests": 4,
-     "benchmarks": 2
+  },
+  "config": [
+    {
+      "key": "GIN_MODE",
+      "kind": "environment variable: run mode debug, release or test",
+      "declared_in": [
+        "mode.go:17"
+      ],
+      "reads": [
+        "mode.go:53"
+      ],
+      "value": "debug"
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable: port of Run when no address is given",
+      "declared_in": [
+        "utils.go:151"
+      ],
+      "reads": [
+        "utils.go:151"
+      ],
+      "value": "8080"
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable: dumb turns off colored log output",
+      "declared_in": [
+        "logger.go:260"
+      ],
+      "reads": [
+        "logger.go:260"
+      ]
+    },
+    {
+      "key": "TESTTAGS",
+      "kind": "Make variable and CI environment: extra go test flags (tags, -race, ldflags)",
+      "declared_in": [
+        "Makefile:8",
+        ".github/workflows/gin.yml:57"
+      ],
+      "reads": [
+        "Makefile:15",
+        "Makefile:16"
+      ],
+      "value": ""
+    },
+    {
+      "key": "nomsgpack",
+      "kind": "Go build tag dropping MsgPack binding and rendering",
+      "declared_in": [
+        "binding/binding_nomsgpack.go:5"
+      ],
+      "reads": [
+        "binding/msgpack.go:5",
+        "render/msgpack.go:5"
+      ]
+    },
+    {
+      "key": "jsoniter, go_json, sonic",
+      "kind": "Go build tags choosing the JSON codec",
+      "declared_in": [
+        "codec/json/json.go:5"
+      ],
+      "reads": [
+        "codec/json/jsoniter.go:5",
+        "codec/json/go_json.go:5",
+        "codec/json/sonic.go:5"
+      ]
+    },
+    {
+      "key": "appengine",
+      "kind": "Go build tag making Google App Engine the default trusted platform",
+      "declared_in": [
+        "context_appengine.go:5"
+      ],
+      "reads": [
+        "context_appengine.go:10"
+      ]
+    },
+    {
+      "key": "DefaultWriter / DefaultErrorWriter",
+      "kind": "exported package variables: outputs of debug, Logger and Recovery",
+      "declared_in": [
+        "mode.go:42"
+      ],
+      "reads": [
+        "logger.go:253"
+      ]
     }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "recovery_test.go:19",
-    "symbol": "recovery_test.go::TestPanicClean",
-    "runner": "go test",
-    "count": {
-     "tests": 12,
-     "benchmarks": 1
+  ],
+  "gaps": [
+    {
+      "what": "Gin is a library: it declares no route of its own; every route is registered by the host program (routergroup.go:110), so routes is empty and no caller can be joined",
+      "class": "library_no_routes"
+    },
+    {
+      "what": "examples/ holds only a README pointing to the separate gin-gonic/examples repository (examples/README.md:3)",
+      "class": "outside_repository"
+    },
+    {
+      "what": "646 test and 28 benchmark functions in 40 files: test entries are one per file (first function, with counts), not one per function",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the routes the tests register (routes_test.go, githubapi_test.go, gin_integration_test.go and others) are test fixtures and were not listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "internal/bytesconv and internal/fs have tests that make test and CI never run: Makefile:7 keeps only packages ending in gin, ginS, binding or render",
+      "class": "note"
+    },
+    {
+      "what": "testdata/protoexample/test.pb.go is protoc-gen-go output of test.proto; nothing in the project regenerates it",
+      "class": "generated_file"
+    },
+    {
+      "what": "testdata/certificate holds a self-signed test certificate and key used by gin_integration_test.go:163; not opened",
+      "class": "secret_in_source"
+    },
+    {
+      "what": "the trusted-platform externals (Cloudflare, Google App Engine, Fly.io) are header names the host program can opt into; nothing calls them",
+      "class": "note"
     }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "render/reader_test.go:15",
-    "symbol": "render/reader_test.go::TestReaderRenderNoHeaders",
-    "runner": "go test",
-    "count": {
-     "tests": 1,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "render/render_msgpack_test.go:19",
-    "symbol": "render/render_msgpack_test.go::TestRenderMsgPack",
-    "runner": "go test",
-    "count": {
-     "tests": 3,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "render/render_test.go:26",
-    "symbol": "render/render_test.go::TestRenderJSON",
-    "runner": "go test",
-    "count": {
-     "tests": 43,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "response_writer_test.go:19",
-    "symbol": "response_writer_test.go::TestResponseWriterFlushWithFlusher",
-    "runner": "go test",
-    "count": {
-     "tests": 14,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "routergroup_test.go:20",
-    "symbol": "routergroup_test.go::TestRouterGroupBasic",
-    "runner": "go test",
-    "count": {
-     "tests": 11,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "routes_test.go:92",
-    "symbol": "routes_test.go::TestRouteQuery",
-    "runner": "go test",
-    "count": {
-     "tests": 35,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "tree_test.go:92",
-    "symbol": "tree_test.go::TestCountParams",
-    "runner": "go test",
-    "count": {
-     "tests": 25,
-     "benchmarks": 0
-    }
-   },
-   {
-    "module": "github.com/gin-gonic/gin",
-    "at": "utils_test.go:23",
-    "symbol": "utils_test.go::BenchmarkParseAccept",
-    "runner": "go test",
-    "count": {
-     "tests": 13,
-     "benchmarks": 1
-    }
-   }
   ]
- },
- "routes": [],
- "external_calls": [
-  {
-   "caller": ".github/workflows/gin.yml:23",
-   "to": "github.actions",
-   "what": "actions/setup-go installs Go for the lint job"
-  },
-  {
-   "caller": ".github/workflows/gin.yml:27",
-   "to": "github.actions",
-   "what": "golangci-lint-action v2.11 lints the module"
-  },
-  {
-   "caller": ".github/workflows/gin.yml:61",
-   "to": "github.actions",
-   "what": "actions/setup-go installs the matrix Go version"
-  },
-  {
-   "caller": ".github/workflows/gin.yml:58",
-   "to": "Go module proxy",
-   "what": "GOPROXY for module downloads of go test"
-  },
-  {
-   "caller": ".github/workflows/gin.yml:84",
-   "to": "codecov",
-   "what": "uploads the coverage profile with OIDC and matrix flags"
-  },
-  {
-   "caller": ".github/workflows/goreleaser.yml:24",
-   "to": "github",
-   "what": "GoReleaser publishes the GitHub release with the changelog"
-  },
-  {
-   "caller": ".github/workflows/goreleaser.yml:36",
-   "to": "Go module proxy",
-   "what": "requests the new tag from proxy.golang.org so pkg.go.dev reindexes it"
-  },
-  {
-   "caller": ".github/workflows/codeql.yml:49",
-   "to": "github",
-   "what": "CodeQL analysis results to code scanning"
-  },
-  {
-   "caller": ".github/workflows/trivy-scan.yml:41",
-   "to": "github",
-   "what": "uploads Trivy SARIF results to the Security tab"
-  }
- ],
- "stores": {
-  "memory/gin/route-trees": {
-   "node_type": "entità",
-   "kind": "per-method radix trees of the Engine",
-   "declared_in": [
-    "gin.go:197"
-   ],
-   "writes": [
-    "gin.go::addRoute"
-   ],
-   "reads": [
-    "gin.go::handleHTTPRequest",
-    "gin.go::Routes",
-    "gin.go::updateRouteTrees"
-   ]
-  },
-  "memory/gin/context-keys": {
-   "node_type": "entità",
-   "kind": "per-request key/value map of the Context",
-   "declared_in": [
-    "context.go:79"
-   ],
-   "writes": [
-    "context.go::Set",
-    "auth.go::BasicAuthForRealm"
-   ],
-   "reads": [
-    "context.go::Get",
-    "logger.go::LoggerWithConfig"
-   ]
-  },
-  "memory/gin/mode": {
-   "node_type": "entità",
-   "kind": "package-level run mode, set from GIN_MODE at init",
-   "declared_in": [
-    "mode.go:49"
-   ],
-   "writes": [
-    "mode.go::SetMode"
-   ],
-   "reads": [
-    "mode.go::Mode",
-    "debug.go::IsDebugging"
-   ]
-  },
-  "memory/binding/Validator": {
-   "node_type": "entità",
-   "kind": "package-level struct validator, go-playground/validator by default",
-   "declared_in": [
-    "binding/binding.go:72"
-   ],
-   "writes": [
-    "mode.go::DisableBindValidation"
-   ],
-   "reads": [
-    "binding/binding.go::validate"
-   ]
-  },
-  "memory/codec/json/API": {
-   "node_type": "entità",
-   "kind": "package-level JSON codec chosen by build tag",
-   "declared_in": [
-    "codec/json/api.go:10"
-   ],
-   "writes": [
-    "codec/json/json.go::init",
-    "codec/json/jsoniter.go::init",
-    "codec/json/go_json.go::init",
-    "codec/json/sonic.go::init"
-   ],
-   "reads": [
-    "binding/json.go::decodeJSON",
-    "render/json.go::WriteJSON"
-   ]
-  },
-  "files/host": {
-   "node_type": "filesystem",
-   "kind": "files and folders the host program names: static folders, templates, uploads, unix socket",
-   "declared_in": [
-    "routergroup.go:233",
-    "gin.go:298",
-    "context.go:760",
-    "gin.go:618"
-   ],
-   "writes": [
-    "context.go::SaveUploadedFile",
-    "gin.go::RunUnix"
-   ],
-   "reads": [
-    "routergroup.go::createStaticHandler",
-    "gin.go::LoadHTMLGlob",
-    "gin.go::LoadHTMLFiles",
-    "render/html.go::loadTemplate",
-    "context.go::File"
-   ]
-  },
-  "files/testdata": {
-   "node_type": "filesystem",
-   "kind": "test fixtures: TLS certificate and key, templates, protobuf message, sample file",
-   "declared_in": [
-    "testdata"
-   ],
-   "writes": [],
-   "reads": [
-    "gin_integration_test.go:163",
-    "context_file_test.go:14",
-    "render/render_test.go:662"
-   ]
-  },
-  "files/coverage": {
-   "node_type": "filesystem",
-   "kind": "coverage.out, profile.out and tmp.out written by make test in the working folder",
-   "declared_in": [
-    "Makefile:13"
-   ],
-   "writes": [
-    "Makefile:13",
-    "Makefile:32"
-   ],
-   "reads": [
-    ".github/workflows/gin.yml:84"
-   ]
-  }
- },
- "config": [
-  {
-   "key": "GIN_MODE",
-   "kind": "environment variable: run mode debug, release or test",
-   "declared_in": [
-    "mode.go:17"
-   ],
-   "reads": [
-    "mode.go:53"
-   ],
-   "value": "debug"
-  },
-  {
-   "key": "PORT",
-   "kind": "environment variable: port of Run when no address is given",
-   "declared_in": [
-    "utils.go:151"
-   ],
-   "reads": [
-    "utils.go:151"
-   ],
-   "value": "8080"
-  },
-  {
-   "key": "TERM",
-   "kind": "environment variable: dumb turns off colored log output",
-   "declared_in": [
-    "logger.go:260"
-   ],
-   "reads": [
-    "logger.go:260"
-   ]
-  },
-  {
-   "key": "TESTTAGS",
-   "kind": "Make variable and CI environment: extra go test flags (tags, -race, ldflags)",
-   "declared_in": [
-    "Makefile:8",
-    ".github/workflows/gin.yml:57"
-   ],
-   "reads": [
-    "Makefile:15",
-    "Makefile:16"
-   ],
-   "value": ""
-  },
-  {
-   "key": "nomsgpack",
-   "kind": "Go build tag dropping MsgPack binding and rendering",
-   "declared_in": [
-    "binding/binding_nomsgpack.go:5"
-   ],
-   "reads": [
-    "binding/msgpack.go:5",
-    "render/msgpack.go:5"
-   ]
-  },
-  {
-   "key": "jsoniter, go_json, sonic",
-   "kind": "Go build tags choosing the JSON codec",
-   "declared_in": [
-    "codec/json/json.go:5"
-   ],
-   "reads": [
-    "codec/json/jsoniter.go:5",
-    "codec/json/go_json.go:5",
-    "codec/json/sonic.go:5"
-   ]
-  },
-  {
-   "key": "appengine",
-   "kind": "Go build tag making Google App Engine the default trusted platform",
-   "declared_in": [
-    "context_appengine.go:5"
-   ],
-   "reads": [
-    "context_appengine.go:10"
-   ]
-  },
-  {
-   "key": "DefaultWriter / DefaultErrorWriter",
-   "kind": "exported package variables: outputs of debug, Logger and Recovery",
-   "declared_in": [
-    "mode.go:42"
-   ],
-   "reads": [
-    "logger.go:253"
-   ]
-  }
- ],
- "gaps": [
-  {
-   "what": "Gin is a library: it declares no route of its own; every route is registered by the host program (routergroup.go:110), so routes is empty and no caller can be joined",
-   "class": "library_no_routes"
-  },
-  {
-   "what": "examples/ holds only a README pointing to the separate gin-gonic/examples repository (examples/README.md:3)",
-   "class": "outside_repository"
-  },
-  {
-   "what": "646 test and 28 benchmark functions in 40 files: test entries are one per file (first function, with counts), not one per function",
-   "class": "not_enumerated"
-  },
-  {
-   "what": "the routes the tests register (routes_test.go, githubapi_test.go, gin_integration_test.go and others) are test fixtures and were not listed",
-   "class": "not_enumerated"
-  },
-  {
-   "what": "internal/bytesconv and internal/fs have tests that make test and CI never run: Makefile:7 keeps only packages ending in gin, ginS, binding or render",
-   "class": "note"
-  },
-  {
-   "what": "testdata/protoexample/test.pb.go is protoc-gen-go output of test.proto; nothing in the project regenerates it",
-   "class": "generated_file"
-  },
-  {
-   "what": "testdata/certificate holds a self-signed test certificate and key used by gin_integration_test.go:163; not opened",
-   "class": "secret_in_source"
-  },
-  {
-   "what": "the trusted-platform externals (Cloudflare, Google App Engine, Fly.io) are header names the host program can opt into; nothing calls them",
-   "class": "note"
-  }
- ]
 }

@@ -25,8 +25,10 @@
         "terminal color profiles"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages."
+      "description": "Lip Gloss: a Go library of style definitions for terminal layouts, with color adaptation and table, list and tree packages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "examples",
@@ -50,17 +52,20 @@
         "Lip Gloss"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo."
+      "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "examples",
       "to": "charm.land/lipgloss/v2",
-      "kind": "replace",
+      "kind": "dependency",
       "at": "examples/go.mod:5",
-      "what": "Examples import the local checkout through the module replacement."
+      "what": "Examples import the local checkout through the module replacement.",
+      "via": "replace"
     }
   ],
   "externals": [

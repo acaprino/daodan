@@ -46,8 +46,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on an uploaded PDF with an agentic RAG on Gemini, pgvector and web search."
+      "description": "Reflex web app that answers questions on an uploaded PDF with an agentic RAG on Gemini, pgvector and web search.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -86,8 +90,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app with an Agno agent on Gemini that analyses stocks from Yahoo Finance data and web search."
+      "description": "Reflex web app with an Agno agent on Gemini that analyses stocks from Yahoo Finance data and web search.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -128,8 +136,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that automates a browser task described in text with Browser Use and a local Ollama model."
+      "description": "Reflex web app that automates a browser task described in text with Browser Use and a local Ollama model.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -166,8 +178,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on a GitHub repository with an EmbedChain RAG on a local Ollama model."
+      "description": "Reflex web app that answers questions on a GitHub repository with an EmbedChain RAG on a local Ollama model.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -208,8 +224,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on an uploaded PDF with an EmbedChain RAG on a local Llama 3.2."
+      "description": "Reflex web app that answers questions on an uploaded PDF with an EmbedChain RAG on a local Llama 3.2.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -245,8 +265,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex ChatGPT-style web chat with DeepSeek-r1 running locally through Ollama."
+      "description": "Reflex ChatGPT-style web chat with DeepSeek-r1 running locally through Ollama.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -287,8 +311,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on an uploaded PDF with a LlamaIndex RAG on a local DeepSeek-r1."
+      "description": "Reflex web app that answers questions on an uploaded PDF with a LlamaIndex RAG on a local DeepSeek-r1.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -313,7 +341,7 @@
         "phidata",
         "duckduckgo-search",
         "agno",
-        "tailwindcss",
+        "tailwind",
         "uv"
       ],
       "start": {
@@ -326,8 +354,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on an uploaded video with a Gemini agent that also searches the web."
+      "description": "Reflex web app that answers questions on an uploaded video with a Gemini agent that also searches the web.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -353,7 +385,7 @@
         "google-generativeai",
         "duckduckgo-search",
         "pillow",
-        "tailwindcss",
+        "tailwind",
         "uv"
       ],
       "start": {
@@ -366,8 +398,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that analyses an uploaded medical image with a Gemini agent and web search."
+      "description": "Reflex web app that analyses an uploaded medical image with a Gemini agent and web search.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -404,8 +440,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app where OpenAI Swarm agents on a local Llama 3.2 research news on a topic and write a summary."
+      "description": "Reflex web app where OpenAI Swarm agents on a local Llama 3.2 research news on a topic and write a summary.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -440,8 +480,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app of an iterative research agent on Gemini, SerpApi and Jina that writes a report on a query."
+      "description": "Reflex web app of an iterative research agent on Gemini, SerpApi and Jina that writes a report on a query.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -475,8 +519,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex chat web app on Google Gemini."
+      "description": "Reflex chat web app on Google Gemini.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -516,8 +564,12 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Reflex web app that answers questions on an uploaded Excel file with Docling and a local DeepSeek-r1."
+      "description": "Reflex web app that answers questions on an uploaded Excel file with Docling and a local DeepSeek-r1.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

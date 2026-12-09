@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
+import sys
 import tarfile
 import tempfile
 import uuid
@@ -33,22 +34,30 @@ def child_environment() -> dict:
 
 
 def windows_engine(discover):
-    """Kiri's WSL distribution can be temporary. Only the parent releases its daemon and installation lock."""
+    """Kiri's daemon belongs to the analysis. Only the parent releases its daemon and installation lock."""
     from daodan.core import container
     folder = _session()
     if folder is None:
         return discover()
     name_file = folder / "engine"
+    linux_marker = folder / "engine.linux"
     owned = OWNED_ENGINE.get()
     if owned is not None:
         if not owned:
             owned.append(discover())
             name_file.write_text(owned[0].name, encoding="utf-8")
-        return container.Engine(owned[0].name, owned[0].argv)
+            if sys.platform == "linux":
+                from daodan.core import kiri_linux
+                if kiri_linux.is_linux_engine(owned[0]):
+                    linux_marker.touch()
+        return container.Engine(owned[0].name, owned[0].argv, check=owned[0].check)
     if name_file.is_file():
+        name = name_file.read_text(encoding="utf-8")
+        if linux_marker.is_file():
+            from daodan.core import kiri_linux
+            return kiri_linux.handoff_engine(name)
         # Reconstruct Daodan's fixed daemon command. No executable or arguments come from the handoff.
-        return container.Engine(name_file.read_text(encoding="utf-8"),
-                                (*container.distro_argv(), "/usr/bin/docker", "-H", container.SOCKET))
+        return container.Engine(name, (*container.distro_argv(), "/usr/bin/docker", "-H", container.SOCKET))
     return discover()
 
 

@@ -47,8 +47,12 @@
    },
    "test": null,
    "runnable": true,
-   "type": "windows",
-   "description": "WinUI 3 settings app of Auto Dark Mode, which talks to the service over a named pipe."
+   "description": "WinUI 3 settings app of Auto Dark Mode, which talks to the service over a named pipe.",
+   "category": "module",
+   "kind": "app",
+   "surfaces": [
+    "windows"
+   ]
   },
   {
    "name": "AutoDarkModeComms",
@@ -80,8 +84,10 @@
    "start": null,
    "test": null,
    "runnable": false,
-   "type": "library",
-   "description": "Named-pipe client library used to send commands to the Auto Dark Mode service."
+   "description": "Named-pipe client library used to send commands to the Auto Dark Mode service.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "AutoDarkModeLib",
@@ -114,8 +120,10 @@
    "start": null,
    "test": null,
    "runnable": false,
-   "type": "library",
-   "description": "Shared library with the YAML configuration model and helpers used by the app and the service."
+   "description": "Shared library with the YAML configuration model and helpers used by the app and the service.",
+   "category": "module",
+   "kind": "library",
+   "surfaces": []
   },
   {
    "name": "AutoDarkModeShell",
@@ -152,8 +160,10 @@
    },
    "test": null,
    "runnable": true,
-   "type": "cli",
-   "description": "Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt."
+   "description": "Console shell that sends commands to the Auto Dark Mode service, with an interactive command prompt.",
+   "category": "module",
+   "kind": "cli",
+   "surfaces": []
   },
   {
    "name": "AutoDarkModeSvc",
@@ -202,8 +212,12 @@
    },
    "test": null,
    "runnable": true,
-   "type": "windows",
-   "description": "WinForms tray service that switches the Windows theme on schedule and answers commands on a named pipe."
+   "description": "WinForms tray service that switches the Windows theme on schedule and answers commands on a named pipe.",
+   "category": "module",
+   "kind": "app",
+   "surfaces": [
+    "windows"
+   ]
   },
   {
    "name": "AutoDarkModeUpdater",
@@ -237,8 +251,10 @@
    "start": null,
    "test": null,
    "runnable": true,
-   "type": "cli",
-   "description": "Legacy .NET updater executable that replaces the installed files, superseded by adm-updater-rs."
+   "description": "Legacy .NET updater executable that replaces the installed files, superseded by adm-updater-rs.",
+   "category": "module",
+   "kind": "cli",
+   "surfaces": []
   },
   {
    "name": "adm-updater-rs",
@@ -287,8 +303,10 @@
     "declared_in": "adm-updater-rs/Cargo.toml:1"
    },
    "runnable": true,
-   "type": "cli",
-   "description": "Rust updater executable that stops the service, replaces the installed files and restarts it."
+   "description": "Rust updater executable that stops the service, replaces the installed files and restarts it.",
+   "category": "module",
+   "kind": "cli",
+   "surfaces": []
   },
   {
    "name": "adm-downloader-rs",
@@ -328,124 +346,144 @@
    },
    "test": null,
    "runnable": true,
-   "type": "cli",
-   "description": "Rust helper that downloads the right Auto Dark Mode installer, verifies its SHA256, runs it and forwards its exit code."
+   "description": "Rust helper that downloads the right Auto Dark Mode installer, verifies its SHA256, runs it and forwards its exit code.",
+   "category": "module",
+   "kind": "cli",
+   "surfaces": []
   }
  ],
  "module_edges": [
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeLib",
-   "kind": "project_reference",
-   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:71"
+   "kind": "project-reference",
+   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:71",
+   "via": "project_reference"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeComms",
-   "kind": "project_reference",
-   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:72"
+   "kind": "project-reference",
+   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:72",
+   "via": "project_reference"
   },
   {
    "from": "AutoDarkModeShell",
    "to": "AutoDarkModeComms",
-   "kind": "project_reference",
-   "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:43"
+   "kind": "project-reference",
+   "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:43",
+   "via": "project_reference"
   },
   {
    "from": "AutoDarkModeSvc",
    "to": "AutoDarkModeLib",
-   "kind": "project_reference",
-   "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:117"
+   "kind": "project-reference",
+   "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:117",
+   "via": "project_reference"
   },
   {
    "from": "AutoDarkModeUpdater",
    "to": "AutoDarkModeComms",
-   "kind": "project_reference",
+   "kind": "project-reference",
    "at": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:29",
-   "note": "net5.0 project referencing a net9.0 project: the reference cannot restore."
+   "note": "net5.0 project referencing a net9.0 project: the reference cannot restore.",
+   "via": "project_reference"
   },
   {
    "from": "AutoDarkModeComms",
    "to": "AutoDarkModeSvc",
-   "kind": "linked_source",
+   "kind": "dependency",
    "at": "AutoDarkModeComms/AutoDarkModeComms.csproj:15",
-   "note": "Compiles AutoDarkModeSvc/Communication/Command.cs (commands, pipe names, ApiResponse) into the client library."
+   "note": "Compiles AutoDarkModeSvc/Communication/Command.cs (commands, pipe names, ApiResponse) into the client library.",
+   "via": "linked_source"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
-   "kind": "named_pipe",
+   "kind": "dependency",
    "at": "AutoDarkModeComms/PipeClient.cs:30",
-   "note": "Through AutoDarkModeComms.PipeClient."
+   "note": "Through AutoDarkModeComms.PipeClient.",
+   "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeShell",
    "to": "AutoDarkModeSvc",
-   "kind": "named_pipe",
-   "at": "AutoDarkModeShell/Program.cs:112"
+   "kind": "dependency",
+   "at": "AutoDarkModeShell/Program.cs:112",
+   "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeUpdater",
    "to": "AutoDarkModeSvc",
-   "kind": "named_pipe",
-   "at": "AutoDarkModeUpdater/Program.cs:92"
+   "kind": "dependency",
+   "at": "AutoDarkModeUpdater/Program.cs:92",
+   "via": "named_pipe"
   },
   {
    "from": "adm-updater-rs",
    "to": "AutoDarkModeSvc",
-   "kind": "named_pipe",
-   "at": "adm-updater-rs/src/comms.rs:56"
+   "kind": "dependency",
+   "at": "adm-updater-rs/src/comms.rs:56",
+   "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
-   "kind": "shared_file",
+   "kind": "dependency",
    "at": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
-   "note": "The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79)."
+   "note": "The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79).",
+   "via": "shared_file"
   },
   {
    "from": "AutoDarkModeSvc",
    "to": "adm-updater-rs",
-   "kind": "process_spawn",
+   "kind": "launches",
    "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:374",
-   "note": "Launches adm-updater/AutoDarkModeUpdater.exe, which publish.bat copies from the adm-updater-rs build."
+   "note": "Launches adm-updater/AutoDarkModeUpdater.exe, which publish.bat copies from the adm-updater-rs build.",
+   "via": "process_spawn"
   },
   {
    "from": "AutoDarkModeSvc",
    "to": "adm-updater-rs",
-   "kind": "shared_file",
+   "kind": "dependency",
    "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:505",
-   "note": "Unpacked update in adm-update-data, read by io_v3::patch."
+   "note": "Unpacked update in adm-update-data, read by io_v3::patch.",
+   "via": "shared_file"
   },
   {
    "from": "AutoDarkModeSvc",
    "to": "AutoDarkModeApp",
-   "kind": "process_spawn",
-   "at": "AutoDarkModeSvc/Service.cs:466"
+   "kind": "launches",
+   "at": "AutoDarkModeSvc/Service.cs:466",
+   "via": "process_spawn"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
-   "kind": "process_spawn",
-   "at": "AutoDarkModeApp/Services/ActivationService.cs:164"
+   "kind": "launches",
+   "at": "AutoDarkModeApp/Services/ActivationService.cs:164",
+   "via": "process_spawn"
   },
   {
    "from": "AutoDarkModeShell",
    "to": "AutoDarkModeSvc",
-   "kind": "process_spawn",
-   "at": "AutoDarkModeShell/Program.cs:52"
+   "kind": "launches",
+   "at": "AutoDarkModeShell/Program.cs:52",
+   "via": "process_spawn"
   },
   {
    "from": "adm-updater-rs",
    "to": "AutoDarkModeSvc",
-   "kind": "process_spawn",
-   "at": "adm-updater-rs/src/main.rs:284"
+   "kind": "launches",
+   "at": "adm-updater-rs/src/main.rs:284",
+   "via": "process_spawn"
   },
   {
    "from": "adm-updater-rs",
    "to": "AutoDarkModeApp",
-   "kind": "process_spawn",
-   "at": "adm-updater-rs/src/main.rs:298"
+   "kind": "launches",
+   "at": "adm-updater-rs/src/main.rs:298",
+   "via": "process_spawn"
   }
  ],
  "externals": [
@@ -492,6 +530,14 @@
     "AutoDarkModeSvc/Handlers/WMIHandler.cs:33",
     "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189"
    ]
+  },
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/stale.yml:15"
+   ],
+   "used_by": []
   }
  ],
  "entry_points": {
@@ -1405,116 +1451,116 @@
  ],
  "external_calls": [
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "version.yaml (VersionQueryUrl or the default)",
    "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml",
-   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:212"
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:212",
+   "to": "GitHub"
   },
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "changelog URL from version.yaml",
    "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
-   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:446"
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:446",
+   "to": "GitHub"
   },
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "update hash file",
    "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
-   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:452"
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:452",
+   "to": "GitHub"
   },
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "update zip archive",
    "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
-   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:474"
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:474",
+   "to": "GitHub"
   },
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/releases/download/11.1.1.1/AutoDarkMode_Setup_11.1.1.1_<arch>.exe",
    "caller": "adm-downloader-rs/src/main.rs::download_file",
-   "at": "adm-downloader-rs/src/main.rs:123"
+   "at": "adm-downloader-rs/src/main.rs:123",
+   "to": "GitHub"
   },
   {
-   "external": "GitHub",
    "kind": "http",
    "method": "GET",
    "url": "<installer url>.sha256",
    "caller": "adm-downloader-rs/src/main.rs::fetch_expected_sha256",
-   "at": "adm-downloader-rs/src/main.rs:160"
+   "at": "adm-downloader-rs/src/main.rs:160",
+   "to": "GitHub"
   },
   {
-   "external": "Paypal",
    "kind": "browser_open",
    "url": "https://www.paypal.com/donate/?hosted_button_id=H65KZYMHKCB6E",
    "caller": "AutoDarkModeApp/Views/DonationPage.xaml.cs",
    "at": "AutoDarkModeApp/Views/DonationPage.xaml.cs:131",
-   "note": "Also opens https://github.com/sponsors/AutoDarkMode (line 126)."
+   "note": "Also opens https://github.com/sponsors/AutoDarkMode (line 126).",
+   "to": "Paypal"
   },
   {
-   "external": "GitHub",
    "kind": "browser_open",
    "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/issues",
    "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs",
-   "at": "AutoDarkModeApp/Utils/Handlers/Updater.cs:83"
+   "at": "AutoDarkModeApp/Utils/Handlers/Updater.cs:83",
+   "to": "GitHub"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "Windows.Devices.Geolocation.Geolocator",
    "caller": "AutoDarkModeSvc/Handlers/LocationHandler.cs::UpdateGeoposition",
-   "at": "AutoDarkModeSvc/Handlers/LocationHandler.cs:109"
+   "at": "AutoDarkModeSvc/Handlers/LocationHandler.cs:109",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "Windows.Devices.Sensors.LightSensor",
    "caller": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs::OnReadingChanged",
-   "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292"
+   "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "Task Scheduler logon task",
    "caller": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs::CreateLogonTask",
-   "at": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55"
+   "at": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "ThemeManagerClass.ApplyTheme (COM)",
    "caller": "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
-   "at": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230"
+   "at": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "WMI RegistryValueChangeEvent",
    "caller": "AutoDarkModeSvc/Handlers/WMIHandler.cs::CreateHKCURegistryValueMonitor",
-   "at": "AutoDarkModeSvc/Handlers/WMIHandler.cs:33"
+   "at": "AutoDarkModeSvc/Handlers/WMIHandler.cs:33",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "toast notifications",
    "caller": "AutoDarkModeSvc/Handlers/ToastHandler.cs::InvokeDelayAutoSwitchNotifyToast",
-   "at": "AutoDarkModeSvc/Handlers/ToastHandler.cs:90"
+   "at": "AutoDarkModeSvc/Handlers/ToastHandler.cs:90",
+   "to": "Windows PC"
   },
   {
-   "external": "Windows PC",
    "kind": "os_api",
    "url": "HKCU Themes\\Personalize registry values",
    "caller": "AutoDarkModeSvc/Handlers/RegistryHandler.cs::SetAppsTheme",
-   "at": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189"
+   "at": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
+   "to": "Windows PC"
   }
  ],
  "stores": {

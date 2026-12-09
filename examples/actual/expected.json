@@ -231,5 +231,187 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "actual",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/api",
+   "kind": "npm-package",
+   "root": "packages/api",
+   "manifest": "packages/api/package.json",
+   "source_roots": [
+    "packages/api"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/ci-actions",
+   "kind": "npm-package",
+   "root": "packages/ci-actions",
+   "manifest": "packages/ci-actions/package.json",
+   "source_roots": [
+    "packages/ci-actions"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/cli",
+   "kind": "npm-package",
+   "root": "packages/cli",
+   "manifest": "packages/cli/package.json",
+   "source_roots": [
+    "packages/cli"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/components",
+   "kind": "npm-package",
+   "root": "packages/component-library",
+   "manifest": "packages/component-library/package.json",
+   "source_roots": [
+    "packages/component-library"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/crdt",
+   "kind": "npm-package",
+   "root": "packages/crdt",
+   "manifest": "packages/crdt/package.json",
+   "source_roots": [
+    "packages/crdt"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/web",
+   "kind": "npm-package",
+   "root": "packages/desktop-client",
+   "manifest": "packages/desktop-client/package.json",
+   "source_roots": [
+    "packages/desktop-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "desktop-electron",
+   "kind": "npm-package",
+   "root": "packages/desktop-electron",
+   "manifest": "packages/desktop-electron/package.json",
+   "source_roots": [
+    "packages/desktop-electron"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "docs",
+   "kind": "npm-package",
+   "root": "packages/docs",
+   "manifest": "packages/docs/package.json",
+   "source_roots": [
+    "packages/docs"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "eslint-plugin-actual",
+   "kind": "npm-package",
+   "root": "packages/eslint-plugin-actual",
+   "manifest": "packages/eslint-plugin-actual/package.json",
+   "source_roots": [
+    "packages/eslint-plugin-actual"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/core",
+   "kind": "npm-package",
+   "root": "packages/loot-core",
+   "manifest": "packages/loot-core/package.json",
+   "source_roots": [
+    "packages/loot-core"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "mobile-client",
+   "kind": "npm-package",
+   "root": "packages/mobile-client",
+   "manifest": "packages/mobile-client/package.json",
+   "source_roots": [
+    "packages/mobile-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "packages/mobile-client/android",
+   "kind": "gradle-project",
+   "root": "packages/mobile-client/android",
+   "manifest": "packages/mobile-client/android/settings.gradle",
+   "source_roots": [
+    "packages/mobile-client/android"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "app",
+   "kind": "gradle-project",
+   "root": "packages/mobile-client/android/app",
+   "manifest": "packages/mobile-client/android/app/build.gradle",
+   "source_roots": [
+    "packages/mobile-client/android/app"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "packages/mobile-client/ios/App",
+   "kind": "cocoapods-pod",
+   "root": "packages/mobile-client/ios/App",
+   "manifest": "packages/mobile-client/ios/App/Podfile",
+   "source_roots": [
+    "packages/mobile-client/ios/App"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "plugins-service",
+   "kind": "npm-package",
+   "root": "packages/plugins-service",
+   "manifest": "packages/plugins-service/package.json",
+   "source_roots": [
+    "packages/plugins-service"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/sync-server",
+   "kind": "npm-package",
+   "root": "packages/sync-server",
+   "manifest": "packages/sync-server/package.json",
+   "source_roots": [
+    "packages/sync-server"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@actual-app/vite-plugin-peggy",
+   "kind": "npm-package",
+   "root": "packages/vite-plugin-peggy",
+   "manifest": "packages/vite-plugin-peggy/package.json",
+   "source_roots": [
+    "packages/vite-plugin-peggy"
+   ],
+   "depends_on": []
+  }
  ]
 }

@@ -16,8 +16,10 @@
         "Turborepo"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "pnpm and Turborepo workspace root that builds, lints and tests the package and the playground."
+      "description": "pnpm and Turborepo workspace root that builds, lints and tests the package and the playground.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "playground",
@@ -33,8 +35,10 @@
         "Playwright"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite."
+      "description": "Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "@radix-ui/themes",
@@ -51,16 +55,19 @@
         "PostCSS"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS."
+      "description": "React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "playground",
       "to": "@radix-ui/themes",
-      "kind": "workspace-dependency",
-      "at": "apps/playground/package.json:17"
+      "kind": "dependency",
+      "at": "apps/playground/package.json:17",
+      "via": "workspace-dependency"
     }
   ],
   "externals": [],

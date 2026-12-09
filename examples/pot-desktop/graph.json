@@ -19,8 +19,12 @@
         "Tesseract.js"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "React and Vite front end of Pot, shown in the Tauri window."
+      "description": "React and Vite front end of Pot, shown in the Tauri window.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "pot-native",
@@ -37,16 +41,21 @@
         "screenshots"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Tauri shell of Pot: the native window, its local HTTP server and screenshots."
+      "description": "Tauri shell of Pot: the native window, its local HTTP server and screenshots.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "pot-native",
       "to": "pot-webview",
-      "kind": "bundles",
-      "at": "src-tauri/tauri.conf.json:6"
+      "kind": "assets",
+      "at": "src-tauri/tauri.conf.json:6",
+      "via": "bundles"
     }
   ],
   "externals": [

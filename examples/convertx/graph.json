@@ -48,7 +48,7 @@
         "kitajs-html",
         "sanitize-filename",
         "sqlite",
-        "tailwindcss",
+        "tailwind",
         "postcss",
         "tailwind-scrollbar",
         "happy-dom",
@@ -61,7 +61,7 @@
         "prettier",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "renovate",
         "mise",
         "bash",
@@ -107,8 +107,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "ConvertX, a self-hosted online file converter: a Bun and Elysia server with server-rendered pages, SQLite and external converter programs."
+      "description": "ConvertX, a self-hosted online file converter: a Bun and Elysia server with server-rendered pages, SQLite and external converter programs.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

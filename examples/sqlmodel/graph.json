@@ -27,8 +27,10 @@
         "FastAPI tutorials"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models."
+      "description": "Python library for defining SQL database models and queries that are both SQLAlchemy tables and Pydantic models.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],

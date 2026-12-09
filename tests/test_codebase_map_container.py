@@ -467,9 +467,11 @@ class FakeEngineTest(unittest.TestCase):
         name = run[run.index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             files = {member.name: member.mode for member in bundle.getmembers() if member.isfile()}
+            env_body = bundle.extractfile("work/.env").read().decode("utf-8")
         self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",  # .env: tracked
                                          "work/.mvn/wrapper/maven-wrapper.properties", "work/data/fixture.csv",
                                          "work/mvnw", "work/package.json", "work/src/app.js"])
+        self.assertEqual(env_body, f"TOKEN=./daodan-dotenv-{b'.env'.hex()}-{b'TOKEN'.hex()}\n")
         self.assertEqual(files["work/mvnw"], 0o755)
         self.assertEqual(files["work/.mvn/jvm.config"], 0o644)
 
@@ -1661,7 +1663,8 @@ class FakeEngineTest(unittest.TestCase):
     def test_no_engine_of_the_user_is_ever_started_on_any_system(self):
         """The owner's rule (7 December 2026): on every system the engine is always and only Daodan's own Kiri, never
         the Docker, Podman or Kiri the user has. A `docker` and a `podman` on PATH that would leave a mark, and answer
-        as a Linux engine, are never started: on Windows Daodan's Kiri is found, elsewhere a gap until it runs there."""
+        as a Linux engine, are never started: on Windows and Linux as root Daodan's Kiri is found, on non-root Linux
+        and macOS a gap until it runs there."""
         bin_dir, mark = self.scratch / "bin", self.scratch / "asked"
         bin_dir.mkdir()
         for name in ("docker", "podman"):  # the name `program` finds: `.cmd` on Windows
@@ -1672,10 +1675,18 @@ class FakeEngineTest(unittest.TestCase):
                 script.write_text(f'#!/bin/sh\necho {name} >> "{mark}"\necho linux\n')
                 script.chmod(0o755)
         own = container.Engine(f"daodan-kiri@{container.KIRI_VERSION}", ("wsl.exe",))
-        for system, expected in (("nt", own), ("posix", container.NO_KIRI_HERE)):
-            with self.subTest(system=system), \
+        cases = (
+            ("nt", "win32", 0, own),
+            ("posix", "linux", 0, own),
+            ("posix", "linux", 1000, container.NO_KIRI_LINUX_USER),
+            ("posix", "darwin", 0, container.NO_KIRI_HERE),
+        )
+        for system, platform_name, euid, expected in cases:
+            with self.subTest(system=system, platform=platform_name, euid=euid), \
                     mock.patch.dict(os.environ, {"PATH": str(bin_dir), "DAODAN_CONTAINER": ""}), \
                     mock.patch.object(container.os, "name", system), \
+                    mock.patch.object(container.sys, "platform", platform_name), \
+                    mock.patch.object(container.os, "geteuid", return_value=euid, create=True), \
                     mock.patch.object(container, "own_engine", return_value=own):
                 try:
                     found = container.find_engine()
@@ -1685,25 +1696,35 @@ class FakeEngineTest(unittest.TestCase):
             self.assertFalse(mark.exists())
 
     def test_where_daodan_s_kiri_does_not_run_the_gap_comes_before_anything_is_looked_for_or_started(self):
-        """Outside Windows, until Daodan's Kiri runs there, `find_engine` and `own_engine` say so (`NO_KIRI_HERE`)
+        """Where Daodan's Kiri does not run yet (non-root Linux and macOS), `find_engine` and `own_engine` say so
         before looking for a program, starting a process or downloading anything: no engine takes Kiri's place.
         `DAODAN_CONTAINER=off` comes first (`unavailable`)."""
         refused = AssertionError("nothing is looked for, started or downloaded where Daodan's Kiri does not run")
+        cases = (
+            ("darwin", 0, container.NO_KIRI_HERE),
+            ("linux", 1000, container.NO_KIRI_LINUX_USER),
+        )
         with mock.patch.dict(os.environ, {"DAODAN_CONTAINER": ""}), \
                 mock.patch.object(container, "program", side_effect=refused), \
                 mock.patch.object(container.subprocess, "run", side_effect=refused), \
                 mock.patch.object(container.subprocess, "Popen", side_effect=refused), \
                 mock.patch.object(container, "download", side_effect=refused), \
                 mock.patch.object(container.os, "name", "posix"):
-            said = []
-            for acquire in (container.find_engine, container.own_engine):
-                try:
-                    acquire()
-                except container.Gap as gap:
-                    said.append((gap.cause, gap.remedy))
-            with mock.patch.dict(os.environ, {"DAODAN_CONTAINER": "off"}):
+            for platform_name, euid, expected in cases:
+                with self.subTest(platform=platform_name, euid=euid), \
+                        mock.patch.object(container.sys, "platform", platform_name), \
+                        mock.patch.object(container.os, "geteuid", return_value=euid, create=True):
+                    said = []
+                    for acquire in (container.find_engine, container.own_engine):
+                        try:
+                            acquire()
+                        except container.Gap as gap:
+                            said.append((gap.cause, gap.remedy))
+                    self.assertEqual(said, [expected] * 2)
+            with mock.patch.dict(os.environ, {"DAODAN_CONTAINER": "off"}), \
+                    mock.patch.object(container.sys, "platform", "linux"), \
+                    mock.patch.object(container.os, "geteuid", return_value=0, create=True):
                 off = container.unavailable()
-        self.assertEqual(said, [container.NO_KIRI_HERE] * 2)
         self.assertEqual(off.cause, container.OFF_CAUSE)
 
     def distro_fakes(self) -> types.SimpleNamespace:
@@ -2017,6 +2038,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         if free is not None and free < 4 * 2**30:
             self.skipTest(f"{free / 2**30:.1f} GB free, under 4 GB")
         engine = container.find_engine()
+        self.addCleanup(engine.stop)
         scratch = Path(tempfile.mkdtemp(prefix="daodan-commands-smoke-"))
         self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
         (scratch / "project" / "src").mkdir(parents=True)
@@ -2026,10 +2048,13 @@ class RealEngineSmokeTest(unittest.TestCase):
                     {"tool": "pwd", "argv": ["pwd"], "cwd": "src", "phase": "execute"},
                     {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
                     {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}]
-        held = container.cli(engine, "system", "df").stdout
+        container.pin(lambda *args, timeout=300: container.cli(engine, *args, timeout=timeout),
+                      container.PROXY_IMAGE, 600)
+        df = ("system", "df", "--format", "{{.Type}}={{.TotalCount}}")
+        held = container.checked(container.cli(engine, *df), "system df").stdout
         result = container.run_commands(scratch / "project", commands, image=container.PROXY_IMAGE,
-                                        out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
-                                        timeout=120, prepare_timeout=120)
+                                        out_dir=scratch / "out", engine=engine, keep_engine=True,
+                                        memory=256 * 2**20, pids=64, timeout=120, prepare_timeout=120)
         print(json.dumps(result, indent=1))
         self.assertEqual(result["state"], "done", result)
         first, folder, early, late = result["results"]
@@ -2037,7 +2062,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual(folder["stdout"].strip(), "/work/src")
         self.assertEqual((early["returncode"], early["stdout"].strip()), (0, "reached"))
         self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
-        self.assertEqual(container.cli(engine, "system", "df").stdout, held)
+        self.assertEqual(container.checked(container.cli(engine, *df), "system df").stdout, held)
 
     @unittest.skipUnless(os.name == "nt", "Daodan brings its own engine only on Windows")
     def test_own_engine_leaves_the_network_wsl_shares_as_it_was(self):
@@ -2167,6 +2192,187 @@ class RealEngineSmokeTest(unittest.TestCase):
                           "files": sorted(str(path.relative_to(home)) for path in home.rglob("*") if path.is_file())}))
         self.assertEqual(user_settings(), before)
 
+    @unittest.skipUnless(sys.platform == "linux" and getattr(os, "geteuid", lambda: -1)() == 0,
+                         "Linux root Kiri namespace smoke runs on Linux as root")
+    def test_own_engine_leaves_the_host_network_as_it_was(self):
+        """Phase B1 generalized namespace proof on Linux as root: host nftables, links, routes, forwarding, mounts
+        and cgroups stay unchanged before, during (aside from Daodan's cgroup) and after a full run; `nft monitor`
+        sees zero host events; `table ip kiri` lives only in the daemon's network namespace; the mount namespace
+        holds zero host mounts (`pivot_root`) and zero block devices; gateway isolation blocks a listener inside
+        the engine's namespace while the proxy reaches PyPI in prepare and execute."""
+        from daodan.core import kiri_linux
+
+        free = container.free_memory()
+        if free is not None and free < 4 * 2**30:
+            self.skipTest(f"{free / 2**30:.1f} GB free, under 4 GB")
+        unshare, nsenter = kiri_linux.check_tools()
+        nft, ip_bin = kiri_linux.host_tool("nft"), kiri_linux.host_tool("ip")
+        if not nft or not ip_bin:
+            self.skipTest("nft and ip are needed on the host to audit host network state")
+
+        def run_json(argv: list[str]):
+            done = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=60,
+                                  env=kiri_linux.CLEAN_ENV)
+            self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
+            return json.loads(done.stdout or b"null")
+
+        def host_state(*, ignore_own_cgroup: bool) -> dict:
+            ruleset = [item for item in run_json([nft, "-j", "-s", "list", "ruleset"]).get("nftables", [])
+                       if "metainfo" not in item]
+            links = [{k: link.get(k) for k in ("ifname", "link_type", "address", "mtu", "flags")}
+                     for link in run_json([ip_bin, "-j", "link", "show"])]
+            routes = [{k: v for k, v in r.items() if k != "expires"}
+                      for r in run_json([ip_bin, "-j", "route", "show", "table", "all"])]
+            routes6 = [{k: v for k, v in r.items() if k != "expires"}
+                       for r in run_json([ip_bin, "-j", "-6", "route", "show", "table", "all"])]
+            mounts = sorted(
+                " ".join([before.split()[4], *after.split()[:2]])
+                for line in Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="replace").splitlines()
+                for before, _, after in [line.partition(" - ")]
+            )
+            cgroups = sorted(
+                str(p.relative_to(kiri_linux.CGROUPS)) for p in kiri_linux.cgroup_tree(kiri_linux.CGROUPS)
+            )
+            if ignore_own_cgroup:
+                prefix = kiri_linux.CGROUP_NAME
+                cgroups = [c for c in cgroups if c != prefix and not c.startswith(prefix + "/")]
+            return {
+                "nft": ruleset, "links": links, "routes": routes, "routes6": routes6,
+                "forwarding": [Path("/proc/sys/net/ipv4/ip_forward").read_text().strip(),
+                               Path("/proc/sys/net/ipv6/conf/all/forwarding").read_text().strip()],
+                "mounts": mounts, "cgroups": cgroups,
+            }
+
+        before_settings = user_settings()
+        home = container.engine_home()
+        if home.is_dir():
+            for existing in home.glob("root-*"):
+                shutil.rmtree(existing, ignore_errors=True)
+        before = host_state(ignore_own_cgroup=False)
+        kiri_linux._mkdir_root_owned(home)
+        root, pasta = kiri_linux.ensure_root(home, unshare)
+        installed = host_state(ignore_own_cgroup=False)
+        stdbuf = kiri_linux.host_tool("stdbuf")
+        monitor_cmd = ([stdbuf, "-oL", nft, "monitor"] if stdbuf else [nft, "monitor"])
+        monitor = subprocess.Popen(monitor_cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, text=True, env=kiri_linux.CLEAN_ENV)
+        engine = container.find_engine()
+        self.assertEqual(engine.name, f"daodan-kiri@{container.KIRI_VERSION}+pasta@{pasta}")
+        record = json.loads((home / kiri_linux.DAEMON_RECORD).read_text(encoding="utf-8"))
+        launcher_pid, child_pid = record["pid"], record["child"]
+        listen_code = (
+            "import socket; s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); "
+            "s.bind(('0.0.0.0', 18099)); s.listen(); print('listening', flush=True); "
+            "c, a = s.accept(); print('heard', a[0], c.recv(64), flush=True); c.close()"
+        )
+        listener = subprocess.Popen(
+            [nsenter, "--target", str(child_pid), "--net", sys.executable, "-c", listen_code],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        listener_ready = False
+        try:
+            assert listener.stdout is not None
+            listener_ready = listener.stdout.readline().strip() == "listening"
+            version = container.cli(
+                engine, "version", "--format",
+                '{{.Server.Os}} {{range .Server.Components}}{{if eq .Name "Kiri"}}{{.Version}}{{end}}{{end}}',
+            ).stdout.decode()
+            pinned = container.pin(lambda *args, timeout=300: container.cli(engine, *args, timeout=timeout), ALPINE, 600)
+            listing = ("echo printed without a network; "
+                       "for d in /sys/class/net/*; do [ -f \"$d/flags\" ] && echo \"${d##*/} $(cat $d/flags)\"; done; "
+                       "echo ROUTES; tail -n +2 /proc/net/route; echo ROUTES6; cat /proc/net/ipv6_route")
+            out_lines = container.checked(
+                container.cli(engine, "run", "--rm", "--network", "none", pinned, "sh", "-c", listing), "run"
+            ).stdout.decode().splitlines()
+            four, six = out_lines.index("ROUTES"), out_lines.index("ROUTES6")
+            flags = {name: int(val, 16) for name, val in (line.split() for line in out_lines[1:four])}
+            up = sorted(name for name, val in flags.items() if val & 1)
+            route_devs = [line.split()[0] for line in out_lines[four + 1:six] if line.split()]
+            route_devs += [line.split()[-1] for line in out_lines[six + 1:] if line.split()]
+            # Verify pivot_root left zero old-root mounts and /dev has zero block devices
+            mnt_rows = [line.split() for line in Path(f"/proc/{launcher_pid}/mountinfo").read_text().splitlines()
+                        if len(line.split()) > 4]
+            top_roots = [row[3] for row in mnt_rows if row[4] == "/"]
+            old_mounts = [row[4] for row in mnt_rows if row[4].startswith("/" + kiri_linux.OLD_ROOT)]
+            blocks = subprocess.run(
+                [nsenter, "--target", str(child_pid), "--mount", "--root", "/bin/sh", "-c", "find /dev -type b"],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, env=kiri_linux.CLEAN_ENV,
+            )
+            ours = subprocess.run(
+                [nsenter, "--target", str(child_pid), "--net", nft, "list", "tables"],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, env=kiri_linux.CLEAN_ENV,
+            ).stdout
+            during = host_state(ignore_own_cgroup=True)
+            scratch = Path(tempfile.mkdtemp(prefix="daodan-linux-namespace-smoke-"))
+            self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
+            (scratch / "project").mkdir()
+            reach = ("import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); "
+                     "print('reached')")
+            probe_gw = ("import socket\n"
+                        "gw = '.'.join(socket.gethostbyname(socket.gethostname()).split('.')[:3] + ['1'])\n"
+                        "try:\n"
+                        " s = socket.create_connection((gw, 18099), timeout=3); s.sendall(b'hit\\n'); s.close(); print('open', gw)\n"
+                        "except OSError:\n"
+                        " print('blocked')")
+            result = container.run_commands(scratch / "project", [
+                {"tool": "python", "argv": ["python", "-c", probe_gw], "phase": "prepare"},
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}],
+                image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
+                timeout=120, prepare_timeout=300)  # stops engine at end
+        finally:
+            engine.stop()
+            listener.kill()
+            heard = listener.communicate(timeout=15)[0]
+            monitor_alive = monitor.poll() is None
+            monitor.terminate()
+            events, monitor_err = monitor.communicate(timeout=15)
+        after = host_state(ignore_own_cgroup=False)
+        self.assertEqual(version.strip(), f"linux {container.KIRI_VERSION}")
+        self.assertEqual(out_lines[0], "printed without a network")
+        self.assertEqual(up, ["lo"])
+        self.assertTrue(all(dev == "lo" for dev in route_devs), route_devs)
+        self.assertEqual(old_mounts, [])
+        self.assertTrue(len(top_roots) == 1 and top_roots[0] != "/" and str(root).endswith(top_roots[0]), top_roots)
+        self.assertEqual((blocks.returncode, blocks.stdout.split()), (0, []))
+        self.assertIn("table ip kiri", ours)
+        self.assertEqual((installed, during, after), (before, before, before))
+        self.assertTrue(monitor_alive, monitor_err)
+        self.assertEqual(events.strip(), "", monitor_err)
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual([gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"], [])
+        self.assertTrue(listener_ready)
+        self.assertEqual(heard.strip(), "")
+        gate, early, late = result["results"]
+        self.assertEqual((gate["returncode"], gate["stdout"].strip()), (0, "blocked"))
+        self.assertEqual((early["returncode"], early["stdout"].strip()), (0, "reached"))
+        self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))
+        self.assertEqual(user_settings(), before_settings)
+
+    @unittest.skipUnless(sys.platform == "linux" and getattr(os, "geteuid", lambda: -1)() == 0,
+                         "Linux root Kiri install smoke runs on Linux as root")
+    def test_own_engine_installs_into_the_shared_directory_on_linux(self):
+        from daodan.core import kiri_linux
+
+        before = user_settings()
+        unshare, _nsenter = kiri_linux.check_tools()
+        home = container.engine_home()
+        kiri_linux.check_ownership(home)
+        kiri_linux._mkdir_root_owned(home)
+        container.kiri_files(home)
+        root, pasta = kiri_linux.ensure_root(home, unshare)
+        in_root = [unshare, "--mount", "--fork", f"--root={root}"]
+        docker_out = subprocess.run([*in_root, "/usr/bin/docker", "--version"],
+                                    capture_output=True, text=True, timeout=60, env=kiri_linux.CLEAN_ENV)
+        kiri_out = subprocess.run([*in_root, "/usr/bin/kiri"],
+                                  capture_output=True, text=True, timeout=60, env=kiri_linux.CLEAN_ENV)
+        self.assertIn("29.9.2", docker_out.stdout)
+        self.assertIn("kiri raw run", kiri_out.stderr)
+        self.assertTrue((root / "usr" / "bin" / "pasta").is_file())
+        self.assertTrue(bool(pasta))
+        kiri_linux.check_ownership(home, root)
+        self.assertEqual(user_settings(), before)
+
 
 BUILDKIT_FAKE_CLI = r'''
 import io, json, shutil, sys, tarfile
@@ -2199,7 +2405,9 @@ elif verb == "create":
     (state / "containers" / name / "args.json").write_text(json.dumps(args))
     print(name)
 elif verb == "cp":
-    sys.stdin.buffer.read()
+    target = args[-1]
+    name = target.split(":", 1)[0]
+    (state / "containers" / name / "copy.tar").write_bytes(sys.stdin.buffer.read())
 elif verb == "inspect":
     fmt = args[args.index("--format") + 1]
     name = args[-1]
@@ -2217,6 +2425,18 @@ elif verb == "logs":
             sys.stdout.write((state / "refused.log").read_text())
 elif verb == "start":
     name = args[-1]
+    if "-a" in args and "dotenv" in name:
+        import tarfile, tempfile, subprocess
+        box_args = json.loads((state / "containers" / name / "args.json").read_text())
+        script_at = box_args.index("-c") + 1
+        with tempfile.TemporaryDirectory() as tmp:
+            with tarfile.open(state / "containers" / name / "copy.tar") as bundle:
+                bundle.extractall(tmp, filter="data")
+            ran = subprocess.run([sys.executable, "-c", *box_args[script_at:]], cwd=Path(tmp) / "work",
+                                 capture_output=True)
+            sys.stdout.buffer.write(ran.stdout)
+            sys.stderr.buffer.write(ran.stderr)
+            sys.exit(ran.returncode)
     if "-a" in args and "bctl" in name:
         if (state / "fail.stderr").is_file():
             sys.stderr.write((state / "fail.stderr").read_text())
@@ -2341,6 +2561,32 @@ class BuildImageTest(unittest.TestCase):
         self.assertIn(container.LOG_CUT, log)
         self.assertLess(len(log), 4096 + container.BUILD_LOG_TAIL + 1024)
         self.assertIn(b"error: build failed", log)
+
+    def test_build_image_replaces_tracked_env_files_with_placeholders_in_build_context(self):
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git is needed to track .env files")
+        subprocess.run([git, "init", "-q", str(self.project)], check=True)
+        (self.project / ".env").write_text("API_SECRET=supersecretvalue\nPORT=8080\n", encoding="utf-8")
+        (self.project / ".env.example").write_text("PUBLIC_HOST=localhost\n", encoding="utf-8")
+        subprocess.run([git, "-C", str(self.project), "add", "Dockerfile", ".env", ".env.example"], check=True)
+        res = container.build_image(
+            self.project,
+            {"dockerfile": "Dockerfile", "context": ".", "args": {"TOKEN": "${API_SECRET}"},
+             "dotenv": {"API_SECRET": ".env"}},
+            out_dir=self.out, engine=self.engine, keep_engine=True,
+        )
+        self.assertEqual(res["state"], "built", res)
+        calls = self._calls()
+        bctl = next(c for c in calls if c[:2] == ["create", "--name"] and "daodan-bctl-" in c[2])
+        self.assertIn("build-arg:TOKEN=supersecretvalue", bctl)
+        with tarfile.open(self.state / "containers" / bctl[2] / "copy.tar") as bundle:
+            env_text = bundle.extractfile("work/.env").read().decode("utf-8")
+            example_text = bundle.extractfile("work/.env.example").read().decode("utf-8")
+        self.assertEqual(env_text, f"API_SECRET=./daodan-dotenv-{b'.env'.hex()}-{b'API_SECRET'.hex()}\nPORT=8080\n")
+        self.assertNotIn("supersecretvalue", env_text)
+        self.assertEqual(example_text, "PUBLIC_HOST=localhost\n")
+        container.remove_image(self.engine, res["image"], res["registry_entry"])
 
     def test_local_image_service_skips_pull_and_uses_explicit_ports_and_wait_seconds(self):
         calls = []

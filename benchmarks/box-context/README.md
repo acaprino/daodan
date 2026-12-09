@@ -1298,6 +1298,66 @@ l'altra, tutte le chiamate con risposta):
 - Il calo degli irrilevanti della v7 (29) non c'è più: con la v8 restano quelli della v5 (36 e 45). Il guadagno che
   resta è il tipo: da 51-52 a 69-74 sui circa 92 confrontabili.
 
+#### `runnable` v9: tassonomia ortogonale canonica (`category`, `kind`, `surfaces`, `runnable`) (9 dicembre 2026)
+
+La v9 sostituisce `type` con lo schema ortogonale canonico di `daodan/core/module_taxonomy.py` (`category`: `module`/`support`, `kind`: `MODULE_KINDS` / `SUPPORT_KINDS`, `surfaces`: subset di `SURFACES` solo per `module`/`app`, `runnable`: bool, `description`) allineato alla tassonomia canonica in `docs/architecture/steps/04-find-modules.md` (`git show 87d4fce41:docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`).
+
+Regola, scritta prima della misura (identica a v7/v8): sullo stesso input statico salvato (`results/runnable-given-static.json`, 13 casi, 2 corse sequenziali per modello, tutte le chiamate con risposta), con ciascun modello (Sonnet e Haiku) la v9 tiene almeno il 90% dei rilevanti (`>= 65/72`) e nessuno in meno di v5 e v8 (`>= 68/72`). L'accordo esatto di `(category, kind, surfaces)` con i riferimenti aggiornati in `examples/<case>/graph.json` e gli irrilevanti passati si riportano ma non decidono il cancello.
+
+Risultati (9 dicembre 2026, `results/selection-v9-*.json`, `results/selection-gate-v9-*.json`; 2 corse sequenziali per modello, 52/52 chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi/schema uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v5 | 68 / 72 | 38 / 98 | 52 / 92 (`type`) | – |
+| Sonnet | v8 | 68 / 72 | 36 / 98 | 74 / 91 (`type`) | regge |
+| Sonnet | v9 | 65 / 72 | 10 / 98 | 76 / 103 `(cat, kind, surfaces)` | non regge: -3 rilevanti |
+| Haiku | v5 | 68 / 72 | 44 / 98 | 51 / 92 (`type`) | – |
+| Haiku | v8 | 68 / 72 | 45 / 98 | 69 / 92 (`type`) | regge |
+| Haiku | v9 | 66 / 72 | 15 / 98 | 76 / 104 `(cat, kind, surfaces)` | non regge: -2 rilevanti |
+
+- **La v9 non passa il cancello «nessun rilevante in meno»** (pur superando il 90% su entrambi i modelli: 90,3% Sonnet, 91,7% Haiku), ma abbatte i falsi positivi sugli irrilevanti di ~3× (Sonnet 36→10, Haiku 45→15).
+- **Causa principale (4/4 corse):** `python-semver` (`semver`), tenuto 4/4 in v8 e scartato 4/4 in v9. La clausola del prompt v9 `library (..., including libraries with auxiliary bin/CLI scripts)` + `runnable: false for library` induce entrambi i modelli a scartarlo, mentre la ground truth (`needed/python-semver.json`: `pysemver --version`, `python3 -m semver --version`) e il riferimento (`examples/python-semver/graph.json`: `kind="cli"`, `runnable=true`) lo vogliono avviabile (regola del 5 dicembre 2026).
+- **Causa secondaria (1/4 corse):** `czkawka` (`cedinia @cedinia`) scartato nel solo giro 0 di Sonnet (tenuto nel giro 1 di Sonnet e in entrambi i giri di Haiku).
+- **Scelta aperta per il proprietario:** chiarire in una v10 la distinzione tra libreria con CLI utente (`cli` / `runnable: true`) vs script interno ausiliario (`library` / `runnable: false`), oppure adeguare la ground truth di `python-semver`.
+
+#### `runnable` v10: CLI utente del prodotto vs script interni ausiliari e `app` da descrizione (9 dicembre 2026)
+
+La v10 corregge due ambiguità del prompt v9 emerse sulla tassonomia del corpus (`examples/*/graph.json`) e sulla regola del 5 dicembre 2026: (1) distingue un pacchetto che espone una CLI utente del prodotto (`cli`, `runnable: true`, anche se importabile come libreria) da una libreria con soli script interni/di migrazione (`library`, `runnable: false`); (2) chiarisce che `app` deduce le superfici UI anche da manifest e descrizione quando il campo statico `surfaces` in ingresso è vuoto.
+
+Regola, scritta prima della misura (identica a v7/v8/v9): sullo stesso input statico salvato (`results/runnable-given-static.json`, 13 casi, 2 corse sequenziali per modello, tutte le chiamate con risposta), con ciascun modello (Sonnet e Haiku) la v10 tiene almeno il 90% dei rilevanti (`>= 65/72`) e nessuno in meno di v5 e v8 (`>= 68/72`). L'accordo esatto di `(category, kind, surfaces)` con i riferimenti aggiornati in `examples/<case>/graph.json` e gli irrilevanti passati si riportano ma non decidono il cancello.
+
+Risultati (9 dicembre 2026, `results/selection-v10-*.json`, `results/selection-gate-v10-*.json`; 2 corse sequenziali per modello, 52/52 chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi/schema uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v8 | 68 / 72 | 36 / 98 | 74 / 91 (`type`) | regge |
+| Sonnet | v9 | 65 / 72 | 10 / 98 | 76 / 103 `(cat, kind, surfaces)` | non regge: -3 rilevanti |
+| Sonnet | v10 | 68 / 72 | 5 / 98 | 81 / 104 `(cat, kind, surfaces)` | **regge** |
+| Haiku | v8 | 68 / 72 | 45 / 98 | 69 / 92 (`type`) | regge |
+| Haiku | v9 | 66 / 72 | 15 / 98 | 76 / 104 `(cat, kind, surfaces)` | non regge: -2 rilevanti |
+| Haiku | v10 | 67 / 72 | 16 / 98 | 76 / 104 `(cat, kind, surfaces)` | non regge: -1 rilevante |
+
+- **Sonnet v10 passa il cancello pieno:** `68/72` rilevanti (`python-semver` 2/2 e `czkawka` `cedinia` 2/2 recuperati), falsi positivi dimezzati rispetto a v9 e ridotti di ~7× rispetto a v8 (`36 → 10 → 5` su 98), accordo schema esatto salito a `81/104` (77,9%).
+- **Haiku v10 recupera `python-semver` (2/2) ma perde 1 singolo giro di `zls`** (tenuto nel giro 0, scartato nel giro 1 → `67/72`), portando il cancello Haiku a `false` per 1 unità. La riga statica di `zls` ha `files: 0`, `says: null`, `entries: []`, `starts: []`, `commands: []` (senza container `build.zig` non gira); la frase `in entries/starts` aggiunta in v10 su `cli` e la clausola `runnable: true iff category is "module" and kind is ...` (che su `category/kind: null` contraddice `In doubt ... true`) inducono Haiku a scartare `zls` in 1 giro su 2.
+
+#### `runnable` v11: `cli` senza vincolo `in entries/starts` e `runnable: true` su `null`/indecidibile (9 dicembre 2026, ultimo tentativo)
+
+La v11 rimuove due restrizioni generali del prompt v10 che colpiscono qualsiasi pacchetto compilato o con metadati statici vuoti: (1) toglie `in entries/starts` dalla definizione di `cli`; (2) sostituisce `true iff ...` con la regola coerente con `module_taxonomy.validate_module_classification` (`runnable: true` per `module` `app`/`service`/`worker`/`cli`, `false` per `library`/`plugin`/`support`, `true` quando `category` o `kind` è `null` o in dubbio).
+
+Regola, scritta prima della misura (identica a v7–v10, ultimo tentativo su questi 13 casi): sullo stesso input statico salvato (`results/runnable-given-static.json`, 13 casi, 2 corse sequenziali per modello, tutte le chiamate con risposta), con ciascun modello (Sonnet e Haiku) la v11 tiene almeno il 90% dei rilevanti (`>= 65/72`) e nessuno in meno di v5 e v8 (`>= 68/72`). Se la v11 passa entra su `develop`; se non passa si chiude l'iterazione e si decide tra v10 e v11 sui dati misurati.
+
+Risultati (9 dicembre 2026, `results/selection-v11-*.json`, `results/selection-gate-v11-*.json`; 2 corse sequenziali per modello, 52/52 chiamate con risposta):
+
+| Modello | Versione | Rilevanti tenuti | Irrilevanti passati | Tipi/schema uguali ai riferimenti | Regola |
+| --- | --- | ---: | ---: | ---: | --- |
+| Sonnet | v10 | 68 / 72 | 5 / 98 | 81 / 104 `(cat, kind, surfaces)` | **regge** |
+| Sonnet | v11 | 68 / 72 | 8 / 98 | 81 / 104 `(cat, kind, surfaces)` | regge |
+| Haiku | v10 | 67 / 72 | 16 / 98 | 76 / 104 `(cat, kind, surfaces)` | non regge: -1 rilevante |
+| Haiku | v11 | 66 / 72 | 15 / 98 | 75 / 104 `(cat, kind, surfaces)` | non regge: -2 rilevanti |
+
+- **Esito e chiusura iterazione:** la v11 peggiora la v10 su entrambi i modelli (Sonnet `5 → 8` irrilevanti; Haiku `67 → 66` rilevanti con `zls` scartato `2/2`, `76 → 75` schema esatto). Il comportamento di Haiku su `zls` deriva dalla riga statica vuota senza container (`files: 0`, `languages: []`, `says: null`, `entries: []`, `starts: []`), che fa scattare la regola `support/workspace` invece del prompt `cli`/`null`.
+- **Decisione:** su `develop` entra **`runnable` v10** (migliore sia di v9 sia di v11 su entrambi i modelli; Sonnet pieno `68/72` con `5/98` irrilevanti e `81/104` schema esatto; nessun ulteriore prompt tuning su questi 13 casi statici).
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

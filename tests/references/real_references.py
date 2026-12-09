@@ -4,17 +4,16 @@
     python tests/references/real_references.py                 # the shape of every graph reference, no checkout needed
     python tests/references/real_references.py CASE CHECKOUT   # also every path, symbol and line it cites, in a checkout of the case
                                               # at the commit its `source.json` names
-    python tests/references/real_references.py registry        # write docs/real-cases/COMMANDS.md from every `commands.json`
+    python tests/references/real_references.py registry [OUT]  # print (or write to OUT) the commands register from every `commands.json`
 
 A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 `source.json` (repository and commit), `expected.json` (the pre-map: `project-model/SCHEMA.md`), `system.json` (the
 system map with its flows, checked by `reference.py`) and `graph.json`. The graph (`daodan/real-graph-expected/v1`)
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their
 callers, the calls to externals, the stores and the gaps. A module is a unit the build tool declares, as `find_modules`
-gives it; it carries what the box `runnable` says of it (`runnable`, `type`, `description`: the label of its case). Its type
-says whether it is an active module of the software, one with code and a role in the flows (an interface or one of
-`runnable.KINDS`), or a support unit outside them (`runnable.SUPPORT`, never runnable): the owner's rule, 7 December
-2026. In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
+gives it; it carries the orthogonal classification from `daodan.core.module_taxonomy` (`category`, `kind`, `surfaces`,
+`runnable`, `description`): active product modules (`category == "module"`) participate in flows, while support units
+(`category == "support"`, never runnable) stay outside them (owner's rule, 7 December 2026). In a checkout a cited `path` exists, a `path:line` is a line of that file, the name after `path::` is written in that file, and a route's `at` line holds its path (or its
 `literal`, where the framework takes the path from the file's place). Nothing here runs the project's code.
 
 Where the case has `commands.json` (`commands-brief.md`: what tests, starts, builds, prepares or debugs each module
@@ -29,31 +28,29 @@ command counts for a module when it is its own (`unit`) or names it among its `t
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from daodan.core import registry_build, system_map  # noqa: E402
+from daodan.core import registry_build, service_registry, system_map  # noqa: E402
 from daodan.core.boxes.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
                                         LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
-from daodan.core.boxes.runnable import KINDS as MODULE_TYPES, SUPPORT, TYPES  # noqa: E402 - a module's `type`, in the box's words
-from reference import Project  # noqa: E402
+from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
+                                         norm_root, unit_key, validate_module_classification)
+from reference import Project, parse_place  # noqa: E402
+
+TECH_ALIASES = {"github-actions": "github.actions", "tailwindcss": "tailwind", "junit4": "junit", "junit5": "junit"}
 
 FIXTURES = HERE.parents[1] / "examples"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"
 GRAPH_FIELDS = {"schema", "case", "modules", "module_edges", "externals", "entry_points", "routes", "external_calls",
                 "stores", "config", "gaps"}
-# A cited place, on text that has no grammar (a reference's own strings): `path`, `path:line` or `path::Symbol`.
-PLACE = re.compile(r"(?P<path>[^:\s]+?)(?::(?P<line>\d+)|::(?P<symbol>\S+))?")
 # The fields of a graph whose strings are places; the others are words (a method, a label, a sentence).
 PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middleware", "used_by", "template", "in",
           "rendered_by", "symbol", "static", "reads", "writes"}
-# A support unit: a build unit outside the flows, never runnable. `config`: configuration alone, or a manifest with no
-# code; `workspace`: a root or an orchestrator of the others with no product code of its own; `test`: a suite that
-# exercises other units; `benchmark`; `example`: an example, demo, playground or sample of the delivered modules.
-NOT_STARTED = (*MODULE_TYPES[MODULE_TYPES.index("library"):], *SUPPORT)  # the types of a unit that does not start
+# A support unit (`category == "support"`): a build unit outside the flows, never runnable (`config`, `workspace`,
+# `test`, `benchmark`, `example`, `docs`, `tooling`).
 MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
@@ -80,22 +77,8 @@ def _load(case: str) -> dict:
 
 
 def shape(case: str) -> list[str]:
-    """What is wrong in the graph reference of a case without reading its code."""
-    graph, problems = _load(case), []
-    if graph.get("schema") != GRAPH_SCHEMA or graph.get("case") != case or set(graph) != GRAPH_FIELDS:
-        problems.append(f"{case}: schema {GRAPH_SCHEMA}, its case and the fields {', '.join(sorted(GRAPH_FIELDS))}")
-    known = system_map._registry_names()
-    problems += [f"{case}: {e['registry']} is not an id of the service registry"
-                 for e in graph.get("externals", []) if e.get("registry") and e["registry"] not in known]
-    names = {m["name"] or m["root"] for m in graph.get("modules", [])}  # a module without a name is named by its root
-    problems += [f"{case}: module {m['name'] or m['root']}: runnable (true or false), a description, and a type among "
-                 f"{', '.join(TYPES)} ({', '.join(NOT_STARTED)} only for one that does not start)"
-                 for m in graph.get("modules", [])
-                 if not (isinstance(m.get("runnable"), bool) and m.get("description")
-                         and m.get("type") in TYPES and (m["type"] in NOT_STARTED) != m["runnable"])]
-    problems += [f"{case}: {entry.get('module')} is not a module" for entries in graph.get("entry_points", {}).values()
-                 for entry in entries if entry.get("module") is not None and entry["module"] not in names]
-    return problems
+    """What is wrong in the graph reference of a case without reading its code (canonical protocol)."""
+    return strict_shape(case)
 
 
 def _places(value, field: str | None = None, places=PLACES):
@@ -111,20 +94,21 @@ def _places(value, field: str | None = None, places=PLACES):
 
 
 def _place_problem(place: str, checkout: Path) -> str | None:
-    found = PLACE.fullmatch(place)
-    if not found:
+    parsed = parse_place(place)
+    if parsed is None:
         return f"{place}: not a path, a path:line or a path::Symbol"
-    target = checkout / found["path"]
+    rel, line, symbol = parsed
+    target = checkout / rel
     if not target.exists():
-        return f"{place}: {found['path']} is not in the checkout"
-    if found["line"] or found["symbol"]:
+        return f"{place}: {rel} is not in the checkout"
+    if line or symbol:
         if not target.is_file():
-            return f"{place}: {found['path']} is not a file"
+            return f"{place}: {rel} is not a file"
         lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
-        if found["line"] and not (0 < int(found["line"]) <= len(lines) and lines[int(found["line"]) - 1].strip()):
+        if line and not (0 < line <= len(lines) and lines[line - 1].strip()):
             return f"{place}: no such line, or an empty one"
-        if found["symbol"] and not any(found["symbol"].rsplit(".", 1)[-1] in line for line in lines):
-            return f"{place}: {found['symbol']} is not written in the file"
+        if symbol and not any(symbol.rsplit(".", 1)[-1].rsplit("::", 1)[-1] in text for text in lines):
+            return f"{place}: {symbol} is not written in the file"
     return None
 
 
@@ -133,10 +117,12 @@ def cited(case: str, checkout: Path) -> list[str]:
     graph = _load(case)
     problems = [f"{case}: {p}" for p in (_place_problem(place, checkout) for place in _places(graph)) if p]
     for route in graph["entry_points"].get("route", []):
-        path, at = route["path"].split("*")[0].rstrip("/") or "/", PLACE.fullmatch(route["at"])
-        if at and at["line"] and (checkout / at["path"]).is_file():
-            lines = (checkout / at["path"]).read_text(encoding="utf-8", errors="replace").splitlines()
-            if int(at["line"]) <= len(lines) and route.get("literal", path) not in lines[int(at["line"]) - 1]:
+        path = route["path"].split("*")[0].rstrip("/") or "/"
+        parsed = parse_place(route["at"])
+        if parsed and parsed[1] and (checkout / parsed[0]).is_file():
+            rel, line_no, _ = parsed
+            lines = (checkout / rel).read_text(encoding="utf-8", errors="replace").splitlines()
+            if line_no <= len(lines) and route.get("literal", path) not in lines[line_no - 1]:
                 problems.append(f"{case}: route {route['path']}: line {route['at']} does not hold {route.get('literal', path)}")
     return problems
 
@@ -178,38 +164,178 @@ def _command_problems(one: dict, units: set, interfaces: set) -> list[str]:
     return problems
 
 
-def commands_shape(case: str) -> list[str]:
-    """What is wrong in the commands reference of a case without reading its code; nothing where it has none."""
-    commands = _commands(case)
+def _unit_index(modules: list[dict]) -> tuple[dict[str, dict], set[str], set[str]]:
+    """Return `(by_unit_key, unique_aliases, ambiguous_names)` for a case's modules."""
+    by_key, _, accepted, ambiguous = _unit_lookup(modules)
+    return by_key, accepted, ambiguous
+
+
+def _unit_lookup(modules: list[dict]) -> tuple[dict[str, dict], dict[str, str], set[str], set[str]]:
+    """Precompute O(1) unit resolution maps `(by_key, ref_to_key, accepted, ambiguous)` once per case.
+
+    Exact canonical `unit_key`s always take precedence; non-key aliases (`name`, `norm_root`) share one map
+    so cross-collisions (`name` vs `root` or ambiguous `name` vs unique `root`) are flagged ambiguous.
+    """
+    by_key: dict[str, dict] = {}
+    alias_targets: dict[str, set[str]] = {}
+    for mod in modules:
+        ukey = unit_key(mod.get("name"), mod.get("root"), mod.get("tool"), all_units=modules)
+        by_key[ukey] = mod
+        name = mod.get("name")
+        if isinstance(name, str) and name.strip():
+            alias_targets.setdefault(name, set()).add(ukey)
+        root = norm_root(mod.get("root"))
+        alias_targets.setdefault(root, set()).add(ukey)
+
+    ref_to_key: dict[str, str] = {ukey: ukey for ukey in by_key}
+    ambiguous: set[str] = set()
+    for alias, targets in alias_targets.items():
+        if alias in by_key:
+            continue
+        if len(targets) == 1:
+            ref_to_key[alias] = next(iter(targets))
+        elif len(targets) > 1:
+            ambiguous.add(alias)
+    accepted = set(ref_to_key)
+    return by_key, ref_to_key, accepted, ambiguous
+
+
+def _is_ambiguous(ref: object, ambiguous: set[str]) -> bool:
+    if not isinstance(ref, str) or not ref.strip():
+        return False
+    if ref in ambiguous:
+        return True
+    if "/" in ref or ref == ".":
+        return norm_root(ref) in ambiguous
+    return False
+
+
+def _lookup_ref(ref: object, ref_to_key: dict[str, str]) -> str | None:
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    hit = ref_to_key.get(ref)
+    if hit is not None:
+        return hit
+    if "/" in ref or ref == ".":
+        return ref_to_key.get(norm_root(ref))
+    return None
+
+
+def _resolve_unit_key(ref: object, modules: list[dict]) -> str | None:
+    """Resolve an unambiguous module reference (`unit_key`, unique `name`, or unique `root`) to its `unit_key`."""
+    _, ref_to_key, _, _ = _unit_lookup(modules)
+    return _lookup_ref(ref, ref_to_key)
+
+
+def strict_shape(case: str, graph: dict | None = None) -> list[str]:
+    """Canonical protocol validation for `graph.json` (taxonomy, identity, edge kinds, externals, aliases)."""
+    graph = _load(case) if graph is None else graph
+    problems: list[str] = []
+    if graph.get("schema") != GRAPH_SCHEMA or graph.get("case") != case or set(graph) != GRAPH_FIELDS:
+        problems.append(f"{case}: schema {GRAPH_SCHEMA}, its case and the fields {', '.join(sorted(GRAPH_FIELDS))}")
+    reg_entries = {e["id"]: e for e in service_registry.load()["entries"]}
+    modules = graph.get("modules", [])
+    _, ref_to_key, _, _ = _unit_lookup(modules)
+    problems += [f"{case}: {err}" for err in duplicate_unit_identities(modules)]
+
+    for m in modules:
+        label = m.get("name") or m.get("root")
+        if not m.get("description"):
+            problems.append(f"{case}: module {label}: missing description")
+        if not isinstance(m.get("manifest"), str) or not m["manifest"].strip():
+            problems.append(f"{case}: module {label}: manifest is required (never null)")
+        problems += [f"{case}: module {label}: {err}" for err in validate_module_classification(m)]
+        for tech in m.get("technologies") or ():
+            if isinstance(tech, str) and tech.casefold() in TECH_ALIASES:
+                problems.append(f"{case}: module {label}: technology alias {tech!r} must use {TECH_ALIASES[tech.casefold()]!r}")
+
+    for idx, edge in enumerate(graph.get("module_edges", [])):
+        if edge.get("kind") not in MODULE_EDGE_KINDS:
+            problems.append(f"{case}: module_edges[{idx}]: kind {edge.get('kind')!r} not in MODULE_EDGE_KINDS")
+        src = _lookup_ref(edge.get("from"), ref_to_key)
+        dst = _lookup_ref(edge.get("to"), ref_to_key)
+        if src is None:
+            problems.append(f"{case}: module_edges[{idx}].from: unresolved or ambiguous module {edge.get('from')!r}")
+        if dst is None:
+            problems.append(f"{case}: module_edges[{idx}].to: unresolved or ambiguous module {edge.get('to')!r}")
+        if src is not None and src == dst:
+            problems.append(f"{case}: module_edges[{idx}]: self-loop on module {src!r}")
+
+    for ext in graph.get("externals", []):
+        reg = ext.get("registry")
+        if reg:
+            if reg not in reg_entries:
+                problems.append(f"{case}: {reg} is not an id of the service registry")
+            else:
+                cat = reg_entries[reg].get("category") or ("service" if reg_entries[reg].get("kind") == "service" else "tool")
+                if cat in ("framework", "library"):
+                    problems.append(f"{case}: external {reg!r} has registry category {cat!r} (not a service)")
+
+    for entries in graph.get("entry_points", {}).values():
+        for entry in entries:
+            mod_ref = entry.get("module")
+            if mod_ref is not None and _lookup_ref(mod_ref, ref_to_key) is None:
+                problems.append(f"{case}: entry_point module {mod_ref!r} is unresolved or ambiguous")
+    return problems
+
+
+def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dict | None = None, system: dict | None = None) -> list[str]:
+    """Canonical protocol validation for `commands.json` (unambiguous unit keys, no workspace `starts`)."""
+    commands = _commands(case) if commands is None else commands
     if commands is None:
         return []
-    problems = []
+    graph = _load(case) if graph is None else graph
+    system = _system(case) if system is None else system
+    modules = graph.get("modules", [])
+    by_key, ref_to_key, accepted, ambiguous = _unit_lookup(modules)
+    problems: list[str] = []
     if commands.get("schema") != COMMANDS_SCHEMA or commands.get("case") != case or set(commands) != COMMANDS_FIELDS:
         problems.append(f"{case}: commands: schema {COMMANDS_SCHEMA}, its case and the fields {', '.join(sorted(COMMANDS_FIELDS))}")
-    units = {module["name"] or module["root"] for module in _load(case)["modules"]}
-    interfaces = {node["name"] for node in _system(case)["nodes"]}
+    interfaces = {node["name"] for node in system["nodes"]}
     for index, one in enumerate(commands.get("commands", [])):
         where = f"{case}: command {index} ({one.get('kind')} of {one.get('unit')})"
-        problems += [f"{where}: {problem}" for problem in _command_problems(one, units, interfaces)]
-    acted = {(one.get("kind"), unit) for one in commands.get("commands", [])
-             for unit in (one.get("unit"), *(one.get("targets") or ()))}
-    told = {(LABELLED_GAPS.get(gap.get("class")), gap.get("unit")) for gap in commands.get("gaps", [])}
-    gapped = {gap.get("unit") for gap in commands.get("gaps", [])}
-    modules = {module["name"] or module["root"]: module for module in _load(case)["modules"]}
-    runs = sorted(unit for unit, module in modules.items() if module.get("runnable"))
-    passive = sorted(unit for unit, module in modules.items()
-                     if not module.get("runnable") and module.get("type") not in SUPPORT)
-    problems += [f"{case}: module {unit}: it runs, with no {kind} command and no gap of its own that says why"
-                 for unit in runs for kind in ASKED if (kind, unit) not in acted | told]
-    problems += [f"{case}: module {unit}: no command builds or tests it, and no gap of its own that says why"
-                 for unit in passive if not any((kind, unit) in acted for kind in MODULE_KINDS) and unit not in gapped]
+        problems += [f"{where}: {problem}" for problem in _command_problems(one, accepted, interfaces)]
+        unit_ref = one.get("unit")
+        if not one.get("whole_system") and isinstance(unit_ref, str):
+            resolved = _lookup_ref(unit_ref, ref_to_key)
+            if resolved is None:
+                if _is_ambiguous(unit_ref, ambiguous):
+                    problems.append(f"{where}: ambiguous unit {unit_ref!r}; use unit_key")
+            else:
+                mod = by_key[resolved]
+                if one.get("kind") == "starts" and mod.get("kind") == "workspace":
+                    problems.append(f"{where}: workspace unit cannot own a 'starts' command; use whole_system or targets")
+        for tgt in one.get("targets") or ():
+            if _lookup_ref(tgt, ref_to_key) is None:
+                problems.append(f"{where}: target {tgt!r} is unresolved or ambiguous")
+    for gap in commands.get("gaps", []):
+        unit_ref = gap.get("unit")
+        if unit_ref is not None and _lookup_ref(unit_ref, ref_to_key) is None:
+            problems.append(f"{case}: gap unit {unit_ref!r} is unresolved or ambiguous")
+    for env in commands.get("environment", []):
+        for u in env.get("units") or ():
+            if _lookup_ref(u, ref_to_key) is None:
+                problems.append(f"{case}: env {env.get('name')!r} unit {u!r} is unresolved or ambiguous")
+    acted = {(one.get("kind"), _lookup_ref(u, ref_to_key))
+             for one in commands.get("commands", [])
+             for u in (one.get("unit"), *(one.get("targets") or ())) if u}
+    told = {(LABELLED_GAPS.get(gap.get("class")), _lookup_ref(gap.get("unit"), ref_to_key))
+            for gap in commands.get("gaps", []) if gap.get("unit")}
+    gapped = {_lookup_ref(gap.get("unit"), ref_to_key) for gap in commands.get("gaps", []) if gap.get("unit")}
+    runs = sorted(ukey for ukey, mod in by_key.items() if mod.get("runnable"))
+    passive = sorted(ukey for ukey, mod in by_key.items()
+                     if not mod.get("runnable") and mod.get("category") != "support")
+    problems += [f"{case}: module {ukey}: it runs, with no {kind} command and no gap of its own that says why"
+                 for ukey in runs for kind in ASKED if (kind, ukey) not in acted | told]
+    problems += [f"{case}: module {ukey}: no command builds or tests it, and no gap of its own that says why"
+                 for ukey in passive if not any((kind, ukey) in acted for kind in MODULE_KINDS) and ukey not in gapped]
     names = [one.get("name") for one in commands.get("environment", [])]
     problems += [f"{case}: variable {one.get('name')}: one entry per name, with secret, required, read_in, a default_in "
                  f"(a place or null), its units among the modules and what"
                  for one in commands.get("environment", [])
                  if not (one.get("name") and names.count(one["name"]) == 1 and isinstance(one.get("secret"), bool)
                          and isinstance(one.get("required"), bool) and one.get("read_in") and "default_in" in one
-                         and one.get("what") and set(one.get("units", ["?"])) <= units)]
+                         and one.get("what") and set(one.get("units", ["?"])) <= accepted)]
     problems += [f"{case}: variable {one.get('name')}: used_for among {', '.join(USED_FOR)} and set_in where/how from commands-brief.md"
                  for one in commands.get("environment", [])
                  if not (set(one.get("used_for", [])) <= set(USED_FOR)
@@ -222,7 +348,7 @@ def commands_shape(case: str) -> list[str]:
     for index, one in enumerate(commands.get("logins", [])):
         account = one.get("account") or {}
         if not (one.get("method") in LOGIN_METHODS and account.get("from") in ACCOUNTS and one.get("at") and one.get("has")
-                and one.get("what") and (one.get("unit") in units or one.get("unit") is None and one.get("external") in interfaces)
+                and one.get("what") and (one.get("unit") in accepted or one.get("unit") is None and one.get("external") in interfaces)
                 and (one.get("interface") is None or one["interface"] in interfaces)
                 and set(account.get("env") or []) <= declared):
             problems.append(f"{case}: login {index}: method one of {', '.join(LOGIN_METHODS)}; account.from one of "
@@ -231,6 +357,11 @@ def commands_shape(case: str) -> list[str]:
                  for index, gap in enumerate(commands.get("gaps", []))
                  if not (gap.get("class") in GAP_CLASSES and gap.get("what") and gap.get("why"))]
     return problems
+
+
+def commands_shape(case: str) -> list[str]:
+    """What is wrong in the commands reference of a case without reading its code (canonical protocol)."""
+    return strict_commands_shape(case)
 
 
 def commands_cited(case: str, checkout: Path) -> list[str]:
@@ -248,7 +379,6 @@ def commands_cited(case: str, checkout: Path) -> list[str]:
     return problems
 
 
-REGISTRY = HERE.parents[1] / "docs/real-cases/COMMANDS.md"
 REGISTRY_KINDS = {"tests": "Tests", "starts": "Starts", "builds": "Builds", "prepares": "Prepares", "debug": "Debug"}
 
 
@@ -271,7 +401,8 @@ def registry() -> str:
     found = {case: commands for case in cases() if (commands := _commands(case))}
     code = lambda text: f"`{text}`" if text else ""
     places = lambda value: ", ".join(map(code, value)) if isinstance(value, list) else code(value)
-    said = lambda one: code(" ".join(one["argv"]) or one.get("launcher", {}).get("type", ""))
+    launcher_text = lambda one: (one["launcher"].get("type", "") if isinstance(one.get("launcher"), dict) else str(one.get("launcher") or ""))
+    said = lambda one: code(" ".join(one["argv"]) or launcher_text(one))
     unit = lambda one: "whole system" if one.get("whole_system") else one.get("unit") or ""
     each = lambda field: [(case, one) for case, commands in found.items() for one in commands.get(field, [])]
     declared = [(case, one) for case, one in each("commands") if one["source"] != "proposal"]
@@ -286,8 +417,7 @@ def registry() -> str:
     )
     count = lambda case, pairs, kind=None: sum(1 for c, one in pairs if c == case and kind in (None, one["kind"]))
     lines = ["# Register of the commands of the corpus", "",
-             "Written by `python ../system-map/real_references.py registry` from the `commands.json` of the real cases "
-             "([`commands-brief.md`](../system-map/commands-brief.md)): never edited by hand.", "",
+             "Written by `python tests/references/real_references.py registry` from the `commands.json` of the real cases: never edited by hand.", "",
              "These are references written by reading the source, not outputs of Daodan: no command was run "
              "(`in_daodan` is «not measured» everywhere). Of a secret there is the name and the line, never the value.", "",
              f"{len(found)} cases, {len(declared)} declared commands, {len(proposed)} proposed, "
@@ -325,10 +455,18 @@ def registry() -> str:
 
 
 def main(argv: list[str]) -> int:
-    if argv == ["registry"]:
-        REGISTRY.write_bytes(registry().encode("utf-8"))
-        print(REGISTRY)
-        return 0
+    if argv and argv[0] == "registry":
+        if len(argv) == 1:
+            print(registry())
+            return 0
+        if len(argv) == 2:
+            out = Path(argv[1])
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(registry().encode("utf-8"))
+            print(out)
+            return 0
+        print("usage: real_references.py registry [OUT]", file=sys.stderr)
+        return 2
     if argv:
         problems = shape(argv[0]) + commands_shape(argv[0]) + cited(argv[0], Path(argv[1])) + commands_cited(argv[0], Path(argv[1]))
     else:

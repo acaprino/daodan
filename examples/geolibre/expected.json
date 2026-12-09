@@ -1081,6 +1081,16 @@
      "docker/sidecar_policy.py"
     ]
    }
+  },
+  {
+   "name": "apps/geolibre-desktop/jupyterlite",
+   "kind": "python-package",
+   "root": "apps/geolibre-desktop/jupyterlite",
+   "manifest": "apps/geolibre-desktop/jupyterlite/requirements.txt",
+   "source_roots": [
+    "apps/geolibre-desktop/jupyterlite"
+   ],
+   "depends_on": []
   }
  ],
  "workspace": {

@@ -29,7 +29,7 @@ from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import catalog as format_catalog, linguist_name, linguist_type
 from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
                           relative_to_root, repo_root, scope_record)
-from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter
+from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter, _is_link
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
 WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason
@@ -80,6 +80,44 @@ def grouped(reasons: dict[str, str | None]) -> list[dict]:
                 break
         excluded[entry] = why
     return [{"path": path, "why": why} for path, why in excluded.items()]
+
+
+def forbidden_paths(store, root: Path | str | None = None) -> list[str]:
+    """Relative paths of `forbidden` entries in `store["excluded"]`, expanding collapsed `folder/` entries
+    via `Perimeter.walk()` (names only, no file opened, no symlink crossed) when `root` is present."""
+    if store is None or not hasattr(store, "get"):
+        return []
+    out: set[str] = set()
+    root_path = Path(root) if root is not None else None
+    resolved_root = root_path.resolve() if root_path is not None and root_path.is_dir() else None
+    for entry in store.get("excluded") or ():
+        if not isinstance(entry, dict) or entry.get("why") != "forbidden":
+            continue
+        rel = entry.get("path")
+        if not isinstance(rel, str) or not rel:
+            continue
+        if not rel.endswith("/"):
+            out.add(rel)
+            continue
+        if resolved_root is None or root_path is None:
+            continue
+        folder_rel = rel.rstrip("/")
+        if not folder_rel or folder_rel.startswith("/") or ".." in folder_rel.split("/"):
+            continue
+        parts = Path(folder_rel).parts
+        if any(_is_link(root_path.joinpath(*parts[:depth])) for depth in range(1, len(parts) + 1)):
+            continue
+        candidate = root_path / folder_rel
+        try:
+            resolved_dir = candidate.resolve()
+        except OSError:
+            continue
+        if not resolved_dir.is_dir() or not resolved_dir.is_relative_to(resolved_root):
+            continue
+        for here, filenames in Perimeter(candidate).walk():
+            for name in filenames:
+                out.add((here / name).relative_to(root_path).as_posix())
+    return sorted(out)
 
 
 def excluded(root: Path, paths: list[str], folders: list[str] = (),

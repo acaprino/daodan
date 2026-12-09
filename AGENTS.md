@@ -8,6 +8,14 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
+## Strumenti ufficiali con un difetto
+
+Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un difetto misurato, Daodan applica una patch locale solo se ricostruirlo costa poco a ogni utente; altrimenti dichiara il buco con la causa. Mai una copia intera del repository dello strumento.
+
+- Ogni patch e ogni buco ha una riga nel registro di [`docs/research/indexer-upstream-gaps.md`](docs/research/indexer-upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
+- Chi aggiunge una patch o un buco aggiunge la riga e propone la correzione a monte, così la differenza ha una scadenza.
+- Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si passa al rilascio ufficiale e si toglie la patch o il buco, come dice il registro.
+
 ## Principi di lavoro
 
 - **Minimalismo, semplicità e token saving sono il mantra del progetto.**
@@ -16,7 +24,7 @@ Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan 
 - Riusa strutture e strumenti esistenti; evita duplicazioni, sinonimi per lo stesso concetto e documentazione che ripete ciò che è già chiaro altrove.
 - **Usa soluzioni o librerie pronte quando si prestano al nostro scopo e alle nostre esigenze**, prima di scrivere codice a mano: ciò che Daodan ha già, la libreria standard, una libreria pubblica mantenuta e con licenza adatta. Per un problema che altri hanno già risolto (leggere codice, markup o un formato di dati, riconoscere segreti, confrontare versioni) il codice a mano entra solo con scritto accanto quale soluzione pronta è stata valutata e perché non si presta.
 - **Codice sorgente e markup si leggono dall'albero sintattico (tree-sitter), mai con espressioni regolari né con scansioni scritte a mano.** Un'espressione regolare è ammessa solo su testo senza grammatica (un nome di file, una riga di log, un identificativo), con il motivo accanto.
-- **Ogni algoritmo porta il suo nome e ha una sola implementazione.** Una visita o una metrica su un grafo si prende da `daodan/core/graph_algorithms.py`, una visita di un albero sintattico da `descendants` o `nodes_of_types` di `daodan/core/languages/_treesitter.py`. Una variante che resta accanto ai suoi dati porta nel commento il nome dell'algoritmo e sta, con il motivo, nell'elenco di `docs/modules/README.md` («Graph algorithms», «Syntax tree walks»).
+- **Ogni algoritmo porta il suo nome e ha una sola implementazione.** Una visita o una metrica su un grafo si prende da `daodan/core/graph_algorithms.py`, una visita di un albero sintattico da `descendants` o `nodes_of_types` di `daodan/core/languages/_treesitter.py`. Una variante che resta accanto ai suoi dati porta nel commento il nome dell'algoritmo e sta, con il motivo, nell'elenco di `docs/architecture/README.md` («Graph algorithms», «Syntax tree walks»).
 - Chi verifica un lavoro, suo o di un agente, controlla il metodo prima dei test: test verdi su una soluzione scritta a mano dove ne esiste una pronta non sono una verifica.
 - Progetta per stabilità, pulizia, eleganza e manutenibilità: moduli coesi, responsabilità chiare, interfacce piccole e dipendenze esplicite. Usa pattern consolidati quando semplificano un'esigenza concreta.
 - Mantieni il nucleo applicativo indipendente da UI, trasporti HTTP/MCP e motori LLM; gli adattatori riusano la stessa logica applicativa.
@@ -75,10 +83,12 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
   - `linux` (Ubuntu): in `viewer/` typecheck, `npm test`, `sigrid-check` e `imago-check`; i test di `tests/references/`;
   - `windows`: solo `cargo fmt --check` e `cargo clippy` della finestra (`apps/desktop/src-tauri`), che su Linux non si
     compila. Niente test, build, Python privato o smoke.
-- I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
-  build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
-  pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
-  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si avvia solo a mano: una corsa costa.
+- I controlli pesanti non girano su develop. La release (`.github/workflows/release.yml`) costruisce su Ubuntu la wheel
+  (`.github/release.json`: ricostruisce le pagine, controlla che siano quelle committate ed esegue `npm run test:ui` con
+  Playwright) e su Windows lo zip portabile della finestra (`Daodan-<versione>-windows-x64.zip`, con `Daodan.exe`,
+  Python privato `runtime/` e `tests/test_daodan_desktop.py`). Lo smoke della finestra e le foto delle pagine
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si
+  avvia solo a mano: una corsa costa.
 - Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
   costruisce l'app va nella release, o non entra.
 
@@ -92,16 +102,17 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
   --ref develop`, o «Run workflow» su GitHub), `.github/workflows/release.yml` (con accanto `release-plan.yml`,
   `release-desktop.yml` e `release-publish.yml`, gli stessi in ogni app della suite) costruisce la wheel con i comandi
-  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`), con la versione
-  che i file contengono, e la pubblica come pre-release `dev-<commit>`; restano le dieci più recenti.
+  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`) e lo zip portabile
+  Windows (`Daodan-<versione>-windows-x64.zip`), con la versione che i file contengono, e li pubblica come pre-release
+  `dev-<commit>`; restano le dieci più recenti.
 - Prima della pull request, su `develop`: `node .github/scripts/release.mjs bump <patch|minor|major>` scrive la
   versione successiva in ogni file che `.github/release.json` elenca (`pyproject.toml` e la voce di `daodan` in
   `uv.lock`), e `CHANGELOG.md` riceve la sezione `## <versione>`: che cosa cambia per chi usa Daodan. La pull request
   ha un testo. Il controllo «version and changelog» la rifiuta senza; si unisce quando quel controllo e i controlli di
   Daodan su `develop` sono verdi.
-- Il merge costruisce la wheel e pubblica il tag `v<versione>` e la sua GitHub Release, con la sezione di
-  `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e il suo tag
-  non si sposta; se la build fallisce non si pubblica nulla.
+- Il merge costruisce la wheel e lo zip portabile Windows e pubblica il tag `v<versione>` e la sua GitHub Release, con
+  la sezione di `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e
+  il suo tag non si sposta; se la build fallisce non si pubblica nulla.
 - Mai creare un tag o una release a mano, e mai cambiare una versione se non con `release.mjs bump` su `develop`.
 
 ## Nothing is compiled on this machine (the owner's absolute rule)

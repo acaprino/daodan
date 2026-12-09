@@ -61,14 +61,16 @@
         "baseline-profile",
         "firebase",
         "oss-licenses",
-        "github-actions",
+        "github.actions",
         "kokoro",
         "renovate",
         "develocity"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Gradle root of Now in Android: applies the root convention plugin, declares the plugins of the subprojects and includes the build-logic build; no product code of its own."
+      "description": "Gradle root of Now in Android: applies the root convention plugin, declares the plugins of the subprojects and includes the build-logic build; no product code of its own.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -113,12 +115,16 @@
         "roborazzi",
         "espresso",
         "compose-ui-test",
-        "junit4",
+        "junit",
         "r8"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "The Now in Android app: a Jetpack Compose news reader for Android with For You, Interests, Bookmarks, Search and Settings screens, in demo and prod flavors."
+      "description": "The Now in Android app: a Jetpack Compose news reader for Android with For You, Interests, Bookmarks, Search and Settings screens, in demo and prod flavors.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":app-nia-catalog",
@@ -139,8 +145,10 @@
         "dependency-guard"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Catalog app that shows the components of the Now in Android design system on a device."
+      "description": "Catalog app that shows the components of the Now in Android design system on a device.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": ":benchmarks",
@@ -164,21 +172,10 @@
         "gradle-managed-devices"
       ],
       "runnable": false,
-      "type": "benchmark",
-      "description": "Macrobenchmarks and baseline profile generators run against :app on a managed device."
-    },
-    {
-      "name": ":core",
-      "root": "core",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder that groups the core subprojects; no build file of its own."
+      "description": "Macrobenchmarks and baseline profile generators run against :app on a managed device.",
+      "category": "support",
+      "kind": "benchmark",
+      "surfaces": []
     },
     {
       "name": ":core:analytics",
@@ -199,8 +196,10 @@
         "firebase-analytics"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Analytics helper interface with a Firebase Analytics implementation in prod and a logging stub in demo."
+      "description": "Analytics helper interface with a Firebase Analytics implementation in prod and a logging stub in demo.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:common",
@@ -216,13 +215,15 @@
         "kotlin-jvm",
         "kotlinx-coroutines",
         "hilt",
-        "junit4",
+        "junit",
         "turbine",
         "kotlinx-coroutines-test"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared Kotlin code: coroutine dispatchers and scopes, the Result wrapper and their Hilt modules."
+      "description": "Shared Kotlin code: coroutine dispatchers and scopes, the Result wrapper and their Hilt modules.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:data",
@@ -243,11 +244,13 @@
         "kotlinx-datetime",
         "kotlinx-coroutines",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Repositories that sync news, topics and user data between the network, the Room database and the DataStore."
+      "description": "Repositories that sync news, topics and user data between the network, the Room database and the DataStore.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:data-test",
@@ -266,8 +269,10 @@
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Fake repositories and a Hilt test module that replace :core:data in tests."
+      "description": "Fake repositories and a Hilt test module that replace :core:data in tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":core:database",
@@ -294,8 +299,10 @@
         "androidx-test"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Room database of news resources and topics with its DAOs, full-text search tables and migrations."
+      "description": "The Room database of news resources and topics with its DAOs, full-text search tables and migrations.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:datastore",
@@ -315,11 +322,13 @@
         "protobuf-kotlin-lite",
         "hilt",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Proto DataStore of the user preferences, with its serializer and data source."
+      "description": "Proto DataStore of the user preferences, with its serializer and data source.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:datastore-proto",
@@ -339,8 +348,10 @@
         "kotlin-jvm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Protocol Buffers schema of the user preferences, compiled to Kotlin lite classes."
+      "description": "Protocol Buffers schema of the user preferences, compiled to Kotlin lite classes.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:datastore-test",
@@ -360,8 +371,10 @@
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "In-memory DataStore and Hilt test module that replace :core:datastore in tests."
+      "description": "In-memory DataStore and Hilt test module that replace :core:datastore in tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":core:designsystem",
@@ -389,8 +402,10 @@
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Now in Android design system: Compose theme, colors, typography, icons and components."
+      "description": "The Now in Android design system: Compose theme, colors, typography, icons and components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:domain",
@@ -409,11 +424,13 @@
         "javax-inject",
         "kotlinx-coroutines",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Use cases that combine repositories: followable topics, user news resources, search contents and recent searches."
+      "description": "Use cases that combine repositories: followable topics, user news resources, search contents and recent searches.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:model",
@@ -430,8 +447,10 @@
         "kotlinx-datetime"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Kotlin data classes of the domain model: news resources, topics, user data and preferences."
+      "description": "Kotlin data classes of the domain model: news resources, topics, user data and preferences.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:navigation",
@@ -450,14 +469,16 @@
         "jetpack-compose",
         "kotlinx-serialization",
         "hilt",
-        "junit4",
+        "junit",
         "lifecycle-viewmodel",
         "savedstate",
         "truth"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation 3 state and navigator shared by the app and the feature modules."
+      "description": "Navigation 3 state and navigator shared by the app and the feature modules.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:network",
@@ -481,11 +502,13 @@
         "coil",
         "hilt",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Network data source of news and topics: a Retrofit client in prod and a demo source reading bundled JSON."
+      "description": "Network data source of news and topics: a Retrofit client in prod and a demo source reading bundled JSON.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:notifications",
@@ -505,8 +528,10 @@
         "hilt"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Notifier that posts news notifications to the system tray, with a no-op variant in demo."
+      "description": "Notifier that posts news notifications to the system tray, with a no-op variant in demo.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":core:screenshot-testing",
@@ -530,8 +555,10 @@
         "roborazzi-accessibility-check"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Helpers for Roborazzi screenshot tests across themes, devices and font scales."
+      "description": "Helpers for Roborazzi screenshot tests across themes, devices and font scales.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":core:testing",
@@ -549,12 +576,14 @@
         "kotlin",
         "hilt-testing",
         "kotlinx-coroutines-test",
-        "junit4",
+        "junit",
         "androidx-test"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Test support shared by the modules: test dispatchers, rules, the Hilt test runner and test data."
+      "description": "Test support shared by the modules: test dispatchers, rules, the Hilt test runner and test data.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":core:ui",
@@ -578,34 +607,10 @@
         "compose-ui-test"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Compose UI shared by the features: news resource cards, feeds, analytics and JankStats helpers."
-    },
-    {
-      "name": ":feature",
-      "root": "feature",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder that groups the feature subprojects; no build file of its own."
-    },
-    {
-      "name": ":feature:foryou",
-      "root": "feature/foryou",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the For You feature's api and impl subprojects; no build file of its own."
+      "description": "Compose UI shared by the features: news resource cards, feeds, analytics and JankStats helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:foryou:api",
@@ -625,8 +630,10 @@
         "kotlinx-serialization"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation key of the For You screen."
+      "description": "Navigation key of the For You screen.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:foryou:impl",
@@ -649,26 +656,15 @@
         "roborazzi",
         "robolectric",
         "compose-ui-test",
-        "junit4",
+        "junit",
         "activity-compose",
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The For You screen: onboarding with topic selection and the personalised news feed, with its view model."
-    },
-    {
-      "name": ":feature:interests",
-      "root": "feature/interests",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the Interests feature's api and impl subprojects; no build file of its own."
+      "description": "The For You screen: onboarding with topic selection and the personalised news feed, with its view model.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:interests:api",
@@ -688,8 +684,10 @@
         "kotlinx-serialization"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation key of the Interests screen."
+      "description": "Navigation key of the Interests screen.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:interests:impl",
@@ -712,27 +710,16 @@
         "robolectric",
         "compose-ui-test",
         "jacoco",
-        "junit4",
+        "junit",
         "espresso",
         "hilt-testing",
         "navigation-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Interests screen that lists topics to follow, with its view model and adaptive list-detail layout."
-    },
-    {
-      "name": ":feature:bookmarks",
-      "root": "feature/bookmarks",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the Bookmarks feature's api and impl subprojects; no build file of its own."
+      "description": "The Interests screen that lists topics to follow, with its view model and adaptive list-detail layout.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:bookmarks:api",
@@ -752,8 +739,10 @@
         "kotlinx-serialization"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation key of the Bookmarks screen."
+      "description": "Navigation key of the Bookmarks screen.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:bookmarks:impl",
@@ -774,24 +763,13 @@
         "lifecycle-viewmodel",
         "navigation3",
         "compose-ui-test",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Bookmarks screen of saved news resources, with its view model."
-    },
-    {
-      "name": ":feature:topic",
-      "root": "feature/topic",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the Topic feature's api and impl subprojects; no build file of its own."
+      "description": "The Bookmarks screen of saved news resources, with its view model.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:topic:api",
@@ -813,8 +791,10 @@
         "kotlinx-serialization"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation key and entry of the Topic screen."
+      "description": "Navigation key and entry of the Topic screen.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:topic:impl",
@@ -835,24 +815,13 @@
         "navigation3",
         "compose-ui-test",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Topic screen with a topic's details and news, with its view model."
-    },
-    {
-      "name": ":feature:search",
-      "root": "feature/search",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the Search feature's api and impl subprojects; no build file of its own."
+      "description": "The Topic screen with a topic's details and news, with its view model.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:search:api",
@@ -872,8 +841,10 @@
         "kotlinx-serialization"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Navigation key of the Search screen."
+      "description": "Navigation key of the Search screen.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:search:impl",
@@ -894,24 +865,13 @@
         "navigation3",
         "compose-ui-test",
         "jacoco",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Search screen over news and topics with recent queries, with its view model."
-    },
-    {
-      "name": ":feature:settings",
-      "root": "feature/settings",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder of the Settings feature subproject; no build file of its own."
+      "description": "The Search screen over news and topics with recent queries, with its view model.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":feature:settings:impl",
@@ -933,12 +893,14 @@
         "oss-licenses",
         "compose-ui-test",
         "jacoco",
-        "junit4",
+        "junit",
         "appcompat"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The Settings dialog for theme, dynamic color and dark mode, with links to licenses and policies."
+      "description": "The Settings dialog for theme, dynamic color and dark mode, with links to licenses and policies.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":lint",
@@ -960,24 +922,13 @@
         "kotlin-jvm",
         "android-lint-api",
         "lint-tests",
-        "junit4"
+        "junit"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Custom Android Lint rules of the project (design system usage, test method names) with their issue registry."
-    },
-    {
-      "name": ":sync",
-      "root": "sync",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "runnable": false,
-      "type": "workspace",
-      "description": "Folder that groups the sync subprojects; no build file of its own."
+      "description": "Custom Android Lint rules of the project (design system usage, test method names) with their issue registry.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": ":sync:work",
@@ -1003,8 +954,10 @@
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "WorkManager sync: the worker that syncs repositories, its initializer and the Firebase Cloud Messaging subscriber in prod."
+      "description": "WorkManager sync: the worker that syncs repositories, its initializer and the Firebase Cloud Messaging subscriber in prod.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":sync:sync-test",
@@ -1023,8 +976,10 @@
         "hilt-testing"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Hilt test module with a sync manager that never syncs, for tests."
+      "description": "Hilt test module with a sync manager that never syncs, for tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":ui-test-hilt-manifest",
@@ -1043,14 +998,16 @@
         "hilt"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Android manifest with a Hilt component activity used by Compose UI tests."
+      "description": "Android manifest with a Hilt component activity used by Compose UI tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": ":build-logic",
       "root": "build-logic",
       "tool": "gradle",
-      "manifest": null,
+      "manifest": "build-logic/settings.gradle.kts",
       "lockfile": null,
       "languages": [
         "kotlin"
@@ -1061,8 +1018,10 @@
         "gradle-version-catalog"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "The included build that holds the convention plugins; settings and properties only."
+      "description": "The included build that holds the convention plugins; settings and properties only.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": ":build-logic:convention",
@@ -1097,891 +1056,1019 @@
         "truth"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Gradle convention plugins that configure the Android applications, libraries, features, Compose, Hilt, Room, Jacoco and lint for the subprojects."
+      "description": "Gradle convention plugins that configure the Android applications, libraries, features, Compose, Hilt, Room, Jacoco and lint for the subprojects.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":",
       "to": ":build-logic",
-      "kind": "included-build",
-      "at": "settings.gradle.kts:18"
+      "kind": "build-dependency",
+      "at": "settings.gradle.kts:18",
+      "via": "included-build"
     },
     {
       "from": ":app",
       "to": ":feature:interests:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:69"
+      "at": "app/build.gradle.kts:69",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:interests:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:70"
+      "at": "app/build.gradle.kts:70",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:foryou:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:71"
+      "at": "app/build.gradle.kts:71",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:foryou:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:72"
+      "at": "app/build.gradle.kts:72",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:bookmarks:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:73"
+      "at": "app/build.gradle.kts:73",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:bookmarks:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:74"
+      "at": "app/build.gradle.kts:74",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:75"
+      "at": "app/build.gradle.kts:75",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:topic:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:76"
+      "at": "app/build.gradle.kts:76",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:search:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:77"
+      "at": "app/build.gradle.kts:77",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:search:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:78"
+      "at": "app/build.gradle.kts:78",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":feature:settings:impl",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:79"
+      "at": "app/build.gradle.kts:79",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:81"
+      "at": "app/build.gradle.kts:81",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:ui",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:82"
+      "at": "app/build.gradle.kts:82",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:designsystem",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:83"
+      "at": "app/build.gradle.kts:83",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:84"
+      "at": "app/build.gradle.kts:84",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:85"
+      "at": "app/build.gradle.kts:85",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:analytics",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:86"
+      "at": "app/build.gradle.kts:86",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:notifications",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:87"
+      "at": "app/build.gradle.kts:87",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":sync:work",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app/build.gradle.kts:88"
+      "at": "app/build.gradle.kts:88",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":ui-test-hilt-manifest",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "debugImplementation",
-      "at": "app/build.gradle.kts:113"
+      "at": "app/build.gradle.kts:113",
+      "via": "project-dependency"
     },
     {
       "from": ":app",
       "to": ":core:data-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "app/build.gradle.kts:117"
+      "at": "app/build.gradle.kts:117",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:datastore-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "app/build.gradle.kts:118"
+      "at": "app/build.gradle.kts:118",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":sync:sync-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "app/build.gradle.kts:120"
+      "at": "app/build.gradle.kts:120",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:screenshot-testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testDemoImplementation",
-      "at": "app/build.gradle.kts:126"
+      "at": "app/build.gradle.kts:126",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testDemoImplementation",
-      "at": "app/build.gradle.kts:127"
+      "at": "app/build.gradle.kts:127",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "app/build.gradle.kts:129"
+      "at": "app/build.gradle.kts:129",
+      "via": "android-test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:data-test",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "app/build.gradle.kts:130"
+      "at": "app/build.gradle.kts:130",
+      "via": "android-test-dependency"
     },
     {
       "from": ":app",
       "to": ":core:datastore-test",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "app/build.gradle.kts:131"
+      "at": "app/build.gradle.kts:131",
+      "via": "android-test-dependency"
     },
     {
       "from": ":app",
       "to": ":benchmarks",
-      "kind": "baseline-profile-producer",
+      "kind": "dependency",
       "scope": "baselineProfile",
-      "at": "app/build.gradle.kts:137"
+      "at": "app/build.gradle.kts:137",
+      "via": "baseline-profile-producer"
     },
     {
       "from": ":app-nia-catalog",
       "to": ":core:designsystem",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app-nia-catalog/build.gradle.kts:70"
+      "at": "app-nia-catalog/build.gradle.kts:70",
+      "via": "project-dependency"
     },
     {
       "from": ":app-nia-catalog",
       "to": ":core:ui",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "app-nia-catalog/build.gradle.kts:71"
+      "at": "app-nia-catalog/build.gradle.kts:71",
+      "via": "project-dependency"
     },
     {
       "from": ":benchmarks",
       "to": ":app",
-      "kind": "test-target",
+      "kind": "tests",
       "scope": "targetProjectPath",
-      "at": "benchmarks/build.gradle.kts:56"
+      "at": "benchmarks/build.gradle.kts:56",
+      "via": "test-target"
     },
     {
       "from": ":core:data",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/data/build.gradle.kts:29"
+      "at": "core/data/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:database",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/data/build.gradle.kts:30"
+      "at": "core/data/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:datastore",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/data/build.gradle.kts:31"
+      "at": "core/data/build.gradle.kts:31",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:network",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/data/build.gradle.kts:32"
+      "at": "core/data/build.gradle.kts:32",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:analytics",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/data/build.gradle.kts:34"
+      "at": "core/data/build.gradle.kts:34",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:notifications",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/data/build.gradle.kts:35"
+      "at": "core/data/build.gradle.kts:35",
+      "via": "project-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:datastore-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "core/data/build.gradle.kts:39"
+      "at": "core/data/build.gradle.kts:39",
+      "via": "test-dependency"
     },
     {
       "from": ":core:data",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "core/data/build.gradle.kts:40"
+      "at": "core/data/build.gradle.kts:40",
+      "via": "test-dependency"
     },
     {
       "from": ":core:data-test",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/data-test/build.gradle.kts:26"
+      "at": "core/data-test/build.gradle.kts:26",
+      "via": "project-dependency"
     },
     {
       "from": ":core:database",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/database/build.gradle.kts:29"
+      "at": "core/database/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":core:datastore",
       "to": ":core:datastore-proto",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/datastore/build.gradle.kts:32"
+      "at": "core/datastore/build.gradle.kts:32",
+      "via": "project-dependency"
     },
     {
       "from": ":core:datastore",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/datastore/build.gradle.kts:33"
+      "at": "core/datastore/build.gradle.kts:33",
+      "via": "project-dependency"
     },
     {
       "from": ":core:datastore",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/datastore/build.gradle.kts:35"
+      "at": "core/datastore/build.gradle.kts:35",
+      "via": "project-dependency"
     },
     {
       "from": ":core:datastore",
       "to": ":core:datastore-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "core/datastore/build.gradle.kts:37"
+      "at": "core/datastore/build.gradle.kts:37",
+      "via": "test-dependency"
     },
     {
       "from": ":core:datastore-test",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/datastore-test/build.gradle.kts:27"
+      "at": "core/datastore-test/build.gradle.kts:27",
+      "via": "project-dependency"
     },
     {
       "from": ":core:datastore-test",
       "to": ":core:datastore",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/datastore-test/build.gradle.kts:28"
+      "at": "core/datastore-test/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":core:designsystem",
       "to": ":lint",
-      "kind": "lint-publish",
+      "kind": "dependency",
       "scope": "lintPublish",
-      "at": "core/designsystem/build.gradle.kts:29"
+      "at": "core/designsystem/build.gradle.kts:29",
+      "via": "lint-publish"
     },
     {
       "from": ":core:designsystem",
       "to": ":core:screenshot-testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "core/designsystem/build.gradle.kts:47"
+      "at": "core/designsystem/build.gradle.kts:47",
+      "via": "test-dependency"
     },
     {
       "from": ":core:domain",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/domain/build.gradle.kts:27"
+      "at": "core/domain/build.gradle.kts:27",
+      "via": "project-dependency"
     },
     {
       "from": ":core:domain",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/domain/build.gradle.kts:28"
+      "at": "core/domain/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":core:domain",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "core/domain/build.gradle.kts:32"
+      "at": "core/domain/build.gradle.kts:32",
+      "via": "test-dependency"
     },
     {
       "from": ":core:network",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/network/build.gradle.kts:38"
+      "at": "core/network/build.gradle.kts:38",
+      "via": "project-dependency"
     },
     {
       "from": ":core:network",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/network/build.gradle.kts:39"
+      "at": "core/network/build.gradle.kts:39",
+      "via": "project-dependency"
     },
     {
       "from": ":core:notifications",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/notifications/build.gradle.kts:26"
+      "at": "core/notifications/build.gradle.kts:26",
+      "via": "project-dependency"
     },
     {
       "from": ":core:notifications",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/notifications/build.gradle.kts:28"
+      "at": "core/notifications/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":core:screenshot-testing",
       "to": ":core:designsystem",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "core/screenshot-testing/build.gradle.kts:33"
+      "at": "core/screenshot-testing/build.gradle.kts:33",
+      "via": "project-dependency"
     },
     {
       "from": ":core:testing",
       "to": ":core:analytics",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/testing/build.gradle.kts:27"
+      "at": "core/testing/build.gradle.kts:27",
+      "via": "project-dependency"
     },
     {
       "from": ":core:testing",
       "to": ":core:common",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/testing/build.gradle.kts:28"
+      "at": "core/testing/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":core:testing",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/testing/build.gradle.kts:29"
+      "at": "core/testing/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":core:testing",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/testing/build.gradle.kts:30"
+      "at": "core/testing/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":core:testing",
       "to": ":core:notifications",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/testing/build.gradle.kts:31"
+      "at": "core/testing/build.gradle.kts:31",
+      "via": "project-dependency"
     },
     {
       "from": ":core:ui",
       "to": ":core:analytics",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/ui/build.gradle.kts:28"
+      "at": "core/ui/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":core:ui",
       "to": ":core:designsystem",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/ui/build.gradle.kts:29"
+      "at": "core/ui/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":core:ui",
       "to": ":core:model",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "core/ui/build.gradle.kts:30"
+      "at": "core/ui/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":core:ui",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "core/ui/build.gradle.kts:37"
+      "at": "core/ui/build.gradle.kts:37",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:foryou:api",
       "to": ":core:navigation",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "api",
-      "at": "feature/foryou/api/build.gradle.kts:26"
+      "at": "feature/foryou/api/build.gradle.kts:26",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:interests:api",
       "to": ":core:navigation",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "api",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:bookmarks:api",
       "to": ":core:navigation",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "api",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:topic:api",
       "to": ":core:navigation",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "api",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:search:api",
       "to": ":core:navigation",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "api",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureApiConventionPlugin.kt:29",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:search:api",
       "to": ":core:domain",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/search/api/build.gradle.kts:26"
+      "at": "feature/search/api/build.gradle.kts:26",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:topic:api",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:topic:api",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/bookmarks/impl/build.gradle.kts:27"
+      "at": "feature/bookmarks/impl/build.gradle.kts:27",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":feature:bookmarks:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/bookmarks/impl/build.gradle.kts:28"
+      "at": "feature/bookmarks/impl/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/bookmarks/impl/build.gradle.kts:29"
+      "at": "feature/bookmarks/impl/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/bookmarks/impl/build.gradle.kts:31"
+      "at": "feature/bookmarks/impl/build.gradle.kts:31",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "feature/bookmarks/impl/build.gradle.kts:34"
+      "at": "feature/bookmarks/impl/build.gradle.kts:34",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:bookmarks:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:domain",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/foryou/impl/build.gradle.kts:30"
+      "at": "feature/foryou/impl/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:notifications",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/foryou/impl/build.gradle.kts:31"
+      "at": "feature/foryou/impl/build.gradle.kts:31",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":feature:foryou:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/foryou/impl/build.gradle.kts:32"
+      "at": "feature/foryou/impl/build.gradle.kts:32",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/foryou/impl/build.gradle.kts:33"
+      "at": "feature/foryou/impl/build.gradle.kts:33",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/foryou/impl/build.gradle.kts:38"
+      "at": "feature/foryou/impl/build.gradle.kts:38",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:screenshot-testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testDemoImplementation",
-      "at": "feature/foryou/impl/build.gradle.kts:39"
+      "at": "feature/foryou/impl/build.gradle.kts:39",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "feature/foryou/impl/build.gradle.kts:42"
+      "at": "feature/foryou/impl/build.gradle.kts:42",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:foryou:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:domain",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/interests/impl/build.gradle.kts:28"
+      "at": "feature/interests/impl/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/interests/impl/build.gradle.kts:29"
+      "at": "feature/interests/impl/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":feature:interests:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/interests/impl/build.gradle.kts:30"
+      "at": "feature/interests/impl/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/interests/impl/build.gradle.kts:37"
+      "at": "feature/interests/impl/build.gradle.kts:37",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:data-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/interests/impl/build.gradle.kts:38"
+      "at": "feature/interests/impl/build.gradle.kts:38",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":ui-test-hilt-manifest",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/interests/impl/build.gradle.kts:43"
+      "at": "feature/interests/impl/build.gradle.kts:43",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":feature:topic:impl",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/interests/impl/build.gradle.kts:44"
+      "at": "feature/interests/impl/build.gradle.kts:44",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "feature/interests/impl/build.gradle.kts:48"
+      "at": "feature/interests/impl/build.gradle.kts:48",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:interests:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":core:domain",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/search/impl/build.gradle.kts:28"
+      "at": "feature/search/impl/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":feature:interests:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/search/impl/build.gradle.kts:29"
+      "at": "feature/search/impl/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":feature:search:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/search/impl/build.gradle.kts:30"
+      "at": "feature/search/impl/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/search/impl/build.gradle.kts:31"
+      "at": "feature/search/impl/build.gradle.kts:31",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/search/impl/build.gradle.kts:33"
+      "at": "feature/search/impl/build.gradle.kts:33",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "feature/search/impl/build.gradle.kts:36"
+      "at": "feature/search/impl/build.gradle.kts:36",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:search:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:settings:impl",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/settings/impl/build.gradle.kts:30"
+      "at": "feature/settings/impl/build.gradle.kts:30",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:settings:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/settings/impl/build.gradle.kts:32"
+      "at": "feature/settings/impl/build.gradle.kts:32",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:settings:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:settings:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/topic/impl/build.gradle.kts:28"
+      "at": "feature/topic/impl/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":feature:topic:api",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "feature/topic/impl/build.gradle.kts:29"
+      "at": "feature/topic/impl/build.gradle.kts:29",
+      "via": "project-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":core:testing",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "feature/topic/impl/build.gradle.kts:33"
+      "at": "feature/topic/impl/build.gradle.kts:33",
+      "via": "test-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "feature/topic/impl/build.gradle.kts:37"
+      "at": "feature/topic/impl/build.gradle.kts:37",
+      "via": "android-test-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":core:ui",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:38",
+      "via": "convention-dependency"
     },
     {
       "from": ":feature:topic:impl",
       "to": ":core:designsystem",
-      "kind": "convention-dependency",
+      "kind": "config",
       "scope": "implementation",
-      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39"
+      "at": "build-logic/convention/src/main/kotlin/AndroidFeatureImplConventionPlugin.kt:39",
+      "via": "convention-dependency"
     },
     {
       "from": ":sync:sync-test",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "sync/sync-test/build.gradle.kts:27"
+      "at": "sync/sync-test/build.gradle.kts:27",
+      "via": "project-dependency"
     },
     {
       "from": ":sync:sync-test",
       "to": ":sync:work",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "sync/sync-test/build.gradle.kts:28"
+      "at": "sync/sync-test/build.gradle.kts:28",
+      "via": "project-dependency"
     },
     {
       "from": ":sync:work",
       "to": ":core:analytics",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "sync/work/build.gradle.kts:35"
+      "at": "sync/work/build.gradle.kts:35",
+      "via": "project-dependency"
     },
     {
       "from": ":sync:work",
       "to": ":core:data",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "sync/work/build.gradle.kts:36"
+      "at": "sync/work/build.gradle.kts:36",
+      "via": "project-dependency"
     },
     {
       "from": ":sync:work",
       "to": ":core:notifications",
-      "kind": "project-dependency",
+      "kind": "dependency",
       "scope": "implementation",
-      "at": "sync/work/build.gradle.kts:37"
+      "at": "sync/work/build.gradle.kts:37",
+      "via": "project-dependency"
     },
     {
       "from": ":sync:work",
       "to": ":core:testing",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "sync/work/build.gradle.kts:45"
+      "at": "sync/work/build.gradle.kts:45",
+      "via": "android-test-dependency"
     }
   ],
   "externals": [

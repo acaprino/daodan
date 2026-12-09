@@ -66,8 +66,12 @@
         "declared_in": "package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Umami, a privacy-focused web analytics Next.js app with its tracker script, API and dashboard."
+      "description": "Umami, a privacy-focused web analytics Next.js app with its tracker script, API and dashboard.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@umami/api-client",
@@ -96,8 +100,10 @@
         "declared_in": "packages/api-client/package.json"
       },
       "runnable": false,
-      "type": "library",
-      "description": "TypeScript client for the Umami API, generated from the Umami OpenAPI contract."
+      "description": "TypeScript client for the Umami API, generated from the Umami OpenAPI contract.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "@umami/mcp",
@@ -138,15 +144,17 @@
         "declared_in": "packages/mcp/package.json"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Model Context Protocol server that exposes Umami analytics to AI clients."
+      "description": "Model Context Protocol server that exposes Umami analytics to AI clients.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "umami",
       "to": "@umami/api-client",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "at": "src/app/mcp/route.ts:1",
       "via": "workspace:*",
       "declared_in": [
@@ -156,7 +164,7 @@
     {
       "from": "umami",
       "to": "@umami/mcp",
-      "kind": "workspace dependency",
+      "kind": "dependency",
       "at": "src/app/mcp/route.ts:3",
       "via": "workspace:*",
       "declared_in": [
@@ -166,7 +174,7 @@
     {
       "from": "umami",
       "to": "@umami/api-client",
-      "kind": "generates",
+      "kind": "codegen",
       "at": "scripts/generate-api-client.ts:300",
       "via": "public/openapi.json",
       "declared_in": [

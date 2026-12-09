@@ -1,220 +1,486 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "frogmouth",
- "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
- "made": "2026-12-02",
- "commands": [
-  {
-   "kind": "prepares",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["make", "setup"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:25",
-   "has": "setup:",
-   "needs": {"tools": [{"name": "poetry", "at": "Makefile:26"}, {"name": "make", "at": "Makefile:25"}]},
-   "what": "Installs the dependencies with Poetry and the pre-commit git hook.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["poetry", "install"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:26",
-   "has": "poetry install",
-   "inside": "Makefile:25",
-   "needs": {"files": [{"name": "poetry.lock", "at": "Makefile:26"}], "tools": [{"name": "poetry", "at": "Makefile:26"}]},
-   "what": "Installs the locked runtime and dev dependencies into Poetry's virtual environment.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["$(run)", "pre-commit", "install"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:27",
-   "has": "$(run) pre-commit install",
-   "inside": "Makefile:25",
-   "before": [{"root": ".", "argv": ["poetry", "install"], "declared_in": "Makefile:26"}],
-   "needs": {"files": [{"name": ".pre-commit-config.yaml", "at": ".pre-commit-config.yaml:2"}], "tools": [{"name": "poetry", "at": "Makefile:4"}]},
-   "what": "Installs the pre-commit git hook that runs black.",
-   "note": "argv keeps the make variable as Makefile:27 writes it; $(run) is defined at Makefile:4 as poetry run.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": null,
-   "whole_system": true,
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["make", "run"],
-   "interactive": true,
-   "port": null,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:15",
-   "has": "run:",
-   "before": [{"root": ".", "argv": ["poetry", "install"], "declared_in": "Makefile:26"}],
-   "needs": {"tools": [{"name": "poetry", "at": "Makefile:4"}, {"name": "make", "at": "Makefile:15"}]},
-   "what": "Starts the Frogmouth terminal application.",
-   "note": "The application is the whole system; it listens on no port.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "frogmouth",
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["$(python)", "-m", "$(package)"],
-   "interactive": true,
-   "port": null,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:16",
-   "has": "$(python) -m $(package)",
-   "inside": "Makefile:15",
-   "before": [{"root": ".", "argv": ["poetry", "install"], "declared_in": "Makefile:26"}],
-   "needs": {"tools": [{"name": "poetry", "at": "Makefile:4"}]},
-   "what": "Runs the package's __main__ module inside Poetry's environment.",
-   "note": "argv keeps the make variables as Makefile:16 writes them; $(python) is defined at Makefile:5 as $(run) python, $(run) at Makefile:4 as poetry run, and $(package) at Makefile:3 as frogmouth.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "frogmouth",
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["frogmouth", "README.md"],
-   "interactive": true,
-   "port": null,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "README.md:96",
-   "has": "frogmouth README.md",
-   "from_docs": true,
-   "configured_in": "pyproject.toml:48",
-   "needs": {"tools": [{"name": "frogmouth console script", "at": "pyproject.toml:48"}]},
-   "what": "Starts the installed frogmouth console script on a local Markdown file.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "frogmouth",
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["frogmouth", "gh", "textualize/textual"],
-   "interactive": true,
-   "port": null,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "README.md:108",
-   "has": "frogmouth gh textualize/textual",
-   "from_docs": true,
-   "configured_in": "pyproject.toml:48",
-   "needs": {"tools": [{"name": "frogmouth console script", "at": "pyproject.toml:48"}]},
-   "what": "Starts frogmouth on the README of a GitHub repository, fetched over the network.",
-   "note": "Needs outbound HTTPS to raw.githubusercontent.com.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "frogmouth",
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["make", "debug"],
-   "interactive": true,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:19",
-   "has": "debug:",
-   "needs": {"services": [{"name": "Textual devtools console (make console)", "at": "Makefile:59"}], "tools": [{"name": "make", "at": "Makefile:19"}]},
-   "what": "Runs the application in Textual devtools mode, sending its logs to the devtools console.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "frogmouth",
-   "interface": "Markdown Viewer",
-   "root": ".",
-   "argv": ["make", "run"],
-   "env": {"TEXTUAL": "devtools"},
-   "interactive": true,
-   "surface": "tui",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:20",
-   "has": "TEXTUAL=devtools make run",
-   "inside": "Makefile:19",
-   "needs": {"services": [{"name": "Textual devtools console (make console)", "at": "Makefile:59"}], "env": [{"name": "TEXTUAL", "at": "Makefile:20"}]},
-   "what": "Re-enters make run with TEXTUAL=devtools so Textual connects to the console.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "debug",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["$(textual)", "console"],
-   "interactive": true,
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:60",
-   "has": "$(textual) console",
-   "inside": "Makefile:59",
-   "needs": {"tools": [{"name": "textual-dev", "at": "pyproject.toml:38"}]},
-   "what": "Starts the Textual devtools console that a debug run sends its logs to; it runs until stopped.",
-   "note": "Reached as make console; argv keeps the make variable as Makefile:60 writes it; $(textual) is defined at Makefile:6 as $(run) textual, with $(run) at Makefile:4 as poetry run.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["make", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:36",
-   "has": "build:",
-   "needs": {"tools": [{"name": "make", "at": "Makefile:36"}, {"name": "poetry", "at": "Makefile:37"}]},
-   "what": "Builds the wheel and the source archive into dist/.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "frogmouth",
-   "root": ".",
-   "argv": ["poetry", "build"],
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "Makefile:37",
-   "has": "poetry build",
-   "inside": "Makefile:36",
-   "needs": {"tools": [{"name": "poetry", "at": "Makefile:37"}]},
-   "what": "Builds the distributions with poetry-core.",
-   "in_daodan": "not measured"
-  }
- ],
- "environment": [
-  {"name": "TEXTUAL", "secret": false, "units": ["frogmouth"], "used_for": ["debug"], "read_in": "Makefile:20", "required": false, "feature": "connection to the Textual devtools console", "default_in": null, "set_in": [{"where": "script", "at": "Makefile:20", "how": "literal"}], "what": "Textual feature flags; devtools makes the app log to the devtools console."},
-  {"name": "XDG_CONFIG_HOME", "secret": false, "units": ["frogmouth"], "used_for": ["starts", "debug"], "read_in": "frogmouth/data/config.py:39", "required": false, "feature": "location of configuration.json", "default_in": null, "set_in": [], "what": "Base folder of the configuration file, read by the xdg library (defaults to ~/.config)."},
-  {"name": "XDG_DATA_HOME", "secret": false, "units": ["frogmouth"], "used_for": ["starts", "debug"], "read_in": "frogmouth/data/data_directory.py:19", "required": false, "feature": "location of bookmarks.json and history.json", "default_in": null, "set_in": [], "what": "Base folder of the bookmarks and history files, read by the xdg library (defaults to ~/.local/share)."}
- ],
- "logins": [],
- "gaps": [
-  {"class": "no_login", "unit": "frogmouth", "what": "Frogmouth has no login of any kind", "why": "it is a local terminal viewer; the forges and web servers it reads are fetched anonymously"},
-  {"class": "no_tests", "unit": "frogmouth", "what": "the repository has no test files and declares no test runner", "why": "no tests folder, no pytest or other runner in pyproject.toml, no CI workflow"},
-  {"class": "no_ui_tests", "unit": "frogmouth", "what": "Markdown Viewer has no interface tests", "why": "there are no tests at all, and no Textual snapshot or pilot tests"},
-  {"class": "other_kind", "unit": "frogmouth", "what": "lint (pylint), typecheck and stricttypecheck (mypy), checkall, black, isort, reformat, the pre-commit black hook, clean, update (poetry update), borders, colours, diagnose, easing, keys, repl, shell, help and housekeeping Makefile targets", "why": "lint, type check, format, dependency update, Textual preview tools and housekeeping are none of the five kinds"},
-  {"class": "not_established", "unit": "frogmouth", "what": "black target (Makefile:78)", "why": "it runs $(black), defined at Makefile:9 as poetry run black, but black is neither in pyproject.toml nor in poetry.lock; it exists only as the pre-commit hook pinned in .pre-commit-config.yaml, so whether poetry run finds a black depends on the machine. The isort target (Makefile:82) runs isort, which poetry.lock installs as a dependency of pylint (poetry.lock:903)"}
- ]
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "frogmouth",
+  "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "make",
+        "setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "setup:",
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:26"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:25"
+          }
+        ]
+      },
+      "what": "Installs the dependencies with Poetry and the pre-commit git hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "poetry install",
+      "inside": "Makefile:25",
+      "needs": {
+        "files": [
+          {
+            "name": "poetry.lock",
+            "at": "Makefile:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:26"
+          }
+        ]
+      },
+      "what": "Installs the locked runtime and dev dependencies into Poetry's virtual environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(run)",
+        "pre-commit",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "$(run) pre-commit install",
+      "inside": "Makefile:25",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "poetry",
+            "install"
+          ],
+          "declared_in": "Makefile:26"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": ".pre-commit-config.yaml",
+            "at": ".pre-commit-config.yaml:2"
+          }
+        ],
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:4"
+          }
+        ]
+      },
+      "what": "Installs the pre-commit git hook that runs black.",
+      "note": "argv keeps the make variable as Makefile:27 writes it; $(run) is defined at Makefile:4 as poetry run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "run:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "poetry",
+            "install"
+          ],
+          "declared_in": "Makefile:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:4"
+          },
+          {
+            "name": "make",
+            "at": "Makefile:15"
+          }
+        ]
+      },
+      "what": "Starts the Frogmouth terminal application.",
+      "note": "The application is the whole system; it listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frogmouth",
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "$(python)",
+        "-m",
+        "$(package)"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:16",
+      "has": "$(python) -m $(package)",
+      "inside": "Makefile:15",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "poetry",
+            "install"
+          ],
+          "declared_in": "Makefile:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:4"
+          }
+        ]
+      },
+      "what": "Runs the package's __main__ module inside Poetry's environment.",
+      "note": "argv keeps the make variables as Makefile:16 writes them; $(python) is defined at Makefile:5 as $(run) python, $(run) at Makefile:4 as poetry run, and $(package) at Makefile:3 as frogmouth.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frogmouth",
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "frogmouth",
+        "README.md"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:96",
+      "has": "frogmouth README.md",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:48",
+      "needs": {
+        "tools": [
+          {
+            "name": "frogmouth console script",
+            "at": "pyproject.toml:48"
+          }
+        ]
+      },
+      "what": "Starts the installed frogmouth console script on a local Markdown file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frogmouth",
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "frogmouth",
+        "gh",
+        "textualize/textual"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:108",
+      "has": "frogmouth gh textualize/textual",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:48",
+      "needs": {
+        "tools": [
+          {
+            "name": "frogmouth console script",
+            "at": "pyproject.toml:48"
+          }
+        ]
+      },
+      "what": "Starts frogmouth on the README of a GitHub repository, fetched over the network.",
+      "note": "Needs outbound HTTPS to raw.githubusercontent.com.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "make",
+        "debug"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "debug:",
+      "needs": {
+        "services": [
+          {
+            "name": "Textual devtools console (make console)",
+            "at": "Makefile:59"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:19"
+          }
+        ]
+      },
+      "what": "Runs the application in Textual devtools mode, sending its logs to the devtools console.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "interface": "Markdown Viewer",
+      "root": ".",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "env": {
+        "TEXTUAL": "devtools"
+      },
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "TEXTUAL=devtools make run",
+      "inside": "Makefile:19",
+      "needs": {
+        "services": [
+          {
+            "name": "Textual devtools console (make console)",
+            "at": "Makefile:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "TEXTUAL",
+            "at": "Makefile:20"
+          }
+        ]
+      },
+      "what": "Re-enters make run with TEXTUAL=devtools so Textual connects to the console.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "$(textual)",
+        "console"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:60",
+      "has": "$(textual) console",
+      "inside": "Makefile:59",
+      "needs": {
+        "tools": [
+          {
+            "name": "textual-dev",
+            "at": "pyproject.toml:38"
+          }
+        ]
+      },
+      "what": "Starts the Textual devtools console that a debug run sends its logs to; it runs until stopped.",
+      "note": "Reached as make console; argv keeps the make variable as Makefile:60 writes it; $(textual) is defined at Makefile:6 as $(run) textual, with $(run) at Makefile:4 as poetry run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:36",
+      "has": "build:",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:36"
+          },
+          {
+            "name": "poetry",
+            "at": "Makefile:37"
+          }
+        ]
+      },
+      "what": "Builds the wheel and the source archive into dist/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "frogmouth",
+      "root": ".",
+      "argv": [
+        "poetry",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "poetry build",
+      "inside": "Makefile:36",
+      "needs": {
+        "tools": [
+          {
+            "name": "poetry",
+            "at": "Makefile:37"
+          }
+        ]
+      },
+      "what": "Builds the distributions with poetry-core.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "TEXTUAL",
+      "secret": false,
+      "units": [
+        "frogmouth"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "Makefile:20",
+      "required": false,
+      "feature": "connection to the Textual devtools console",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Textual feature flags; devtools makes the app log to the devtools console."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "frogmouth"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "frogmouth/data/config.py:39",
+      "required": false,
+      "feature": "location of configuration.json",
+      "default_in": null,
+      "set_in": [],
+      "what": "Base folder of the configuration file, read by the xdg library (defaults to ~/.config)."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [
+        "frogmouth"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "frogmouth/data/data_directory.py:19",
+      "required": false,
+      "feature": "location of bookmarks.json and history.json",
+      "default_in": null,
+      "set_in": [],
+      "what": "Base folder of the bookmarks and history files, read by the xdg library (defaults to ~/.local/share)."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "frogmouth",
+      "what": "Frogmouth has no login of any kind",
+      "why": "it is a local terminal viewer; the forges and web servers it reads are fetched anonymously"
+    },
+    {
+      "class": "no_tests",
+      "unit": "frogmouth",
+      "what": "the repository has no test files and declares no test runner",
+      "why": "no tests folder, no pytest or other runner in pyproject.toml, no CI workflow"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "frogmouth",
+      "what": "Markdown Viewer has no interface tests",
+      "why": "there are no tests at all, and no Textual snapshot or pilot tests"
+    },
+    {
+      "class": "other_kind",
+      "unit": "frogmouth",
+      "what": "lint (pylint), typecheck and stricttypecheck (mypy), checkall, black, isort, reformat, the pre-commit black hook, clean, update (poetry update), borders, colours, diagnose, easing, keys, repl, shell, help and housekeeping Makefile targets",
+      "why": "lint, type check, format, dependency update, Textual preview tools and housekeeping are none of the five kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "frogmouth",
+      "what": "black target (Makefile:78)",
+      "why": "it runs $(black), defined at Makefile:9 as poetry run black, but black is neither in pyproject.toml nor in poetry.lock; it exists only as the pre-commit hook pinned in .pre-commit-config.yaml, so whether poetry run finds a black depends on the machine. The isort target (Makefile:82) runs isort, which poetry.lock installs as a dependency of pylint (poetry.lock:903)"
+    }
+  ]
 }

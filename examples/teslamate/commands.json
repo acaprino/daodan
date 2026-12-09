@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -43,7 +43,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": ".",
       "argv": [
         "mix",
@@ -88,7 +88,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -112,7 +112,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -136,7 +136,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -181,9 +181,9 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "targets": [
-        "teslamate",
+        "teslamate@elixir",
         "assets"
       ],
       "root": "elixir",
@@ -221,7 +221,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -250,7 +250,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -284,7 +284,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -307,7 +307,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -331,7 +331,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -355,7 +355,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": ".",
       "argv": [
         "bin/teslamate",
@@ -398,7 +398,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": ".",
       "argv": [
         "teslamate",
@@ -436,7 +436,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -471,7 +471,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -517,7 +517,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -555,9 +555,9 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "targets": [
-        "teslamate",
+        "teslamate@elixir",
         "assets"
       ],
       "root": "elixir",
@@ -604,7 +604,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -640,7 +640,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -704,7 +704,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -720,7 +720,7 @@
     },
     {
       "kind": "tests",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -789,7 +789,7 @@
     },
     {
       "kind": "tests",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -831,7 +831,7 @@
     },
     {
       "kind": "tests",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -876,7 +876,7 @@
     },
     {
       "kind": "tests",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -911,7 +911,7 @@
     },
     {
       "kind": "tests",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "root": "elixir",
       "argv": [
         "mix",
@@ -940,7 +940,7 @@
     },
     {
       "kind": "starts",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "interface": "Web app",
       "root": "elixir",
       "argv": [
@@ -997,7 +997,7 @@
     },
     {
       "kind": "starts",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1061,7 +1061,7 @@
     },
     {
       "kind": "starts",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1121,7 +1121,7 @@
     },
     {
       "kind": "starts",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -1178,7 +1178,7 @@
     },
     {
       "kind": "debug",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "interface": "Web app",
       "root": "elixir",
       "argv": [
@@ -1523,7 +1523,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "teslamate",
+      "unit": "teslamate@website",
       "root": "website",
       "argv": [
         "npm",
@@ -1557,7 +1557,7 @@
     },
     {
       "kind": "builds",
-      "unit": "teslamate",
+      "unit": "teslamate@website",
       "root": "website",
       "argv": [
         "npm",
@@ -1586,7 +1586,7 @@
     },
     {
       "kind": "starts",
-      "unit": "teslamate",
+      "unit": "teslamate@website",
       "interface": "Documentation site",
       "root": "website",
       "argv": [
@@ -2185,7 +2185,7 @@
       "name": "ENCRYPTION_KEY",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts",
@@ -2216,7 +2216,7 @@
       "name": "DATABASE_USER",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "grafana"
       ],
       "used_for": [
@@ -2254,7 +2254,7 @@
       "name": "DATABASE_PASS",
       "secret": true,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "grafana"
       ],
       "used_for": [
@@ -2287,7 +2287,7 @@
       "name": "DATABASE_NAME",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "grafana"
       ],
       "used_for": [
@@ -2324,7 +2324,7 @@
       "name": "DATABASE_HOST",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "grafana"
       ],
       "used_for": [
@@ -2361,7 +2361,7 @@
       "name": "DATABASE_PORT",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "grafana"
       ],
       "used_for": [
@@ -2398,7 +2398,7 @@
       "name": "DATABASE_SOCKET_DIR",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts",
@@ -2421,7 +2421,7 @@
       "name": "DATABASE_POOL_SIZE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2436,7 +2436,7 @@
       "name": "DATABASE_TIMEOUT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2451,7 +2451,7 @@
       "name": "DATABASE_SSL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2467,7 +2467,7 @@
       "name": "DATABASE_SSL_CA_CERT_FILE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2483,7 +2483,7 @@
       "name": "DATABASE_SSL_SNI",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2525,7 +2525,7 @@
       "name": "DATABASE_IPV6",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2607,7 +2607,7 @@
       "name": "PORT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts",
@@ -2634,7 +2634,7 @@
       "name": "HTTP_BINDING_ADDRESS",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2656,7 +2656,7 @@
       "name": "SOCKET_PERM",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2671,7 +2671,7 @@
       "name": "VIRTUAL_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2692,7 +2692,7 @@
       "name": "URL_PATH",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2713,7 +2713,7 @@
       "name": "SECRET_KEY_BASE",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2728,7 +2728,7 @@
       "name": "SIGNING_SALT",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2743,7 +2743,7 @@
       "name": "CHECK_ORIGIN",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2758,7 +2758,7 @@
       "name": "DISABLE_MQTT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2780,7 +2780,7 @@
       "name": "MQTT_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2811,7 +2811,7 @@
       "name": "MQTT_PORT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2837,7 +2837,7 @@
       "name": "MQTT_USERNAME",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2853,7 +2853,7 @@
       "name": "MQTT_PASSWORD",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2869,7 +2869,7 @@
       "name": "MQTT_TLS",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2885,7 +2885,7 @@
       "name": "MQTT_TLS_ACCEPT_INVALID_CERTS",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2901,7 +2901,7 @@
       "name": "MQTT_NAMESPACE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2917,7 +2917,7 @@
       "name": "MQTT_IPV6",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2933,7 +2933,7 @@
       "name": "MQTT_HOME_ASSISTANT_DISCOVERY",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2955,7 +2955,7 @@
       "name": "MQTT_HOME_ASSISTANT_DISCOVERY_URL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2977,7 +2977,7 @@
       "name": "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -2999,7 +2999,7 @@
       "name": "DEFAULT_GEOFENCE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3015,7 +3015,7 @@
       "name": "IMPORT_DIR",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3034,7 +3034,7 @@
       "name": "TESLAFI_IMPORT_VEHICLE_ID",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3050,7 +3050,7 @@
       "name": "SRTM_CACHE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3071,7 +3071,7 @@
       "name": "TZDATA_DIR",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3107,7 +3107,7 @@
       "name": "TESLAMATE_REVISION",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "."
       ],
       "used_for": [
@@ -3143,7 +3143,7 @@
       "name": "MIX_ENV",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "prepares",
@@ -3176,7 +3176,7 @@
       "name": "MIX_EXS",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "."
       ],
       "used_for": [
@@ -3206,7 +3206,7 @@
       "name": "MIX_REBAR3",
       "secret": false,
       "units": [
-        "teslamate",
+        "teslamate@elixir",
         "."
       ],
       "used_for": [
@@ -3237,7 +3237,7 @@
       "name": "RELEASE_COOKIE",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3258,7 +3258,7 @@
       "name": "ELIXIR_ASSERT_TIMEOUT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "tests"
@@ -3306,7 +3306,7 @@
       "name": "TESLA_API_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3325,7 +3325,7 @@
       "name": "TESLA_API_POOL_SIZE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3340,7 +3340,7 @@
       "name": "TESLA_AUTH_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3361,7 +3361,7 @@
       "name": "TESLA_AUTH_PATH",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3380,7 +3380,7 @@
       "name": "TESLA_AUTH_CLIENT_ID",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3396,7 +3396,7 @@
       "name": "TOKEN",
       "secret": true,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3415,7 +3415,7 @@
       "name": "TESLA_WSS_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3434,7 +3434,7 @@
       "name": "TESLA_WSS_TLS_ACCEPT_INVALID_CERTS",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3450,7 +3450,7 @@
       "name": "TESLA_WSS_USE_VIN",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3466,7 +3466,7 @@
       "name": "NOMINATIM_API_HOST",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3482,7 +3482,7 @@
       "name": "NOMINATIM_PROXY",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3498,7 +3498,7 @@
       "name": "HTTP_POOL_SIZE",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3513,7 +3513,7 @@
       "name": "HTTP_POOL_TIMEOUT",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3528,7 +3528,7 @@
       "name": "POLLING_ASLEEP_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3543,7 +3543,7 @@
       "name": "POLLING_DRIVING_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3558,7 +3558,7 @@
       "name": "POLLING_DEFAULT_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3573,7 +3573,7 @@
       "name": "POLLING_ONLINE_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3588,7 +3588,7 @@
       "name": "POLLING_CHARGING_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3603,7 +3603,7 @@
       "name": "POLLING_MINIMUM_INTERVAL",
       "secret": false,
       "units": [
-        "teslamate"
+        "teslamate@elixir"
       ],
       "used_for": [
         "starts"
@@ -3877,7 +3877,7 @@
   "logins": [
     {
       "interface": "Web app",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "method": "token",
       "at": "elixir/lib/teslamate_web/router.ex:43",
       "has": "live \"/sign_in\", SignInLive.Index",
@@ -3940,19 +3940,19 @@
   "gaps": [
     {
       "class": "external_account_required",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "what": "Live vehicle telemetry logging requires a real external Tesla account with valid OAuth2 access and refresh tokens",
       "why": "TeslaMate signs in against auth.tesla.com (elixir/lib/tesla_api/auth.ex:16) and polls owner-api.teslamotors.com; ExUnit tests mock TeslaApi."
     },
     {
       "class": "no_test_account",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "what": "No seeded local account can sign in past /sign_in against a live Tesla API",
       "why": "There is no local user registration or seeded credential; signing in calls Tesla Auth refresh (elixir/lib/teslamate/api.ex:145)."
     },
     {
       "class": "no_ui_tests",
-      "unit": "teslamate",
+      "unit": "teslamate@website",
       "what": "No headless browser E2E test suite (e.g., Playwright or Wallaby) drives the Web app",
       "why": "elixir/test/teslamate_web/live/*_test.exs tests Phoenix LiveViews server-side in ExUnit without a real browser executing Leaflet JS hooks."
     },
@@ -3982,7 +3982,7 @@
     },
     {
       "class": "secret_in_source",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "what": "Default secret_key_base (elixir/config/config.exs:8), LiveView signing_salt (elixir/config/config.exs:11), cookie signing_salt (elixir/lib/teslamate_web/endpoint.ex:7), dev/test DATABASE_PASS (elixir/config/runtime.exs:119), and test ENCRYPTION_KEY (elixir/config/runtime.exs:212)",
       "why": "Development/test fallback secrets and cookie signing salt are written in Elixir config/endpoint files; their values were masked and not copied."
     },
@@ -3994,7 +3994,7 @@
     },
     {
       "class": "other_kind",
-      "unit": "teslamate",
+      "unit": "teslamate@elixir",
       "what": "mix format, mix format --check-formatted, mix gettext.extract --merge, mix gettext.extract --check-up-to-date, mix deps.unlock --check-unused, mix dialyzer, mix dialyzer --format github, and mix credo (elixir/mix.exs:98-101, .github/workflows/elixir_dep_verification_and_static_analysis.yml:39-70, website/docs/development.mdx:25-27,153-159); plus npm run swizzle and npm run deploy in website/package.json:9-10",
       "why": "Formatting, translation extraction, static analysis, and documentation publishing are outside the five command kinds."
     },

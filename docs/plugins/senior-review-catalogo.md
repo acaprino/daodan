@@ -1,8 +1,8 @@
 # Senior Review: catalogo completo dei reviewer ed esempi
 
-Guida strutturata a tutte le **10 composizioni** e ai **59 ruoli atomici** di `daodan/review/catalog.toml` e `daodan/review/roles/*.md`, organizzata su tre livelli:
+Guida strutturata a tutte le **10 composizioni** e ai **68 ruoli atomici** di `daodan/review/catalog.toml` e `daodan/review/roles/*.md`, organizzata su tre livelli:
 1. **Le 10 composizioni**: come i membri si spartiscono il lavoro su uno scenario concreto.
-2. **I 59 ruoli atomici**: scheda compatta a 3 punti fissi (*Cosa cerca*, *Trappola tipica*, *Prova dal grafo*).
+2. **I 68 ruoli atomici**: scheda compatta a 3 punti fissi (*Cosa cerca*, *Trappola tipica*, *Prova dal grafo*).
 3. **Casi reali verificati**: solo incidenti davvero accaduti (con progetto, commit, sintomo, causa e rimedio), senza casi inventati.
 
 La fonte normativa eseguita dall'LLM resta `daodan/review/catalog.toml`, `daodan/review/roles/<nome>.md` e `plugins/senior-review/skills/defect-taxonomy/references/*.md`.
@@ -55,7 +55,7 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 
 ---
 
-## 2. I 59 ruoli atomici (per area)
+## 2. I 68 ruoli atomici (per area)
 
 ### Area A — Correttezza, logica e architettura (10 ruoli)
 
@@ -111,7 +111,7 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 
 ---
 
-### Area B — Sicurezza (10 ruoli)
+### Area B — Sicurezza (18 ruoli: 10 in `security-auditor` + 8 standalone per Phase 1)
 
 #### `authorization-auditor`
 - **Cosa cerca**: bypass di autorizzazione su oggetti (IDOR), tenant, operazioni e privilegi (RLS, IAM, rotte admin/export/batch).
@@ -162,6 +162,48 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 - **Cosa cerca**: ammissione, limiti aggregati e backpressure sotto carico legittimo o avversariale (rate limit, code, fan-out, concorrenza).
 - **Trappola tipica**: login senza rate limit, oppure job che lancia 100.000 richieste in parallelo senza semaforo né coda limitata.
 - **Prova dal grafo**: confronta gli ingressi pubblici e i loop di fan-out con i middleware di rate limiting, pool e quote configurati.
+
+*Gli 8 ruoli seguenti restano fuori da `security-auditor` e dai roster automatici (`docs/research/review-security-classes.md`): li seleziona il coordinatore in Phase 1 leggendo i mandati quando il perimetro li tocca.*
+
+#### `http-framing-auditor`
+- **Cosa cerca**: disaccordi di framing HTTP, header `Host`/`Forwarded`/`X-Forwarded-*` e chiavi di cache fra proxy, gateway, CDN e server.
+- **Trappola tipica**: risposta personalizzata messa in cache senza includere l'identità o `Vary` nella chiave, servita a un altro utente.
+- **Prova dal grafo**: confronta le regole di proxy/CDN/gateway nel repository con la lettura degli header e la costruzione di URL/cache lato server.
+
+#### `identity-transition-auditor`
+- **Cosa cerca**: transizioni di identità (OAuth/OIDC, SAML, MFA, passkey/WebAuthn, collegamento account, inviti, password reset) che legano una prova all'account o sessione sbagliati.
+- **Trappola tipica**: callback OAuth o link di reset che non lega lo stato alla sessione corrente o consente enumerazione account dalle risposte.
+- **Prova dal grafo**: segue i flussi di login federato, enrollment MFA, linking e recovery dal token/callback fino alla mutazione di account e sessione.
+
+#### `client-context-auditor`
+- **Cosa cerca**: decisioni di fiducia lato browser che accettano dati da un'altra finestra, tab, origin o account (`postMessage`, service worker, `localStorage`/Cache Storage, `BroadcastChannel`, deep merge).
+- **Trappola tipica**: listener `message` che controlla l'origin con `includes(...)` o cache del service worker non ripulita al cambio account.
+- **Prova dal grafo**: traccia messaggi cross-window, storage condivisi e worker registrati fino alle azioni sensibili o al rendering autenticato.
+
+#### `build-release-auditor`
+- **Cosa cerca**: percorsi in cui un contributore, job o input meno fidato raggiunge artefatti di build, rilascio, firma o canale di aggiornamento.
+- **Trappola tipica**: workflow `pull_request_target` che esegue codice del fork con segreti di rilascio o riusa una cache scritta da un job non fidato.
+- **Prova dal grafo**: collega trigger, permessi, cache, artefatti e passi di firma/pubblicazione dei workflow CI e degli updater.
+
+#### `deployment-boundary-auditor`
+- **Cosa cerca**: configurazioni di deploy, IAM, IaC, Kubernetes, container, ingress/mesh o serverless che concedono a un workload o peer più autorità di quanto l'app assuma.
+- **Trappola tipica**: policy di trust role-assumption troppo ampia o NetworkPolicy/ingress che espone endpoint interni a un tenant adiacente.
+- **Prova dal grafo**: incrocia manifest di deploy, trust policy e regole di rete con le assunzioni di isolamento dei servizi applicativi.
+
+#### `message-authority-auditor`
+- **Cosa cerca**: messaggi su broker o chiamate RPC (gRPC/GraphQL, streaming, batch, topic, reply queue, DLQ) eseguiti con autorità che il mittente autenticato non possiede.
+- **Trappola tipica**: interceptor autorizza sul metadato del canale ma l'handler opera sul `tenant_id` libero dentro il payload, o uno stream continua dopo revoca del token.
+- **Prova dal grafo**: confronta identità autenticata del canale e interceptor/policy del broker con le risorse mutate dagli handler e dai consumer.
+
+#### `local-ipc-auditor`
+- **Cosa cerca**: confini locali (custom URL scheme, deep link, intent/componenti esportati, socket Unix, named pipe, XPC/D-Bus/Binder, loopback, native messaging, helper privilegiati) invocabili da un'altra app o processo locale con l'autorità dell'app.
+- **Trappola tipica**: listener su `127.0.0.1` o bridge locale che esegue comandi senza verificare le credenziali OS del peer né il consenso corrente.
+- **Prova dal grafo**: segue gli ingressi IPC locali, deep link e bridge verso le operazioni privilegiate su file, credenziali o processi.
+
+#### `memory-safety-auditor`
+- **Cosa cerca**: input non fidati che rompono limiti di buffer, lifetime, tipi o contratti ABI in codice nativo (C/C++, `unsafe` Rust, FFI, parser binari, allocatori).
+- **Trappola tipica**: aritmetica `count * size` soggetta a overflow prima dell'allocazione o copia su buffer senza ricontrollare lo spazio residuo.
+- **Prova dal grafo**: traccia lunghezza, offset e puntatori dall'ingresso non fidato fino a blocchi `unsafe`, chiamate FFI e operazioni su buffer.
 
 ---
 
@@ -291,7 +333,12 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 
 ---
 
-### Area G — Frontend, UI e accessibilità (4 ruoli)
+### Area G — Frontend, UI e accessibilità (5 ruoli)
+
+#### `ui-coherence-auditor`
+- **Cosa cerca**: allineamento semantico *produttore backend → modello di stato → testo/badge/avvisi UI → azioni esposte* (categorie `U1`–`U4` di `ui-state-intent.md`).
+- **Trappola tipica**: il backend fonde più cause o processi diversi nello stesso messaggio prescrittivo (es. `"Needs a build"` senza comando Build, o `"Close claude.exe to clean"` condiviso da 4 regole senza distinguere l'app/estensione).
+- **Prova dal grafo**: traccia l'intera catena dal produttore di dominio/OS attraverso view-model e proiezione UI fino ai comandi realmente agganciati.
 
 #### `ui-race-auditor`
 - **Cosa cerca**: guasti temporali osservabili tra dati asincroni, rendering, layout e interazione utente (risposte fuori ordine, closure stantie, scroll/focus/resize).
@@ -394,11 +441,11 @@ Questa sezione registra solo difetti **davvero accaduti** (con progetto, commit 
 
 ### Caso reale #1 — Muro: incoerenza UI–stato–intento («Needs a build»)
 - **Progetto / commit**: Muro, corretto nel commit `b1b73a5` (novembre 2026).
-- **Tassonomia / ruoli**: `plugins/senior-review/skills/defect-taxonomy/references/ui-state-intent.md` (`U1.1`, `U1.2`, `U2.1`, `U2.2`, `U3.1`).
+- **Tassonomia / ruoli**: `ui-coherence-auditor` con `plugins/senior-review/skills/defect-taxonomy/references/ui-state-intent.md` (`U1.1`, `U1.2`, `U2.1`, `U2.2`, `U3.1`).
 - **Sintomo**: la tabella Sync mostrava il badge arancione `Needs a build` (e `"N plugins need a build"`) sia quando un plugin non esisteva per quell'harness (terze parti, `.mp` senza variante, mai controllato) sia quando le istruzioni personalizzate erano cambiate dopo l'adattamento AI.
 - **Causa nel codice**: `cellState` in `apps/desktop/src/model.ts` collassava due significati diversi in un solo valore `needs-build`; `SyncTable.tsx` lo mostrava come prescrizione per un comando "Build" inesistente (il comando reale è `Adapt with AI` in `More`); il backend Rust (`missing()` in `crates/muro-registry/src/sources.rs`) conosceva già la causa precisa ma la UI la perdeva; `pluginState` diceva già `Adapt again` contraddicendo la tabella.
 - **Rimedio**: separato in `unavailable` (badge neutro `Not available`) e `adapt-again` (badge arancione `Adapt again`).
-- **Lezione**: serve il grafo completo della GUI (*backend → stato → UI → comandi*) letto da un revisore LLM con criteri `ui-state-intent`.
+- **Lezione**: serve il grafo completo della GUI (*backend → stato → UI → comandi*) letto da `ui-coherence-auditor` con criteri `ui-state-intent`.
 
 ### Caso reale #2 — polarsource/polar (F1): chiamata Stripe sincrona dentro `async def`
 - **Progetto / commit**: `polarsource/polar`, introdotto in `071de575` (2024-10-02), corretto in `54da7207` (2024-10-09); fonte: `benchmarks/stack-reviewers/README.md`.
@@ -413,3 +460,10 @@ Questa sezione registra solo difetti **davvero accaduti** (con progetto, commit 
 - **Sintomo**: il task `account.under_review` sollevava eccezione a runtime e non creava il thread di review.
 - **Causa nel codice**: `get_all_by_account` (`server/polar/organization/repository.py:64`) caricava le organizzazioni senza eager-load della relazione `account` (`lazy="raise"` in `server/polar/models/organization.py:132`), poi letta da `create_account_review_thread` (`server/polar/integrations/plain/service.py:126`).
 - **Rimedio**: caricamento esplicito della relazione nella query prima di passare gli oggetti al servizio.
+
+### Caso reale #4 — Xiox: avviso UI ambiguo su processo condiviso («Close claude.exe to clean»)
+- **Progetto / commit**: Xiox, mitigato lato messaggio nel commit `32d0509` (dicembre 2026).
+- **Tassonomia / ruoli**: `ui-coherence-auditor` con `plugins/senior-review/skills/defect-taxonomy/references/ui-state-intent.md` (`U1.1`, `U2.1`, `U3.1`).
+- **Sintomo**: la schermata Cleanup bloccava `Claude Code (AI) – Temporary cache` con `"Close claude.exe to clean"` anche senza alcuna sessione Claude Code aperta (l'estensione Chrome *Claude in Chrome* teneva attivo `claude.exe --chrome-native-host` in background).
+- **Causa nel codice**: 4 regole distinte (`cleaners/ai_claude_code.xml:6`, `cleaners/claude_desktop.xml:5`, `crates/xiox-core/src/claude_versions.rs:216`, `crates/xiox-core/src/cleanup/claude_plugins.rs:23`) dichiarano lo stesso eseguibile `claude.exe`; `win::processes()` in `crates/xiox-core/src/rules.rs` raccoglie solo `szExeFile` (perdendo percorso, parent e command-line) e `blocked()` (`rules.rs:387-404`) esponeva la prescrizione grezza `"Close claude.exe to clean"` via `apps/desktop/src/screens/list.tsx:28-29`.
+- **Rimedio**: avviso esplicito su `ai_claude_code` per nominare anche *Claude in Chrome*; in Daodan il caso ha rivelato che `ui-state-intent.md` era orfano e portato al cablaggio di `ui-coherence-auditor`.

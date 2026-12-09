@@ -111,7 +111,7 @@
         "busted",
         "luaposix",
         "rote",
-        "github-actions",
+        "github.actions",
         "codeql",
         "coverity",
         "dependabot",
@@ -132,8 +132,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "Interactive ncurses process viewer for Linux, BSD, macOS and Solaris, built with Autotools, with an optional pcp-htop variant over Performance Co-Pilot."
+      "description": "Interactive ncurses process viewer for Linux, BSD, macOS and Solaris, built with Autotools, with an optional pcp-htop variant over Performance Co-Pilot.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     }
   ],
   "module_edges": [],
@@ -627,94 +631,95 @@
   "routes": [],
   "external_calls": [
     {
-      "target": "Performance Co-Pilot pmcd",
       "kind": "pmapi",
       "operation": "pmNewContext",
       "caller": "pcp/Platform.c::Platform_init",
-      "at": "pcp/Platform.c:374"
+      "at": "pcp/Platform.c:374",
+      "to": "Performance Co-Pilot pmcd"
     },
     {
-      "target": "Performance Co-Pilot pmcd",
       "kind": "pmapi",
       "operation": "pmFetch",
       "caller": "pcp/Metric.c::Metric_fetch",
-      "at": "pcp/Metric.c:241"
+      "at": "pcp/Metric.c:241",
+      "to": "Performance Co-Pilot pmcd"
     },
     {
-      "target": "Performance Co-Pilot pmcd",
       "kind": "pmapi",
       "operation": "pmStore (proc.control.perclient.threads)",
       "caller": "pcp/Metric.c::Metric_enableThreads",
-      "at": "pcp/Metric.c:221"
+      "at": "pcp/Metric.c:221",
+      "to": "Performance Co-Pilot pmcd"
     },
     {
-      "target": "systemd",
       "kind": "dbus_dlopen",
       "operation": "dlopen libsystemd.so.0 / sd_bus_get_property_*",
       "caller": "linux/SystemdMeter.c::updateViaLib",
-      "at": "linux/SystemdMeter.c:102"
+      "at": "linux/SystemdMeter.c:102",
+      "to": "systemd"
     },
     {
-      "target": "systemd",
       "kind": "subprocess",
       "operation": "execlp systemctl show",
       "caller": "linux/SystemdMeter.c::updateViaExec",
-      "at": "linux/SystemdMeter.c:242"
+      "at": "linux/SystemdMeter.c:242",
+      "to": "systemd"
     },
     {
-      "target": "OpenRC",
       "kind": "subprocess",
       "operation": "execlp rc-status",
       "caller": "linux/OpenRCMeter.c::OpenRCMeter_execRcStatus",
-      "at": "linux/OpenRCMeter.c:76"
+      "at": "linux/OpenRCMeter.c:76",
+      "to": "OpenRC"
     },
     {
-      "target": "lsof",
       "kind": "subprocess",
       "operation": "execlp lsof -P -o -p <pid> -F",
       "caller": "OpenFilesScreen.c::OpenFilesScreen_getProcessData",
-      "at": "OpenFilesScreen.c:134"
+      "at": "OpenFilesScreen.c:134",
+      "to": "lsof"
     },
     {
-      "target": "strace / truss",
       "kind": "subprocess",
       "operation": "execlp strace / truss -p <pid>",
       "caller": "TraceScreen.c::TraceScreen_forkTracer",
-      "at": "TraceScreen.c:102"
+      "at": "TraceScreen.c:102",
+      "to": "strace / truss"
     },
     {
-      "target": "Host operating system (Netlink taskstats)",
       "kind": "dlopen_netlink",
       "operation": "dlopen libnl-3.so & libnl-genl-3.so",
       "caller": "linux/LibNl.c::load_libnl",
-      "at": "linux/LibNl.c:81"
+      "at": "linux/LibNl.c:81",
+      "to": "Host operating system (Netlink taskstats)"
     },
     {
-      "target": "Host operating system (lm-sensors)",
       "kind": "dlopen_sensors",
       "operation": "dlopen libsensors.so",
       "caller": "linux/LibSensors.c::LibSensors_init",
-      "at": "linux/LibSensors.c:65"
+      "at": "linux/LibSensors.c:65",
+      "to": "Host operating system (lm-sensors)"
     },
     {
-      "target": "Host operating system (ptrace)",
       "kind": "syscall",
       "operation": "ptrace PTRACE_ATTACH / libunwind-ptrace",
       "caller": "generic/UnwindPtrace.c::ptraceAttach",
-      "at": "generic/UnwindPtrace.c:34"
+      "at": "generic/UnwindPtrace.c:34",
+      "to": "Host operating system (ptrace)"
     },
     {
-      "target": "Host operating system (POSIX signals/scheduling)",
       "kind": "syscall",
       "operation": "kill / setpriority / sched_setaffinity / sched_setscheduler / ioprio_set",
       "caller": "Process.c::Process_sendSignal",
-      "at": "Process.c:928"
+      "at": "Process.c:928",
+      "to": "Host operating system (POSIX signals/scheduling)"
     },
     {
-      "target": "Coverity Scan",
       "kind": "http",
       "operation": "download tool and upload build tarball",
-      "at": ".github/workflows/coverity.yml:43"
+      "at": ".github/workflows/coverity.yml:43",
+      "to": "Coverity Scan",
+      "caller": ".github/workflows/coverity.yml:43"
     }
   ],
   "stores": {

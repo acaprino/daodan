@@ -9,6 +9,7 @@ import { Loading } from '../src/states.tsx';
 import { ScreenPanel } from './frame.tsx';
 import { pathRows, REPOSITORY } from './path.ts';
 import { againOff } from './plan.ts';
+import { PlanGraphScreen } from './plan-graph-screen.tsx';
 import { PlanStepScreen } from './plan-step.tsx';
 import { RepositoryScreen } from './repository-screen.tsx';
 import { focusStep, StepFoot } from './step.tsx';
@@ -28,7 +29,7 @@ function Path({ orientation = 'vertical' }: { orientation?: 'vertical' | 'horizo
     steps={list.map(({ label, detail, state, meta, progress }) => ({
       label, description: detail || undefined, status: state, meta: meta || undefined, progress,
     }))}
-    current={list.findIndex(step => step.id === s.kept.analysisStage)}
+    current={s.planGraph ? -1 : list.findIndex(step => step.id === s.kept.analysisStage)}
     onStepSelect={index => model.selectStage(list[index].id)}
     onStepRetry={canRetry ? () => again() : undefined} />;
 }
@@ -36,24 +37,24 @@ function Path({ orientation = 'vertical' }: { orientation?: 'vertical' | 'horizo
 export function AnalysisScreen() {
   const s = useModel();
   const [panes, setPanes] = useState<1 | 2>(2);
-  const stage = s.kept.analysisStage, last = useRef(stage);
-  useFocusKept(panes);
-  // Another step takes the focus, unless the person is in the bar or in a dialog. Never as the screen opens.
+  const stage = s.kept.analysisStage, view = `${stage}:${s.planGraph}`, last = useRef(view);
+  useFocusKept(panes, s.planGraph);
+  // Another step or the plan graph takes the focus, unless the person is in the bar or in a dialog. Never as the screen opens.
   useEffect(() => {
-    if (last.current === stage) return;
-    last.current = stage;
+    if (last.current === view) return;
+    last.current = view;
     if (!document.activeElement?.closest('header, [role="dialog"]')) focusStep();
-  }, [stage]);
+  }, [view]);
   if (!s.server) {
     return <ScreenPanel title="Analisi">
       {!s.serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>}
     </ScreenPanel>;
   }
   const path = panes === 1 && <Cell grow><Path orientation="horizontal" /></Cell>;
-  if (wholeGraph(s)) return <PlanStepScreen path={false} />;
+  if (!s.planGraph && wholeGraph(s)) return <PlanStepScreen path={false} />;
   return <SplitPane start={<Column pad="md" gap="md"><Path /></Column>}
       startLabel="Percorso" endLabel="Passo attivo" label="Ridimensiona: percorso"
       defaultSize={288} minStart={220} minEnd={494} show="end" storageKey="daodan.split.path" onPanesChange={setPanes}>
-    {stage === REPOSITORY ? <RepositoryScreen path={path} /> : <PlanStepScreen path={path} />}
+    {s.planGraph ? <PlanGraphScreen path={path} /> : stage === REPOSITORY ? <RepositoryScreen path={path} /> : <PlanStepScreen path={path} />}
   </SplitPane>;
 }

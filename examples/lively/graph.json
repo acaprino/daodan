@@ -20,8 +20,10 @@
       ],
       "target_framework": "net9.0;net472",
       "runnable": false,
-      "type": "library",
-      "description": "Shared services: GitHub updater, hardware usage, HTTP download, NAudio audio visualizer and now-playing."
+      "description": "Shared services: GitHub updater, hardware usage, HTTP download, NAudio audio visualizer and now-playing.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Common",
@@ -42,8 +44,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "library",
-      "description": "Common helpers, constants, file types, command-line arguments and extensions shared by Lively's processes."
+      "description": "Common helpers, constants, file types, command-line arguments and extensions shared by Lively's processes.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Gallery.Client",
@@ -62,8 +66,10 @@
       ],
       "target_framework": "net8.0",
       "runnable": false,
-      "type": "library",
-      "description": "HTTP client of the Lively wallpaper gallery API with token storage and search queries."
+      "description": "HTTP client of the Lively wallpaper gallery API with token storage and search queries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Grpc.Client",
@@ -82,8 +88,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "library",
-      "description": "gRPC clients the front ends use to talk to the core over named pipes: commands, displays, settings and updates."
+      "description": "gRPC clients the front ends use to talk to the core over named pipes: commands, displays, settings and updates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Grpc.Common",
@@ -104,8 +112,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "library",
-      "description": "Protobuf definitions and generated gRPC code shared by the core and its clients."
+      "description": "Protobuf definitions and generated gRPC code shared by the core and its clients.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.ML",
@@ -124,8 +134,10 @@
       ],
       "target_framework": "net8.0",
       "runnable": false,
-      "type": "library",
-      "description": "ONNX Runtime depth estimation used to create depth wallpapers from images."
+      "description": "ONNX Runtime depth estimation used to create depth wallpapers from images.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Models",
@@ -145,8 +157,10 @@
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
-      "type": "library",
-      "description": "Data models of wallpapers, displays, settings, gallery and application rules."
+      "description": "Data models of wallpapers, displays, settings, gallery and application rules.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Lively.Player.CefSharp",
@@ -166,8 +180,12 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "windows",
-      "description": "WinForms process that renders web wallpapers with CefSharp (Chromium), launched by the core."
+      "description": "WinForms process that renders web wallpapers with CefSharp (Chromium), launched by the core.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "Lively.Player.Vlc",
@@ -187,8 +205,12 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "windows",
-      "description": "WinForms process that plays video wallpapers with LibVLCSharp, launched by the core."
+      "description": "WinForms process that plays video wallpapers with LibVLCSharp, launched by the core.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "Lively.Player.WebView2",
@@ -208,8 +230,12 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "windows",
-      "description": "WinForms process that renders web wallpapers with WebView2, launched by the core."
+      "description": "WinForms process that renders web wallpapers with WebView2, launched by the core.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "Lively.Player.Wmf",
@@ -228,8 +254,12 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "windows",
-      "description": "WPF process that plays video wallpapers with Windows Media Foundation, launched by the core."
+      "description": "WPF process that plays video wallpapers with Windows Media Foundation, launched by the core.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "Lively.UI.WinUI",
@@ -251,8 +281,12 @@
       ],
       "target_framework": "net9.0-windows10.0.22621.0",
       "runnable": true,
-      "type": "windows",
-      "description": "WinUI front end of Lively: wallpaper library, gallery and settings, talking to the core over gRPC."
+      "description": "WinUI front end of Lively: wallpaper library, gallery and settings, talking to the core over gRPC.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     },
     {
       "name": "Lively.Utility.Commandline",
@@ -270,8 +304,10 @@
       ],
       "target_framework": "net8.0",
       "runnable": true,
-      "type": "cli",
-      "description": "Command-line tool that sends commands to the running Lively core."
+      "description": "Command-line tool that sends commands to the running Lively core.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "Lively.Utility.ConsoleDemo",
@@ -289,8 +325,10 @@
       ],
       "target_framework": "net8.0",
       "runnable": false,
-      "type": "example",
-      "description": "Console demo of a client of the core's gRPC interface."
+      "description": "Console demo of a client of the core's gRPC interface.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "Lively.Utility.Screensaver",
@@ -309,8 +347,10 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "cli",
-      "description": "Windows screensaver launcher that forwards show, preview and configure requests to Lively."
+      "description": "Windows screensaver launcher that forwards show, preview and configure requests to Lively.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "Lively.Utility.Watchdog",
@@ -329,8 +369,10 @@
       ],
       "target_framework": "v4.7.2",
       "runnable": true,
-      "type": "worker",
-      "description": "Watchdog process that kills application wallpapers when the Lively core is terminated."
+      "description": "Watchdog process that kills application wallpapers when the Lively core is terminated.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "Lively",
@@ -352,8 +394,12 @@
       ],
       "target_framework": "net9.0-windows10.0.18362.0",
       "runnable": true,
-      "type": "windows",
-      "description": "Resident WPF core of Lively: sets wallpapers behind the desktop, runs the players and serves the gRPC interface."
+      "description": "Resident WPF core of Lively: sets wallpapers behind the desktop, runs the players and serves the gRPC interface.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     }
   ],
   "module_edges": [

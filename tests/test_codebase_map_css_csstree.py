@@ -423,8 +423,9 @@ ON_MODAL = pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="the e
 @pytest.fixture(scope="module")
 def engine(tmp_path_factory):
     """`read({key: text | bytes}, **item)` -> {key: tree | {"error"}}: bytes are a file read by path, text a text."""
+    from test_codebase_map_css_graph import _modal_js_runner
     project = tmp_path_factory.mktemp("project")
-    runner = css.node_runner(project, tmp_path_factory.mktemp("work"))
+    runner = _modal_js_runner(project, tmp_path_factory.mktemp("work"))
 
     def read(sources, **options):
         items = []

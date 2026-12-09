@@ -509,10 +509,19 @@ def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dir
 
 def read_files(context) -> dict[str, Any] | None:
     """Reader source (`profiles-files`): multi-directory Kubernetes ConfigMap overlays and unsupported-mechanism gaps."""
+    from daodan.core import file_inventory
+
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
-    if not files:
+    store = getattr(context, "store", None) or {}
+    root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
+    excluded_paths = sorted({
+        *(entry["path"] for entry in (store.get("excluded") or ())
+          if isinstance(entry, dict) and isinstance(entry.get("path"), str) and not entry["path"].endswith("/")),
+        *file_inventory.forbidden_paths(store, root),
+    })
+    if not files and not excluded_paths:
         return None
-    read_text = context.inventory.text
+    read_text = getattr(getattr(context, "inventory", None), "text", None)
 
     kustomize_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name in KUSTOMIZE_NAMES}
     helm_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name == "Chart.yaml"}
@@ -522,7 +531,10 @@ def read_files(context) -> dict[str, Any] | None:
     dir_services: dict[str, set[str]] = defaultdict(set)
     dir_images: dict[str, dict[str, list[str]]] = defaultdict(dict)
 
-    tfvars: list[str] = []
+    tfvars: list[str] = [
+        rel for rel in excluded_paths
+        if PurePosixPath(rel).name.lower().endswith((".tfvars", ".tfvars.json"))
+    ]
     cmake_presets: list[str] = []
     spring_files: list[str] = []
 
@@ -530,8 +542,9 @@ def read_files(context) -> dict[str, Any] | None:
         name = PurePosixPath(rel).name
         low = name.lower()
         suffix = PurePosixPath(rel).suffix.lower()
-        if suffix == ".tfvars":
-            tfvars.append(rel)
+        if low.endswith((".tfvars", ".tfvars.json")):
+            if rel not in tfvars:
+                tfvars.append(rel)
             continue
         if name == "CMakePresets.json":
             cmake_presets.append(rel)

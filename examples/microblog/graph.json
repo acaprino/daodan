@@ -82,8 +82,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Microblog, the Flask social blogging app of the Flask Mega-Tutorial, with its RQ task worker, mail, search and translation."
+      "description": "Microblog, the Flask social blogging app of the Flask Mega-Tutorial, with its RQ task worker, mail, search and translation.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

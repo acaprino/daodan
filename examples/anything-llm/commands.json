@@ -438,7 +438,7 @@
     },
     {
       "kind": "starts",
-      "unit": "anything-llm",
+      "unit": null,
       "root": ".",
       "argv": [
         "yarn",
@@ -468,11 +468,12 @@
       "in_daodan": "not measured",
       "targets": [
         "anything-llm-server"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "anything-llm",
+      "unit": null,
       "root": ".",
       "argv": [
         "yarn",
@@ -488,11 +489,12 @@
       "in_daodan": "not measured",
       "targets": [
         "anything-llm-document-collector"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "anything-llm",
+      "unit": null,
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -518,11 +520,12 @@
       "in_daodan": "not measured",
       "targets": [
         "anything-llm-frontend"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "anything-llm",
+      "unit": null,
       "interface": "Web app",
       "root": ".",
       "argv": [
@@ -554,7 +557,8 @@
       "in_daodan": "not measured",
       "targets": [
         "anything-llm-server"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "builds",

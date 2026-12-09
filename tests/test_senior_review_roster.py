@@ -171,6 +171,27 @@ class RigorTest(unittest.TestCase):
                       compute(PLAIN.replace("+x = 2", "+<<<<<<< HEAD"))["roster"])
         self.assertEqual(compute()["roster"], review_roster.STANDARD_ROSTER)
 
+    def test_ui_coherence_activates_for_views_and_ui_units_only(self):
+        role = "senior-review:ui-coherence-auditor"
+        self.assertNotIn(role, review_roster.LANGUAGE_ROLE.values())
+        self.assertNotIn(role, review_roster.TECHNOLOGY_ROLE.values())
+        for path in ("src/SyncTable.tsx", "app/Card.vue", "templates/page.html.j2", "templates/Page.HTML.J2"):
+            roster = compute(diff_of(path))
+            self.assertIn(role, roster["roster"], path)
+            self.assertTrue(roster["signals"]["content"]["ui_coherence"], path)
+        self.assertIn(role, compute(diff_of("src-tauri/src/commands.rs"))["roster"])
+        self.assertIn(role, compute(diff_of("src/view.ts").replace("+x = 2", "+useEffect(() => {}, []);"))["roster"])
+        technologies = {**SNAPSHOT, "units": [{"paths": ["web"], "technologies": ["react"]},
+                                              {"paths": ["desktop"], "technologies": ["tauri"]},
+                                              {"paths": ["api"], "technologies": ["fastapi"]}]}
+        self.assertIn(role, compute(diff_of("web/model.ts"), technologies=technologies, context=BOUND)["roster"])
+        self.assertIn(role, compute(diff_of("desktop/ui/state.ts"), technologies=technologies, context=BOUND)["roster"])
+        self.assertNotIn(role, compute(diff_of("api/routes.go"), technologies=technologies, context=BOUND)["roster"])
+        for non_ui in ("web/theme.css", "app/orders/pricing.go", "app/orders/pricing.py", "tests/test_pricing.py"):
+            roster = compute(diff_of(non_ui))
+            self.assertNotIn(role, roster["roster"], non_ui)
+            self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
+
     def test_deep_adds_testing_and_prior_art(self):
         deep = compute(rigor="deep")["roster"]
         self.assertIn("senior-review:testing-auditor", deep)

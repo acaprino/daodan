@@ -102,8 +102,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Virtual root of the Cargo workspace that groups the server, the web front end, the tools and the library crates of LLDAP."
+      "description": "Virtual root of the Cargo workspace that groups the server, the web front end, the tools and the library crates of LLDAP.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "lldap",
@@ -150,7 +152,10 @@
         "cron",
         "graphql",
         "graphql-client-rust",
-        "mockall"
+        "mockall",
+        "bootstrap",
+        "bootstrapicons",
+        "fontawesome"
       ],
       "start": {
         "command": "/app/lldap run --config-file /data/lldap_config.toml",
@@ -167,8 +172,12 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": true,
-      "type": "web",
-      "description": "LLDAP server: a light LDAP server with an Actix HTTP server that serves the web administration interface and the GraphQL API."
+      "description": "LLDAP server: a light LDAP server with an Actix HTTP server that serves the web administration interface and the GraphQL API.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "lldap_app",
@@ -228,8 +237,12 @@
         "declared_in": "app/build.sh"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Yew WebAssembly front end of LLDAP that administers users and groups in the browser, served by the server."
+      "description": "Yew WebAssembly front end of LLDAP that administers users and groups in the browser, served by the server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "lldap_migration_tool",
@@ -263,8 +276,10 @@
       "start": null,
       "test": null,
       "runnable": true,
-      "type": "cli",
-      "description": "Interactive command line tool that migrates users and groups from another LDAP server into LLDAP through its GraphQL API."
+      "description": "Interactive command line tool that migrates users and groups from another LDAP server into LLDAP through its GraphQL API.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "lldap_set_password",
@@ -297,8 +312,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "cli",
-      "description": "Command line tool that sets the password of an LLDAP user through the OPAQUE protocol of the server."
+      "description": "Command line tool that sets the password of an LLDAP user through the OPAQUE protocol of the server.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "lldap_access_control",
@@ -326,8 +343,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Access control layer that restricts the backend handlers according to the permissions of the caller."
+      "description": "Access control layer that restricts the backend handlers according to the permissions of the caller.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_auth",
@@ -358,8 +377,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Authentication types and OPAQUE protocol helpers shared by the server, the front end and the tools."
+      "description": "Authentication types and OPAQUE protocol helpers shared by the server, the front end and the tools.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_domain",
@@ -393,8 +414,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Domain types of LLDAP: users, groups, attributes and schema."
+      "description": "Domain types of LLDAP: users, groups, attributes and schema.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_domain_handlers",
@@ -426,8 +449,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Traits of the backend handlers that read and change users, groups and the schema."
+      "description": "Traits of the backend handlers that read and change users, groups and the schema.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_domain_model",
@@ -457,8 +482,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "SeaORM entities and model types of the LLDAP database."
+      "description": "SeaORM entities and model types of the LLDAP database.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_frontend_options",
@@ -485,8 +512,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Options that the server passes to the web front end."
+      "description": "Options that the server passes to the web front end.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_graphql_server",
@@ -522,8 +551,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Juniper GraphQL schema, queries and mutations of the LLDAP API."
+      "description": "Juniper GraphQL schema, queries and mutations of the LLDAP API.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_ldap",
@@ -556,8 +587,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "LDAP protocol handler of LLDAP: binds, searches and changes over ldap3_proto."
+      "description": "LDAP protocol handler of LLDAP: binds, searches and changes over ldap3_proto.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_opaque_handler",
@@ -585,8 +618,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Traits of the OPAQUE login and registration handlers."
+      "description": "Traits of the OPAQUE login and registration handlers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_sql_backend_handler",
@@ -625,8 +660,10 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "SQL backend of LLDAP over SeaORM: the handlers, the migrations and the OPAQUE storage."
+      "description": "SQL backend of LLDAP over SeaORM: the handlers, the migrations and the OPAQUE storage.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lldap_test_utils",
@@ -656,8 +693,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "test",
-      "description": "Mocks and helpers used by the tests of the other crates."
+      "description": "Mocks and helpers used by the tests of the other crates.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "lldap_validation",
@@ -686,358 +725,418 @@
         "declared_in": ".github/workflows/rust.yml"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Validation helpers of attribute names and values."
+      "description": "Validation helpers of attribute names and values.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "lldap",
       "to": "lldap_access_control",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:85"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:85",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:88"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:88",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:92"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:92",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:99"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:99",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:102"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:102",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_frontend_options",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:105"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:105",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_graphql_server",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:108"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:108",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_ldap",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:111"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:111",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_sql_backend_handler",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:114"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:114",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_opaque_handler",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:117"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:117",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_validation",
-      "kind": "path dependency",
-      "at": "server/Cargo.toml:120"
+      "kind": "dependency",
+      "at": "server/Cargo.toml:120",
+      "via": "path dependency"
     },
     {
       "from": "lldap",
       "to": "lldap_test_utils",
-      "kind": "path dependency (dev)",
-      "at": "server/Cargo.toml:157"
+      "kind": "dev-dependency",
+      "at": "server/Cargo.toml:157",
+      "via": "path dependency (dev)"
     },
     {
       "from": "lldap_app",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "app/Cargo.toml:60"
+      "kind": "dependency",
+      "at": "app/Cargo.toml:60",
+      "via": "path dependency"
     },
     {
       "from": "lldap_app",
       "to": "lldap_frontend_options",
-      "kind": "path dependency",
-      "at": "app/Cargo.toml:64"
+      "kind": "dependency",
+      "at": "app/Cargo.toml:64",
+      "via": "path dependency"
     },
     {
       "from": "lldap_app",
       "to": "lldap_validation",
-      "kind": "path dependency",
-      "at": "app/Cargo.toml:67"
+      "kind": "dependency",
+      "at": "app/Cargo.toml:67",
+      "via": "path dependency"
     },
     {
       "from": "lldap_migration_tool",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "migration-tool/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "migration-tool/Cargo.toml:22",
+      "via": "path dependency"
     },
     {
       "from": "lldap_set_password",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "set-password/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "set-password/Cargo.toml:22",
+      "via": "path dependency"
     },
     {
       "from": "lldap_access_control",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/access-control/Cargo.toml:16"
+      "kind": "dependency",
+      "at": "crates/access-control/Cargo.toml:16",
+      "via": "path dependency"
     },
     {
       "from": "lldap_access_control",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/access-control/Cargo.toml:20"
+      "kind": "dependency",
+      "at": "crates/access-control/Cargo.toml:20",
+      "via": "path dependency"
     },
     {
       "from": "lldap_access_control",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "crates/access-control/Cargo.toml:23"
+      "kind": "dependency",
+      "at": "crates/access-control/Cargo.toml:23",
+      "via": "path dependency"
     },
     {
       "from": "lldap_access_control",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/access-control/Cargo.toml:26"
+      "kind": "dependency",
+      "at": "crates/access-control/Cargo.toml:26",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain_handlers",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/domain-handlers/Cargo.toml:27"
+      "kind": "dependency",
+      "at": "crates/domain-handlers/Cargo.toml:27",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain_handlers",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/domain-handlers/Cargo.toml:31"
+      "kind": "dependency",
+      "at": "crates/domain-handlers/Cargo.toml:31",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain_handlers",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/domain-handlers/Cargo.toml:34"
+      "kind": "dependency",
+      "at": "crates/domain-handlers/Cargo.toml:34",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain_model",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/domain-model/Cargo.toml:29"
+      "kind": "dependency",
+      "at": "crates/domain-model/Cargo.toml:29",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain_model",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/domain-model/Cargo.toml:33"
+      "kind": "dependency",
+      "at": "crates/domain-model/Cargo.toml:33",
+      "via": "path dependency"
     },
     {
       "from": "lldap_domain",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/domain/Cargo.toml:32"
+      "kind": "dependency",
+      "at": "crates/domain/Cargo.toml:32",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_access_control",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:22",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:25"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:25",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:29"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:29",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:32"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:32",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:35"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:35",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_ldap",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:38"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:38",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_sql_backend_handler",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:41"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:41",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_validation",
-      "kind": "path dependency",
-      "at": "crates/graphql-server/Cargo.toml:44"
+      "kind": "dependency",
+      "at": "crates/graphql-server/Cargo.toml:44",
+      "via": "path dependency"
     },
     {
       "from": "lldap_graphql_server",
       "to": "lldap_test_utils",
-      "kind": "path dependency (dev)",
-      "at": "crates/graphql-server/Cargo.toml:60"
+      "kind": "dev-dependency",
+      "at": "crates/graphql-server/Cargo.toml:60",
+      "via": "path dependency (dev)"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_access_control",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:27"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:27",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:30"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:30",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:34"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:34",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:37"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:37",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:40"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:40",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_opaque_handler",
-      "kind": "path dependency",
-      "at": "crates/ldap/Cargo.toml:43"
+      "kind": "dependency",
+      "at": "crates/ldap/Cargo.toml:43",
+      "via": "path dependency"
     },
     {
       "from": "lldap_ldap",
       "to": "lldap_test_utils",
-      "kind": "path dependency (dev)",
-      "at": "crates/ldap/Cargo.toml:46"
+      "kind": "dev-dependency",
+      "at": "crates/ldap/Cargo.toml:46",
+      "via": "path dependency (dev)"
     },
     {
       "from": "lldap_opaque_handler",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/opaque-handler/Cargo.toml:18"
+      "kind": "dependency",
+      "at": "crates/opaque-handler/Cargo.toml:18",
+      "via": "path dependency"
     },
     {
       "from": "lldap_opaque_handler",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/opaque-handler/Cargo.toml:22"
+      "kind": "dependency",
+      "at": "crates/opaque-handler/Cargo.toml:22",
+      "via": "path dependency"
     },
     {
       "from": "lldap_opaque_handler",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/opaque-handler/Cargo.toml:25"
+      "kind": "dependency",
+      "at": "crates/opaque-handler/Cargo.toml:25",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_access_control",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:41"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:41",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_auth",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:44"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:44",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:48"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:48",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:51"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:51",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:54"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:54",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_opaque_handler",
-      "kind": "path dependency",
-      "at": "crates/sql-backend-handler/Cargo.toml:57"
+      "kind": "dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:57",
+      "via": "path dependency"
     },
     {
       "from": "lldap_sql_backend_handler",
       "to": "lldap_test_utils",
-      "kind": "path dependency (dev)",
-      "at": "crates/sql-backend-handler/Cargo.toml:64"
+      "kind": "dev-dependency",
+      "at": "crates/sql-backend-handler/Cargo.toml:64",
+      "via": "path dependency (dev)"
     },
     {
       "from": "lldap_test_utils",
       "to": "lldap_access_control",
-      "kind": "path dependency",
-      "at": "crates/test-utils/Cargo.toml:20"
+      "kind": "dependency",
+      "at": "crates/test-utils/Cargo.toml:20",
+      "via": "path dependency"
     },
     {
       "from": "lldap_test_utils",
       "to": "lldap_domain",
-      "kind": "path dependency",
-      "at": "crates/test-utils/Cargo.toml:23"
+      "kind": "dependency",
+      "at": "crates/test-utils/Cargo.toml:23",
+      "via": "path dependency"
     },
     {
       "from": "lldap_test_utils",
       "to": "lldap_domain_handlers",
-      "kind": "path dependency",
-      "at": "crates/test-utils/Cargo.toml:26"
+      "kind": "dependency",
+      "at": "crates/test-utils/Cargo.toml:26",
+      "via": "path dependency"
     },
     {
       "from": "lldap_test_utils",
       "to": "lldap_domain_model",
-      "kind": "path dependency",
-      "at": "crates/test-utils/Cargo.toml:29"
+      "kind": "dependency",
+      "at": "crates/test-utils/Cargo.toml:29",
+      "via": "path dependency"
     },
     {
       "from": "lldap_test_utils",
       "to": "lldap_opaque_handler",
-      "kind": "path dependency",
-      "at": "crates/test-utils/Cargo.toml:32"
+      "kind": "dependency",
+      "at": "crates/test-utils/Cargo.toml:32",
+      "via": "path dependency"
     },
     {
       "from": "lldap_app",
@@ -1049,7 +1148,7 @@
     {
       "from": "lldap",
       "to": "lldap_app",
-      "kind": "serves the built files",
+      "kind": "assets",
       "at": "server/src/tcp_server.rs:159",
       "via": "assets_path (./app): index.html, pkg and static"
     },
@@ -1077,28 +1176,28 @@
     {
       "from": ".",
       "to": "lldap_set_password",
-      "kind": "process",
+      "kind": "launches",
       "at": "scripts/bootstrap.sh:717",
       "via": "LLDAP_SET_PASSWORD_PATH"
     },
     {
       "from": "lldap_app",
       "to": ".",
-      "kind": "compile-time file",
+      "kind": "build-dependency",
       "at": "app/src/components/user_table.rs:14",
       "via": "../schema.graphql, read by graphql_client"
     },
     {
       "from": "lldap_migration_tool",
       "to": ".",
-      "kind": "compile-time file",
+      "kind": "build-dependency",
       "at": "migration-tool/src/lldap.rs:87",
       "via": "../schema.graphql, read by graphql_client"
     },
     {
       "from": "lldap",
       "to": ".",
-      "kind": "compile-time file (tests)",
+      "kind": "tests",
       "at": "server/tests/common/graphql.rs:12",
       "via": "../schema.graphql, read by graphql_client"
     }
@@ -1222,38 +1321,6 @@
         "app/index.html",
         "Dockerfile:88"
       ]
-    },
-    {
-      "registry": "bootstrap",
-      "type": "front-end library",
-      "declared_in": [
-        "app/index.html:10",
-        "app/index.html:16",
-        "app/static/libraries.txt:3"
-      ],
-      "used_by": [
-        "app/src/components/banner.rs::DarkModeToggle"
-      ]
-    },
-    {
-      "registry": "bootstrapicons",
-      "type": "front-end library",
-      "declared_in": [
-        "app/index.html:25",
-        "app/static/libraries.txt:4"
-      ],
-      "used_by": [
-        "app/src/components/banner.rs::banner"
-      ]
-    },
-    {
-      "registry": "fontawesome",
-      "type": "front-end library",
-      "declared_in": [
-        "app/index.html:30",
-        "app/static/libraries.txt:5"
-      ],
-      "used_by": []
     },
     {
       "registry": "gravatar",

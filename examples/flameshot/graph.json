@@ -106,7 +106,7 @@
         "debian",
         "rpm",
         "docker",
-        "github-actions",
+        "github.actions",
         "appveyor",
         "signpath",
         "clang-format",
@@ -125,8 +125,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Flameshot, a Qt desktop screenshot and annotation application with a tray daemon and command line subcommands."
+      "description": "Flameshot, a Qt desktop screenshot and annotation application with a tray daemon and command line subcommands.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "flameshot-cli",
@@ -158,8 +162,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "cli",
-      "description": "Windows console wrapper around flameshot.exe that runs its command line and prints its output to the console."
+      "description": "Windows console wrapper around flameshot.exe that runs its command line and prints its output to the console.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": null,
@@ -182,7 +188,7 @@
         "mkdoxy",
         "doxygen",
         "bash",
-        "github-actions",
+        "github.actions",
         "github-pages"
       ],
       "start": {
@@ -192,24 +198,28 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "MkDocs and Doxygen developer documentation site of Flameshot."
+      "description": "MkDocs and Doxygen developer documentation site of Flameshot.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "flameshot-cli",
       "to": "flameshot",
-      "kind": "process_spawn",
+      "kind": "launches",
       "at": "src/windows-cli.cpp:92",
-      "note": "Windows console wrapper launches sibling flameshot.exe via CreateProcessW and relays stdout/stderr and exit code."
+      "note": "Windows console wrapper launches sibling flameshot.exe via CreateProcessW and relays stdout/stderr and exit code.",
+      "via": "process_spawn"
     },
     {
       "from": "docs/dev",
       "to": "flameshot",
-      "kind": "docs_source",
+      "kind": "docs",
       "at": "docs/dev/mkdocs.yml:21",
-      "note": "MkDoxy reads C++ headers and sources from ../../src/ to generate API documentation pages."
+      "note": "MkDoxy reads C++ headers and sources from ../../src/ to generate API documentation pages.",
+      "via": "docs_source"
     }
   ],
   "externals": [
@@ -634,82 +644,82 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "Imgur",
       "kind": "http",
       "method": "POST",
       "url": "https://api.imgur.com/3/image",
       "caller": "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload",
       "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:98",
-      "note": "Compiled only when ENABLE_IMGUR=ON; authenticates via Authorization: Client-ID header from ConfigHandler::uploadClientSecret()."
+      "note": "Compiled only when ENABLE_IMGUR=ON; authenticates via Authorization: Client-ID header from ConfigHandler::uploadClientSecret().",
+      "to": "Imgur"
     },
     {
-      "external": "Imgur",
       "kind": "browser_open",
       "url": "https://imgur.com/delete/%1",
       "caller": "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage",
-      "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:105"
+      "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:105",
+      "to": "Imgur"
     },
     {
-      "external": "Imgur",
       "kind": "browser_open",
       "url": "https://imgur.com/",
       "caller": "src/tools/imgupload/storages/imguploaderbase.cpp::ImgUploaderBase::openURL",
-      "at": "src/tools/imgupload/storages/imguploaderbase.cpp:161"
+      "at": "src/tools/imgupload/storages/imguploaderbase.cpp:161",
+      "to": "Imgur"
     },
     {
-      "external": "Imgur",
       "kind": "browser_open",
       "url": "https://imgur.com/",
       "caller": "src/widgets/uploadlineitem.cpp::UploadLineItem::UploadLineItem",
-      "at": "src/widgets/uploadlineitem.cpp:42"
+      "at": "src/widgets/uploadlineitem.cpp:42",
+      "to": "Imgur"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "GET",
       "url": "https://api.github.com/repos/flameshot-org/flameshot/releases/latest",
       "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
       "at": "src/core/flameshotdaemon.cpp:246",
-      "note": "Compiled unless DISABLE_UPDATE_CHECKER=ON; runs on daemon startup and every 24 hours when checkForUpdates is true."
+      "note": "Compiled unless DISABLE_UPDATE_CHECKER=ON; runs on daemon startup and every 24 hours when checkForUpdates is true.",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "browser_open",
       "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::checkForUpdates",
-      "at": "src/core/flameshotdaemon.cpp:262"
+      "at": "src/core/flameshotdaemon.cpp:262",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "browser_open",
       "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates",
-      "at": "src/core/flameshotdaemon.cpp:432"
+      "at": "src/core/flameshotdaemon.cpp:432",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "browser_open",
       "caller": "src/widgets/updatenotificationwidget.cpp::UpdateNotificationWidget::updateButton",
-      "at": "src/widgets/updatenotificationwidget.cpp:97"
+      "at": "src/widgets/updatenotificationwidget.cpp:97",
+      "to": "GitHub"
     },
     {
-      "external": "xdg-desktop-portal Screenshot",
       "kind": "dbus",
       "method": "org.freedesktop.portal.Screenshot.Screenshot",
       "caller": "src/utils/screengrabber.cpp::ScreenGrabber::freeDesktopPortal",
-      "at": "src/utils/screengrabber.cpp:137"
+      "at": "src/utils/screengrabber.cpp:137",
+      "to": "xdg-desktop-portal Screenshot"
     },
     {
-      "external": "FreeDesktop Notifications",
       "kind": "dbus",
       "method": "org.freedesktop.Notifications.Notify",
       "caller": "src/utils/systemnotification.cpp::SystemNotification::sendMessage",
-      "at": "src/utils/systemnotification.cpp:100"
+      "at": "src/utils/systemnotification.cpp:100",
+      "to": "FreeDesktop Notifications"
     },
     {
-      "external": "SignPath",
       "kind": "webhook",
       "url": "https://app.signpath.io/API/v1/042f605f-b378-45d8-ad16-b7695b071036/Integrations/AppVeyor?ProjectSlug=flameshot&SigningPolicySlug=test-signing",
       "caller": "appveyor.yml",
-      "at": "appveyor.yml:35"
+      "at": "appveyor.yml:35",
+      "to": "SignPath"
     }
   ],
   "stores": {

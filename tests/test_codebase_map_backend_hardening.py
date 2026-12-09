@@ -682,6 +682,17 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
     assert result["valid"] is None and "private.evil.example" in (result["error"] or "")
     assert any(gap["kind"] == "approval_required" for gap in tw_runner.gaps)
 
+    assert py_indexer.NEEDS_CONTAINER is True
+    assert css_indexer.NEEDS_CONTAINER is True
+
+    # css.index() must run egress.preflight BEFORE acquiring a container engine.
+    css_acquired = []
+    monkeypatch.setattr(container, "find_engine", lambda: css_acquired.append(1))
+    css_blocked = css.index(tw_proj, tmp_path / "css-work", files=["package.json"],
+                            declared={"hosts": ("private.evil.example",)})
+    assert css_blocked["state"] == "unavailable" and "private.evil.example" in css_blocked["reason"]
+    assert css_acquired == []
+
     # engine_tools.python_environment must strip dangerous UV/PIP/PYTHON env overrides while keeping UV_FIND_LINKS/UV_NO_INDEX.
     py_proj = tmp_path / "py"
     py_proj.mkdir()

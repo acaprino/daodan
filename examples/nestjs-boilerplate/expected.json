@@ -113,5 +113,17 @@
   "saas-service",
   "framework-through-plugin",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "nestjs-boilerplate",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  }
  ]
 }

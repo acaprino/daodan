@@ -50,8 +50,12 @@
       "test": null,
       "note": "One flat Poetry package (`packages = [{include = \"frogmouth\"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI.",
       "runnable": true,
-      "type": "tui",
-      "description": "Textual terminal Markdown browser that opens local files, URLs and forge README files, with history and bookmarks."
+      "description": "Textual terminal Markdown browser that opens local files, URLs and forge README files, with history and bookmarks.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     }
   ],
   "module_edges": [],

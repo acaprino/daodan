@@ -43,7 +43,7 @@
         "scalafix",
         "docker",
         "docker-compose",
-        "github-actions",
+        "github.actions",
         "dependabot",
         "mergify",
         "scala-steward",
@@ -51,8 +51,10 @@
       ],
       "note": "Root sbt aggregator (backend, ui, docker); also declares virtual directoryless docker subproject in build.sbt:208 using sbt-native-packager.",
       "runnable": false,
-      "type": "workspace",
-      "description": "Root sbt build that aggregates the backend, the UI wrapper and the Docker packaging, with the project-rename task."
+      "description": "Root sbt build that aggregates the backend, the UI wrapper and the Docker packaging, with the project-rename task.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "backend",
@@ -125,8 +127,10 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Scala 3 HTTP API of Bootzooka (Tapir, Ox, Magnum on PostgreSQL) for user registration, login, password reset and emails, which also serves the built web app when packaged."
+      "description": "Scala 3 HTTP API of Bootzooka (Tapir, Ox, Magnum on PostgreSQL) for user registration, login, password reset and emails, which also serves the built web app when packaged.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "ui",
@@ -155,8 +159,10 @@
       ],
       "note": "sbt wrapper subproject declared at build.sbt:198 that delegates Test/test and Test/testFull to yarn test:ci and cleans ui/dist.",
       "runnable": false,
-      "type": "tooling",
-      "description": "sbt wrapper subproject that runs the UI's yarn tests and cleans its build output from sbt."
+      "description": "sbt wrapper subproject that runs the UI's yarn tests and cleans its build output from sbt.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "bootzooka-ui",
@@ -191,7 +197,7 @@
         "tanstack-query",
         "react-hook-form",
         "zod",
-        "tailwindcss",
+        "tailwind",
         "radix-ui",
         "shadcn-ui",
         "lucide-react",
@@ -222,8 +228,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "React, TypeScript and Vite single-page app of Bootzooka that calls the backend through generated OpenAPI hooks."
+      "description": "React, TypeScript and Vite single-page app of Bootzooka that calls the backend through generated OpenAPI hooks.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -254,50 +264,58 @@
       ],
       "note": "Chart.yaml declares name: bootzooka (same as root sbt project); named by its root helm/bootzooka.",
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys Bootzooka with PostgreSQL on Kubernetes."
+      "description": "Helm chart that deploys Bootzooka with PostgreSQL on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "bootzooka",
       "to": "backend",
-      "kind": "sbt_aggregate",
-      "declared_in": "build.sbt:141"
+      "kind": "dependency",
+      "declared_in": "build.sbt:141",
+      "via": "sbt_aggregate"
     },
     {
       "from": "bootzooka",
       "to": "ui",
-      "kind": "sbt_aggregate",
-      "declared_in": "build.sbt:141"
+      "kind": "dependency",
+      "declared_in": "build.sbt:141",
+      "via": "sbt_aggregate"
     },
     {
       "from": "ui",
       "to": "bootzooka-ui",
-      "kind": "shell_delegation",
+      "kind": "launches",
       "declared_in": "build.sbt:201",
-      "note": "sbt ui/test runs yarn test:ci --mode docker in ui/"
+      "note": "sbt ui/test runs yarn test:ci --mode docker in ui/",
+      "via": "shell_delegation"
     },
     {
       "from": "bootzooka-ui",
       "to": "backend",
-      "kind": "http_api_and_openapi_codegen",
+      "kind": "http",
       "declared_in": "ui/openapi-codegen.config.ts:9",
-      "note": "bootzooka-ui generates React Query hooks from backend/target/openapi.yaml and calls /api/v1 endpoints"
+      "note": "bootzooka-ui generates React Query hooks from backend/target/openapi.yaml and calls /api/v1 endpoints",
+      "via": "http_api_and_openapi_codegen"
     },
     {
       "from": "bootzooka",
       "to": "bootzooka-ui",
-      "kind": "static_bundle_packaging",
+      "kind": "assets",
       "declared_in": "build.sbt:211",
-      "note": "docker sbt subproject copies ui/dist into classpath /webapp served by HttpApi"
+      "note": "docker sbt subproject copies ui/dist into classpath /webapp served by HttpApi",
+      "via": "static_bundle_packaging"
     },
     {
       "from": "helm/bootzooka",
       "to": "bootzooka",
-      "kind": "container_deployment",
+      "kind": "config",
       "declared_in": "helm/bootzooka/values.yaml:56",
-      "note": "deploys softwaremill/bootzooka Docker image"
+      "note": "deploys softwaremill/bootzooka Docker image",
+      "via": "container_deployment"
     }
   ],
   "externals": [

@@ -605,17 +605,21 @@ def build_packet(plan, request, *, authority, recipient, indexes=None, cursor=No
 
 
 def persist_packet(packet, output, *, authority, reuse_identical=False):
-    """Publish one immutable JSON receipt beside its bound candidate manifest."""
+    """Publish one immutable, Secretlint-verified JSON receipt beside its bound candidate manifest."""
     root = Path(authority['root'])
     path = scope._path(output, root)
     manifest = Path(packet['candidate']['path'])
     if not path.is_relative_to(manifest.parent) or path.suffix != '.json':
         raise ValueError('context output must be a new JSON under the manifest directory')
+    from daodan.core import secret_mask
+    safe = secret_mask.tool_result(packet)
+    if safe.get('status') == 'withheld' and safe.get('error') == secret_mask.UNAVAILABLE:
+        raise ValueError(secret_mask.UNAVAILABLE)
     from daodan.core import embedding_worker
-    embedding_worker._publish_json(path, packet, reuse_identical=reuse_identical)
+    embedding_worker._publish_json(path, safe, reuse_identical=reuse_identical)
     from daodan.core.snapshot_store import artifact_digest
-    return dict(path=str(path), sha256=artifact_digest(path), status=packet['status'],
-                counts=packet['counts'], budget=packet['budget'], input_digest=packet['input_digest'])
+    return dict(path=str(path), sha256=artifact_digest(path), status=safe['status'],
+                counts=safe['counts'], budget=safe['budget'], input_digest=safe['input_digest'])
 
 
 def create_context(manifest, request, recipient, *, authority, out, cursor=None, indexes=None):

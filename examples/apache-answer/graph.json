@@ -79,8 +79,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The Apache Answer Q&A platform: a Go server (Gin, XORM, Cobra CLI) that serves the API and the embedded web UI, with plugins, cron jobs and an MCP server."
+      "description": "The Apache Answer Q&A platform: a Go server (Gin, XORM, Cobra CLI) that serves the API and the embedded web UI, with plugins, cron jobs and an MCP server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "answer-static",
@@ -156,8 +160,12 @@
         "port": 3000
       },
       "runnable": true,
-      "type": "web",
-      "description": "The React and TypeScript web UI of Apache Answer, built with Vite and embedded into the Go binary."
+      "description": "The React and TypeScript web UI of Apache Answer, built with Vite and embedded into the Go binary.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "answer",
@@ -174,34 +182,40 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Helm chart that deploys Apache Answer on Kubernetes."
+      "description": "Helm chart that deploys Apache Answer on Kubernetes.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "answer-static",
       "to": "github.com/apache/answer",
-      "kind": "http-client",
-      "declared_in": "ui/vite.config.mts:110"
+      "kind": "http",
+      "declared_in": "ui/vite.config.mts:110",
+      "via": "http-client"
     },
     {
       "from": "github.com/apache/answer",
       "to": "answer-static",
-      "kind": "embedded-assets",
-      "declared_in": "ui/static.go:26"
+      "kind": "embeds",
+      "declared_in": "ui/static.go:26",
+      "via": "embedded-assets"
     },
     {
       "from": "answer-static",
       "to": "github.com/apache/answer",
-      "kind": "build-config-read",
-      "declared_in": "ui/scripts/env.js:24"
+      "kind": "config",
+      "declared_in": "ui/scripts/env.js:24",
+      "via": "build-config-read"
     },
     {
       "from": "answer",
       "to": "github.com/apache/answer",
-      "kind": "deployment-chart",
-      "declared_in": "charts/Chart.yaml:19"
+      "kind": "config",
+      "declared_in": "charts/Chart.yaml:19",
+      "via": "deployment-chart"
     }
   ],
   "externals": [

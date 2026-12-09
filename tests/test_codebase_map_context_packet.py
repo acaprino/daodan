@@ -1,14 +1,21 @@
 """Behavioral oracles for bounded evidence selection and project-bound packets."""
 import copy
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import subprocess
 
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
+import fake_secretlint
 from daodan.core import context_packet as packets
+from daodan.core import secret_mask
 from daodan.core import snapshot
 from daodan.core import scope_planner as scope
 from daodan.core import semantic_store
@@ -302,6 +309,35 @@ class ProjectPacketTests(unittest.TestCase):
         self.assertEqual(result['status'], packet['status'])
         self.assertIn('return value + OFFSET', packet['input'])
         self.assertFalse(packet['budget']['dispatch_verified'])
+
+    def test_persist_packet_masks_secrets_before_writing_to_disk(self):
+        fake_key = '-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----'
+        (self.root / 'core.py').write_bytes(
+            f'KEY = """{fake_key}"""\n\ndef helper(value):\n    return value\n\ndef run(value):\n    return helper(value)\n'.encode('utf-8')
+        )
+        snapshot.read_project(self.root, self.manifest)
+        self.plan = scope.prepare_scope(self.request, authority=self.authority)
+        result = self.packet()
+        program = fake_secretlint.install(self.root / '.fake-secretlint')
+        output = self.manifest.parent / 'masked-packet.json'
+        with mock.patch.object(secret_mask, 'executable', lambda: program):
+            saved = packets.persist_packet(result, output, authority=self.authority)
+        raw_written = output.read_text(encoding='utf-8')
+        self.assertNotIn('MIIB0gIBAAJBAKj3', raw_written)
+        written = json.loads(raw_written)
+        self.assertGreaterEqual(written.get('masked_secrets', 0), 1)
+        self.assertIn('*****', written['input'])
+        self.assertEqual(Path(saved['path']), output)
+
+    def test_persist_packet_fails_closed_without_writing_when_secretlint_fails(self):
+        result = self.packet()
+        program = fake_secretlint.install(self.root / '.fake-secretlint-fail')
+        output = self.manifest.parent / 'withheld-packet.json'
+        with mock.patch.object(secret_mask, 'executable', lambda: program), \
+                mock.patch.dict(os.environ, {'FAKE_SECRETLINT': 'fail'}):
+            with self.assertRaisesRegex(ValueError, 'Secretlint'):
+                packets.persist_packet(result, output, authority=self.authority)
+        self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

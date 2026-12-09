@@ -999,7 +999,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "_localsend_workspace",
       "targets": [
         "localsend",
         "server",
@@ -1023,7 +1023,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": "_localsend_workspace",
       "targets": [
         "localsend-cli"
       ],

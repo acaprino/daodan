@@ -262,6 +262,7 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
             "  TRANSACTIONS_API_ADDR: \"ledgermonolith-service:8080\"\n"
             "  BALANCES_API_ADDR: \"ledgermonolith-service:8080\"\n"
         ),
+        "iac/main.tf": "variable \"project_id\" {}\n",
         "iac/prod.tfvars": "project_id = \"demo\"\n",
         "src/main/resources/application-prod.yml": "server:\n  port: 8080\n",
     })
@@ -281,6 +282,38 @@ def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_u
     assert len(unsupported) == 2
     assert any("terraform_tfvars" in g["detail"] for g in unsupported)
     assert any("spring_profiles" in g["detail"] for g in unsupported)
+
+
+def test_collapsed_forbidden_folders_still_report_tfvars_and_compose_env_examples(tmp_path):
+    from types import SimpleNamespace
+    from daodan.core import file_inventory
+    from daodan.core.premap import compose
+
+    manifest = _manifest_of(tmp_path, {
+        "main.tf": 'variable "project_id" {}\n',
+        "envs/prod.tfvars": 'project_id = "demo"\n',
+        "envs/staging.tfvars": 'project_id = "stage"\n',
+        "secret_env/.env": "SECRET=1\n",
+        "compose.yaml": "services:\n  api:\n    image: alpine\n    env_file:\n      - env/.env\n      - secret_env/.env\n",
+        "env/.env.example": "PORT=8000\n",
+    })
+    record = premap.write(manifest, sources=(profiles.FILES_READER,))
+    unsupported = [g for g in record["gaps"] if g["kind"] == "profile_mechanism_not_supported"]
+    assert any("terraform_tfvars" in g["detail"] and "envs/prod.tfvars" in g["detail"] for g in unsupported)
+    # `profiles.read_files` must not crash when `inventory` is None and `excluded` has entries.
+    none_inv = profiles.read_files(SimpleNamespace(inventory=None, store={"excluded": [{"path": "a.tfvars", "why": "forbidden"}]}))
+    assert none_inv is not None and any("terraform_tfvars" in g["detail"] for g in none_inv["gaps"])
+    # Collapsed `envs/` and `secret_env/` expand safely via `forbidden_paths`, and `compose.env_examples` sees both.
+    with open_snapshot(manifest) as store:
+        assert {"path": "envs/", "why": "forbidden"} in store["excluded"]
+        assert {"path": "secret_env/", "why": "forbidden"} in store["excluded"]
+        expanded = file_inventory.forbidden_paths(store, store["root"])
+        assert {"envs/prod.tfvars", "envs/staging.tfvars", "secret_env/.env"} <= set(expanded)
+        cmds = compose.env_examples(premap.Context(manifest, store))
+    assert cmds == [{
+        "tool": compose.NAME, "argv": ["cp", "env/.env.example", "env/.env"], "cwd": ".", "env": {},
+        "phase": "execute", "declared_in": "compose.yaml",
+    }]
 
 
 def test_manifests_give_the_ports_workloads_open_and_the_workloads_each_service_selects():

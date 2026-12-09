@@ -22,7 +22,7 @@ The engine of a box is its setting, a JSON object in `DAODAN_BOX_<NAME>`, else i
 `{"engine": "openai", "base_url", "model", "api_key_env"?}`, `{"engine": "command", "argv"}`,
 `{"engine": "mcp", "server": {"command", "args"?, "env"?} | {"url"}, "tool"}`, `{"engine": "claude"}`,
 `{"engine": "codex"}`. No key is in it: `api_key_env` names the variable that holds one. The text of every call is
-masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. A harness or an MCP server starts in an empty folder of its own: no engine is given the project.
+masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. Every engine starts in an empty folder of its own: no engine is given the project.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def engine_of(chosen: dict, environment=os.environ):
     """The engine of a box's setting, its key read from the variable `api_key_env` names."""
     from daodan.core import engines
     key = environment.get(chosen["api_key_env"]) if chosen.get("api_key_env") else None
-    return engines.configured({**chosen, "api_key": key})
+    return engines.configured({**chosen, "api_key": key}, environment=environment)
 
 
 def answer_of(text: str):
@@ -156,8 +156,11 @@ def run(box: Box, given: dict, engine=None, project=None, *, say=lambda kind, **
             failed.append(gap("box_engine_failed", "the run was cancelled") if cancelled() else
                           gap("box_prompt_withheld", secret_mask.UNAVAILABLE))
             return None
-        outcome = engine.run({"system": instruction(system, schema, engine), "prompt": masked, "schema": schema},
-                             say, cancelled)
+        with tempfile.TemporaryDirectory(prefix="daodan-box-") as folder:
+            outcome = engine.run(
+                {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder},
+                say, cancelled,
+            )
         if outcome["state"] != "done":
             failed.append(gap("box_engine_failed", outcome["cause"] or f"the engine was {outcome['state']}"))
             return None
@@ -197,7 +200,7 @@ def recorded(path: Path, box: Box) -> dict:
     except (OSError, ValueError):
         raw = None
     if isinstance(raw, dict) and raw.get("schema") == SCHEMA and raw.get("box") == box.name \
-            and raw.get("state") in STATES:
+            and raw.get("version") == box.version and raw.get("state") in STATES:
         return raw
     return {"schema": SCHEMA, "box": box.name, "state": "missing", "output": None, "gaps": []}
 

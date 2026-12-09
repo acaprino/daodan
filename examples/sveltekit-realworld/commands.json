@@ -8,7 +8,10 @@
       "kind": "prepares",
       "unit": "realworld.svelte.dev",
       "root": ".",
-      "argv": ["pnpm", "install"],
+      "argv": [
+        "pnpm",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -17,12 +20,24 @@
       "has": "pnpm install",
       "needs": {
         "files": [
-          {"name": "package.json", "at": "package.json:1"},
-          {"name": "pnpm-lock.yaml", "at": "pnpm-lock.yaml:1"}
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          },
+          {
+            "name": "pnpm-lock.yaml",
+            "at": "pnpm-lock.yaml:1"
+          }
         ],
         "tools": [
-          {"name": "node 20", "at": ".nvmrc:1"},
-          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+          {
+            "name": "node 20",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "pnpm 10.20.0",
+            "at": "package.json:26"
+          }
         ]
       },
       "what": "Install JavaScript dependencies from pnpm-lock.yaml.",
@@ -34,24 +49,46 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["pnpm", "run", "dev"],
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:8",
       "has": "\"dev\": \"vite dev\"",
-      "also_in": ["README.md:15"],
+      "also_in": [
+        "README.md:15"
+      ],
       "port": null,
       "port_in": null,
       "before": [
-        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:14"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "RealWorld API", "at": "src/lib/api.js:3"}
+          {
+            "name": "RealWorld API",
+            "at": "src/lib/api.js:3"
+          }
         ],
         "tools": [
-          {"name": "node 20", "at": ".nvmrc:1"},
-          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+          {
+            "name": "node 20",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "pnpm 10.20.0",
+            "at": "package.json:26"
+          }
         ]
       },
       "what": "Start the SvelteKit Vite development server for the Conduit web app.",
@@ -62,19 +99,38 @@
       "kind": "builds",
       "unit": "realworld.svelte.dev",
       "root": ".",
-      "argv": ["pnpm", "run", "build"],
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:9",
       "has": "\"build\": \"vite build\"",
-      "also_in": ["README.md:21"],
+      "also_in": [
+        "README.md:21"
+      ],
       "before": [
-        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:14"
+        }
       ],
       "needs": {
         "tools": [
-          {"name": "node 20", "at": ".nvmrc:1"},
-          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+          {
+            "name": "node 20",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "pnpm 10.20.0",
+            "at": "package.json:26"
+          }
         ]
       },
       "what": "Build the SvelteKit production bundle with Vite and @sveltejs/adapter-vercel.",
@@ -86,25 +142,55 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["pnpm", "run", "preview"],
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:10",
       "has": "\"preview\": \"vite preview\"",
-      "also_in": ["README.md:22"],
+      "also_in": [
+        "README.md:22"
+      ],
       "port": null,
       "port_in": null,
       "before": [
-        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"},
-        {"root": ".", "argv": ["pnpm", "run", "build"], "declared_in": "package.json:9"}
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:14"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:9"
+        }
       ],
       "needs": {
         "services": [
-          {"name": "RealWorld API", "at": "src/lib/api.js:3"}
+          {
+            "name": "RealWorld API",
+            "at": "src/lib/api.js:3"
+          }
         ],
         "tools": [
-          {"name": "node 20", "at": ".nvmrc:1"},
-          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+          {
+            "name": "node 20",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "pnpm 10.20.0",
+            "at": "package.json:26"
+          }
         ]
       },
       "what": "Serve the built SvelteKit application locally with Vite preview.",
@@ -117,16 +203,33 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "env": {"NODE_OPTIONS": "--inspect"},
-      "argv": ["pnpm", "run", "dev"],
+      "env": {
+        "NODE_OPTIONS": "--inspect"
+      },
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": null,
       "port_in": null,
       "before": [
-        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:14"
+        }
       ],
-      "rests_on": ["package.json:8", "package.json:24", ".nvmrc:1"],
+      "rests_on": [
+        "package.json:8",
+        "package.json:24",
+        ".nvmrc:1"
+      ],
       "why": "No debug command or launch configuration is declared; Node.js attaches its inspector to the Vite dev server when NODE_OPTIONS=--inspect is set.",
       "what": "Start the SvelteKit dev server with the Node.js inspector enabled for server-side debugging.",
       "in_daodan": "not measured"

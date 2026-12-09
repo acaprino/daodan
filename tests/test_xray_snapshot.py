@@ -548,18 +548,18 @@ class PresentationInventoryTests(unittest.TestCase):
                 self.assertEqual(entry["status"], "file-level")
 
     def test_config_files_enter_inventory_while_forbidden_secret_files_stay_out(self):
-        for relative in ("application.properties", "prod.tfvars", "web.config", "secrets.tf", ".env"):
+        for relative in ("application.properties", "web.config", "prod.tfvars", "secrets.tf", ".env"):
             write(self.src, relative, "server.port=8080\n")
         manifest = read_manifest(self.src)
 
         names = {Path(key).name for key in manifest["files"]}
-        for included in ("application.properties", "prod.tfvars", "web.config"):
+        for included in ("application.properties", "web.config"):
             with self.subTest(included=included):
                 self.assertIn(included, names)
                 entry = manifest["files"][next(k for k in manifest["files"] if k.endswith(included))]
                 self.assertIsNone(entry["language"])
                 self.assertEqual(entry["status"], "file-level")
-        for excluded in ("secrets.tf", ".env"):
+        for excluded in ("prod.tfvars", "secrets.tf", ".env"):
             with self.subTest(excluded=excluded):
                 self.assertNotIn(excluded, names)
 

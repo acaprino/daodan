@@ -8,7 +8,7 @@
       "tool": "maven",
       "manifest": "pom.xml",
       "lockfile": null,
-      "kind": "aggregator and parent pom, packaging pom, no source",
+      "kind": "workspace",
       "languages": [
         "shell",
         "yaml",
@@ -53,8 +53,9 @@
         "zipkin"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven aggregator and parent pom of the Petclinic microservices, with the Docker Compose and scripts that start the whole system."
+      "description": "Maven aggregator and parent pom of the Petclinic microservices, with the Docker Compose and scripts that start the whole system.",
+      "category": "support",
+      "surfaces": []
     },
     {
       "name": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
@@ -83,8 +84,12 @@
         "jolokia"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Spring Boot Admin server that monitors the Petclinic services registered in Eureka."
+      "description": "Spring Boot Admin server that monitors the Petclinic services registered in Eureka.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
@@ -133,8 +138,12 @@
         "jmeter"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Spring Cloud Gateway that routes the API to the services and serves the Vue front end of Petclinic."
+      "description": "Spring Cloud Gateway that routes the API to the services and serves the Vue front end of Petclinic.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
@@ -161,8 +170,12 @@
         "junit"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Spring Cloud Config server that serves the configuration of the Petclinic services from a Git repository."
+      "description": "Spring Cloud Config server that serves the configuration of the Petclinic services from a Git repository.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
@@ -202,8 +215,10 @@
         "assertj"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "REST service that manages Petclinic owners and their pets."
+      "description": "REST service that manages Petclinic owners and their pets.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
@@ -231,8 +246,12 @@
         "junit"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Eureka discovery server where the Petclinic services register."
+      "description": "Eureka discovery server where the Petclinic services register.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
@@ -278,8 +297,10 @@
       ],
       "note": "spring-mvc, spring-cloud-gateway, spring-data-jpa, hibernate, hsqldb, mysql, resilience4j, caffeine, jcache, jaxb and junit are declared in the pom and used by no code of the module: no entity, no gateway route, no cache, no circuit breaker, no test",
       "runnable": true,
-      "type": "service",
-      "description": "Spring AI chat assistant service that answers questions about Petclinic data through OpenAI."
+      "description": "Spring AI chat assistant service that answers questions about Petclinic data through OpenAI.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
@@ -321,8 +342,10 @@
         "mockito"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "REST service that lists Petclinic veterinarians and their specialties."
+      "description": "REST service that lists Petclinic veterinarians and their specialties.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
@@ -361,15 +384,17 @@
         "mockito"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "REST service that records and lists the visits of pets."
+      "description": "REST service that records and lists the visits of pets.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
-      "kind": "http, gateway route",
+      "kind": "http",
       "at": "spring-petclinic-api-gateway/src/main/resources/application.yml:22",
       "via": "Path=/api/vet/** to lb://vets-service, StripPrefix=2",
       "declared_in": [
@@ -380,7 +405,7 @@
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
-      "kind": "http, gateway route",
+      "kind": "http",
       "at": "spring-petclinic-api-gateway/src/main/resources/application.yml:28",
       "via": "Path=/api/visit/** to lb://visits-service, StripPrefix=2",
       "declared_in": [
@@ -391,7 +416,7 @@
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
-      "kind": "http, gateway route",
+      "kind": "http",
       "at": "spring-petclinic-api-gateway/src/main/resources/application.yml:34",
       "via": "Path=/api/customer/** to lb://customers-service, StripPrefix=2",
       "declared_in": [
@@ -402,7 +427,7 @@
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
-      "kind": "http, gateway route",
+      "kind": "http",
       "at": "spring-petclinic-api-gateway/src/main/resources/application.yml:40",
       "via": "Path=/api/genai/** to lb://genai-service, StripPrefix=2, CircuitBreaker genaiCircuitBreaker",
       "declared_in": [
@@ -528,7 +553,7 @@
     {
       "from": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-admin-server/src/main/java/org/springframework/samples/petclinic/admin/SpringBootAdminApplication.java:25",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -538,7 +563,7 @@
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-api-gateway/src/main/java/org/springframework/samples/petclinic/api/ApiGatewayApplication.java:44",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -548,7 +573,7 @@
     {
       "from": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/CustomersServiceApplication.java:25",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -558,7 +583,7 @@
     {
       "from": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-genai-service/src/main/java/org/springframework/samples/petclinic/genai/GenAIServiceApplication.java:25",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -568,7 +593,7 @@
     {
       "from": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-vets-service/src/main/java/org/springframework/samples/petclinic/vets/VetsServiceApplication.java:27",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -578,7 +603,7 @@
     {
       "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "to": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
-      "kind": "discovery",
+      "kind": "dependency",
       "at": "spring-petclinic-visits-service/src/main/java/org/springframework/samples/petclinic/visits/VisitsServiceApplication.java:25",
       "via": "Eureka client; the server address is in the configuration repository",
       "declared_in": [
@@ -588,7 +613,7 @@
     {
       "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "to": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
-      "kind": "table",
+      "kind": "dependency",
       "at": "spring-petclinic-visits-service/src/main/resources/db/mysql/schema.sql:10",
       "via": "visits.pet_id FOREIGN KEY REFERENCES pets(id), in the MySQL scripts only",
       "declared_in": [
@@ -598,74 +623,82 @@
     {
       "from": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-admin-server/pom.xml:14",
       "declared_in": [
         "pom.xml:19"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.api:spring-petclinic-api-gateway",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-api-gateway/pom.xml:13",
       "declared_in": [
         "pom.xml:26"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.config:spring-petclinic-config-server",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-config-server/pom.xml:13",
       "declared_in": [
         "pom.xml:24"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.client:spring-petclinic-customers-service",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-customers-service/pom.xml:13",
       "declared_in": [
         "pom.xml:20"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.discovery:spring-petclinic-discovery-server",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-discovery-server/pom.xml:13",
       "declared_in": [
         "pom.xml:25"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.genai:spring-petclinic-genai-service",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-genai-service/pom.xml:13",
       "declared_in": [
         "pom.xml:23"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.vets:spring-petclinic-vets-service",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-vets-service/pom.xml:13",
       "declared_in": [
         "pom.xml:21"
-      ]
+      ],
+      "via": "maven parent"
     },
     {
       "from": "org.springframework.samples.petclinic.visits:spring-petclinic-visits-service",
       "to": "org.springframework.samples:spring-petclinic-microservices",
-      "kind": "maven parent",
+      "kind": "workspace-member",
       "at": "spring-petclinic-visits-service/pom.xml:13",
       "declared_in": [
         "pom.xml:22"
-      ]
+      ],
+      "via": "maven parent"
     }
   ],
   "externals": [

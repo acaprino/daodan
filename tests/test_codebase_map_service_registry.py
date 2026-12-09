@@ -78,7 +78,8 @@ class DistributedRegistryTests(unittest.TestCase):
         for category, idents in (("framework", ("angular", "django", "express", "nextjs")),
                                  ("library", ("numpy", "sqlalchemy", "d3js", "fontawesome")),
                                  ("tool", ("jest", "biomejs", "ansible", "asdf", "alembic")),
-                                 ("service", ("apache_kafka", "etcd", "keycloak", "boto3"))):  # boto3: the client of a service
+                                 ("service", ("apache_kafka", "etcd", "keycloak", "boto3",
+                                              "docker-hub", "crates-io", "nuget", "quay", "buildkite", "depot"))):  # boto3: the client of a service
             for ident in idents:
                 self.assertEqual((ident, self.entries[ident].get("category")), (ident, category))
 

@@ -69,14 +69,17 @@ class SandboxSession:
         """Lazily acquire the container engine once per session."""
         if self._engine is None:
             requested = self._requested_engine
-            self._owned = not isinstance(requested, container.Engine)
+            self._owned = requested is None or isinstance(requested, str)
             # None or "daodan": the default, Daodan's Kiri
-            self._engine = requested if isinstance(requested, container.Engine) else container.find_engine()
+            self._engine = container.find_engine() if self._owned else requested
         return self._engine
 
     def run(self, command: list[str], *, config: SandboxConfig, out_dir: Path, **options: Any) -> dict:
         """Execute one command inside the sandbox session, reusing the session's engine without stopping it early."""
-        engine = self.ensure_engine()
+        try:
+            engine = self.ensure_engine()
+        except container.Gap as gap:
+            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "outputs": []}
         merged = {**options, "keep_engine": True}
         return container.run_in_container(
             self.project,
@@ -104,5 +107,6 @@ class SandboxSession:
             self._stack.close()
         finally:
             if self._owned and self._engine is not None:
-                self._engine.stop()
+                if hasattr(self._engine, "stop"):
+                    self._engine.stop()
                 self._engine = None

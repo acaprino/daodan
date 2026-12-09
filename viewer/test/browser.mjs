@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  askRequests, stopAskRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
   releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
@@ -17,7 +17,7 @@ try {
   await page.goto('http://daodan.test/app/?token=test');
   // What a person meets, by role, name and words, on the two pages. The scheme is what `applyTheme` writes on the root.
   const selectable = locator => locator.evaluate(el => getComputedStyle(el).userSelect !== 'none');
-  const palette = page.getByRole('dialog', { name: 'Cerca un comando' });
+  const palette = page.getByRole('dialog', { name: 'Digita un comando' });
   const choose = async command => {
     await page.keyboard.press('Control+k');
     await palette.getByRole('option', { name: command }).click();
@@ -87,7 +87,7 @@ try {
     const foot = page.getByRole('contentinfo');
     assert.match(await foot.innerText(), /App locale: il codice resta sul tuo disco · Motore: claude/);
     const keys = () => foot.getByRole('list', { name: 'Tasti' }).innerText();  // Ctrl+K is on its button
-    assert.match(await keys(), /F6\s*Area successiva/);
+    assert.match(await keys(), /F6\s*Regione successiva/);
     assert.doesNotMatch(await keys(), /Ctrl\s*[KF]/);  // this stage has no search
     // The path, the whole of it in sight: the step on the screen, how each is, and why one cannot be opened. The title takes no focus as it opens.
     assert.deepEqual(await step('Repository').evaluateAll(all => all.map(el => el.getAttribute('aria-current'))), ['step']);
@@ -189,7 +189,7 @@ try {
     await onContent();
     const tree = main.getByRole('tree', { name: 'Moduli', exact: true }), treeRow = name => tree.getByRole('treeitem', { name, exact: true });
     await tree.waitFor();
-    assert.match(await keys(), /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Area successiva/);
+    assert.match(await keys(), /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Regione successiva/);
     mode.premapDelay = 0;
     await foot.getByText(/ · 2 gruppi nel grafo$/).waitFor();
     assert.equal((await tab('Motore').boundingBox()).x, beside);  // a count that comes moves no tab
@@ -495,12 +495,12 @@ try {
     const says = (where, text) => where.getByText(text, { exact: typeof text === 'string' }).waitFor();  // a note's title follows its tone's word: a pattern
     const detail = name => page.getByRole('complementary', { name, exact: true });
     const group = detail('Dettaglio del gruppo'), groupIs = name => group.getByRole('heading', { name, exact: true }).waitFor();
-    const notices = page.getByRole('status', { name: 'Avvisi', exact: true });
+    const notices = page.getByRole('status', { name: 'Notifiche', exact: true });
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     const map = mapped => page.evaluate(state => window.setMapState(state), mapped);
     const send = events => page.evaluate(list => window.sendEvents(list), events);
     const closeNotice = async text => {
-      await page.getByRole('button', { name: `Chiudi l'avviso: ${text}`, exact: true }).click();
+      await page.getByRole('button', { name: `Chiudi la notifica: ${text}`, exact: true }).click();
       await notices.getByText(text, { exact: true }).waitFor({ state: 'detached' });
     };
     const linesOf = text => text.split('\n').map(part => part.trim()).filter(Boolean);
@@ -841,7 +841,7 @@ try {
     await drawer.waitFor();
     await onTitle('Moduli');  // the focus is where it was
     assert.match(await card('gradle').innerText(),
-      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Solo ora[\s\S]*Sempre[\s\S]*Consenti[\s\S]*Rifiuta/);
+      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Solo ora[\s\S]*Sempre[\s\S]*Consenti[\s\S]*Nega/);
     await bell(/1 richiesta aspetta la tua risposta/).and(page.locator('[aria-pressed="true"]')).waitFor();
     await button(drawer, 'Chiudi').click();
     await drawer.waitFor({ state: 'hidden' });
@@ -852,7 +852,7 @@ try {
     await card('npm').getByText('Rete locale', { exact: true }).waitFor();
     await card('npm').getByText('È nella tua rete locale.').waitFor();
     mode.egress = [gradle];
-    await button(card('npm'), 'Rifiuta').click();
+    await button(card('npm'), 'Nega').click();
     await card('npm').waitFor({ state: 'detached' });
     await card('gradle').waitFor();
     assert.deepEqual(hostRequests, [{ hosts: ['nexus.local'], reply: 'no' }]);
@@ -893,7 +893,7 @@ try {
     // On a phone it would cover the page: it is said, and the button says how many.
     await page.setViewportSize({ width: 390, height: 820 });
     await serve({ egress: [npm] });
-    await page.getByRole('status', { name: 'Avvisi', exact: true }).getByText('1 richiesta aspetta la tua risposta.', { exact: true }).waitFor();
+    await page.getByRole('status', { name: 'Notifiche', exact: true }).getByText('1 richiesta aspetta la tua risposta.', { exact: true }).waitFor();
     assert.deepEqual([await drawer.count(), await page.getByRole('dialog', { name: 'Richieste' }).count(), await fits()], [0, 0, true]);
     await page.getByRole('button', { name: /^Richieste. 1 richiesta aspetta/ }).click();
     await page.getByRole('dialog', { name: 'Richieste' }).getByText('nexus.local:443', { exact: true }).waitFor();
@@ -1377,23 +1377,28 @@ try {
     assert.deepEqual([askRequests.length, await question.inputValue()], [1, 'E chi lo verifica?']);
     await serve({ asked: { state: 'done', question: 'Dove si firma il token?' } });
     await working.waitFor({ state: 'detached' });
-    // An engine at work, then one that failed: the state in words, and the cause.
+    // An engine at work (stoppable), then one that failed: ResponseStream shows waiting text, stop control, cause, and retry.
     let leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'running', text: '', cause: null } }));
     await ask.click();
-    await answer.getByRole('progressbar', { name: 'In attesa del motore…' }).waitFor();
+    await answer.getByText('Scrittura in corso…', { exact: true }).waitFor();
+    const stopped = page.waitForResponse(response => new URL(response.url()).pathname === '/api/app/ask/stop');
+    await answer.getByRole('button', { name: /^Interrompi/ }).click();
+    await stopped;
+    assert.equal(stopAskRequests.length, 1);
     await answer.getByText('E chi lo verifica?', { exact: true }).waitFor();
     const leaveWorking = leave;
     leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'failed', text: '', cause: 'il motore si è fermato' } }));
-    await wrong('Domanda non riuscita.').filter({ hasText: 'il motore si è fermato' }).waitFor();
-    assert.match(await answer.innerText(), /non riuscita/);
+    await answer.getByText('il motore si è fermato', { exact: true }).waitFor();
+    await answer.getByRole('button', { name: 'Riprova', exact: true }).waitFor();
+    assert.match(await answer.innerText(), /il motore si è fermato[\s\S]*Errore/);
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
-    // The engine: an endpoint has an address, a model and a key; a command line has none.
+    // The engine: an endpoint has an address, a model and a key; a local harness has an optional model and no address or key.
     await serve({ engine: { engine: 'openai', engines: ['claude', 'openai'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
     const engine = main.getByRole('combobox', { name: 'Motore', exact: true });
     assert.match(await engine.innerText(), /Claude Code \(riga di comando\)/);
-    assert.deepEqual([await field('Modello').count(), await field('Chiave').count()], [0, 0]);
+    assert.deepEqual([await field('Indirizzo dell’endpoint').count(), await field('Chiave').count(), await field('Modello').count()], [0, 0, 1]);
     await engine.click();
     await page.getByRole('option', { name: 'Endpoint compatibile OpenAI' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
@@ -1572,7 +1577,7 @@ try {
   const foot = page.getByRole('contentinfo');
   assert.match(await foot.innerText(), /\d+ nodi · \d+ file/);
   const keys = await foot.getByRole('list', { name: 'Tasti' }).innerText();
-  assert.match(keys, /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Area successiva/);
+  assert.match(keys, /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Regione successiva/);
   assert.doesNotMatch(keys, /Ctrl\s*K/);
   assert.match(await page.getByRole('button', { name: 'Comandi', exact: true }).innerText(), /Ctrl\s*K/);
   // One panel, single Mappa view, with levels and counts beside its title.
@@ -2090,7 +2095,7 @@ try {
   assert.ok(await nav.evaluate(el => el.closest('aside').contains(document.activeElement)));
   // The rail is the person's choice, and from 620 to 850 the frame's.
   const head = page.locator('[data-slot="sidebar-row"]').filter({ hasText: /^Mappa\s*8/ });
-  const smaller = page.getByRole('button', { name: 'Riduci la barra laterale' });
+  const smaller = page.getByRole('button', { name: 'Comprimi la barra laterale' });
   assert.ok((await smaller.boundingBox()).y < (await whole.boundingBox()).y);
   await head.waitFor();
   await smaller.click();
@@ -2101,7 +2106,7 @@ try {
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width > 200);
   // Light, dark and the system's theme, kept for both pages.
-  await choose('Tema come il sistema');
+  await choose('Tema di sistema');
   await page.emulateMedia({ colorScheme: 'light' });
   await schemeIs(page, 'light');
   assert.equal(await kept(), 'system');
@@ -2367,7 +2372,7 @@ try {
   await schemeIs(app, 'dark');
   await app.bringToFront();
   await app.keyboard.press('Control+k');
-  await app.getByRole('dialog', { name: 'Cerca un comando' }).getByRole('option', { name: 'Tema chiaro' }).click();
+  await app.getByRole('dialog', { name: 'Digita un comando' }).getByRole('option', { name: 'Tema chiaro' }).click();
   await schemeIs(page, 'light');
   await tab.close();
   await app.close();
@@ -2445,7 +2450,7 @@ try {
     await onGraph();
     await toMap();
     await win.keyboard.press('Control+k');
-    await win.getByRole('dialog', { name: 'Cerca un comando' }).getByRole('option', { name: says }).click();
+    await win.getByRole('dialog', { name: 'Digita un comando' }).getByRole('option', { name: says }).click();
     await onGraph();
     // The synthesis has the link too.
     await win.evaluate(() => localStorage.setItem('daodan-app-v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('daodan-app-v3')), screen: 'analysis', analysisStage: 'assemble_graph' })));

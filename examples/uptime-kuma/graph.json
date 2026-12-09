@@ -113,8 +113,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Uptime Kuma, a self-hosted monitoring tool: a Node.js server with Express and Socket.io that checks monitors and sends notifications, and its Vue web interface with status pages."
+      "description": "Uptime Kuma, a self-hosted monitoring tool: a Node.js server with Express and Socket.io that checks monitors and sends notifications, and its Vue web interface with status pages.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "docker-latest-warning",
@@ -132,8 +136,10 @@
         "docker"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Release helper that builds the latest-tag Docker image printing a warning to move to a versioned tag."
+      "description": "Release helper that builds the latest-tag Docker image printing a warning to move to a versioned tag.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "kuma-pr",
@@ -150,8 +156,10 @@
         "docker"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Development helper command that starts a container of Uptime Kuma built from a pull request, for testing it."
+      "description": "Development helper command that starts a container of Uptime Kuma built from a pull request, for testing it.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": null,
@@ -167,8 +175,10 @@
         "nodejs"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example script in JavaScript that calls a push monitor URL at an interval."
+      "description": "Example script in JavaScript that calls a push monitor URL at an interval.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": null,
@@ -188,8 +198,10 @@
         "bun"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Example script in TypeScript for Node, Deno and Bun that calls a push monitor URL at an interval."
+      "description": "Example script in TypeScript for Node, Deno and Bun that calls a push monitor URL at an interval.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": null,
@@ -215,28 +227,33 @@
         "docker"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Small Go agent, published as a Docker image, that calls a push monitor URL at a fixed interval."
+      "description": "Small Go agent, published as a Docker image, that calls a push monitor URL at a fixed interval.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "extra/uptime-kuma-push",
       "to": "uptime-kuma",
-      "kind": "http-call",
-      "declared_in": "extra/uptime-kuma-push/uptime-kuma-push.go:34"
+      "kind": "http",
+      "declared_in": "extra/uptime-kuma-push/uptime-kuma-push.go:34",
+      "via": "http-call"
     },
     {
       "from": "extra/push-examples/javascript-fetch",
       "to": "uptime-kuma",
-      "kind": "http-call",
-      "declared_in": "extra/push-examples/javascript-fetch/index.js:6"
+      "kind": "http",
+      "declared_in": "extra/push-examples/javascript-fetch/index.js:6",
+      "via": "http-call"
     },
     {
       "from": "extra/push-examples/typescript-fetch",
       "to": "uptime-kuma",
-      "kind": "http-call",
-      "declared_in": "extra/push-examples/typescript-fetch/index.ts:6"
+      "kind": "http",
+      "declared_in": "extra/push-examples/typescript-fetch/index.ts:6",
+      "via": "http-call"
     }
   ],
   "externals": [

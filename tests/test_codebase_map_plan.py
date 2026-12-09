@@ -348,17 +348,31 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
 
 
 def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_cause_elsewhere(monkeypatch):
-    """The plan's engine is what `container.unavailable` says, never the user's: Daodan's Kiri on Windows, and
-    elsewhere none with the cause and remedy of `NO_KIRI_HERE`; the plan looks for no engine to say it."""
+    """The plan's engine is what `container.unavailable` says, never the user's: Daodan's Kiri on Windows and on
+    Linux as root, and elsewhere none with the cause and remedy; the plan looks for no engine to say it."""
     monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
     policy = {}
+    cases = (
+        ("windows", "nt", "win32", 0),
+        ("linux-root", "posix", "linux", 0),
+        ("linux-user", "posix", "linux", 1000),
+        ("macos", "posix", "darwin", 0),
+    )
     with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")):
         _planning()._policy(None)  # imports plan, egress and project_file first: no Path is made under the patch
-        for system in ("nt", "posix"):
-            with mock.patch.object(container.os, "name", system):  # `_policy` alone: a Path is not made under it
-                policy[system] = _planning()._policy(None)["container"]
+        for label, system, platform_name, euid in cases:
+            with mock.patch.object(container.os, "name", system), \
+                    mock.patch.object(container.sys, "platform", platform_name), \
+                    mock.patch.object(container.os, "geteuid", return_value=euid, create=True):
+                policy[label] = _planning()._policy(None)["container"]
     cause, remedy = container.NO_KIRI_HERE
-    assert policy == {"nt": {"engine": "daodan"}, "posix": {"engine": "off", "cause": cause, "remedy": remedy}}
+    user_cause, user_remedy = container.NO_KIRI_LINUX_USER
+    assert policy == {
+        "windows": {"engine": "daodan"},
+        "linux-root": {"engine": "daodan"},
+        "linux-user": {"engine": "off", "cause": user_cause, "remedy": user_remedy},
+        "macos": {"engine": "off", "cause": cause, "remedy": remedy},
+    }
 
 
 def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shared):
@@ -381,7 +395,10 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     assert all(set(action) >= {"id", "step", "kind", "target", "project_code", "container", "state"}
                for action in planned["actions"])
     assert (actions["read_code:go"]["state"], actions["read_code:go"]["container"]) == ("done", False)
+    assert "needs" not in actions["read_code:go"]
     assert actions["link_calls:scip-go"]["state"] == "pending" and actions["link_calls:scip-go"]["target"]["languages"] == ["go"]
+    assert actions["link_calls:scip-go"]["needs"] == ["read_code:go"]
+    assert actions["run_and_observe:dynamic-record-python"]["needs"] == ["link_calls:scip-python"]
     assert all(not action["project_code"] or action["container"] for action in planned["actions"])
     assert "find_modules" not in actions and "recognize_stack" not in actions  # their fresh records stand for the steps
     assert actions["recognize_stack:stack-analyser"]["state"] in ("done", "failed")
@@ -560,8 +577,11 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen", "variables", "memory"}
+                                              "alternatives", "none_chosen", "variables", "memory", "needs"}
                for action in fixture["actions"])
+    fixture_ids = {action["id"] for action in fixture["actions"]}
+    assert all(isinstance(action["needs"], list) and action["needs"] and set(action["needs"]) <= fixture_ids
+               for action in fixture["actions"] if "needs" in action)
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])

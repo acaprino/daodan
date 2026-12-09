@@ -55,8 +55,10 @@
         "golangci-lint"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "A Fiber REST API template in Go: JWT sign-up, sign-in and token renewal, CRUD of books on PostgreSQL or MySQL, Redis for tokens and a Swagger page."
+      "description": "A Fiber REST API template in Go: JWT sign-up, sign-in and token renewal, CRUD of books on PostgreSQL or MySQL, Redis for tokens and a Swagger page.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [],

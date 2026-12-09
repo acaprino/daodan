@@ -36,18 +36,14 @@
       ],
       "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree.",
       "runnable": false,
-      "type": "library",
-      "description": "Python UI library of modern, themed and scalable widgets built on Tkinter."
+      "description": "Python UI library of modern, themed and scalable widgets built on Tkinter.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [],
   "externals": [
-    {
-      "name": "Tkinter desktop toolkit",
-      "registry": "tkinter",
-      "type": "servizio o API",
-      "declared_in": "customtkinter/windows/ctk_tk.py:1"
-    },
     {
       "name": "Windows display API",
       "type": "servizio o API",
@@ -60,12 +56,6 @@
       "name": "darkdetect appearance provider",
       "type": "servizio o API",
       "declared_in": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:3"
-    },
-    {
-      "name": "Pillow image toolkit",
-      "registry": "pillow",
-      "type": "servizio o API",
-      "declared_in": "customtkinter/windows/widgets/image/ctk_image.py:3"
     }
   ],
   "entry_points": {
@@ -199,18 +189,6 @@
   "routes": [],
   "external_calls": [
     {
-      "to": "Tkinter desktop toolkit",
-      "caller": "customtkinter/windows/ctk_tk.py:170",
-      "at": "customtkinter/windows/ctk_tk.py:170",
-      "what": "Run the Tk event loop"
-    },
-    {
-      "to": "Tkinter desktop toolkit",
-      "caller": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
-      "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
-      "what": "Create a Tk canvas polygon for rounded widget geometry"
-    },
-    {
       "to": "Windows display API",
       "caller": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
       "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
@@ -227,12 +205,6 @@
       "caller": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
       "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
       "what": "Detect dark or light system appearance"
-    },
-    {
-      "to": "Pillow image toolkit",
-      "caller": "customtkinter/windows/widgets/image/ctk_image.py:101",
-      "at": "customtkinter/windows/widgets/image/ctk_image.py:101",
-      "what": "Resize the source and build a Tk photo image"
     }
   ],
   "stores": {

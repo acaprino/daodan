@@ -133,5 +133,37 @@
   "saas-service",
   "framework-per-unit",
   "test-only-framework"
+ ],
+ "units": [
+  {
+   "name": "umami",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@umami/api-client",
+   "kind": "npm-package",
+   "root": "packages/api-client",
+   "manifest": "packages/api-client/package.json",
+   "source_roots": [
+    "packages/api-client"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "@umami/mcp",
+   "kind": "npm-package",
+   "root": "packages/mcp",
+   "manifest": "packages/mcp/package.json",
+   "source_roots": [
+    "packages/mcp"
+   ],
+   "depends_on": []
+  }
  ]
 }

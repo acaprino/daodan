@@ -1,40 +1,33 @@
 """The tests that need a container engine (`DAODAN_<NAME>_SMOKE=1`), on Modal: pytest over the checkout in a VM
-Sandbox. `tests/modal_pytest.py` has no engine, and those tests skip there.
+Sandbox running Daodan's own Kiri as root (`daodan.core.kiri_linux`, Phase B1). `tests/modal_pytest.py` has no VM
+kernel/engine, and those tests skip there.
 
-Stopped: Daodan's engine is only its own Kiri, which runs only on Windows today, and on Linux
-`container.find_engine()` gives the `NO_KIRI_HERE` gap. Until Kiri runs on Linux the harness stops before it starts
-a sandbox, and the smokes run by hand on Windows. The Docker below is what it ran before and is not Daodan's engine.
-
+    modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q"
     modal run tests/modal_engine_pytest.py --smoke CLANG --args "tests/test_codebase_map_indexers_clang.py -k smoke -q"
     modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7 --out report.json" --fetch report.json
 
-Daodan's runs go through `container.find_engine()`: the preparation behind Daodan's proxy on its internal network,
-the execution with no network. The output is streamed and the process exit code is preserved. `--keep-sandbox`
-leaves a successful benchmark's VM available for replay until it is terminated.
+Daodan's runs go through `container.find_engine()` -> `kiri_linux.start()` (no Docker or Podman is installed): the
+preparation behind Daodan's proxy on its internal network, the execution with no network. The output is streamed and
+the process exit code is preserved. `--keep-sandbox` leaves a successful benchmark's VM available for replay until it
+is terminated.
 """
 from __future__ import annotations
 
 import inspect
 import json
 import shlex
-import time
 from pathlib import Path
 
 import modal
 
 REPO = Path(__file__).resolve().parents[1]
-DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"
 REMOTE = "/repo"
-# Daodan's engine is only its own Kiri, which does not run on Linux yet (docs/backlog.md, «Kiri di Daodan su ogni
-# sistema operativo»): a Docker started here would not be Daodan's engine, so no sandbox starts until it does.
-STOPPED = "Daodan's Kiri does not run on Linux yet, and Daodan never uses Docker: no sandbox is started"
 
 image = (modal.Image.debian_slim(python_version="3.13")
-         .apt_install("ca-certificates", "curl", "iptables", "xz-utils", "procps", "git")
+         .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
+                      "procps", "kmod", "util-linux", "xz-utils", "git")
          .pip_install("pytest", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
-                      "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0")
-         .run_commands(f"curl -fsSL {DOCKER} -o /tmp/d.tgz && mkdir -p /opt/docker && "
-                       "tar -xzf /tmp/d.tgz -C /opt/docker --strip-components=1"))
+                      "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0"))
 if (REPO / "AGENTS.md").is_file():
     for folder in ("daodan", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
@@ -45,7 +38,6 @@ app = modal.App("daodan-engine-tests", image=image)
 @app.local_entrypoint()
 def main(args: str = "", smoke: str = "", report: str = "", command: str = "", fetch: str = "",
          keep_sandbox: bool = False):
-    raise SystemExit(STOPPED)
     if command and (args or smoke or report):
         raise SystemExit("--command runs independently of the pytest arguments")
     if not command and not smoke:
@@ -64,17 +56,14 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
     results = []
     retained = False
     try:
-        box.exec("sh", "-c", "PATH=/opt/docker:$PATH nohup dockerd > /tmp/dockerd.log 2>&1 &")
-        for _ in range(90):
-            if box.exec("/opt/docker/docker", "info", timeout=30).wait() == 0:
-                break
-            time.sleep(1)
         argv = (shlex.split(command) if command
                 else ["python", "-B", "-m", "pytest", "-p", "no:cacheprovider", "-s", *shlex.split(args)])
         flags = [f"DAODAN_{smoke.upper()}_SMOKE=1"] if smoke else []
         print("$", shlex.join(argv), flush=True)
-        process = box.exec("env", "PATH=/opt/docker:/usr/local/bin:/usr/bin:/bin", *flags,
-                           *argv, workdir=REMOTE, timeout=3300)
+        process = box.exec(
+            "env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
+            f"PYTHONPATH={REMOTE}", *flags, *argv, workdir=REMOTE, timeout=3300,
+        )
         pending = ""
         for chunk in process.stdout:
             print(chunk, end="", flush=True)
@@ -84,7 +73,9 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
                     if line.startswith("BUILD_TOOL_RESULT "):
                         results.append(json.loads(line.removeprefix("BUILD_TOOL_RESULT ")))
         code = process.wait()
-        print(process.stderr.read()[-3000:], flush=True)
+        err = process.stderr.read()[-3000:]
+        if err:
+            print(err, flush=True)
         if fetch:
             target = Path(fetch)
             target.parent.mkdir(parents=True, exist_ok=True)

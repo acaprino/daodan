@@ -131,13 +131,15 @@ def env_examples(context) -> list[dict]:
     (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None where two examples are beside
     it: which one is the project's choice."""
     from daodan import secrets
+    from daodan.core import file_inventory
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
     store = getattr(context, "store", None)
     if not callable(read_text) or store is None:
         return []
-    named = {str(entry.get("path") or "") for entry in store.get("excluded") or () if entry.get("why") == "forbidden"}
+    root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
+    named = set(file_inventory.forbidden_paths(store, root))
     held = sorted(rel for rel in {*named, *(getattr(inventory, "files", None) or ())}
                   if secrets.is_env_file(posixpath.basename(rel)))
     present = set(held)

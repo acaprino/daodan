@@ -44,8 +44,12 @@
         "sqlite"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "The macOS feed reader app (RSS, Atom, JSON Feed), an AppKit application with AppleScript support and Sparkle updates."
+      "description": "The macOS feed reader app (RSS, Atom, JSON Feed), an AppKit application with AppleScript support and Sparkle updates.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "NetNewsWireTests",
@@ -71,8 +75,10 @@
         "applescript"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "XCTest bundle of the macOS app: article rendering, formatting, timeline layout, sharing, theme and AppleScript tests."
+      "description": "XCTest bundle of the macOS app: article rendering, formatting, timeline layout, sharing, theme and AppleScript tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "NetNewsWire-iOS",
@@ -116,8 +122,12 @@
         "sqlite"
       ],
       "runnable": true,
-      "type": "ios",
-      "description": "The iOS feed reader app, a UIKit application with background refresh, App Intents and embedded Share and Widget extensions."
+      "description": "The iOS feed reader app, a UIKit application with background refresh, App Intents and embedded Share and Widget extensions.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "NetNewsWire-iOSTests",
@@ -141,8 +151,10 @@
         "uikit"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Swift Testing bundle of the iOS app: activity item sources, defaults migration and label sizing."
+      "description": "Swift Testing bundle of the iOS app: activity item sources, defaults migration and label sizing.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "Subscribe to Feed",
@@ -166,8 +178,10 @@
         "safariservices"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Safari app extension of the macOS app that subscribes to the feed of the current page."
+      "description": "Safari app extension of the macOS app that subscribes to the feed of the current page.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "NetNewsWire Share Extension",
@@ -192,8 +206,10 @@
         "appkit"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "macOS Share extension that adds a shared page's feed to an account of NetNewsWire."
+      "description": "macOS Share extension that adds a shared page's feed to an account of NetNewsWire.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "NetNewsWire iOS Share Extension",
@@ -218,8 +234,10 @@
         "uikit"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "iOS Share extension that adds a shared page's feed to an account and folder of NetNewsWire."
+      "description": "iOS Share extension that adds a shared page's feed to an account and folder of NetNewsWire.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "NetNewsWire iOS Widget Extension",
@@ -245,8 +263,10 @@
         "swiftui"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "WidgetKit extension of the iOS app that shows unread, today and starred articles on the home screen."
+      "description": "WidgetKit extension of the iOS app that shows unread, today and starred articles on the home screen.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "Account",
@@ -274,8 +294,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Accounts, feeds and folders, with the sync delegates for local, CloudKit, Feedbin, Feedly, NewsBlur and Reader-compatible services."
+      "description": "Accounts, feeds and folders, with the sync delegates for local, CloudKit, Feedbin, Feedly, NewsBlur and Reader-compatible services.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ActivityLog",
@@ -299,8 +321,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Records the app's activities (kind, owner, state, data size) for display."
+      "description": "Records the app's activities (kind, owner, state, data size) for display.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Articles",
@@ -324,8 +348,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The article model: Article, ArticleStatus, Author and Attachment."
+      "description": "The article model: Article, ArticleStatus, Author and Attachment.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ArticlesDatabase",
@@ -351,8 +377,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SQLite store of articles, statuses, authors and full-text search for an account."
+      "description": "SQLite store of articles, statuses, authors and full-text search for an account.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "CloudKitSync",
@@ -377,8 +405,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "CloudKit zone operations, error handling and logging shared by iCloud sync."
+      "description": "CloudKit zone operations, error handling and logging shared by iCloud sync.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "ErrorLog",
@@ -403,8 +433,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SQLite-backed log of the errors the app shows to the user."
+      "description": "SQLite-backed log of the errors the app shows to the user.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "FeedFinder",
@@ -428,8 +460,10 @@
         "xctest"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Finds the feeds of a web page from its URL and HTML."
+      "description": "Finds the feeds of a web page from its URL and HTML.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "HTMLMetadata",
@@ -453,8 +487,10 @@
         "sqlite"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Downloads and caches in SQLite the HTML metadata of web pages."
+      "description": "Downloads and caches in SQLite the HTML metadata of web pages.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Images",
@@ -479,8 +515,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Downloads and caches favicons, feed icons, author avatars and article thumbnails."
+      "description": "Downloads and caches favicons, feed icons, author avatars and article thumbnails.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "NewsBlur",
@@ -505,8 +543,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Client of the NewsBlur API and its models."
+      "description": "Client of the NewsBlur API and its models.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "RSCore",
@@ -533,8 +573,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Shared Foundation, AppKit and UIKit utilities used by every other module."
+      "description": "Shared Foundation, AppKit and UIKit utilities used by every other module.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "RSDatabase",
@@ -562,8 +604,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SQLite database queue and table helpers on top of FMDB."
+      "description": "SQLite database queue and table helpers on top of FMDB.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "RSParser",
@@ -593,8 +637,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Parsers for RSS, Atom, JSON Feed, OPML and HTML metadata."
+      "description": "Parsers for RSS, Atom, JSON Feed, OPML and HTML metadata.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "RSTree",
@@ -617,8 +663,10 @@
         "swiftpm"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Tree of nodes and a tree controller for outline views such as the sidebar."
+      "description": "Tree of nodes and a tree controller for outline views such as the sidebar.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "RSWeb",
@@ -643,8 +691,10 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "HTTP downloading with conditional GET, caching and rate-limit handling."
+      "description": "HTTP downloading with conditional GET, caching and rate-limit handling.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "Secrets",
@@ -669,8 +719,10 @@
         "gyb"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Credentials in the keychain and the service API keys generated at build time from a GYB template."
+      "description": "Credentials in the keychain and the service API keys generated at build time from a GYB template.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "SyncDatabase",
@@ -695,574 +747,670 @@
         "swift-testing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SQLite store of the article statuses that wait to be sent to a sync service."
+      "description": "SQLite store of the article statuses that wait to be sent to a sync service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "NetNewsWire",
       "to": "Subscribe to Feed",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1235"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1235",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "NetNewsWire Share Extension",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1220"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1220",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWireTests",
       "to": "NetNewsWire",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1240"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1240",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "NetNewsWire iOS Share Extension",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1225"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1225",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "NetNewsWire iOS Widget Extension",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1215"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1215",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWire-iOSTests",
       "to": "NetNewsWire-iOS",
-      "kind": "xcode-target-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1230"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:1230",
+      "via": "xcode-target-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "Account",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:817"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:817",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "ErrorLog",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:818"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:818",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "Secrets",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:819"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:819",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "Articles",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:822"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:822",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "ArticlesDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:823"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:823",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "SyncDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:824"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:824",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "RSWeb",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:826"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:826",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "HTMLMetadata",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:827"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:827",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "ActivityLog",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:828"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:828",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "Images",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:829"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:829",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "RSParser",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:830"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:830",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "RSCore",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:831"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:831",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "RSTree",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:833"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:833",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire",
       "to": "RSDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:834"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:834",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "Account",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:772"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:772",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "ErrorLog",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:773"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:773",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "Articles",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:774"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:774",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "ArticlesDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:775"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:775",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "Secrets",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:776"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:776",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "SyncDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:777"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:777",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "RSWeb",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:779"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:779",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "HTMLMetadata",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:780"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:780",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "ActivityLog",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:781"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:781",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "Images",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:782"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:782",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "RSParser",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:783"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:783",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "RSCore",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:784"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:784",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "RSTree",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:785"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:785",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire-iOS",
       "to": "RSDatabase",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:786"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:786",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire Share Extension",
       "to": "Account",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:682"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:682",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire Share Extension",
       "to": "RSCore",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:683"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:683",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire iOS Share Extension",
       "to": "Account",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:705"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:705",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire iOS Share Extension",
       "to": "RSCore",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:706"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:706",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire iOS Share Extension",
       "to": "RSTree",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:707"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:707",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire iOS Share Extension",
       "to": "Images",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:708"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:708",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWire iOS Widget Extension",
       "to": "RSWeb",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:661"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:661",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWireTests",
       "to": "Articles",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:860"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:860",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWireTests",
       "to": "RSCore",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:861"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:861",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "NetNewsWireTests",
       "to": "RSParser",
-      "kind": "xcode-local-package-dependency",
-      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:862"
+      "kind": "project-reference",
+      "declared_in": "NetNewsWire.xcodeproj/project.pbxproj:862",
+      "via": "xcode-local-package-dependency"
     },
     {
       "from": "Account",
       "to": "ActivityLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "Articles",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "ArticlesDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "CloudKitSync",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "FeedFinder",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:18"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:18",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "Secrets",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:19"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:19",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "ErrorLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:20"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:20",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "SyncDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:21"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:21",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "RSWeb",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:22"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:22",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:23"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:23",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:24"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:24",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:25"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:25",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Account",
       "to": "NewsBlur",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Account/Package.swift:26"
+      "kind": "project-reference",
+      "declared_in": "Modules/Account/Package.swift:26",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Articles",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Articles/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/Articles/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ArticlesDatabase",
       "to": "Articles",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ArticlesDatabase/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/ArticlesDatabase/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ArticlesDatabase",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ArticlesDatabase/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/ArticlesDatabase/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ArticlesDatabase",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ArticlesDatabase/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/ArticlesDatabase/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ArticlesDatabase",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ArticlesDatabase/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/ArticlesDatabase/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "CloudKitSync",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/CloudKitSync/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/CloudKitSync/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ErrorLog",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ErrorLog/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/ErrorLog/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "ErrorLog",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/ErrorLog/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/ErrorLog/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "FeedFinder",
       "to": "RSWeb",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/FeedFinder/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/FeedFinder/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "FeedFinder",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/FeedFinder/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/FeedFinder/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "FeedFinder",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/FeedFinder/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/FeedFinder/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "FeedFinder",
       "to": "ActivityLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/FeedFinder/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/FeedFinder/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "HTMLMetadata",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/HTMLMetadata/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/HTMLMetadata/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "HTMLMetadata",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/HTMLMetadata/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/HTMLMetadata/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "HTMLMetadata",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/HTMLMetadata/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/HTMLMetadata/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "HTMLMetadata",
       "to": "RSWeb",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/HTMLMetadata/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/HTMLMetadata/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "HTMLMetadata",
       "to": "ActivityLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/HTMLMetadata/Package.swift:18"
+      "kind": "project-reference",
+      "declared_in": "Modules/HTMLMetadata/Package.swift:18",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "RSWeb",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "Account",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:18"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:18",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "Articles",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:19"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:19",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "HTMLMetadata",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:20"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:20",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Images",
       "to": "ActivityLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Images/Package.swift:21"
+      "kind": "project-reference",
+      "declared_in": "Modules/Images/Package.swift:21",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "NewsBlur",
       "to": "Secrets",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/NewsBlur/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/NewsBlur/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "NewsBlur",
       "to": "RSWeb",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/NewsBlur/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/NewsBlur/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "NewsBlur",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/NewsBlur/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/NewsBlur/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "NewsBlur",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/NewsBlur/Package.swift:17"
+      "kind": "project-reference",
+      "declared_in": "Modules/NewsBlur/Package.swift:17",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "RSParser",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/RSParser/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/RSParser/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "RSWeb",
       "to": "RSParser",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/RSWeb/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/RSWeb/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "RSWeb",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/RSWeb/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/RSWeb/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Secrets",
       "to": "ErrorLog",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Secrets/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/Secrets/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "Secrets",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/Secrets/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/Secrets/Package.swift:16",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "SyncDatabase",
       "to": "Articles",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/SyncDatabase/Package.swift:14"
+      "kind": "project-reference",
+      "declared_in": "Modules/SyncDatabase/Package.swift:14",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "SyncDatabase",
       "to": "RSCore",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/SyncDatabase/Package.swift:15"
+      "kind": "project-reference",
+      "declared_in": "Modules/SyncDatabase/Package.swift:15",
+      "via": "swift-package-path-dependency"
     },
     {
       "from": "SyncDatabase",
       "to": "RSDatabase",
-      "kind": "swift-package-path-dependency",
-      "declared_in": "Modules/SyncDatabase/Package.swift:16"
+      "kind": "project-reference",
+      "declared_in": "Modules/SyncDatabase/Package.swift:16",
+      "via": "swift-package-path-dependency"
     }
   ],
   "externals": [

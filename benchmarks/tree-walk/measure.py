@@ -23,7 +23,7 @@ SUFFIXES = {"c": (".c", ".h"), "cpp": (".cc", ".cpp", ".h"), "kotlin": (".kt",),
 FUNCTIONS = ("function_declaration", "function_expression", "arrow_function", "method_definition",
              "generator_function", "generator_function_declaration")
 COMMENTS = ("comment", "line_comment", "block_comment", "multiline_comment")
-# The picks of the walks that `docs/modules/README.md` lists as "every node, pick by type".
+# The picks of the walks that `docs/architecture/README.md` lists as "every node, pick by type".
 PICKS = {
     "c": {"calls (dynamic/callgrind.py)": ("call_expression",),
           "macros (languages/semantic.py)": ("preproc_function_def",), "comments": COMMENTS},

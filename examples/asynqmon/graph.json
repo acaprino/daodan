@@ -59,8 +59,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Go HTTP server and embeddable handler that serves the Asynq monitoring console and its API over Redis task queues, with an optional Prometheus metrics exporter."
+      "description": "Go HTTP server and embeddable handler that serves the Asynq monitoring console and its API over Redis task queues, with an optional Prometheus metrics exporter.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "ui",
@@ -116,15 +120,19 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The React and TypeScript single-page console of Asynqmon for queues, tasks, servers and metrics."
+      "description": "The React and TypeScript single-page console of Asynqmon for queues, tasks, servers and metrics.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "ui",
       "to": "github.com/hibiken/asynqmon",
-      "kind": "static-asset",
+      "kind": "assets",
       "at": "handler.go:99",
       "via": "react-scripts build writes ui/build, which the Go package embeds with go:embed and serves through uiAssetsHandler",
       "declared_in": [
@@ -137,7 +145,7 @@
     {
       "from": "ui",
       "to": "github.com/hibiken/asynqmon",
-      "kind": "http-api",
+      "kind": "http",
       "at": "ui/src/api.ts:7",
       "via": "axios calls to ROOT_PATH/api in production and to http://localhost:8080 plus ROOT_PATH/api in development",
       "declared_in": [

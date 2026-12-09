@@ -68,6 +68,7 @@ failure. Severity follows blocked actions or incorrect displayed behavior, not
 the mere existence of a stale measurement.
 
 Static focus/keyboard semantics and CSS entry barriers belong to accessibility;
+semantic alignment of backend state with UI labels and actions to ui-coherence;
 browser/OS support constraints to platform; rendering cost to React/performance;
 task/resource cleanup to resource lifecycle. Preserve related evidence as notes.
 

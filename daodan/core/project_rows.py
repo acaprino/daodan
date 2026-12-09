@@ -12,6 +12,7 @@ import json
 import uuid
 from pathlib import Path
 
+from daodan.core.module_taxonomy import from_legacy_type
 from daodan.core.project_file import REFERENCES
 
 __all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "to_envelope", "tree_sha256"]
@@ -25,6 +26,7 @@ POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
 DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
+MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
 STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
 RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition")
@@ -85,7 +87,9 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                                 "abstraction": "concreto" if entity.get("concrete", True) else "astratto",
                                 "catalog_id": catalog,
                                 "attributes": {"identity": identity,
-                                               **{key: entity[key] for key in DESCRIPTIVE if entity.get(key) not in (None, "", [])}}}})
+                                               **{key: entity[key] for key in DESCRIPTIVE if entity.get(key) not in (None, "", [])},
+                                               **{key: entity[key] for key in MODULE_CLASSIFICATION
+                                                  if key in entity and entity[key] is not None}}}})
     for relation in envelope["relations"]:
         if relation["kind"] == "contains" and parents.get(relation["target"]) == relation["source"]:
             continue  # the parent says it
@@ -468,6 +472,27 @@ def to_envelope(db) -> dict:
         for extra in ("languages", "technologies", "libraries"):
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
+        if species == "modulo":
+            cat = attrs.get("module_category") if attrs.get("module_category") is not None else attrs.get("category")
+            mkind = attrs.get("module_kind") if attrs.get("module_kind") is not None else attrs.get("kind")
+            surfs = attrs.get("surfaces")
+            run = attrs.get("runnable")
+            if cat is None and mkind is None and isinstance(attrs.get("type"), str):
+                legacy = from_legacy_type(attrs["type"])
+                if legacy is not None:
+                    cat, mkind = legacy["category"], legacy["kind"]
+                    if surfs is None:
+                        surfs = legacy["surfaces"]
+                    if not isinstance(run, bool):
+                        run = legacy["runnable"]
+            if cat is not None:
+                entity["module_category"] = cat
+            if mkind is not None:
+                entity["module_kind"] = mkind
+            if isinstance(surfs, list):
+                entity["surfaces"] = list(surfs)
+            if isinstance(run, bool):
+                entity["runnable"] = run
         if row["provenance"] == "manual":
             entity["manual"] = True
         if oid in base_names and base_names[oid] != f["name"]:

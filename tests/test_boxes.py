@@ -240,15 +240,18 @@ def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monk
                          {"id": "web@.", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]},
                          {"id": "web@.+", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]}]}
     assert box.entries(tmp_path / "manifest.sqlite", graph) == {
-        "app @app": ["app/src/main.rs:1 bin"], "app @app/android": ["app/android/build.gradle apk"]}
+        "app@app": ["app/src/main.rs:1 bin"], "app@app/android": ["app/android/build.gradle apk"]}
     asked = {**given(modules=()), "modules": [{"name": "app", "root": "app"}, {"name": "app", "root": "app/android"}],
-             "evidence": {"app @app/android": {"package.json": len(PACKAGE)}}}
-    assert box.header(asked, "app @app/android").startswith("UNIT: app @app/android\nroot=app/android")
+             "evidence": {"app@app/android": {"package.json": len(PACKAGE)}}}
+    assert box.header(asked, "app@app/android").startswith("UNIT: app@app/android\nroot=app/android")
     there = box.Project(frozenset({"package.json"}), frozenset({"."}), {"package.json": PACKAGE}.get)
     output = box.asked(asked, lambda system, schema, text: {"files": ["package.json"]} if schema == box.PICKED
                        else answer(command()), there)
-    assert [one["unit"] for one in output["commands"]] == ["app @app/android"]  # the call's unit
+    assert [one["unit"] for one in output["commands"]] == ["app@app/android"]  # the call's unit
     assert box.check(asked, output, there)[0]["commands"] == output["commands"]
+    # Cross-ecosystem same-root disambiguation via module_taxonomy.unit_key
+    cross = [{"name": "app", "root": ".", "tool": "cargo"}, {"name": "app", "root": ".", "tool": "npm"}]
+    assert [box.unit(m, cross) for m in cross] == ["app@.@cargo", "app@.@npm"]
 
 
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
@@ -438,3 +441,32 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     offered = dynamic._proposed(manifest, {})
     assert offered["starts"] == box.merged({}, record)["starts"] and len(offered["starts"]) == 2
     assert offered["starts"][0]["grade"] == "proposto"
+
+
+def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(tmp_path):
+    """Same-root cross-ecosystem modules (`ecosystems` from `module_derive`) get distinct unit_keys in `_units`,
+    `header()` matches them cleanly, and `commands.VERSION == 5` invalidates/drops v4 records."""
+    graph = {"modules": [
+        {"id": "m-php", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["composer.json"],
+         "ecosystems": ["composer"], "toolchains": [{"tool": "php"}]},
+        {"id": "m-js", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["package.json"],
+         "ecosystems": ["npm"], "toolchains": [{"tool": "node"}]},
+    ]}
+    units = box._units(graph)
+    assert units == {"m-php": "demo@.@composer", "m-js": "demo@.@npm"}
+    mods = box._modules(graph)
+    assert {m["tool"] for m in mods} == {"composer", "npm"}
+    asked = {"schema": box.INPUT, "modules": mods, "found": {}, "entries": {}, "evidence": {},
+             "evidence_partial": None}
+    hdr = box.header(asked, "demo@.@composer")
+    assert hdr.startswith("UNIT: demo@.@composer\nroot=.")
+    assert "UNIT: the whole system" not in hdr
+
+    assert box.VERSION == 5
+    manifest = tmp_path / "manifest.sqlite"
+    manifest.write_bytes(b"")
+    old = {"schema": boxes.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
+           "output": {"commands": [], "gaps": []}, "gaps": [], "digest": "stale"}
+    box.path(manifest).write_text(json.dumps(old), encoding="utf-8")
+    assert box.recorded(manifest)["state"] == "missing"
+    assert box.state(manifest, environment={}) == "missing"

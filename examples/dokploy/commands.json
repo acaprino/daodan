@@ -6,7 +6,7 @@
   "commands": [
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -56,7 +56,7 @@
     },
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -144,7 +144,7 @@
     },
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -174,7 +174,7 @@
     },
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -208,7 +208,7 @@
     },
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "vitest",
@@ -229,7 +229,7 @@
     },
     {
       "kind": "tests",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "vitest",
@@ -280,9 +280,9 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/api",
         "@dokploy/schedules",
         "@dokploy/server"
@@ -324,9 +324,9 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/api",
         "@dokploy/schedules",
         "@dokploy/server"
@@ -376,10 +376,10 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "root": ".",
       "argv": [
@@ -412,7 +412,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
         "@dokploy/server",
         "@dokploy/schedules"
@@ -448,7 +448,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
         "@dokploy/server",
         "@dokploy/api"
@@ -484,9 +484,9 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/api",
         "@dokploy/schedules",
         "@dokploy/server"
@@ -510,7 +510,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -541,7 +541,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "targets": [
         "@dokploy/server"
       ],
@@ -562,7 +562,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -579,7 +579,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -608,7 +608,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "pnpm",
@@ -638,7 +638,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -664,7 +664,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -695,7 +695,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "node",
@@ -730,7 +730,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "node",
@@ -764,7 +764,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -789,7 +789,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "drizzle-kit",
@@ -807,7 +807,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "drizzle-kit",
@@ -825,7 +825,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "drizzle-kit",
@@ -843,7 +843,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "drizzle-kit",
@@ -869,7 +869,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -897,7 +897,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -914,7 +914,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -932,7 +932,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -1070,7 +1070,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1095,7 +1095,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1129,7 +1129,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1155,7 +1155,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1172,7 +1172,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1192,7 +1192,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1212,7 +1212,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1236,7 +1236,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1267,7 +1267,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1298,7 +1298,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1329,7 +1329,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "root": ".",
       "argv": [
         "./apps/dokploy/docker/build.sh",
@@ -1352,7 +1352,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "pnpm",
@@ -1379,7 +1379,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "tsx",
@@ -1395,7 +1395,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "next",
@@ -1412,7 +1412,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "./docker/build.sh"
@@ -1434,7 +1434,7 @@
     },
     {
       "kind": "builds",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "./docker/build.sh",
@@ -1642,7 +1642,7 @@
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": null,
       "interface": "Web application",
       "root": ".",
       "argv": [
@@ -1709,11 +1709,12 @@
         ]
       },
       "what": "Root wrapper starting the Dokploy Next.js and custom HTTP/WebSocket development server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": null,
       "interface": "Web application",
       "root": ".",
       "argv": [
@@ -1756,11 +1757,12 @@
         ]
       },
       "what": "Root wrapper running migrations and starting the built Dokploy production server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "whole_system": true
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
@@ -1805,7 +1807,7 @@
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
@@ -1850,7 +1852,7 @@
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
@@ -1883,7 +1885,7 @@
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
@@ -1922,7 +1924,7 @@
     },
     {
       "kind": "starts",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "root": "apps/dokploy",
       "argv": [
         "drizzle-kit",
@@ -2336,7 +2338,7 @@
     },
     {
       "kind": "debug",
-      "unit": "dokploy",
+      "unit": "dokploy@apps/dokploy",
       "interface": "Web application",
       "root": "apps/dokploy",
       "argv": [
@@ -2485,7 +2487,7 @@
       "name": "DATABASE_URL",
       "secret": true,
       "units": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/server",
         "@dokploy/api",
         "@dokploy/schedules"
@@ -2514,7 +2516,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts",
@@ -2595,7 +2597,7 @@
       "name": "POSTGRES_WAIT_TIMEOUT",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "prepares"
@@ -2610,7 +2612,7 @@
       "name": "POSTGRES_WAIT_RETRY",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "prepares"
@@ -2625,7 +2627,7 @@
       "name": "PORT",
       "secret": false,
       "units": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/api",
         "@dokploy/schedules"
       ],
@@ -2663,7 +2665,7 @@
       "name": "HOST",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2678,7 +2680,7 @@
       "name": "NODE_ENV",
       "secret": false,
       "units": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/server",
         "@dokploy/api",
         "@dokploy/schedules"
@@ -2712,7 +2714,7 @@
       "name": "TURBOPACK",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2728,7 +2730,7 @@
       "name": "IS_CLOUD",
       "secret": false,
       "units": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/server"
       ],
       "used_for": [
@@ -2747,7 +2749,7 @@
       "secret": true,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2763,7 +2765,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2780,7 +2782,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2797,7 +2799,7 @@
       "secret": true,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2814,7 +2816,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2830,7 +2832,7 @@
       "name": "OLD_SECRET",
       "secret": true,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "prepares"
@@ -2846,7 +2848,7 @@
       "name": "NEW_SECRET",
       "secret": true,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "prepares"
@@ -2862,7 +2864,7 @@
       "name": "API_KEY",
       "secret": true,
       "units": [
-        "dokploy",
+        "dokploy@.",
         "@dokploy/api",
         "@dokploy/schedules"
       ],
@@ -2884,7 +2886,7 @@
       "name": "SERVER_URL",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -2900,7 +2902,7 @@
       "name": "JOBS_URL",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3003,7 +3005,7 @@
       "name": "VITEST_REAL",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "tests"
@@ -3154,7 +3156,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts",
@@ -3172,7 +3174,7 @@
       "secret": true,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts",
@@ -3190,7 +3192,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts",
@@ -3208,7 +3210,7 @@
       "secret": true,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts",
@@ -3225,7 +3227,7 @@
       "name": "STRIPE_SECRET_KEY",
       "secret": true,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3244,7 +3246,7 @@
       "name": "STRIPE_WEBHOOK_SECRET",
       "secret": true,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3260,7 +3262,7 @@
       "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "builds",
@@ -3288,7 +3290,7 @@
       "name": "SITE_URL",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3305,7 +3307,7 @@
       "secret": true,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3371,7 +3373,7 @@
       "name": "CLOUD_SERVER_HOBBY_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3393,7 +3395,7 @@
       "name": "CLOUD_SERVER_STARTER_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3415,7 +3417,7 @@
       "name": "CLOUD_SERVER_PRO_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3437,7 +3439,7 @@
       "name": "CLOUD_SERVER_BUSINESS_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3604,7 +3606,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3654,7 +3656,7 @@
       "name": "NEXT_PUBLIC_METRICS_URL",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "builds",
@@ -3670,7 +3672,7 @@
       "name": "NEXT_PUBLIC_METRICS_TOKEN",
       "secret": true,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "builds",
@@ -3776,7 +3778,7 @@
       "name": "BASE_PRICE_MONTHLY_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3792,7 +3794,7 @@
       "name": "BASE_ANNUAL_MONTHLY_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3808,7 +3810,7 @@
       "name": "PRODUCT_MONTHLY_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3824,7 +3826,7 @@
       "name": "PRODUCT_ANNUAL_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3840,7 +3842,7 @@
       "name": "HOBBY_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3856,7 +3858,7 @@
       "name": "HOBBY_PRICE_MONTHLY_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3872,7 +3874,7 @@
       "name": "HOBBY_PRICE_ANNUAL_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3888,7 +3890,7 @@
       "name": "STARTUP_PRODUCT_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3904,7 +3906,7 @@
       "name": "STARTUP_BASE_PRICE_MONTHLY_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3923,7 +3925,7 @@
       "name": "STARTUP_BASE_PRICE_ANNUAL_ID",
       "secret": false,
       "units": [
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3943,7 +3945,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3960,7 +3962,7 @@
       "secret": false,
       "units": [
         "@dokploy/server",
-        "dokploy"
+        "dokploy@."
       ],
       "used_for": [
         "starts"
@@ -3976,7 +3978,7 @@
   "logins": [
     {
       "interface": "Web application",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "method": "form",
       "at": "apps/dokploy/pages/index.tsx:118",
       "has": "authClient.signIn.email",
@@ -3998,7 +4000,7 @@
     },
     {
       "interface": "Web application",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "method": "external provider",
       "external": "GitHub",
       "at": "apps/dokploy/pages/index.tsx:17",
@@ -4019,7 +4021,7 @@
     },
     {
       "interface": "Web application",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "method": "external provider",
       "external": "Google",
       "at": "apps/dokploy/pages/index.tsx:18",
@@ -4040,7 +4042,7 @@
     },
     {
       "interface": null,
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "method": "api key",
       "at": "apps/dokploy/pages/api/[...trpc].ts:6",
       "has": "validateRequest",
@@ -4147,7 +4149,7 @@
     },
     {
       "class": "no_ui_tests",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Web application has no browser E2E test suite",
       "why": "No Playwright or Cypress tests exist; .github/workflows/upgrade-integration-test.yml exercises endpoints with curl only."
     },
@@ -4159,7 +4161,7 @@
     },
     {
       "class": "port_not_declared",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Port of drizzle-kit studio (apps/dokploy/package.json:20)",
       "why": "No file in the repository specifies the Drizzle Studio listening port."
     },
@@ -4183,19 +4185,19 @@
     },
     {
       "class": "secret_in_source",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Hardcoded test passwords in .github/workflows/upgrade-integration-test.yml:182, 239, 252",
       "why": "Workflow script sends literal credentials to ephemeral CI instances; values were never copied."
     },
     {
       "class": "external_account_required",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Cloud and third-party integration flows require real external accounts and keys",
       "why": "Stripe, DigitalOcean, GitHub/Google OAuth, Inngest Cloud, SMTP/Resend, S3, AI, DNS, Vault, and Telemetry integrations need external credentials."
     },
     {
       "class": "other_kind",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Lint, format, typecheck, release, and admin CLI scripts: biome check (package.json:21-23), tsc --noEmit (package.json:19, apps/dokploy/package.json:32), reset-password, reset-2fa, transfer-ownership, migrate-auth-secret, reset-onboarding, docker:push, docker:push:canary, version (apps/dokploy/package.json:15-18, 29-31, 36-39, 43), and CI release/hotfix/sync workflows",
       "why": "Maintenance, linting, typechecking, and release scripts are outside the five command kinds."
     },
@@ -4219,13 +4221,13 @@
     },
     {
       "class": "outside_repository",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Production installer script (https://dokploy.com/install.sh) and downstream sync repositories (Dokploy/website, Dokploy/mcp, Dokploy/cli, Dokploy/sdk)",
       "why": "Referenced by .github/workflows/dokploy.yml, sync-openapi-docs.yml, and upgrade-integration-test.yml but hosted outside this checkout."
     },
     {
       "class": "not_established",
-      "unit": "dokploy",
+      "unit": "dokploy@.",
       "what": "Declared scripts db:seed (apps/dokploy/package.json:33 -> ./server/db/seed.ts) and manual-migration:run (apps/dokploy/package.json:23 -> migrate.ts) point to missing files",
       "why": "apps/dokploy/server/db/seed.ts and apps/dokploy/migrate.ts do not exist at this commit."
     }

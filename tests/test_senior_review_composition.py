@@ -14,6 +14,7 @@ per planned reviewer and splits each default-scope job into groups under a byte 
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "daodan/review"  # the catalog, its roles and contracts
+TAXONOMY_ROOT = REPO_ROOT / "plugins/senior-review/skills/defect-taxonomy/references"
 SCRIPTS = REPO_ROOT / "daodan/core"
 
 from daodan.core import composition  # noqa: E402
@@ -45,7 +47,7 @@ class CatalogTest(unittest.TestCase):
     def test_catalog_matches_catalog_toml_and_feeds_review_roster(self):
         catalog = composition.load_catalog(PLUGIN_ROOT)
         entries = {row["id"]: row for row in catalog["entries"]}
-        self.assertEqual(len(entries), 77)
+        self.assertEqual(len(entries), 78)
         self.assertEqual(entries["senior-review:accessibility-auditor"]["members"],
                          ["senior-review:accessible-navigation-auditor", "senior-review:accessible-perception-auditor"])
         self.assertEqual(entries["senior-review:authorization-auditor"]["file"], "roles/authorization-auditor.md")
@@ -57,6 +59,18 @@ class CatalogTest(unittest.TestCase):
             {"changed": []}, [])
         self.assertEqual([o["specialist_id"] for o in obligations],
                          ["senior-review:accessible-navigation-auditor", "senior-review:accessible-perception-auditor"])
+
+    def test_roles_and_taxonomy_references_have_no_orphans(self):
+        catalog = composition.load_catalog(PLUGIN_ROOT)
+        role_files = {row["file"] for row in catalog["entries"] if row["kind"] == "role"}
+        disk_roles = {f"roles/{path.name}" for path in (PLUGIN_ROOT / "roles").glob("*.md")}
+        self.assertEqual(disk_roles, role_files)
+        referenced = set()
+        for rel in sorted(role_files):
+            text = (PLUGIN_ROOT / rel).read_text(encoding="utf-8")
+            referenced.update(re.findall(r"defect-taxonomy/references/([a-z0-9-]+\.md)", text))
+        taxonomy_files = {path.name for path in TAXONOMY_ROOT.glob("*.md")}
+        self.assertEqual(referenced, taxonomy_files)
 
 
 class BindTest(unittest.TestCase):
@@ -252,7 +266,7 @@ class CliTest(unittest.TestCase):
             cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
                                  cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
-            self.assertEqual(json.loads(cat.stdout)["entries"], 77)
+            self.assertEqual(json.loads(cat.stdout)["entries"], 78)
 
 
 CODE = "senior-review:code-auditor"
@@ -368,6 +382,12 @@ class CoverageBindTest(CoverageCase):
                           "docs/d.md": "not-applicable", "web/c.ts": "open"})
         self.assertIsNone(cells["app/a.py"]["job_id"])
         self.assertIn("typescript", cells["app/a.py"]["note"])
+
+    def test_ui_coherence_reviewer_keeps_full_scope_across_languages(self):
+        role = "senior-review:ui-coherence-auditor"
+        cells = self.cells(self.bind([role]), role)
+        self.assertEqual({path: cell["status"] for path, cell in cells.items()},
+                         {path: "open" for path in self.paths})
 
     def test_configuration_and_explicit_obligations_stay_open(self):
         self.inventory([("app/a.py", "python", 10), ("package.json", "json", 10), ("scripts/settings.py", "python", 10),

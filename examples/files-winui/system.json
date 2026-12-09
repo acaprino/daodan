@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "Files",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Modern Windows file manager built with WinUI 3 and shell extensions.",
+   "proof": [
+    {
+     "at": "src/Files.App/Program.cs:153",
+     "has": "Application.Start"
+    }
+   ]
+  },
+  {
    "name": "Files desktop app",
    "type": "applicazione",
    "members": [
@@ -19,7 +33,8 @@
      "at": "src/Files.App/Program.cs:153",
      "has": "Application.Start"
     }
-   ]
+   ],
+   "inside": "Files"
   },
   {
    "name": "File browser and settings",
@@ -35,7 +50,8 @@
      "at": "src/Files.App/App.xaml.cs:168",
      "has": "MainWindow.Instance.ShowMainPage"
     }
-   ]
+   ],
+   "inside": "Files"
   },
   {
    "name": "Files COM server",
@@ -51,7 +67,8 @@
      "at": "src/Files.App.Server/Program.cs:73",
      "has": "RoRegisterActivationFactories"
     }
-   ]
+   ],
+   "inside": "Files"
   },
   {
    "name": "Storage and shell integration",
@@ -68,7 +85,8 @@
      "at": "src/Files.App.Launcher/FilesLauncher.cpp:39",
      "has": "WINAPI WinMain"
     }
-   ]
+   ],
+   "inside": "Files"
   },
   {
    "name": "Interaction test automation",
@@ -84,7 +102,8 @@
      "at": ".github/workflows/ci.yml:351",
      "has": "dotnet test"
     }
-   ]
+   ],
+   "inside": "Files"
   },
   {
    "name": "Windows user",

@@ -22,8 +22,12 @@
         "pytest"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data."
+      "description": "Pyfa, a cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [],

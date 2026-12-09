@@ -36,8 +36,10 @@
       ],
       "note": "virtual root: every plugin is applied with apply false; it pins Node.js for the JS and Wasm targets and applies gradle/releases.gradle.kts (tasks prepareRelease and updateVersion); the second lockfile is kotlin-js-store/wasm/yarn.lock",
       "runnable": false,
-      "type": "workspace",
-      "description": "Virtual Gradle root that declares the plugins for all subprojects and holds the release tasks."
+      "description": "Virtual Gradle root that declares the plugins for all subprojects and holds the release tasks.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":core",
@@ -80,8 +82,10 @@
         "js"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Kotlin Multiplatform library of the conference data models shared by the apps, the admin panel and the backend."
+      "description": "Kotlin Multiplatform library of the conference data models shared by the apps, the admin panel and the backend.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":backend",
@@ -122,22 +126,10 @@
         "junit platform"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Ktor server that serves the conference data, votes and feedback APIs and hosts the admin panel under /admin."
-    },
-    {
-      "name": ":app",
-      "root": "app",
-      "tool": "gradle",
-      "manifest": null,
-      "lockfile": null,
-      "languages": [],
-      "toolchains": [],
-      "technologies": [],
-      "note": "the intermediate project that include(\":app:shared\") and its siblings create: no build file, no sources of its own",
-      "runnable": false,
-      "type": "workspace",
-      "description": "Intermediate Gradle project that groups the client app modules, with no build file or code of its own."
+      "description": "Ktor server that serves the conference data, votes and feedback APIs and hosts the admin panel under /admin.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": ":app:shared",
@@ -201,8 +193,10 @@
         "js"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Compose Multiplatform library with the screens, navigation, storage and API client of the KotlinConf app."
+      "description": "Compose Multiplatform library with the screens, navigation, storage and API client of the KotlinConf app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":app:ui-components",
@@ -249,8 +243,10 @@
         "js"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Compose Multiplatform library of the KotlinConf app's reusable UI components and theme."
+      "description": "Compose Multiplatform library of the KotlinConf app's reusable UI components and theme.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":app:androidApp",
@@ -292,8 +288,12 @@
         "junit"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Android application that launches the shared KotlinConf Compose app."
+      "description": "Android application that launches the shared KotlinConf Compose app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":app:desktopApp",
@@ -325,8 +325,12 @@
         "proguard"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Compose for Desktop application that launches the shared KotlinConf app on the JVM."
+      "description": "Compose for Desktop application that launches the shared KotlinConf app on the JVM.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": ":app:webApp",
@@ -365,8 +369,12 @@
         "js"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Kotlin/Wasm and Kotlin/JS browser application that launches the shared KotlinConf app."
+      "description": "Kotlin/Wasm and Kotlin/JS browser application that launches the shared KotlinConf app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": ":app:adminApp",
@@ -404,8 +412,12 @@
         "js"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Kotlin/JS Compose HTML admin panel bundled as admin.js and served by the backend under /admin."
+      "description": "Kotlin/JS Compose HTML admin panel bundled as admin.js and served by the backend under /admin.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "iosApp",
@@ -441,8 +453,12 @@
       ],
       "scheme": "KotlinConfAppScheme",
       "runnable": true,
-      "type": "ios",
-      "description": "SwiftUI Xcode project that embeds the shared Kotlin framework as the KotlinConf iOS app."
+      "description": "SwiftUI Xcode project that embeds the shared Kotlin framework as the KotlinConf iOS app.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "KotlinMultiplatformLinkedPackage",
@@ -463,8 +479,10 @@
       ],
       "note": "written by the Kotlin Gradle plugin for the SwiftPM dependencies of :app:shared: empty Objective-C stubs",
       "runnable": false,
-      "type": "config",
-      "description": "Swift package generated by the Kotlin Gradle plugin to declare the SwiftPM dependencies of the shared module, with empty stubs."
+      "description": "Swift package generated by the Kotlin Gradle plugin to declare the SwiftPM dependencies of the shared module, with empty stubs.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
@@ -486,21 +504,24 @@
       ],
       "note": "generated stub named after the Maven coordinate io.github.mirzemehdi:kmpnotifier-push-firebase:2.0.2; it asks for FirebaseMessaging",
       "runnable": false,
-      "type": "config",
-      "description": "Generated Swift subpackage that declares the FirebaseMessaging dependency of kmpnotifier, with empty stubs."
+      "description": "Generated Swift subpackage that declares the FirebaseMessaging dependency of kmpnotifier, with empty stubs.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":backend",
       "to": ":core",
-      "kind": "gradle project dependency",
-      "at": "backend/build.gradle.kts:25"
+      "kind": "project-reference",
+      "at": "backend/build.gradle.kts:25",
+      "via": "gradle project dependency"
     },
     {
       "from": ":backend",
       "to": ":app:adminApp",
-      "kind": "static assets packed at build time",
+      "kind": "assets",
       "at": "backend/build.gradle.kts:91",
       "via": "configuration adminPanel takes adminDistribution (jsBrowserDistribution) into resources admin/",
       "declared_in": [
@@ -511,43 +532,49 @@
     {
       "from": ":app:shared",
       "to": ":core",
-      "kind": "gradle project dependency",
-      "at": "app/shared/build.gradle.kts:57"
+      "kind": "project-reference",
+      "at": "app/shared/build.gradle.kts:57",
+      "via": "gradle project dependency"
     },
     {
       "from": ":app:shared",
       "to": ":app:ui-components",
-      "kind": "gradle project dependency",
-      "at": "app/shared/build.gradle.kts:58"
+      "kind": "project-reference",
+      "at": "app/shared/build.gradle.kts:58",
+      "via": "gradle project dependency"
     },
     {
       "from": ":app:androidApp",
       "to": ":app:shared",
-      "kind": "gradle project dependency",
-      "at": "app/androidApp/build.gradle.kts:18"
+      "kind": "project-reference",
+      "at": "app/androidApp/build.gradle.kts:18",
+      "via": "gradle project dependency"
     },
     {
       "from": ":app:desktopApp",
       "to": ":app:shared",
-      "kind": "gradle project dependency",
-      "at": "app/desktopApp/build.gradle.kts:10"
+      "kind": "project-reference",
+      "at": "app/desktopApp/build.gradle.kts:10",
+      "via": "gradle project dependency"
     },
     {
       "from": ":app:webApp",
       "to": ":app:shared",
-      "kind": "gradle project dependency",
-      "at": "app/webApp/build.gradle.kts:32"
+      "kind": "project-reference",
+      "at": "app/webApp/build.gradle.kts:32",
+      "via": "gradle project dependency"
     },
     {
       "from": ":app:adminApp",
       "to": ":core",
-      "kind": "gradle project dependency",
-      "at": "app/adminApp/build.gradle.kts:26"
+      "kind": "project-reference",
+      "at": "app/adminApp/build.gradle.kts:26",
+      "via": "gradle project dependency"
     },
     {
       "from": "iosApp",
       "to": ":app:shared",
-      "kind": "native framework",
+      "kind": "dependency",
       "at": "app/iosApp/iosApp/ContentView.swift:2",
       "via": "the Compile Kotlin build phase runs ./gradlew :app:shared:embedAndSignAppleFrameworkForXcode; Swift imports the framework as shared",
       "declared_in": [
@@ -558,14 +585,16 @@
     {
       "from": "iosApp",
       "to": "KotlinMultiplatformLinkedPackage",
-      "kind": "local swift package",
-      "at": "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:162"
+      "kind": "dependency",
+      "at": "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:162",
+      "via": "local swift package"
     },
     {
       "from": "KotlinMultiplatformLinkedPackage",
       "to": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
-      "kind": "local swift package",
-      "at": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift:16"
+      "kind": "dependency",
+      "at": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift:16",
+      "via": "local swift package"
     },
     {
       "from": ":app:shared",

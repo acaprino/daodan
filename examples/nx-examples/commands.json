@@ -342,7 +342,7 @@
     },
     {
       "kind": "starts",
-      "unit": "nx-example",
+      "unit": null,
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
@@ -361,7 +361,8 @@
       "in_daodan": "not measured",
       "targets": [
         "@nx-example/products"
-      ]
+      ],
+      "whole_system": true
     },
     {
       "kind": "builds",

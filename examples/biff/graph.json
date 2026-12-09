@@ -38,7 +38,7 @@
         "ring",
         "jetty",
         "slf4j",
-        "github-actions",
+        "github.actions",
         "bash"
       ],
       "test": {
@@ -48,8 +48,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Monorepo root whose deps.edn :run alias gathers every Biff library's dev and test paths for the repository's maintenance tasks."
+      "description": "Monorepo root whose deps.edn :run alias gathers every Biff library's dev and test paths for the repository's maintenance tasks.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": null,
@@ -100,8 +102,10 @@
         "refactor-nrepl"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Shared dependency version catalog (deps.edn only) synced into the libraries' manifests."
+      "description": "Shared dependency version catalog (deps.edn only) synced into the libraries' manifests.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/admin",
@@ -135,8 +139,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Admin dashboard routes and module for Biff applications."
+      "description": "Admin dashboard routes and module for Biff applications.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/authenticate",
@@ -178,8 +184,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Reitit routes providing sign-in via a 6-digit email code, with a default sign-in page and pluggable captcha and email delivery."
+      "description": "Reitit routes providing sign-in via a 6-digit email code, with a default sign-in page and pluggable captcha and email delivery.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/background",
@@ -204,8 +212,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Convenience functions for in-memory scheduled tasks and queues."
+      "description": "Convenience functions for in-memory scheduled tasks and queues.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/config",
@@ -230,8 +240,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Light Biff wrapper around Aero for loading application configuration."
+      "description": "Light Biff wrapper around Aero for loading application configuration.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/core",
@@ -264,8 +276,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Interfaces and code that connect the other Biff libraries into modules of an application."
+      "description": "Interfaces and code that connect the other Biff libraries into modules of an application.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/datastar",
@@ -304,8 +318,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Helpers for writing server-side-rendered web apps with Clojure and Datastar over SSE."
+      "description": "Helpers for writing server-side-rendered web apps with Clojure and Datastar over SSE.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/defaults",
@@ -322,8 +338,10 @@
         "tools.deps"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Manifest with no source that aggregates the default set of Biff libraries as dependencies."
+      "description": "Manifest with no source that aggregates the default set of Biff libraries as dependencies.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/fx",
@@ -354,8 +372,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Turns functions into pure state machines with an effect pipeline."
+      "description": "Turns functions into pure state machines with an effect pipeline.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/graph",
@@ -381,8 +401,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Structures an application's data model as a queryable EQL graph."
+      "description": "Structures an application's data model as a queryable EQL graph.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/ring",
@@ -414,8 +436,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Convenience helpers for Ring, Reitit and Jetty."
+      "description": "Convenience helpers for Ring, Reitit and Jetty.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/run",
@@ -438,8 +462,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Lightweight clj-based task runner that dispatches clj -M:run <task> to project task functions."
+      "description": "Lightweight clj-based task runner that dispatches clj -M:run <task> to project task functions.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -455,8 +481,10 @@
         "clojure"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Minimal demo project showing biff.run dispatching two sample tasks."
+      "description": "Minimal demo project showing biff.run dispatching two sample tasks.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/sqlite",
@@ -491,8 +519,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Convenience wrapper for using SQLite in Biff applications, with sqldef migrations and Litestream replication."
+      "description": "Convenience wrapper for using SQLite in Biff applications, with sqldef migrations and Litestream replication.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/stuff",
@@ -515,8 +545,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Shared utility namespaces used by the other Biff libraries."
+      "description": "Shared utility namespaces used by the other Biff libraries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/tasks",
@@ -562,8 +594,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Compilation of CLI tasks (format, lint, test, dev, nREPL, CSS, deploy) for Clojure projects, run through biff.run."
+      "description": "Compilation of CLI tasks (format, lint, test, dev, nREPL, CSS, deploy) for Clojure projects, run through biff.run.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -595,8 +629,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Fixture application that the biff.tasks end-to-end test initializes, builds, tests and deploys."
+      "description": "Fixture application that the biff.tasks end-to-end test initializes, builds, tests and deploys.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "com.biffweb/xtdb",
@@ -626,8 +662,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Convenience wrapper for using XTDB v2 in Biff applications."
+      "description": "Convenience wrapper for using XTDB v2 in Biff applications.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -636,448 +674,512 @@
       "to": "com.biffweb/admin",
       "scope": "dev",
       "declared_in": "deps.edn:35",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/authenticate",
       "scope": "dev",
       "declared_in": "deps.edn:36",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/background",
       "scope": "dev",
       "declared_in": "deps.edn:37",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/config",
       "scope": "dev",
       "declared_in": "deps.edn:38",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/core",
       "scope": "dev",
       "declared_in": "deps.edn:39",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/datastar",
       "scope": "dev",
       "declared_in": "deps.edn:40",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/fx",
       "scope": "dev",
       "declared_in": "deps.edn:41",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/graph",
       "scope": "dev",
       "declared_in": "deps.edn:42",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/ring",
       "scope": "dev",
       "declared_in": "deps.edn:43",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/sqlite",
       "scope": "dev",
       "declared_in": "deps.edn:44",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "deps.edn:45",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": ".",
       "to": "com.biffweb/xtdb",
       "scope": "dev",
       "declared_in": "deps.edn:46",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "deps",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "deps/deps.edn:50",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/admin",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/admin/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/admin",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/admin/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/admin",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/admin/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/admin",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/admin/deps.edn:14",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/authenticate",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/authenticate/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/authenticate",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/authenticate/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/authenticate",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/authenticate/deps.edn:12",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/background",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/background/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/background",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/background/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/background",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/background/deps.edn:8",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/config",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/config/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/config",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/config/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/core",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/core/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/core",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/core/deps.edn:7",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/datastar",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/datastar/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/datastar",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/datastar/deps.edn:13",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:1",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/config",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:2",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/graph",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/sqlite",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/ring",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:6",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/datastar",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:7",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/background",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:8",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/authenticate",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:9",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/admin",
       "scope": "runtime",
       "declared_in": "libs/defaults/deps.edn:10",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/defaults",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/defaults/deps.edn:12",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/fx",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/fx/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/fx",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/fx/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/graph",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/graph/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/graph",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/graph/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/graph",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/graph/deps.edn:6",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/ring",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/ring/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/ring",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/ring/deps.edn:11",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/run",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/run/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "libs/run/demo",
       "to": "com.biffweb/run",
       "scope": "dev",
       "declared_in": "libs/run/demo/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/sqlite",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/sqlite/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/sqlite",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/sqlite/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/sqlite",
       "to": "com.biffweb/graph",
       "scope": "runtime",
       "declared_in": "libs/sqlite/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/sqlite",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/sqlite/deps.edn:6",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/sqlite",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/sqlite/deps.edn:18",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/stuff",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/stuff/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/tasks",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/tasks/deps.edn:8",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/tasks",
       "to": "com.biffweb/run",
       "scope": "runtime",
       "declared_in": "libs/tasks/deps.edn:12",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/tasks",
       "to": "com.biffweb/config",
       "scope": "runtime",
       "declared_in": "libs/tasks/deps.edn:13",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/tasks",
       "to": "com.biffweb/stuff",
       "scope": "runtime",
       "declared_in": "libs/tasks/deps.edn:14",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:8",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/xtdb",
       "to": "com.biffweb/core",
       "scope": "runtime",
       "declared_in": "libs/xtdb/deps.edn:3",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/xtdb",
       "to": "com.biffweb/fx",
       "scope": "runtime",
       "declared_in": "libs/xtdb/deps.edn:4",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/xtdb",
       "to": "com.biffweb/graph",
       "scope": "runtime",
       "declared_in": "libs/xtdb/deps.edn:5",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     },
     {
       "from": "com.biffweb/xtdb",
       "to": "com.biffweb/tasks",
       "scope": "dev",
       "declared_in": "libs/xtdb/deps.edn:19",
-      "kind": "path dependency"
+      "kind": "dependency",
+      "via": "path dependency"
     }
   ],
   "externals": [

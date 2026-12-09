@@ -46,7 +46,7 @@
         "pprof",
         "expvar",
         "make",
-        "github-actions",
+        "github.actions",
         "docsify-cli",
         "tinygo"
       ],
@@ -57,8 +57,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Lightweight, composable HTTP router for Go's net/http, with a middleware package."
+      "description": "Lightweight, composable HTTP router for Go's net/http, with a middleware package.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "rest-example",
@@ -89,8 +91,10 @@
         "port": 3333
       },
       "runnable": false,
-      "type": "example",
-      "description": "Example REST API server built with chi, render and docgen, serving articles on port 3333."
+      "description": "Example REST API server built with chi, render and docgen, serving articles on port 3333.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     },
     {
       "name": "versions",
@@ -120,8 +124,10 @@
         "port": 3333
       },
       "runnable": false,
-      "type": "example",
-      "description": "Example chi server that renders versioned API responses with go-chi/render."
+      "description": "Example chi server that renders versioned API responses with go-chi/render.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [],

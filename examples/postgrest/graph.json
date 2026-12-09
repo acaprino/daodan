@@ -75,7 +75,7 @@
         "weeder",
         "treefmt",
         "docker",
-        "github-actions",
+        "github.actions",
         "cachix"
       ],
       "build": {
@@ -94,8 +94,10 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "service",
-      "description": "PostgREST server in Haskell that serves a REST API generated from a PostgreSQL schema, with its admin server."
+      "description": "PostgREST server in Haskell that serves a REST API generated from a PostgreSQL schema, with its admin server.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "hsie",
@@ -125,8 +127,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "tooling",
-      "description": "Haskell import extractor used by the repository's checks to list and validate module imports and aliases."
+      "description": "Haskell import extractor used by the repository's checks to list and validate module imports and aliases.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "postgrest-docs",
@@ -167,15 +171,17 @@
       },
       "test": null,
       "runnable": false,
-      "type": "docs",
-      "description": "The Sphinx documentation site of PostgREST."
+      "description": "The Sphinx documentation site of PostgREST.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "hsie",
       "to": "postgrest",
-      "kind": "tool",
+      "kind": "build-dependency",
       "at": ".github/workflows/check.yaml:36",
       "via": "hsie parses the Haskell sources of the postgrest package to check import aliases and draw module graphs",
       "declared_in": [
@@ -186,7 +192,7 @@
     {
       "from": "postgrest-docs",
       "to": "postgrest",
-      "kind": "documentation",
+      "kind": "docs",
       "at": "nix/tools/docs.nix:35",
       "via": "the Sphinx site documents the configuration and API of the postgrest package",
       "declared_in": [

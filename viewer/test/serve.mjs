@@ -23,7 +23,7 @@ export const sourceRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
+export const engineRequests = [], askRequests = [], stopAskRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
 export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
@@ -370,7 +370,13 @@ export const respond = async route => {
   }
   if (path === '/api/app/engine') {
     engineRequests.push(JSON.parse(route.request().postData() ?? '{}'));
-    return route.fulfill({ json: { engine: 'openai', engines: ['openai'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+    return route.fulfill({ json: { engine: 'openai', engines: ['openai', 'remote', 'claude', 'codex'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+  }
+  if (path === '/api/app/engine/harnesses') {
+    return route.fulfill({ json: { available: true, vago: '/tools/vago', installations: [], error: null } });
+  }
+  if (path === '/api/app/engine/models') {
+    return route.fulfill({ json: { ok: true, harness: 'remote', source: 'endpoint', note: null, models: [], error: null } });
   }
   if (path === '/api/app/mark') {
     markRequests.push(url.search);
@@ -409,6 +415,10 @@ export const respond = async route => {
   if (path === '/api/app/ask') {
     askRequests.push(1);
     return route.fulfill({ json: {} });
+  }
+  if (path === '/api/app/ask/stop') {
+    stopAskRequests.push(1);
+    return route.fulfill({ json: { stopping: true } });
   }
   if (path === '/api/app/answer') return route.fulfill({ json: { events: [{ kind: 'tool', name: 'cerca', arguments: 'token' }], next: 1, state: 'done', text: 'Lo firma auth.ts', cause: null } });
   if (path === '/api/app/link') return route.fulfill(mode.linkStatus === 200 ? { json: {} } : { status: mode.linkStatus, json: { error: 'collegamento non riuscito' } });

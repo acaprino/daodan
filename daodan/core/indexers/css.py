@@ -30,13 +30,11 @@ and Astro, the TypeScript compiler over JS/TS/JSX/TSX, and the project's Tailwin
 its utilities. `run` wires them; `graph` resolves and assembles; `rows` gives the edge store's rows.
 
 An analyzer of the engine pass (`indexers.analyzers`) with a graph of its own, no SCIP index: `index` runs it over
-the snapshot's files the stage hands it (`READS`) with the engines through `node_runner`, and the stage writes `rows`
-(`resolve_edges.index_stage`). The engines are Daodan's pinned ones and read the project's files as data: none loads
-the project's code, but Tailwind, whose package, config and plugins are the project's: its runner is the container's
-(`tailwind_runner`), which also brings back the sheets of the packages only the restore installs
-(`restored_sheets`) and runs the scripts' program on scip-typescript's TypeScript, the one the TypeScript analyzer
-installs there (no second TypeScript is pinned). Its entry is in the pass when the snapshot holds a file of
-`SNAPSHOT_LANGUAGES`.
+the snapshot's files the stage hands it (`READS`) exclusively inside Daodan's container (`NEEDS_CONTAINER = True`,
+`SandboxSession`, `egress.preflight`), never on the host. Pinned stylesheet/component parsers (`node_runner`,
+batched into one container run) and the project's own Tailwind, TypeScript and restored package sheets
+(`tailwind_runner`) share the session's container lease; without a container engine the stage is `unavailable`.
+Its entry is in the pass when the snapshot holds a file of `SNAPSHOT_LANGUAGES`.
 
 What the code loads together is an input, never discovered here: `units`, the units of code the pre-map states
 (the files and sheets each one loads together), beside the pages and bundles the graph's own imports state; and
@@ -146,11 +144,13 @@ def _package_name(spec: str) -> str:
 # The files the graph reads, or lists as missing with the reason.
 SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
 MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (benchmarks/inference-audit, 14 November 2026)
-NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), False
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), True
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
 PINS = Path(__file__).resolve().with_name("css_engines")  # package.json and lockfile of the engines
+EXPRESSIONS = Path(__file__).resolve().with_name("css_expressions.js")  # shared helper for Vue/Svelte/Astro
+CSS_ENGINES_DIR = "/daodan/state/css-engines"
 NODE_OPTIONS = "--max-old-space-size=6144"
 TIMEOUT = 3600
 
@@ -168,57 +168,153 @@ def structure(record: dict) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None, refused=(), declared: dict | None = None) -> dict:
-    """The analyzer's run: the graph over `files` outside dependency directories, its engines through
-    `node_runner`, the scripts' program with `tsconfig` and `paths` (`structure`). `{"graph", "indexer"}`, the
-    indexer's version a digest of every engine's (`versions`); without a graph, `state` `unavailable` with `reason`
-    and `install`."""
+          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> dict:
+    """The analyzer's run: the graph over `files` outside dependency directories, all Node parsers and project tools
+    exclusively inside Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
+    from daodan.core import sandbox_factory
     from . import runtime
     project_dir = Path(project_dir).resolve()
     files = [rel for rel in files
              if not any(part in DEPENDENCY_DIRS or part.startswith(".") for part in rel.split("/"))]
+    declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     try:
         runtime.memory(NAME, MIN_FREE)
-        tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared)
-        built = run(project_dir, node_runner(project_dir, Path(work_dir)), files, tailwind=tailwind,
-                    program={"tsconfig": tsconfig, "paths": paths})
     except runtime.Unavailable as error:
         return runtime.refused(NAME, None, error)
-    versions, gaps = built["indexer"]["version"], list(getattr(tailwind, "gaps", ()))
+    with sandbox_factory.SandboxSession(project_dir, tool=NAME, engine=engine) as session:
+        asked, said = session.preflight(declared_hosts)
+        if asked:
+            return {"state": "unavailable", "indexer": {"name": NAME, "version": None},
+                    "reason": said[0]["detail"], "gaps": said}
+        try:
+            tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared,
+                                       engine=engine, session=session)
+            runner = node_runner(project_dir, Path(work_dir), engine=engine, session=session, declared=declared)
+            built = run(project_dir, runner, files, tailwind=tailwind,
+                        program={"tsconfig": tsconfig, "paths": paths})
+        except runtime.Unavailable as error:
+            return runtime.refused(NAME, None, error)
+    versions = built["indexer"]["version"]
+    gaps = [*list(getattr(runner, "gaps", ())), *list(getattr(tailwind, "gaps", ()))]
     return {"graph": built, "indexer": {**built["indexer"], "versions": versions,
                                         "version": hashlib.sha256(versions.encode("utf-8")).hexdigest()[:12]},
             **({"gaps": gaps} if gaps else {})}
 
 
-def node_runner(project_dir: Path, work_dir: Path):
-    """The engines' runner (`css_sass`): Node at the pinned release and the engines `PINS` pins, each installed once
-    into the shared directory by the first run that needs them (`runtime.node`, `runtime.npm_lockfile`), then
-    `node <script> IN OUT` in the project's root, IN and OUT in `work_dir`. A run without data says why (`state`,
-    `reason`); an install that cannot happen raises `runtime.Unavailable`."""
-    from daodan.core import code_graph
-    from daodan.core import resolve_edges as rx
-    from . import runtime
+def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None, declared=None):
+    """The pinned parsers' runner (`css_csstree`, `css_sass`, `css_less`, `css_stylus`, `css_vue`, `css_svelte`,
+    `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`SandboxSession` /
+    `container.run_in_container`), installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)`
+    so `run()` batches independent parsers into one container run."""
+    from daodan.core import container
+    from daodan.core import preparation
+    from daodan.core import sandbox_factory
+    from .typescript import IMAGE
     project_dir, work_dir = Path(project_dir), Path(work_dir)
-    installed = {}
+    counter = [0]
+
+    def ask(calls):
+        calls = [(Path(script), payload) for script, payload in calls]
+        if not calls:
+            return []
+        work_dir.mkdir(parents=True, exist_ok=True)
+        declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
+        if session is None and declared_hosts:
+            from daodan.core import egress
+            asked, said = egress.preflight(egress.name(project_dir), declared_hosts)
+            if asked:
+                runner.gaps[:] = [*runner.gaps, *said]
+                return [(None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "",
+                                "state": "unavailable", "reason": said[0]["detail"],
+                                "install": "approve the declared host in Daodan to continue"})
+                        for _ in calls]
+        batch_id = counter[0]
+        counter[0] += 1
+        in_files = []
+        for idx, (script, payload) in enumerate(calls):
+            in_path = work_dir / f"engines-{batch_id}-{idx}-{script.stem}-in.json"
+            in_path.write_text(json.dumps({**payload, "engines": CSS_ENGINES_DIR}), encoding="utf-8")
+            in_files.append((idx, script, in_path))
+        node = preparation.setup(["node"])
+        prepare = "\n".join([
+            "set -u",
+            f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {CSS_ENGINES_DIR}",
+            *node["lines"],
+            f"cp {preparation.IN}/css-engines-package.json {CSS_ENGINES_DIR}/package.json || exit 70",
+            f"cp {preparation.IN}/css-engines-lock.json {CSS_ENGINES_DIR}/package-lock.json || exit 70",
+            f"{{ npm ci --ignore-scripts --no-audit --no-fund --loglevel=error --prefix {CSS_ENGINES_DIR} ; }} >&2"
+            f" || {{ echo 'DAODAN-MISSING stylesheet-engines' >&2; exit 70; }}",
+            "exit 0",
+        ])
+        execute = f"mkdir -p {OUT} && " + "; ".join(
+            f"node {preparation.IN}/{script.name} {preparation.IN}/{idx}-{script.stem}-in.json"
+            f" {OUT}/{idx}-{script.stem}-out.json"
+            for idx, script, _in_path in in_files
+        )
+        box = work_dir / f"engines-container-{batch_id}"
+        shutil.rmtree(box, ignore_errors=True)
+        registries = tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *node["hosts"], *declared_hosts]))
+
+        def _inputs():
+            carried = {
+                f"{preparation.IN}/css-engines-package.json": PINS / "package.json",
+                f"{preparation.IN}/css-engines-lock.json": PINS / "package-lock.json",
+                f"{preparation.IN}/css_expressions.js": EXPRESSIONS,
+                **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
+                   for url, digest, name in node["files"]},
+            }
+            for idx, script, in_path in in_files:
+                carried[f"{preparation.IN}/{script.name}"] = script
+                carried[f"{preparation.IN}/{idx}-{script.stem}-in.json"] = in_path
+            return carried
+
+        started = time.monotonic()
+        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        if session is not None:
+            config = sandbox_factory.SandboxConfig(
+                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
+            )
+            result = session.run(
+                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
+                outputs=[OUT], env=env, inputs=_inputs,
+            )
+        else:
+            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            result = container.run_in_container(
+                project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
+                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=1800, memory=3 * 2**30,
+                registries=registries, inputs=_inputs, **extra,
+            )
+        measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
+                    "returncode": result.get("exit_code"), "stderr_tail": ""}
+        if result["state"] == "gap":
+            return [(None, {**measured, "state": "unavailable",
+                            "reason": f"stylesheet engines run only in a container: {result['cause']}",
+                            "install": result["remedy"]})
+                    for _ in calls]
+        prep_log = (box / "prepare.log").read_text(encoding="utf-8", errors="replace") if (box / "prepare.log").is_file() else ""
+        if "DAODAN-MISSING stylesheet-engines" in prep_log:
+            tail = " | ".join(line.strip() for line in prep_log.splitlines() if line.strip() and "DAODAN-MISSING" not in line)[-300:]
+            return [(None, {**measured, "state": "unavailable",
+                            "reason": f"stylesheet engines could not be installed in the container{f': {tail}' if tail else ''}",
+                            "install": "check the network: Daodan installs stylesheet engines from the npm registry"})
+                    for _ in calls]
+        answers, exec_log = [], None
+        for idx, script, _in_path in in_files:
+            output = box / Path(OUT).name / f"{idx}-{script.stem}-out.json"
+            if output.is_file():
+                answers.append((json.loads(output.read_text(encoding="utf-8")), measured))
+                continue
+            if exec_log is None:
+                exec_log = (box / "execute.log").read_text(encoding="utf-8", errors="replace") if (box / "execute.log").is_file() else ""
+            answers.append((None, {**measured, "state": "failed", "stderr_tail": exec_log[-2500:],
+                                   "reason": f"the container run ended {result['state']}: {exec_log.strip()[-300:]}"}))
+        return answers
 
     def runner(script, payload):
-        if not installed:
-            directory = runtime.node(project_dir)
-            installed.update(node=str(directory / rx.executable_name("node")),
-                             engines=str(runtime.npm_lockfile(project_dir, directory, "stylesheet-engines", PINS)),
-                             env=runtime.environment(directory, NODE_OPTIONS=NODE_OPTIONS))
-        work_dir.mkdir(parents=True, exist_ok=True)
-        settings, output = work_dir / f"{Path(script).stem}-in.json", work_dir / f"{Path(script).stem}-out.json"
-        settings.write_text(json.dumps({**payload, "engines": installed["engines"]}), encoding="utf-8")
-        output.unlink(missing_ok=True)
-        measured = code_graph.measured([installed["node"], str(script), str(settings), str(output)], str(project_dir),
-                                       installed["env"], TIMEOUT)
-        data = json.loads(output.read_text(encoding="utf-8")) if output.is_file() else None
-        if data is None:
-            measured.update(state="failed", reason=f"exit code {measured['returncode']}: "
-                                                   f"{(measured['stderr_tail'] or '').strip()[-300:]}")
-        return data, measured
-    runner.is_host_runner = True
+        return ask([(script, payload)])[0]
+    runner.ask = ask
+    runner.gaps = []
     return runner
 
 
@@ -228,20 +324,13 @@ OUT = "/daodan/out"  # where Tailwind's run writes, brought back by the containe
 PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package sheets, read in the container
 
 
-def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None):
+def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None,
+                    engine=None, session=None):
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
-    project's code, so the script runs only in Daodan's container (`container.run_in_container`). The preparation,
-    with the registries, installs Node and restores the project's packages its own way (`preparation.node_prepare`,
-    as the TypeScript analyzer does, a Yarn project on Plug'n'Play laid out in node_modules, `typescript.node_modules`,
-    its `build_edited` gap in `runner.gaps`); the execution, behind the run's proxy, runs `node <script> IN OUT` in the
-    copy, for each script `runner.ask` is given after that one restore (`css_packages.js`, the sheets of the
-    packages the checkout lacks). The scripts' program (`css_typescript.js`) runs here too, on the TypeScript of
-    scip-typescript, which the preparation installs as the TypeScript analyzer does (`typescript.INSTALL`). A run
-    that cannot happen there (no engine, a failed restore) gives no data and says why: Tailwind's tokens are
-    unknown, the scripts are missing with that reason, and the rest of the graph goes on."""
-    import shutil
+    project's code, so the script runs only in Daodan's container (`SandboxSession` / `container.run_in_container`)."""
     from daodan.core import container
     from daodan.core import preparation
+    from daodan.core import sandbox_factory
     from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
@@ -263,8 +352,11 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         runner.gaps[:] = [gap for gap in restored["gaps"] if gap["kind"] == "build_edited"]
         preflight_hosts = tuple(dict.fromkeys([*restored["hosts"], *((declared or {}).get("hosts") or ())]))
         if preflight_hosts:
-            from daodan.core import egress
-            asked, said = egress.preflight(egress.name(project_dir), preflight_hosts)
+            if session is not None:
+                asked, said = session.preflight(preflight_hosts)
+            else:
+                from daodan.core import egress
+                asked, said = egress.preflight(egress.name(project_dir), preflight_hosts)
             if asked:
                 runner.gaps[:] = [*runner.gaps, *said]
                 return [(None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "",
@@ -279,18 +371,32 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
             for script, _ in calls)
         box = work_dir / f"{calls[0][0].stem}-container"
         shutil.rmtree(box, ignore_errors=True)
+        registries = tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"],
+                                          *(declared or {}).get("hosts", ())]))
+        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        inputs_fn = lambda: {
+            **{f"{preparation.IN}/{script.name}": script for script, _ in calls},
+            **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
+               for script, _ in calls},
+            **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
+               for url, digest, name in node["files"]},
+        }
         started = time.monotonic()
-        result = container.run_in_container(
-            project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
-            outputs=[OUT], env={**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}, timeout=TIMEOUT,
-            prepare_timeout=3600, memory=3 * 2**30, generate="\n".join(restored["generate"]) or None,
-            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"],
-                                            *(declared or {}).get("hosts", ())])),
-            inputs=lambda: {**{f"{preparation.IN}/{script.name}": script for script, _ in calls},
-                            **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
-                               for script, _ in calls},
-                            **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
-                               for url, digest, name in node["files"]}})
+        if session is not None:
+            config = sandbox_factory.SandboxConfig(
+                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
+            )
+            result = session.run(
+                ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
+                outputs=[OUT], env=env, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
+            )
+        else:
+            extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
+            result = container.run_in_container(
+                project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
+                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=3600, memory=3 * 2**30,
+                generate="\n".join(restored["generate"]) or None, registries=registries, inputs=inputs_fn, **extra,
+            )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
                     "returncode": result.get("exit_code"), "stderr_tail": ""}
         if result["state"] == "gap":
@@ -318,6 +424,23 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
     return runner
 
 
+def _batched_runner(runner, calls: list[tuple[Path, dict]]):
+    """When `runner` supports `.ask` and `calls` has >1 entry, execute them in one container run and cache answers."""
+    if not hasattr(runner, "ask") or len(calls) <= 1:
+        return runner
+    answers = runner.ask(calls)
+    cached = {(Path(script).resolve(), json.dumps(payload, sort_keys=True)): ans
+              for (script, payload), ans in zip(calls, answers)}
+
+    def wrapped(script, payload):
+        key = (Path(script).resolve(), json.dumps(payload, sort_keys=True))
+        if key in cached:
+            return cached.pop(key)
+        return runner(script, payload)
+    wrapped.ask = runner.ask
+    return wrapped
+
+
 def walk(project_dir: Path) -> list[str]:
     """The project's stylesheet, markup and script files, outside dot and dependency directories (the snapshot's
     perimeter, `tree_scope.DEPENDENCY_DIRS`); the ones no reader takes included, to be listed as missing."""
@@ -336,11 +459,31 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     project_dir = Path(project_dir).resolve()
     files = walk(project_dir) if files is None else files
     own = parse(project_dir, files)
-    plain = engine_sheets(runner, css_csstree, "css", project_dir, files, words=True, styles=own["styles"])
-    sass = sass_sheets(runner, project_dir, files)
-    less = less_sheets(runner, project_dir, files)
-    stylus = engine_sheets(runner, css_stylus, "stylus", project_dir, files)
-    components = component_files(runner, project_dir, files)
+    batch: list[tuple[Path, dict]] = []
+    if hasattr(runner, "ask"):
+        css_items = [{"key": rel, "path": rel, "words": bool(MODULE_RE.search(rel))}
+                     for rel in files if rel.lower().endswith(css_csstree.SUFFIXES)] + [
+                         {k: s[k] for k in ("key", "text", "kind") if k in s} for s in own["styles"]]
+        if css_items:
+            batch.append((css_csstree.SCRIPT, {"items": css_items}))
+        sass_items = [{"key": rel, "path": rel, "syntax": "sass" if rel.lower().endswith(".sass") else "scss"}
+                      for rel in files if rel.lower().endswith(css_sass.SUFFIXES)]
+        if sass_items:
+            batch.append((css_sass.SCRIPT, {"items": sass_items}))
+        for mod in (css_less, css_stylus):
+            mod_items = [{"key": rel, "path": rel} for rel in files if rel.lower().endswith(mod.SUFFIXES)]
+            if mod_items:
+                batch.append((mod.SCRIPT, {"items": mod_items}))
+        for suffix, mod in COMPONENTS.items():
+            comp_items = [{"key": rel, "path": rel} for rel in files if rel.lower().endswith(suffix)]
+            if comp_items:
+                batch.append((mod.SCRIPT, {"items": comp_items}))
+    initial = _batched_runner(runner, batch)
+    plain = engine_sheets(initial, css_csstree, "css", project_dir, files, words=True, styles=own["styles"])
+    sass = sass_sheets(initial, project_dir, files)
+    less = less_sheets(initial, project_dir, files)
+    stylus = engine_sheets(initial, css_stylus, "stylus", project_dir, files)
+    components = component_files(initial, project_dir, files)
     def _refused_on_host(script, _payload):
         return None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "", "state": "failed",
                       "reason": f"{Path(script).name} runs only in a container"}
@@ -532,9 +675,13 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
         record["scopes"] = [*record["scopes"], *([f"deep:{f}", []] for f in sorted(ancestors))]
         if record.get("root"):
             record["scopes"] += [[f"scoped:{parent}", ["child-root"]] for parent in sorted(parents_of[record["file"]])]
-    for engine, items in ((css_sass, sass_items), (css_less, less_items), (css_stylus, stylus_items),
-                          (css_csstree, css_items)):
-        parsed = engine.index(runner, items)
+    style_pairs = ((css_sass, sass_items), (css_less, less_items), (css_stylus, stylus_items),
+                   (css_csstree, css_items))
+    style_runner = _batched_runner(
+        runner, [(engine.SCRIPT, {"items": items}) for engine, items in style_pairs if items]
+    )
+    for engine, items in style_pairs:
+        parsed = engine.index(style_runner, items)
         if items:
             indexers.append(parsed["indexer"])
         for item in items:

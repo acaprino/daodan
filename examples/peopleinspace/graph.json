@@ -46,8 +46,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle project that includes the Kotlin Multiplatform clients, the shared modules, the backend and the MCP server."
+      "description": "Root Gradle project that includes the Kotlin Multiplatform clients, the shared modules, the backend and the MCP server.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -84,7 +86,7 @@
         "koin",
         "coil",
         "ktor",
-        "junit4",
+        "junit",
         "robolectric",
         "maestro",
         "gradle"
@@ -98,8 +100,12 @@
         "declared_in": ".github/workflows/android.yml"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Android app in Jetpack Compose that shows the people in space and the position of the ISS, with widgets."
+      "description": "Android app in Jetpack Compose that shows the people in space and the position of the ISS, with widgets.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":wearApp",
@@ -135,7 +141,7 @@
         "coil",
         "ktor",
         "okhttp",
-        "junit4",
+        "junit",
         "robolectric",
         "gradle"
       ],
@@ -148,8 +154,12 @@
         "declared_in": ".github/workflows/wearos.yml"
       },
       "runnable": true,
-      "type": "android",
-      "description": "Wear OS app in Compose for Wear OS that shows the people in space, the ISS map and tiles."
+      "description": "Wear OS app in Compose for Wear OS that shows the people in space, the ISS map and tiles.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":compose-desktop",
@@ -173,8 +183,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "Compose Multiplatform desktop app that shows the people in space and the ISS position."
+      "description": "Compose Multiplatform desktop app that shows the people in space and the ISS position.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": ":compose-web",
@@ -206,8 +220,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "Compose Multiplatform web app compiled to Kotlin/Wasm that shows the people in space in the browser."
+      "description": "Compose Multiplatform web app compiled to Kotlin/Wasm that shows the people in space in the browser.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": ":common",
@@ -264,8 +282,10 @@
         "declared_in": "README.md"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Shared Kotlin Multiplatform module with the API client, the repository, the view models and shared Compose UI used by every client."
+      "description": "Shared Kotlin Multiplatform module with the API client, the repository, the view models and shared Compose UI used by every client.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":db",
@@ -310,8 +330,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Kotlin Multiplatform SQLDelight database module that caches the people and positions on each platform."
+      "description": "Kotlin Multiplatform SQLDelight database module that caches the people and positions on each platform.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": ":ios-export",
@@ -335,8 +357,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "config",
-      "description": "Build file with no code that exports :common to Swift as the Shared module of the iOS app."
+      "description": "Build file with no code that exports :common to Swift as the Shared module of the iOS app.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": ":backend",
@@ -384,8 +408,10 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Ktor server that serves the people in space and the ISS position as JSON, with a Swagger UI."
+      "description": "Ktor server that serves the people in space and the ISS position as JSON, with a Swagger UI.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": ":mcp-server",
@@ -419,8 +445,10 @@
       },
       "test": null,
       "runnable": true,
-      "type": "service",
-      "description": "Model Context Protocol server that exposes the people in space and the ISS position to AI clients over stdio or SSE."
+      "description": "Model Context Protocol server that exposes the people in space and the ISS position to AI clients over stdio or SSE.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "PeopleInSpaceSwiftUI",
@@ -458,8 +486,12 @@
         "declared_in": ".github/workflows/ios.yml"
       },
       "runnable": true,
-      "type": "ios",
-      "description": "SwiftUI iOS app that shows the people in space and the ISS on a map, using the shared Kotlin code."
+      "description": "SwiftUI iOS app that shows the people in space and the ISS on a map, using the shared Kotlin code.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "ios"
+      ]
     },
     {
       "name": "PeopleInSpace.Windows.WinUiApp",
@@ -491,78 +523,82 @@
       },
       "test": null,
       "runnable": true,
-      "type": "windows",
-      "description": "WinUI 3 Windows app that shows the people in space through the shared Kotlin code packed as a native NuGet package."
+      "description": "WinUI 3 Windows app that shows the people in space through the shared Kotlin code packed as a native NuGet package.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": ":app",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "app/build.gradle.kts:114",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":wearApp",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "wearApp/build.gradle.kts:108",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":compose-desktop",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "compose-desktop/build.gradle.kts:16",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":compose-web",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "compose-web/build.gradle.kts:36",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":backend",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "backend/build.gradle.kts:42",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":mcp-server",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "mcp-server/build.gradle.kts:14",
       "via": "implementation(projects.common)"
     },
     {
       "from": ":ios-export",
       "to": ":common",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "ios-export/build.gradle.kts:21",
       "via": "api(projects.common), exported to Swift"
     },
     {
       "from": ":common",
       "to": ":db",
-      "kind": "project dependency",
+      "kind": "dependency",
       "at": "common/build.gradle.kts:111",
       "via": "implementation(projects.db)"
     },
     {
       "from": "PeopleInSpaceSwiftUI",
       "to": ":ios-export",
-      "kind": "swift export",
+      "kind": "dependency",
       "at": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
       "via": "the build phase of the target runs ./gradlew :ios-export:embedSwiftExportForXcode"
     },
     {
       "from": "PeopleInSpaceSwiftUI",
       "to": ":common",
-      "kind": "swift import",
+      "kind": "dependency",
       "at": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/ContentView.swift:2",
       "via": "import Common, the Swift module name of :common",
       "declared_in": [
@@ -572,7 +608,7 @@
     {
       "from": "PeopleInSpace.Windows.WinUiApp",
       "to": ":common",
-      "kind": "nuget package",
+      "kind": "dependency",
       "at": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj:19",
       "via": "PackageReference PeopleInSpace.Kotlin, packed by :common:packNuget in common/build/nuget and served by the local feed",
       "declared_in": [

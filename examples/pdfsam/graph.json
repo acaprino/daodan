@@ -35,7 +35,7 @@
         "java",
         "javafx",
         "sejda",
-        "junit5",
+        "junit",
         "mockito",
         "assertj",
         "hamcrest",
@@ -51,7 +51,7 @@
         "jakarta-validation",
         "jakarta-el",
         "jakarta-inject",
-        "github-actions",
+        "github.actions",
         "dependabot",
         "gpg",
         "sonatype-central"
@@ -63,8 +63,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "workspace",
-      "description": "Maven aggregator and parent POM of PDFsam Basic: lists the 20 modules and holds the shared build, dependency and release configuration."
+      "description": "Maven aggregator and parent POM of PDFsam Basic: lists the 20 modules and holds the shared build, dependency and release configuration.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-basic",
@@ -106,7 +108,7 @@
         "jdeb",
         "wix",
         "msix",
-        "junit5"
+        "junit"
       ],
       "start": {
         "command": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh",
@@ -120,8 +122,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "The PDFsam Basic JavaFX desktop application: its main class, and the assembly and packaging of the installers (MSI, MSIX, DEB, DMG)."
+      "description": "The PDFsam Basic JavaFX desktop application: its main class, and the assembly and packaging of the installers (MSI, MSIX, DEB, DMG).",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "org.pdfsam:pdfsam-core",
@@ -150,7 +156,7 @@
         "java-preferences",
         "javax-crypto-aes",
         "serviceloader",
-        "junit5",
+        "junit",
         "archunit",
         "mockito",
         "assertj"
@@ -162,8 +168,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Core PDFsam library: application context, preferences, conversion and validation support shared by the other modules."
+      "description": "Core PDFsam library: application context, preferences, conversion and validation support shared by the other modules.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-docs",
@@ -184,8 +192,10 @@
         "intellij-idea"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Documentation module: licence, IDE code style and Checkstyle settings, graphics and the HTML news template."
+      "description": "Documentation module: licence, IDE code style and Checkstyle settings, graphics and the HTML news template.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-fonts",
@@ -210,7 +220,7 @@
         "jpms",
         "sejda-model",
         "serviceloader",
-        "junit5"
+        "junit"
       ],
       "test": {
         "command": "mvn -pl pdfsam-fonts test",
@@ -219,8 +229,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Bundled Unicode fonts, given to Sejda through its Type0FontsProvider service."
+      "description": "Bundled Unicode fonts, given to Sejda through its Type0FontsProvider service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-gui",
@@ -256,7 +268,7 @@
         "tinylog",
         "slf4j",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit",
         "mockito",
@@ -269,8 +281,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The JavaFX interface of PDFsam Basic: main window, dashboard, dialogs, log and news panels, started by the application module."
+      "description": "The JavaFX interface of PDFsam Basic: main window, dashboard, dialogs, log and news panels, started by the application module.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-i18n",
@@ -300,7 +314,7 @@
         "eventstudio",
         "gettext",
         "gettext-maven-plugin",
-        "junit5",
+        "junit",
         "archunit"
       ],
       "test": {
@@ -310,8 +324,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Internationalization for PDFsam: the gettext catalogues and the context that serves translated strings."
+      "description": "Internationalization for PDFsam: the gettext catalogues and the context that serves translated strings.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-model",
@@ -339,7 +355,7 @@
         "sejda-conversion",
         "eventstudio",
         "ikonli",
-        "junit5",
+        "junit",
         "archunit"
       ],
       "test": {
@@ -349,8 +365,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "The model of PDFsam Basic: events, tool SPI, PDF document descriptors and task parameters."
+      "description": "The model of PDFsam Basic: events, tool SPI, PDF document descriptors and task parameters.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-persistence",
@@ -375,7 +393,7 @@
         "jpms",
         "java-preferences",
         "jackson",
-        "junit5",
+        "junit",
         "archunit"
       ],
       "test": {
@@ -385,8 +403,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Persistence layer for PDFsam: stores entities as JSON in the Java Preferences."
+      "description": "Persistence layer for PDFsam: stores entities as JSON in the Java Preferences.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-service",
@@ -423,7 +443,7 @@
         "jakarta-inject",
         "commons-lang3",
         "slf4j",
-        "junit5",
+        "junit",
         "archunit",
         "mockito"
       ],
@@ -434,8 +454,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Service layer for PDFsam: PDF loading, task execution through Sejda, news, updates and workspace persistence."
+      "description": "Service layer for PDFsam: PDF loading, task execution through Sejda, news, updates and workspace persistence.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-test",
@@ -458,14 +480,16 @@
         "maven",
         "java",
         "jpms",
-        "junit5",
+        "junit",
         "javafx-swing",
         "eventstudio",
         "commons-lang3"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Test utilities of PDFsam Basic: JUnit 5 extensions for the JavaFX thread and EventStudio, and test tools."
+      "description": "Test utilities of PDFsam Basic: JUnit 5 extensions for the JavaFX thread and EventStudio, and test tools.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-themes",
@@ -493,8 +517,10 @@
         "serviceloader"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "The themes of PDFsam Basic (light and dark variants) with their style sheets, given through the Theme service."
+      "description": "The themes of PDFsam Basic (light and dark variants) with their style sheets, given through the Theme service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-ui-components",
@@ -525,7 +551,7 @@
         "sejda-model",
         "commons-lang3",
         "commons-io",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -536,8 +562,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Reusable JavaFX components used in PDFsam Basic."
+      "description": "Reusable JavaFX components used in PDFsam Basic.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-merge",
@@ -567,7 +595,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -578,8 +606,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The merge tool of PDFsam, a Tool service the application loads."
+      "description": "The merge tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-simple-split",
@@ -609,7 +639,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -620,8 +650,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The simple split tool of PDFsam, a Tool service the application loads."
+      "description": "The simple split tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-split-by-size",
@@ -651,7 +683,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -662,8 +694,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The split by size tool of PDFsam, a Tool service the application loads."
+      "description": "The split by size tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-split-by-bookmarks",
@@ -693,7 +727,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -704,8 +738,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The split by bookmarks tool of PDFsam, a Tool service the application loads."
+      "description": "The split by bookmarks tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-alternate-mix",
@@ -735,7 +771,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "archunit"
       ],
       "test": {
@@ -745,8 +781,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The alternate mix tool of PDFsam, a Tool service the application loads."
+      "description": "The alternate mix tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-rotate",
@@ -776,7 +814,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -787,8 +825,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The rotate tool of PDFsam, a Tool service the application loads."
+      "description": "The rotate tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-extract",
@@ -818,7 +858,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -829,8 +869,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The extract pages tool of PDFsam, a Tool service the application loads."
+      "description": "The extract pages tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "org.pdfsam:pdfsam-backpages",
@@ -860,7 +902,7 @@
         "jakarta-inject",
         "commons-lang3",
         "serviceloader",
-        "junit5",
+        "junit",
         "testfx",
         "archunit"
       ],
@@ -871,8 +913,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "plugin",
-      "description": "The add backpages tool of PDFsam, a Tool service the application loads."
+      "description": "The add backpages tool of PDFsam, a Tool service the application loads.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "AddLine",
@@ -898,580 +942,677 @@
         "wix"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "C# custom action of the WiX MSI installer of PDFsam Basic, a release helper built as a library the installer loads."
+      "description": "C# custom action of the WiX MSI installer of PDFsam Basic, a release helper built as a library the installer loads.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "org.pdfsam:pdfsam-basic",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-basic/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-basic/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-basic",
       "to": "org.pdfsam:pdfsam-gui",
-      "kind": "compile",
-      "declared_in": "pdfsam-basic/pom.xml:709"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-basic/pom.xml:709",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-basic",
       "to": "org.pdfsam:pdfsam-fonts",
-      "kind": "compile",
-      "declared_in": "pdfsam-basic/pom.xml:720"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-basic/pom.xml:720",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-gui/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-gui/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-i18n",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:51"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:51",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:56"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:56",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:61"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:61",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:66"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:66",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-service",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:71"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:71",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-themes",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:76"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:76",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-merge",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:89"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:89",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-simple-split",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:94"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:94",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-split-by-size",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:99"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:99",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-split-by-bookmarks",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:104"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:104",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-alternate-mix",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:109"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:109",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-rotate",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:114"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:114",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-extract",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:119"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:119",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-backpages",
-      "kind": "compile",
-      "declared_in": "pdfsam-gui/pom.xml:124"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-gui/pom.xml:124",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-gui/pom.xml:179"
+      "kind": "tests",
+      "declared_in": "pdfsam-gui/pom.xml:179",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-ui-components/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-ui-components/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-ui-components/pom.xml:35"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-ui-components/pom.xml:35",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-persistence",
-      "kind": "compile",
-      "declared_in": "pdfsam-ui-components/pom.xml:40"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-ui-components/pom.xml:40",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-ui-components/pom.xml:45"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-ui-components/pom.xml:45",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-i18n",
-      "kind": "compile",
-      "declared_in": "pdfsam-ui-components/pom.xml:66"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-ui-components/pom.xml:66",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-ui-components",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-ui-components/pom.xml:102"
+      "kind": "tests",
+      "declared_in": "pdfsam-ui-components/pom.xml:102",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-service",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-service/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-service/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-service",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-service/pom.xml:40"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-service/pom.xml:40",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-service",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-service/pom.xml:94"
+      "kind": "tests",
+      "declared_in": "pdfsam-service/pom.xml:94",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-core/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-core/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-i18n",
-      "kind": "compile",
-      "declared_in": "pdfsam-core/pom.xml:35"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-core/pom.xml:35",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-core/pom.xml:40"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-core/pom.xml:40",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-persistence",
-      "kind": "compile",
-      "declared_in": "pdfsam-core/pom.xml:45"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-core/pom.xml:45",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-themes",
-      "kind": "compile",
-      "declared_in": "pdfsam-core/pom.xml:50"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-core/pom.xml:50",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-core/pom.xml:60"
+      "kind": "tests",
+      "declared_in": "pdfsam-core/pom.xml:60",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-model",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-model/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-model/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-model",
       "to": "org.pdfsam:pdfsam-i18n",
-      "kind": "compile",
-      "declared_in": "pdfsam-model/pom.xml:35"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-model/pom.xml:35",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-themes",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-themes/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-themes/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-themes",
       "to": "org.pdfsam:pdfsam-i18n",
-      "kind": "compile",
-      "declared_in": "pdfsam-themes/pom.xml:35"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-themes/pom.xml:35",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-test",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-test/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-test/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-test",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-test/pom.xml:35"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-test/pom.xml:35",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-i18n",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-i18n/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-i18n/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-persistence",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-persistence/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-persistence/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-fonts",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-fonts/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-fonts/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-docs",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-docs/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-docs/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-merge",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-merge",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-merge",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-merge",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-merge",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-simple-split",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-simple-split",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-simple-split",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-simple-split",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-simple-split",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-size",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-size",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-size",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-size",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-size",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-bookmarks",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-bookmarks",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-bookmarks",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-bookmarks",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-split-by-bookmarks",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-alternate-mix",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:7"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:7",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-alternate-mix",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:43"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:43",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-alternate-mix",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:48"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:48",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-alternate-mix",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:53"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:53",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-alternate-mix",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:79"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml:79",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-rotate",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-rotate",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-rotate",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-rotate",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-rotate",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-extract",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-extract",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-extract",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-extract",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-extract",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-backpages",
       "to": "org.pdfsam:pdfsam-parent",
-      "kind": "parent",
-      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:8"
+      "kind": "workspace-member",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:8",
+      "via": "parent"
     },
     {
       "from": "org.pdfsam:pdfsam-backpages",
       "to": "org.pdfsam:pdfsam-ui-components",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:44"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:44",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-backpages",
       "to": "org.pdfsam:pdfsam-model",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:49"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:49",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-backpages",
       "to": "org.pdfsam:pdfsam-core",
-      "kind": "compile",
-      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:54"
+      "kind": "build-dependency",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:54",
+      "via": "compile"
     },
     {
       "from": "org.pdfsam:pdfsam-backpages",
       "to": "org.pdfsam:pdfsam-test",
-      "kind": "test",
-      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:90"
+      "kind": "tests",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml:90",
+      "via": "test"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-merge",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-simple-split",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-split-by-size",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-split-by-bookmarks",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-alternate-mix",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-rotate",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-extract",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-core",
       "to": "org.pdfsam:pdfsam-backpages",
-      "kind": "spi",
-      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66"
+      "kind": "dependency",
+      "declared_in": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java:66",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-gui",
       "to": "org.pdfsam:pdfsam-themes",
-      "kind": "spi",
-      "declared_in": "pdfsam-gui/src/main/java/org/pdfsam/gui/theme/Themes.java:41"
+      "kind": "dependency",
+      "declared_in": "pdfsam-gui/src/main/java/org/pdfsam/gui/theme/Themes.java:41",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-service",
       "to": "org.pdfsam:pdfsam-fonts",
-      "kind": "spi",
-      "declared_in": "pdfsam-fonts/src/main/java/module-info.java:27"
+      "kind": "dependency",
+      "declared_in": "pdfsam-fonts/src/main/java/module-info.java:27",
+      "via": "spi"
     },
     {
       "from": "org.pdfsam:pdfsam-basic",
       "to": "org.pdfsam:pdfsam-gui",
-      "kind": "spi",
-      "declared_in": "pdfsam-gui/src/main/java/module-info.java:82"
+      "kind": "dependency",
+      "declared_in": "pdfsam-gui/src/main/java/module-info.java:82",
+      "via": "spi"
     }
   ],
   "externals": [

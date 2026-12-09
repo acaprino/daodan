@@ -16,8 +16,10 @@
         "make"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Repository root: the Makefile, the Compose files and the Markdown lint dependency that build, start and test the whole demo."
+      "description": "Repository root: the Makefile, the Compose files and the Markdown lint dependency that build, start and test the whole demo.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
@@ -46,8 +48,10 @@
         "addlicense"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Go module that pins the lint tools misspell and addlicense, beside two Python repository checks."
+      "description": "Go module that pins the lint tools misspell and addlicense, beside two Python repository checks.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "Accounting",
@@ -83,8 +87,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Accounting service: consumes new orders from a Kafka topic and stores them in PostgreSQL."
+      "description": "Accounting service: consumes new orders from a Kafka topic and stores them in PostgreSQL.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": null,
@@ -126,8 +132,10 @@
         "prometheus"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Ad service: a gRPC server that returns advertisements for the given context keys."
+      "description": "Ad service: a gRPC server that returns advertisements for the given context keys.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -161,8 +169,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Agent service: a FastAPI endpoint that routes user prompts through a LangGraph ReAct agent with shop or MCP tools."
+      "description": "Agent service: a FastAPI endpoint that routes user prompts through a LangGraph ReAct agent with shop or MCP tools.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "cart",
@@ -200,8 +210,10 @@
         "opamp"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Cart service: a gRPC server that stores user shopping carts in Valkey."
+      "description": "Cart service: a gRPC server that stores user shopping carts in Valkey.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "cart.tests",
@@ -225,8 +237,10 @@
         "grpc"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "xUnit tests of the cart service."
+      "description": "xUnit tests of the cart service.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": null,
@@ -255,8 +269,12 @@
         "opamp"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Chatbot service: a Gradio chat interface in the browser that forwards user messages to the agent service."
+      "description": "Chatbot service: a Gradio chat interface in the browser that forwards user messages to the agent service.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
@@ -287,8 +305,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Checkout service: a gRPC server that places an order through the other services and publishes it to Kafka."
+      "description": "Checkout service: a gRPC server that places an order through the other services and publishes it to Kafka.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "currency",
@@ -313,8 +333,10 @@
         "opentelemetry-cpp"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Currency service: a C++ gRPC server that converts an amount from one currency to another."
+      "description": "Currency service: a C++ gRPC server that converts an amount from one currency to another.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "demo-proto",
@@ -338,8 +360,10 @@
         "protobuf"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Static library of the C++ code generated from demo.proto, linked into the currency service."
+      "description": "Static library of the C++ code generated from demo.proto, linked into the currency service.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -367,8 +391,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Email service: a Sinatra server that renders the order confirmation email as a log message."
+      "description": "Email service: a Sinatra server that renders the order confirmation email as a log message.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "flagd_ui",
@@ -412,8 +438,12 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Phoenix LiveView interface to configure the feature flags of the flagd service."
+      "description": "Phoenix LiveView interface to configure the feature flags of the flagd service.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -456,8 +486,10 @@
         "log4j"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Fraud detection service: consumes new orders from a Kafka topic and reports the ones suspected of fraud."
+      "description": "Fraud detection service: consumes new orders from a Kafka topic and reports the ones suspected of fraud.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": "frontend",
@@ -501,8 +533,12 @@
         "cypress"
       ],
       "runnable": true,
-      "type": "web",
-      "description": "Next.js web store of the demo, with the API routes that connect the browser to the backend services."
+      "description": "Next.js web store of the demo, with the API routes that connect the browser to the backend services.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": null,
@@ -528,8 +564,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "worker",
-      "description": "Load generator: Locust users that send simulated HTTP and browser traffic to the demo."
+      "description": "Load generator: Locust users that send simulated HTTP and browser traffic to the demo.",
+      "category": "module",
+      "kind": "worker",
+      "surfaces": []
     },
     {
       "name": null,
@@ -559,8 +597,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "MCP service: a FastMCP server that exposes the shop's tools over the Model Context Protocol."
+      "description": "MCP service: a FastMCP server that exposes the shop's tools over the Model Context Protocol.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "payment",
@@ -592,8 +632,10 @@
         "simple-card-validator"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Payment service: a Node.js gRPC server that validates and charges a payment."
+      "description": "Payment service: a Node.js gRPC server that validates and charges a payment.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
@@ -626,8 +668,10 @@
         "opamp"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Product catalog service: a gRPC server that lists, gets and searches the products."
+      "description": "Product catalog service: a gRPC server that lists, gets and searches the products.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "openteletry-demo/quote",
@@ -664,8 +708,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Quote service: a PHP HTTP server that calculates the shipping cost from the number of items."
+      "description": "Quote service: a PHP HTTP server that calculates the shipping cost from the number of items.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "react-native-app",
@@ -701,8 +747,12 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Expo React Native app of the shop, taken from the web frontend."
+      "description": "Expo React Native app of the shop, taken from the web frontend.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": null,
@@ -722,8 +772,10 @@
         "cocoapods"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Gemfile that brings CocoaPods for the iOS build of the React Native app."
+      "description": "Gemfile that brings CocoaPods for the iOS build of the React Native app.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": null,
@@ -760,26 +812,10 @@
         "junit"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Recommendation service: a Spring Boot gRPC server that recommends other products for the selected one."
-    },
-    {
-      "name": null,
-      "root": "src/shared",
-      "tool": null,
-      "manifest": null,
-      "lockfile": null,
-      "languages": [
-        "python"
-      ],
-      "toolchains": [],
-      "technologies": [
-        "httpx",
-        "opentelemetry"
-      ],
-      "runnable": false,
-      "type": "library",
-      "description": "Python tools of the shop (products, cart, checkout) copied into the agent and MCP images."
+      "description": "Recommendation service: a Spring Boot gRPC server that recommends other products for the selected one.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "shipping",
@@ -807,8 +843,10 @@
         "opentelemetry"
       ],
       "runnable": true,
-      "type": "service",
-      "description": "Shipping service: an Actix HTTP server that asks quote for the price and gives tracking ids."
+      "description": "Shipping service: an Actix HTTP server that asks quote for the price and gives tracking ids.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": null,
@@ -838,8 +876,10 @@
         "nginx"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Documentation site of the demo's telemetry schema, generated with Weaver and MkDocs and served by nginx."
+      "description": "Documentation site of the demo's telemetry schema, generated with Weaver and MkDocs and served by nginx.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     },
     {
       "name": null,
@@ -862,15 +902,17 @@
         "requests"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Pytest suite that checks each service sends the expected telemetry to the backends."
+      "description": "Pytest suite that checks each service sends the expected telemetry to the backends.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "frontend",
       "to": "src/ad",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/Ad.gateway.ts:9",
       "via": "AD_ADDR",
       "declared_in": [
@@ -880,7 +922,7 @@
     {
       "from": "frontend",
       "to": "cart",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/Cart.gateway.ts:9",
       "via": "CART_ADDR",
       "declared_in": [
@@ -890,7 +932,7 @@
     {
       "from": "frontend",
       "to": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/Checkout.gateway.ts:9",
       "via": "CHECKOUT_ADDR",
       "declared_in": [
@@ -900,7 +942,7 @@
     {
       "from": "frontend",
       "to": "currency",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/Currency.gateway.ts:9",
       "via": "CURRENCY_ADDR",
       "declared_in": [
@@ -910,7 +952,7 @@
     {
       "from": "frontend",
       "to": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/ProductCatalog.gateway.ts:9",
       "via": "PRODUCT_CATALOG_ADDR",
       "declared_in": [
@@ -920,7 +962,7 @@
     {
       "from": "frontend",
       "to": "src/recommendation",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/frontend/gateways/rpc/Recommendations.gateway.ts:9",
       "via": "RECOMMENDATION_ADDR",
       "declared_in": [
@@ -940,7 +982,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "cart",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/checkout/main.go:230",
       "via": "CART_ADDR",
       "declared_in": [
@@ -950,7 +992,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "currency",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/checkout/main.go:235",
       "via": "CURRENCY_ADDR",
       "declared_in": [
@@ -970,7 +1012,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "payment",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/checkout/main.go:245",
       "via": "PAYMENT_ADDR",
       "declared_in": [
@@ -980,7 +1022,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/checkout/main.go:225",
       "via": "PRODUCT_CATALOG_ADDR",
       "declared_in": [
@@ -1000,7 +1042,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "Accounting",
-      "kind": "queue",
+      "kind": "message",
       "at": "src/checkout/main.go:672",
       "via": "Kafka topic KAFKA_TOPIC (orders), message oteldemo.OrderResult",
       "declared_in": [
@@ -1011,7 +1053,7 @@
     {
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "src/fraud-detection",
-      "kind": "queue",
+      "kind": "message",
       "at": "src/checkout/main.go:672",
       "via": "Kafka topic KAFKA_TOPIC (orders), message oteldemo.OrderResult",
       "declared_in": [
@@ -1032,7 +1074,7 @@
     {
       "from": "src/recommendation",
       "to": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
-      "kind": "grpc",
+      "kind": "rpc",
       "at": "src/recommendation/src/main/java/oteldemo/recommendation/RecommendationService.java:163",
       "via": "PRODUCT_CATALOG_ADDR",
       "declared_in": [
@@ -1087,7 +1129,7 @@
     {
       "from": "src/agent",
       "to": "src/mcp",
-      "kind": "mcp over http",
+      "kind": "http",
       "at": "src/agent/src/agents/agents.py:45",
       "via": "MCP_ENDPOINT and MCP_PORT, when MCP_ENABLED is True",
       "declared_in": [
@@ -1097,40 +1139,9 @@
       ]
     },
     {
-      "from": "src/agent",
-      "to": "src/shared",
-      "kind": "files",
-      "at": "src/agent/src/agents/agents.py:20",
-      "via": "tools.py copied into src/agents by the Dockerfile",
-      "declared_in": [
-        "src/agent/Dockerfile:19"
-      ]
-    },
-    {
-      "from": "src/mcp",
-      "to": "src/shared",
-      "kind": "files",
-      "at": "src/mcp/src/mcp_server/astronomy_shop_mcp_server.py:10",
-      "via": "tools.py copied into src/mcp_server by the Dockerfile",
-      "declared_in": [
-        "src/mcp/Dockerfile:19"
-      ]
-    },
-    {
-      "from": "src/shared",
-      "to": "frontend",
-      "kind": "http",
-      "at": "src/shared/tools.py:16",
-      "via": "APPLICATION_ENDPOINT",
-      "declared_in": [
-        "compose.agent.yaml:46",
-        "compose.agent.yaml:87"
-      ]
-    },
-    {
       "from": "cart.tests",
       "to": "cart",
-      "kind": "project reference",
+      "kind": "project-reference",
       "at": "src/cart/tests/cart.tests.csproj:19",
       "via": "ProjectReference",
       "declared_in": [
@@ -1140,7 +1151,7 @@
     {
       "from": "currency",
       "to": "demo-proto",
-      "kind": "cmake target",
+      "kind": "project-reference",
       "at": "src/currency/CMakeLists.txt",
       "via": "add_subdirectory and target_link_libraries",
       "declared_in": [
@@ -1170,7 +1181,7 @@
     {
       "from": "test/telemetry",
       "to": "src/mcp",
-      "kind": "mcp over http",
+      "kind": "http",
       "at": "test/telemetry/conftest.py:337",
       "via": "MCP_ENDPOINT and MCP_PORT",
       "declared_in": [

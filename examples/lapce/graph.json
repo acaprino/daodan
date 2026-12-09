@@ -35,7 +35,7 @@
         "rust",
         "cargo",
         "winresource",
-        "github-actions",
+        "github.actions",
         "docker-buildx-bake",
         "wix",
         "dpkg-deb",
@@ -59,8 +59,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Root package of the Lapce code editor that builds its two delivered binaries, the lapce editor and the lapce-proxy process."
+      "description": "Root package of the Lapce code editor that builds its two delivered binaries, the lapce editor and the lapce-proxy process.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "lapce-app",
@@ -107,8 +111,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "The Lapce editor application on the Floem toolkit: windows, editor, panels, terminal, settings and plugin management."
+      "description": "The Lapce editor application on the Floem toolkit: windows, editor, panels, terminal, settings and plugin management.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "lapce-proxy",
@@ -153,8 +161,10 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "engine",
-      "description": "Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL."
+      "description": "Proxy process of Lapce that serves the editor's file, search, terminal, LSP, DAP and WASI plugin requests over JSON-RPC, locally or over SSH and WSL.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     },
     {
       "name": "lapce-rpc",
@@ -188,8 +198,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "JSON-RPC message types and channels shared by the Lapce editor and its proxy."
+      "description": "JSON-RPC message types and channels shared by the Lapce editor and its proxy.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lapce-core",
@@ -224,8 +236,10 @@
         "source": "ci"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Core editing library of Lapce: syntax highlighting with tree-sitter, language and grammar loading, and directories."
+      "description": "Core editing library of Lapce: syntax highlighting with tree-sitter, language and grammar loading, and directories.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -233,49 +247,57 @@
       "from": "lapce",
       "to": "lapce-app",
       "declared_in": "Cargo.toml:11",
-      "kind": "path_dependency"
+      "kind": "dependency",
+      "via": "path_dependency"
     },
     {
       "from": "lapce",
       "to": "lapce-proxy",
       "declared_in": "Cargo.toml:12",
-      "kind": "path_dependency"
+      "kind": "dependency",
+      "via": "path_dependency"
     },
     {
       "from": "lapce-app",
       "to": "lapce-core",
       "declared_in": "lapce-app/Cargo.toml:23",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "lapce-app",
       "to": "lapce-proxy",
       "declared_in": "lapce-app/Cargo.toml:24",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "lapce-app",
       "to": "lapce-rpc",
       "declared_in": "lapce-app/Cargo.toml:25",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "lapce-proxy",
       "to": "lapce-core",
       "declared_in": "lapce-proxy/Cargo.toml:37",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "lapce-proxy",
       "to": "lapce-rpc",
       "declared_in": "lapce-proxy/Cargo.toml:38",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     },
     {
       "from": "lapce-core",
       "to": "lapce-rpc",
       "declared_in": "lapce-core/Cargo.toml:22",
-      "kind": "workspace_dependency"
+      "kind": "dependency",
+      "via": "workspace_dependency"
     }
   ],
   "externals": [

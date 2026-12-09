@@ -29,8 +29,12 @@
         "Lip Gloss"
       ],
       "runnable": true,
-      "type": "tui",
-      "description": "Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files."
+      "description": "Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     }
   ],
   "module_edges": [],

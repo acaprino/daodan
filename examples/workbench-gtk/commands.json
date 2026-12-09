@@ -141,7 +141,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "npm",
@@ -158,7 +158,7 @@
     },
     {
       "kind": "prepares",
-      "unit": ".",
+      "unit": ".@npm",
       "root": ".",
       "argv": [
         "husky",
@@ -340,7 +340,7 @@
     },
     {
       "kind": "builds",
-      "unit": ".",
+      "unit": ".@npm",
       "root": "src/lib",
       "argv": [
         "../../node_modules/.bin/rollup",
@@ -856,7 +856,7 @@
     },
     {
       "class": "other_kind",
-      "unit": ".",
+      "unit": "Workbench",
       "what": "lint-staged pre-commit hook",
       "why": ".husky/pre-commit:4 runs npx lint-staged, which formats staged files with prettier, eslint --fix, ./build-aux/fun workbench-cli format and rustfmt (package.json:28); build-aux/fun is not a tracked file."
     },

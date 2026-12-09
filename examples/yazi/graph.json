@@ -3,6 +3,21 @@
   "case": "yazi",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of yazi."
+    },
+    {
       "name": "yazi-actor",
       "root": "yazi-actor",
       "tool": "cargo",
@@ -33,8 +48,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Actor layer of Yazi: the handlers that carry out the file manager's commands on its state."
+      "description": "Actor layer of Yazi: the handlers that carry out the file manager's commands on its state.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-adapter",
@@ -61,8 +78,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Image adapter of Yazi: shows images in the terminal through the Kitty, iTerm2, Sixel and other protocols."
+      "description": "Image adapter of Yazi: shows images in the terminal through the Kitty, iTerm2, Sixel and other protocols.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-binding",
@@ -101,8 +120,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Lua bindings of Yazi: exposes its types and functions to the Lua plugin runtime."
+      "description": "Lua bindings of Yazi: exposes its types and functions to the Lua plugin runtime.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-boot",
@@ -126,8 +147,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Bootstrapper of Yazi: parses the startup arguments and prepares the paths and state the program starts with."
+      "description": "Bootstrapper of Yazi: parses the startup arguments and prepares the paths and state the program starts with.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-build",
@@ -154,8 +177,10 @@
         "declared_in": ".cargo/config.toml:2"
       },
       "runnable": false,
-      "type": "tooling",
-      "description": "Yazi's build system, run as cargo xtask: builds, packages and installs the yazi and ya binaries."
+      "description": "Yazi's build system, run as cargo xtask: builds, packages and installs the yazi and ya binaries.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": "yazi-cli",
@@ -189,8 +214,10 @@
         "declared_in": "yazi-cli/Cargo.toml:2"
       },
       "runnable": true,
-      "type": "cli",
-      "description": "The ya command line: sends DDS messages to running Yazi instances and manages plugin and flavor packages."
+      "description": "The ya command line: sends DDS messages to running Yazi instances and manages plugin and flavor packages.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     },
     {
       "name": "yazi-codegen",
@@ -216,8 +243,10 @@
         "syn"
       ],
       "runnable": false,
-      "type": "plugin",
-      "description": "Procedural macro crate of Yazi: generates code for its crates at compile time."
+      "description": "Procedural macro crate of Yazi: generates code for its crates at compile time.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     },
     {
       "name": "yazi-config",
@@ -255,8 +284,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Configuration parser of Yazi: reads yazi.toml, keymap.toml, theme.toml and the other settings files."
+      "description": "Configuration parser of Yazi: reads yazi.toml, keymap.toml, theme.toml and the other settings files.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-core",
@@ -291,8 +322,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Core logic of Yazi: the manager, tabs, tasks and the other state of the file manager."
+      "description": "Core logic of Yazi: the manager, tabs, tasks and the other state of the file manager.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-dds",
@@ -321,8 +354,10 @@
         "uds_windows"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Data distribution service of Yazi: the IPC events and messages between instances and with ya."
+      "description": "Data distribution service of Yazi: the IPC events and messages between instances and with ya.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-emulator",
@@ -346,8 +381,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Terminal emulator database of Yazi: detects the terminal and its capabilities."
+      "description": "Terminal emulator database of Yazi: detects the terminal and its capabilities.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-ffi",
@@ -374,8 +411,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Foreign function interface of Yazi to system libraries."
+      "description": "Foreign function interface of Yazi to system libraries.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-fm",
@@ -413,8 +452,12 @@
         "declared_in": "yazi-fm/Cargo.toml:2"
       },
       "runnable": true,
-      "type": "tui",
-      "description": "The yazi program: the Ratatui terminal file manager."
+      "description": "The yazi program: the Ratatui terminal file manager.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "yazi-fs",
@@ -450,8 +493,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "File system layer of Yazi: files, folders, sorting, filters and operations on local paths."
+      "description": "File system layer of Yazi: files, folders, sorting, filters and operations on local paths.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-headless",
@@ -475,8 +520,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Headless initialisation of Yazi: sets up its shared services, config, DDS and plugins without the terminal interface, for ya and completions."
+      "description": "Headless initialisation of Yazi: sets up its shared services, config, DDS and plugins without the terminal interface, for ya and completions.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-macro",
@@ -499,8 +546,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Declarative macros shared by Yazi's crates."
+      "description": "Declarative macros shared by Yazi's crates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-packing",
@@ -524,8 +573,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "config",
-      "description": "Packaging metadata crate with an empty library: the cargo-deb settings for Yazi's Debian package."
+      "description": "Packaging metadata crate with an empty library: the cargo-deb settings for Yazi's Debian package.",
+      "category": "support",
+      "kind": "config",
+      "surfaces": []
     },
     {
       "name": "yazi-parser",
@@ -553,8 +604,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Parser of Yazi's command and form arguments."
+      "description": "Parser of Yazi's command and form arguments.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-plugin",
@@ -591,8 +644,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Plugin system of Yazi: the Lua runtime that loads built-in and user plugins, previewers and fetchers."
+      "description": "Plugin system of Yazi: the Lua runtime that loads built-in and user plugins, previewers and fetchers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-proxy",
@@ -616,8 +671,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Event proxy of Yazi: sends commands to the other layers of the program."
+      "description": "Event proxy of Yazi: sends commands to the other layers of the program.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-runner",
@@ -644,8 +701,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Lua runner of Yazi: runs plugin code for previewers, preloaders and other isolated tasks."
+      "description": "Lua runner of Yazi: runs plugin code for previewers, preloaders and other isolated tasks.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-scheduler",
@@ -673,8 +732,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Task scheduler of Yazi: queues and runs file operations, plugins and preloads in the background."
+      "description": "Task scheduler of Yazi: queues and runs file operations, plugins and preloads in the background.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-sftp",
@@ -700,8 +761,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "SFTP client of Yazi, used by its virtual file system for remote servers."
+      "description": "SFTP client of Yazi, used by its virtual file system for remote servers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-shared",
@@ -735,8 +798,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Shared library of Yazi: common types, URLs, events and helpers."
+      "description": "Shared library of Yazi: common types, URLs, events and helpers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-shim",
@@ -775,8 +840,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Shims of Yazi over third-party crates."
+      "description": "Shims of Yazi over third-party crates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-term",
@@ -804,8 +871,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Cross-platform virtual terminal of Yazi."
+      "description": "Cross-platform virtual terminal of Yazi.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-tty",
@@ -831,8 +900,10 @@
         "rust"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "TTY access layer of Yazi: reads and writes the terminal device."
+      "description": "TTY access layer of Yazi: reads and writes the terminal device.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-tui",
@@ -857,8 +928,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Terminal user interface layer of Yazi on Ratatui."
+      "description": "Terminal user interface layer of Yazi on Ratatui.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-version",
@@ -882,8 +955,10 @@
         "vergen-gitcl"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Version information of Yazi, from the build and git."
+      "description": "Version information of Yazi, from the build and git.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-vfs",
@@ -917,8 +992,10 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
-      "description": "Virtual file system of Yazi: local and SFTP providers behind one interface."
+      "description": "Virtual file system of Yazi: local and SFTP providers behind one interface.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-watcher",
@@ -943,8 +1020,10 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "File watcher of Yazi: reloads folders and files when they change."
+      "description": "File watcher of Yazi: reloads folders and files when they change.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "yazi-widgets",
@@ -973,1384 +1052,1615 @@
         "tokio"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "User interface widgets of Yazi: input, clipboard and other reusable components."
+      "description": "User interface widgets of Yazi: input, clipboard and other reusable components.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "yazi-actor",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-core",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-parser",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-plugin",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-proxy",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-tui",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-watcher",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-actor",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-actor/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-actor/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-ffi",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-adapter",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-adapter/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-adapter/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-binding",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-binding/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-binding/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-binding",
       "to": "yazi-ffi",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-binding/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-binding/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-binding",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-binding/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-binding/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-binding",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-binding/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-binding/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-binding",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-binding/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-binding/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-boot",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-boot/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-boot/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-boot",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-boot/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-boot/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-boot",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-boot/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-boot/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-boot",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-boot/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-boot/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-build",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-build/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-build/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-build",
       "to": "yazi-tty",
-      "kind": "cargo-build-dependency",
-      "declared_in": "yazi-build/Cargo.toml"
+      "kind": "build-dependency",
+      "declared_in": "yazi-build/Cargo.toml",
+      "via": "cargo-build-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-adapter",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-headless",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-cli",
       "to": "yazi-version",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-cli/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-cli/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-config",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-config/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-config/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-adapter",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-tui",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-watcher",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-core",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-core/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-core/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-dds",
       "to": "yazi-version",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-dds/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-dds/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-emulator",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-emulator/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-emulator/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-emulator",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-emulator/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-emulator/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-emulator",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-emulator/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-emulator/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-emulator",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-emulator/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-emulator/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-emulator",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-emulator/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-emulator/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-ffi",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-ffi/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-ffi/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-ffi",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-ffi/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-ffi/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-actor",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-adapter",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-core",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-ffi",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-headless",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-plugin",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-proxy",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-tui",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-version",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-watcher",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fm",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fm/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fm/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-ffi",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-fs",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-fs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-fs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-plugin",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-headless",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-headless/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-headless/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-core",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-parser",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-parser/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-parser/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-adapter",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-boot",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-core",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-proxy",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-plugin",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-plugin/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-plugin/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-core",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-scheduler",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-proxy",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-proxy/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-proxy/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-runner",
       "to": "yazi-version",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-runner/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-runner/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-scheduler",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-scheduler/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-scheduler/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shared",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shared/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shared/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shared",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shared/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shared/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shared",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shared/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shared/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shared",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shared/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shared/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shim",
       "to": "yazi-codegen",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shim/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shim/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-shim",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-shim/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-shim/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-term",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-term/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-term/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-term",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-term/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-term/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-term",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-term/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-term/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tty",
       "to": "yazi-ffi",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tty/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tty/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tty",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tty/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tty/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tty",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tty/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tty/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-emulator",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-tui",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-tui/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-tui/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-config",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-runner",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-sftp",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-vfs",
       "to": "yazi-widgets",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-vfs/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-vfs/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-dds",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-fs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-watcher",
       "to": "yazi-vfs",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-watcher/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-watcher/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-binding",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-macro",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-shared",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-shim",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-term",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     },
     {
       "from": "yazi-widgets",
       "to": "yazi-tty",
-      "kind": "cargo-dependency",
-      "declared_in": "yazi-widgets/Cargo.toml"
+      "kind": "dependency",
+      "declared_in": "yazi-widgets/Cargo.toml",
+      "via": "cargo-dependency"
     }
   ],
   "externals": [

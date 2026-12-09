@@ -27,7 +27,7 @@
         "uv",
         "pyright",
         "ruff",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "reflex run",
@@ -40,8 +40,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "web",
-      "description": "A Reflex chat web app in pure Python that streams OpenAI chat completions into conversations kept in server-side state."
+      "description": "A Reflex chat web app in pure Python that streams OpenAI chat completions into conversations kept in server-side state.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

@@ -65,7 +65,7 @@
         "qmake",
         "unittest",
         "pyobjc",
-        "github-actions",
+        "github.actions",
         "pip",
         "homebrew"
       ],
@@ -80,8 +80,12 @@
         "source": "convention"
       },
       "runnable": true,
-      "type": "desktop",
-      "description": "Fluent M3U8, a PySide6 and QFluentWidgets desktop app that downloads M3U8 and DASH streams by driving N_m3u8DL-RE and FFmpeg, with its task history in SQLite."
+      "description": "Fluent M3U8, a PySide6 and QFluentWidgets desktop app that downloads M3U8 and DASH streams by driving N_m3u8DL-RE and FFmpeg, with its task history in SQLite.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     }
   ],
   "module_edges": [],

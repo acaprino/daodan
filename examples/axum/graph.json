@@ -3,6 +3,21 @@
   "case": "axum",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "runnable": false,
+      "languages": [
+        "rust"
+      ],
+      "technologies": [],
+      "description": "Cargo workspace root aggregating the crates of axum."
+    },
+    {
       "name": "axum",
       "root": "axum",
       "tool": "cargo",
@@ -34,8 +49,10 @@
         "tracing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Ergonomic and modular web framework built on tokio, tower and hyper."
+      "description": "Ergonomic and modular web framework built on tokio, tower and hyper.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "axum-core",
@@ -63,8 +80,10 @@
         "tracing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates."
+      "description": "Core types and traits (extractors, responses, request and body types) shared by axum and its companion crates.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "axum-extra",
@@ -97,8 +116,10 @@
         "tracing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more)."
+      "description": "Extra extractors, responses and routing utilities for axum (cookies, typed headers, protobuf, forms and more).",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "axum-macros",
@@ -130,8 +151,10 @@
         "trybuild"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives."
+      "description": "Procedural macros for axum such as debug_handler, FromRequest, FromRef and TypedPath derives.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "tower-serve",
@@ -160,8 +183,10 @@
         "tracing"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers."
+      "description": "Serves a tower service over hyper with tokio, providing the serve function used by HTTP servers.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": null,
@@ -194,124 +219,145 @@
         "wasm"
       ],
       "runnable": false,
-      "type": "example",
-      "description": "Cargo workspace of standalone example programs showing how to use axum."
+      "description": "Cargo workspace of standalone example programs showing how to use axum.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "axum",
       "to": "axum-core",
-      "kind": "cargo-dependency",
-      "declared_in": "axum/Cargo.toml:111"
+      "kind": "dependency",
+      "declared_in": "axum/Cargo.toml:111",
+      "via": "cargo-dependency"
     },
     {
       "from": "axum",
       "to": "axum-macros",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "axum/Cargo.toml:131"
+      "kind": "dependency",
+      "declared_in": "axum/Cargo.toml:131",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "axum",
       "to": "tower-serve",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "axum/Cargo.toml:144"
+      "kind": "dependency",
+      "declared_in": "axum/Cargo.toml:144",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "axum",
       "to": "axum-extra",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum/Cargo.toml:187"
+      "kind": "dev-dependency",
+      "declared_in": "axum/Cargo.toml:187",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum",
       "to": "axum-macros",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum/Cargo.toml:188"
+      "kind": "dev-dependency",
+      "declared_in": "axum/Cargo.toml:188",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-core",
       "to": "axum",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-core/Cargo.toml:54"
+      "kind": "dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:54",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-core",
       "to": "axum-extra",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-core/Cargo.toml:55"
+      "kind": "dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:55",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-core",
       "to": "axum-macros",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-core/Cargo.toml:56"
+      "kind": "dev-dependency",
+      "declared_in": "axum-core/Cargo.toml:56",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-extra",
       "to": "axum-core",
-      "kind": "cargo-dependency",
-      "declared_in": "axum-extra/Cargo.toml:101"
+      "kind": "dependency",
+      "declared_in": "axum-extra/Cargo.toml:101",
+      "via": "cargo-dependency"
     },
     {
       "from": "axum-extra",
       "to": "axum",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "axum-extra/Cargo.toml:114"
+      "kind": "dependency",
+      "declared_in": "axum-extra/Cargo.toml:114",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "axum-extra",
       "to": "axum-macros",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "axum-extra/Cargo.toml:115"
+      "kind": "dependency",
+      "declared_in": "axum-extra/Cargo.toml:115",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "axum-extra",
       "to": "axum",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-extra/Cargo.toml:145"
+      "kind": "dev-dependency",
+      "declared_in": "axum-extra/Cargo.toml:145",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-extra",
       "to": "axum-macros",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-extra/Cargo.toml:146"
+      "kind": "dev-dependency",
+      "declared_in": "axum-extra/Cargo.toml:146",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-macros",
       "to": "axum",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-macros/Cargo.toml:35"
+      "kind": "dev-dependency",
+      "declared_in": "axum-macros/Cargo.toml:35",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "axum-macros",
       "to": "axum-extra",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "axum-macros/Cargo.toml:36"
+      "kind": "dev-dependency",
+      "declared_in": "axum-macros/Cargo.toml:36",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "tower-serve",
       "to": "axum-core",
-      "kind": "cargo-optional-dependency",
-      "declared_in": "tower-serve/Cargo.toml:49"
+      "kind": "dependency",
+      "declared_in": "tower-serve/Cargo.toml:49",
+      "via": "cargo-optional-dependency"
     },
     {
       "from": "tower-serve",
       "to": "axum",
-      "kind": "cargo-dev-dependency",
-      "declared_in": "tower-serve/Cargo.toml:68"
+      "kind": "dev-dependency",
+      "declared_in": "tower-serve/Cargo.toml:68",
+      "via": "cargo-dev-dependency"
     },
     {
       "from": "examples",
       "to": "axum",
-      "kind": "cargo-dependency",
-      "declared_in": "examples/simple-router-wasm/Cargo.toml:13"
+      "kind": "dependency",
+      "declared_in": "examples/simple-router-wasm/Cargo.toml:13",
+      "via": "cargo-dependency"
     },
     {
       "from": "examples",
       "to": "axum-extra",
-      "kind": "cargo-dependency",
-      "declared_in": "examples/simple-router-wasm/Cargo.toml:16"
+      "kind": "dependency",
+      "declared_in": "examples/simple-router-wasm/Cargo.toml:16",
+      "via": "cargo-dependency"
     }
   ],
   "externals": [

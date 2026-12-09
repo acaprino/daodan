@@ -223,6 +223,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
 def graph(envelope: dict) -> dict:
     """The envelope's files grouped into nodes, and the relations between groups with their counts and sites."""
     grouping, entities, files, nodes, owner = _top(envelope)
+    _lift_system_nodes(envelope, entities, nodes, owner)
     return {"grouping": grouping, "nodes": sorted(nodes.values(), key=lambda node: node["name"]),
             "edges": _edges(envelope["relations"], nodes, owner), "files": len(files),
             "symbols": sum(item["type"] == "symbol" for item in entities.values()),
@@ -632,7 +633,7 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
                 children = under.get(ref, {})
             elif node["kind"] in ("group", "applicazione"):  # «Tecnologie» or a UI application's screens
                 children = {}
-                for member in node["members"]:
+                for member in node.get("members", ()):
                     child = _node(entities[member], entities[member]["name"])
                     if entities[member].get("type") == "schermata":
                         child["flows"] = _screen_flows(entities[member], flows_by_ref, entities)
@@ -642,13 +643,78 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
             children, parent = _block(ref, 1, children, rest), ref
             opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
                            "parent": holder[ref],  # a module its stack, an application its UI metadata
-                           **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind", "technology", "root", "analysis_name")
+                           **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind",
+                                                         "technology", "root", "analysis_name",
+                                                         "module_category", "module_kind", "surfaces", "runnable")
                               if key in node}})
         for child, item in children.items():
             nodes[child], holder[child], top[child] = item, parent, top[ref]
             owner.update((f"file:{path}", child) for path in item["files"])
             owner.update((member, child) for member in (child, *item.get("members", ())))
+    _lift_system_nodes(envelope, entities, nodes, owner)
     return grouping, entities, files, nodes, owner, holder, opened, read
+
+
+def _lift_system_nodes(envelope: dict, entities: dict, nodes: dict, owner: dict) -> None:
+    """Lift hidden system-map nodes (`node:*`) to the visible node owning their realizing files/members.
+
+    Leaves `store:*`, `external:*`, and non-code nodes (`attore`, `non visto`) untouched when they hold no code members.
+    """
+    hidden = {ref for ref in entities if ref.startswith("node:") and ref not in nodes and ref not in owner}
+    if not hidden:
+        return
+    # Local store -> visible owner votes (never writes `store:*` into `owner`, preserving store flow endpoints).
+    store_votes: dict[str, Counter] = defaultdict(Counter)
+    for rel in envelope.get("relations", ()):
+        kind = rel.get("kind")
+        src, dst = rel.get("source"), rel.get("target")
+        if kind == "writes" and isinstance(dst, str) and dst.startswith("store:") and src in owner:
+            store_votes[dst][owner[src]] += 1
+        elif kind == "reads" and isinstance(src, str) and src.startswith("store:") and dst in owner:
+            store_votes[src][owner[dst]] += 1
+
+    votes: dict[str, Counter] = defaultdict(Counter)
+    children_of: dict[str, list[str]] = defaultdict(list)
+    for item in envelope.get("memberships", ()):
+        member, group = item.get("member"), item.get("group")
+        if group not in hidden:
+            continue
+        if member in owner:
+            votes[group][owner[member]] += 1
+        elif member in nodes:
+            votes[group][member] += 1
+        elif isinstance(member, str) and member in store_votes:
+            votes[group].update(store_votes[member])
+        elif member in hidden:
+            children_of[group].append(member)
+
+    sorted_hidden = sorted(hidden)
+    lifted: dict[str, str] = {}
+    for _ in range(8):
+        next_lifted: dict[str, str] = {}
+        for ref in sorted_hidden:
+            counts = Counter(votes.get(ref, ()))
+            for child in children_of.get(ref, ()):
+                if child in lifted:
+                    counts[lifted[child]] += 1
+            if counts:
+                next_lifted[ref] = min(counts, key=lambda target: (-counts[target], target))
+        if next_lifted == lifted:
+            break
+        lifted = next_lifted
+
+    # Fallback for internal system nodes with root `.` membership (no direct file member edge): lift via proof files.
+    for ref in sorted_hidden:
+        if ref in lifted or entities[ref].get("location") != "internal":
+            continue
+        ev_counts: Counter = Counter()
+        for site in entities[ref].get("evidence") or ():
+            path = site.get("path") if isinstance(site, dict) else None
+            if path and f"file:{path}" in owner:
+                ev_counts[owner[f"file:{path}"]] += 1
+        if ev_counts:
+            lifted[ref] = min(ev_counts, key=lambda target: (-ev_counts[target], target))
+    owner.update(lifted)
 
 
 def symbols(envelope: dict, ref: str, symbols_of) -> dict:
@@ -724,7 +790,9 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "node_type": item.get("node_type"), "mark": item.get("mark"), "status": item.get("status") or status,
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],
-            **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name") if item.get(key) is not None},
+            **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
+                                          "module_category", "module_kind", "surfaces", "runnable")
+               if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}
 
@@ -754,7 +822,8 @@ def _top(envelope: dict, *, include_ui: bool = False) -> tuple[str, dict, list, 
     owner: dict[str, str] = {}
     if len(groups) - len(outside) >= 2:
         grouping = "modules"
-        sizes = Counter(item["group"] for item in envelope["memberships"] if item["group"] in groups)
+        code_groups = set(groups) - set(outside)
+        sizes = Counter(item["group"] for item in envelope["memberships"] if item["group"] in code_groups)
         for item in envelope["memberships"]:  # a file in nested modules belongs to the smallest
             if item["group"] in sizes and item["member"] in entities and entities[item["member"]]["type"] == "file":
                 current = owner.get(item["member"])

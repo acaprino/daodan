@@ -21,8 +21,10 @@
         "Zensical"
       ],
       "runnable": true,
-      "type": "cli",
-      "description": "Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module."
+      "description": "Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
     }
   ],
   "module_edges": [],

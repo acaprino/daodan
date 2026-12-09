@@ -1587,7 +1587,7 @@
      "to": "App window",
      "data": "click on a download link",
      "kind": "attiva",
-     "cite": "src-tauri/src/inject/event.js:885",
+     "cite": "src-tauri/src/inject/event.js:886",
      "has": "function downloadFile(url, filename)"
     },
     {

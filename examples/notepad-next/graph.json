@@ -89,7 +89,7 @@
         "macdeployqt",
         "linuxdeploy",
         "appimage",
-        "github-actions",
+        "github.actions",
         "crowdin"
       ],
       "start": {
@@ -99,8 +99,12 @@
       },
       "test": null,
       "runnable": true,
-      "type": "desktop",
-      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations."
+      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "lua",
@@ -121,8 +125,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Vendored Lua interpreter, built as a static library linked into the editor."
+      "description": "Vendored Lua interpreter, built as a static library linked into the editor.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "scintilla",
@@ -152,8 +158,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Vendored Scintilla editing component with its Qt bindings, built as a static library."
+      "description": "Vendored Scintilla editing component with its Qt bindings, built as a static library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "lexilla",
@@ -174,8 +182,10 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Vendored Lexilla lexers for Scintilla, built as a static library."
+      "description": "Vendored Lexilla lexers for Scintilla, built as a static library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "uchardet",
@@ -196,41 +206,48 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": "library",
-      "description": "Vendored uchardet character encoding detector, built as a static library."
+      "description": "Vendored uchardet character encoding detector, built as a static library.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "NotepadNext",
       "to": "lua",
-      "kind": "link",
-      "at": "src/CMakeLists.txt:240"
+      "kind": "dependency",
+      "at": "src/CMakeLists.txt:240",
+      "via": "link"
     },
     {
       "from": "NotepadNext",
       "to": "lexilla",
-      "kind": "link",
-      "at": "src/CMakeLists.txt:241"
+      "kind": "dependency",
+      "at": "src/CMakeLists.txt:241",
+      "via": "link"
     },
     {
       "from": "NotepadNext",
       "to": "scintilla",
-      "kind": "link",
-      "at": "src/CMakeLists.txt:242"
+      "kind": "dependency",
+      "at": "src/CMakeLists.txt:242",
+      "via": "link"
     },
     {
       "from": "NotepadNext",
       "to": "uchardet",
-      "kind": "link",
+      "kind": "dependency",
       "at": "src/CMakeLists.txt:243",
-      "note": "linked and its header included (src/ScintillaNext.cpp:25), but no uchardet function is called"
+      "note": "linked and its header included (src/ScintillaNext.cpp:25), but no uchardet function is called",
+      "via": "link"
     },
     {
       "from": "lexilla",
       "to": "scintilla",
-      "kind": "link",
-      "at": "thirdparty/CMakeLists.txt:42"
+      "kind": "dependency",
+      "at": "thirdparty/CMakeLists.txt:42",
+      "via": "link"
     }
   ],
   "externals": [
@@ -371,73 +388,73 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "GET",
       "url": "https://github.com/dail8859/NotepadNext/raw/master/updates.json",
       "caller": "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
       "at": "src/dialogs/MainWindow.cpp:2208",
-      "note": "QSimpleUpdater; Windows builds only (#ifdef Q_OS_WIN at line 2195, gated by AutoUpdate=1 in release and always enabled in QT_DEBUG at line 2236); platform key windows-arm64 on ARM64"
+      "note": "QSimpleUpdater; Windows builds only (#ifdef Q_OS_WIN at line 2195, gated by AutoUpdate=1 in release and always enabled in QT_DEBUG at line 2236); platform key windows-arm64 on ARM64",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "git",
       "url": "githubuser0xFFFF/Qt-Advanced-Docking-System, alex-spataru/QSimpleUpdater, itay-grudev/SingleApplication, editorconfig/editorconfig-core-qt",
       "caller": "thirdparty/CMakeLists.txt",
       "at": "thirdparty/CMakeLists.txt:3",
-      "note": "CPMAddPackage fetches the four repositories at configure time, cached in CPM_SOURCE_CACHE"
+      "note": "CPMAddPackage fetches the four repositories at configure time, cached in CPM_SOURCE_CACHE",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "download",
       "url": "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage",
       "caller": "cmake/PackagingLinux.cmake",
       "at": "cmake/PackagingLinux.cmake:82",
-      "note": "download_linuxdeploy target, wget of linuxdeploy and linuxdeploy-plugin-qt"
+      "note": "download_linuxdeploy target, wget of linuxdeploy and linuxdeploy-plugin-qt",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "cli",
       "method": "gh release create / gh release upload",
       "caller": ".github/workflows/build.yml",
-      "at": ".github/workflows/build.yml:230"
+      "at": ".github/workflows/build.yml:230",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "cli",
       "method": "gh issue create",
       "caller": ".github/workflows/post_release.yml",
-      "at": ".github/workflows/post_release.yml:16"
+      "at": ".github/workflows/post_release.yml:16",
+      "to": "GitHub"
     },
     {
-      "external": "WinGet",
       "kind": "github_action",
       "method": "vedantmgoyal2009/winget-releaser@v2",
       "caller": ".github/workflows/post_release.yml",
-      "at": ".github/workflows/post_release.yml:28"
+      "at": ".github/workflows/post_release.yml:28",
+      "to": "WinGet"
     },
     {
-      "external": "Desktop computer",
       "kind": "browser_open",
       "caller": "src/decorators/URLFinder.cpp::URLFinder::notify",
       "at": "src/decorators/URLFinder.cpp:152",
-      "note": "Ctrl+click on a detected URL"
+      "note": "Ctrl+click on a detected URL",
+      "to": "Desktop computer"
     },
     {
-      "external": "Desktop computer",
       "kind": "process_spawn",
       "method": "explorer /select,<file>",
       "caller": "src/dialogs/MainWindow.cpp::MainWindow::MainWindow",
       "at": "src/dialogs/MainWindow.cpp:959",
-      "note": "Windows only"
+      "note": "Windows only",
+      "to": "Desktop computer"
     },
     {
-      "external": "Desktop computer",
       "kind": "process_spawn",
       "method": "cmd /c start /d <folder> <App/TerminalCommand>",
       "caller": "src/dialogs/MainWindow.cpp::MainWindow::MainWindow",
       "at": "src/dialogs/MainWindow.cpp:969",
-      "note": "Windows only; the command comes from the App/TerminalCommand setting, default cmd"
+      "note": "Windows only; the command comes from the App/TerminalCommand setting, default cmd",
+      "to": "Desktop computer"
     }
   ],
   "stores": {

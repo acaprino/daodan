@@ -26,8 +26,12 @@
         }
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview."
+      "description": "Wails desktop app in Go that manages a sing-box core, with a system tray, and hosts the Vue interface in a webview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     },
     {
       "name": "frontend",
@@ -50,34 +54,31 @@
         "wails"
       ],
       "runnable": true,
-      "type": "webview",
-      "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview."
+      "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "webview"
+      ]
     }
   ],
   "module_edges": [
     {
       "from": "guiforcores",
       "to": "frontend",
-      "kind": "embedded-assets",
-      "at": "main.go:21"
+      "kind": "embeds",
+      "at": "main.go:21",
+      "via": "embedded-assets"
     },
     {
       "from": "frontend",
       "to": "guiforcores",
-      "kind": "wails-binding",
-      "at": "frontend/src/bridge/io.ts:1"
+      "kind": "dependency",
+      "at": "frontend/src/bridge/io.ts:1",
+      "via": "wails-binding"
     }
   ],
   "externals": [
-    {
-      "name": "Wails desktop runtime",
-      "type": "servizio o API",
-      "declared_in": [
-        "main.go:40",
-        "main.go:96"
-      ],
-      "registry": "wails"
-    },
     {
       "name": "Operating system tray",
       "type": "servizio o API",
@@ -177,27 +178,6 @@
     }
   ],
   "external_calls": [
-    {
-      "to": "Wails desktop runtime",
-      "caller": "main.go:40",
-      "at": "main.go:40",
-      "kind": "native lifecycle",
-      "operation": "Run"
-    },
-    {
-      "to": "Wails desktop runtime",
-      "caller": "main.go:96",
-      "at": "main.go:96",
-      "kind": "native lifecycle",
-      "operation": "InitializeNotifications"
-    },
-    {
-      "to": "Wails desktop runtime",
-      "caller": "main.go:105",
-      "at": "main.go:105",
-      "kind": "native event",
-      "operation": "Emit the before-exit event"
-    },
     {
       "to": "Operating system tray",
       "caller": "bridge/tray.go:12",

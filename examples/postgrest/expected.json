@@ -1,235 +1,1422 @@
 {
-  "languages": [
-    {"path": "src/executable/Main.hs", "language": "Haskell"},
-    {"path": "src/library/PostgREST/App.hs", "language": "Haskell"},
-    {"path": "src/hasql/Hasql/Pool.hs", "language": "Haskell"},
-    {"path": "nix/hsie/Main.hs", "language": "Haskell"},
-    {"path": "default.nix", "language": "Nix"},
-    {"path": "nix/tools/tests.nix", "language": "Nix"},
-    {"path": "test/io/postgrest.py", "language": "Python"},
-    {"path": "test/memory/memory-tests.sh", "language": "Shell"},
-    {"path": "test/spec/fixtures/schema.sql", "language": "SQL"},
-    {"path": ".github/workflows/test.yaml", "language": "YAML"}
-  ],
-  "excluded": [
-    {"path": "docs/", "why": "documentation"},
-    {"path": "README.md", "why": "documentation"},
-    {"path": "CHANGELOG.md", "why": "documentation"},
-    {"path": "BACKERS.md", "why": "documentation"},
-    {"path": "CODE_OF_CONDUCT.md", "why": "documentation"},
-    {"path": "CONTRIBUTING.md", "why": "documentation"},
-    {"path": "LICENSE", "why": "documentation"},
-    {"path": "docker-hub-readme.md", "why": "documentation"},
-    {"path": ".github/ISSUE_TEMPLATE/bug_report.md", "why": "documentation"},
-    {"path": ".github/ISSUE_TEMPLATE/feature_request.md", "why": "documentation"},
-    {"path": ".github/PULL_REQUEST_TEMPLATE.md", "why": "documentation"},
-    {"path": "nix/README.md", "why": "documentation"},
-    {"path": "nix/UPGRADE.md", "why": "documentation"},
-    {"path": "nix/hsie/README.md", "why": "documentation"},
-    {"path": "nix/tools/docker/README.md", "why": "documentation"},
-    {"path": "test/pgbench/README.md", "why": "documentation"},
-    {"path": "static/", "why": "binary"},
-    {"path": "test/spec/fixtures/1.twkb", "why": "binary"},
-    {"path": "test/spec/fixtures/lines.twkb", "why": "binary"},
-    {"path": "test/spec/fixtures/A.png", "why": "binary"},
-    {"path": "test/spec/fixtures/image.png", "why": "binary"},
-    {"path": "vendor/", "why": "vendored"}
-  ],
-  "units": [
-    {
-      "name": "postgrest",
-      "kind": "cabal-package",
-      "root": ".",
-      "manifest": "postgrest.cabal",
-      "source_roots": ["src/hasql", "src/library", "src/executable", "test/spec", "test/observability", "test/bench/pool", "test/hasql/pool", "test/hasql/statements", "test/doc"],
-      "depends_on": [],
-      "config": {"entry_files": ["src/executable/Main.hs"]}
-    },
-    {
-      "name": null,
-      "kind": "stack-project",
-      "root": ".",
-      "manifest": "stack.yaml",
-      "source_roots": [],
-      "depends_on": [],
-      "config": {}
-    }
-  ],
-  "workspace": [
-    {"tool": "cabal", "root": ".", "members": ["."]},
-    {"tool": "stack", "root": ".", "members": ["."]}
-  ],
-  "toolchains": [
-    {"tool": "ghc", "version": "9.10.3", "declared_in": "postgrest.cabal#tested-with"},
-    {"tool": "ghc", "version": "9.12.3", "declared_in": "postgrest.cabal#tested-with"},
-    {"tool": "stackage", "version": "lts-24.48", "declared_in": "stack.yaml#resolver"},
-    {"tool": "ghc", "version": "ghc9123", "declared_in": "default.nix#compiler"},
-    {"tool": "ghc", "version": "9.10.3", "declared_in": ".github/workflows/build.yaml#ghc-version"},
-    {"tool": "ghc", "version": "9.10.3", "declared_in": ".github/workflows/build.yaml#matrix.ghc"},
-    {"tool": "ghc", "version": "9.12.3", "declared_in": ".github/workflows/build.yaml#matrix.ghc"},
-    {"tool": "python", "version": "3.12", "declared_in": ".readthedocs.yaml#build.tools.python"}
-  ],
-  "dependencies": [
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.14 && < 5", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "bytestring", "declared": ">= 0.10.8.2 && < 0.13", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "bytestring-strict-builder", "declared": ">= 0.4.5.1 && < 0.5", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "bytestring-tree-builder", "declared": ">= 0.2.7.8 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "containers", "declared": ">= 0.6 && < 0.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "contravariant", "declared": ">= 1.3 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "dlist", "declared": ">= 0.8 && < 0.9 || >= 1 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "hashable", "declared": ">= 1.2 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "hashtables", "declared": ">= 1.1 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "mtl", "declared": ">= 2.2 && < 3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "postgresql-binary", "declared": ">= 0.14.2 && < 0.15", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "postgresql-libpq", "declared": ">= 0.10.1 && < 0.12", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "profunctors", "declared": ">= 5.1 && < 6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "ptr", "declared": ">= 0.16.7.2 && < 0.17", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "stm", "declared": ">= 2.5 && < 3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "text", "declared": ">= 2 && < 3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "text-builder", "declared": ">= 1 && < 1.1", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "time", "declared": ">= 1.9 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "transformers", "declared": ">= 0.6 && < 0.7", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "uuid", "declared": ">= 1.3 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "witherable", "declared": ">= 0.5 && < 0.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library hasql"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "HTTP", "declared": ">= 4000.3.7 && < 4000.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "Ranged-sets", "declared": ">= 0.3 && < 0.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "aeson", "declared": ">= 2.0.3 && < 2.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "aeson-jsonpath", "declared": ">= 0.4.2 && < 0.5", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "base64-bytestring", "declared": ">= 1 && < 1.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "bytestring", "declared": ">= 0.10.8 && < 0.13", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "case-insensitive", "declared": ">= 1.2 && < 1.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "cassava", "declared": ">= 0.4.5 && < 0.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "configurator-pg", "declared": ">= 0.2.11 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "containers", "declared": ">= 0.5.7 && < 0.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "cookie", "declared": ">= 0.4.2 && < 0.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "crypton", "declared": "< 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "directory", "declared": ">= 1.2.6 && < 1.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "either", "declared": ">= 4.4.1 && < 5.1", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "extra", "declared": ">= 1.7.0 && < 2.0", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "fast-logger", "declared": ">= 3.2.0 && < 3.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "fuzzyset", "declared": ">= 0.2.4 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "http-client", "declared": ">= 0.7.19 && < 0.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "http-types", "declared": ">= 0.12.2 && < 0.13", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "insert-ordered-containers", "declared": ">= 0.2.2 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "jose-jwt-botan", "declared": ">= 0.14.0 && < 0.15", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "lens", "declared": ">= 4.14 && < 5.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "lens-aeson", "declared": ">= 1.0.1 && < 1.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "mtl", "declared": ">= 2.2.2 && < 2.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "neat-interpolation", "declared": ">= 0.5 && < 0.6", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "network", "declared": ">= 2.6 && < 3.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "network-uri", "declared": ">= 2.6.1 && < 2.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "optparse-applicative", "declared": ">= 0.13 && < 0.20", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "parsec", "declared": ">= 3.1.11 && < 3.2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "postgresql-libpq", "declared": ">= 0.10", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "prometheus-client", "declared": ">= 1.1.1 && < 1.2.0", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "prometheus-metrics-ghc", "declared": ">= 1.0.1.2 && < 1.2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "regex-tdfa", "declared": ">= 1.2.2 && < 1.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "retry", "declared": ">= 0.7.4 && < 0.10", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "scientific", "declared": ">= 0.3.4 && < 0.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "streaming-commons", "declared": ">= 0.2.3.1 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "swagger2", "declared": ">= 2.4 && < 2.9", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "text", "declared": ">= 2.1.2 && < 2.2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "time", "declared": ">= 1.6 && < 1.15", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "unordered-containers", "declared": ">= 0.2.8 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "unix-compat", "declared": ">= 0.5.4 && < 0.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "vector", "declared": ">= 0.11 && < 0.14", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "wai", "declared": ">= 3.2.1 && < 3.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "wai-cors", "declared": ">= 0.2.5 && < 0.3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "wai-extra", "declared": ">= 3.1.8 && < 3.2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "wai-logger", "declared": ">= 2.4.0", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "warp", "declared": ">= 3.4.14 && < 3.5", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "stm", "declared": ">= 2.5 && < 3", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "stm-hamt", "declared": ">= 1.2 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "focus", "declared": ">= 1.0 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "some", "declared": ">= 1.0.4.1 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "uuid", "declared": ">= 1.3 && < 2", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "unix", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#library"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#executable postgrest"},
-    {"unit": "postgrest", "name": "containers", "declared": ">= 0.5.7 && < 0.8", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#executable postgrest"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "runtime", "declared_in": "postgrest.cabal#executable postgrest"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "aeson", "declared": ">= 2.0.3 && < 2.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "aeson-qq", "declared": ">= 0.8.1 && < 0.9", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "async", "declared": ">= 2.1.1 && < 2.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "base64-bytestring", "declared": ">= 1 && < 1.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "bytestring", "declared": ">= 0.10.8 && < 0.13", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "case-insensitive", "declared": ">= 1.2 && < 1.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "containers", "declared": ">= 0.5.7 && < 0.8", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "heredoc", "declared": ">= 0.2 && < 0.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "hspec", "declared": ">= 2.3 && < 2.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "hspec-expectations", "declared": ">= 0.8.4 && < 0.9", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "hspec-wai", "declared": ">= 0.10 && < 0.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "hspec-wai-json", "declared": ">= 0.10 && < 0.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "http-types", "declared": ">= 0.12.3 && < 0.13", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "jose-jwt-botan", "declared": ">= 0.14.0 && < 0.15", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "lens", "declared": ">= 4.14 && < 5.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "lens-aeson", "declared": ">= 1.0.1 && < 1.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "monad-control", "declared": ">= 1.0.1 && < 1.1", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "process", "declared": ">= 1.4.2 && < 1.7", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "prometheus-client", "declared": ">= 1.1.1 && < 1.2.0", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "regex-tdfa", "declared": ">= 1.2.2 && < 1.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "scientific", "declared": ">= 0.3.4 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "text", "declared": ">= 1.2.2 && < 2.2", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "time", "declared": ">= 1.6 && < 1.15", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "transformers-base", "declared": ">= 0.4.4 && < 0.5", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "wai", "declared": ">= 3.2.1 && < 3.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "wai-extra", "declared": ">= 3.0.19 && < 3.2", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite spec"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "async", "declared": ">= 2.1.1 && < 2.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "base64-bytestring", "declared": ">= 1 && < 1.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "bytestring", "declared": ">= 0.10.8 && < 0.13", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "hspec", "declared": ">= 2.3 && < 2.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "hspec-expectations", "declared": ">= 0.8.4 && < 0.9", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "hspec-wai", "declared": ">= 0.10 && < 0.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "hspec-wai-json", "declared": ">= 0.10 && < 0.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "http-types", "declared": ">= 0.12.3 && < 0.13", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "jose-jwt-botan", "declared": ">= 0.14.0 && < 0.15", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "prometheus-client", "declared": ">= 1.1.1 && < 1.2.0", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "text", "declared": ">= 1.2.2 && < 2.2", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "wai", "declared": ">= 3.2.1 && < 3.3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite observability"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "dev", "declared_in": "postgrest.cabal#benchmark loadtest-pool"},
-    {"unit": "postgrest", "name": "async", "declared": ">= 2.1.1 && < 2.3", "resolved": null, "scope": "dev", "declared_in": "postgrest.cabal#benchmark loadtest-pool"},
-    {"unit": "postgrest", "name": "transformers", "declared": null, "resolved": null, "scope": "dev", "declared_in": "postgrest.cabal#benchmark loadtest-pool"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "hspec", "declared": ">= 2.3 && < 2.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "random", "declared": ">= 1.2 && < 1.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "stm", "declared": ">= 2.5 && < 3", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "text", "declared": ">= 1.2.2 && < 2.2", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "time", "declared": ">= 1.6 && < 1.15", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-pool"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-statements"},
-    {"unit": "postgrest", "name": "contravariant-extras", "declared": ">= 0.3.5.2 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-statements"},
-    {"unit": "postgrest", "name": "hspec", "declared": ">= 2.3 && < 2.12", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-statements"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-statements"},
-    {"unit": "postgrest", "name": "QuickCheck", "declared": ">= 2.14 && < 2.17", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite hasql-statements"},
-    {"unit": "postgrest", "name": "base", "declared": ">= 4.9 && < 4.22", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite doctests"},
-    {"unit": "postgrest", "name": "doctest-parallel", "declared": ">= 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite doctests"},
-    {"unit": "postgrest", "name": "pretty-simple", "declared": null, "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite doctests"},
-    {"unit": "postgrest", "name": "protolude", "declared": ">= 0.3.1 && < 0.4", "resolved": null, "scope": "test", "declared_in": "postgrest.cabal#test-suite doctests"}
-  ],
-  "frameworks": [
-    {"name": "Warp", "unit": "postgrest", "evidence": "postgrest.cabal#L270"},
-    {"name": "WAI", "unit": "postgrest", "evidence": "postgrest.cabal#L262"},
-    {"name": "Hspec", "unit": "postgrest", "evidence": "postgrest.cabal#L363"},
-    {"name": "hspec-wai", "unit": "postgrest", "evidence": "postgrest.cabal#L365"},
-    {"name": "pytest", "unit": "postgrest", "evidence": "nix/tools/tests.nix#L95"}
-  ],
-  "services": [
-    {"name": "PostgreSQL", "kind": "database", "evidence": "src/library/PostgREST/Config.hs#L324"}
-  ],
-  "needs": {"container": false, "reason": "build-type: Simple (postgrest.cabal#L15): the manifests are read without running project code; building needs GHC, libpq and Botan 3, which Nix or Stack provide."},
-  "traps": [
-    "the root holds two build systems for the same package: postgrest.cabal (with cabal.project and cabal.project.freeze) and stack.yaml (with stack.yaml.lock); stack.yaml gives no name of its own",
-    "the internal library hasql (postgrest.cabal#L66) is a second library stanza of the same package, built from src/hasql; vendor/ only keeps the upstream .cabal.bak files and tests of the vendored hasql libraries",
-    "most commands are Nix shell scripts in nix/tools/*.nix (postgrest-test-spec, postgrest-run, ...), not targets of the cabal file, and they change to the repository root before running",
-    "the API paths come from the database schema at run time; the code declares only /, /{relation}, /rpc/{function} and the admin paths",
-    "test/io/secrets/ holds JWT and JWK test fixtures and several scripts write literal test JWT secrets: a reader must not copy them",
-    "one cabal package has nine stanzas (two libraries, an executable, five test suites and a benchmark) whose build-depends differ, so the same package is declared once per stanza; cabal.project.freeze pins only the Hackage index-state, not package versions, so cabal resolves at build time, while stack takes versions from the lts-24.48 snapshot plus the extra-deps pinned in stack.yaml.lock; resolved stays null; postgrest:hasql and postgrest in build-depends are the package's own libraries, not dependencies",
-    "nix/hsie is a separate Haskell program built by a Nix derivation (nix/hsie/default.nix) with no cabal or stack file, so it is no unit of either build"
-  ],
-  "cases": ["shared-root", "unit-no-name", "vendored-code", "documentation-tree", "binary-file"]
+ "languages": [
+  {
+   "path": "src/executable/Main.hs",
+   "language": "Haskell"
+  },
+  {
+   "path": "src/library/PostgREST/App.hs",
+   "language": "Haskell"
+  },
+  {
+   "path": "src/hasql/Hasql/Pool.hs",
+   "language": "Haskell"
+  },
+  {
+   "path": "nix/hsie/Main.hs",
+   "language": "Haskell"
+  },
+  {
+   "path": "default.nix",
+   "language": "Nix"
+  },
+  {
+   "path": "nix/tools/tests.nix",
+   "language": "Nix"
+  },
+  {
+   "path": "test/io/postgrest.py",
+   "language": "Python"
+  },
+  {
+   "path": "test/memory/memory-tests.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "test/spec/fixtures/schema.sql",
+   "language": "SQL"
+  },
+  {
+   "path": ".github/workflows/test.yaml",
+   "language": "YAML"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "docs/",
+   "why": "documentation"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "BACKERS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "docker-hub-readme.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/PULL_REQUEST_TEMPLATE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "nix/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "nix/UPGRADE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "nix/hsie/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "nix/tools/docker/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "test/pgbench/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "static/",
+   "why": "binary"
+  },
+  {
+   "path": "test/spec/fixtures/1.twkb",
+   "why": "binary"
+  },
+  {
+   "path": "test/spec/fixtures/lines.twkb",
+   "why": "binary"
+  },
+  {
+   "path": "test/spec/fixtures/A.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/spec/fixtures/image.png",
+   "why": "binary"
+  },
+  {
+   "path": "vendor/",
+   "why": "vendored"
+  }
+ ],
+ "units": [
+  {
+   "name": "postgrest",
+   "kind": "cabal-package",
+   "root": ".",
+   "manifest": "postgrest.cabal",
+   "source_roots": [
+    "src/hasql",
+    "src/library",
+    "src/executable",
+    "test/spec",
+    "test/observability",
+    "test/bench/pool",
+    "test/hasql/pool",
+    "test/hasql/statements",
+    "test/doc"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "src/executable/Main.hs"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "kind": "stack-project",
+   "root": ".",
+   "manifest": "stack.yaml",
+   "source_roots": [],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "hsie",
+   "kind": "nix-flake",
+   "root": "nix/hsie",
+   "manifest": "nix/hsie/default.nix",
+   "source_roots": [
+    "nix/hsie"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "postgrest-docs",
+   "kind": "python-package",
+   "root": "docs",
+   "manifest": "docs/requirements.txt",
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": []
+  }
+ ],
+ "workspace": [
+  {
+   "tool": "cabal",
+   "root": ".",
+   "members": [
+    "."
+   ]
+  },
+  {
+   "tool": "stack",
+   "root": ".",
+   "members": [
+    "."
+   ]
+  }
+ ],
+ "toolchains": [
+  {
+   "tool": "ghc",
+   "version": "9.10.3",
+   "declared_in": "postgrest.cabal#tested-with"
+  },
+  {
+   "tool": "ghc",
+   "version": "9.12.3",
+   "declared_in": "postgrest.cabal#tested-with"
+  },
+  {
+   "tool": "stackage",
+   "version": "lts-24.48",
+   "declared_in": "stack.yaml#resolver"
+  },
+  {
+   "tool": "ghc",
+   "version": "ghc9123",
+   "declared_in": "default.nix#compiler"
+  },
+  {
+   "tool": "ghc",
+   "version": "9.10.3",
+   "declared_in": ".github/workflows/build.yaml#ghc-version"
+  },
+  {
+   "tool": "ghc",
+   "version": "9.10.3",
+   "declared_in": ".github/workflows/build.yaml#matrix.ghc"
+  },
+  {
+   "tool": "ghc",
+   "version": "9.12.3",
+   "declared_in": ".github/workflows/build.yaml#matrix.ghc"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".readthedocs.yaml#build.tools.python"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.14 && < 5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring",
+   "declared": ">= 0.10.8.2 && < 0.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring-strict-builder",
+   "declared": ">= 0.4.5.1 && < 0.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring-tree-builder",
+   "declared": ">= 0.2.7.8 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "containers",
+   "declared": ">= 0.6 && < 0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "contravariant",
+   "declared": ">= 1.3 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "dlist",
+   "declared": ">= 0.8 && < 0.9 || >= 1 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hashable",
+   "declared": ">= 1.2 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hashtables",
+   "declared": ">= 1.1 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "mtl",
+   "declared": ">= 2.2 && < 3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "postgresql-binary",
+   "declared": ">= 0.14.2 && < 0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "postgresql-libpq",
+   "declared": ">= 0.10.1 && < 0.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "profunctors",
+   "declared": ">= 5.1 && < 6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "ptr",
+   "declared": ">= 0.16.7.2 && < 0.17",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "stm",
+   "declared": ">= 2.5 && < 3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text",
+   "declared": ">= 2 && < 3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text-builder",
+   "declared": ">= 1 && < 1.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "time",
+   "declared": ">= 1.9 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "transformers",
+   "declared": ">= 0.6 && < 0.7",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "uuid",
+   "declared": ">= 1.3 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "witherable",
+   "declared": ">= 0.5 && < 0.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library hasql"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "HTTP",
+   "declared": ">= 4000.3.7 && < 4000.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "Ranged-sets",
+   "declared": ">= 0.3 && < 0.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "aeson",
+   "declared": ">= 2.0.3 && < 2.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "aeson-jsonpath",
+   "declared": ">= 0.4.2 && < 0.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base64-bytestring",
+   "declared": ">= 1 && < 1.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring",
+   "declared": ">= 0.10.8 && < 0.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "case-insensitive",
+   "declared": ">= 1.2 && < 1.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "cassava",
+   "declared": ">= 0.4.5 && < 0.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "configurator-pg",
+   "declared": ">= 0.2.11 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "containers",
+   "declared": ">= 0.5.7 && < 0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "cookie",
+   "declared": ">= 0.4.2 && < 0.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "crypton",
+   "declared": "< 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "directory",
+   "declared": ">= 1.2.6 && < 1.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "either",
+   "declared": ">= 4.4.1 && < 5.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "extra",
+   "declared": ">= 1.7.0 && < 2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "fast-logger",
+   "declared": ">= 3.2.0 && < 3.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "fuzzyset",
+   "declared": ">= 0.2.4 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "http-client",
+   "declared": ">= 0.7.19 && < 0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "http-types",
+   "declared": ">= 0.12.2 && < 0.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "insert-ordered-containers",
+   "declared": ">= 0.2.2 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "jose-jwt-botan",
+   "declared": ">= 0.14.0 && < 0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "lens",
+   "declared": ">= 4.14 && < 5.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "lens-aeson",
+   "declared": ">= 1.0.1 && < 1.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "mtl",
+   "declared": ">= 2.2.2 && < 2.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "neat-interpolation",
+   "declared": ">= 0.5 && < 0.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "network",
+   "declared": ">= 2.6 && < 3.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "network-uri",
+   "declared": ">= 2.6.1 && < 2.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "optparse-applicative",
+   "declared": ">= 0.13 && < 0.20",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "parsec",
+   "declared": ">= 3.1.11 && < 3.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "postgresql-libpq",
+   "declared": ">= 0.10",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "prometheus-client",
+   "declared": ">= 1.1.1 && < 1.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "prometheus-metrics-ghc",
+   "declared": ">= 1.0.1.2 && < 1.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "regex-tdfa",
+   "declared": ">= 1.2.2 && < 1.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "retry",
+   "declared": ">= 0.7.4 && < 0.10",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "scientific",
+   "declared": ">= 0.3.4 && < 0.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "streaming-commons",
+   "declared": ">= 0.2.3.1 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "swagger2",
+   "declared": ">= 2.4 && < 2.9",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text",
+   "declared": ">= 2.1.2 && < 2.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "time",
+   "declared": ">= 1.6 && < 1.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "unordered-containers",
+   "declared": ">= 0.2.8 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "unix-compat",
+   "declared": ">= 0.5.4 && < 0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "vector",
+   "declared": ">= 0.11 && < 0.14",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai",
+   "declared": ">= 3.2.1 && < 3.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai-cors",
+   "declared": ">= 0.2.5 && < 0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai-extra",
+   "declared": ">= 3.1.8 && < 3.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai-logger",
+   "declared": ">= 2.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "warp",
+   "declared": ">= 3.4.14 && < 3.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "stm",
+   "declared": ">= 2.5 && < 3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "stm-hamt",
+   "declared": ">= 1.2 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "focus",
+   "declared": ">= 1.0 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "some",
+   "declared": ">= 1.0.4.1 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "uuid",
+   "declared": ">= 1.3 && < 2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "unix",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#library"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#executable postgrest"
+  },
+  {
+   "unit": "postgrest",
+   "name": "containers",
+   "declared": ">= 0.5.7 && < 0.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#executable postgrest"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "postgrest.cabal#executable postgrest"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "aeson",
+   "declared": ">= 2.0.3 && < 2.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "aeson-qq",
+   "declared": ">= 0.8.1 && < 0.9",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "async",
+   "declared": ">= 2.1.1 && < 2.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base64-bytestring",
+   "declared": ">= 1 && < 1.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring",
+   "declared": ">= 0.10.8 && < 0.13",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "case-insensitive",
+   "declared": ">= 1.2 && < 1.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "containers",
+   "declared": ">= 0.5.7 && < 0.8",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "heredoc",
+   "declared": ">= 0.2 && < 0.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec",
+   "declared": ">= 2.3 && < 2.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-expectations",
+   "declared": ">= 0.8.4 && < 0.9",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-wai",
+   "declared": ">= 0.10 && < 0.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-wai-json",
+   "declared": ">= 0.10 && < 0.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "http-types",
+   "declared": ">= 0.12.3 && < 0.13",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "jose-jwt-botan",
+   "declared": ">= 0.14.0 && < 0.15",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "lens",
+   "declared": ">= 4.14 && < 5.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "lens-aeson",
+   "declared": ">= 1.0.1 && < 1.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "monad-control",
+   "declared": ">= 1.0.1 && < 1.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "process",
+   "declared": ">= 1.4.2 && < 1.7",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "prometheus-client",
+   "declared": ">= 1.1.1 && < 1.2.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "regex-tdfa",
+   "declared": ">= 1.2.2 && < 1.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "scientific",
+   "declared": ">= 0.3.4 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text",
+   "declared": ">= 1.2.2 && < 2.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "time",
+   "declared": ">= 1.6 && < 1.15",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "transformers-base",
+   "declared": ">= 0.4.4 && < 0.5",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai",
+   "declared": ">= 3.2.1 && < 3.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai-extra",
+   "declared": ">= 3.0.19 && < 3.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite spec"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "async",
+   "declared": ">= 2.1.1 && < 2.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base64-bytestring",
+   "declared": ">= 1 && < 1.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "bytestring",
+   "declared": ">= 0.10.8 && < 0.13",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec",
+   "declared": ">= 2.3 && < 2.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-expectations",
+   "declared": ">= 0.8.4 && < 0.9",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-wai",
+   "declared": ">= 0.10 && < 0.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec-wai-json",
+   "declared": ">= 0.10 && < 0.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "http-types",
+   "declared": ">= 0.12.3 && < 0.13",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "jose-jwt-botan",
+   "declared": ">= 0.14.0 && < 0.15",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "prometheus-client",
+   "declared": ">= 1.1.1 && < 1.2.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text",
+   "declared": ">= 1.2.2 && < 2.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "wai",
+   "declared": ">= 3.2.1 && < 3.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite observability"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "postgrest.cabal#benchmark loadtest-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "async",
+   "declared": ">= 2.1.1 && < 2.3",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "postgrest.cabal#benchmark loadtest-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "transformers",
+   "declared": null,
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "postgrest.cabal#benchmark loadtest-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec",
+   "declared": ">= 2.3 && < 2.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "random",
+   "declared": ">= 1.2 && < 1.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "stm",
+   "declared": ">= 2.5 && < 3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "text",
+   "declared": ">= 1.2.2 && < 2.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "time",
+   "declared": ">= 1.6 && < 1.15",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-pool"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-statements"
+  },
+  {
+   "unit": "postgrest",
+   "name": "contravariant-extras",
+   "declared": ">= 0.3.5.2 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-statements"
+  },
+  {
+   "unit": "postgrest",
+   "name": "hspec",
+   "declared": ">= 2.3 && < 2.12",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-statements"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-statements"
+  },
+  {
+   "unit": "postgrest",
+   "name": "QuickCheck",
+   "declared": ">= 2.14 && < 2.17",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite hasql-statements"
+  },
+  {
+   "unit": "postgrest",
+   "name": "base",
+   "declared": ">= 4.9 && < 4.22",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite doctests"
+  },
+  {
+   "unit": "postgrest",
+   "name": "doctest-parallel",
+   "declared": ">= 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite doctests"
+  },
+  {
+   "unit": "postgrest",
+   "name": "pretty-simple",
+   "declared": null,
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite doctests"
+  },
+  {
+   "unit": "postgrest",
+   "name": "protolude",
+   "declared": ">= 0.3.1 && < 0.4",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "postgrest.cabal#test-suite doctests"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Warp",
+   "unit": "postgrest",
+   "evidence": "postgrest.cabal#L270"
+  },
+  {
+   "name": "WAI",
+   "unit": "postgrest",
+   "evidence": "postgrest.cabal#L262"
+  },
+  {
+   "name": "Hspec",
+   "unit": "postgrest",
+   "evidence": "postgrest.cabal#L363"
+  },
+  {
+   "name": "hspec-wai",
+   "unit": "postgrest",
+   "evidence": "postgrest.cabal#L365"
+  },
+  {
+   "name": "pytest",
+   "unit": "postgrest",
+   "evidence": "nix/tools/tests.nix#L95"
+  }
+ ],
+ "services": [
+  {
+   "name": "PostgreSQL",
+   "kind": "database",
+   "evidence": "src/library/PostgREST/Config.hs#L324"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": "build-type: Simple (postgrest.cabal#L15): the manifests are read without running project code; building needs GHC, libpq and Botan 3, which Nix or Stack provide."
+ },
+ "traps": [
+  "the root holds two build systems for the same package: postgrest.cabal (with cabal.project and cabal.project.freeze) and stack.yaml (with stack.yaml.lock); stack.yaml gives no name of its own",
+  "the internal library hasql (postgrest.cabal#L66) is a second library stanza of the same package, built from src/hasql; vendor/ only keeps the upstream .cabal.bak files and tests of the vendored hasql libraries",
+  "most commands are Nix shell scripts in nix/tools/*.nix (postgrest-test-spec, postgrest-run, ...), not targets of the cabal file, and they change to the repository root before running",
+  "the API paths come from the database schema at run time; the code declares only /, /{relation}, /rpc/{function} and the admin paths",
+  "test/io/secrets/ holds JWT and JWK test fixtures and several scripts write literal test JWT secrets: a reader must not copy them",
+  "one cabal package has nine stanzas (two libraries, an executable, five test suites and a benchmark) whose build-depends differ, so the same package is declared once per stanza; cabal.project.freeze pins only the Hackage index-state, not package versions, so cabal resolves at build time, while stack takes versions from the lts-24.48 snapshot plus the extra-deps pinned in stack.yaml.lock; resolved stays null; postgrest:hasql and postgrest in build-depends are the package's own libraries, not dependencies",
+  "nix/hsie is a separate Haskell program built by a Nix derivation (nix/hsie/default.nix) with no cabal or stack file, so it is no unit of either build"
+ ],
+ "cases": [
+  "shared-root",
+  "unit-no-name",
+  "vendored-code",
+  "documentation-tree",
+  "binary-file"
+ ]
 }

@@ -80,23 +80,37 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
 
 
 def test_a_unit_says_what_it_is_and_an_active_module_has_its_commands_or_says_why(monkeypatch):
-    said = lambda runnable, kind, what="It.": {"runnable": runnable, "type": kind, "description": what}  # noqa: E731
-    modules = [{"name": "api", "root": "api", **said(True, "service")}, {"name": "shell", "root": "shell", **said(True, "webview")},
-               {"name": "types", "root": "types", **said(False, "library")}, {"name": "core", "root": "core", **said(False, "library")},
-               {"name": "guide", "root": "guide", **said(False, "docs")}, {"name": "tsconfig", "root": "tsconfig", **said(False, "config")},
-               {"name": "root", "root": ".", **said(False, "workspace")}, {"name": "bench", "root": "bench", **said(False, "benchmark")},
-               {"name": "demo", "root": "demo", **said(False, "example")}, {"name": "api.tests", "root": "tests", **said(False, "test")},
-               {"name": "dev", "root": "dev", **said(False, "tooling")}, {"name": "rules", "root": "rules", **said(False, "plugin")},
-               {"name": "docs", "root": "docs", **said(True, "docs")}, {"name": "cfg", "root": "cfg", **said(False, None)},
-               {"name": "tool", "root": "tool", **said(False, "cli")}, {"name": None, "root": "scripts", **said(False, "config", "")},
-               {"name": "old", "root": "old"}]
+    def mod(name, root, category, kind, runnable, surfaces=(), what="It.", manifest="pkg.json"):
+        return {"name": name, "root": root, "manifest": f"{root}/{manifest}" if root != "." else manifest,
+                "category": category, "kind": kind, "surfaces": list(surfaces), "runnable": runnable, "description": what}
+
+    modules = [
+        mod("api", "api", "module", "service", True),
+        mod("shell", "shell", "module", "app", True, ["webview"]),
+        mod("types", "types", "module", "library", False),
+        mod("core", "core", "module", "library", False),
+        mod("guide", "guide", "support", "docs", False),
+        mod("tsconfig", "tsconfig", "support", "config", False),
+        mod("root", ".", "support", "workspace", False),
+        mod("bench", "bench", "support", "benchmark", False),
+        mod("demo", "demo", "support", "example", False),
+        mod("api.tests", "tests", "support", "test", False),
+        mod("dev", "dev", "support", "tooling", False),
+        mod("rules", "rules", "module", "plugin", False),
+        # Invalid modules that strict canonical shape must reject:
+        mod("docs", "docs", "support", "docs", True),                  # support unit cannot be runnable
+        mod("cfg", "cfg", "support", None, False),                     # missing kind
+        mod("tool", "tool", "module", "cli", False),                   # cli must be runnable
+        mod(None, "scripts", "support", "config", False, what=""),     # missing description
+        {"name": "old", "root": "old", "manifest": "old/pkg.json", "type": "web", "runnable": True, "description": "Legacy."},
+    ]
     graph = {"schema": real_references.GRAPH_SCHEMA, "case": "x", "modules": modules,
              **{field: [] for field in real_references.GRAPH_FIELDS - {"schema", "case", "modules", "entry_points", "stores"}},
              "entry_points": {}, "stores": {}}
     monkeypatch.setattr(real_references, "_load", lambda case: graph)
-    wrong = "runnable (true or false), a description, and a type among"
-    assert [problem.split(wrong)[0] for problem in real_references.shape("x")] == [  # a support unit never runs; a type is said
-        f"x: module {name}: " for name in ("docs", "cfg", "tool", "scripts", "old")]
+    problems = real_references.shape("x")
+    bad_names = sorted({p.split(": module ", 1)[1].split(":", 1)[0] for p in problems if ": module " in p})
+    assert bad_names == ["cfg", "docs", "old", "scripts", "tool"]
     command = {"root": ".", "argv": ["make"], "source": "project", "grade": "dichiarato", "declared_in": "Makefile:1",
                "has": "all:", "what": "It.", "in_daodan": "not measured"}
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d", "environment": [],
@@ -137,3 +151,48 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     text = real_references.registry()
     assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
+
+
+def test_main_registry_prints_or_writes_to_requested_path(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(real_references, "registry", lambda: "# Register\n")
+    assert real_references.main(["registry"]) == 0
+    assert capsys.readouterr().out == "# Register\n\n"
+
+    out = tmp_path / "out/COMMANDS.md"
+    assert real_references.main(["registry", str(out)]) == 0
+    assert out.read_text(encoding="utf-8") == "# Register\n"
+    assert str(out) in capsys.readouterr().out
+
+    assert real_references.main(["registry", str(out), "extra"]) == 2
+    assert "usage:" in capsys.readouterr().err
+
+
+def test_unit_lookup_flags_cross_name_root_collisions_while_preserving_exact_unit_keys():
+    # Cross-collision: unnamed module at root 'api' vs named module 'api' at 'services/api' -> bare 'api' is ambiguous.
+    mods = [
+        {"name": None, "root": "api", "tool": "npm"},
+        {"name": "api", "root": "services/api", "tool": "go"},
+    ]
+    _, ref_to_key, _, ambiguous = real_references._unit_lookup(mods)
+    assert "api" in ambiguous and real_references._lookup_ref("api", ref_to_key) is None
+    assert real_references._lookup_ref("api@npm", ref_to_key) == "api@npm"
+    assert real_references._lookup_ref("api@services/api", ref_to_key) == "api@services/api"
+
+    # Ambiguous name 'api' + third module with unique root 'api' -> bare 'api' must NOT resolve to the third module.
+    three = [
+        {"name": "api", "root": "a", "tool": "go"},
+        {"name": "api", "root": "b", "tool": "go"},
+        {"name": "web", "root": "api", "tool": "npm"},
+    ]
+    _, ref3, _, amb3 = real_references._unit_lookup(three)
+    assert "api" in amb3 and real_references._lookup_ref("api", ref3) is None
+    assert real_references._is_ambiguous("api/", amb3)
+
+    # Exact unit_key takes precedence over root alias (transmission / bootzooka pattern).
+    trans = [
+        {"name": "transmission", "root": "libtransmission", "tool": "cmake"},
+        {"name": "libtransmission", "root": ".", "tool": "xcode"},
+    ]
+    _, ref_t, _, amb_t = real_references._unit_lookup(trans)
+    assert "libtransmission" not in amb_t
+    assert real_references._lookup_ref("libtransmission", ref_t) == "libtransmission"

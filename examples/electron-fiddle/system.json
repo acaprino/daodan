@@ -6,6 +6,20 @@
  "made": "2026-12-02",
  "nodes": [
   {
+   "name": "Electron Fiddle",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Desktop playground for creating, running, and packaging Electron experiments.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/index.ts:63",
+     "has": "await app.whenReady()"
+    }
+   ]
+  },
+  {
    "name": "Fiddle desktop app",
    "type": "applicazione",
    "members": [
@@ -19,7 +33,8 @@
      "at": "packages/app/src/main/index.ts:63",
      "has": "await app.whenReady()"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Fiddle editor",
@@ -34,7 +49,8 @@
      "at": "packages/app/src/renderer/editor/models.ts:81",
      "has": "documentsApi.EditFile"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Document service",
@@ -48,7 +64,8 @@
      "at": "packages/app/src/main/documents/ipc.ts:25",
      "has": "EditFile:"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Settings service",
@@ -62,7 +79,8 @@
      "at": "packages/app/src/main/settings/index.ts:61",
      "has": "settings.json"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Electron version installer",
@@ -77,7 +95,8 @@
      "at": "packages/core/src/installer.ts:562",
      "has": "renameIntoPlace"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Build and test automation",
@@ -94,7 +113,8 @@
      "at": ".github/workflows/ci.yml:89",
      "has": "yarn test:e2e"
     }
-   ]
+   ],
+   "inside": "Electron Fiddle"
   },
   {
    "name": "Developer",

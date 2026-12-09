@@ -33,8 +33,12 @@
         "go-gh"
       ],
       "runnable": true,
-      "type": "tui",
-      "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications."
+      "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     },
     {
       "name": "docs",
@@ -68,8 +72,10 @@
         "Docker"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image."
+      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [],

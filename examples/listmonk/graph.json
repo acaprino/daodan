@@ -79,8 +79,12 @@
         "source": "project"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The listmonk server in Go: newsletter and mailing list manager with its HTTP API, admin and public pages on PostgreSQL."
+      "description": "The listmonk server in Go: newsletter and mailing list manager with its HTTP API, admin and public pages on PostgreSQL.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "listmonk-admin",
@@ -119,8 +123,12 @@
         "declared_in": "static/admin/package.json:8"
       },
       "runnable": true,
-      "type": "web",
-      "description": "The server-rendered admin frontend of listmonk (Alpine.js), built with Bun and served by the Go server."
+      "description": "The server-rendered admin frontend of listmonk (Alpine.js), built with Bun and served by the Go server.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     },
     {
       "name": "@listmonk/email-builder",
@@ -158,8 +166,10 @@
         "declared_in": "static/admin/assets/js/email-builder/package.json:7"
       },
       "runnable": false,
-      "type": "library",
-      "description": "React visual email template builder, bundled as a UMD library loaded by the admin frontend."
+      "description": "React visual email template builder, bundled as a UMD library loaded by the admin frontend.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     },
     {
       "name": "listmonk-tests",
@@ -190,8 +200,10 @@
         "source": "project"
       },
       "runnable": false,
-      "type": "test",
-      "description": "Playwright end-to-end tests that drive the admin UI of a live listmonk server."
+      "description": "Playwright end-to-end tests that drive the admin UI of a live listmonk server.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     },
     {
       "name": null,
@@ -218,8 +230,10 @@
         "jq"
       ],
       "runnable": false,
-      "type": "tooling",
-      "description": "Maintenance scripts: icon sprite generation, i18n checks and translation, and dummy data seeding."
+      "description": "Maintenance scripts: icon sprite generation, i18n checks and translation, and dummy data seeding.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     },
     {
       "name": null,
@@ -252,45 +266,52 @@
         "vuejs"
       ],
       "runnable": false,
-      "type": "docs",
-      "description": "The MkDocs documentation site of listmonk."
+      "description": "The MkDocs documentation site of listmonk.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "listmonk-admin",
       "to": "@listmonk/email-builder",
-      "kind": "bundles_output",
+      "kind": "assets",
       "at": "static/admin/build.mjs:28",
-      "note": "copies email-builder/dist into static/admin/dist/email-builder and loads email-builder.umd.js in visual-editor.js:23"
+      "note": "copies email-builder/dist into static/admin/dist/email-builder and loads email-builder.umd.js in visual-editor.js:23",
+      "via": "bundles_output"
     },
     {
       "from": "github.com/knadh/listmonk",
       "to": "listmonk-admin",
-      "kind": "embeds_assets",
+      "kind": "embeds",
       "at": "Makefile:45",
-      "note": "stuffs static/admin/dist into the Go binary via stuffbin and serves it at /admin/static/* (cmd/init.go:1110)"
+      "note": "stuffs static/admin/dist into the Go binary via stuffbin and serves it at /admin/static/* (cmd/init.go:1110)",
+      "via": "embeds_assets"
     },
     {
       "from": "listmonk-admin",
       "to": "github.com/knadh/listmonk",
-      "kind": "calls_http_api",
+      "kind": "http",
       "at": "static/admin/assets/js/main.js:178",
-      "note": "admin JS views call /api/* JSON endpoints and /api/events SSE stream"
+      "note": "admin JS views call /api/* JSON endpoints and /api/events SSE stream",
+      "via": "calls_http_api"
     },
     {
       "from": "listmonk-tests",
       "to": "github.com/knadh/listmonk",
-      "kind": "tests_e2e",
+      "kind": "tests",
       "at": "tests/playwright.config.js:28",
-      "note": "spawns ./listmonk --install --yes and drives admin UI against http://localhost:9000"
+      "note": "spawns ./listmonk --install --yes and drives admin UI against http://localhost:9000",
+      "via": "tests_e2e"
     },
     {
       "from": "github.com/knadh/listmonk",
       "to": "scripts",
-      "kind": "build_asset_generator",
+      "kind": "codegen",
       "at": "Makefile:85",
-      "note": "build-icons target runs scripts/build-icons.py to generate static/admin/assets/static/icons.svg"
+      "note": "build-icons target runs scripts/build-icons.py to generate static/admin/assets/static/icons.svg",
+      "via": "build_asset_generator"
     }
   ],
   "externals": [

@@ -96,8 +96,12 @@
         "declared_in": "package.json"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Static Astro blog theme with Markdown posts, tags, Pagefind search and generated OG images."
+      "description": "Static Astro blog theme with Markdown posts, tags, Pagefind search and generated OG images.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

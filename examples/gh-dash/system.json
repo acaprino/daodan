@@ -1,632 +1,634 @@
 {
-  "case": "gh-dash",
-  "root": "gh-dash",
-  "scope": "sistema",
-  "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
-  "made": "2026-12-02",
-  "nodes": [
+ "case": "gh-dash",
+ "root": "gh-dash",
+ "scope": "sistema",
+ "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "gh-dash",
+   "type": "applicazione",
+   "members": [
+    "gh-dash.go",
+    "cmd",
+    "internal"
+   ],
+   "what": "Go application and GitHub CLI extension for working with repository activity in a terminal.",
+   "proof": [
     {
-      "name": "gh-dash",
-      "type": "applicazione",
-      "members": [
-        "gh-dash.go",
-        "cmd",
-        "internal"
-      ],
-      "what": "Go application and GitHub CLI extension for working with repository activity in a terminal.",
-      "proof": [
-        {
-          "at": "gh-dash.go:25",
-          "has": "cmd.Execute()"
-        }
-      ]
-    },
-    {
-      "name": "Terminal dashboard",
-      "type": "schermata",
-      "members": [
-        "internal/tui"
-      ],
-      "what": "Bubble Tea dashboard, section navigation, pagination and scheduled refresh.",
-      "proof": [
-        {
-          "at": "cmd/root.go:260",
-          "has": "tea.NewProgram(&model)"
-        }
-      ],
-      "inside": "gh-dash"
-    },
-    {
-      "name": "Configuration loader",
-      "type": "funzionalità",
-      "members": [
-        "internal/config"
-      ],
-      "what": "Loads the global YAML and merges a selected configuration plus included files.",
-      "proof": [
-        {
-          "at": "internal/config/parser.go:870",
-          "has": "parser.mergeConfigs"
-        }
-      ],
-      "inside": "gh-dash"
-    },
-    {
-      "name": "GitHub data client",
-      "type": "funzionalità",
-      "members": [
-        "internal/data"
-      ],
-      "what": "Loads pulls, issues and notifications through the configured GitHub GraphQL or REST client.",
-      "proof": [
-        {
-          "at": "internal/data/prapi.go:580",
-          "has": "client.Query(\"SearchPullRequests\""
-        }
-      ],
-      "inside": "gh-dash"
-    },
-    {
-      "name": "Notification actions",
-      "type": "funzionalità",
-      "members": [
-        "internal/tui/components/notificationssection",
-        "internal/data/donestore.go",
-        "internal/data/bookmarks.go"
-      ],
-      "what": "Updates notifications through GitHub and remembers hidden and bookmarked entries in local state.",
-      "proof": [
-        {
-          "at": "internal/tui/components/notificationssection/commands.go:46",
-          "has": "data.GetDoneStore().MarkDone"
-        }
-      ],
-      "inside": "gh-dash"
-    },
-    {
-      "name": "Documentation site",
-      "type": "applicazione",
-      "members": [
-        "docs"
-      ],
-      "what": "Independent Astro/Starlight documentation website with a standalone Node build.",
-      "proof": [
-        {
-          "at": "docs/astro.config.mjs:122",
-          "has": "mode: \"standalone\""
-        }
-      ]
-    },
-    {
-      "name": "Build and checks",
-      "type": "funzionalità",
-      "members": [
-        ".github/workflows",
-        "Taskfile.yaml",
-        "devbox.json"
-      ],
-      "what": "Runs Go build/test jobs and a separate documentation build.",
-      "proof": [
-        {
-          "at": ".github/workflows/test.yaml:25",
-          "has": "run: go test ./..."
-        }
-      ]
-    },
-    {
-      "name": "Local Go profiler",
-      "type": "funzionalità",
-      "members": [
-        "gh-dash.go",
-        "Taskfile.yaml"
-      ],
-      "what": "Optional developer profiling listener scoped to localhost.",
-      "proof": [
-        {
-          "at": "gh-dash.go:19",
-          "has": "http.ListenAndServe(\"localhost:6060\", nil)"
-        }
-      ],
-      "inside": "gh-dash"
-    },
-    {
-      "name": "Terminal user",
-      "type": "attore",
-      "position": "external",
-      "what": "Starts the GitHub dashboard and interacts with its terminal views.",
-      "proof": [
-        {
-          "at": "docs/src/content/docs/getting-started/usage.mdx:16",
-          "has": "gh dash"
-        }
-      ]
-    },
-    {
-      "name": "Documentation visitor",
-      "type": "attore",
-      "position": "external",
-      "what": "Reads project installation and configuration guidance.",
-      "proof": [
-        {
-          "at": "docs/src/content/docs/getting-started/index.mdx:2",
-          "has": "title: Installation"
-        }
-      ]
-    },
-    {
-      "name": "Dashboard configuration files",
-      "type": "filesystem",
-      "position": "external",
-      "what": "Local global and per-project YAML inputs, selected using the environment or command line.",
-      "proof": [
-        {
-          "at": "internal/config/parser.go:606",
-          "has": "filepath.Join(configDir, DashDir, ConfigYmlFileName)"
-        }
-      ]
-    },
-    {
-      "name": "Notification state files",
-      "type": "filesystem",
-      "position": "external",
-      "what": "Local JSON bookkeeping for bookmarks and done notifications.",
-      "proof": [
-        {
-          "at": "internal/data/donestore.go:199",
-          "has": "newDoneStore(\"done.json\")"
-        }
-      ]
-    },
-    {
-      "name": "GitHub",
-      "type": "servizio o API",
-      "position": "external",
-      "what": "Supplies repository activity and user identity through the GitHub APIs.",
-      "proof": [
-        {
-          "at": "internal/data/user.go:18",
-          "has": "client.Query(\"UserCurrent\""
-        }
-      ],
-      "registry": "github",
-      "family": "provider",
-      "role": "Hosted repository activity and identity",
-      "mode": "GraphQL and REST"
-    },
-    {
-      "name": "Github Actions",
-      "type": "servizio o API",
-      "position": "external",
-      "what": "Runs the Go build, tests and docs workflows on GitHub Actions.",
-      "proof": [
-        {
-          "at": ".github/workflows/test.yaml:19",
-          "has": "uses: actions/setup-go"
-        }
-      ],
-      "registry": "github.actions",
-      "family": "provider",
-      "role": "Continuous integration",
-      "mode": "CI workflow"
+     "at": "gh-dash.go:25",
+     "has": "cmd.Execute()"
     }
-  ],
-  "flows": [
+   ]
+  },
+  {
+   "name": "Terminal dashboard",
+   "type": "schermata",
+   "members": [
+    "internal/tui"
+   ],
+   "what": "Bubble Tea dashboard, section navigation, pagination and scheduled refresh.",
+   "proof": [
     {
-      "name": "Terminal dashboard startup",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale",
-        "operativo"
-      ],
-      "nodes": [
-        "Terminal user",
-        "gh-dash",
-        "Terminal dashboard",
-        "Configuration loader",
-        "Dashboard configuration files"
-      ],
-      "entries": [
-        {
-          "node": "Terminal user",
-          "kind": "comando",
-          "what": "Runs the installed gh extension or the local executable."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Terminal dashboard",
-          "what": "The terminal dashboard starts with its combined configuration."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Terminal user",
-          "to": "gh-dash",
-          "kind": "attiva",
-          "data": "Dashboard command entry",
-          "cite": "gh-dash.go:25",
-          "has": "cmd.Execute()"
-        },
-        {
-          "from": "gh-dash",
-          "to": "Terminal dashboard",
-          "kind": "attiva",
-          "data": "Bubble Tea program",
-          "cite": "cmd/root.go:260",
-          "has": "tea.NewProgram(&model)"
-        },
-        {
-          "from": "Terminal dashboard",
-          "to": "Configuration loader",
-          "kind": "chiama",
-          "data": "Configuration lookup",
-          "cite": "internal/tui/ui.go:153",
-          "has": "config.ParseConfig("
-        },
-        {
-          "from": "Dashboard configuration files",
-          "to": "Configuration loader",
-          "kind": "legge",
-          "data": "YAML configuration and included files",
-          "cite": "internal/config/parser.go:739",
-          "has": "parser.k.Load"
-        },
-        {
-          "from": "Configuration loader",
-          "to": "Dashboard configuration files",
-          "kind": "scrive",
-          "data": "Creates default configuration when needed",
-          "cite": "internal/config/parser.go:566",
-          "has": "newConfigFile.WriteString"
-        },
-        {
-          "from": "Configuration loader",
-          "to": "Terminal dashboard",
-          "kind": "trasferisce",
-          "data": "Combined global and local configuration",
-          "cite": "internal/config/parser.go:874",
-          "has": "return mergedCfg, nil"
-        }
-      ]
-    },
-    {
-      "name": "Refresh GitHub work items",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Terminal dashboard",
-        "GitHub data client",
-        "GitHub"
-      ],
-      "entries": [
-        {
-          "node": "Terminal dashboard",
-          "kind": "orario",
-          "what": "The configured nonzero refresh interval expires."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Terminal dashboard",
-          "what": "Receives updated pull request and issue datasets."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Terminal dashboard",
-          "to": "GitHub data client",
-          "kind": "chiama",
-          "data": "Paginated pull request list",
-          "cite": "internal/tui/components/prssection/prssection.go:513",
-          "has": "data.FetchPullRequests"
-        },
-        {
-          "from": "Terminal dashboard",
-          "to": "GitHub data client",
-          "kind": "chiama",
-          "data": "Paginated issue list",
-          "cite": "internal/tui/components/issuessection/issuessection.go:335",
-          "has": "data.FetchIssues"
-        },
-        {
-          "from": "GitHub data client",
-          "to": "GitHub",
-          "kind": "chiama",
-          "data": "Pull request GraphQL search",
-          "cite": "internal/data/prapi.go:580",
-          "has": "client.Query(\"SearchPullRequests\""
-        },
-        {
-          "from": "GitHub data client",
-          "to": "GitHub",
-          "kind": "chiama",
-          "data": "Issue GraphQL search",
-          "cite": "internal/data/issueapi.go:168",
-          "has": "client.Query(\"SearchIssues\""
-        },
-        {
-          "from": "GitHub",
-          "to": "GitHub data client",
-          "kind": "trasferisce",
-          "data": "Search results and counts",
-          "cite": "internal/data/issueapi.go:172",
-          "has": "queryResult.Search.IssueCount"
-        },
-        {
-          "from": "GitHub data client",
-          "to": "Terminal dashboard",
-          "kind": "trasferisce",
-          "data": "Pull request page",
-          "cite": "internal/tui/components/prssection/prssection.go:513",
-          "has": "data.FetchPullRequests"
-        }
-      ]
-    },
-    {
-      "name": "Display authenticated notifications",
-      "area": "comunicazioni",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Terminal dashboard",
-        "GitHub data client",
-        "GitHub"
-      ],
-      "entries": [
-        {
-          "node": "Terminal dashboard",
-          "kind": "controllo dell'interfaccia",
-          "what": "Opens or refreshes a notification section."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Terminal dashboard",
-          "what": "The notification section consumes the current notification page."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Terminal dashboard",
-          "to": "GitHub data client",
-          "kind": "chiama",
-          "data": "Notifications query",
-          "cite": "internal/tui/components/notificationssection/notificationssection.go:635",
-          "has": "data.FetchNotifications"
-        },
-        {
-          "from": "GitHub data client",
-          "to": "GitHub",
-          "kind": "chiama",
-          "data": "Account notification request",
-          "cite": "internal/data/notificationapi.go:152",
-          "has": "client.Get(path, &allNotifications)"
-        },
-        {
-          "from": "GitHub",
-          "to": "GitHub data client",
-          "kind": "trasferisce",
-          "data": "Notification list response",
-          "cite": "internal/data/notificationapi.go:152",
-          "has": "client.Get(path, &allNotifications)"
-        },
-        {
-          "from": "GitHub data client",
-          "to": "Terminal dashboard",
-          "kind": "trasferisce",
-          "data": "Notification page",
-          "cite": "internal/tui/components/notificationssection/notificationssection.go:635",
-          "has": "data.FetchNotifications"
-        }
-      ]
-    },
-    {
-      "name": "Mark a notification done",
-      "area": "dati dell'utente",
-      "types": [
-        "funzionale",
-        "dati"
-      ],
-      "nodes": [
-        "Terminal dashboard",
-        "Notification actions",
-        "GitHub data client",
-        "GitHub",
-        "Notification state files"
-      ],
-      "entries": [
-        {
-          "node": "Terminal dashboard",
-          "kind": "controllo dell'interfaccia",
-          "what": "Chooses the mark-done action on a notification."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Notification state files",
-          "what": "Persists the completed notification so it stays hidden across sessions."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Terminal dashboard",
-          "to": "Notification actions",
-          "kind": "chiama",
-          "data": "Mark selected notification done",
-          "cite": "internal/tui/components/notificationssection/commands.go:25",
-          "has": "markAsDone()"
-        },
-        {
-          "from": "Notification actions",
-          "to": "GitHub data client",
-          "kind": "chiama",
-          "data": "Notify GitHub of the user action",
-          "cite": "internal/tui/components/notificationssection/commands.go:43",
-          "has": "markNotificationDoneFunc(notificationId)"
-        },
-        {
-          "from": "GitHub data client",
-          "to": "GitHub",
-          "kind": "chiama",
-          "data": "Mark thread done",
-          "cite": "internal/data/notificationapi.go:274",
-          "has": "client.Delete(path, nil)"
-        },
-        {
-          "from": "Notification actions",
-          "to": "Notification state files",
-          "kind": "scrive",
-          "data": "Save local done-notification timestamp",
-          "cite": "internal/data/donestore.go:145",
-          "has": "os.Rename(tmpPath, s.filePath)"
-        }
-      ]
-    },
-    {
-      "name": "Open documentation",
-      "area": "funzioni principali",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Documentation visitor",
-        "Documentation site"
-      ],
-      "entries": [
-        {
-          "node": "Documentation visitor",
-          "kind": "rotta",
-          "what": "Opens the installation documentation page."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Documentation visitor",
-          "what": "Receives the generated installation page."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Documentation visitor",
-          "to": "Documentation site",
-          "kind": "chiama",
-          "data": "Installation topic",
-          "cite": "docs/astro.config.mjs:56",
-          "has": "\"getting-started\""
-        },
-        {
-          "from": "Documentation site",
-          "to": "Documentation visitor",
-          "kind": "trasferisce",
-          "data": "Static installation content",
-          "cite": "docs/src/content/docs/getting-started/index.mdx:2",
-          "has": "title: Installation"
-        }
-      ]
-    },
-    {
-      "name": "Run build and checks",
-      "area": "esercizio",
-      "types": [
-        "devops"
-      ],
-      "nodes": [
-        "Github Actions",
-        "Build and checks",
-        "gh-dash",
-        "Documentation site"
-      ],
-      "entries": [
-        {
-          "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Starts the repository CI workflow."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Build and checks",
-          "what": "Records Go build or test results and a separate docs build."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "Build and checks",
-          "kind": "attiva",
-          "data": "Declared verification workflow",
-          "cite": ".github/workflows/test.yaml:25",
-          "has": "run: go test ./..."
-        },
-        {
-          "from": "Build and checks",
-          "to": "gh-dash",
-          "kind": "chiama",
-          "data": "Compile dashboard Go packages",
-          "cite": ".github/workflows/build.yaml:25",
-          "has": "run: go build ./..."
-        },
-        {
-          "from": "Build and checks",
-          "to": "Documentation site",
-          "kind": "chiama",
-          "data": "Build and upload documentation output",
-          "cite": ".github/workflows/build-docs.yaml:16",
-          "has": "uses: withastro/action@v5"
-        }
-      ]
+     "at": "cmd/root.go:260",
+     "has": "tea.NewProgram(&model)"
     }
-  ],
-  "areas": [
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Configuration loader",
+   "type": "funzionalità",
+   "members": [
+    "internal/config"
+   ],
+   "what": "Loads the global YAML and merges a selected configuration plus included files.",
+   "proof": [
     {
-      "name": "accesso e identità",
-      "present": false
-    },
-    {
-      "name": "funzioni principali",
-      "present": true
-    },
-    {
-      "name": "pagamenti e abbonamenti",
-      "present": false
-    },
-    {
-      "name": "dati dell'utente",
-      "present": true
-    },
-    {
-      "name": "integrazioni esterne",
-      "present": false
-    },
-    {
-      "name": "comunicazioni",
-      "present": true
-    },
-    {
-      "name": "amministrazione",
-      "present": false
-    },
-    {
-      "name": "esercizio",
-      "present": true
+     "at": "internal/config/parser.go:870",
+     "has": "parser.mergeConfigs"
     }
-  ],
-  "packages": [],
-  "gaps": [
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "GitHub data client",
+   "type": "funzionalità",
+   "members": [
+    "internal/data"
+   ],
+   "what": "Loads pulls, issues and notifications through the configured GitHub GraphQL or REST client.",
+   "proof": [
     {
-      "what": "Actual repository, identity and notification contents are runtime-dependent.",
-      "why": "They come from the GitHub CLI client and user-selected filters, so no account data is part of the reference."
-    },
-    {
-      "what": "The Go profiler’s handlers are outside the checkout.",
-      "why": "The optional dashboard startup opens the local listener and Go supplies its pprof implementation."
-    },
-    {
-      "what": "Documentation routes are represented by one page.",
-      "why": "Starlight generates navigation and routes from checked-in content."
+     "at": "internal/data/prapi.go:580",
+     "has": "client.Query(\"SearchPullRequests\""
     }
-  ]
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Notification actions",
+   "type": "funzionalità",
+   "members": [
+    "internal/tui/components/notificationssection",
+    "internal/data/donestore.go",
+    "internal/data/bookmarks.go"
+   ],
+   "what": "Updates notifications through GitHub and remembers hidden and bookmarked entries in local state.",
+   "proof": [
+    {
+     "at": "internal/tui/components/notificationssection/commands.go:46",
+     "has": "data.GetDoneStore().MarkDone"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Documentation site",
+   "type": "applicazione",
+   "members": [
+    "docs"
+   ],
+   "what": "Independent Astro/Starlight documentation website with a standalone Node build.",
+   "proof": [
+    {
+     "at": "docs/astro.config.mjs:122",
+     "has": "mode: \"standalone\""
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Build and checks",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows",
+    "Taskfile.yaml",
+    "devbox.json"
+   ],
+   "what": "Runs Go build/test jobs and a separate documentation build.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yaml:25",
+     "has": "run: go test ./..."
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Local Go profiler",
+   "type": "funzionalità",
+   "members": [
+    "gh-dash.go",
+    "Taskfile.yaml"
+   ],
+   "what": "Optional developer profiling listener scoped to localhost.",
+   "proof": [
+    {
+     "at": "gh-dash.go:19",
+     "has": "http.ListenAndServe(\"localhost:6060\", nil)"
+    }
+   ],
+   "inside": "gh-dash"
+  },
+  {
+   "name": "Terminal user",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts the GitHub dashboard and interacts with its terminal views.",
+   "proof": [
+    {
+     "at": "docs/src/content/docs/getting-started/usage.mdx:16",
+     "has": "gh dash"
+    }
+   ]
+  },
+  {
+   "name": "Documentation visitor",
+   "type": "attore",
+   "position": "external",
+   "what": "Reads project installation and configuration guidance.",
+   "proof": [
+    {
+     "at": "docs/src/content/docs/getting-started/index.mdx:2",
+     "has": "title: Installation"
+    }
+   ]
+  },
+  {
+   "name": "Dashboard configuration files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Local global and per-project YAML inputs, selected using the environment or command line.",
+   "proof": [
+    {
+     "at": "internal/config/parser.go:606",
+     "has": "filepath.Join(configDir, DashDir, ConfigYmlFileName)"
+    }
+   ]
+  },
+  {
+   "name": "Notification state files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Local JSON bookkeeping for bookmarks and done notifications.",
+   "proof": [
+    {
+     "at": "internal/data/donestore.go:199",
+     "has": "newDoneStore(\"done.json\")"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Supplies repository activity and user identity through the GitHub APIs.",
+   "proof": [
+    {
+     "at": "internal/data/user.go:18",
+     "has": "client.Query(\"UserCurrent\""
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "Hosted repository activity and identity",
+   "mode": "GraphQL and REST"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs the Go build, tests and docs workflows on GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yaml:19",
+     "has": "uses: actions/setup-go"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "Continuous integration",
+   "mode": "CI workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Terminal dashboard startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "gh-dash",
+    "Terminal dashboard",
+    "Configuration loader",
+    "Dashboard configuration files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the installed gh extension or the local executable."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "The terminal dashboard starts with its combined configuration."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "gh-dash",
+     "kind": "attiva",
+     "data": "Dashboard command entry",
+     "cite": "gh-dash.go:25",
+     "has": "cmd.Execute()"
+    },
+    {
+     "from": "gh-dash",
+     "to": "Terminal dashboard",
+     "kind": "attiva",
+     "data": "Bubble Tea program",
+     "cite": "cmd/root.go:260",
+     "has": "tea.NewProgram(&model)"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "Configuration loader",
+     "kind": "chiama",
+     "data": "Configuration lookup",
+     "cite": "internal/tui/ui.go:153",
+     "has": "config.ParseConfig("
+    },
+    {
+     "from": "Dashboard configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "YAML configuration and included files",
+     "cite": "internal/config/parser.go:739",
+     "has": "parser.k.Load"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Dashboard configuration files",
+     "kind": "scrive",
+     "data": "Creates default configuration when needed",
+     "cite": "internal/config/parser.go:566",
+     "has": "newConfigFile.WriteString"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Combined global and local configuration",
+     "cite": "internal/config/parser.go:874",
+     "has": "return mergedCfg, nil"
+    }
+   ]
+  },
+  {
+   "name": "Refresh GitHub work items",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "orario",
+     "what": "The configured nonzero refresh interval expires."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "Receives updated pull request and issue datasets."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Paginated pull request list",
+     "cite": "internal/tui/components/prssection/prssection.go:513",
+     "has": "data.FetchPullRequests"
+    },
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Paginated issue list",
+     "cite": "internal/tui/components/issuessection/issuessection.go:335",
+     "has": "data.FetchIssues"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Pull request GraphQL search",
+     "cite": "internal/data/prapi.go:580",
+     "has": "client.Query(\"SearchPullRequests\""
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Issue GraphQL search",
+     "cite": "internal/data/issueapi.go:168",
+     "has": "client.Query(\"SearchIssues\""
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub data client",
+     "kind": "trasferisce",
+     "data": "Search results and counts",
+     "cite": "internal/data/issueapi.go:172",
+     "has": "queryResult.Search.IssueCount"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Pull request page",
+     "cite": "internal/tui/components/prssection/prssection.go:513",
+     "has": "data.FetchPullRequests"
+    }
+   ]
+  },
+  {
+   "name": "Display authenticated notifications",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "GitHub data client",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens or refreshes a notification section."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal dashboard",
+     "what": "The notification section consumes the current notification page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Notifications query",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:635",
+     "has": "data.FetchNotifications"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Account notification request",
+     "cite": "internal/data/notificationapi.go:152",
+     "has": "client.Get(path, &allNotifications)"
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub data client",
+     "kind": "trasferisce",
+     "data": "Notification list response",
+     "cite": "internal/data/notificationapi.go:152",
+     "has": "client.Get(path, &allNotifications)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "Terminal dashboard",
+     "kind": "trasferisce",
+     "data": "Notification page",
+     "cite": "internal/tui/components/notificationssection/notificationssection.go:635",
+     "has": "data.FetchNotifications"
+    }
+   ]
+  },
+  {
+   "name": "Mark a notification done",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal dashboard",
+    "Notification actions",
+    "GitHub data client",
+    "GitHub",
+    "Notification state files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the mark-done action on a notification."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notification state files",
+     "what": "Persists the completed notification so it stays hidden across sessions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal dashboard",
+     "to": "Notification actions",
+     "kind": "chiama",
+     "data": "Mark selected notification done",
+     "cite": "internal/tui/components/notificationssection/commands.go:25",
+     "has": "markAsDone()"
+    },
+    {
+     "from": "Notification actions",
+     "to": "GitHub data client",
+     "kind": "chiama",
+     "data": "Notify GitHub of the user action",
+     "cite": "internal/tui/components/notificationssection/commands.go:43",
+     "has": "markNotificationDoneFunc(notificationId)"
+    },
+    {
+     "from": "GitHub data client",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Mark thread done",
+     "cite": "internal/data/notificationapi.go:274",
+     "has": "client.Delete(path, nil)"
+    },
+    {
+     "from": "Notification actions",
+     "to": "Notification state files",
+     "kind": "scrive",
+     "data": "Save local done-notification timestamp",
+     "cite": "internal/data/donestore.go:145",
+     "has": "os.Rename(tmpPath, s.filePath)"
+    }
+   ]
+  },
+  {
+   "name": "Open documentation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Documentation visitor",
+    "Documentation site"
+   ],
+   "entries": [
+    {
+     "node": "Documentation visitor",
+     "kind": "rotta",
+     "what": "Opens the installation documentation page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation visitor",
+     "what": "Receives the generated installation page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Documentation visitor",
+     "to": "Documentation site",
+     "kind": "chiama",
+     "data": "Installation topic",
+     "cite": "docs/astro.config.mjs:56",
+     "has": "\"getting-started\""
+    },
+    {
+     "from": "Documentation site",
+     "to": "Documentation visitor",
+     "kind": "trasferisce",
+     "data": "Static installation content",
+     "cite": "docs/src/content/docs/getting-started/index.mdx:2",
+     "has": "title: Installation"
+    }
+   ]
+  },
+  {
+   "name": "Run build and checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and checks",
+    "gh-dash",
+    "Documentation site"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Starts the repository CI workflow."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and checks",
+     "what": "Records Go build or test results and a separate docs build."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and checks",
+     "kind": "attiva",
+     "data": "Declared verification workflow",
+     "cite": ".github/workflows/test.yaml:25",
+     "has": "run: go test ./..."
+    },
+    {
+     "from": "Build and checks",
+     "to": "gh-dash",
+     "kind": "chiama",
+     "data": "Compile dashboard Go packages",
+     "cite": ".github/workflows/build.yaml:25",
+     "has": "run: go build ./..."
+    },
+    {
+     "from": "Build and checks",
+     "to": "Documentation site",
+     "kind": "chiama",
+     "data": "Build and upload documentation output",
+     "cite": ".github/workflows/build-docs.yaml:16",
+     "has": "uses: withastro/action@v5"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [],
+ "gaps": [
+  {
+   "what": "Actual repository, identity and notification contents are runtime-dependent.",
+   "why": "They come from the GitHub CLI client and user-selected filters, so no account data is part of the reference."
+  },
+  {
+   "what": "The Go profiler’s handlers are outside the checkout.",
+   "why": "The optional dashboard startup opens the local listener and Go supplies its pprof implementation."
+  },
+  {
+   "what": "Documentation routes are represented by one page.",
+   "why": "Starlight generates navigation and routes from checked-in content."
+  }
+ ]
 }

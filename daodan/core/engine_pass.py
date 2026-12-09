@@ -571,7 +571,7 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     from daodan.core import node_preparation
-    if spec.needs_container and os.name == "nt" and node_preparation.child_environment():
+    if spec.needs_container and node_preparation.child_environment():
         from daodan.core import container
         try:
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process
@@ -668,14 +668,14 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     with contextlib.ExitStack() as stack:
         if result is None and spec.needs_container:
             from daodan.core import container
-            if options.get("roots") or options.get("units") or options.get("docker"):  # preflight BEFORE acquiring engine
+            if options.get("roots") or options.get("units") or options.get("docker") or options.get("files"):  # preflight BEFORE acquiring engine
                 asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
                 if asked:  # a host the project declares that nobody decided: the stage does not start
                     return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
             try:
                 options["engine"] = stack.enter_context(sandbox_factory.ContainerRuntimeFactory.acquire())
             except container.Gap as gap:
-                if options.get("roots") or options.get("units"):  # with nothing to build, the indexer says that
+                if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,
                             "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
         work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
@@ -750,7 +750,7 @@ def _model_options(spec: EngineSpec, module, record: dict) -> tuple[dict, dict]:
     from daodan.core import preparation
     options = module.structure(record) if hasattr(module, "structure") else {}
     declared = preparation.declared(record)
-    if spec.needs_container or spec.indexer == "css":
+    if spec.needs_container:
         options["declared"] = declared
     return options, declared
 

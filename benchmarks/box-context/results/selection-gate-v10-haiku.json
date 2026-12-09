@@ -1,0 +1,20 @@
+{
+ "model": "haiku",
+ "passed": false,
+ "relevant_retained": true,
+ "no_fewer_than_before": false,
+ "runs_complete": true,
+ "relevant_passed": [
+  68,
+  67
+ ],
+ "relevant": 72,
+ "irrelevant_passed": [
+  45,
+  16
+ ],
+ "types_right": [
+  "69/92",
+  "76/104"
+ ]
+}

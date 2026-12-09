@@ -1,464 +1,500 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "files-winui",
- "modules": [
-  {
-   "name": "Files.SourceGenerators",
-   "root": "src/Files.SourceGenerators",
-   "manifest": "src/Files.SourceGenerators/Files.SourceGenerators.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "plugin",
-   "description": "Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects."
-  },
-  {
-   "name": "Files.Storage",
-   "root": "src/Files.Storage",
-   "manifest": "src/Files.Storage/Files.Storage.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Storage abstractions and implementations (local, FTP, archives) used by the Files app."
-  },
-  {
-   "name": "Files.Shared",
-   "root": "src/Files.Shared",
-   "manifest": "src/Files.Shared/Files.Shared.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Shared helpers, extensions and services used across the Files projects."
-  },
-  {
-   "name": "Files.App.BackgroundTasks",
-   "root": "src/Files.App.BackgroundTasks",
-   "manifest": "src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "Windows Runtime component with the background tasks Windows runs for the Files app."
-  },
-  {
-   "name": "Files.App.Controls",
-   "root": "src/Files.App.Controls",
-   "manifest": "src/Files.App.Controls/Files.App.Controls.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "library",
-   "description": "WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls."
-  },
-  {
-   "name": "Files.App.Launcher",
-   "root": "src/Files.App.Launcher",
-   "manifest": "src/Files.App.Launcher/Files.App.Launcher.vcxproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "cpp",
-    "xml"
-   ],
-   "technologies": [
-    "msbuild",
-    "C++"
-   ],
-   "runnable": true,
-   "type": "cli",
-   "description": "Native launcher that Windows runs to open folders in Files instead of File Explorer."
-  },
-  {
-   "name": "Files.App.OpenDialog",
-   "root": "src/Files.App.OpenDialog",
-   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "cpp",
-    "xml"
-   ],
-   "technologies": [
-    "msbuild",
-    "C++"
-   ],
-   "runnable": false,
-   "type": "plugin",
-   "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit)."
-  },
-  {
-   "name": "Files.App.OpenDialog.Win32",
-   "root": "src/Files.App.OpenDialog",
-   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "cpp",
-    "xml"
-   ],
-   "technologies": [
-    "msbuild",
-    "C++"
-   ],
-   "runnable": false,
-   "type": "plugin",
-   "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit)."
-  },
-  {
-   "name": "Files.App.SaveDialog",
-   "root": "src/Files.App.SaveDialog",
-   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "cpp",
-    "xml"
-   ],
-   "technologies": [
-    "msbuild",
-    "C++"
-   ],
-   "runnable": false,
-   "type": "plugin",
-   "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit)."
-  },
-  {
-   "name": "Files.App.SaveDialog.Win32",
-   "root": "src/Files.App.SaveDialog",
-   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "cpp",
-    "xml"
-   ],
-   "technologies": [
-    "msbuild",
-    "C++"
-   ],
-   "runnable": false,
-   "type": "plugin",
-   "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit)."
-  },
-  {
-   "name": "Files.App.Server",
-   "root": "src/Files.App.Server",
-   "manifest": "src/Files.App.Server/Files.App.Server.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": true,
-   "type": "service",
-   "description": "Out-of-process Windows Runtime COM server that Windows activates for the Files app."
-  },
-  {
-   "name": "Files.App",
-   "root": "src/Files.App",
-   "manifest": "src/Files.App/Files.App.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": true,
-   "type": "windows",
-   "description": "The Files file manager, a WinUI 3 desktop app for Windows."
-  },
-  {
-   "name": "Files.App.UITests",
-   "root": "tests/Files.App.UITests",
-   "manifest": "tests/Files.App.UITests/Files.App.UITests.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "example",
-   "description": "WinUI showcase app that displays the Files.App.Controls controls page by page."
-  },
-  {
-   "name": "Files.InteractionTests",
-   "root": "tests/Files.InteractionTests",
-   "manifest": "tests/Files.InteractionTests/Files.InteractionTests.csproj",
-   "tool": "msbuild",
-   "lockfile": null,
-   "languages": [
-    "csharp",
-    "xml"
-   ],
-   "technologies": [
-    ".NET",
-    "msbuild"
-   ],
-   "runnable": false,
-   "type": "test",
-   "description": "MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver."
-  }
- ],
- "module_edges": [
-  {
-   "kind": "project-reference",
-   "at": "src/Files.Storage/Files.Storage.csproj",
-   "from": "Files.Storage",
-   "to": "Files.SourceGenerators"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.Storage/Files.Storage.csproj",
-   "from": "Files.Storage",
-   "to": "Files.Shared"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App.Controls/Files.App.Controls.csproj",
-   "from": "Files.App.Controls",
-   "to": "Files.SourceGenerators"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App.Server/Files.App.Server.csproj",
-   "from": "Files.App.Server",
-   "to": "Files.Storage"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App.Server/Files.App.Server.csproj",
-   "from": "Files.App.Server",
-   "to": "Files.Shared"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App/Files.App.csproj",
-   "from": "Files.App",
-   "to": "Files.App.BackgroundTasks"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App/Files.App.csproj",
-   "from": "Files.App",
-   "to": "Files.App.Controls"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App/Files.App.csproj",
-   "from": "Files.App",
-   "to": "Files.Storage"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App/Files.App.csproj",
-   "from": "Files.App",
-   "to": "Files.Shared"
-  },
-  {
-   "kind": "project-reference",
-   "at": "src/Files.App/Files.App.csproj",
-   "from": "Files.App",
-   "to": "Files.SourceGenerators"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.Launcher"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.OpenDialog"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.OpenDialog.Win32"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.SaveDialog"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.SaveDialog.Win32"
-  },
-  {
-   "kind": "solution-build-dependency",
-   "at": "Files.slnx",
-   "from": "Files.App",
-   "to": "Files.App.Server"
-  },
-  {
-   "kind": "project-reference",
-   "at": "tests/Files.App.UITests/Files.App.UITests.csproj",
-   "from": "Files.App.UITests",
-   "to": "Files.App.Controls"
-  }
- ],
- "externals": [
-  {
-   "name": "Github Actions",
-   "registry": "github.actions",
-   "type": "servizio o API",
-   "used_by": [
-    ".github/workflows/ci.yml:10"
-   ]
-  }
- ],
- "entry_points": {
-  "main": [
-   {
-    "module": "Files.App",
-    "symbol": "src/Files.App/Program.cs::Main",
-    "at": "src/Files.App/Program.cs:49"
-   },
-   {
-    "module": "Files.App.Server",
-    "symbol": "src/Files.App.Server/Program.cs::Main",
-    "at": "src/Files.App.Server/Program.cs:36"
-   },
-   {
-    "module": "Files.App.Launcher",
-    "symbol": "src/Files.App.Launcher/FilesLauncher.cpp::WinMain",
-    "at": "src/Files.App.Launcher/FilesLauncher.cpp:39"
-   }
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "files-winui",
+  "modules": [
+    {
+      "name": "Files.SourceGenerators",
+      "root": "src/Files.SourceGenerators",
+      "manifest": "src/Files.SourceGenerators/Files.SourceGenerators.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "Roslyn source generators and analyzers that the compiler loads to generate code for the Files projects.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": "Files.Storage",
+      "root": "src/Files.Storage",
+      "manifest": "src/Files.Storage/Files.Storage.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "Storage abstractions and implementations (local, FTP, archives) used by the Files app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "Files.Shared",
+      "root": "src/Files.Shared",
+      "manifest": "src/Files.Shared/Files.Shared.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "Shared helpers, extensions and services used across the Files projects.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.BackgroundTasks",
+      "root": "src/Files.App.BackgroundTasks",
+      "manifest": "src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "Windows Runtime component with the background tasks Windows runs for the Files app.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.Controls",
+      "root": "src/Files.App.Controls",
+      "manifest": "src/Files.App.Controls/Files.App.Controls.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "WinUI controls of the Files app: breadcrumb bar, omnibar, sidebar, toolbar, themed icons and storage controls.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.Launcher",
+      "root": "src/Files.App.Launcher",
+      "manifest": "src/Files.App.Launcher/Files.App.Launcher.vcxproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "xml"
+      ],
+      "technologies": [
+        "msbuild",
+        "C++"
+      ],
+      "runnable": true,
+      "description": "Native launcher that Windows runs to open folders in Files instead of File Explorer.",
+      "category": "module",
+      "kind": "cli",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.OpenDialog",
+      "root": "src/Files.App.OpenDialog",
+      "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "xml"
+      ],
+      "technologies": [
+        "msbuild",
+        "C++"
+      ],
+      "runnable": false,
+      "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (64-bit).",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.OpenDialog.Win32",
+      "root": "src/Files.App.OpenDialog",
+      "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "xml"
+      ],
+      "technologies": [
+        "msbuild",
+        "C++"
+      ],
+      "runnable": false,
+      "description": "Native COM library that replaces the Windows open-file dialog with Files in other applications (32-bit).",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.SaveDialog",
+      "root": "src/Files.App.SaveDialog",
+      "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "xml"
+      ],
+      "technologies": [
+        "msbuild",
+        "C++"
+      ],
+      "runnable": false,
+      "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (64-bit).",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.SaveDialog.Win32",
+      "root": "src/Files.App.SaveDialog",
+      "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "xml"
+      ],
+      "technologies": [
+        "msbuild",
+        "C++"
+      ],
+      "runnable": false,
+      "description": "Native COM library that replaces the Windows save-file dialog with Files in other applications (32-bit).",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App.Server",
+      "root": "src/Files.App.Server",
+      "manifest": "src/Files.App.Server/Files.App.Server.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": true,
+      "description": "Out-of-process Windows Runtime COM server that Windows activates for the Files app.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
+    },
+    {
+      "name": "Files.App",
+      "root": "src/Files.App",
+      "manifest": "src/Files.App/Files.App.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": true,
+      "description": "The Files file manager, a WinUI 3 desktop app for Windows.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "windows"
+      ]
+    },
+    {
+      "name": "Files.App.UITests",
+      "root": "tests/Files.App.UITests",
+      "manifest": "tests/Files.App.UITests/Files.App.UITests.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "WinUI showcase app that displays the Files.App.Controls controls page by page.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": "Files.InteractionTests",
+      "root": "tests/Files.InteractionTests",
+      "manifest": "tests/Files.InteractionTests/Files.InteractionTests.csproj",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        ".NET",
+        "msbuild"
+      ],
+      "runnable": false,
+      "description": "MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    }
   ],
-  "page": [
-   {
-    "module": "Files.App",
-    "name": "Main browser",
-    "at": "src/Files.App/Views/MainPage.xaml:3"
-   },
-   {
-    "module": "Files.App.UITests",
-    "name": "Test UI gallery",
-    "at": "tests/Files.App.UITests/App.xaml:3"
-   }
+  "module_edges": [
+    {
+      "kind": "project-reference",
+      "at": "src/Files.Storage/Files.Storage.csproj",
+      "from": "Files.Storage",
+      "to": "Files.SourceGenerators"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.Storage/Files.Storage.csproj",
+      "from": "Files.Storage",
+      "to": "Files.Shared"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App.Controls/Files.App.Controls.csproj",
+      "from": "Files.App.Controls",
+      "to": "Files.SourceGenerators"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App.Server/Files.App.Server.csproj",
+      "from": "Files.App.Server",
+      "to": "Files.Storage"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App.Server/Files.App.Server.csproj",
+      "from": "Files.App.Server",
+      "to": "Files.Shared"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App/Files.App.csproj",
+      "from": "Files.App",
+      "to": "Files.App.BackgroundTasks"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App/Files.App.csproj",
+      "from": "Files.App",
+      "to": "Files.App.Controls"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App/Files.App.csproj",
+      "from": "Files.App",
+      "to": "Files.Storage"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App/Files.App.csproj",
+      "from": "Files.App",
+      "to": "Files.Shared"
+    },
+    {
+      "kind": "project-reference",
+      "at": "src/Files.App/Files.App.csproj",
+      "from": "Files.App",
+      "to": "Files.SourceGenerators"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.Launcher",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.OpenDialog.Win32",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.SaveDialog.Win32",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "build-dependency",
+      "at": "Files.slnx",
+      "from": "Files.App",
+      "to": "Files.App.Server",
+      "via": "solution-build-dependency"
+    },
+    {
+      "kind": "project-reference",
+      "at": "tests/Files.App.UITests/Files.App.UITests.csproj",
+      "from": "Files.App.UITests",
+      "to": "Files.App.Controls"
+    }
   ],
-  "test": [
-   {
-    "module": "Files.InteractionTests",
-    "at": "tests/Files.InteractionTests/Files.InteractionTests.csproj:18"
-   }
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/ci.yml:10"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "Files.App",
+        "symbol": "src/Files.App/Program.cs::Main",
+        "at": "src/Files.App/Program.cs:49"
+      },
+      {
+        "module": "Files.App.Server",
+        "symbol": "src/Files.App.Server/Program.cs::Main",
+        "at": "src/Files.App.Server/Program.cs:36"
+      },
+      {
+        "module": "Files.App.Launcher",
+        "symbol": "src/Files.App.Launcher/FilesLauncher.cpp::WinMain",
+        "at": "src/Files.App.Launcher/FilesLauncher.cpp:39"
+      }
+    ],
+    "page": [
+      {
+        "module": "Files.App",
+        "name": "Main browser",
+        "at": "src/Files.App/Views/MainPage.xaml:3"
+      },
+      {
+        "module": "Files.App.UITests",
+        "name": "Test UI gallery",
+        "at": "tests/Files.App.UITests/App.xaml:3"
+      }
+    ],
+    "test": [
+      {
+        "module": "Files.InteractionTests",
+        "at": "tests/Files.InteractionTests/Files.InteractionTests.csproj:18"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "RPC",
+      "path": "GetSettings",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:32",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:12",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:12",
+      "transport": "out-of-process WinRT/COM"
+    },
+    {
+      "method": "RPC",
+      "path": "SetSetting",
+      "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:75",
+      "handler": "src/Files.App.Server/Services/SettingsService.cs:14",
+      "at": "src/Files.App.Server/Services/SettingsService.cs:14",
+      "transport": "out-of-process WinRT/COM"
+    }
+  ],
+  "external_calls": [],
+  "stores": {
+    "settings": {
+      "kind": "package-local filesystem",
+      "declared_in": "src/Files.App.Server/Settings/SettingsStore.cs:35",
+      "reads": [
+        "src/Files.App.Server/Services/SettingsService.cs:12"
+      ],
+      "writes": [
+        "src/Files.App.Server/Services/SettingsService.cs:20"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Central NuGet versions",
+      "at": "Directory.Packages.props"
+    },
+    {
+      "name": "Windows target and minimum",
+      "at": "Directory.Build.props:10"
+    },
+    {
+      "name": "Out-of-process COM packaging",
+      "at": "src/Files.App/Package.appxmanifest:201"
+    },
+    {
+      "name": "Debug/Release x64/ARM64 matrix",
+      "at": ".github/workflows/ci.yml:89"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative WinRT calls",
+      "why": "The settings calls represent the out-of-process component boundary. Shell and storage interop are not enumerated as network routes."
+    }
   ]
- },
- "routes": [
-  {
-   "method": "RPC",
-   "path": "GetSettings",
-   "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:32",
-   "handler": "src/Files.App.Server/Services/SettingsService.cs:12",
-   "at": "src/Files.App.Server/Services/SettingsService.cs:12",
-   "transport": "out-of-process WinRT/COM"
-  },
-  {
-   "method": "RPC",
-   "path": "SetSetting",
-   "caller": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:75",
-   "handler": "src/Files.App.Server/Services/SettingsService.cs:14",
-   "at": "src/Files.App.Server/Services/SettingsService.cs:14",
-   "transport": "out-of-process WinRT/COM"
-  }
- ],
- "external_calls": [],
- "stores": {
-  "settings": {
-   "kind": "package-local filesystem",
-   "declared_in": "src/Files.App.Server/Settings/SettingsStore.cs:35",
-   "reads": [
-    "src/Files.App.Server/Services/SettingsService.cs:12"
-   ],
-   "writes": [
-    "src/Files.App.Server/Services/SettingsService.cs:20"
-   ]
-  }
- },
- "config": [
-  {
-   "name": "Central NuGet versions",
-   "at": "Directory.Packages.props"
-  },
-  {
-   "name": "Windows target and minimum",
-   "at": "Directory.Build.props:10"
-  },
-  {
-   "name": "Out-of-process COM packaging",
-   "at": "src/Files.App/Package.appxmanifest:201"
-  },
-  {
-   "name": "Debug/Release x64/ARM64 matrix",
-   "at": ".github/workflows/ci.yml:89"
-  }
- ],
- "gaps": [
-  {
-   "what": "Representative WinRT calls",
-   "why": "The settings calls represent the out-of-process component boundary. Shell and storage interop are not enumerated as network routes."
-  }
- ]
 }

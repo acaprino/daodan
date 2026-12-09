@@ -48,12 +48,16 @@
         "thisassembly",
         "csharpier",
         "nuget",
-        "github-actions",
+        "github.actions",
         "devcontainers"
       ],
       "runnable": true,
-      "type": "desktop",
-      "description": "Avalonia desktop application that downloads videos, playlists and channels from YouTube, with sign-in, FFmpeg muxing and auto-update."
+      "description": "Avalonia desktop application that downloads videos, playlists and channels from YouTube, with sign-in, FFmpeg muxing and auto-update.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "desktop"
+      ]
     },
     {
       "name": "YoutubeDownloader.Core",
@@ -91,16 +95,19 @@
         "nuget"
       ],
       "runnable": false,
-      "type": "library",
-      "description": "Class library that resolves YouTube queries, downloads and converts videos and tags the files with metadata."
+      "description": "Class library that resolves YouTube queries, downloads and converts videos and tags the files with metadata.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": "YoutubeDownloader",
       "to": "YoutubeDownloader.Core",
-      "kind": "project_reference",
-      "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:56"
+      "kind": "project-reference",
+      "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:56",
+      "via": "project_reference"
     }
   ],
   "externals": [

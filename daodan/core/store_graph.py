@@ -99,7 +99,7 @@ def source_identity(path: Path) -> tuple[str, int] | None:
 
 
 def _preflight(store, db, selected, explicit, observations=None):
-    from daodan.core.source_reader import _relative, _binding, _source_path
+    from daodan.core.source_reader import _relative, _binding, _no_links, _source_path
     root, target, perimeter = _binding(store)
     if store.get("parser_fingerprint") != snapshot.parser_fingerprint():
         raise ValueError("parser fingerprint changed or is missing; refresh the manifest")
@@ -121,7 +121,16 @@ def _preflight(store, db, selected, explicit, observations=None):
         row = db.execute("SELECT status,verified,payload FROM sem_coverage WHERE file=?", (rel,)).fetchone()
         if row is None:
             raise ValueError("semantic inventory is incomplete; refresh the manifest")
-        if not within or snapshot.is_forbidden(path.name, path) or not perimeter.covers(path):
+        if not within or not perimeter.covers(path) or snapshot.is_forbidden(path.name):
+            if explicit and rel in selected:
+                raise ValueError(f"graph seed is outside the current perimeter: {rel}")
+            excluded = {"status": "excluded", "reason": "outside-current-perimeter", "verified_source": False,
+                        "reference_count": 0, "resolved_count": 0}
+            db.execute("INSERT INTO q_cover VALUES(?,?,0,?)", (rel, "excluded", _pack(excluded)))
+            rebuild |= row[0] != "excluded"
+            continue
+        _no_links(path)
+        if snapshot.is_forbidden(path.name, path):
             if explicit and rel in selected:
                 raise ValueError(f"graph seed is outside the current perimeter: {rel}")
             excluded = {"status": "excluded", "reason": "outside-current-perimeter", "verified_source": False,

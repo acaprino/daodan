@@ -34,12 +34,14 @@
         "compose-compiler",
         "spotless",
         "ktlint",
-        "github-actions",
+        "github.actions",
         "renovate"
       ],
       "runnable": false,
-      "type": "workspace",
-      "description": "Root Gradle build that declares the plugin versions and includes the app and shared-test modules."
+      "description": "Root Gradle build that declares the plugin versions and includes the app and shared-test modules.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     },
     {
       "name": ":app",
@@ -78,15 +80,19 @@
         "androidx-activity-compose",
         "accompanist",
         "timber",
-        "junit4",
+        "junit",
         "androidx-test",
         "espresso",
         "google-truth",
         "proguard"
       ],
       "runnable": true,
-      "type": "android",
-      "description": "Jetpack Compose to-do Android app with tasks list, detail, add/edit and statistics screens, backed by Room and Hilt."
+      "description": "Jetpack Compose to-do Android app with tasks list, detail, add/edit and statistics screens, backed by Room and Hilt.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "android"
+      ]
     },
     {
       "name": ":shared-test",
@@ -118,54 +124,62 @@
         "hilt",
         "ksp",
         "kotlinx-coroutines",
-        "junit4",
+        "junit",
         "androidx-test"
       ],
       "runnable": false,
-      "type": "test",
-      "description": "Android library of test doubles, Hilt test modules and the custom test runner shared by the app's tests."
+      "description": "Android library of test doubles, Hilt test modules and the custom test runner shared by the app's tests.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
       "from": ":",
       "to": ":app",
-      "kind": "gradle-workspace-member",
-      "at": "settings.gradle.kts:32"
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:32",
+      "via": "gradle-workspace-member"
     },
     {
       "from": ":",
       "to": ":shared-test",
-      "kind": "gradle-workspace-member",
-      "at": "settings.gradle.kts:33"
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:33",
+      "via": "gradle-workspace-member"
     },
     {
       "from": ":app",
       "to": ":shared-test",
-      "kind": "test-dependency",
+      "kind": "tests",
       "scope": "testImplementation",
-      "at": "app/build.gradle.kts:179"
+      "at": "app/build.gradle.kts:179",
+      "via": "test-dependency"
     },
     {
       "from": ":app",
       "to": ":shared-test",
-      "kind": "android-test-dependency",
+      "kind": "tests",
       "scope": "androidTestImplementation",
-      "at": "app/build.gradle.kts:193"
+      "at": "app/build.gradle.kts:193",
+      "via": "android-test-dependency"
     },
     {
       "from": ":app",
       "to": ":shared-test",
-      "kind": "instrumentation-runner",
+      "kind": "dependency",
       "symbol": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt::CustomTestRunner",
-      "at": "app/build.gradle.kts:36"
+      "at": "app/build.gradle.kts:36",
+      "via": "instrumentation-runner"
     },
     {
       "from": ":shared-test",
       "to": ":app",
-      "kind": "compile-dependency",
+      "kind": "build-dependency",
       "scope": "implementation",
-      "at": "shared-test/build.gradle.kts:41"
+      "at": "shared-test/build.gradle.kts:41",
+      "via": "compile-dependency"
     }
   ],
   "externals": [

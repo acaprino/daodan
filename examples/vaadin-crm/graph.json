@@ -75,7 +75,7 @@
         "selenium",
         "spring-security-test",
         "docker",
-        "github-actions"
+        "github.actions"
       ],
       "start": {
         "command": "mvn spring-boot:run",
@@ -89,8 +89,12 @@
         "source": "ci"
       },
       "runnable": true,
-      "type": "web",
-      "description": "Spring Boot and Vaadin Flow CRM web app of the Vaadin tutorial, listing and editing contacts behind a login, with a dashboard of charts."
+      "description": "Spring Boot and Vaadin Flow CRM web app of the Vaadin tutorial, listing and editing contacts behind a login, with a dashboard of charts.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "web"
+      ]
     }
   ],
   "module_edges": [],

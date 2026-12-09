@@ -87,8 +87,10 @@
         "declared_in": "scripts/test.mk"
       },
       "runnable": true,
-      "type": "service",
-      "description": "Real-time media server and proxy that publishes, reads, records and proxies video and audio streams over RTSP, RTMP, HLS, WebRTC, SRT and MPEG-TS, with a control API."
+      "description": "Real-time media server and proxy that publishes, reads, records and proxies video and audio streams over RTSP, RTMP, HLS, WebRTC, SRT and MPEG-TS, with a control API.",
+      "category": "module",
+      "kind": "service",
+      "surfaces": []
     }
   ],
   "module_edges": [],

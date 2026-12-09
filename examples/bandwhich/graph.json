@@ -60,11 +60,15 @@
         "packet-builder",
         "cargo-test",
         "cross",
-        "github-actions"
+        "github.actions"
       ],
       "runnable": true,
-      "type": "tui",
-      "description": "Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode."
+      "description": "Terminal bandwidth utilization monitor that shows current network use by process, connection and remote host, in a Ratatui interface or a raw text mode.",
+      "category": "module",
+      "kind": "app",
+      "surfaces": [
+        "tui"
+      ]
     }
   ],
   "module_edges": [],
@@ -296,65 +300,65 @@
   "routes": [],
   "external_calls": [
     {
-      "external": "DNS server",
       "kind": "dns",
       "url": null,
       "caller": "src/network/dns/resolver.rs::Resolver",
       "at": "src/network/dns/resolver.rs:41",
-      "note": "asynchronous reverse PTR lookup using system resolver or --dns-server"
+      "note": "asynchronous reverse PTR lookup using system resolver or --dns-server",
+      "to": "DNS server"
     },
     {
-      "external": "Host machine",
       "kind": "process_spawn",
       "url": null,
       "caller": "src/os/lsof_utils.rs::run",
       "at": "src/os/lsof_utils.rs:152",
-      "note": "macOS and FreeBSD only: runs lsof -n -P -i4 -i6 +c 0 to map open TCP/UDP sockets to processes"
+      "note": "macOS and FreeBSD only: runs lsof -n -P -i4 -i6 +c 0 to map open TCP/UDP sockets to processes",
+      "to": "Host machine"
     },
     {
-      "external": "Npcap distribution server",
       "kind": "http",
       "method": "GET",
       "url": "https://npcap.com/dist/npcap-sdk-1.13.zip",
       "caller": "build.rs::download_windows_npcap_sdk",
       "at": "build.rs:70",
-      "note": "Windows build-time download when target/npcap-sdk-1.13.zip is not yet cached"
+      "note": "Windows build-time download when target/npcap-sdk-1.13.zip is not yet cached",
+      "to": "Npcap distribution server"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "GET",
       "url": "https://api.github.com/repos/imsnif/bandwhich/pulls/${PR_NUMBER}",
       "caller": ".github/workflows/require-changelog-for-PRs.yml",
       "at": ".github/workflows/require-changelog-for-PRs.yml:20",
-      "note": "fetches the PR author login for changelog validation"
+      "note": "fetches the PR author login for changelog validation",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "POST",
       "url": "https://api.github.com/repos/imsnif/bandwhich/releases",
       "caller": ".github/workflows/release.yaml",
       "at": ".github/workflows/release.yaml:33",
-      "note": "creates a draft GitHub release via actions/create-release@v1"
+      "note": "creates a draft GitHub release via actions/create-release@v1",
+      "to": "GitHub"
     },
     {
-      "external": "GitHub",
       "kind": "http",
       "method": "POST",
       "url": "${{ needs.create-release.outputs.upload_url }}",
       "caller": ".github/workflows/release.yaml",
       "at": ".github/workflows/release.yaml:150",
-      "note": "uploads platform tar.gz and zip archives via actions/upload-release-asset@v1"
+      "note": "uploads platform tar.gz and zip archives via actions/upload-release-asset@v1",
+      "to": "GitHub"
     },
     {
-      "external": "crates.io",
       "kind": "http",
       "method": "PUT",
       "url": "https://crates.io/api/v1/crates/new",
       "caller": ".github/workflows/publish-crate.yaml",
       "at": ".github/workflows/publish-crate.yaml:28",
-      "note": "publishes the bandwhich crate via katyo/publish-crates@v2"
+      "note": "publishes the bandwhich crate via katyo/publish-crates@v2",
+      "to": "crates.io"
     }
   ],
   "stores": {
