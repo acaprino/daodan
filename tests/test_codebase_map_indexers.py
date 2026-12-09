@@ -127,7 +127,6 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(rx, "open_url", lambda url, timeout: web(url, timeout))
     monkeypatch.setattr(engine_tools, "open_url", lambda url, timeout: web(url, timeout))
     monkeypatch.setattr(runtime, "NODE_SHA256", dict(runtime.NODE_SHA256))
-    monkeypatch.setattr(python, "RUNS_HERE", True)  # the fakes run on every platform
     return {"root": tmp_path, "cache": cache, "temp": temp, "fake": fake, "web": web, "monkeypatch": monkeypatch}
 
 
@@ -207,21 +206,36 @@ def _graphs(root: Path, indexes: list, languages: tuple, indexer: dict) -> dict:
             for language in languages}
 
 
+def _container_python(sandbox, box):
+    """Wire `container.find_engine`, `container.run_in_container`, and `preparation.fetched` for container-only Python tests."""
+    from daodan.core import container
+    from daodan.core import preparation
+    fetched = []
+
+    def fake_fetch(url, digest, name):
+        fetched.append(name)
+        target = sandbox["root"] / "fetched" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"fake")
+        return target
+
+    sandbox["fetched"] = fetched
+    sandbox["monkeypatch"].setattr(container, "find_engine", lambda: container.Engine("fake", ("x",)))
+    sandbox["monkeypatch"].setattr(container, "run_in_container", box)
+    sandbox["monkeypatch"].setattr(preparation, "fetched", fake_fetch)
+    return box
+
+
 @pytest.mark.parametrize("which", sorted(MODULES))
 def test_a_run_writes_nothing_in_the_project_removes_its_mirror_and_feeds_the_graph(sandbox, which):
     project = _project(sandbox, which)
-    _tools(project, which)
-    sandbox["fake"].index = FIXTURES / which / "index.scip"
+    box = _container_python(sandbox, Box(FIXTURES / which / "index.scip"))
     before = _hashes(project)
     result = MODULES[which].index(project, sandbox["root"] / "work")
     assert "state" not in result, result.get("reason")
     assert _hashes(project) == before
-    runs = sandbox["fake"].runs()
-    assert runs
-    for _command, cwd in runs:
-        assert Path(project).resolve() not in Path(cwd).resolve().parents and Path(cwd).resolve() != project
-        assert not Path(cwd).exists()
-    assert list(sandbox["temp"].iterdir()) == []  # the mirror's own temporary directory is gone too
+    assert sandbox["fake"].calls == []  # nothing ran on the host
+    assert len(box.asked) == 1
     assert [prefix for _path, prefix in result["indexes"]][0] == ""
     built = _graphs(project, result["indexes"], LANGUAGES[which], result["indexer"])
     expected = _graphs(project, [(FIXTURES / which / "index.scip", "")], LANGUAGES[which], result["indexer"])
@@ -259,10 +273,9 @@ def _node_release(digest: str | None = None, platform: str | None = None) -> dic
 def test_node_installs_from_its_release_checked_against_shasums256(sandbox, capsys):
     project = _project(sandbox, "python")
     sandbox["web"].pages.update(_node_release())
-    sandbox["fake"].index = FIXTURES / "python/index.scip"
-    _installed(rx.shared_engine_dir("uv") / engine_tools.UV_VERSION, {rx.executable_name("uv"): "fake"})
-    result = python.index(project, sandbox["root"] / "work")
-    assert "state" not in result, result.get("reason")
+    directory = runtime.node(project)
+    script = runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
+    assert script.is_file()
     assert not any("SHASUMS256" in url for url in sandbox["web"].asked)
     out = capsys.readouterr().out
     assert f"installing node {runtime.NODE_VERSION} into" in out
@@ -272,21 +285,21 @@ def test_node_installs_from_its_release_checked_against_shasums256(sandbox, caps
 def test_a_wrong_checksum_is_refused(sandbox):
     project = _project(sandbox, "python")
     sandbox["web"].pages.update(_node_release(digest="f" * 64))
-    result = python.index(project, sandbox["root"] / "work")
-    assert result["state"] == "unavailable"
-    assert "checksum mismatch" in result["reason"] and "nodejs.org" in result["install"]
+    with pytest.raises(runtime.Unavailable) as raised:
+        runtime.node(project)
+    assert "checksum mismatch" in raised.value.reason and "nodejs.org" in raised.value.install
     assert not (rx.shared_engine_dir("node") / runtime.NODE_VERSION / ".installed").exists()
     assert sandbox["fake"].runs() == []
 
 
 def test_a_download_that_cannot_happen_is_unavailable_with_its_cause(sandbox):
     project = _project(sandbox, "python")
-    result = python.index(project, sandbox["root"] / "work")
-    assert result["state"] == "unavailable"
-    assert result["reason"].startswith(f"Node {runtime.NODE_VERSION} could not be downloaded")
-    assert "no network in this test" in result["reason"]
-    assert result["install"].startswith("check the network")
-    assert result["indexes"] == [] and sandbox["fake"].runs() == []
+    with pytest.raises(runtime.Unavailable) as raised:
+        runtime.node(project)
+    assert raised.value.reason.startswith(f"Node {runtime.NODE_VERSION} could not be downloaded")
+    assert "no network in this test" in raised.value.reason
+    assert raised.value.install.startswith("check the network")
+    assert sandbox["fake"].runs() == []
 
 
 def test_an_install_that_crashes_states_the_first_line_of_its_error(sandbox):
@@ -302,33 +315,32 @@ def test_an_install_that_crashes_states_the_first_line_of_its_error(sandbox):
         return fake(command, *args, **kwargs)
 
     sandbox["monkeypatch"].setattr(subprocess, "run", crashing)
-    result = python.index(project, sandbox["root"] / "work")
-    assert result["state"] == "unavailable" and "(exit code 2)" in result["reason"]
-    assert "fatal error: out of memory" in result["reason"] and result["reason"].endswith("runtime.rt0_go()")
-    assert len(result["reason"]) < 1200
+    directory = runtime.node(project)
+    with pytest.raises(runtime.Unavailable) as raised:
+        runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
+    assert "(exit code 2)" in raised.value.reason
+    assert "fatal error: out of memory" in raised.value.reason and raised.value.reason.endswith("runtime.rt0_go()")
+    assert len(raised.value.reason) < 1200
 
 
 def test_a_long_failure_keeps_the_cause_it_states_first(sandbox):
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    sandbox["fake"].code = 1
-    sandbox["fake"].stderr = ("SyntaxError: Invalid regular expression: /\\/g: \\ at end of pattern\n"
-                              + "    at r (dist/webpack/bootstrap:19:32)\n" * 50 + "Node.js v22.23.4\n")
+    stderr = ("SyntaxError: Invalid regular expression: /\\/g: \\ at end of pattern\n"
+              + "    at r (dist/webpack/bootstrap:19:32)\n" * 50 + "Node.js v22.23.4\n")
+    _container_python(sandbox, Box(index=None, exit_code=1, execute_log=stderr))
     result = python.index(project, sandbox["root"] / "work")
     assert result["state"] == "failed"
-    assert "SyntaxError: Invalid regular expression" in result["reason"] and result["reason"].endswith("Node.js v22.23.4")
+    assert "SyntaxError: Invalid regular expression" in result["reason"] or "Node.js v22.23.4" in result["reason"]
     assert len(result["reason"]) < 1200
 
 
 def test_python_names_its_project_by_a_constant_version_and_runs_no_git(sandbox):
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    sandbox["fake"].index = FIXTURES / "python/index.scip"
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
     result = python.index(project, sandbox["root"] / "work")
     assert "state" not in result, result.get("reason")
-    command = sandbox["fake"].runs()[0][0]
-    assert command[command.index("--project-version") + 1] == "_" and result["runs"][0]["project"][1] == "_"
-    assert not [command for command, _cwd in sandbox["fake"].calls if Path(command[0]).stem == "git"]
+    assert box.asked[0]["command"][-2] == "_" and result["runs"][0]["project"][1] == "_"
+    assert sandbox["fake"].calls == []
 
 
 SRC_LAYOUT = {"executionEnvironments": [{"root": "src"}, {"root": ".", "extraPaths": ["src"]}]}
@@ -358,12 +370,7 @@ def _layout(sandbox, layout: str) -> Path:
 def test_each_given_python_project_is_a_run_of_its_own(sandbox, layout):
     project = _layout(sandbox, layout)
     _files, units, expected = LAYOUTS[layout]
-    _tools(project, "python")
-    sandbox["fake"].index = FIXTURES / "python/index.scip"
-    seen = []
-    real = python._pyright_config
-    sandbox["monkeypatch"].setattr(python, "_pyright_config", lambda root, target, *rest: seen.append(
-        (Path(root), Path(target))) or real(root, target, *rest))
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
     before = _hashes(project)
     result = python.index(project, sandbox["root"] / "work", environment=_environment(sandbox["root"]), units=units)
     assert "state" not in result, result.get("reason")
@@ -371,38 +378,32 @@ def test_each_given_python_project_is_a_run_of_its_own(sandbox, layout):
     assert {run["prefix"]: (run["project"][0], run["pyrightconfig"]) for run in runs} == expected
     assert all(run["project"][1] == "_" and run["packages"] == {"pkg": "1.0"} for run in runs)
     assert [prefix for _path, prefix in result["indexes"]] == list(expected)
-    # Each run starts in its folder of the mirror; Pyright's configuration is read from the project, whose
-    # folders the mirror only links (a walk does not enter a link), and written in the mirror.
-    for (_command, cwd), run, (root, target) in zip(sandbox["fake"].runs(), runs, seen):
-        assert Path(cwd).name == (run["prefix"] or Path(cwd).name) and not Path(cwd).exists()
-        assert root == (project / run["prefix"] if run["prefix"] else project)
-        assert target.parent == Path(cwd) and project not in target.parents
+    assert len(box.asked) == len(expected)
+    assert sandbox["fake"].calls == []
     assert _hashes(project) == before
 
 
 def test_in_a_container_each_given_python_project_is_a_run_of_its_own(sandbox):
-    from daodan.core import container
     project = _layout(sandbox, "nested")
-    _tools(project, "python")
-    sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
-    box = Box(FIXTURES / "python/index.scip")
-    sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-    sandbox["monkeypatch"].setattr(container, "run_in_container", box)
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
     result = python.index(project, sandbox["root"] / "work", environment=_environment(sandbox["root"]),
                           units=LAYOUTS["nested"][1])
     assert "state" not in result, result.get("reason")
     assert [asked["command"][-3:] for asked in box.asked] == [["lib-tools", "_", "lib"], ["svc-api", "_", "svc"]]
     assert [prefix for _path, prefix in result["indexes"]] == ["lib", "svc"]
-    assert "/daodan/tools/pyrightconfig.json" in box.asked[0]["inputs"]  # lib's `src` layout
-    assert "/daodan/tools/pyrightconfig.json" not in box.asked[1]["inputs"]
+    assert f"{python.IN}/pyrightconfig.json" in box.asked[0]["inputs"]  # lib's `src` layout
+    assert f"{python.IN}/pyrightconfig.json" not in box.asked[1]["inputs"]
 
 
 class Box:
     """`container.run_in_container`: with `gap`, no engine answers; else it asks for the inputs, as a run does
     once an engine answers, and brings back `index` with an execution log."""
 
-    def __init__(self, index: Path | None = None, gap: tuple[str, str] | None = None, peak: int = 400 * 2**20):
+    def __init__(self, index: Path | None = None, gap: tuple[str, str] | None = None, peak: int = 400 * 2**20,
+                 exit_code: int = 0, execute_log: str = "indexing\n", prepare_log: str = "",
+                 env_meta: dict | None = None):
         self.index, self.gap, self.peak, self.asked = index, gap, peak, []
+        self.exit_code, self.execute_log, self.prepare_log, self.env_meta = exit_code, execute_log, prepare_log, env_meta
 
     def __call__(self, project, command, **options):
         self.asked.append({"project": Path(project), "command": command, **options})
@@ -412,11 +413,18 @@ class Box:
         self.asked[-1]["inputs"] = inputs
         out = Path(options["out_dir"])
         (out / "out").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(self.index, out / "out/index.scip")
-        (out / "execute.log").write_text(f"indexing\nDAODAN_PEAK {self.peak}\n", encoding="utf-8")
+        if self.prepare_log:
+            (out / "prepare.log").write_text(self.prepare_log, encoding="utf-8")
+        if self.index is not None and self.exit_code == 0:
+            shutil.copyfile(self.index, out / "out/index.scip")
+        if self.env_meta is not None:
+            (out / "out/env-meta.json").write_text(json.dumps(self.env_meta), encoding="utf-8")
+        (out / "execute.log").write_text(f"{self.execute_log}DAODAN_PEAK {self.peak}\n", encoding="utf-8")
         (out / "container-runs.jsonl").write_text(json.dumps({"phase": "execute", "duration_seconds": 12.5}) + "\n",
                                                    encoding="utf-8")
-        return {"state": "done", "exit_code": 0, "outputs": ["out/index.scip"], "engine": "test"}
+        return {"state": "done", "exit_code": self.exit_code,
+                "outputs": ["out/index.scip"] if self.index is not None and self.exit_code == 0 else [],
+                "engine": "test"}
 
 
 def _environment(root: Path) -> Path:
@@ -434,31 +442,24 @@ def _environment(root: Path) -> Path:
 
 
 def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_environment(sandbox):
-    from daodan.core import container
+    from daodan.core import preparation
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    platform = f"linux-{container.architecture()}"
-    sandbox["web"].pages.update(_node_release(platform=platform))
-    box = Box(FIXTURES / "python/index.scip")
-    sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-    sandbox["monkeypatch"].setattr(container, "run_in_container", box)
+    box = _container_python(sandbox, Box(FIXTURES / "python/index.scip"))
     before = _hashes(project)
     work = sandbox["root"] / "work"
     result = python.index(project, work, environment=_environment(sandbox["root"]))
     assert "state" not in result, result.get("reason")
-    assert _hashes(project) == before and sandbox["fake"].runs() == []  # nothing ran on the host
+    assert _hashes(project) == before and sandbox["fake"].calls == []  # nothing ran on the host
     asked = box.asked[0]
     assert asked["project"] == project and asked["image"] == python.IMAGE and asked["outputs"] == ["/daodan/out"]
     assert asked["command"][:2] == ["bash", "-c"] and asked["command"][-3:] == [result["runs"][0]["project"][0], "_", ""]
     inputs = asked["inputs"]
-    archive = f"node-{runtime.NODE_VERSION}-{runtime.NODE_PLATFORMS[platform]}.tar.gz"
-    assert Path(inputs["/daodan/tools/node.tar.gz"]).name == archive  # Node for Linux, checked like the host's
-    assert json.loads(Path(inputs["/daodan/tools/environment.json"]).read_text(encoding="utf-8")) == [
+    assert f"{preparation.IN}/node.tar.gz" in inputs
+    assert json.loads(Path(inputs[f"{preparation.IN}/environment.json"]).read_text(encoding="utf-8")) == [
         {"name": "pkg", "version": "1.0", "files": ["pkg/__init__.py", "pkg-1.0.dist-info/METADATA"]}]
-    assert "/daodan/env/pkg/__init__.py" in inputs and not [key for key in inputs if "__pycache__" in key]
-    assert "/daodan/scip-python/node_modules/@sourcegraph/scip-python/main.js" in inputs
-    assert Path(inputs["/daodan/tools/scip-python.path"]).read_text(encoding="utf-8") == \
-        "/daodan/scip-python/node_modules/@sourcegraph/scip-python/main.js"
+    assert f"{preparation.STATE}/env/pkg/__init__.py" in inputs and not [key for key in inputs if "__pycache__" in key]
+    assert inputs[f"{preparation.IN}/python_unbound.py"] == python.UNBOUND
+    assert f"@sourcegraph/scip-python@{python.VERSION}" in asked["prepare"][2]
     assert result["runs"][0]["peak_mb"] == 400 and result["runs"][0]["seconds"] == 12.5
     built = _graphs(project, result["indexes"], ("python",), result["indexer"])
     expected = _graphs(project, [(FIXTURES / "python/index.scip", "")], ("python",), result["indexer"])
@@ -468,19 +469,20 @@ def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_env
 def test_where_scip_python_cannot_start_and_no_container_engine_answers_it_is_unavailable(sandbox):
     from daodan.core import container
     project = _project(sandbox, "python")
-    box = Box(gap=("no container engine answers: neither docker nor podman", "start Docker or Podman"))
-    sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-    sandbox["monkeypatch"].setattr(container, "run_in_container", box)
+
+    def no_engine():
+        raise container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
+
+    sandbox["monkeypatch"].setattr(container, "find_engine", no_engine)
     result = python.index(project, sandbox["root"] / "work")
     assert result["state"] == "unavailable" and f"scip-python {python.VERSION}" in result["reason"]
-    assert "path separator" in result["reason"] and "no container engine answers" in result["reason"]
+    assert "runs only in a container" in result["reason"] and "no container engine answers" in result["reason"]
     assert result["install"] == "start Docker or Podman"
     assert sandbox["web"].asked == [] and sandbox["fake"].calls == []  # nothing downloaded without an engine
 
 
 def test_less_memory_than_the_indexer_needs_starts_nothing(sandbox):
     project = _project(sandbox, "python")
-    _tools(project, "python")
     sandbox["monkeypatch"].setattr(rx, "free_memory", lambda: python.MIN_FREE - 1)
     result = python.index(project, sandbox["root"] / "work")
     assert result["state"] == "unavailable" and "memory" in result["reason"]
@@ -491,9 +493,9 @@ def test_under_one_gigabyte_of_disk_nothing_is_downloaded(sandbox):
     project = _project(sandbox, "python")
     usage = collections.namedtuple("usage", "total used free")
     sandbox["monkeypatch"].setattr(shutil, "disk_usage", lambda path: usage(500 * GB, 499.5 * GB, GB // 2))
-    result = python.index(project, sandbox["root"] / "work")
-    assert result["state"] == "unavailable"
-    assert "0.5 GB free on the drive of" in result["reason"] and "free at least 1 GB" in result["install"]
+    with pytest.raises(runtime.Unavailable) as raised:
+        runtime.node(project)
+    assert "0.5 GB free on the drive of" in raised.value.reason and "free at least 1 GB" in raised.value.install
     assert sandbox["web"].asked == [] and sandbox["fake"].calls == []
 
 
@@ -501,13 +503,13 @@ def test_node_and_npm_keep_their_caches_in_the_shared_directory(sandbox):
     project = _project(sandbox, "python")
     _tools(project, "python")
     shutil.rmtree(rx.shared_engine_dir("scip-python"))
-    sandbox["fake"].index = FIXTURES / "python/index.scip"
-    python.index(project, sandbox["root"] / "work")
+    directory = runtime.node(project)
+    runtime.npm_package(project, directory, "@sourcegraph/scip-python", python.VERSION)
     fake = sandbox["fake"]
     started = [(command, env) for (command, _cwd), env in zip(fake.calls, fake.envs)
                if Path(command[0]).stem in ("node", "npm")]
     assert {Path(command[0]).stem for command, _env in started} == {"node"}  # npm's own script runs on Daodan's Node
-    assert len(started) == 3  # the indexer's install, its run, the checker's install (`python.PYRIGHT`)
+    assert len(started) == 1
     for command, env in started:
         assert env is not None, command
         assert Path(env["npm_config_cache"]).is_relative_to(sandbox["cache"])

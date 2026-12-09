@@ -1705,12 +1705,14 @@ class IndexerStageTests(unittest.TestCase):
         self.assertIsInstance(seen["engine"], container.Engine)
 
     def test_python_reads_from_its_index_and_an_entry_of_a_former_engine_is_not_fresh(self):
+        from daodan.core import container
         _project, manifest = self.project("python")
         write_answers(manifest, resolve_edges.default_edge_store(manifest), {}, resolver="jedi@0.20.1",
                       languages=("python",))
         self.assertEqual(resolve_edges.edge_state(manifest)["languages"]["python"]["state"], "missing")
         result, started, _indexed = self.run_stage(
-            "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract())
+            "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract(),
+            engine=(container, "find_engine", lambda: container.Engine("fake", ("x",))))
         self.assertEqual(len(started), 1)
         self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": "scip-python@0.6.8"})
         state = resolve_edges.edge_state(manifest)
@@ -1728,7 +1730,7 @@ class IndexerStageTests(unittest.TestCase):
 
         node = mock.Mock(side_effect=AssertionError("nothing is downloaded without an engine"))
         result, started, _indexed = self.run_stage(
-            "scip-python", manifest, real_index, here=(python, "RUNS_HERE", False),
+            "scip-python", manifest, real_index,
             engine=(container, "find_engine", no_engine), memory=(container, "free_memory", lambda: 64 * 2**30),
             node=(runtime, "node", node))
         self.assertEqual(len(started), 1)
@@ -1736,12 +1738,13 @@ class IndexerStageTests(unittest.TestCase):
         entry = result["languages"]["python"]
         self.assertEqual((entry["state"], entry["engine"], entry["install"]),
                          ("unavailable", "scip-python", "start Docker or Podman"))
-        self.assertIn("path separator", entry["reason"])
+        self.assertIn("runs only in a container", entry["reason"])
         self.assertIn("no container engine answers", entry["reason"])
         self.assertEqual(resolve_edges.edge_state(manifest)["languages"]["python"]["state"], "unavailable")
         # The next pass asks again; with an engine that answers, the language is fresh.
         result, started, _indexed = self.run_stage(
-            "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract())
+            "scip-python", manifest, lambda project_dir, work_dir, files=None, **given: self.python_contract(),
+            engine=(container, "find_engine", lambda: container.Engine("fake", ("x",))))
         self.assertEqual(len(started), 1)
         self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": "scip-python@0.6.8"})
 
@@ -1812,10 +1815,10 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual(indexers, {
             "scip-go": (("go",), "go", True), "scip-rust": (("rust",), "rust", True),
             "scip-typescript": (("typescript", "javascript", "vue", "svelte"), "typescript", True),
-            "scip-python": (("python",), "python", False), "scip-java": (("java",), "java", True),
+            "scip-python": (("python",), "python", True), "scip-java": (("java",), "java", True),
             "scip-kotlin": (("kotlin",), "kotlin", True), "scip-clang": (("c", "cpp"), "clang", True),
             "scip-dotnet": (("csharp",), "csharp", True),
-            "stylesheet": (("stylesheet",), "css", False)})
+            "stylesheet": (("stylesheet",), "css", True)})
 
     def test_the_resolver_names_the_entry_not_the_indexer(self):
         # scip-java indexes Kotlin too: the entry names the source.

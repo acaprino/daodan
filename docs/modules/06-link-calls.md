@@ -1,7 +1,7 @@
-# Module 06 · Call resolution (`link_calls`)
+# Module 06 · `link_calls` — Call resolution
 
 > **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Module index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/modules/README.md`](README.md)
 
 ## Responsibility
 
@@ -14,11 +14,11 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
 | **Step ID** | `link_calls` (`LinkCalls` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | Step 2 full `snapshot` (refuses an inventory-only store with `StepFailed`) + Step 4 `premap` |
 | **Outputs** | `engine-edges.sqlite` (`EDGE_SCHEMA = 5`; tables `meta`, `edges`, `holes`, `externals`: per-language edges, uncertain candidates, externals, typed holes, coverage) + `engine-report.json`; the index of each stage is kept in `index-cache/<NAME>/` |
-| **Executes project code?** | Container for every build-backed indexer (`NEEDS_CONTAINER = True`); `stylesheet` and `scip-python` (on Linux/macOS) run Daodan's pinned engines on the host without executing project code; the project's own Tailwind (package, config, plugins) runs only in the container (`css.tailwind_runner`) |
+| **Executes project code** | Container for every analyzer (`NEEDS_CONTAINER = True`): all 9 analyzers (including `scip-python` via `python_prep.py` and `stylesheet` via container-batched `node_runner` + `tailwind_runner`) run exclusively inside Daodan's container via `SandboxSession` and `egress.preflight`, never on the host |
 | **Failure policy** | Fatal on unreadable/inventory-only snapshot; inside the pass, a failed stage does not stop other languages, except an out-of-memory error (`MEMORY_EXHAUSTED`), which halts heavier remaining stages |
 | **Freshness** | An analyzer is skipped when the store is bound to this snapshot (`read_edge_store`: `EDGE_SCHEMA`, `logical_digest`, parser fingerprint, resolver version) and each of its languages' entries is `fresh`, written by the same adapter code and engine pin (`from_source`) and under the same pre-map facts (`configured_languages`). A stage that does run reuses its index from `index-cache/` when its inputs are unchanged (`engine_pass._inputs`: the adapter, its options, the manifests and build files, the files' dependency digests). A contract with an `approval_required` or `host_denied` gap is never kept |
 
-## Source modules and indexer roster
+## Source modules and catalogs
 
 | File | Role | Status |
 |---|---|---|
@@ -34,8 +34,8 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
 
 | Order | Analyzer (`NAME`) | Adapter | Version / Tool | `MIN_FREE` | Where it runs |
 |---|---|---|---|---|---|
-| 1 | `stylesheet` | `indexers/css.py` + `css_*.py` | Sass, Less, Stylus, Tailwind, `css-tree` | 1.5 GiB | Host (the project's Tailwind in the container) |
-| 2 | `scip-python` | `indexers/python.py` | `@sourcegraph/scip-python` `0.6.8` + Pyright | 1.9 GiB | Host (container on Windows) |
+| 1 | `stylesheet` | `indexers/css.py` + `css_*.py` | Sass, Less, Stylus, Tailwind, `css-tree` | 1.5 GiB | Container |
+| 2 | `scip-python` | `indexers/python.py`, `python_prep.py` | `@sourcegraph/scip-python` `0.6.8` + Pyright | 1.9 GiB | Container |
 | 3 | `scip-clang` | `indexers/clang.py`, `clang_run.py` | `scip-clang` `v0.4.1` (LLVM 21) | 2 GiB | Container (or Dockerfile stage) |
 | 4 | `scip-java` | `indexers/java.py`, `jvm.py` | `scip-java` `0.14.2` (Maven / Gradle) | 2 GiB | Container |
 | 5 | `scip-typescript` | `indexers/typescript.py` | `scip-typescript` `0.6.2` (+ Volar / `svelte2tsx`) | 3 GiB | Container |
@@ -50,8 +50,9 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
    - Each stage runs in its own process (`resolve_edges --engine NAME`).
    - `MIN_FREE` is also a start condition: a stage whose free memory is below it does not start (`failed`, with `MEMORY_REMEDY`), and that alone does not stop the later ones.
    - Before an indexer that builds in a container starts, every host the project declares passes `egress.preflight`: an undecided host stops the stage with `approval_required` (where a person can answer, the stage waits for the answer instead).
-2. Each build-backed indexer runs an ecosystem-faithful build inside the container (Python is the exception: its environment is built and indexed on the host):
-   - Python (host; container only on Windows): Daodan's pinned `uv` (`0.11.28`) installs published wheels only into an environment in the shared cache, outside the project (stripping `.pth` import lines and `sitecustomize`, never touching `.venv` or executing sdist setup scripts); runs Pyright (`python_unbound.py`) to explain `Any`/`Unknown` holes.
+2. Every analyzer runs inside Daodan's container (`NEEDS_CONTAINER = True`):
+   - Python (`indexers/python.py`, `python_prep.py`): inside the container behind Daodan's egress proxy, pinned `uv` (`0.11.28`) builds an inert wheel-only virtualenv (`--only-binary :all:`, stripping `.pth` import lines and `sitecustomize`), then `scip-python` and Pyright (`python_unbound.py`) index the project and explain `Any`/`Unknown` holes.
+   - Stylesheets (`indexers/css.py`): inside the container (`SandboxSession`), pinned Node parsers (`css_engines/`) run in a single batched container call, and `css_typescript.js`, `css_tailwind.js`, and `css_packages.js` share the same container lease.
    - TypeScript / JS / Vue / Svelte: restores each lockfile folder (npm/pnpm/Yarn/Bun), translates `.vue` via Volar before the indexer, runs `scip-typescript` (which turns `.svelte` into TypeScript itself with its own `svelte2tsx`), then runs `typescript_unbound.js` for `any`/index-signature hole causes.
    - Java / Kotlin: selects the declared JDK (with one-time declared JDK escalation or `RAISE_LEVELS` fallback recorded as `build_edited` if needed); Kotlin adds `KotlinAsk.kt` for cross-module overload disambiguation.
    - C / C++ & Go: reads compile databases from CMake, Meson, Make (under Bear), Autotools, Bazel, or cgo, and reproduces Dockerfile build stages via `docker_build.py` when headers or files only exist inside a Docker build stage.
@@ -67,14 +68,14 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
 
 ## Explicit gaps and edge cases
 
-- Without a container, Go, Rust, C/C++, Java, Kotlin, C#, and TS/JS record `unavailable` with cause and remedy and never execute on the host.
+- Without a container, every analyzer (`scip-go`, `scip-rust`, `scip-clang`, `scip-java`, `scip-kotlin`, `scip-dotnet`, `scip-typescript`, `scip-python`, `stylesheet`) records `unavailable` with cause and remedy and never executes on the host.
 - Unresolved dynamic calls stay as typed holes with compiler diagnostics (`Any`, `#if` uncompiled branch, C++ `extern "C"` scip-clang #544, C# source generators) rather than false guesses.
 - Each analyzer reads only its own index; Step 8 surfaces inter-language seams (e.g. Java↔Kotlin, Go↔C, Python↔C/C++) as `APART` / `not-joined`.
 - Matching `MEMORY_EXHAUSTED` stops subsequent stages, each `failed` with `MEMORY_REMEDY` as its remedy, while already completed stages stay cached.
 
 ## Handoffs
 
-- **Upstream:** [02 · Code Reader](02-code-reader.md), [04 · Module Discovery](04-module-discovery.md), [Dynamic Planner & Router](dynamic-planner.md), [Container & Egress](container-and-egress.md).
+- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](pipeline-orchestration.md), [Container & Egress](container-and-egress.md).
 - **Downstream:**
-  - [07 · Dynamic Observation](07-dynamic-observation.md) closes static holes in `engine-edges.sqlite` with observed runtime edges.
-  - [08 · Graph Assembly](08-graph-assembly.md) derives inter-module edges and static HTTP client links from resolved calls.
+  - [07 · `run_and_observe`](07-run-and-observe.md) closes static holes in `engine-edges.sqlite` with observed runtime edges.
+  - [08 · `assemble_graph`](08-assemble-graph.md) derives inter-module edges and static HTTP client links from resolved calls.

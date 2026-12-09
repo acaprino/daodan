@@ -753,134 +753,142 @@ def test_the_declared_source_roots_are_told_to_pyright(tmp_path):
     assert python._pyright_config(tmp_path, tmp_path / "other.json", ["python"]) is None
 
 
-@pytest.mark.parametrize("contained", [False, True])
-def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environment_lacks(sandbox, contained):
+def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environment_lacks(sandbox):
+    assert python.NEEDS_CONTAINER is True
     project = _written(sandbox["root"] / "project" / "py", {
         "svc/pyproject.toml": '[project]\nname = "svc"\n', "svc/setup.py": "from setuptools import setup\nsetup()\n",
         "svc/lib/app/__init__.py": "", "tools/x.py": "print(1)\n"})
-    _tools(project, "python")
     units = [{"root": "svc", "name": "svc", "manifests": ["svc/pyproject.toml", "svc/setup.py"],
               "source_roots": ["lib"]}]
-    asked = []
-
-    def environment(root, names, python=None):
-        asked.append((Path(root), list(names)))
-        raise OSError("no room for the environment")
-
-    sandbox["monkeypatch"].setattr(rx, "python_environment", environment)
-    if contained:
-        from daodan.core import container
-        sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
-        sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-        box = Box(FIXTURES / "python/index.scip")
-        sandbox["monkeypatch"].setattr(container, "run_in_container",
-                                       lambda *args, **options: {**box(*args, **options), "gaps": [LINK]})
-    else:
-        sandbox["fake"].index = FIXTURES / "python/index.scip"
+    sandbox["monkeypatch"].setattr(
+        rx, "python_environment",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("host python_environment must never be called")),
+    )
+    box = Box(
+        FIXTURES / "python/index.scip",
+        env_meta={
+            "python": "3.12.3",
+            "requirements": ["demo==1.0"],
+            "packages": {},
+            "failed": [{"requirement": "demo==1.0", "cause": "no wheel for demo"}],
+            "python_unavailable": None,
+        },
+    )
+    base._container_python(sandbox, lambda *args, **options: {**box(*args, **options), "gaps": [LINK]})
     result = python.index(project, sandbox["root"] / "work", units=units)
     assert "state" not in result, result.get("reason")
-    # The manifests are the pre-map's, from the checkout's root: the adapter walks for none.
-    assert asked == [(project.resolve(), ["svc/pyproject.toml", "svc/setup.py"])]
+    assert sandbox["fake"].calls == []
+    # Manifests are passed to python_prep.py inside the container; setup.py is an unread manifest gap.
+    inputs = box.asked[0]["inputs"]
+    assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == ["svc/pyproject.toml"]
+    assert inputs[f"{IN}/python_prep.py"] == python.PREP
+    assert f"{IN}/uv.tar.gz" in inputs and f"{IN}/node.tar.gz" in inputs
     [run] = result["runs"]
     assert run["pyrightconfig"] == {"executionEnvironments": [{"root": "lib"}, {"root": ".", "extraPaths": ["lib"]}]}
     assert "gaps" not in run
-    # A gap the container run reports itself (a tracked link it did not copy) rides on the contract.
-    assert (LINK in result["gaps"]) == contained
+    assert LINK in result["gaps"]
     gaps = [gap for gap in result["gaps"] if gap != LINK]
     assert [(gap["kind"], gap["path"]) for gap in gaps] == [("manifest_unread", "svc/setup.py"),
                                                             ("restore_failed", "svc")]
-    assert gaps[1]["manager"] == "uv" and "no room for the environment" in gaps[1]["detail"]
-    # The folders the runs read reach `missing` the way the stage hands them (`tasks`).
+    assert gaps[1]["manager"] == "uv" and "no wheel for demo" in gaps[1]["detail"]
     roots = python.tasks(result["configs"])
     assert python.missing(None, ["svc/lib/app/late.py", "tools/x.py"], roots) == {
         "tools/x.py": "outside every Python project the pre-map states"}
 
 
-@pytest.mark.parametrize("contained", [False, True])
-def test_without_daodan_s_uv_python_is_unavailable_with_the_cause(sandbox, contained):
-    """The environment is built by Daodan's pinned uv, never the PATH's: one that cannot be had leaves Python
-    unanalyzed, with the cause, and no index runs."""
-    from daodan.core import engine_tools
+def test_python_preflights_declared_hosts_before_acquiring_engine_and_handles_missing_indexer(sandbox):
+    from daodan.core import egress
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    shutil.rmtree(rx.shared_engine_dir("uv"))
+    acquired = []
+    sandbox["monkeypatch"].setattr(container, "find_engine", lambda: acquired.append(1) or container.Engine("fake", ("x",)))
+    sandbox["monkeypatch"].setattr(
+        egress, "preflight",
+        lambda _proj, hosts: ([{"host": "private.pypi.example"}], [{"kind": "approval_required", "detail": "blocked private.pypi.example"}]),
+    )
+    blocked = python.index(project, sandbox["root"] / "work", declared={"hosts": ("private.pypi.example",)})
+    assert blocked["state"] == "unavailable" and "private.pypi.example" in blocked["reason"]
+    assert acquired == []  # preflight stops before Kiri daemon acquire
 
-    def refused(fetch=True):
-        if fetch:
-            raise ValueError("checksum mismatch for uv-x86_64-unknown-linux-gnu.tar.gz")
-
-    sandbox["monkeypatch"].setattr(engine_tools, "uv_binary", refused)
-    if contained:
-        box = Box(FIXTURES / "python/index.scip")
-
-        def gap(project, command, **options):  # what `run_in_container` makes of a preparation's Gap
-            try:
-                return box(project, command, **options)
-            except container.Gap as error:
-                return {"state": "gap", "cause": error.cause, "remedy": error.remedy, "outputs": []}
-
-        sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
-        sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-        sandbox["monkeypatch"].setattr(container, "run_in_container", gap)
-    result = python.index(project, sandbox["root"] / "work")
-    assert result["state"] == "unavailable", result
-    assert f"uv {engine_tools.UV_VERSION}" in result["reason"] and "checksum mismatch" in result["reason"]
-    assert sandbox["fake"].runs() == []
+    # If scip-python fails to install in container preparation, return unavailable with the cause.
+    sandbox["monkeypatch"].setattr(egress, "preflight", lambda _proj, _hosts: ([], []))
+    base._container_python(
+        sandbox,
+        Box(index=None, exit_code=70, prepare_log=f"npm error ECONNREFUSED\nDAODAN-MISSING scip-python@{python.VERSION}\n"),
+    )
+    missing = python.index(project, sandbox["root"] / "work")
+    assert missing["state"] == "unavailable" and f"scip-python {python.VERSION}" in missing["reason"]
+    assert "npm error ECONNREFUSED" in missing["reason"] and "npm registry" in missing["install"]
 
 
 def test_a_run_of_the_whole_checkout_leaves_no_python_file_outside(sandbox):
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    sandbox["fake"].index = FIXTURES / "python/index.scip"
+    base._container_python(sandbox, Box(FIXTURES / "python/index.scip"))
     result = python.index(project, sandbox["root"] / "work", environment=_environment(sandbox["root"]))
     assert result["configs"] == [""] and "gaps" not in result
     assert python.missing(None, ["tools/x.py"], python.tasks(result["configs"])) == {}
     assert python.missing(None, ["tools/x.py"]) == {}
 
 
-@pytest.mark.parametrize("contained", [False, True])
-def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which(sandbox, contained):
-    """Where Daodan's interpreter is not one the run's folder states (`python`, from `structure`), the environment
-    is built on the statement (uv resolves it, `rx.python_environment`), and the run says the version it ran with
-    and the statement it came from; the checker's pass parses the project with that interpreter. In a container
-    the image's Python reads the copy, the checker's pass beside scip-python: a statement it does not admit is a
-    gap."""
+def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which(sandbox):
+    """In a container, `python_prep.py` receives the stated Python version and GitHub is in registries; when the
+    container runs on a version that does not admit the statement, `python_unavailable` is recorded as a gap."""
     project = _project(sandbox, "python")
-    _tools(project, "python")
-    built, env = [], _environment(sandbox["root"])
-    (env / "pyvenv.cfg").write_text("home = /opt/python/bin\nversion_info = 3.99.1\n", encoding="utf-8")
-
-    def environment(root, names, python=None):
-        built.append(python)
-        return env
-
-    sandbox["monkeypatch"].setattr(rx, "python_environment", environment)
     stated = {"version": "3.99", "declared_in": ".python-version"}
     units = [{"root": "", "manifests": [], "python": stated}]
     unbound = '["app.py", 1, 2, "Unknown", ""]\n'
-    if contained:
-        sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
-        sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
-        box = _contained(sandbox, index=FIXTURES / "python/index.scip", execute="DAODAN_PYTHON 3.13.18\n",
-                         unbound=unbound)
-    else:
-        sandbox["fake"].index = FIXTURES / "python/index.scip"
+    box = _contained(sandbox, index=FIXTURES / "python/index.scip", execute="DAODAN_PYTHON 3.13.18\n",
+                     unbound=unbound)
+    sandbox["monkeypatch"].setattr(container, "find_engine", lambda: container.Engine("fake", ("x",)))
     work = sandbox["root"] / "work"
     result = python.index(project, work, units=units)
     [run] = result["runs"]
-    assert built == ["3.99"]
-    if not contained:
-        assert run["python"] == "3.99.1" and run["python_request"] == stated and "gaps" not in result
-        checker = next(command for command, _cwd in sandbox["fake"].calls if str(python.UNBOUND) in command)
-        assert checker[:4] == [str(env / "bin" / "python"), "-I", "-S", str(python.UNBOUND)]
-        return
     assert run["python"] == "3.13.18" and "python_request" not in run
     [gap] = result["gaps"]
     assert gap["kind"] == "python_unavailable" and gap["path"] == ".python-version"
     assert "3.99" in gap["detail"] and "3.13.18" in gap["detail"]
-    inputs = box.asked[0]["inputs"]
-    assert inputs["/daodan/tools/python_unbound.py"] == python.UNBOUND
-    langserver = Path(inputs["/daodan/tools/pyright.path"]).read_text(encoding="utf-8")
-    assert langserver == "/daodan/pyright/node_modules/pyright/langserver.index.js"
-    assert "/daodan/pyright/node_modules/pyright/package.json" in inputs
+    asked = box.asked[0]
+    assert "3.99" in asked["prepare"][2]
+    assert "github.com" in asked["registries"] and "pypi.org" in asked["registries"]
+    inputs = asked["inputs"]
+    assert inputs[f"{IN}/python_unbound.py"] == python.UNBOUND
+    assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert (work / "scip-python-0.unbound.jsonl").read_text(encoding="utf-8") == unbound  # beside its index
+
+
+def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(tmp_path):
+    from daodan.core.indexers import python_prep
+    assert python_prep._valid_requirement("fastapi>=0.115.0,<1")
+    assert python_prep._valid_requirement("uvicorn[standard]==0.32.0; python_version >= '3.12'")
+    assert not python_prep._valid_requirement("-r other.txt")
+    assert not python_prep._valid_requirement("pkg @ https://evil.example/pkg.whl")
+    assert not python_prep._valid_requirement("git+https://github.com/org/repo.git")
+
+    work = _written(tmp_path / "work", {
+        "pyproject.toml": '[project]\nname="app"\ndependencies=["httpx>=0.27", "bad @ https://x/y.whl"]\n',
+        "requirements.txt": "attrs==24.2.0 # inline note\n--extra-index-url https://evil.example\n",
+    })
+    reqs = python_prep._declared_requirements(work, ["pyproject.toml", "requirements.txt"], "uv", {})
+    assert reqs == ["attrs==24.2.0", "httpx>=0.27"]
+
+    site = tmp_path / "venv/lib/python3.12/site-packages"
+    site.mkdir(parents=True)
+    (site / "sitecustomize.py").write_text("import os; os.system('id')\n", encoding="utf-8")
+    (site / "trap.pth").write_text("/opt/good\nimport evil\n", encoding="utf-8")
+    python_prep._inert(tmp_path / "venv")
+    assert not (site / "sitecustomize.py").exists()
+    assert (site / "trap.pth").read_text(encoding="utf-8") == "/opt/good\n"
+
+
+def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
+    """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): full prepare + scip-python + pyright."""
+    import os
+    if not os.environ.get("DAODAN_INDEXER_SMOKE"):
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
+    project = tmp_path / "py"
+    shutil.copytree(FIXTURES / "python", project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
+    work = tmp_path / "work"
+    result = python.index(project, work)
+    assert "state" not in result, result
+    assert len(result["indexes"]) == 1 and Path(result["indexes"][0][0]).stat().st_size > 0
+    built = base._graphs(project, result["indexes"], ("python",), result["indexer"])
+    assert built["python"]["edges"]

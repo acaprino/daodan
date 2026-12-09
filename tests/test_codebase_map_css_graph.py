@@ -1205,37 +1205,139 @@ MARKING = {  # project files that, run as code, leave a mark in `marks/`: none o
 }
 
 
-def test_the_engines_on_the_host_read_the_projects_files_and_run_none(tmp_path):
-    """AGENTS.md: the project's code runs only in the container. The stylesheet engines Daodan starts on the host
-    (the fork of CSSTree, sass-parser, less, stylus, the Vue, Svelte and Astro compilers, in `css.node_runner`)
-    parse a project whose config files, plugins, component scripts and inline JavaScript each leave a mark when
-    run: every engine reads them, and no mark appears. Tailwind, which loads its config, and the scripts' program,
-    on scip-typescript's TypeScript, run only in the container (off in the suites: a gap, no run, the scripts
-    missing with its reason). Real engines: Node and the pinned engines are installed (on Modal)."""
-    from daodan.core.indexers import css_typescript
+def _modal_js_runner(project_dir: Path, work_dir: Path):
+    """Test-only runner for synthetic Modal fixtures (never used in production `css.py`, which is container-only)."""
+    import subprocess
+    from daodan.core import code_graph
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import runtime
+    project_dir, work_dir = Path(project_dir), Path(work_dir)
+    installed = {}
+
+    def runner(script, payload):
+        if not installed:
+            directory = runtime.node(project_dir)
+            installed.update(
+                node=str(directory / rx.executable_name("node")),
+                engines=str(runtime.npm_lockfile(project_dir, directory, "stylesheet-engines", css.PINS)),
+                env=runtime.environment(directory, NODE_OPTIONS=css.NODE_OPTIONS),
+            )
+        work_dir.mkdir(parents=True, exist_ok=True)
+        settings = work_dir / f"{Path(script).stem}-in.json"
+        output = work_dir / f"{Path(script).stem}-out.json"
+        settings.write_text(json.dumps({**payload, "engines": installed["engines"]}), encoding="utf-8")
+        output.unlink(missing_ok=True)
+        measured = code_graph.measured([installed["node"], str(script), str(settings), str(output)],
+                                       str(project_dir), installed["env"], css.TIMEOUT)
+        data = json.loads(output.read_text(encoding="utf-8")) if output.is_file() else None
+        if data is None:
+            measured.update(state="failed", reason=f"exit code {measured['returncode']}: "
+                                                   f"{(measured['stderr_tail'] or '').strip()[-300:]}")
+        return data, measured
+    return runner
+
+
+def test_the_engines_on_the_host_read_the_projects_files_and_run_none(tmp_path, monkeypatch):
+    """AGENTS.md: the project's code runs only in the container. `css.NEEDS_CONTAINER` is True: without a container
+    engine, `css.index()` refuses to execute any parser on the host, leaves zero marks, and launches zero host
+    subprocesses."""
+    import subprocess
+    from daodan.core import container
+    assert css.NEEDS_CONTAINER is True
     project = tmp_path / "project"
     for rel, text in MARKING.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8")
     (project / "marks").mkdir()
+
+    def no_engine(*_args, **_kwargs):
+        raise container.Gap("no container engine answers", "start Kiri")
+
+    monkeypatch.setattr(container, "find_engine", no_engine)
+    monkeypatch.setattr(
+        subprocess, "run",
+        lambda *a, **kw: (_ for _ in ()).throw(AssertionError("css.index must never run host subprocesses")),
+    )
     result = css.index(project, tmp_path / "work", files=css.walk(project))
-    engines = {engine["name"]: engine["version"] for engine in result["graph"]["engines"]}
-    container = {"tailwindcss", "typescript"}
-    assert {"@eslint/css-tree", "sass-parser", "less", "stylus", "@vue/compiler-sfc", "svelte", "@astrojs/compiler",
-            *container} <= set(engines) and all(engines[name] for name in engines if name not in container), engines
-    assert {engines[name] for name in container} == {None}  # no container in the suites: neither ran
-    scripts = {rel for rel in MARKING if rel.endswith(css_typescript.SUFFIXES) and not rel.startswith("node_modules/")}
-    missing = {item["path"]: item["reason"] for item in result["graph"]["files"]["missing"]}
-    assert set(missing) - {"P.astro"} == scripts, result["graph"]["files"]
-    assert all("runs only in a container" in missing[rel] for rel in scripts), missing
+    assert result["state"] == "unavailable"
+    assert "run only in a container" in result["reason"]
+    assert result["install"] == "start Kiri"
     assert sorted(path.name for path in (project / "marks").iterdir()) == []
-    # The control: run as code, a marking file does leave its mark.
-    import subprocess
-    from daodan.core import resolve_edges as rx
-    from daodan.core.indexers import runtime
-    node = runtime.node(project) / rx.executable_name("node")
-    subprocess.run([str(node), "less-plugin.js"], cwd=project, check=True)
-    assert sorted(path.name for path in (project / "marks").iterdir()) == ["less-plugin"]
+
+
+def test_node_runner_batches_pinned_parsers_in_one_container_run(tmp_path):
+    """All independent pinned CSS/Sass/component parsers run in one container batch with `npm ci --ignore-scripts`,
+    `css_engines/{package.json,package-lock.json}`, and `css_expressions.js`."""
+    from unittest import mock
+    from daodan.core import container
+    from daodan.core import preparation
+    project = tmp_path / "web"
+    (project / "src").mkdir(parents=True)
+    (project / "src/a.css").write_text(".a { color: red; }\n", encoding="utf-8")
+    (project / "src/b.scss").write_text(".b { color: blue; }\n", encoding="utf-8")
+    (project / "src/App.vue").write_text('<template><div class="a b"></div></template>\n', encoding="utf-8")
+    runs = []
+
+    def fake_run(copy, command, **options):
+        inputs = options["inputs"]()
+        runs.append((options["prepare"][-1], command[-1], inputs))
+        out = Path(options["out_dir"]) / "out"
+        out.mkdir(parents=True)
+        for key in inputs:
+            name = Path(key).name
+            if not name.endswith("-in.json"):
+                continue
+            out_name = name.replace("-in.json", "-out.json")
+            if "css_csstree" in name:
+                payload = json.loads(Path(inputs[key]).read_text(encoding="utf-8"))
+                (out / out_name).write_text(
+                    json.dumps(csstree({"src/a.css": sheet_rule("a", "color", "red")}, payload)), encoding="utf-8")
+            elif "css_sass" in name:
+                (out / out_name).write_text(
+                    json.dumps({"version": "0.5.6", "seconds": 0, "sheets": {
+                        "src/b.scss": {"tree": sheet_rule("b", "color", "blue")}}}), encoding="utf-8")
+            elif "css_vue" in name:
+                (out / out_name).write_text(
+                    json.dumps({"version": "3.5.45", "seconds": 0, "components": {
+                        "src/App.vue": {"blocks": [], "classes": [], "members": [], "styles": [],
+                                        "imports": [], "bindings": [], "components": [], "roots": []}}}),
+                    encoding="utf-8")
+        return {"state": "done", "exit_code": 0, "outputs": []}
+
+    with mock.patch.object(container, "run_in_container", fake_run), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        runner = css.node_runner(project, tmp_path / "work")
+        built = css.run(project, runner, css.walk(project), tailwind=None)
+    assert len(runs) == 1  # css_csstree + css_sass + css_vue batched into ONE container run
+    prepare, execute, inputs = runs[0]
+    assert "npm ci --ignore-scripts" in prepare
+    assert "css_csstree.js" in execute and "css_sass.js" in execute and "css_vue.js" in execute
+    assert inputs[f"{preparation.IN}/css-engines-package.json"] == css.PINS / "package.json"
+    assert inputs[f"{preparation.IN}/css-engines-lock.json"] == css.PINS / "package-lock.json"
+    assert inputs[f"{preparation.IN}/css_expressions.js"] == css.EXPRESSIONS
+    assert {"@eslint/css-tree", "sass-parser", "@vue/compiler-sfc"} <= {e["name"] for e in built["engines"]}
+
+
+def test_css_container_smoke_parses_real_project_in_kiri(tmp_path):
+    """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): batched pinned parsers + zero host marks."""
+    import os
+    if not os.environ.get("DAODAN_INDEXER_SMOKE"):
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
+    project = tmp_path / "web"
+    (project / "src").mkdir(parents=True)
+    (project / "marks").mkdir()
+    (project / "src/a.css").write_text(".card { color: red; }\n", encoding="utf-8")
+    (project / "src/b.scss").write_text("$c: blue;\n.btn { color: $c; }\n", encoding="utf-8")
+    (project / "src/App.vue").write_text('<template><div class="card btn"></div></template>\n', encoding="utf-8")
+    (project / "src/index.html").write_text(
+        '<link rel="stylesheet" href="./a.css">\n<div class="card"></div>\n', encoding="utf-8")
+    result = css.index(project, tmp_path / "work", files=css.walk(project))
+    assert "state" not in result, result
+    engines = {e["name"]: e["version"] for e in result["graph"]["engines"]}
+    assert {"@eslint/css-tree", "sass-parser", "@vue/compiler-sfc"} <= set(engines)
+    assert all(engines[name] for name in ("@eslint/css-tree", "sass-parser", "@vue/compiler-sfc"))
+    assert result["graph"]["edges"]
+    assert list((project / "marks").iterdir()) == []
 
 
 def test_a_helper_imported_from_a_package_not_installed_is_read_by_the_package_its_import_names(tmp_path):
@@ -1264,7 +1366,7 @@ def test_a_helper_imported_from_a_package_not_installed_is_read_by_the_package_i
         'export const B = () => <p className={own("gap-2")} />;\n'
         'import { cx } from "./lib/merge";\nexport const C = () => <i className={cx("grid", "m-1")} />;\n',
         encoding="utf-8")
-    host = css.node_runner(project, tmp_path / "work")
+    host = _modal_js_runner(project, tmp_path / "work")
 
     def container(script, payload):  # the container's runs: the scripts' program on scip-typescript's TypeScript
         if Path(script).stem != "css_typescript":
