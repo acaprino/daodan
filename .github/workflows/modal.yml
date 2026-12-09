@@ -1,19 +1,23 @@
 name: Modal
 
 # The runs that need the real tools: the runner only launches them, the work is in Modal's containers. They run only by
-# hand, the suite, the proof or the measure: a run costs money, and develop's checks stay minimal (AGENTS.md).
+# hand, the suite, the proof, the measure or named tests: a run costs money, and develop's checks stay minimal (AGENTS.md).
 # It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (a pull request from a fork has none: it fails
 # at "The secrets").
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite: every test; proof: the real install of stack-analyser; measure: benchmarks/ui-flows-auth"
+        description: "suite: every test; proof: the real install of stack-analyser; measure: benchmarks/ui-flows-auth; tests: the files of `tests`"
         type: choice
-        options: [suite, proof, measure]
+        options: [suite, proof, measure, tests]
         required: true
       only:
         description: "measure: the projects, separated by commas (empty: all of them, one VM each)"
+        type: string
+        default: ""
+      tests:
+        description: "tests: the test files, separated by spaces"
         type: string
         default: ""
 
@@ -65,6 +69,15 @@ jobs:
       - name: The real install of stack-analyser, and nothing of the project executed
         if: inputs.run == 'proof'
         run: python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw
+
+      - name: The named test files
+        if: inputs.run == 'tests'
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          read -r -a files <<< "$TESTS"
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no test file named"; exit 1; }
+          python tests/modal_pytest.py "${files[@]}" -q
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'
