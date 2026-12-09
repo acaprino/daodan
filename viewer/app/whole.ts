@@ -3,9 +3,10 @@ import { complete, ctx } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
 const STEP = 'assemble_graph';
-export function graphShown(s: Pick<Snapshot, 'kept' | 'server'>): boolean {
+export function graphShown(s: Pick<Snapshot, 'kept' | 'server'> & { planGraph?: boolean }): boolean {
   if (!ctx(s)) return false;
   if (s.kept.screen === 'graph') return true;
+  if (s.planGraph) return false;
   return s.kept.screen === 'analysis' && s.kept.analysisStage === STEP && (!complete(s) || (s.kept.chosen[STEP]?.tab ?? 'graph') === 'graph');
 }
-export const wholeGraph = (s: Pick<Snapshot, 'kept' | 'server'>): boolean => s.kept.graphWhole && graphShown(s);
+export const wholeGraph = (s: Pick<Snapshot, 'kept' | 'server'> & { planGraph?: boolean }): boolean => s.kept.graphWhole && graphShown(s);

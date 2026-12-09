@@ -395,7 +395,10 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     assert all(set(action) >= {"id", "step", "kind", "target", "project_code", "container", "state"}
                for action in planned["actions"])
     assert (actions["read_code:go"]["state"], actions["read_code:go"]["container"]) == ("done", False)
+    assert "needs" not in actions["read_code:go"]
     assert actions["link_calls:scip-go"]["state"] == "pending" and actions["link_calls:scip-go"]["target"]["languages"] == ["go"]
+    assert actions["link_calls:scip-go"]["needs"] == ["read_code:go"]
+    assert actions["run_and_observe:dynamic-record-python"]["needs"] == ["link_calls:scip-python"]
     assert all(not action["project_code"] or action["container"] for action in planned["actions"])
     assert "find_modules" not in actions and "recognize_stack" not in actions  # their fresh records stand for the steps
     assert actions["recognize_stack:stack-analyser"]["state"] in ("done", "failed")
@@ -574,8 +577,11 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen", "variables", "memory"}
+                                              "alternatives", "none_chosen", "variables", "memory", "needs"}
                for action in fixture["actions"])
+    fixture_ids = {action["id"] for action in fixture["actions"]}
+    assert all(isinstance(action["needs"], list) and action["needs"] and set(action["needs"]) <= fixture_ids
+               for action in fixture["actions"] if "needs" in action)
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])

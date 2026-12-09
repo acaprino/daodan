@@ -72,6 +72,7 @@ export type Snapshot = Readonly<{
   groupWanted: boolean;
   flowWanted: boolean;  // the graph screen is to show the details of the flow chosen elsewhere (the overview)  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
+  planGraph: boolean;  // the live preview & progress DAG of the plan, inside the Analysis screen
   pathPage: PathPage | null;
   symbols: Symbols | null;
   source: Source | null;

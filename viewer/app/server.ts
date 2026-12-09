@@ -49,6 +49,7 @@ export type PlanAction = {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
   state: StepState | 'not_possible' | 'awaiting_approval';
+  needs?: string[];  // upstream node ids this action waits on (`plan.plan`)
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots

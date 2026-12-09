@@ -39,5 +39,6 @@ test('the graph has the whole window only where it is shown', () => {
   const at = (kept: object, server: object = { context, run: { pass: { state: 'fresh' } } }): any => ({ kept: { ...DEFAULTS, graphWhole: true, ...kept }, server });
   assert.deepEqual([graphShown(at({ screen: 'graph' })), graphShown(at({ screen: 'graph' }, { context: null })), graphShown(at({ analysisStage: 'list_files' }))], [true, false, false]);
   assert.deepEqual([at({ analysisStage: 'assemble_graph' }), at({ analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'gaps' } } })].map(graphShown), [true, false]);
+  assert.equal(wholeGraph({ ...at({ analysisStage: 'assemble_graph' }), planGraph: true }), false);
   assert.deepEqual([wholeGraph(at({ screen: 'graph' })), wholeGraph(at({ screen: 'graph', graphWhole: false })), wholeGraph(at({ screen: 'engine' }))], [true, false, false]);
 });

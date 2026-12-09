@@ -12,7 +12,7 @@ import type { Advice } from './advice.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { REPOSITORY } from './path.ts';
-import { actionsOf, againOff, currentAction } from './plan.ts';
+import { actionsOf, againOff, currentAction, planOf } from './plan.ts';
 import type { ActionRow } from './plan.ts';
 import { ModulesSource } from './premap-screen.tsx';
 import { ctx } from './snapshot.ts';
@@ -106,7 +106,9 @@ export const again = () => { model.analyseAgain(); };
 // The same from every screen.
 export function AgainCommand() {
   const off = useModelSlice(againOff);
+  const hasPlan = useModelSlice(s => planOf(s) !== null);
   useCommand({ id: 'daodan.analysis.again', label: AGAIN, group: 'Analisi', icon: <Icon name="refresh" />, when: off === '', run: again });
+  useCommand({ id: 'daodan.analysis.planGraph', label: 'Grafo del piano', group: 'Analisi', icon: <Icon name="graph" />, when: hasPlan, run: model.togglePlanGraph });
   return null;
 }
 
@@ -115,18 +117,22 @@ export function StepTools({ stage, name, advice = [] }: { stage: Stage; name: st
   const { shown, toggle } = useActivity(stage, name);
   const whyOff = useModelSlice(againOff), off = whyOff !== '', retrying = useModelSlice(s => s.retrying);
   const none = useModelSlice(s => ctx(s) === null);
+  const hasPlan = useModelSlice(s => planOf(s) !== null), planGraph = useModelSlice(s => s.planGraph);
   const narrow = useNarrow(), menu = useRef<HTMLButtonElement>(null);
-  useFocusKept(off);  // a button that goes off loses the focus
+  useFocusKept(off, !hasPlan);  // a button that goes off loses the focus
   if (narrow) {
     return <DropdownMenu>
       <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" aria-label={warnings ? `Altre azioni, ${plural(warnings, 'avviso', 'avvisi')}` : 'Altre azioni'}>{warnings > 0 && <Icon name="alert" />}<Icon name="more" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={!hasPlan} onSelect={model.togglePlanGraph}><Icon name="graph" />{planGraph ? 'Torna al passo' : 'Grafo del piano'}</DropdownMenuItem>
         <DropdownMenuItem disabled={none} onSelect={() => toggle(menu.current)}><Icon name={warnings ? 'alert' : 'tasks'} />Attività{warnings > 0 && ` (${warnings})`}</DropdownMenuItem>
         <DropdownMenuItem disabled={off || retrying} onSelect={again}><Icon name="refresh" />{AGAIN}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>;
   }
   return <>
+    <Button variant="ghost" size="sm" disabled={!hasPlan} aria-pressed={planGraph} onClick={model.togglePlanGraph}>
+      <Icon name="graph" />Grafo del piano</Button>
     <Button variant="ghost" size="sm" disabled={none} aria-pressed={shown} onClick={() => toggle()}>
       <Icon name={warnings ? 'alert' : 'tasks'} />Attività{warnings > 0 && <Text tone="warning">{plural(warnings, 'avviso', 'avvisi')}</Text>}</Button>
     <Button variant="ghost" size="sm" loading={retrying} disabled={off} title={whyOff || undefined} onClick={again}><Icon name="refresh" />{AGAIN}</Button>

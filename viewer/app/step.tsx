@@ -72,7 +72,7 @@ export function StepFoot() {
   const goOn = useGoOn();
   useFocusKept(narrow);
   const { back, label, off, busy, note } = footOf(s);
-  const asks = s.kept.analysisStage === REPOSITORY;
+  const asks = !s.planGraph && s.kept.analysisStage === REPOSITORY;
   const said = <Text id={why} variant="note">{note}</Text>;
   const backward = <Button variant="outline" disabled={back === null} onClick={() => { if (back) model.selectStage(back); }}><Icon name="back" />Indietro</Button>;
   const forward = <Button type={asks ? 'submit' : 'button'} form={asks ? STEP_FORM : undefined} onClick={asks ? undefined : goOn}

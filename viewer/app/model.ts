@@ -44,7 +44,7 @@ export function createModel(host: Host) {
     graph: null, graphError: '', graphLoading: false,
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
-    engineFromStep: false, pathPage: null, symbols: null, source: null, events: [],
+    engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: [],
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {},
@@ -179,6 +179,7 @@ export function createModel(host: Host) {
     const stage = now.kept.analysisStage;
     const shown: Stage = !ctx(now) || !onPath(now, stage) ? REPOSITORY : stage;
     if (shown !== stage) keep({ analysisStage: shown });
+    if (now.planGraph && !now.server.run?.plan) set({ planGraph: false });
   }
 
   // Another run is in view, or the same one chosen again: what was read of it goes, and an answer still to come changes nothing.
@@ -192,7 +193,7 @@ export function createModel(host: Host) {
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -537,10 +538,17 @@ export function createModel(host: Host) {
     set({ engineFromStep: true });
   }
   function selectStage(analysisStage: Stage) {
-    set({ kept: { ...now.kept, screen: 'analysis', analysisStage }, groupWanted: false, engineFromStep: false });
+    set({ kept: { ...now.kept, screen: 'analysis', analysisStage }, groupWanted: false, engineFromStep: false, planGraph: false });
     loadViews();
     settle();
   }
+  function setPlanGraph(planGraph: boolean) {
+    if (planGraph && !now.server?.run?.plan) return;
+    set({ kept: { ...now.kept, screen: 'analysis' }, planGraph, groupWanted: false, engineFromStep: false });
+    loadViews();
+    settle();
+  }
+  const togglePlanGraph = () => setPlanGraph(now.kept.screen !== 'analysis' ? true : !now.planGraph);
   // A group chosen on the graph screen, which shows its details.
   const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
   function openGroup(id: string) {
@@ -787,7 +795,7 @@ export function createModel(host: Host) {
       if (!storageAvailable) say('Archiviazione del browser non disponibile: le scelte durano questa apertura.');
       observe();
     },
-    keep: choose, navigate, chooseEngine, selectStage,
+    keep: choose, navigate, chooseEngine, selectStage, setPlanGraph, togglePlanGraph,
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),

@@ -467,6 +467,26 @@ test('the engine leads back to the step that asked for it, and to none from its 
   assert.equal(now().engineFromStep, false);
 });
 
+test('the plan graph toggles inside Analysis, closes on stage selection and clears without a plan', () => {
+  const { model, sources, now } = setup({}, { ...DEFAULTS, screen: 'graph', analysisStage: 'link_calls', runId: 'r1' });
+  model.start();
+  sources[0].send('app', none);
+  model.togglePlanGraph();
+  assert.equal(now().planGraph, false);  // ignored while no plan exists
+  sources[0].send('app', ready);
+  model.togglePlanGraph();  // from another screen, enters Analysis showing the plan graph
+  assert.deepEqual([now().kept.screen, now().planGraph], ['analysis', true]);
+  model.togglePlanGraph();  // pressed again on Analysis, returns to the active step
+  assert.deepEqual([now().kept.screen, now().planGraph], ['analysis', false]);
+  model.togglePlanGraph();
+  model.selectStage('find_modules');  // selecting a step exits the plan graph
+  assert.deepEqual([now().kept.analysisStage, now().planGraph], ['find_modules', false]);
+  model.togglePlanGraph();
+  assert.equal(now().planGraph, true);
+  sources[0].send('app', none);  // losing the plan clears the view
+  assert.equal(now().planGraph, false);
+});
+
 test('a choice is asked once, and a frame that comes before its answer is of what was before it', async () => {
   let answer: (found: unknown) => void = () => {};
   const { model, sources, now, asked, said } = setup({
