@@ -1,6 +1,6 @@
 # Tree-sitter query against the walk, to pick nodes by type
 
-About ten walks of a syntax tree only pick the nodes of some types (`docs/modules/README.md`, "Syntax tree walks", the row "Every node, pick by type"). tree-sitter has an official tool for exactly that, the query (`_treesitter.query_captures`), which Daodan already uses for entry points. This benchmark measures whether the query can take the place of `_treesitter.descendants` in those walks.
+About ten walks of a syntax tree only pick the nodes of some types (`docs/architecture/README.md`, "Syntax tree walks", the row "Every node, pick by type"). tree-sitter has an official tool for exactly that, the query (`_treesitter.query_captures`), which Daodan already uses for entry points. This benchmark measures whether the query can take the place of `_treesitter.descendants` in those walks.
 
 ## Decision rule (written before the measure)
 

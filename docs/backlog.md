@@ -30,6 +30,8 @@
 
 ### 3. App standalone, UI completa ed esploratore (ex ondata 10)
 - Server applicativo, coordinatore della coda, adattatori motori con prova di capacità, annullamento e ripresa.
+- **Motori AI via Vago + Mukade CLI (deciso il 9 dicembre 2026):** contratto in [`docs/specs/2026-12-09-motori-vago-mukade.md`](specs/2026-12-09-motori-vago-mukade.md). Sostituire `ClaudeCode`/`Codex`/`OpenAICompatible` in `daodan/core/engines.py` con **Vago CLI** (`vago list --json`) per elencare le harness locali e **Mukade CLI** (`mukade models --json`, `mukade ask --json`) per modelli ed esecuzione verso harness locali e servizi API OpenAI-like (con `--mcp` isolato e `--schema`). Risposta a fine turno in v1; nella release desktop solo binari CLI (`tools/vago.exe`, `tools/mukade.exe`, nessuna UI) dalle release GitHub di produzione.
+- **Streaming live delle risposte AI in UI (oltre v1, 9 dicembre 2026):** aggiungere `--stream` (NDJSON) a `mukade ask` e una card o pannello sidebar nell'App per mostrare testo e chiamate tool in tempo reale.
 - Accesso GitHub: GitHub App, device flow, token nel portachiavi.
 - Servizio locale portabile HTTP con token; verifica licenza Kiri per ridistribuzione e portachiavi Linux headless.
 - Salvataggio del percorso e stato della scheda; pannelli ridimensionabili e tastiera dell'esploratore. La mappa a livelli sullo schermo è nel piano (`T2.D`).

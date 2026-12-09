@@ -448,7 +448,7 @@ In `daodan/core/`, Python con sola libreria standard, salvo gli opzionali delle 
 - `confinement.py`, `tree_scope.py`: binding al progetto con rifiuto dei link e lock per progetto; perimetro; i programmi dell'host, presi solo dalle voci assolute del PATH, mai per nome nudo né dalla cartella del progetto (`tree_scope.program`).
 - `mcp_server.py` su `mcp_service.py`: il server MCP.
 
-Gli altri moduli sono librerie: `snapshot_store.py` e `semantic_store.py` (storage SQLite e binding semantici), `retrieval.py` (indice FTS5), `edge_view.py` (vista unita di riferimenti lessicali e archi del motore), `scope_planner.py`, `context_packet.py` e `map_slice.py` (contesto delimitato), `card_store.py` (schede), `dependency_graph.py` e `store_graph*.py` (grafo di import e metriche), `graph_algorithms.py` (gli algoritmi sui grafi, una sola implementazione per ciascuno), `languages/` (adattatori per linguaggio). Ogni algoritmo, con il nome, il riferimento e chi lo usa, è in `docs/modules/README.md` («Graph algorithms», «Syntax tree walks»).
+Gli altri moduli sono librerie: `snapshot_store.py` e `semantic_store.py` (storage SQLite e binding semantici), `retrieval.py` (indice FTS5), `edge_view.py` (vista unita di riferimenti lessicali e archi del motore), `scope_planner.py`, `context_packet.py` e `map_slice.py` (contesto delimitato), `card_store.py` (schede), `dependency_graph.py` e `store_graph*.py` (grafo di import e metriche), `graph_algorithms.py` (gli algoritmi sui grafi, una sola implementazione per ciascuno), `languages/` (adattatori per linguaggio). Ogni algoritmo, con il nome, il riferimento e chi lo usa, è in `docs/architecture/README.md` («Graph algorithms», «Syntax tree walks»).
 
 ## Server MCP
 

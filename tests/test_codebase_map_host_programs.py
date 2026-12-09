@@ -178,6 +178,109 @@ def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_pro
     assert not ran.exists(), ran.read_text(encoding="utf-8")
 
 
+def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp_cwd(tmp_path, monkeypatch):
+    """`claude`, `codex`, `command` and stdio `mcp` engines resolve bare names from absolute PATH entries only
+    (`tree_scope.program`), never from the project's working directory or relative PATH entries, and `boxes.run`
+    passes an empty temporary `cwd` outside the project."""
+    from daodan.core import boxes, engines, secret_mask
+    project, tools = tmp_path / "project", tmp_path / "tools"
+    project.mkdir()
+    tools.mkdir()
+    for name in ("claude", "codex", "ollama", "mcp-srv"):
+        _planted(project, name)
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("PATH", os.pathsep.join([".", "project", ""]))
+    assert [engines._program(name) for name in ("claude", "codex", "ollama", "mcp-srv")] == [None] * 4
+    bad_names = ["", ".", "..", "./claude", "../claude", "project/claude"]
+    if os.name == "nt":
+        bad_names += [r".\claude", "C:claude.exe"]
+    assert [engines._program(name) for name in bad_names] == [None] * len(bad_names)
+    assert engines._program(sys.executable) == sys.executable
+    for engine in (
+        engines.ClaudeCode(seconds=10),
+        engines.Codex(seconds=10),
+        engines.Command(["ollama", "run", "m"], seconds=10),
+        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+    ):
+        outcome = engine.run({"prompt": "p"})
+        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+    tool = _planted(tools, "claude")
+    monkeypatch.setenv("PATH", os.pathsep.join([".", str(tools)]))
+    assert engines._program("claude") == str(tool)
+
+    monkeypatch.setattr(secret_mask, "masked", lambda text, _name: {"text": text, "found": 0, "kinds": []})
+    seen: list[tuple[Path, list[str]]] = []
+
+    class CapturingEngine:
+        NAME = "capture"
+
+        def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+            cwd = Path(task["cwd"]).resolve()
+            seen.append((cwd, os.listdir(cwd)))
+            return {"state": "done", "text": json.dumps({"ok": True}), "session": None, "cause": None}
+
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+    box = boxes.Box(
+        name="probe",
+        version=1,
+        schema=schema,
+        asked=lambda _given, ask, _project: ask("sys", schema, "hello"),
+        check=lambda _given, output, _project: (output, []),
+    )
+    record = boxes.run(box, {}, CapturingEngine(), project)
+    assert record["state"] == "ran" and len(seen) == 1
+    box_cwd, listed = seen[0]
+    assert listed == [] and box_cwd != project.resolve() and not box_cwd.is_relative_to(project.resolve())
+    assert not box_cwd.exists()
+
+
+@marked
+def test_model_engines_run_nothing_planted_in_the_project_and_start_outside_it(searched):
+    """A project's planted `claude`, `codex`, `ollama` or `mcp-srv` never starts on the host; when an engine exists
+    on an absolute PATH entry and no `cwd` is given, it runs in an empty temporary folder outside the project."""
+    from daodan.core import engines
+    project, tools, ran, own = searched
+    for name in ("claude", "codex", "ollama", "mcp-srv"):
+        _marked(project, name, ran)
+    for engine in (
+        engines.ClaudeCode(seconds=10),
+        engines.Codex(seconds=10),
+        engines.Command(["ollama", "run", "m"], seconds=10),
+        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+    ):
+        outcome = engine.run({"prompt": "p"})
+        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+
+    claude_bin = tools / "claude"
+    claude_bin.write_text(
+        "#!/bin/sh\ncat >/dev/null\n"
+        f'printf \'claude\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
+        'printf \'{"type":"result","result":"ok","is_error":false,"session_id":"s1"}\\n\'\n',
+        encoding="utf-8",
+    )
+    claude_bin.chmod(0o755)
+    codex_bin = tools / "codex"
+    codex_bin.write_text(
+        "#!/bin/sh\ncat >/dev/null\n"
+        f'printf \'codex\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
+        'printf \'{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\\n\'\n',
+        encoding="utf-8",
+    )
+    codex_bin.chmod(0o755)
+
+    for engine in (engines.ClaudeCode(seconds=10), engines.Codex(seconds=10)):
+        outcome = engine.run({"prompt": "p"})
+        assert outcome["state"] == "done" and outcome["text"] == "ok", outcome
+    assert not ran.exists(), ran.read_text(encoding="utf-8")
+    rows = [line.split("\t") for line in own.read_text(encoding="utf-8").splitlines()]
+    assert [name for name, _cwd, _count in rows] == ["claude", "codex"]
+    for _name, raw_cwd, count in rows:
+        cwd = Path(raw_cwd).resolve()
+        assert count == "0" and cwd != project.resolve() and not cwd.is_relative_to(project.resolve())
+        assert not cwd.exists()
+
+
 # ------------------------------------------------------------------ Secretlint, on a project that sets traps for it
 
 TRAP_RULE = "@secretlint/secretlint-rule-trap"

@@ -35,14 +35,13 @@ import concurrent.futures
 import json
 import os
 import secrets
-import shutil
 import sqlite3
 import subprocess
 import tempfile
 import threading
 import urllib.error
 import urllib.request
-from contextlib import closing
+from contextlib import closing, nullcontext
 from pathlib import Path
 
 _DEFAULT_URLOPEN = urllib.request.urlopen
@@ -152,6 +151,23 @@ class OpenAICompatible:
             return _outcome("failed", cause=f"the endpoint was not reached: {type(error).__name__}: {error}")
 
 
+def _program(command: str) -> str | None:
+    """Resolve `command` from an explicit absolute path or absolute PATH entries only (`tree_scope.program`)."""
+    if not isinstance(command, str) or not command:
+        return None
+    if Path(command).is_absolute():
+        candidates = (
+            [command + suffix for suffix in (".exe", ".cmd", ".bat")]
+            if os.name == "nt" and "." not in os.path.basename(command)
+            else [command]
+        )
+        return next((path for path in candidates if os.path.isfile(path) and os.access(path, os.X_OK)), None)
+    if command in (".", "..") or os.path.basename(command) != command or os.path.splitdrive(command)[0]:
+        return None
+    from daodan.core import tree_scope
+    return tree_scope.program(command)
+
+
 class _CommandLine:
     """An engine that is a command line: the prompt on its input, one JSON event per line on its output."""
     NAME = COMMAND = ""
@@ -175,53 +191,56 @@ class _CommandLine:
             self.read(event, state, say)
 
     def run(self, task: dict, say=lambda kind, **data: None, cancelled=lambda: False) -> dict:
-        program = shutil.which(self.command)
+        program = _program(self.command)
         if program is None:
             return _outcome("failed", cause=f"{self.command} is not on PATH")
-        folder = Path(task.get("cwd") or ".").resolve()
-        state = {"text": [], "session": None, "error": None}
-        argv = self.arguments(task, folder)
-        ephemeral = [
-            Path(argv[i + 1]) for i in range(len(argv) - 1)
-            if argv[i] == "--mcp-config"
-            and Path(argv[i + 1]).parent == folder
-            and Path(argv[i + 1]).name.startswith("mcp-")
-            and Path(argv[i + 1]).name.endswith(".json")
-        ]
-        process = None
-        late = None
-        errors: list[str] = []
-        try:
-            process = subprocess.Popen([program, *argv], cwd=folder, stdin=subprocess.PIPE,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                                       errors="replace")
-            late = threading.Timer(self.seconds, process.kill)
-            late.start()
-            drain = threading.Thread(target=lambda: errors.extend(process.stderr), daemon=True)
-            drain.start()
-            process.stdin.write((f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"])
-            process.stdin.close()
-            for line in process.stdout:
-                if cancelled():
+        given_cwd = task.get("cwd")
+        with (nullcontext(given_cwd) if given_cwd
+              else tempfile.TemporaryDirectory(prefix="daodan-engine-")) as raw_folder:
+            folder = Path(raw_folder).resolve()
+            state = {"text": [], "session": None, "error": None}
+            argv = self.arguments(task, folder)
+            ephemeral = [
+                Path(argv[i + 1]) for i in range(len(argv) - 1)
+                if argv[i] == "--mcp-config"
+                and Path(argv[i + 1]).parent == folder
+                and Path(argv[i + 1]).name.startswith("mcp-")
+                and Path(argv[i + 1]).name.endswith(".json")
+            ]
+            process = None
+            late = None
+            errors: list[str] = []
+            try:
+                process = subprocess.Popen([program, *argv], cwd=folder, stdin=subprocess.PIPE,
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                                           errors="replace")
+                late = threading.Timer(self.seconds, process.kill)
+                late.start()
+                drain = threading.Thread(target=lambda: errors.extend(process.stderr), daemon=True)
+                drain.start()
+                process.stdin.write((f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"])
+                process.stdin.close()
+                for line in process.stdout:
+                    if cancelled():
+                        process.kill()
+                        process.wait()
+                        return _outcome("cancelled", "".join(state["text"]), state["session"])
+                    self.line(line, state, say)
+                code = process.wait()
+                drain.join(2)
+            finally:
+                if late is not None:
+                    late.cancel()
+                if process is not None and process.poll() is None:
                     process.kill()
                     process.wait()
-                    return _outcome("cancelled", "".join(state["text"]), state["session"])
-                self.line(line, state, say)
-            code = process.wait()
-            drain.join(2)
-        finally:
-            if late is not None:
-                late.cancel()
-            if process is not None and process.poll() is None:
-                process.kill()
-                process.wait()
-            for config in ephemeral:
-                config.unlink(missing_ok=True)
-        text = "".join(state["text"])
-        if code or state["error"]:
-            cause = state["error"] or f"{self.command} ended with code {code}: {''.join(errors)[-600:].strip()}"
-            return _outcome("failed", text, state["session"], cause)
-        return _outcome("done", text, state["session"])
+                for config in ephemeral:
+                    config.unlink(missing_ok=True)
+            text = "".join(state["text"])
+            if code or state["error"]:
+                cause = state["error"] or f"{self.command} ended with code {code}: {''.join(errors)[-600:].strip()}"
+                return _outcome("failed", text, state["session"], cause)
+            return _outcome("done", text, state["session"])
 
 
 def _allowed(task: dict) -> list[str]:
@@ -335,12 +354,17 @@ class McpTool:
         self.server, self.tool, self.seconds = server, tool, seconds
 
     async def _call(self, task: dict):
+        server = self.server
+        program = None
+        if isinstance(server, dict) and not server.get("url"):
+            program = _program(server["command"])
+            if program is None:
+                raise FileNotFoundError(f"{server['command']} is not on PATH")
         from mcp import Client, StdioServerParameters
         with tempfile.TemporaryDirectory(prefix="daodan-engine-") as folder:
-            server = self.server
             if isinstance(server, dict):
                 server = server["url"] if server.get("url") else StdioServerParameters(
-                    command=server["command"], args=list(server.get("args") or ()), env=server.get("env"), cwd=folder)
+                    command=program, args=list(server.get("args") or ()), env=server.get("env"), cwd=folder)
             async with Client(server, read_timeout_seconds=self.seconds) as client:
                 listed = (await client.list_tools()).tools
                 tool = next((one for one in listed if one.name == self.tool), None)

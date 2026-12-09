@@ -22,7 +22,7 @@ The engine of a box is its setting, a JSON object in `DAODAN_BOX_<NAME>`, else i
 `{"engine": "openai", "base_url", "model", "api_key_env"?}`, `{"engine": "command", "argv"}`,
 `{"engine": "mcp", "server": {"command", "args"?, "env"?} | {"url"}, "tool"}`, `{"engine": "claude"}`,
 `{"engine": "codex"}`. No key is in it: `api_key_env` names the variable that holds one. The text of every call is
-masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. A harness or an MCP server starts in an empty folder of its own: no engine is given the project.
+masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. Every engine starts in an empty folder of its own: no engine is given the project.
 """
 from __future__ import annotations
 
@@ -156,8 +156,11 @@ def run(box: Box, given: dict, engine=None, project=None, *, say=lambda kind, **
             failed.append(gap("box_engine_failed", "the run was cancelled") if cancelled() else
                           gap("box_prompt_withheld", secret_mask.UNAVAILABLE))
             return None
-        outcome = engine.run({"system": instruction(system, schema, engine), "prompt": masked, "schema": schema},
-                             say, cancelled)
+        with tempfile.TemporaryDirectory(prefix="daodan-box-") as folder:
+            outcome = engine.run(
+                {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder},
+                say, cancelled,
+            )
         if outcome["state"] != "done":
             failed.append(gap("box_engine_failed", outcome["cause"] or f"the engine was {outcome['state']}"))
             return None

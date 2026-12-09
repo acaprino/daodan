@@ -1,7 +1,7 @@
-# Module 06 · `link_calls` — Call resolution
+# Step 06 · `link_calls` — Call resolution
 
 > **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -22,10 +22,10 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/engine_pass.py`](../../daodan/core/engine_pass.py), [`resolve_edges.py`](../../daodan/core/resolve_edges.py) | Builds `ENGINES` from adapter declarations, runs stages one by one (`run_pass`, `index_stage`), and manages background pass process lifecycle (`ensure_edges`, `edge_state`, `stop_pass`, `reset_pass`) | In `daodan/core/` |
-| [`daodan/core/indexers/__init__.py`](../../daodan/core/indexers/__init__.py) | Auto-discovers adapter modules declaring `NAME` and sorts them lightest-first by `(MIN_FREE, NAME)` | Package in `daodan/core/` |
-| [`daodan/core/code_graph.py`](../../daodan/core/code_graph.py) | Language-agnostic SCIP protobuf decoder (`Index`), cycle-safe alias/implementation chain walker (`Traversal`), graph builder (`build`), `Snapshot.computed` anonymous-call classifier, store writer, and the digest of each file with everything it imports (`dependency_digests`: one digest per import cycle, a strongly connected component found with Tarjan's algorithm in [`graph_algorithms.py`](README.md#graph-algorithms)) | In `daodan/core/` |
-| [`daodan/core/edge_store.py`](../../daodan/core/edge_store.py), [`edge_view.py`](../../daodan/core/edge_view.py) | SQLite persistence for engine edges, and the read view that gives one answer per reference: the edge store's rows when it has any (a hole is no answer), else the lexical resolver, which is the floor. Where the two disagree the store wins and the difference is counted (`coverage.lexical_disagreements`); `conflicts` lists only lexical targets a caller overrides; an observed end answers only where neither does | In `daodan/core/` |
+| [`daodan/core/engine_pass.py`](../../../daodan/core/engine_pass.py), [`resolve_edges.py`](../../../daodan/core/resolve_edges.py) | Builds `ENGINES` from adapter declarations, runs stages one by one (`run_pass`, `index_stage`), and manages background pass process lifecycle (`ensure_edges`, `edge_state`, `stop_pass`, `reset_pass`) | In `daodan/core/` |
+| [`daodan/core/indexers/__init__.py`](../../../daodan/core/indexers/__init__.py) | Auto-discovers adapter modules declaring `NAME` and sorts them lightest-first by `(MIN_FREE, NAME)` | Package in `daodan/core/` |
+| [`daodan/core/code_graph.py`](../../../daodan/core/code_graph.py) | Language-agnostic SCIP protobuf decoder (`Index`), cycle-safe alias/implementation chain walker (`Traversal`), graph builder (`build`), `Snapshot.computed` anonymous-call classifier, store writer, and the digest of each file with everything it imports (`dependency_digests`: one digest per import cycle, a strongly connected component found with Tarjan's algorithm in [`graph_algorithms.py`](../README.md#graph-algorithms)) | In `daodan/core/` |
+| [`daodan/core/edge_store.py`](../../../daodan/core/edge_store.py), [`edge_view.py`](../../../daodan/core/edge_view.py) | SQLite persistence for engine edges, and the read view that gives one answer per reference: the edge store's rows when it has any (a hole is no answer), else the lexical resolver, which is the floor. Where the two disagree the store wins and the difference is counted (`coverage.lexical_disagreements`); `conflicts` lists only lexical targets a caller overrides; an observed end answers only where neither does | In `daodan/core/` |
 | `daodan/core/indexers/components.py`, `python_unbound.py`, `typescript_unbound.js`, `typescript_types.py`, `runtime.py` | Vue (`@vue/language-core` Volar) translator and Svelte through scip-typescript's own `svelte2tsx`, Pyright & TypeScript unbound-member diagnostics, isolated `@types` install, and pinned host Node (`v22.23.4`) | Package in `daodan/core/` |
 
 ### Analyzers ordered by RAM (`MIN_FREE`)
@@ -75,7 +75,7 @@ Resolve every call site and stylesheet reference in the Step 2 snapshot to its t
 
 ## Handoffs
 
-- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](pipeline-orchestration.md), [Container & Egress](container-and-egress.md).
+- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](../services/pipeline-orchestration.md), [Container & Egress](../services/container-and-egress.md).
 - **Downstream:**
   - [07 · `run_and_observe`](07-run-and-observe.md) closes static holes in `engine-edges.sqlite` with observed runtime edges.
   - [08 · `assemble_graph`](08-assemble-graph.md) derives inter-module edges and static HTTP client links from resolved calls.

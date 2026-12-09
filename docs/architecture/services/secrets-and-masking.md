@@ -1,7 +1,7 @@
 # Cross-cutting · Secrets and masking
 
 > **Role:** Single reference for secret and environment file classification, container placeholder rewriting, output masking, and the Secretlint boundary across models, MCP, CLI, and plugins.  
-> **Contract:** [`architettura.md`](../specs/architettura.md#servizi-comuni) · **Index:** [`docs/modules/README.md`](README.md) · **Related:** [`daodan.secrets`](../../daodan/secrets/README.md) · [Container & Egress](container-and-egress.md) · [AI touchpoints](ai-touchpoints.md)
+> **Contract:** [`architettura.md`](../../specs/architettura.md#servizi-comuni) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container & Egress](container-and-egress.md) · [AI touchpoints](ai-touchpoints.md)
 
 ## Responsibility
 
@@ -11,12 +11,12 @@ Define one verifiable chain of custody for secrets across the entire analysis: q
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/secrets/`](../../daodan/secrets/README.md) | Single standalone classifier (`secret-files.json`, Linguist `Dotenv` via `daodan.formats`, `ENV_PATTERNS`, `classify`, `is_forbidden`, `is_env_file`, `is_env_example`, `is_secret_for_model`, `filter_env_paths`, `find_env_shell`, local entropy check, unwired `content_scanner` hook). Used by `daodan.core` and `daodan.ui` | Standalone (zero imports from `daodan.core`) |
-| [`daodan/core/file_inventory.py`](../../daodan/core/file_inventory.py), [`source_files.py`](../../daodan/core/source_files.py) | Applies `daodan.secrets` during Step 1 walk (`iter_walked`), records `forbidden` paths in `excluded`, and expands collapsed forbidden folders (`forbidden_paths`) without crossing symlinks | In `daodan/core/` |
-| [`daodan/core/source_reader.py`](../../daodan/core/source_reader.py), [`store_graph.py`](../../daodan/core/store_graph.py) | Enforces perimeter, symlink checks (`_no_links` before `is_forbidden`), and Secretlint masking on `source_reader` CLI output (`source_reader.main`) | In `daodan/core/` |
-| [`daodan/core/container.py`](../../daodan/core/container.py) | Filters forbidden files in `copy_perimeter` / `carried`, rewrites tracked `.env` files to placeholders (`dotenv_values`, `_named_copy`, fail-closed `named()`), and masks kept container logs/outputs (`masker`, `scrubbed`, `mask_row`) | In `daodan/core/` |
-| [`daodan/core/secret_mask.py`](../../daodan/core/secret_mask.py), `daodan/data/secretlintrc.json` | Runs SHA-256-pinned Secretlint `14.0.1` (recommended preset, 120 s timeout, directive neutralization via `_neutralize_directives`) fail-closed over prompts, MCP results, persisted context packets, and CLI reads | In `daodan/core/` + data |
-| [`daodan/core/review_guard.py`](../../daodan/core/review_guard.py), [`review_html.py`](../../daodan/core/review_html.py) | PreToolUse read guard during `senior-review` sessions (`evaluate`, `scan_target`) and Secretlint masking of cited source lines in review HTML | In `daodan/core/` |
+| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Single standalone classifier (`secret-files.json`, Linguist `Dotenv` via `daodan.formats`, `ENV_PATTERNS`, `classify`, `is_forbidden`, `is_env_file`, `is_env_example`, `is_secret_for_model`, `filter_env_paths`, `find_env_shell`, local entropy check, unwired `content_scanner` hook). Used by `daodan.core` and `daodan.ui` | Standalone (zero imports from `daodan.core`) |
+| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py), [`source_files.py`](../../../daodan/core/source_files.py) | Applies `daodan.secrets` during Step 1 walk (`iter_walked`), records `forbidden` paths in `excluded`, and expands collapsed forbidden folders (`forbidden_paths`) without crossing symlinks | In `daodan/core/` |
+| [`daodan/core/source_reader.py`](../../../daodan/core/source_reader.py), [`store_graph.py`](../../../daodan/core/store_graph.py) | Enforces perimeter, symlink checks (`_no_links` before `is_forbidden`), and Secretlint masking on `source_reader` CLI output (`source_reader.main`) | In `daodan/core/` |
+| [`daodan/core/container.py`](../../../daodan/core/container.py) | Filters forbidden files in `copy_perimeter` / `carried`, rewrites tracked `.env` files to placeholders (`dotenv_values`, `_named_copy`, fail-closed `named()`), and masks kept container logs/outputs (`masker`, `scrubbed`, `mask_row`) | In `daodan/core/` |
+| [`daodan/core/secret_mask.py`](../../../daodan/core/secret_mask.py), `daodan/data/secretlintrc.json` | Runs SHA-256-pinned Secretlint `14.0.1` (recommended preset, 120 s timeout, directive neutralization via `_neutralize_directives`) fail-closed over prompts, MCP results, persisted context packets, and CLI reads | In `daodan/core/` + data |
+| [`daodan/core/review_guard.py`](../../../daodan/core/review_guard.py), [`review_html.py`](../../../daodan/core/review_html.py) | PreToolUse read guard during `senior-review` sessions (`evaluate`, `scan_target`) and Secretlint masking of cited source lines in review HTML | In `daodan/core/` |
 
 ## Host classification
 

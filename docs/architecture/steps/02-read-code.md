@@ -1,7 +1,7 @@
-# Module 02 · `read_code` — Code reader
+# Step 02 · `read_code` — Code reader
 
 > **Pipeline position:** Step 2 (`read_code`, runs before `pipeline.STEPS` via `snapshot.read_project` / `snapshot.write_reading`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -22,14 +22,14 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/snapshot.py`](../../daodan/core/snapshot.py) | Two-write entry point (`read_project`), reading pass (`write_reading`), incremental file reuse, atomic publication | In `daodan/core/` |
-| [`daodan/core/languages/`](../../daodan/core/languages/__init__.py) | Readers for 17 languages (`SUPPORTED_LANGUAGES`), one adapter each from `get_adapter`: `python.py` (`ast`), tree-sitter readers (`javascript.py`, `typescript.py`, `java.py`, `kotlin.py`, `go.py`, `rust.py`, `csharp.py`, `cfamily.py`), SFC (`sfc.py` for Vue/Svelte/Astro), `stylesheet.py`, `markup.py`, and the regex readers `sql.py`, `plsql.py`; helpers `python_newer.py` (isolated `uv` parse-only interpreter), `semantic.py`, `reading.py`; `_treesitter.py` holds the parsers, the one walk of a syntax tree (`descendants`) and the pick of nodes by type through a tree-sitter query (`nodes_of_types`): see [Syntax tree walks](README.md#syntax-tree-walks) | Package in `daodan/core/` |
-| [`daodan/core/resolution.py`](../../daodan/core/resolution.py) | Resolution policy shared by `semantic_store._Resolver` and `semantic_index.build_semantic_index` (`builtin-lexical`): a method of the receiver's own class or project bases (`instance_method`), a Python module attribute (`module_attribute`), a C/C++ function with one external definition (`included_definition`); no rule infers a type. The unique-binding walk and the direct-import rule are `_Resolver.lexical` and `_Resolver.reference` in `semantic_store.py` | In `daodan/core/` |
-| [`daodan/core/snapshot_store.py`](../../daodan/core/snapshot_store.py) | SQLite storage (`SnapshotWriter`, `open_snapshot`), `inventory_digest`, `logical_digest` | In `daodan/core/` |
-| [`daodan/core/semantic_store.py`](../../daodan/core/semantic_store.py) | Semantic tables (`sem_coverage`, `sem_bindings`, `sem_modules`), symbol digests (`body_hash`, `interface_hash`, `effects_hash`), `meta_changesets`; change impact analysis in `build_stale_callers` (a breadth-first search over reversed call edges) and the recursion groups among the impacted symbols (strongly connected components, Tarjan) | In `daodan/core/` |
-| [`daodan/core/retrieval.py`](../../daodan/core/retrieval.py) | FTS5 BM25 lexical search index (`retrieval.sqlite`, weights 0/10/5/3/1 on id/name/path/signature/body); with the optional embeddings, Reciprocal Rank Fusion of the two ranks (`exact-rrf75-25-k60-v1`) | In `daodan/core/` |
-| [`daodan/core/graph_algorithms.py`](../../daodan/core/graph_algorithms.py) | The graph algorithms every module shares, each under its name (graph search, breadth-first search, Tarjan's strongly connected components, PageRank): see [Graph algorithms](README.md#graph-algorithms) | In `daodan/core/` |
-| [`daodan/core/parser_identity.py`](../../daodan/core/parser_identity.py) | Parser backend table (`BACKENDS`) and parser fingerprint for cache/reuse validity | In `daodan/core/` |
+| [`daodan/core/snapshot.py`](../../../daodan/core/snapshot.py) | Two-write entry point (`read_project`), reading pass (`write_reading`), incremental file reuse, atomic publication | In `daodan/core/` |
+| [`daodan/core/languages/`](../../../daodan/core/languages/__init__.py) | Readers for 17 languages (`SUPPORTED_LANGUAGES`), one adapter each from `get_adapter`: `python.py` (`ast`), tree-sitter readers (`javascript.py`, `typescript.py`, `java.py`, `kotlin.py`, `go.py`, `rust.py`, `csharp.py`, `cfamily.py`), SFC (`sfc.py` for Vue/Svelte/Astro), `stylesheet.py`, `markup.py`, and the regex readers `sql.py`, `plsql.py`; helpers `python_newer.py` (isolated `uv` parse-only interpreter), `semantic.py`, `reading.py`; `_treesitter.py` holds the parsers, the one walk of a syntax tree (`descendants`) and the pick of nodes by type through a tree-sitter query (`nodes_of_types`): see [Syntax tree walks](../README.md#syntax-tree-walks) | Package in `daodan/core/` |
+| [`daodan/core/resolution.py`](../../../daodan/core/resolution.py) | Resolution policy shared by `semantic_store._Resolver` and `semantic_index.build_semantic_index` (`builtin-lexical`): a method of the receiver's own class or project bases (`instance_method`), a Python module attribute (`module_attribute`), a C/C++ function with one external definition (`included_definition`); no rule infers a type. The unique-binding walk and the direct-import rule are `_Resolver.lexical` and `_Resolver.reference` in `semantic_store.py` | In `daodan/core/` |
+| [`daodan/core/snapshot_store.py`](../../../daodan/core/snapshot_store.py) | SQLite storage (`SnapshotWriter`, `open_snapshot`), `inventory_digest`, `logical_digest` | In `daodan/core/` |
+| [`daodan/core/semantic_store.py`](../../../daodan/core/semantic_store.py) | Semantic tables (`sem_coverage`, `sem_bindings`, `sem_modules`), symbol digests (`body_hash`, `interface_hash`, `effects_hash`), `meta_changesets`; change impact analysis in `build_stale_callers` (a breadth-first search over reversed call edges) and the recursion groups among the impacted symbols (strongly connected components, Tarjan) | In `daodan/core/` |
+| [`daodan/core/retrieval.py`](../../../daodan/core/retrieval.py) | FTS5 BM25 lexical search index (`retrieval.sqlite`, weights 0/10/5/3/1 on id/name/path/signature/body); with the optional embeddings, Reciprocal Rank Fusion of the two ranks (`exact-rrf75-25-k60-v1`) | In `daodan/core/` |
+| [`daodan/core/graph_algorithms.py`](../../../daodan/core/graph_algorithms.py) | The graph algorithms every module shares, each under its name (graph search, breadth-first search, Tarjan's strongly connected components, PageRank): see [Graph algorithms](../README.md#graph-algorithms) | In `daodan/core/` |
+| [`daodan/core/parser_identity.py`](../../../daodan/core/parser_identity.py) | Parser backend table (`BACKENDS`) and parser fingerprint for cache/reuse validity | In `daodan/core/` |
 
 ## Mechanics
 
@@ -64,6 +64,6 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
 
 - **Upstream:** [01 · `list_files`](01-list-files.md).
 - **Downstream:**
-  - [Pipeline orchestration](pipeline-orchestration.md) reads `sem_coverage` (`pipeline.plan.stored`) to build the `read_code` → `link_calls` → `run_and_observe` DAG.
+  - [Pipeline orchestration](../services/pipeline-orchestration.md) reads `sem_coverage` (`pipeline.plan.stored`) to build the `read_code` → `link_calls` → `run_and_observe` DAG.
   - [05 · `find_entry_points`](05-find-entry-points.md) binds routes to snapshot functions (`binder.py`).
   - [06 · `link_calls`](06-link-calls.md) refuses an inventory-only snapshot and anchors SCIP occurrences onto snapshot call sites.

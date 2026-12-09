@@ -1,7 +1,7 @@
-# Module 07 · `run_and_observe` — Dynamic observation
+# Step 07 · `run_and_observe` — Dynamic observation
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/modules/README.md`](README.md) · **Related:** [`daodan.core.boxes`](../../daodan/core/boxes/README.md) · [AI touchpoints](ai-touchpoints.md#commands-box)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.boxes`](../../../daodan/core/boxes/README.md) · [AI touchpoints](../services/ai-touchpoints.md#commands-box)
 
 ## Responsibility
 
@@ -22,7 +22,7 @@ Plan every runnable test command and application start declared by the project. 
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py) | Step entry point (`run`), alternative planning (`offered`, `preselected`, `picked`), CI service/step wiring, position-based join onto snapshot references (`join`), contract validation | Package in `daodan/core/` |
+| [`daodan/core/dynamic/__init__.py`](../../../daodan/core/dynamic/__init__.py) | Step entry point (`run`), alternative planning (`offered`, `preselected`, `picked`), CI service/step wiring, position-based join onto snapshot references (`join`), contract validation | Package in `daodan/core/` |
 | `daodan/core/dynamic/python.py`, `python_record.py` | `dynamic-record-python`: runs Python tests (or generic scripts) under `sys.monitoring` | Package in `daodan/core/` |
 | `daodan/core/dynamic/javascript.py`, `playwright_*.cjs`, `control_coverage.js` | `dynamic-record-javascript`: runs JS/TS tests (or generic scripts) under Daodan's call recorder, the project's own Playwright tests included | Package in `daodan/core/` |
 | `daodan/core/dynamic/jvm.py` | `dynamic-record-jvm`: runs Gradle, Maven, Ant and sbt tests (`jvm.RUNNERS`) under a Java agent (Java & Kotlin) | Package in `daodan/core/` |
@@ -30,7 +30,7 @@ Plan every runnable test command and application start declared by the project. 
 | `daodan/core/dynamic/dotnet.py` | `dynamic-record-dotnet`: runs `dotnet test` under Daodan's recorder (C#) | Package in `daodan/core/` |
 | `daodan/core/dynamic/rust.py`, `clang.py`, `callgrind.py`, `callgrind_sites.py` | `dynamic-callgrind-rust` (`cargo test`) & `dynamic-callgrind-clang` (`ctest`, `meson test`, `bazel test`, Make's `check` or `test` goal): exact call recording under Valgrind Callgrind | Package in `daodan/core/` |
 | `daodan/core/dynamic/app.py`, `runner.py`, `app.cjs`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs` | Launches declared `web` / `webview` apps (the runner families of `runner.FAMILIES`, with the task runners of `runner.TASK_RUNNERS`: Node with npm, pnpm, Yarn and Bun, Angular's `ng serve`, Cargo, Go, .NET, Python, Gradle, Maven and the others it lists; container `image` starts of a Dockerfile or a Compose service, built with BuildKit) and presses UI controls via Playwright/Chromium, Playwright's `_electron` pilot, or Tauri WebKitGTK Web Inspector on Xvfb | Package in `daodan/core/` |
-| [`daodan/core/commands.py`](../../daodan/core/commands.py), `dynamic/execution_cache.py`, [`observed_entries.py`](../../daodan/core/observed_entries.py), [`daodan/core/boxes/commands.py`](../../daodan/core/boxes/README.md) | Command precedence/persistence (in `.daodan` `commands` / `command_choice`), execution reuse/retry policy, observed UI entry extraction, and the `commands` black box (v5) | In `daodan/core/` |
+| [`daodan/core/commands.py`](../../../daodan/core/commands.py), `dynamic/execution_cache.py`, [`observed_entries.py`](../../../daodan/core/observed_entries.py), [`daodan/core/boxes/commands.py`](../../../daodan/core/boxes/README.md) | Command precedence/persistence (in `.daodan` `commands` / `command_choice`), execution reuse/retry policy, observed UI entry extraction, and the `commands` black box (v5) | In `daodan/core/` |
 
 ## Mechanics
 
@@ -66,6 +66,6 @@ Plan every runnable test command and application start declared by the project. 
 
 ## Handoffs
 
-- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md), [Container & Egress](container-and-egress.md).
+- **Upstream:** [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md), [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md), [Container & Egress](../services/container-and-egress.md).
 - **Downstream:**
   - [08 · `assemble_graph`](08-assemble-graph.md) reports what a run left unobserved, the unexecuted files and the observed edges that contradict a proven one (`pipeline.RUNTIME_GAPS`), and attaches UI control observations to `graph.ready`.

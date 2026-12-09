@@ -1,7 +1,7 @@
-# Module 04 · `find_modules` — Module discovery
+# Step 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/modules/README.md`](README.md) · **Related:** [Build tool cards](../build-tools/README.md) · [`daodan.ui`](../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
 ## Responsibility
 
@@ -22,13 +22,13 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/premap/__init__.py`](../../daodan/core/premap/__init__.py) | Orchestrates the pre-map `SOURCES`, gates build-tool sources via `CatalogRouter` (`_chosen`), joins facts with `RANKS` precedence (`model > reader > scanner`), and records `conflicts` and `gaps` | Package in `daodan/core/` |
+| [`daodan/core/premap/__init__.py`](../../../daodan/core/premap/__init__.py) | Orchestrates the pre-map `SOURCES`, gates build-tool sources via `CatalogRouter` (`_chosen`), joins facts with `RANKS` precedence (`model > reader > scanner`), and records `conflicts` and `gaps` | Package in `daodan/core/` |
 | `daodan/core/premap/*.py` | Host readers and container model adapters for the build and command files | Package in `daodan/core/` |
-| [Native command listings](../../benchmarks/tool-coverage/REPORT.md) | GNU Make, autotools, Just, Mise, Task, npm, Nx, Lerna, Turborepo, Angular, tsc, tox, Compose, BuildKit, CMake, Meson, Bazel, sbt, Ant, Zig and Clojure CLI publish command nodes with their working folder and source. A Compose build and start can follow a module's Dockerfile and still run from the Compose folder. The command boxes fall back to available source readers when a listing is unavailable or partial. | Container |
-| [`daodan/core/modules.py`](../../daodan/core/modules.py), `module_derive.py`, `build_units.py`, [`module_taxonomy.py`](../../daodan/core/module_taxonomy.py) | Derives `modules.json` from build manifests (provenance `build`, status `confirmed`), optional `codebase-modules.json` (`declared`), and the proposals ledger (`proposed`, status `inferred`); syncs with `premap.json` (`sync_with_premap`). `module_taxonomy.py` owns the canonical boundary between product modules (`category="module"`) and support units (`category="support"`), their `kind`, `surfaces`, `runnable`, `MODULE_EDGE_KINDS`, and deterministic `unit_key` ([spec](../specs/2026-12-08-moduli-e-protocollo-daodan.md)) | In `daodan/core/` |
-| [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Merges Step 3 signs (`merge`) and attaches frameworks, libraries, resolved packages, configured services, and toolchains to each module (`derive`, `ensure`) | In `daodan/core/` |
-| [`daodan/core/ui_context.py`](../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../daodan/ui/README.md) | Builds a `ContextPacket` from the records of Steps 1 to 4 and hash-verified snippets of the project's files, and caches what the standalone `daodan.ui` detects in `ui.json` | `daodan.ui` standalone (no import from `daodan.core`); adapter in `daodan/core/` |
-| [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
+| [Native command listings](../../../benchmarks/tool-coverage/REPORT.md) | GNU Make, autotools, Just, Mise, Task, npm, Nx, Lerna, Turborepo, Angular, tsc, tox, Compose, BuildKit, CMake, Meson, Bazel, sbt, Ant, Zig and Clojure CLI publish command nodes with their working folder and source. A Compose build and start can follow a module's Dockerfile and still run from the Compose folder. The command boxes fall back to available source readers when a listing is unavailable or partial. | Container |
+| [`daodan/core/modules.py`](../../../daodan/core/modules.py), `module_derive.py`, `build_units.py`, [`module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) | Derives `modules.json` from build manifests (provenance `build`, status `confirmed`), optional `codebase-modules.json` (`declared`), and the proposals ledger (`proposed`, status `inferred`); syncs with `premap.json` (`sync_with_premap`). `module_taxonomy.py` owns the canonical boundary between product modules (`category="module"`) and support units (`category="support"`), their `kind`, `surfaces`, `runnable`, `MODULE_EDGE_KINDS`, and deterministic `unit_key` ([spec](../../specs/2026-12-08-moduli-e-protocollo-daodan.md)) | In `daodan/core/` |
+| [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | Merges Step 3 signs (`merge`) and attaches frameworks, libraries, resolved packages, configured services, and toolchains to each module (`derive`, `ensure`) | In `daodan/core/` |
+| [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | Builds a `ContextPacket` from the records of Steps 1 to 4 and hash-verified snippets of the project's files, and caches what the standalone `daodan.ui` detects in `ui.json` | `daodan.ui` standalone (no import from `daodan.core`); adapter in `daodan/core/` |
+| [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
 
 ## Mechanics
 
@@ -51,10 +51,10 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 ### The `ui.json` record
 
-`ui.json` is the fourth output of the step (`FindModules.OUTPUTS`). It holds what [`daodan.ui`](../../daodan/ui/README.md) detects of the project's user interfaces (`targets`: technology, kind, surface, root, optional start command), with `state`, `stack`, `gaps` and `inputs_digest`, from a `ContextPacket` of Steps 1–4 records and hash-verified file snippets (nothing executes).
+`ui.json` is the fourth output of the step (`FindModules.OUTPUTS`). It holds what [`daodan.ui`](../../../daodan/ui/README.md) detects of the project's user interfaces (`targets`: technology, kind, surface, root, optional start command), with `state`, `stack`, `gaps` and `inputs_digest`, from a `ContextPacket` of Steps 1–4 records and hash-verified file snippets (nothing executes).
 
 - **Default:** no model is pinned (`ui_runtime.GGUF_ASSET` is `None`), so `ui.json` is a `stub` with no targets and the gap `ui_model_unavailable`.
-- **When configured:** runs on `DAODAN_UI_MODEL_URL` (OpenAI-compatible loopback server) or managed `llama-server` (`DAODAN_UI_GGUF_PATH` / `DAODAN_UI_GGUF_URL` + SHA-256). A failing runtime gives `stub` + `ui_runtime_error`. Model guards, provenance and unmasked-packet gaps are in [AI touchpoints](ai-touchpoints.md#ui-detection-model).
+- **When configured:** runs on `DAODAN_UI_MODEL_URL` (OpenAI-compatible loopback server) or managed `llama-server` (`DAODAN_UI_GGUF_PATH` / `DAODAN_UI_GGUF_URL` + SHA-256). A failing runtime gives `stub` + `ui_runtime_error`. Model guards, provenance and unmasked-packet gaps are in [AI touchpoints](../services/ai-touchpoints.md#ui-detection-model).
 - **Readers:** `pipeline.plan`, `dynamic` (validated targets become un-preselected start proposals via `ui_context.merge_proposed_starts`), and `visual`.
 
 ## Explicit gaps and edge cases
@@ -70,7 +70,7 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 ## Handoffs
 
-- **Upstream:** [01 · `list_files`](01-list-files.md), [03 · `recognize_stack`](03-recognize-stack.md), [Pipeline orchestration](pipeline-orchestration.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md), [03 · `recognize_stack`](03-recognize-stack.md), [Pipeline orchestration](../services/pipeline-orchestration.md).
 - **Downstream:**
   - [05 · `find_entry_points`](05-find-entry-points.md) reads `premap.json` for toolchains, declared `packages`, and the restores it refused (`preparation.refusals`).
   - [06 · `link_calls`](06-link-calls.md) reads `premap.json` for build units (the builds that give a compilation database among them), JDKs, and Dockerfile build stages.

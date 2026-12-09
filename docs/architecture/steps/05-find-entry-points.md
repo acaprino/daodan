@@ -1,7 +1,7 @@
-# Module 05 · `find_entry_points` — Entry points
+# Step 05 · `find_entry_points` — Entry points
 
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -24,12 +24,12 @@ Today the step runs the framework introspectors and Noir, and binds the routes o
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/entry_points/__init__.py`](../../daodan/core/entry_points/__init__.py) | Orchestrates `SOURCES`, gates framework adapters via `CatalogRouter` (`_chosen` against `registry_build.READERS`), runs via `premap` runner machinery, and writes `entry-points.json` | Package in `daodan/core/` |
+| [`daodan/core/entry_points/__init__.py`](../../../daodan/core/entry_points/__init__.py) | Orchestrates `SOURCES`, gates framework adapters via `CatalogRouter` (`_chosen` against `registry_build.READERS`), runs via `premap` runner machinery, and writes `entry-points.json` | Package in `daodan/core/` |
 | `daodan/core/entry_points/nextjs.py`, `react_router.py`, `nuxt.py`, `sveltekit.py` | Route/page introspectors (`FRAMEWORK_SOURCES`): `next typegen`, `react-router routes --json` / `remix routes --json`, `nuxt prepare` + `@nuxt/kit`, `svelte-kit sync` | Package in `daodan/core/` |
 | `daodan/core/entry_points/angular.py`, `astro.py` | Template compiler introspectors (`TEMPLATE_SOURCES`): Angular `parseTemplate` + template type checker, Astro `@astrojs/compiler` | Package in `daodan/core/` |
 | `daodan/core/entry_points/noir.py` | Universal backend route scanner (OWASP Noir `1.5.0` in the container, `noir scan /work -f json --no-log`; reads backend routes without executing the app) | Package in `daodan/core/` |
-| [`daodan/core/binder.py`](../../daodan/core/binder.py) | Deterministic binder (`bind`) linking discovered entries to exact Step 2 snapshot functions | In `daodan/core/` |
-| [`daodan/core/entries.py`](../../daodan/core/entries.py) + `daodan/data/entry-queries.json` | Host-side tree-sitter entry readers (`ARGUMENT`, `ATTRIBUTE`, `DECORATOR`, plus the `RESIDUAL` net on links) driven by grammar queries in `entry-queries.json`; the `MANIFEST` rows come from the pre-map (`entry_points/flow_entries.py`: Cargo bins, `project.*` entry points, workflow triggers, Compose services). The step's sources use this module only as a library (queries and parsing helpers); its readers run when the links are made | In `daodan/core/` + data |
+| [`daodan/core/binder.py`](../../../daodan/core/binder.py) | Deterministic binder (`bind`) linking discovered entries to exact Step 2 snapshot functions | In `daodan/core/` |
+| [`daodan/core/entries.py`](../../../daodan/core/entries.py) + `daodan/data/entry-queries.json` | Host-side tree-sitter entry readers (`ARGUMENT`, `ATTRIBUTE`, `DECORATOR`, plus the `RESIDUAL` net on links) driven by grammar queries in `entry-queries.json`; the `MANIFEST` rows come from the pre-map (`entry_points/flow_entries.py`: Cargo bins, `project.*` entry points, workflow triggers, Compose services). The step's sources use this module only as a library (queries and parsing helpers); its readers run when the links are made | In `daodan/core/` + data |
 | `daodan/core/entry_points/express.py` | Host tree reader of Express and Hono (`SECTIONS`), listed in `TREE_SOURCES`: that tuple only names its readers for `one_entry` and for the rules; no step calls `express.rows()`. The comment beside it gives the reason (Noir bound more routes on the measured corpus: 842 against 342 on Express, 103 against 47 on Hono; the benchmark READMEs it cites are not in the repository) | Package in `daodan/core/` (not run) |
 | `daodan/core/entry_points/django_app.py`, `fastapi_app.py`, `flask_app.py` with their container scripts `django_routes.py`, `fastapi_routes.py`, `flask_routes.py` and `python_script.py` | Imported by nothing outside `tests/` (the tests and the benchmark plans of `tests/fixtures/benchmarks/`); `container_runner.TOOLS` still has a `flask` entry that unpacks `flask_routes.py`, for commands only `flask_app.py` makes. On the measured applications Noir gave the same routes (`daodan/core/pipeline_tree.py`: «Sulle app misurate Noir dava lo stesso»). The contract decides that Django, FastAPI and Flask have no dedicated source (routes come from Noir and the tree-sitter queries) | Package in `daodan/core/` (unwired) |
 
@@ -64,7 +64,7 @@ The contract gives `find_entry_points` «routes, pages and events, each bound to
 
 ## Handoffs
 
-- **Upstream:** [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md), [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](pipeline-orchestration.md).
+- **Upstream:** [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md), [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](../services/pipeline-orchestration.md).
 - **Downstream:**
   - [07 · `run_and_observe`](07-run-and-observe.md) knows which pages/routes exist to explore.
   - [08 · `assemble_graph`](08-assemble-graph.md) joins Step 6's HTTP client calls against Step 5's bound routes (`flows.cached_links`).

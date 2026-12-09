@@ -3,8 +3,8 @@
 Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot write`): eight separate modules run in sequence to turn raw files into a verifiable code graph (`.daodan`).
 
 - Interactive simulator: [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) · Tool & version tree: [`docs/pipeline/`](pipeline/index.html)
-- Module technical specs: [`docs/modules/README.md`](modules/README.md) · Build-tool cards: [`docs/build-tools/README.md`](build-tools/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
-- The algorithms behind every traversal, metric and tree walk, by name: [Graph algorithms](modules/README.md#graph-algorithms) · [Syntax tree walks](modules/README.md#syntax-tree-walks)
+- Architecture technical index: [`docs/architecture/README.md`](architecture/README.md) · Build-tool cards: [`docs/build-tools/README.md`](build-tools/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
+- The algorithms behind every traversal, metric and tree walk, by name: [Graph algorithms](architecture/README.md#graph-algorithms) · [Syntax tree walks](architecture/README.md#syntax-tree-walks)
 
 ---
 
@@ -79,14 +79,14 @@ flowchart TD
 
 | Step | ID | Question answered | Runs project code | Output | Module spec |
 |---|---|---|---|---|---|
-| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in a staged store (Step 2 publishes them in `manifest.sqlite`) | [01 · File inventory](modules/01-list-files.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
-| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` (then `retrieval.sqlite`, built by the caller) | [02 · Code reader](modules/02-read-code.md) |
-| 3/8 | `recognize_stack` | Which build tools, frameworks, libraries, and services are declared? | No (host, pinned Node) | `stack.json` | [03 · Stack recognition](modules/03-recognize-stack.md) |
-| 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](modules/04-find-modules.md) |
-| 5/8 | `find_entry_points` | Where do HTTP requests and UI actions enter, and into which function? | Container | `entry-points.json` | [05 · Entry points](modules/05-find-entry-points.md) |
-| 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite`, `engine-report.json` | [06 · Call resolution](modules/06-link-calls.md) |
-| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic observation](modules/07-run-and-observe.md) |
-| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Module edges in `modules.json`, the gap ledger and `graph.ready` (the links stay in the cache `flow-links.json`) | [08 · Graph assembly](modules/08-assemble-graph.md) |
+| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in a staged store (Step 2 publishes them in `manifest.sqlite`) | [01 · File inventory](architecture/steps/01-list-files.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
+| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` (then `retrieval.sqlite`, built by the caller) | [02 · Code reader](architecture/steps/02-read-code.md) |
+| 3/8 | `recognize_stack` | Which build tools, frameworks, libraries, and services are declared? | No (host, pinned Node) | `stack.json` | [03 · Stack recognition](architecture/steps/03-recognize-stack.md) |
+| 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](architecture/steps/04-find-modules.md) |
+| 5/8 | `find_entry_points` | Where do HTTP requests and UI actions enter, and into which function? | Container | `entry-points.json` | [05 · Entry points](architecture/steps/05-find-entry-points.md) |
+| 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite`, `engine-report.json` | [06 · Call resolution](architecture/steps/06-link-calls.md) |
+| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic observation](architecture/steps/07-run-and-observe.md) |
+| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Module edges in `modules.json`, the gap ledger and `graph.ready` (the links stay in the cache `flow-links.json`) | [08 · Graph assembly](architecture/steps/08-assemble-graph.md) |
 
 ---
 
@@ -112,7 +112,7 @@ shop/
 You just pointed Daodan at `shop/`, and nothing is indexed yet. Every later module needs one clean file list with known languages, no secrets, and no `node_modules/` noise.
 
 - **Input:** Local target folder (`shop/`).
-- **Module:** [01 · `list_files`](modules/01-list-files.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md) + [`daodan.secrets`](../daodan/secrets/README.md). Runs on the host without executing project code.
+- **Module:** [01 · `list_files`](architecture/steps/01-list-files.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md) + [`daodan.secrets`](../daodan/secrets/README.md). Runs on the host without executing project code.
 - **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus the header's `excluded` (a list of `{path, why}`) and `unread` (a count by Linguist name), in a staged SQLite store beside the snapshot (`reading: "not-started"`). Step 2 copies them into `manifest.sqlite`.
 - **On failure:** Stops the run.
 
@@ -138,7 +138,7 @@ In `shop/`:
 Step 1 produced the clean file list and language tags. Later steps need exact function spans, imports, and call sites extracted from syntax trees without running code.
 
 - **Input:** Step 1 file inventory.
-- **Module:** [02 · `read_code`](modules/02-read-code.md) (`snapshot.py`, `languages/`, `resolution.py`, `retrieval.py`). Runs on the host without executing project code.
+- **Module:** [02 · `read_code`](architecture/steps/02-read-code.md) (`snapshot.py`, `languages/`, `resolution.py`, `retrieval.py`). Runs on the host without executing project code.
 - **Output:** Atomic `manifest.sqlite` (symbols, digests, imports, call sites, parse coverage); the caller then builds the BM25 search index `retrieval.sqlite` beside it (`retrieval.ensure_index`).
 - **On failure:** Stops the run (any prior snapshot stays intact); one file that fails to parse is only that file's `parse-error`, and a search index that fails is its caller's to report: the published snapshot stays.
 
@@ -164,7 +164,7 @@ In `shop/`:
 Files and syntax trees are saved, while the ecosystems `shop/` uses are still unknown. Steps 4 and 5 must know which build tools and frameworks exist before launching any container tool.
 
 - **Input:** Step 1 file inventory and exclusion perimeter.
-- **Module:** [03 · `recognize_stack`](modules/03-recognize-stack.md) (`stack_recognition.py`, `stack_analyser.py`, `registry_hosts.py`, `service-registry.json`). Runs on the host on Daodan's pinned Node (`v22.23.4`) without executing project code.
+- **Module:** [03 · `recognize_stack`](architecture/steps/03-recognize-stack.md) (`stack_recognition.py`, `stack_analyser.py`, `registry_hosts.py`, `service-registry.json`). Runs on the host on Daodan's pinned Node (`v22.23.4`) without executing project code.
 - **Output:** `stack.json` (`found` technologies with file and line evidence signs, plus the `tools` build-tool list).
 - **On failure:** Logs `checker_failed` with a remedy and continues.
 
@@ -187,7 +187,7 @@ In `shop/`:
 
 Steps 1–3 identified the project's languages, build tools, and frameworks without running project code. From those records, Daodan composes the exact adapter subgraph for Steps 4–7 instead of running every tool it owns.
 
-- **Module:** [Pipeline orchestration](modules/pipeline-orchestration.md) (`daodan/core/router.py`, `daodan/core/pipeline/plan.py`, `daodan/core/pipeline/__init__.py`).
+- **Module:** [Pipeline orchestration](architecture/services/pipeline-orchestration.md) (`daodan/core/router.py`, `daodan/core/pipeline/plan.py`, `daodan/core/pipeline/__init__.py`).
 
 ```mermaid
 flowchart LR
@@ -226,7 +226,7 @@ Subgraph composed for `shop/`:
 `CatalogRouter` selected the matching build adapters for `shop/`. Steps 5–7 need workspace boundaries, toolchains, restored packages, and runnable test and start commands.
 
 - **Input:** Step 1 inventory and Step 3 `stack.json`.
-- **Module:** [04 · `find_modules`](modules/04-find-modules.md) (`daodan/core/premap/`, `modules.py`, `technologies.py`). Runs host readers first, then build tools inside the container.
+- **Module:** [04 · `find_modules`](architecture/steps/04-find-modules.md) (`daodan/core/premap/`, `modules.py`, `technologies.py`). Runs host readers first, then build tools inside the container.
 - **Output:** `premap.json` (units, toolchains, package graphs, commands, profiles, CI services), `modules.json` (module structure), `technologies.json` (per-module stack), and `ui.json` (cached UI classification by `daodan.ui`: a stub with the gap `ui_model_unavailable` until a model is configured).
 - **On failure:** Stops if the module graph or the pre-map fails; logs and continues if `technologies.json` or `ui.json` fails.
 
@@ -252,7 +252,7 @@ In `shop/`:
 Modules, toolchains, and snapshot functions are in place. Next, Daodan finds where external requests or clicks enter the code and binds each entry to a snapshot function.
 
 - **Input:** Step 1 inventory, Step 2 snapshot, Step 3 `stack.json`, and Step 4 `premap.json`.
-- **Module:** [05 · `find_entry_points`](modules/05-find-entry-points.md) (`daodan/core/entry_points/`, `binder.py`; `entries.py` reads the trees later, when the links are made). Runs framework tools and Noir inside the container.
+- **Module:** [05 · `find_entry_points`](architecture/steps/05-find-entry-points.md) (`daodan/core/entry_points/`, `binder.py`; `entries.py` reads the trees later, when the links are made). Runs framework tools and Noir inside the container.
 - **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, `bound` symbol links, `gaps`).
 - **On failure:** Logs the cause and continues (Step 6 does not need routes).
 
@@ -277,7 +277,7 @@ In `shop/`:
 Step 2 recorded syntax call sites and Step 4 mapped build units and toolchains, but overloaded and cross-file typed calls remain unlinked. Official SCIP compilers resolve exact call targets to produce a proven static call graph.
 
 - **Input:** Step 2 full snapshot and Step 4 `premap.json`.
-- **Module:** [06 · `link_calls`](modules/06-link-calls.md) (`daodan/core/indexers/`, `engine_pass.py`, `code_graph.py`, `edge_view.py`). Runs build-backed indexers inside the container, and `stylesheet` plus Linux/macOS `scip-python` on the host (the project's own Tailwind only in the container).
+- **Module:** [06 · `link_calls`](architecture/steps/06-link-calls.md) (`daodan/core/indexers/`, `engine_pass.py`, `code_graph.py`, `edge_view.py`). Runs all 9 analyzers (including `scip-python` via `python_prep.py` and `stylesheet`) exclusively inside Daodan's container via `SandboxSession`, never on the host.
 - **Output:** `engine-edges.sqlite` and `engine-report.json` (proven `confirmed` edges, `uncertain` candidates, `externals`, typed `holes`).
 - **On failure:** Failure in one stage leaves other languages intact; an OOM halts heavier remaining stages and keeps lighter completed ones.
 
@@ -286,8 +286,8 @@ Step 2 recorded syntax call sites and Step 4 mapped build units and toolchains, 
 | Substep | Where | What it does |
 |---|---|---|
 | **6.1 · Order stages by RAM** | Host | Checks that Step 2 parsed files, skips fresh analyzers, and sorts languages from lightest to heaviest RAM (CSS 1.5 GiB up to Rust 8 GiB). |
-| **6.2 · Prepare environments** | Container / Host | Restores packages and compiler inputs per language (wheels-only Python venvs, lockfile + `@types`/Volar, CSS compilers, or build-tool restores). |
-| **6.3 · Run compiler indexers** | Container / Host | Runs each SCIP indexer (or CSS graph) in its own process with memory guards; an OOM stops heavier stages while keeping completed ones. |
+| **6.2 · Prepare environments** | Container | Restores packages and compiler inputs per language inside the container (wheels-only Python venvs via `python_prep.py`, lockfile + `@types`/Volar, CSS compilers, or build-tool restores). |
+| **6.3 · Run compiler indexers** | Container | Runs each SCIP indexer (or CSS graph) inside `SandboxSession` with memory guards; an OOM stops heavier stages while keeping completed ones. |
 | **6.4 · Walk symbols & diagnose** | Host / Container | Follows every Step 2 call site to a project function, an external symbol (its package in `externals`), a project value, or a dead end, which is a typed hole (`call-result`, `element`, `super-call`, `computed-callee`, …); an adapter may mark an edge `uncertain`, and type checkers give the cause of unbound calls. |
 | **6.5 · Check coverage & save** | Host | Verifies `sites = answered + holes` per language (a violation fails the stage) and writes `engine-edges.sqlite` and `engine-report.json`. |
 
@@ -302,7 +302,7 @@ In `shop/`:
 The static call graph is complete, while dynamic dispatch holes and runtime-wired UI buttons remain unproven. Running declared tests and pressing live app controls inside a container records what executes at runtime.
 
 - **Input:** Step 2 snapshot, Step 4 `premap.json`, Step 6 `engine-edges.sqlite`, and the `run_commands` setting (`none` by default, `preselected`, or `chosen`).
-- **Module:** [07 · `run_and_observe`](modules/07-run-and-observe.md) (`daodan/core/dynamic/`, `daodan/core/boxes/`, `commands.py`). Always runs project code inside the container.
+- **Module:** [07 · `run_and_observe`](architecture/steps/07-run-and-observe.md) (`daodan/core/dynamic/`, `daodan/core/boxes/`, `commands.py`). Always runs project code inside the container.
 - **Output:** `commands-box.json` and `dynamic-runs/offered.json` (always); observed edges in `engine-edges.sqlite`, `dynamic-runs/stages/stages.json`, and `observed-controls.json` (when enabled).
 - **On failure (or when off):** Ends as `step.skipped` or logs the gap; the static graph stays intact.
 
@@ -328,7 +328,7 @@ In `shop/`:
 The snapshot, modules, routes, compiler edges, and optional runtime edges are all on disk. One final host pass joins cross-module and HTTP edges, audits every blind spot, and marks the graph ready.
 
 - **Input:** Snapshot, `modules.json`, `entry-points.json`, `engine-edges.sqlite`, and Step 7 results.
-- **Module:** [08 · `assemble_graph`](modules/08-assemble-graph.md) (`AssembleGraph` in `pipeline/__init__.py`, `modules.ensure_graph`, `flows.py`, `http_wrappers.py`). Runs on the host without executing project code.
+- **Module:** [08 · `assemble_graph`](architecture/steps/08-assemble-graph.md) (`AssembleGraph` in `pipeline/__init__.py`, `modules.ensure_graph`, `flows.py`, `http_wrappers.py`). Runs on the host without executing project code.
 - **Output:** Inter-module `imports`, `calls` and `uses` edges in `modules.json`, the counts of the static HTTP-to-route links (the links themselves stay in the cache `flow-links.json`), the gap ledger, and the `graph.ready` event.
 - **On failure:** Stops the run (sub-report errors are logged individually without discarding the graph).
 
@@ -349,16 +349,16 @@ In `shop/`:
 
 ## Container isolation, firewall, and post-pipeline use
 
-Steps 4–7 copy perimeter files, as a tar, into a disposable container ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). The engine is always and only Daodan's Kiri, never the user's Docker or Podman, by the owner's decision of 7 December 2026 ([`architettura.md`](specs/architettura.md), «Servizi comuni»). On Windows it is Kiri in a WSL 2 distribution of its own; on Linux as root it is Kiri in isolated namespaces of its own (`kiri_linux`, with `pivot_root`, a `daemon` cgroup leaf, and AppArmor/SELinux hosts kept as a gap until measured); on non-root Linux (`NO_KIRI_LINUX_USER`) and macOS (`NO_KIRI_HERE`) every step that runs the project's code ends in a gap until Kiri runs there. The internal network admits only Kiri 0.3.0 or later. Every phase that runs the project's code sits on an `--internal` network whose only way out is `egress_proxy`; image pulls go through the engine, outside the proxy.
+Steps 4–7 copy perimeter files, as a tar, into a disposable container ([Container & Egress](architecture/services/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). The engine is always and only Daodan's Kiri, never the user's Docker or Podman, by the owner's decision of 7 December 2026 ([`architettura.md`](specs/architettura.md), «Servizi comuni»). On Windows it is Kiri in a WSL 2 distribution of its own; on Linux as root it is Kiri in isolated namespaces of its own (`kiri_linux`, with `pivot_root`, a `daemon` cgroup leaf, and AppArmor/SELinux hosts kept as a gap until measured); on non-root Linux (`NO_KIRI_LINUX_USER`) and macOS (`NO_KIRI_HERE`) every step that runs the project's code ends in a gap until Kiri runs there. The internal network admits only Kiri 0.3.0 or later. Every phase that runs the project's code sits on an `--internal` network whose only way out is `egress_proxy`; image pulls go through the engine, outside the proxy.
 
-The proxy opens port 443 to the registries of `package-managers.json` and to hosts a person approved in the App's Requests drawer; under MCP or CLI an unapproved host is refused. It does not inspect traffic inside an open tunnel. Untracked `.env` files never enter the container; tracked ones do, with their real values, which Daodan reads in a `--network none` container to mask them in what the run keeps ([Secrets & Masking](modules/secrets-and-masking.md)). Secretlint masks the prompts Daodan sends to a model engine, for the formats it recognises ([AI touchpoints](modules/ai-touchpoints.md)).
+The proxy opens port 443 to the registries of `package-managers.json` and to hosts a person approved in the App's Requests drawer; under MCP or CLI an unapproved host is refused. It does not inspect traffic inside an open tunnel. Untracked `.env` files never enter the container; tracked non-example `.env` files are read inside a `--network none` container to mask kept outputs and rewritten to placeholders in `/work` (`_named_copy`) before project code starts ([Secrets & Masking](architecture/services/secrets-and-masking.md)). Secretlint masks the prompts Daodan sends to a model engine, for the formats it recognises ([AI touchpoints](architecture/services/ai-touchpoints.md)).
 
-After `graph.ready` ([08 · `assemble_graph`](modules/08-assemble-graph.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools, the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
+After `graph.ready` ([08 · `assemble_graph`](architecture/steps/08-assemble-graph.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools, the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
 
 ---
 
 ## Where to go next
 
-1. Inspect any single module's contract and edge cases in [`docs/modules/README.md`](modules/README.md), or any build tool's support level in [`docs/build-tools/README.md`](build-tools/README.md).
+1. Inspect any single step or cross-cutting service contract in [`docs/architecture/README.md`](architecture/README.md), or any build tool's support level in [`docs/build-tools/README.md`](build-tools/README.md).
 2. Open [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) to run a simulated analysis interactively.
 3. Browse every language reader, build adapter, SCIP version, and observer in [`docs/pipeline/`](pipeline/index.html).

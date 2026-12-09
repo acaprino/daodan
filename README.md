@@ -30,18 +30,18 @@ flowchart LR
 
 | Id | What it does | Runs project code | In the code today | Module spec |
 |---|---|---|---|---|
-| 1. `list_files` | Walks the perimeter, which leaves out what Git ignores, dot folders (except those the stack tool reads, such as `.github`), dependency and build folders, and links: path, size, hash, language | No | `file_inventory.write`, before the pipeline | [01 · File inventory](docs/modules/01-list-files.md) · [`daodan.formats`](daodan/formats/README.md) · [`daodan.secrets`](daodan/secrets/README.md) |
-| 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [02 · Code reader](docs/modules/02-read-code.md) |
-| 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [03 · Stack recognition](docs/modules/03-recognize-stack.md) |
-| 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [04 · Module discovery](docs/modules/04-find-modules.md) |
-| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.ensure` and `entry_points.bound`) | [05 · Entry points](docs/modules/05-find-entry-points.md) |
-| 6. `link_calls` | Resolves calls to their targets | Only inside the container | Step `LinkCalls` (`resolve_edges.run_pass`) | [06 · Call resolution](docs/modules/06-link-calls.md) |
-| 7. `run_and_observe` | On request (`run_commands`, off by default): runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [07 · Dynamic observation](docs/modules/07-run-and-observe.md) |
-| 8. `assemble_graph` | Derives edges between modules, links HTTP calls to routes, and reports gaps | No | Step `AssembleGraph` (`modules.ensure_graph`, `flows.cached_links`) | [08 · Graph assembly](docs/modules/08-assemble-graph.md) |
+| 1. `list_files` | Walks the perimeter, which leaves out what Git ignores, dot folders (except those the stack tool reads, such as `.github`), dependency and build folders, and links: path, size, hash, language | No | `file_inventory.write`, before the pipeline | [01 · File inventory](docs/architecture/steps/01-list-files.md) · [`daodan.formats`](daodan/formats/README.md) · [`daodan.secrets`](daodan/secrets/README.md) |
+| 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [02 · Code reader](docs/architecture/steps/02-read-code.md) |
+| 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [03 · Stack recognition](docs/architecture/steps/03-recognize-stack.md) |
+| 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [04 · Module discovery](docs/architecture/steps/04-find-modules.md) |
+| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.ensure` and `entry_points.bound`) | [05 · Entry points](docs/architecture/steps/05-find-entry-points.md) |
+| 6. `link_calls` | Resolves calls to their targets | Only inside the container | Step `LinkCalls` (`resolve_edges.run_pass`) | [06 · Call resolution](docs/architecture/steps/06-link-calls.md) |
+| 7. `run_and_observe` | On request (`run_commands`, off by default): runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [07 · Dynamic observation](docs/architecture/steps/07-run-and-observe.md) |
+| 8. `assemble_graph` | Derives edges between modules, links HTTP calls to routes, and reports gaps | No | Step `AssembleGraph` (`modules.ensure_graph`, `flows.cached_links`) | [08 · Graph assembly](docs/architecture/steps/08-assemble-graph.md) |
 
-The plan is not a step: it is the function `plan` of `pipeline.plan` (`daodan/core/pipeline/plan.py`), which, together with `CatalogRouter` (`daodan/core/router.py`), composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Pipeline orchestration](docs/modules/pipeline-orchestration.md)).
+The plan is not a step: it is the function `plan` of `pipeline.plan` (`daodan/core/pipeline/plan.py`), which, together with `CatalogRouter` (`daodan/core/router.py`), composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Pipeline orchestration](docs/architecture/services/pipeline-orchestration.md)).
 
-For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The pipeline stages, tools and examples](docs/plugins/codebase-map.md#pipeline).
+For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Architecture Technical Index](docs/architecture/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The pipeline stages, tools and examples](docs/plugins/codebase-map.md#pipeline).
 
 ## How Daodan identifies the stack
 
@@ -158,7 +158,7 @@ workflow runs them with the tests. The release builds the pages again, checks th
 
 ## Documentation
 
-- **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Analysis Modules Technical Index](docs/modules/README.md)** · [Pipeline orchestration](docs/modules/pipeline-orchestration.md) · [Container & Egress](docs/modules/container-and-egress.md) ([`egress_proxy` spec](docs/specs/egress-proxy.md)) · [Secrets & Masking](docs/modules/secrets-and-masking.md) · [AI touchpoints](docs/modules/ai-touchpoints.md) · [`daodan.formats`](daodan/formats/README.md)
+- **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Architecture Technical Index](docs/architecture/README.md)** · [Pipeline orchestration](docs/architecture/services/pipeline-orchestration.md) · [Container & Egress](docs/architecture/services/container-and-egress.md) ([`egress_proxy` spec](docs/specs/egress-proxy.md)) · [Secrets & Masking](docs/architecture/services/secrets-and-masking.md) · [AI touchpoints](docs/architecture/services/ai-touchpoints.md) · [`daodan.formats`](daodan/formats/README.md)
 - [The architecture contract (the 8-step pipeline, tools, surfaces and plan)](docs/specs/architettura.md), [the active refactoring plan (T0–T3)](docs/plans/refactoring.md), and [the deferred backlog & retired approaches](docs/backlog.md); the specs and plans before them are in git's history, at commit `614c940`
 - [Codebase Map reference](docs/plugins/codebase-map.md)
 - [The black boxes of the analysis: a fixed input and output, any model behind it](daodan/core/boxes/README.md)

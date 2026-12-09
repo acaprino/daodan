@@ -1,7 +1,7 @@
-# Module 08 · `assemble_graph` — Graph assembly
+# Step 08 · `assemble_graph` — Graph assembly
 
 > **Pipeline position:** Step 8 (`assemble_graph`, final step inside `pipeline.STEPS`; followed by post-pipeline `.daodan` persistence and views)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -22,13 +22,13 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) | `AssembleGraph` (`run`, `routes`, `observed`, `APART`), plus `pipeline.runtime()` runtime coverage aggregator | In `daodan/core/` |
-| [`daodan/core/modules.py`](../../daodan/core/modules.py) | `ensure_graph`: computes inter-module `imports`, `calls`, and `uses` edges from snapshot symbols and proven call edges | In `daodan/core/` |
-| [`daodan/core/flows.py`](../../daodan/core/flows.py), [`http_wrappers.py`](../../daodan/core/http_wrappers.py), [`link_types.py`](../../daodan/core/link_types.py), [`link_strategies.py`](../../daodan/core/link_strategies.py), [`profile_flows.py`](../../daodan/core/profile_flows.py) | Static HTTP-call-to-route joining (`link_facts`, cached by `cached_links` in `flow-links.json`, schema `flows.LINKS_SCHEMA`), compiler-proven HTTP wrapper detection, REST path schema matching, and rule-based flow tracing (`daodan/flow-rules/v1`): a breadth-first search from each entry handler to the stores it reads or writes, judged edge by edge (`flows._bfs_trace`, `flow_paths._bfs_steps`; see [Graph algorithms](README.md#graph-algorithms)) | In `daodan/core/` |
+| [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | `AssembleGraph` (`run`, `routes`, `observed`, `APART`), plus `pipeline.runtime()` runtime coverage aggregator | In `daodan/core/` |
+| [`daodan/core/modules.py`](../../../daodan/core/modules.py) | `ensure_graph`: computes inter-module `imports`, `calls`, and `uses` edges from snapshot symbols and proven call edges | In `daodan/core/` |
+| [`daodan/core/flows.py`](../../../daodan/core/flows.py), [`http_wrappers.py`](../../../daodan/core/http_wrappers.py), [`link_types.py`](../../../daodan/core/link_types.py), [`link_strategies.py`](../../../daodan/core/link_strategies.py), [`profile_flows.py`](../../../daodan/core/profile_flows.py) | Static HTTP-call-to-route joining (`link_facts`, cached by `cached_links` in `flow-links.json`, schema `flows.LINKS_SCHEMA`), compiler-proven HTTP wrapper detection, REST path schema matching, and rule-based flow tracing (`daodan/flow-rules/v1`): a breadth-first search from each entry handler to the stores it reads or writes, judged edge by edge (`flows._bfs_trace`, `flow_paths._bfs_steps`; see [Graph algorithms](../README.md#graph-algorithms)) | In `daodan/core/` |
 | `daodan/data/http-clients.json` | Table of known HTTP client functions as each language's indexer names them (today `fetch` for JavaScript and TypeScript, `requests` for Python); loaded by `http_wrappers.CLIENTS`, so the link code names no client | Data catalog |
-| [`daodan/core/node_model.py`](../../daodan/core/node_model.py), [`visual.py`](../../daodan/core/visual.py), [`app_view.py`](../../daodan/core/app_view.py), [`system_levels.py`](../../daodan/core/system_levels.py) | Unified node taxonomy (24 closed `SPECIES`, 5 derived `natures`: `persone`, `logico`, `dati`, `codice`, `fisico`), technology nodes (`group:technologies`), optional `runnable-box.json` classification overlay (`visual.build_envelope`), and on-demand drill-down view projection | In `daodan/core/` |
-| [`daodan/core/project_file.py`](../../daodan/core/project_file.py), [`project_schema.sql`](../../daodan/core/project_schema.sql) | Strict SQLite `.daodan` project file (`application_id = 0x44414F44`, `user_version = 1`): versioned revisions, stable object ID reconciliation across renames, manual edits, 3-way conflict tracking, saved network answers, and commands | In `daodan/core/` |
-| [`daodan/core/card_store.py`](../../daodan/core/card_store.py), [`engines.py`](../../daodan/core/engines.py) | Post-pipeline semantic cards (`cards.sqlite`, digest-checked freshness: `fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan`, `uncovered`) and LLM adapter | In `daodan/core/` |
+| [`daodan/core/node_model.py`](../../../daodan/core/node_model.py), [`visual.py`](../../../daodan/core/visual.py), [`app_view.py`](../../../daodan/core/app_view.py), [`system_levels.py`](../../../daodan/core/system_levels.py) | Unified node taxonomy (24 closed `SPECIES`, 5 derived `natures`: `persone`, `logico`, `dati`, `codice`, `fisico`), technology nodes (`group:technologies`), optional `runnable-box.json` classification overlay (`visual.build_envelope`), and on-demand drill-down view projection | In `daodan/core/` |
+| [`daodan/core/project_file.py`](../../../daodan/core/project_file.py), [`project_schema.sql`](../../../daodan/core/project_schema.sql) | Strict SQLite `.daodan` project file (`application_id = 0x44414F44`, `user_version = 1`): versioned revisions, stable object ID reconciliation across renames, manual edits, 3-way conflict tracking, saved network answers, and commands | In `daodan/core/` |
+| [`daodan/core/card_store.py`](../../../daodan/core/card_store.py), [`engines.py`](../../../daodan/core/engines.py) | Post-pipeline semantic cards (`cards.sqlite`, digest-checked freshness: `fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan`, `uncovered`) and LLM adapter | In `daodan/core/` |
 
 ## Mechanics
 
@@ -54,13 +54,13 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 ## Explicit gaps and edge cases
 
 - **Implemented today:** inter-module `imports`/`calls`/`uses` derivation, static HTTP route joining (`http-clients.json` + `http_wrappers.py`), full runtime/coverage/seam gap reporting, node model (`node_model.py`), technology nodes (`visual.py`), and `.daodan` versioned storage (`project_file.py`).
-- **Still evolving (tracked in [`docs/specs/architettura.md`](../specs/architettura.md) and [`docs/plans/refactoring.md`](../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
+- **Still evolving (tracked in [`docs/specs/architettura.md`](../../specs/architettura.md) and [`docs/plans/refactoring.md`](../../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
 
 ## Contract departures
 
 - **The step has no file of its own.** The join the contract gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json` as a cache any reader can write first (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it, and its verdict goes into `engine-report.json`, the report of `link_calls`. The cache key (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which `link_facts` calls, so a change there does not invalidate the cache.
-- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../specs/architettura.md), «Chiamate HTTP e punti di connessione»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
-- **Model-written rules participate in the route union.** `AssembleGraph.routes` loads `flow-rules.json` when present (see [AI touchpoints](ai-touchpoints.md#recorded-link-rules-in-the-route-union)), whereas `pipeline/__init__.py`'s docstring states it counts routes «with no rule of the model».
+- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../../specs/architettura.md), «Chiamate HTTP e punti di connessione»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
+- **Model-written rules participate in the route union.** `AssembleGraph.routes` loads `flow-rules.json` when present (see [AI touchpoints](../services/ai-touchpoints.md#recorded-link-rules-in-the-route-union)), whereas `pipeline/__init__.py`'s docstring states it counts routes «with no rule of the model».
 
 ## Handoffs
 

@@ -1,7 +1,7 @@
 # Cross-cutting · Pipeline orchestration, planner and router
 
 > **Role:** Composes the downstream adapter subgraph from Steps 1–3 discoveries and orchestrates `pipeline.STEPS` with one shared plan across App, MCP, and CLI.  
-> **Contract:** [`architettura.md`](../specs/architettura.md#il-piano-completo-nei-vincoli-incrementale-nelle-azioni) · **Guide:** [How Daodan Works](../how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) · **Index:** [`docs/modules/README.md`](README.md)
+> **Contract:** [`architettura.md`](../../specs/architettura.md#il-piano-completo-nei-vincoli-incrementale-nelle-azioni) · **Guide:** [How Daodan Works](../../how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -11,11 +11,11 @@ Turn the languages, build tools, and frameworks discovered in Steps 1–3 into t
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) | Orchestrator (`run`, `_run`, `STEPS`, `IDS`, `Context`, `StepFailed`, `_fresh`, `follow`, `runtime`) | Package in `daodan/core/` |
-| [`daodan/core/pipeline/plan.py`](../../daodan/core/pipeline/plan.py) | Dynamic DAG composer (`plan()`, `parse_nodes()`, `need()`, `blocked()`) and live unified plan (`current(manifest)`) | Package in `daodan/core/` |
-| [`daodan/core/pipeline/events.py`](../../daodan/core/pipeline/events.py) | Append-only event journal (`Bus`, `read`, `JOURNAL`) with backward compatibility for legacy step names (`LEGACY`) | Package in `daodan/core/` |
-| [`daodan/core/router.py`](../../daodan/core/router.py) | Generic data-driven `Router` and `CatalogRouter` (zero regexes) gating Step 4 and Step 5 sources against their catalogs | In `daodan/core/` |
-| [`daodan/core/pipeline_tree.py`](../../daodan/core/pipeline_tree.py) | Introspects all adapter declarations, versions, and rules (`declared()`, `tree()`) to generate and verify [`docs/pipeline/`](../pipeline/index.html) (`viewer/pipeline/data.ts`) | In `daodan/core/` |
+| [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | Orchestrator (`run`, `_run`, `STEPS`, `IDS`, `Context`, `StepFailed`, `_fresh`, `follow`, `runtime`) | Package in `daodan/core/` |
+| [`daodan/core/pipeline/plan.py`](../../../daodan/core/pipeline/plan.py) | Dynamic DAG composer (`plan()`, `parse_nodes()`, `need()`, `blocked()`) and live unified plan (`current(manifest)`) | Package in `daodan/core/` |
+| [`daodan/core/pipeline/events.py`](../../../daodan/core/pipeline/events.py) | Append-only event journal (`Bus`, `read`, `JOURNAL`) with backward compatibility for legacy step names (`LEGACY`) | Package in `daodan/core/` |
+| [`daodan/core/router.py`](../../../daodan/core/router.py) | Generic data-driven `Router` and `CatalogRouter` (zero regexes) gating Step 4 and Step 5 sources against their catalogs | In `daodan/core/` |
+| [`daodan/core/pipeline_tree.py`](../../../daodan/core/pipeline_tree.py) | Introspects all adapter declarations, versions, and rules (`declared()`, `tree()`) to generate and verify [`docs/pipeline/`](../../pipeline/index.html) (`viewer/pipeline/data.ts`) | In `daodan/core/` |
 
 ## Dynamic subgraph composition
 
@@ -25,8 +25,8 @@ Two mechanisms decide which adapters enter the execution graph, and one query fu
 
 `CatalogRouter(name, catalog, key_of).select(sources, detected)` filters an ordered tuple of candidate adapters using a catalog mapping:
 
-- **Step 4 (`find_modules`):** [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) (`premap.BUILD_TOOLS`) maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to the names (`NAME`) of the pre-map sources they gate ([04 · `find_modules`](04-find-modules.md)).
-- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other IDs (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5 ([05 · `find_entry_points`](05-find-entry-points.md)).
+- **Step 4 (`find_modules`):** [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) (`premap.BUILD_TOOLS`) maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to the names (`NAME`) of the pre-map sources they gate ([04 · `find_modules`](../steps/04-find-modules.md)).
+- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other IDs (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5 ([05 · `find_entry_points`](../steps/05-find-entry-points.md)).
 
 Routing rules:
 1. Any source claimed by the catalog runs only if at least one of its owning IDs is in `detected`.

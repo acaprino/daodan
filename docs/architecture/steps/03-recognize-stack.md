@@ -1,7 +1,7 @@
-# Module 03 · `recognize_stack` — Stack recognition
+# Step 03 · `recognize_stack` — Stack recognition
 
 > **Pipeline position:** Step 3 (`recognize_stack`, first step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/modules/README.md`](README.md)
+> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -22,12 +22,12 @@ Identify every framework, library, build tool, toolchain, and external service e
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/stack_recognition.py`](../../daodan/core/stack_recognition.py) | Stages verified inventory files, runs the scanner and host-mention check, records evidence and gaps in `stack.json`, and exposes `tools` and `found_ids` to Steps 4–5 | In `daodan/core/` |
-| [`daodan/core/stack_analyser.py`](../../daodan/core/stack_analyser.py) | Manages the pinned `acaprino/stack-analyzer-daodan` release (`VERSION`, `URL`, `SHA256`), first-use download/verification into Daodan's shared folder, isolated invocation on Daodan's Node (`cli`, `node`, `run`, `catalogue`) | In `daodan/core/` |
-| [`daodan/core/registry_hosts.py`](../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON/YAML values (PyYAML composition; the `LOCKFILES` names are skipped) against the registry's `hosts` (`check_hosts`); `stack_recognition.run` records them as `mentioned` signs | In `daodan/core/` |
-| [`daodan/core/service_registry.py`](../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
-| [`daodan/core/registry_build.py`](../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue, the CNCF Landscape (entries and sites), Simple Icons (marks), Rune Brands (sites and marks) and `registry-additions.json`, computes `support` (`full` / `partial` / `none`) and holds `READERS` | In `daodan/core/` |
-| [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run in Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
+| [`daodan/core/stack_recognition.py`](../../../daodan/core/stack_recognition.py) | Stages verified inventory files, runs the scanner and host-mention check, records evidence and gaps in `stack.json`, and exposes `tools` and `found_ids` to Steps 4–5 | In `daodan/core/` |
+| [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | Manages the pinned `acaprino/stack-analyzer-daodan` release (`VERSION`, `URL`, `SHA256`), first-use download/verification into Daodan's shared folder, isolated invocation on Daodan's Node (`cli`, `node`, `run`, `catalogue`) | In `daodan/core/` |
+| [`daodan/core/registry_hosts.py`](../../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON/YAML values (PyYAML composition; the `LOCKFILES` names are skipped) against the registry's `hosts` (`check_hosts`); `stack_recognition.run` records them as `mentioned` signs | In `daodan/core/` |
+| [`daodan/core/service_registry.py`](../../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
+| [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue, the CNCF Landscape (entries and sites), Simple Icons (marks), Rune Brands (sites and marks) and `registry-additions.json`, computes `support` (`full` / `partial` / `none`) and holds `READERS` | In `daodan/core/` |
+| [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run in Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
 | `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface` (including `tui`, only on the entries that decide it), computed `support`, the origin `from` and, where a rule has them, the `hosts` that `registry_hosts` matches | Data catalog |
 
 ## Mechanics
@@ -65,6 +65,6 @@ Every recognized item carries structured provenance:
 
 - **Upstream:** [01 · `list_files`](01-list-files.md).
 - **Downstream:**
-  - [Pipeline orchestration](pipeline-orchestration.md) feeds `stack.json`'s `tools` and the ids of `stack_recognition.found_ids` into `CatalogRouter`.
+  - [Pipeline orchestration](../services/pipeline-orchestration.md) feeds `stack.json`'s `tools` and the ids of `stack_recognition.found_ids` into `CatalogRouter`.
   - [04 · `find_modules`](04-find-modules.md) uses `tools` (`build-tools.json`) to gate build-tool adapters, then runs `technologies.ensure` to map recognized technologies onto discovered modules.
   - [05 · `find_entry_points`](05-find-entry-points.md) uses `found_ids` (`registry_build.READERS`) to gate framework introspectors.
