@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@acaprino/imago": "https://github.com/acaprino/imago/releases/download/v0.0.5/acaprino-imago-0.0.5.tgz",
-    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v0.0.26/acaprino-sigrid-0.0.26.tgz",
+    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v0.0.28/acaprino-sigrid-0.0.28.tgz",
     "@tauri-apps/api": "2.12.4",
     "elkjs": "0.12.1",
     "react": "19.3.1",
