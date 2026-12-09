@@ -8,9 +8,9 @@ from fastapi.utils import is_body_allowed_for_status_code
 from starlette.endpoints import HTTPEndpoint
 from starlette.responses import PlainTextResponse
 
-from daodan.core.app import convertors  # noqa: F401  (registers the `slug` and `pair` convertors)
-from daodan.core.app.routers import users
-from daodan.core.app.sub import sub, tenant
+from app import convertors  # noqa: F401  (registers the `slug` and `pair` convertors)
+from app.routers import users
+from app.sub import sub, tenant
 
 app = FastAPI()
 app.include_router(users.router, prefix="/api")

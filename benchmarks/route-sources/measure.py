@@ -254,6 +254,28 @@ def show(report: dict, work: Path, condition: str) -> None:
                     break
 
 
+def summary(answer: dict) -> dict:
+    """One line per application while the run goes: per condition whether the source gave rows, and the routes each side binds."""
+    if "failed" in answer:
+        return {"failed": answer["failed"][:300]}
+    said = {}
+    for condition in (*CONDITIONS, "tree"):
+        found = answer.get(condition)
+        if found is None:
+            continue
+        if "failed" in found:
+            said[condition] = {"failed": found["failed"][:300]}
+            continue
+        compared = found["compare"]
+        said[condition] = {"loaded": found["loaded"], "source": compared["source_bound"], "noir": compared["noir_bound"],
+                           "only_source": len(compared["only_source"]), "other_path": compared["same_function_other_path"],
+                           "gaps": dict(list(compared["source_gaps"].items())[:3]),
+                           "statuses": [{k: v for k, v in status.items() if k in ("source", "state", "detail", "cause")}
+                                        for status in found.get("statuses") or ()][:3],
+                           "record_gaps": [str(gap.get("detail") or gap)[:300] for gap in found.get("gaps") or ()][:3]}
+    return said
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("work")
@@ -276,7 +298,7 @@ def main() -> int:
         except Exception as error:  # noqa: BLE001 - one application that fails stops no other, and is said
             report[name] = {"framework": apps.APPS[name][0], "failed": f"{type(error).__name__}: {error}",
                             "trace": traceback.format_exc()[-2000:]}
-        print(f"{name}: {time.time() - began:.0f} s", flush=True)
+        print(f"{name}: {time.time() - began:.0f} s {json.dumps(summary(report[name]))}", flush=True)
         out.write_text(json.dumps(report, indent=1, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     for framework in apps.PYTHON:
         for condition in CONDITIONS:

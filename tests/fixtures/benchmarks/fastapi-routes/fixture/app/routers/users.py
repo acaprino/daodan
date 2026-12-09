@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from daodan.core.app import orders, sub
+from app import orders, sub
 
 router = APIRouter(prefix="/users", tags=["users"])
 router.include_router(orders.router)
