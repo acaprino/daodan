@@ -37,7 +37,8 @@ WORK = Path("/work")
 
 # The projects of README «Corpus», chosen before the measure. `ui`: counted for the UI graph; `expected`: the access
 # gaps a correct Daodan emits for its started app (README «Accessi»), in the spec's vocabulary; `commit`: only where the
-# corpus pin cannot be installed (README, sveltekit-realworld).
+# corpus pin cannot be installed (README, sveltekit-realworld); `app`: the root of the app that is the project's, where
+# it starts more than one (full-stack-fastapi also starts a mail preview, which had the most presses).
 CASES = {
     "astro-paper": {"ui": True, "expected": []},
     "solid-hackernews": {"ui": True, "expected": []},
@@ -45,7 +46,7 @@ CASES = {
     "healthchecks": {"ui": True, "expected": []},
     "sveltekit-realworld": {"ui": True, "expected": ["login_not_passed"],
                             "commit": "ce36ca4f4c2484781514393de06d12502c4afd71"},
-    "full-stack-fastapi": {"ui": False, "expected": ["login_not_passed"]},
+    "full-stack-fastapi": {"ui": False, "expected": ["login_not_passed"], "app": "frontend"},
     "umami": {"ui": False, "expected": ["secret_not_given"]},
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
 }
@@ -61,7 +62,7 @@ TOOLCHAIN_HOSTS = ("github.com", "api.github.com", "objects.githubusercontent.co
 # The registries a project's Compose images come from: refused, the first run started `full-stack-fastapi` with no
 # backend, so no login could be passed and the access counts said nothing.
 IMAGE_HOSTS = ("ghcr.io", "pkg-containers.githubusercontent.com", "registry-1.docker.io", "auth.docker.io",
-               "production.cloudflare.docker.com")
+               "production.cloudfront.docker.com")
 
 # README «Regola di decisione», proposal: change both places together.
 MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to count
@@ -102,12 +103,12 @@ def screens(observed: dict) -> dict:
     return {"reached": len(pages), "with_login": sum(1 for page in pages if page.get("login"))}
 
 
-def per_app(observed: dict) -> list[dict]:
-    """The counts of each explored app, the one with the most presses first: a project's own counts are the first's, so
-    a start declared twice or a side app (a mail preview) is not summed into them."""
+def per_app(observed: dict, root: str | None = None) -> list[dict]:
+    """The counts of each explored app. A project's own counts are the first's: the app at `root` when the project
+    names one, else the one with the most presses, so a start declared twice or a side app is not summed into them."""
     rows = [{"root": app.get("root"), "declared_in": app.get("declared_in"), "presses": presses({"apps": [app]}),
              "screens": screens({"apps": [app]})} for app in observed.get("apps") or ()]
-    return sorted(rows, key=lambda row: -row["presses"]["pressed"])
+    return sorted(rows, key=lambda row: (row["root"] != root, -row["presses"]["pressed"]))
 
 
 def decide(rows: dict) -> dict:
@@ -192,7 +193,7 @@ def inside(case: str) -> dict:
 
     file = manifest.with_name(observed_entries.FILE)
     observed = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {"apps": []}
-    apps = per_app(observed)
+    apps = per_app(observed, CASES[case].get("app"))
     gaps = [{"analyzer": event.get("analyzer"), "kind": event["data"]["gap"].get("kind"),
              **{k: event["data"]["gap"][k] for k in ("kinds", "pages", "of") if k in event["data"]["gap"]},
              "detail": str(event["data"]["gap"].get("detail") or event.get("message") or "")[:300]}

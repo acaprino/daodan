@@ -48,8 +48,8 @@ codice di un progetto gira fuori dal container di Daodan.
 
 Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`modal_measure.py`):
 
-- **Per app** (`apps`): i conteggi di ogni app esplorata; quelli del progetto (`presses`, `screens`) sono dell'app con
-  più pressioni, così un avvio dichiarato due volte o un'app di contorno (un'anteprima di email) non si sommano.
+- **Per app** (`apps`): i conteggi di ogni app esplorata; quelli del progetto (`presses`, `screens`) sono dell'app che
+  `CASES` nomina (`app`, scelta prima della misura) o, senza, di quella con più pressioni, così un avvio dichiarato due volte o un'app di contorno (un'anteprima di email) non si sommano.
 - **Pressioni** (`presses`): premute (`state: pressed`, comprese quelle rivelate), con `navigated`, con `handler_id`,
   con entrambi, con nessuno dei due (`neither`). `handler_id` c'è solo quando `dynamic/app.py` colloca il gestore preso
   da `explore.cjs` (`handler`) su una dichiarazione dello snapshot.
@@ -128,4 +128,8 @@ La misura non è ancora stata eseguita su tutto il corpus.
 - `astro-paper` non è partito (`app_not_started`: `pnpm run dev` esce con codice 1 nella telemetria di Astro).
 - `full-stack-fastapi` contava tre app sommate (`.`, `frontend`, `packages/react-email`) ed è partito senza backend,
   perché la politica rifiutava `ghcr.io` e `registry-1.docker.io`: da qui `apps` e `IMAGE_HOSTS`.
+- Seconda prova, per app: `frontend` 107 pressioni, 4 `navigated`, 21 `handler_id`; `.` è la stessa app avviata dalla
+  radice, con 0 `handler_id`; `packages/react-email` (anteprima delle email) 355 pressioni e 147 `navigated`: i 157
+  `navigated` della prima riga erano quasi tutti suoi. Il backend non si è costruito: mancava
+  `production.cloudfront.docker.com` fra gli host delle immagini.
 - Aperto: una parte delle pressioni è sul pannello «TanStack Router Devtools», uno strumento di sviluppo e non l'app.

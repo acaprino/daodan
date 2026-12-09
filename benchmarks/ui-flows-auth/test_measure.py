@@ -48,4 +48,5 @@ def test_a_project_counts_as_its_most_pressed_app():
     rows = measure.per_app({"apps": [side, *OBSERVED["apps"]]})
     assert [row["root"] for row in rows] == [".", "mail"]
     assert rows[0]["presses"] == measure.presses(OBSERVED) and rows[0]["screens"] == measure.screens(OBSERVED)
+    assert [row["root"] for row in measure.per_app({"apps": [side, *OBSERVED["apps"]]}, "mail")] == ["mail", "."]
     assert measure.per_app({}) == []
