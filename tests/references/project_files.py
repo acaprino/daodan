@@ -8,7 +8,7 @@ writer of the format (`daodan/core/project_file.py`), never by an analysis of Da
 file is never edited by hand. `analyses.daodan_version` says `reference`, and `config_json` that it is a reference written
 by reading the source and not yet confirmed by the owner.
 
-Aligned with `docs/specs/architettura.md` («File di progetto») and `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`:
+Aligned with `docs/specs/architettura.md` («File di progetto») and `docs/architecture/steps/08-assemble-graph.md`:
 - Nodes, edges, flows, variants, steps and gaps are stored; `technical_records` stays empty (reserved for `identity_match`),
   and `commands`, `environment`, `logins`, `entry_points`, `config`, `areas` and `packages` remain in the JSON references.
 - No `simbolo` nodes are created outside flow endpoints: symbol citations (`path::Symbol`) attach to their `file` node and

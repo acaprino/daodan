@@ -158,7 +158,7 @@ workflow runs them with the tests. The release builds the pages again, checks th
 
 ## Documentation
 
-- **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Architecture Technical Index](docs/architecture/README.md)** · [Pipeline orchestration](docs/architecture/services/pipeline-orchestration.md) · [Container & Egress](docs/architecture/services/container-and-egress.md) ([`egress_proxy` spec](docs/specs/egress-proxy.md)) · [Secrets & Masking](docs/architecture/services/secrets-and-masking.md) · [AI touchpoints](docs/architecture/services/ai-touchpoints.md) · [`daodan.formats`](daodan/formats/README.md)
+- **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Architecture Technical Index](docs/architecture/README.md)** · [Pipeline orchestration](docs/architecture/services/pipeline-orchestration.md) · [Container & Egress](docs/architecture/services/container-and-egress.md) · [Secrets & Masking](docs/architecture/services/secrets-and-masking.md) · [AI touchpoints](docs/architecture/services/ai-touchpoints.md) · [`daodan.formats`](daodan/formats/README.md)
 - [The architecture contract (the 8-step pipeline, tools, surfaces and plan)](docs/specs/architettura.md), [the active refactoring plan (T0–T3)](docs/plans/refactoring.md), and [the deferred backlog & retired approaches](docs/backlog.md); the specs and plans before them are in git's history, at commit `614c940`
 - [Codebase Map reference](docs/plugins/codebase-map.md)
 - [The black boxes of the analysis: a fixed input and output, any model behind it](daodan/core/boxes/README.md)

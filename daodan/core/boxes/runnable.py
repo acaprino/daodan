@@ -17,7 +17,7 @@ projects). Output (`OUTPUT`): `modules`, each `unit` with `category` (`module` o
 `kind` (one of `module_taxonomy.MODULE_KINDS` for a product module or `module_taxonomy.SUPPORT_KINDS` for a support unit,
 null where none fits), `surfaces` (subset of `module_taxonomy.SURFACES`, non-empty only for `module`/`app`), `runnable`
 (bool) and `description` (a sentence, null where the rows do not say). See
-`docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
+`docs/architecture/steps/04-find-modules.md`.
 
 The code decides nothing (the owner's rule, 5 December 2026): it gathers what it can state for certain, and whether
 a module runs is the model's word alone. `check` only keeps the answer in shape: the graph's id on each, one for no

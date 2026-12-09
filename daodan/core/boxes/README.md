@@ -96,7 +96,7 @@ ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del pro
   se indecidibile), `kind` (`app`, `service`, `worker`, `cli`, `library`, `plugin` per `module`; `workspace`, `config`,
   `tooling`, `test`, `benchmark`, `example`, `docs` per `support`; `engine` è rimosso), `surfaces` (sottoinsieme di
   `registry_build.SURFACES`, non vuoto solo per `module`/`app`), `runnable` (`bool`) e `description`. Specifica e regole
-  di confine in `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
+  di confine in `docs/architecture/steps/04-find-modules.md` («Canonical module taxonomy»).
 - **Controlli**: ogni risposta riceve l'id del grafo; si scarta, con il motivo, la risposta per un modulo che il
   progetto non ha e la seconda per lo stesso modulo; eventuali contraddizioni ortogonali della risposta del modello
   vengono segnalate come gap `box_module_inconsistent` senza sovrascrivere la parola del modello; i moduli rimasti senza

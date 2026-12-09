@@ -6,7 +6,7 @@
 
 | Ambito | Fonte normativa / tecnica | Stato |
 | --- | --- | --- |
-| Moduli, non-moduli, tassonomia a 4 assi, archi, protocollo `.daodan` e verifica L1–L4 | [`specs/2026-12-08-moduli-e-protocollo-daodan.md`](specs/2026-12-08-moduli-e-protocollo-daodan.md) · [`daodan/core/module_taxonomy.py`](../daodan/core/module_taxonomy.py) | Normativo attivo |
+| Moduli, non-moduli, tassonomia a 4 assi, archi, protocollo `.daodan` e verifica L1–L4 | [`04-find-modules.md`](architecture/steps/04-find-modules.md#canonical-module-taxonomy-module_taxonomypy) · [`08-assemble-graph.md`](architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l4-verification) · [`daodan/core/module_taxonomy.py`](../daodan/core/module_taxonomy.py) | Normativo attivo |
 | Principi, pipeline a 8 step, nodi/specie/nature, flussi, schema SQLite `.daodan` | [`specs/architettura.md`](specs/architettura.md) · [`daodan/core/project_schema.sql`](../daodan/core/project_schema.sql) | Contratto di arrivo |
 | Contratto black box AI (`runnable` v10, `commands` v5) | [`daodan/core/boxes/README.md`](../daodan/core/boxes/README.md) · [`benchmarks/box-context/README.md`](../benchmarks/box-context/README.md) | Operativo |
 | Meccanica nel codice e scostamenti dal contratto | [`architecture/README.md`](architecture/README.md) · [`04-find-modules.md`](architecture/steps/04-find-modules.md) · [`05-find-entry-points.md`](architecture/steps/05-find-entry-points.md) · [`08-assemble-graph.md`](architecture/steps/08-assemble-graph.md) | Tecnico |
@@ -31,7 +31,7 @@ Definiti in [`AGENTS.md`](../AGENTS.md) e [`specs/architettura.md`](specs/archit
 
 ## 3. Modulo e logica di identificazione
 
-Fonte unica del vocabolario nel codice: [`daodan/core/module_taxonomy.py`](../daodan/core/module_taxonomy.py) (normata in [`specs/2026-12-08-moduli-e-protocollo-daodan.md`](specs/2026-12-08-moduli-e-protocollo-daodan.md)).
+Fonte unica del vocabolario nel codice: [`daodan/core/module_taxonomy.py`](../daodan/core/module_taxonomy.py) (documentata in [`04-find-modules.md`](architecture/steps/04-find-modules.md#canonical-module-taxonomy-module_taxonomypy)).
 
 ### 3.1 Che cosa è (e non è) una build unit
 

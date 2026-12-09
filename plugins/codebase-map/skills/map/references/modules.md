@@ -94,7 +94,7 @@ the project or `proposed` by a model and verified member by member.
 ### Canonical classification (`daodan/core/module_taxonomy.py`)
 
 Every build unit is classified along four orthogonal fields (normative spec:
-`docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`):
+`docs/architecture/steps/04-find-modules.md`):
 
 - `category`: `module` (product code/artifact participating in runtime or link flows) or `support` (build unit outside product flows: never runnable, `surfaces == []`).
 - `kind`: for `module`, one of `app`, `service`, `worker`, `cli`, `library`, `plugin` (`engine` is removed); for `support`, one of `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`.

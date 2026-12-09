@@ -51,6 +51,33 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
 6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json` when `link_calls` returned its pass report and `assemble_graph` returned, a `graph.failed` verdict included.
 
+## Reference corpus `.daodan` generation and L1–L4 verification
+
+The 238 reference cases under `examples/<case>/` (`{source,system,graph,commands,expected}.json` + `<case>.daodan`) enforce the module taxonomy from [04 · `find_modules`](04-find-modules.md#canonical-module-taxonomy-module_taxonomypy) and the `.daodan` SQLite format from [`architettura.md`](../../specs/architettura.md#file-di-progetto).
+
+### Technologies vs external services and species coherence
+
+- **Technologies (`group:technologies` → `technology:<id>`):** only [`daodan/data/service-registry.json`](../../../daodan/data/service-registry.json) entries with `category in {"framework", "tool"}`. Libraries (`category == "library"`) stay in the module stack, never as graph nodes. Known aliases (`TECH_ALIASES`: `github-actions` → `github.actions`, `tailwindcss` → `tailwind`, `junit4`/`junit5` → `junit`) always resolve to their canonical `catalog_id`.
+- **External services (`external:<id>`):** only external systems, SaaS/cloud services, hosted registries/APIs, infrastructure, or runtime daemons contacted or launched at runtime (`category == "service"`, hosted daemon/runtime, or external host outside the catalog). Frameworks, libraries, and purely local build/test/lint tools are forbidden in `externals`.
+- **External `species` coherence:** every external node in `system.json` and `graph.json["externals"]` uses a valid external species (`attore`, `dispositivo`, `filesystem`, `servizio o API`, `gateway`, `database`, `coda`, `autenticazione`, `applicazione`, `altro` — never `schermata`, `funzionalità`, `entità`, `lavoro a orario`, or out-of-catalog values), and any `registry` shared between `system.json` and `graph.json` must carry the exact same species.
+
+### Reference generation protocol (`tests/references/project_files.py --strict`)
+
+1. **`system.json` invariants** (also binding for `system-mapper.md`): exactly **one internal root** (`inside: null`, never an example/tutorial name) whose `name` (or explicit `title`) sets `project.name`; every `store:<id>` member exists in `graph.json["stores"]`; every external node with `registry` (excluding `attore`/`dispositivo`/`filesystem`) exists in `graph.json["externals"]` with the same valid external species; every `inside`, `on`, `entries`, `effects`, and `arrows` ref resolves via `system_map.key()`; no citation points to an empty/out-of-range line or an uncommitted secret `.env` file.
+2. **Strict `.daodan` generation (`project_files.py --strict`):** zero silent drops across modules, `module_edges`, routes (including `static` without `handler` and entries without `caller`), stores, externals, external calls, quoted paths with spaces (`parse_place`), and system members (unresolved/ambiguous refs raise `ValueError`); each module uses `ref = f"module:{unit_key}"` and propagates `category`, `kind`, `surfaces`, `runnable` (`module_category`, `module_kind`, `surfaces`, `runnable` in `visual.py`/`project_rows.py`/`app_view.py`); files under `.` outside submodules receive `member` edges to the `.` module so `app_view.view()` reports `unassigned.count == 0`; system flow steps project onto visible nodes via `member`/`step_edges` so `app_view.flow()` stays navigable; `write_from_tree` reads file trees and `git_committed_at` strictly read-only without executing project code.
+3. **Derived reference pages:** after regenerating `.daodan` files, `tests/references/case_pages.py` regenerates `docs/real-cases/*.md` and `docs/real-cases/README.md`, and `tests/references/real_references.py registry` regenerates `docs/real-cases/COMMANDS.md`.
+
+### 4-layer read-only verification (`tests/references/verify_corpus.py`)
+
+| Layer | Target | Blocking checks |
+|---|---|---|
+| **L1 — SQLite integrity & sync** | `<case>.daodan` | `project_file.open_project`, `project_file.check` = 0 errors, `user_version = 1`, `application_id = 0x44414F44`, valid `project_rows.to_envelope()`, exact sync with `project_files.rows_of(..., strict=True)` |
+| **L2 — Cross-file coherence & views** | `source` + `system` + `graph` + `commands` + `expected` + `.daodan` | `module_taxonomy.validate_module_classification` and `duplicate_unit_identities`; `module_edges.kind in MODULE_EDGE_KINDS` and zero self-loops; zero ambiguous `unit` in `commands.json`; no `workspace` with own non-`whole_system` `starts`; zero frameworks/libraries in `externals`; `store:*` parity, `sys_ext_regs <= graph_ext_regs`, and matching valid external species; single internal root / `project.name`; `app_view.view()` with `unassigned.count == 0`; navigable `app_view.flow()`; zero spurious isolated steps |
+| **L3 — Manifest completeness** | `graph.json` + `expected.json` vs Git tree | Every `manifest` is a real blob (never `tree`); real manifest coverage (including workspace-root `Cargo.toml`) or declared gap; all `TECH_ALIASES` resolved; `expected.json` `units` aligned with `graph.json` |
+| **L4 — Source veracity** | Citations in `system`, `graph`, `commands`, `.daodan` vs GitHub commit | Read-only check (GraphQL batched blobs with automatic raw fallback when `len(text.encode()) < byteSize` for blobs > 512 KB): every path exists at the exact commit, every cited line is in range and **non-empty**, every `has` text matches within ±3 lines, and every symbol/route literal exists in the blob; zero execution of analyzed project code |
+
+**Acceptance gate:** 0 errors across L1–L4 on all 238 cases, green `Verify` on GitHub Actions (`tests/test_module_taxonomy.py`, `tests/references/test_*.py`, `viewer/`), and green core suite on Modal.
+
 ## Explicit gaps and edge cases
 
 - **Implemented today:** inter-module `imports`/`calls`/`uses` derivation, static HTTP route joining (`http-clients.json` + `http_wrappers.py`), full runtime/coverage/seam gap reporting, node model (`node_model.py`), technology nodes (`visual.py`), and `.daodan` versioned storage (`project_file.py`).

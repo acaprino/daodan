@@ -25,7 +25,7 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 | [`daodan/core/premap/__init__.py`](../../../daodan/core/premap/__init__.py) | Orchestrates the pre-map `SOURCES`, gates build-tool sources via `CatalogRouter` (`_chosen`), joins facts with `RANKS` precedence (`model > reader > scanner`), and records `conflicts` and `gaps` | Package in `daodan/core/` |
 | `daodan/core/premap/*.py` | Host readers and container model adapters for the build and command files | Package in `daodan/core/` |
 | [Native command listings](../../../benchmarks/tool-coverage/REPORT.md) | GNU Make, autotools, Just, Mise, Task, npm, Nx, Lerna, Turborepo, Angular, tsc, tox, Compose, BuildKit, CMake, Meson, Bazel, sbt, Ant, Zig and Clojure CLI publish command nodes with their working folder and source. A Compose build and start can follow a module's Dockerfile and still run from the Compose folder. The command boxes fall back to available source readers when a listing is unavailable or partial. | Container |
-| [`daodan/core/modules.py`](../../../daodan/core/modules.py), `module_derive.py`, `build_units.py`, [`module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) | Derives `modules.json` from build manifests (provenance `build`, status `confirmed`), optional `codebase-modules.json` (`declared`), and the proposals ledger (`proposed`, status `inferred`); syncs with `premap.json` (`sync_with_premap`). `module_taxonomy.py` owns the canonical boundary between product modules (`category="module"`) and support units (`category="support"`), their `kind`, `surfaces`, `runnable`, `MODULE_EDGE_KINDS`, and deterministic `unit_key` ([spec](../../specs/2026-12-08-moduli-e-protocollo-daodan.md)) | In `daodan/core/` |
+| [`daodan/core/modules.py`](../../../daodan/core/modules.py), `module_derive.py`, `build_units.py`, [`module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) | Derives `modules.json` from build manifests (provenance `build`, status `confirmed`), optional `codebase-modules.json` (`declared`), and the proposals ledger (`proposed`, status `inferred`); syncs with `premap.json` (`sync_with_premap`). `module_taxonomy.py` owns the canonical boundary between product modules (`category="module"`) and support units (`category="support"`), their `kind`, `surfaces`, `runnable`, `MODULE_EDGE_KINDS`, and deterministic `unit_key` ([taxonomy below](#canonical-module-taxonomy-module_taxonomypy)) | In `daodan/core/` |
 | [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | Merges Step 3 signs (`merge`) and attaches frameworks, libraries, resolved packages, configured services, and toolchains to each module (`derive`, `ensure`) | In `daodan/core/` |
 | [`daodan/core/ui_context.py`](../../../daodan/core/ui_context.py), `ui_runtime.py`, [`daodan/ui/`](../../../daodan/ui/README.md) | Builds a `ContextPacket` from the records of Steps 1 to 4 and hash-verified snippets of the project's files, and caches what the standalone `daodan.ui` detects in `ui.json` | `daodan.ui` standalone (no import from `daodan.core`); adapter in `daodan/core/` |
 | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
@@ -56,6 +56,66 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 - **Default:** no model is pinned (`ui_runtime.GGUF_ASSET` is `None`), so `ui.json` is a `stub` with no targets and the gap `ui_model_unavailable`.
 - **When configured:** runs on `DAODAN_UI_MODEL_URL` (OpenAI-compatible loopback server) or managed `llama-server` (`DAODAN_UI_GGUF_PATH` / `DAODAN_UI_GGUF_URL` + SHA-256). A failing runtime gives `stub` + `ui_runtime_error`. Model guards, provenance and unmasked-packet gaps are in [AI touchpoints](../services/ai-touchpoints.md#ui-detection-model).
 - **Readers:** `pipeline.plan`, `dynamic` (validated targets become un-preselected start proposals via `ui_context.merge_proposed_starts`), and `visual`.
+
+## Canonical module taxonomy (`module_taxonomy.py`)
+
+Single vocabulary owner in code: [`daodan/core/module_taxonomy.py`](../../../daodan/core/module_taxonomy.py) (imports `SURFACES` from [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py)). Prompts, JSON schemas, plugin roles, black boxes (`runnable`, `commands`), views (`visual.py`, `project_rows.py`, `app_view.py`), and corpus verifiers (`tests/references/`) import from here instead of declaring duplicate lists.
+
+### Build units, same-folder merging, `unit_key`, and non-modules
+
+An entry belongs in `modules` if and only if it satisfies **both** structural requirements:
+1. **Real tracked build manifest blob** (never a directory or `null`) recognized by a build/packaging ecosystem (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle*`, `*.csproj`, `*.vcxproj`, `*.xcodeproj/project.pbxproj`, `Package.swift`, `composer.json`, `Gemfile`, `pubspec.yaml`, `mix.exs`, `CMakeLists.txt`, `meson.build`, `build.sbt`, `Chart.yaml`, `buf.yaml`, browser-extension `manifest.json`, `hugo.toml`, etc.). **Sole exception:** a standalone `Dockerfile` building a product service/image in a folder with no other manifest (`manifest` points to the exact `Dockerfile`, `tool = "docker"`).
+2. **Owned by the analyzed project** (not vendored, not a test fixture/template, not generated).
+
+Same-directory manifest resolution (`root`):
+
+| Case | Rule | Example |
+|---|---|---|
+| Same folder, same ecosystem, same target (overlay/secondary manifest: `angular.json`, `pnpm-workspace.yaml`, `nx.json`, `lerna.json`, `tsconfig.json` beside `package.json`; `requirements.txt` beside `pyproject.toml`) | **Merge into one unit** (single record, primary manifest) | `jhipster-sample` (`.`): `package.json` + `angular.json` → one unit |
+| Same folder, different ecosystems | **Stay distinct units**, keyed by `(root, ecosystem)` | `bookstack` (`.`): `composer.json` + `package.json`; `yaak`: `Cargo.toml` + `package.json` |
+| Same folder, same ecosystem, distinct named targets (Xcode `.xcodeproj`, `CMakeLists.txt`, `meson.build`, separate `.csproj`/`.vcxproj`) | **Stay distinct units**, each with its own unique `name` | `icecubesapp` (`.`): `IceCubesApp`, `IceCubesNotifications`, ...; `files-winui` |
+
+Deterministic `module_taxonomy.unit_key(name, root, tool, all_units=...)`: unique `name` → `name`; duplicate `name` across folders → `f"{name}@{root}"`; duplicate `(name, root)` across ecosystems → `f"{name}@{root}@{tool}"`; unnamed (`name: null`) alone in its folder → `root`; unnamed sharing a folder → `f"{root}@{tool}"`. **Invariant:** no two units share `(root, ecosystem_family(tool), name)` or `unit_key`, and cross-module references (`module_edges`, `externals.used_by`, `commands.json` `unit`) never use an ambiguous name.
+
+**Excluded non-modules** (stay plain folders/files, never in `modules`): (1) loose folders without a build manifest or runnable `Dockerfile` (`scripts/`, Markdown-only `docs/`, `infra/`, `assets/`, `migrations/`); (2) empty intermediate multi-project build folders (Gradle/Maven grouping parents with no build/source of their own); (3) vendored/third-party code (`vendor/`, `third_party/`, `node_modules/`); (4) scaffolder templates and test fixtures (`test/fixtures/*/package.json`); (5) CMake/Meson/Make subdirs without an artifact of their own (`add_subdirectory` only).
+
+### Orthogonal classification (`category`, `kind`, `surfaces`, `runnable`)
+
+| Field | Closed domain | Rule |
+|---|---|---|
+| `category` | `"module"`, `"support"` | Product code/artifact in runtime or link flows vs support unit outside product flows |
+| `kind` (`module`) | `"app"`, `"service"`, `"worker"`, `"cli"`, `"library"`, `"plugin"` | Module role (`"engine"` is removed; folded into `"service"` or `"worker"`). Runnable kinds: `app` (has UI in `surfaces`, including full-screen `tui`), `service` (headless API/RPC/IPC/DB), `worker` (background/cron/daemon), `cli` (command/batch executable). Passive kinds: `library` (imported/SDK), `plugin` (host-loaded extension) |
+| `kind` (`support`) | `"workspace"`, `"config"`, `"tooling"`, `"test"`, `"benchmark"`, `"example"`, `"docs"` | Support role (always `surfaces = []`, `runnable = false`): multi-module virtual root/orchestrator, pure config/deploy/Helm, internal repo tooling/lint, test suite, benchmark suite, sample/demo, documentation site |
+| `surfaces` | Deduplicated list from `registry_build.SURFACES` (`web`, `webview`, `desktop`, `tui`, `android`, `ios`, `windows`) | **Required (≥ 1 entry) iff `category == "module"` and `kind == "app"`**; `[]` otherwise |
+| `runnable` | `bool` | **`true` iff `category == "module"` and `kind in {"app", "service", "worker", "cli"}`**; `false` for `library`, `plugin`, and all `support` |
+
+Ten corpus-verified boundary rules:
+
+| # | Boundary case | Canonical classification | Rationale |
+|---|---|---|---|
+| 1 | `docs` site with own `dev`/`start` (Docusaurus, VitePress, Hugo, Mintlify, Nextra) | `support` / `docs`, `surfaces=[]`, `runnable=false` | Local server only previews docs, not a product flow |
+| 2 | Docs/showcase site exposing product APIs or flows | `module` / `app`, `surfaces=["web"]`, `runnable=true` | Only when participating in product flows (design-system docs like `@chakra-ui/www` stay `support`/`docs`) |
+| 3 | Virtual `workspace` root orchestrating submodules (`workspaces`, virtual `Cargo.toml`, `pnpm-workspace.yaml`, `*.slnx`) | `support` / `workspace`, `surfaces=[]`, `runnable=false` | Root orchestrator scripts belong to `whole_system` / `targets` in `commands.json`, never as the workspace's own start |
+| 4 | Workspace root with own product code or entrypoint | Classified by what it does (`module` / `app`, `service`, `cli`, `library`, ...) | Declaring workspace members does not turn a code-owning root into `workspace` |
+| 5 | Library with accessory `bin`/CLI script (`@blueprintjs/core`, `sqlmodel`, migrator/codegen) | `module` / `library`, `surfaces=[]`, `runnable=false` | Primary role is being imported as a library |
+| 6 | Package whose primary product is a CLI executable (even if exporting helpers) | `module` / `cli`, `surfaces=[]`, `runnable=true` | End users install and run the CLI binary as the product |
+| 7 | Static frontend asset bundler without own server (`package.json` compiling CSS/JS for Laravel/Rails/Django at same root) | `support` / `tooling` (`runnable=false`) or `module` / `library` (shared components); `module` / `app` (`["web"]`) only if an independent SPA with own dev server and routes | Separates an asset pipeline (`bookstack` npm) from a standalone SPA (`koel`/`jhipster`) |
+| 8 | Product plugin vs internal lint/build plugin | Host/product extension (browser, IDE, Tauri) → `module` / `plugin`; ESLint/Babel/Vite repo dev plugin → `support` / `tooling` | Internal dev plugins never ship in the product |
+| 9 | Repo that is itself a demo app vs `examples/` subfolder in a library/product | Demo-app repo (`bank-of-anthos`, `bakerydemo`, `sveltekit-realworld`): `module`; library subfolders (`axum`, `ratatui-lib`, `sqlmodel`): `support` / `example` | In the former the app is the subject; in the latter examples are accessory |
+| 10 | Multiplatform app (`bsky.app`, Tauri mobile, Flutter) and former `engine` (`lapce-proxy`) | Multiplatform: `module` / `app` listing **all** declared surfaces (e.g. `["android", "ios", "web"]`). Former `engine`: `module` / `service` (RPC/IPC/network) or `worker` | Eliminates single-surface compromise and removes orphan `engine` kind |
+
+### Inter-module edge kinds (`MODULE_EDGE_KINDS`) and black-box guidelines
+
+`module_taxonomy.MODULE_EDGE_KINDS` closes inter-module edge kinds to 18 values across 4 groups (no free text):
+- **Build & structure:** `dependency`, `dev-dependency`, `build-dependency`, `workspace-member`, `project-reference`
+- **Runtime communication:** `http`, `rpc`, `ipc`, `message`
+- **Data & assets:** `database`, `shared-storage`, `assets`, `codegen`
+- **Composition & lifecycle:** `embeds`, `launches`, `tests`, `config`, `docs`
+
+Guidelines for black boxes and prompts:
+- **`runnable` box (`daodan/core/boxes/runnable.py`):** sends only certain facts and asks the model for `{unit, category, kind, surfaces, runnable, description}`; `runnable.check()` preserves the model's verdict and flags orthogonal contradictions as `box_module_inconsistent` via `validate_module_classification()` without overwriting or guessing.
+- **`commands` box (`daodan/core/boxes/commands.py`):** workspace-root orchestration commands register under `whole_system` (or `targets`), never as `starts` of the `workspace`; non-unique module names always use `unit_key`.
+- **Host isolation:** no prompt, verification script, or regeneration tool executes analyzed project code on the host.
 
 ## Explicit gaps and edge cases
 

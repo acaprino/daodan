@@ -1300,7 +1300,7 @@ l'altra, tutte le chiamate con risposta):
 
 #### `runnable` v9: tassonomia ortogonale canonica (`category`, `kind`, `surfaces`, `runnable`) (9 dicembre 2026)
 
-La v9 sostituisce `type` con lo schema ortogonale canonico di `daodan/core/module_taxonomy.py` (`category`: `module`/`support`, `kind`: `MODULE_KINDS` / `SUPPORT_KINDS`, `surfaces`: subset di `SURFACES` solo per `module`/`app`, `runnable`: bool, `description`) allineato alla specifica `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`.
+La v9 sostituisce `type` con lo schema ortogonale canonico di `daodan/core/module_taxonomy.py` (`category`: `module`/`support`, `kind`: `MODULE_KINDS` / `SUPPORT_KINDS`, `surfaces`: subset di `SURFACES` solo per `module`/`app`, `runnable`: bool, `description`) allineato alla tassonomia canonica in `docs/architecture/steps/04-find-modules.md` (`git show 87d4fce41:docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`).
 
 Regola, scritta prima della misura (identica a v7/v8): sullo stesso input statico salvato (`results/runnable-given-static.json`, 13 casi, 2 corse sequenziali per modello, tutte le chiamate con risposta), con ciascun modello (Sonnet e Haiku) la v9 tiene almeno il 90% dei rilevanti (`>= 65/72`) e nessuno in meno di v5 e v8 (`>= 68/72`). L'accordo esatto di `(category, kind, surfaces)` con i riferimenti aggiornati in `examples/<case>/graph.json` e gli irrilevanti passati si riportano ma non decidono il cancello.
 

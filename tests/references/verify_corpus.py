@@ -3,7 +3,7 @@
 
     python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4] [--cache DIR] [--json OUT]
 
-Layers (see `docs/specs/2026-12-08-moduli-e-protocollo-daodan.md`, §5):
+Layers (see `docs/architecture/steps/08-assemble-graph.md`):
 - L1: SQLite `.daodan` integrity (`project_file.open_project`, `check`, `to_envelope`, source metadata, sync vs generator).
 - L2: Cross-file coherence (`strict_shape`, `strict_commands_shape`, zero silent drops via `project_files.rows_of(strict=True)`,
       `store:*` and `externals` parity, `species` vs `service-registry.json`, single root / `project.name`, `app_view.view()`).
