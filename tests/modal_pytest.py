@@ -20,7 +20,7 @@ drops the tests that are gone): do it after the suite has changed much, and comm
 
 `--command` runs one command in the checkout instead of pytest, in the same image, and `--fetch` brings a file it wrote
 back to the same path here: a generated document whose test runs here, made with the same packages, e.g.
-`modal run tests/modal_pytest.py --command "python daodan/core/support_table.py build" --fetch docs/plugins/codebase-map-supporto.md`.
+`modal run tests/modal_pytest.py --command "python daodan/core/registry_build.py build" --fetch daodan/data/service-registry.json`.
 
 # measured: the whole suite, 23 November 2026, seconds from the start to the end of the run (3919-3920 passed, 75 skipped,
 # 1202 subtests, no failure unless said). No shards: 8 cores, -n 8: 604 (the owner's), 506 (mine, pytest's own time);

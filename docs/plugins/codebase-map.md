@@ -283,7 +283,7 @@ Per C e C++, una radice CMake che la via principale non indicizza si costruisce 
 
 La JVM non ha la via: quando un build Gradle si ferma su nomi che darebbero i `.proto` e solo il Dockerfile li copia nella cartella, il motivo nomina la riga del Dockerfile (`indexers/jvm.py`).
 
-Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguaggi.md`. Cosa Daodan supporta, per tipo, con le misure: `docs/plugins/codebase-map-supporto.md`, generato.
+Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguaggi.md`. Albero degli adattatori e architettura tecnica: `docs/pipeline/` e `docs/architecture/README.md`.
 
 <!-- Ancora per i link pubblicati prima della rinomina. -->
 <a name="lo-step-stack"></a>

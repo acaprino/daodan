@@ -9,7 +9,7 @@ Aggiornata al 19 novembre 2026. Distingue ciò che è in uso nel repository, ci�
 | Filone | Stato | Riferimento |
 | --- | --- | --- |
 | Mappa statica, moduli unificati (Step 1 `scan`) e stack per modulo (Step 2 `stack`) | In uso | [architettura](specs/architettura.md) |
-| Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [supporto misurato](plugins/codebase-map-supporto.md) |
+| Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [architettura tecnica](architecture/README.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso / prova sui benchmark | [piano T2–T3](plans/refactoring.md) |
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [piano T3](plans/refactoring.md) |
 | Riconoscimento statico delle interfacce, `builds` e `starts` risolti con `toolchains` | Proposto (priorità immediata) | [piano T3](plans/refactoring.md) |
