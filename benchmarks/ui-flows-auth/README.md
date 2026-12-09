@@ -116,7 +116,31 @@ Ogni corsa costa una VM per progetto.
 
 ## Risultati
 
-La misura non è ancora stata eseguita su tutto il corpus.
+**Prima misura** (9 dicembre 2026, `daodan-kiri@0.3.2`; [`measure.json`](measure.json) unisce tre corse: i sei
+progetti a `b201bd7`, `astro-paper` a `a0748d8`, `full-stack-fastapi` a `31b764f`).
+
+| Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login | Perché non parte |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `healthchecks` | 300 | 248 | 0 | 0 | 52 | 24 | 1 | |
+| `full-stack-fastapi` (`frontend`) | 107 | 4 | 21 | 4 | 86 | 3 | 1 | il backend no: `image_build_failed` |
+| `astro-paper` | 0 | | | | | 0 | | `app_not_started`: telemetria di Astro |
+| `solid-hackernews` | 0 | | | | | 0 | | `restore_failed`: `pnpm-lock.yaml` versione 6.0 |
+| `spring-petclinic` | 0 | | | | | 0 | | `port_not_declared`: `gradle :bootRun` non stampa un indirizzo in 90 s |
+| `sveltekit-realworld` | 0 | | | | | 0 | | `app_not_started` in `vite`; `.npmrc` non entra nella copia (`file_withheld`) |
+| `umami` | 0 | | | | | 0 | | `restore_failed` (`ERR_PNPM_UNSUPPORTED_ENGINE`), `build_failed` (`EACCES` su `src/generated`) |
+| `auth0-go` | 0 | | | | | 0 | | `app_not_started`: `.env` mancante |
+
+**Verdetto della regola: la misura non vale.** Un solo progetto UI su 5 è esplorato (ne servono 4): né gli archi
+`attiva` né il riuso della sessione sono decisi, e la Fase D non parte.
+
+- Sei progetti su otto non arrivano all'esplorazione, per sei cause diverse di avvio: il collo di bottiglia misurato è
+  far partire l'app, prima del grafo UI.
+- I due esplorati sono opposti: `healthchecks` (pagine dal server) naviga nell'83% delle pressioni e non colloca nessun
+  gestore; `full-stack-fastapi` (SPA) naviga nel 4% e ne colloca il 20%.
+- `causes_enter` nomina `secret_not_given`, ma solo `auth0-go` manca davvero di un segreto (`.env`); `umami` non parte
+  per il ripristino e la build. La regola 5 conta una causa attesa come mancante anche quando l'app non è mai partita:
+  va corretta prima della prossima corsa.
+
 
 **Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
 
