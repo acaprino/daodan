@@ -132,4 +132,7 @@ La misura non è ancora stata eseguita su tutto il corpus.
   radice, con 0 `handler_id`; `packages/react-email` (anteprima delle email) 355 pressioni e 147 `navigated`: i 157
   `navigated` della prima riga erano quasi tutti suoi. Il backend non si è costruito: mancava
   `production.cloudfront.docker.com` fra gli host delle immagini.
+- Terza prova, con l'app nominata e gli host delle immagini: stessi conteggi per `frontend` (107, 4, 21). Il backend
+  non parte ancora, e non per la rete: `image_build_failed` a `backend/Dockerfile:58` («/bun.lock: not found»). Finché
+  non si costruisce, il login di questo progetto non si può passare e le sue schermate restano 3.
 - Aperto: una parte delle pressioni è sul pannello «TanStack Router Devtools», uno strumento di sviluppo e non l'app.
