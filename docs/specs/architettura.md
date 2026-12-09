@@ -343,7 +343,7 @@ La UI (solo componenti Sigrid nella shell Imago) legge il piano e i risultati de
 
 - L'app legge `run.plan` dello stato (lo stesso piano di `codebase_map_status` e di `daodan snapshot plan`) con `viewer/app/plan.ts` (passi, azioni, azione in corso, lacune, riga di stato e politica, senza eventi).
 - Il percorso dell'Analisi è «Repository» più i passi del piano, nel suo ordine (`viewer/app/path.ts`), con le parole dei passi di `pipeline_tree.py` per `id`.
-- Ogni passo è `viewer/app/plan-step.tsx`, con la sua pagina (`docs/specs/2026-11-29-pagine-dei-passi.md`) e, dietro «Attività» (`step-tools.tsx`), le sue azioni e la cronaca del giornale.
+- Ogni passo è `viewer/app/plan-step.tsx`, con la sua pagina (spec UI realizzata nella storia di git: `git show 6702337e7:docs/specs/2026-11-29-pagine-dei-passi.md`) e, dietro «Attività» (`step-tools.tsx`), le sue azioni e la cronaca del giornale.
 - Le viste si rileggono quando un passo del piano diventa `done` o `skipped`.
 - Le richieste (`requests.ts`, `requests-drawer.tsx`) si aprono da sole accanto alla pagina, da un'azione `awaiting_approval`, dal pulsante della barra e dalla palette.
 
