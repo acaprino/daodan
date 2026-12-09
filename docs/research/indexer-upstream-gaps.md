@@ -2,10 +2,19 @@
 
 Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Le versioni in uso sono in [`codebase-map-linguaggi.md`](../plugins/codebase-map-linguaggi.md).
 
-| Indicizzatore | Che cosa manca | Che cosa fa Daodan | Quando si toglie |
-| --- | --- | --- | --- |
-| [scip-clang v0.4.1](#scip-clang) | I simboli dichiarati in un blocco `extern "C"` | Buco dichiarato (`EXTERN_C`) | Con il rilascio che contiene la PR #548 |
-| [scip-dotnet 0.2.16](#scip-dotnet) | I nomi con argomenti di tipo; i gruppi di metodi passati come `Delegate` | Costruisce dal sorgente con una patch | Con il rilascio che contiene la PR #138 (nomi con argomenti di tipo) e la correzione dei gruppi di metodi |
+## Registro delle patch e dei buchi
+
+Una riga per ogni differenza fra l'indicizzatore ufficiale e quello che Daodan usa. Si ricontrolla a ogni rilascio dell'indicizzatore e comunque una volta al mese; chi controlla aggiorna la data.
+
+| Indicizzatore | Che cosa manca | Che cosa fa Daodan | A monte | Ultimo controllo | Si toglie quando |
+| --- | --- | --- | --- | --- | --- |
+| [scip-clang v0.4.1](#scip-clang) | I simboli dichiarati in un blocco `extern "C"` | Buco dichiarato (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita, assente da v0.4.3 | Un rilascio contiene la #548 |
+| [scip-dotnet 0.2.16](#scip-dotnet) | I nomi con argomenti di tipo | Patch locale (`daodan/core/indexers/scip-dotnet.patch`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita | Un rilascio contiene la #138 e la PR dei gruppi di metodi |
+| [scip-dotnet 0.2.16](#scip-dotnet) | I gruppi di metodi passati come `Delegate` | La stessa patch locale | PR del proprietario dal ramo `method-group-candidate` di `acaprino/scip-dotnet`, aperta il 9 dicembre | 9 dicembre 2026: appena aperta | Come sopra |
+
+**Come si controlla.** Si legge lo stato delle PR e le note dell'ultimo rilascio. Per sapere se una correzione è nel codice senza fidarsi delle note: per scip-clang `LinkageSpecDecl` non è più nell'elenco dei casi non trattati di `indexer/SymbolFormatter.cc`; per scip-dotnet `ScipDotnet/ScipCSharpSyntaxWalker.cs` ha `VisitGenericName` e legge `CandidateSymbols`.
+
+**Come si passa al rilascio ufficiale.** scip-clang: si porta la versione in `clang.py` al rilascio con la correzione e si toglie `EXTERN_C` con il suo test. scip-dotnet: si portano `VERSION`, `COMMIT` e l'hash di `SOURCE` in `csharp.py` al rilascio, e si cancella `scip-dotnet.patch` con il passo che la applica; se il rilascio contiene una sola delle due correzioni, la patch si riduce all'altra. In entrambi i casi la prova è la misura su Modal che sta in questa nota (tinyxml2, eShop): gli stessi numeri senza la patch.
 
 <a id="scip-clang"></a>
 
