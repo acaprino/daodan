@@ -53,7 +53,7 @@ test('the status row and the foot say the server that is read, lost, idle or at 
   assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
   // A step under way is the plan's, not an event's: the events alone say none.
   assert.equal(statusOf(run('running', [{ kind: 'step.started', step: 'link_calls' }])).text, 'In attesa del passaggio del grafo');
-  assert.equal(serviceLine(of({ engine: { engine: 'claude' } })), 'App locale: il codice resta sul tuo disco · Motore: claude');
+  assert.equal(serviceLine(of({ engine: { engine: 'claude_code' } })), 'App locale: il codice resta sul tuo disco · Motore: claude_code');
   assert.equal(serviceLine(of({}, { serverError: 'caduto' })), 'Server non raggiungibile · Motore non scelto');
 });
 
@@ -72,15 +72,15 @@ test('the pass, the map and the links say what is missing and why', () => {
   });
   assert.deepEqual([mapped({ state: 'done' }), mapped({ state: 'failed', cause: 'interrotto' })!.tone],
     [{ tone: 'info', title: 'Mappa del sistema registrata', message: '' }, 'error']);
-  const links = (state: object | undefined, engine: string | null = 'claude') => linksNote(of({ links: state, engine: { engine } }));
+  const links = (state: object | undefined, engine: string | null = 'claude_code') => linksNote(of({ links: state, engine: { engine } }));
   assert.match(links(undefined).message, /^Non ancora collegate/);
   assert.deepEqual([links({ state: 'idle' }, null).reason, links({ state: 'running' }).running], ['Scegli e salva prima un motore.', true]);
   assert.match(links({ state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0, stores: 1 }).message, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti, 1 archivio\.$/);
   assert.deepEqual([links({ state: 'failed', cause: 'nessuna regola' }).tone, links({ state: 'failed', cause: 'nessuna regola' }).message], ['error', 'Non collegate. nessuna regola']);
-  assert.equal(linksNote(of({ context: { ...context, opened_file: 'shop.daodan' }, engine: { engine: 'claude' } })).reason, 'File .daodan aperto senza analisi attiva.');
-  assert.equal(linksNote(of({ engine: { engine: 'claude' }, run: { plan: { steps: [{ id: 'link_calls', state: 'running' }], actions: [], gaps: [] } } })).reason,
+  assert.equal(linksNote(of({ context: { ...context, opened_file: 'shop.daodan' }, engine: { engine: 'claude_code' } })).reason, 'File .daodan aperto senza analisi attiva.');
+  assert.equal(linksNote(of({ engine: { engine: 'claude_code' }, run: { plan: { steps: [{ id: 'link_calls', state: 'running' }], actions: [], gaps: [] } } })).reason,
     'L’analisi è in corso: puoi collegare le chiamate quando finisce.');
-  assert.deepEqual([askReason(of({})), askReason(of({ context })), askReason(of({ context, engine: { engine: 'claude' } })), askReason(of({ context, engine: { engine: 'claude' } }, { question: '' }))],
+  assert.deepEqual([askReason(of({})), askReason(of({ context })), askReason(of({ context, engine: { engine: 'claude_code' } })), askReason(of({ context, engine: { engine: 'claude_code' } }, { question: '' }))],
     ['Seleziona prima una repository.', 'Scegli e salva prima un motore.', '', 'Scrivi una domanda.']);
 });
 

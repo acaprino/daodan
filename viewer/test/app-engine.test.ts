@@ -1,36 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  askedWord, askFailed, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
+  askedWord, askNote, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions,
   harnessInstallOptions, hasKey, isLocalHarness, keyHelp, lastQuestion, mcpFacts, modelChoiceOptions, needsEndpoint,
-  needsProtocol, NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, toolUse,
+  NO_ENGINE, protocolOptions, responseAgent, responseStreamStatus, toolUse,
 } from '../app/engine.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
 
 test('the engines are in words, after the choice of none; only an endpoint has a key, whose help says if it is there', () => {
-  assert.deepEqual(engineOptions(['claude', 'altro']), [
-    { value: NO_ENGINE, label: 'Nessuno' }, { value: 'claude', label: 'Claude Code (riga di comando)' }, { value: 'altro', label: 'altro' },
+  assert.deepEqual(engineOptions(['claude_code', 'altro']), [
+    { value: NO_ENGINE, label: 'Nessuno' }, { value: 'claude_code', label: 'Claude Code' }, { value: 'altro', label: 'altro' },
   ]);
   assert.deepEqual(engineOptions(), [{ value: NO_ENGINE, label: 'Nessuno' }]);
-  assert.deepEqual(['openai', 'claude', null, undefined].map(needsEndpoint), [true, false, false, false]);
+  assert.deepEqual(['remote', 'claude_code', null, undefined].map(needsEndpoint), [true, false, false, false]);
   assert.deepEqual([hasKey({ api_key: 'set' }), hasKey({ api_key: 'missing' }), hasKey(undefined)], [true, false, false]);
   assert.equal(keyHelp({ api_key: 'set' }), 'Chiave impostata: lasciare vuoto per tenerla.');
   assert.equal(keyHelp(undefined), 'Va nel deposito delle credenziali del sistema.');
-  assert.deepEqual([engineLabel('claude'), engineLabel('openai'), engineLabel(null), engineLabel(NO_ENGINE)], [
-    'Claude Code (riga di comando)', 'Endpoint compatibile OpenAI', 'Non scelto', 'Non scelto',
+  assert.deepEqual([engineLabel('claude_code'), engineLabel('remote'), engineLabel(null), engineLabel(NO_ENGINE)], [
+    'Claude Code', 'Servizio API (OpenAI / Anthropic / Ollama)', 'Non scelto', 'Non scelto',
   ]);
-  const saved = { engine: 'openai', engines: ['openai', 'claude'], api_key: 'set' as const, base_url: 'https://api.test/v1', model: 'm' };
-  assert.equal(engineDirty(saved, { engine: 'openai', base_url: ' https://api.test/v1 ', model: 'm', api_key: '' }), false);
-  assert.equal(engineDirty(saved, { engine: 'claude', base_url: 'https://api.test/v1', model: 'm', api_key: '' }), true);
-  assert.equal(engineDirty(saved, { engine: 'openai', base_url: 'https://api.test/v1', model: 'm', api_key: 'nuova' }), true);
+  const saved = { engine: 'remote', engines: ['remote', 'claude_code'], api_key: 'set' as const, base_url: 'https://api.test/v1', model: 'm' };
+  assert.equal(engineDirty(saved, { engine: 'remote', base_url: ' https://api.test/v1 ', model: 'm', api_key: '' }), false);
+  assert.equal(engineDirty(saved, { engine: 'claude_code', base_url: 'https://api.test/v1', model: 'm', api_key: '' }), true);
+  assert.equal(engineDirty(saved, { engine: 'remote', base_url: 'https://api.test/v1', model: 'm', api_key: 'nuova' }), true);
 });
 
 test('how a question goes is in words, and why another cannot be asked', () => {
   assert.deepEqual(['running', 'done', 'failed', 'cancelled', 'no_engine', 'altro'].map(askedWord),
     ['in corso', 'conclusa', 'non riuscita', 'interrotta', 'senza motore', 'altro']);
-  assert.deepEqual([undefined, 'running', 'done', 'failed', 'cancelled'].map(askFailed), [false, false, false, true, true]);
-  const ready = { context, engine: { engine: 'claude', engines: ['claude'] } };
+  const ready = { context, engine: { engine: 'claude_code', engines: ['claude_code'] } };
   assert.equal(askNote({ server: ready, asked: [] }), '');
   assert.equal(askNote({ server: ready, asked: [], question: '   ' }), 'Scrivi una domanda.');
   assert.equal(askNote({ server: ready, asked: [], question: 'Dove?' }), '');
@@ -58,9 +57,8 @@ test('a tool is its name and what it was given; the server is its command and ho
 });
 
 test('Vago installations, Mukade models, remote protocol and efforts are mapped cleanly', () => {
-  assert.deepEqual(['openai', 'remote', 'claude', 'codex', null].map(needsEndpoint), [true, true, false, false, false]);
-  assert.deepEqual(['openai', 'remote', 'claude'].map(needsProtocol), [false, true, false]);
-  assert.deepEqual(['openai', 'remote', 'claude', 'codex', NO_ENGINE, null].map(isLocalHarness), [false, false, true, true, false, false]);
+  assert.deepEqual(['remote', 'claude_code', 'codex', null].map(needsEndpoint), [true, false, false, false]);
+  assert.deepEqual(['remote', 'claude_code', 'codex', NO_ENGINE, null].map(isLocalHarness), [false, true, true, false, false]);
   assert.equal(protocolOptions().length, 3);
   const harnesses = {
     available: true, vago: '/tools/vago', error: null,
@@ -69,21 +67,21 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
       { target: 'claude_code@vscode', harness: 'claude_code', display: 'Claude Code', name: 'claude_code@vscode', kind: 'system', bundled: true, status: 'ok', active: false, version: '2.1.330', executable: '/vs/claude', home: '/h', selectable: false },
     ],
   };
-  assert.deepEqual(harnessInstallOptions(harnesses, 'claude'), [
+  assert.deepEqual(harnessInstallOptions(harnesses, 'claude_code'), [
     { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
     { value: 'claude_code@native', label: 'claude_code@native · 2.1.340' },
   ]);
-  assert.deepEqual(harnessInstallOptions(harnesses, 'claude', 'claude_code@gone'), [
+  assert.deepEqual(harnessInstallOptions(harnesses, 'claude_code', 'claude_code@gone'), [
     { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
     { value: 'claude_code@native', label: 'claude_code@native · 2.1.340' },
     { value: 'claude_code@gone', label: 'claude_code@gone (non trovata)' },
   ]);
-  assert.deepEqual(harnessInstallOptions(null, 'claude', 'claude_code@portable'), [
+  assert.deepEqual(harnessInstallOptions(null, 'claude_code', 'claude_code@portable'), [
     { value: DEFAULT_CHOICE, label: 'Predefinita di sistema' },
     { value: 'claude_code@portable', label: 'claude_code@portable' },
   ]);
   assert.deepEqual(harnessInstallOptions(harnesses, null), [{ value: DEFAULT_CHOICE, label: 'Predefinita di sistema' }]);
-  assert.deepEqual(engineOptions(['claude'], 'claude_code').at(-1), { value: 'claude_code', label: 'Claude Code' });
+  assert.deepEqual(engineOptions(['codex'], 'claude_code').at(-1), { value: 'claude_code', label: 'Claude Code' });
   const models = {
     ok: true, harness: 'claude_code', source: 'catalog', note: null, error: null,
     models: [
@@ -93,25 +91,24 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
       { spec: 'old', name: 'Old', efforts: [], hidden: true },
     ],
   };
-  assert.deepEqual(modelChoiceOptions(models, 'claude'), [
+  assert.deepEqual(modelChoiceOptions(models, 'claude_code'), [
     { value: 'sonnet', label: 'Sonnet (sonnet)' },
   ]);
   assert.deepEqual(modelChoiceOptions(models, null), []);
   assert.deepEqual(effortChoiceOptions(models, null, ''), []);
-  assert.deepEqual(effortChoiceOptions(models, 'openai', 'gpt-4o', 'high'), []);
-  assert.deepEqual(effortChoiceOptions(models, 'claude', 'old'), []);
-  assert.deepEqual(effortChoiceOptions(models, 'claude', 'sonnet'), [
+  assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'old'), []);
+  assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'sonnet'), [
     { value: DEFAULT_CHOICE, label: 'Predefinito' },
     { value: 'low', label: 'low' },
     { value: 'high', label: 'high' },
   ]);
-  assert.deepEqual(effortChoiceOptions(models, 'claude', 'sonnet', 'xhigh'), [
+  assert.deepEqual(effortChoiceOptions(models, 'claude_code', 'sonnet', 'xhigh'), [
     { value: DEFAULT_CHOICE, label: 'Predefinito' },
     { value: 'low', label: 'low' },
     { value: 'high', label: 'high' },
     { value: 'xhigh', label: 'xhigh' },
   ]);
-  assert.deepEqual(effortChoiceOptions(null, 'claude', '', 'high'), [
+  assert.deepEqual(effortChoiceOptions(null, 'claude_code', '', 'high'), [
     { value: DEFAULT_CHOICE, label: 'Predefinito' },
     { value: 'high', label: 'high' },
   ]);
@@ -121,14 +118,14 @@ test('Vago installations, Mukade models, remote protocol and efforts are mapped 
     { engine: 'remote', base_url: 'https://api.test/v1', model: 'm', protocol: '', api_key: '' },
   ), false);
   assert.equal(engineDirty(
-    { engine: 'claude', engines: ['claude'], harness_exe: '/a/claude' },
-    { engine: 'claude', harness_exe: '/b/claude', api_key: '' },
+    { engine: 'claude_code', engines: ['claude_code'], harness_exe: '/a/claude' },
+    { engine: 'claude_code', harness_exe: '/b/claude', api_key: '' },
   ), true);
   assert.deepEqual(['running', 'cancelled', 'done', 'failed', 'no_engine', 'other'].map(responseStreamStatus), [
     'streaming', 'stopped', 'done', 'failed', 'failed', 'failed',
   ]);
-  assert.deepEqual([responseAgent('claude'), responseAgent(null), responseAgent(NO_ENGINE), responseAgent('custom')], [
-    { id: 'claude', name: 'Claude Code (riga di comando)' },
+  assert.deepEqual([responseAgent('claude_code'), responseAgent(null), responseAgent(NO_ENGINE), responseAgent('custom')], [
+    { id: 'claude_code', name: 'Claude Code' },
     { id: 'motore', name: 'Motore' },
     { id: 'motore', name: 'Motore' },
     { id: 'custom', name: 'custom' },

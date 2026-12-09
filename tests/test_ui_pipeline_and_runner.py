@@ -671,9 +671,57 @@ def test_ui_json_commands_bridge_into_plan_and_dynamic_as_unpreselected_proposto
     assert ui_context.proposed_starts(tampered) == []
 
 
+def _make_fake_mukade_proxy(directory: Path) -> Path:
+    """Create a cross-platform fake `mukade` CLI forwarding `ask remote --schema` to `--base-url`."""
+    import os
+    import sys
+
+    directory.mkdir(parents=True, exist_ok=True)
+    script = """
+import json, os, pathlib, sys, urllib.error, urllib.request
+
+args = sys.argv[1:]
+assert args[:3] == ["ask", "remote", "-"], args
+assert "--json" in args and "--ephemeral" in args and "--no-tools" in args, args
+base_url = args[args.index("--base-url") + 1].rstrip("/")
+protocol = args[args.index("--protocol") + 1]
+assert protocol == "openai-chat", protocol
+model = args[args.index("--model") + 1]
+schema_path = args[args.index("--schema") + 1]
+schema = json.loads(pathlib.Path(schema_path).read_text(encoding="utf-8"))
+key_env = args[args.index("--key-env") + 1] if "--key-env" in args else None
+api_key = os.environ.get(key_env) if key_env else None
+prompt = sys.stdin.read()
+payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_schema", "json_schema": {"name": "daodan_ui_detection", "strict": True, "schema": schema}}}
+headers = {"Content-Type": "application/json", "Accept": "application/json"}
+if api_key:
+    headers["Authorization"] = f"Bearer {api_key}"
+req = urllib.request.Request(f"{base_url}/chat/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+try:
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+except Exception as err:
+    print(json.dumps({"schema": "mukade.ask/1", "ok": False, "harness": "remote", "error": {"message": str(err)}}))
+    sys.exit(1)
+content = body["choices"][0]["message"]["content"]
+print(json.dumps({"schema": "mukade.ask/1", "ok": True, "harness": "remote", "text": content, "ephemeral": True}))
+"""
+    if os.name == "nt":
+        py_path = directory / "mukade_impl.py"
+        py_path.write_text(script, encoding="utf-8")
+        cmd = directory / "mukade.cmd"
+        cmd.write_text(f'@"{sys.executable}" "{py_path}" %*\r\n', encoding="utf-8")
+        return cmd
+    exe = directory / "mukade"
+    exe.write_text(f"#!{sys.executable}\n{script}", encoding="utf-8")
+    exe.chmod(0o755)
+    return exe
+
+
 def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_path: Path, monkeypatch) -> None:
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import threading
+    from daodan.core import secret_mask
 
     project = tmp_path / "env-llama"
     write(project, {
@@ -689,6 +737,9 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
     )
 
     monkeypatch.delenv(ui.ENV_URL, raising=False)
+    monkeypatch.delenv(ui_context.ENV_ENGINE, raising=False)
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_mukade_proxy(tmp_path / "mukade-bin")))
+    monkeypatch.setattr(secret_mask, "masked", lambda text, _name: {"text": text, "found": 0, "kinds": []})
     stub = ui_context.ensure(manifest)
     assert stub["state"] == "stub"
 
@@ -729,16 +780,37 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
+        # Secretlint fail-closed withholds the prompt and never invokes Mukade or the local server.
+        def broken_mask(_text, _name):
+            raise RuntimeError("secretlint unavailable")
+
+        monkeypatch.setattr(secret_mask, "masked", broken_mask)
         monkeypatch.setenv(ui.ENV_URL, f"http://127.0.0.1:{port}")
+        withheld = ui_context.ensure(manifest)
+        assert withheld["state"] == "stub" and calls["count"] == 0
+        assert [g["kind"] for g in withheld["gaps"]] == [ui.MODEL_ERROR_GAP_KIND]
+
+        # With Secretlint available, DAODAN_UI_MODEL_URL goes through Mukade CLI and caches 'ran'.
+        monkeypatch.setattr(secret_mask, "masked", lambda text, _name: {"text": text, "found": 0, "kinds": []})
         upgraded = ui_context.ensure(manifest)
         assert upgraded["state"] == "ran"
         assert calls["count"] == 1
         assert upgraded["targets"][0]["command"]["argv"] == ["npm", "run", "dev"]
 
-        # Second call with same inputs reuses cached 'ran' ui.json without calling llama-server again.
+        # Second call with same inputs reuses cached 'ran' ui.json without calling Mukade/server again.
         cached = ui_context.ensure(manifest)
         assert cached["state"] == "ran"
         assert calls["count"] == 1
+
+        # DAODAN_UI_ENGINE (e.g. local Ollama via remote engine) also runs strictly through Mukade.
+        ui_context.path(manifest).unlink(missing_ok=True)
+        monkeypatch.delenv(ui.ENV_URL, raising=False)
+        monkeypatch.setenv(
+            ui_context.ENV_ENGINE,
+            json.dumps({"engine": "remote", "base_url": f"http://127.0.0.1:{port}/v1", "model": "qwen3"}),
+        )
+        via_engine = ui_context.ensure(manifest)
+        assert via_engine["state"] == "ran" and calls["count"] == 2
     finally:
         server.shutdown()
         server.server_close()
@@ -756,11 +828,14 @@ def test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server(t
     import threading
     import zipfile
 
-    from daodan.core import engine_tools, ui_runtime
+    from daodan.core import engine_tools, secret_mask, ui_runtime
 
     shared = tmp_path / "shared"
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(shared))
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_mukade_proxy(tmp_path / "mukade-bin")))
+    monkeypatch.setattr(secret_mask, "masked", lambda text, _name: {"text": text, "found": 0, "kinds": []})
     for var in (
+        ui_context.ENV_ENGINE,
         ui.ENV_URL,
         ui.ENV_LLAMA_BIN,
         ui.ENV_LLAMA_URL,

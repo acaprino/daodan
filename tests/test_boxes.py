@@ -9,8 +9,8 @@ dynamic step as `proposto`) and its record in the pipeline.
 """
 from __future__ import annotations
 
-import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -256,36 +256,43 @@ def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monk
 
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
-    sent = []
-
-    def transport(request, timeout):
-        sent.append(json.loads(request.data))
-        text = said_to({"prompt": sent[-1]["messages"][-1]["content"]}, json.dumps(answer(command())))
-        chunk = {"choices": [{"delta": {"content": text}}]}
-        return io.BytesIO(("data: " + json.dumps(chunk) + "\n\ndata: [DONE]\n").encode("utf-8"))
-    monkeypatch.setattr(engines.urllib.request, "urlopen", transport)
-    engine = boxes.engine_of({"engine": "openai", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
-                              "api_key_env": "BOX_KEY"}, {"BOX_KEY": "sk-local"})
-    assert engine.api_key == "sk-local"
+    log_path = tmp_path / "mukade-calls.jsonl"
+    py_script = tmp_path / "fake_mukade.py"
+    py_script.write_text(
+        "import json, os, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "schema_path = args[args.index('--schema') + 1] if '--schema' in args else None\n"
+        "schema = json.loads(pathlib.Path(schema_path).read_text(encoding='utf-8')) if schema_path else None\n"
+        "key_env = args[args.index('--key-env') + 1] if '--key-env' in args else None\n"
+        "rec = {'argv': args, 'prompt': prompt, 'schema': schema, 'key': os.environ.get(key_env) if key_env else None}\n"
+        f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f: f.write(json.dumps(rec) + '\\n')\n"
+        f"text = json.dumps({answer(command())!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_bin = tmp_path / "mukade.cmd"
+        mukade_bin.write_text(f'@"{sys.executable}" "{py_script}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_bin = tmp_path / "mukade"
+        mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_bin.chmod(0o755)
+    env = {"BOX_KEY": "sk-local", "DAODAN_MUKADE": str(mukade_bin)}
+    engine = boxes.engine_of({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands",
+                              "api_key_env": "BOX_KEY"}, env)
+    assert isinstance(engine, engines.MukadeRemote) and engine.api_key == "sk-local"
     record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
-    assert record["state"] == "ran" and record["engine"] == "openai"
-    assert [one["response_format"]["json_schema"] for one in sent] == [
-        {"name": "answer", "strict": True, "schema": box.OUTPUT}]
-    assert [message["role"] for message in sent[0]["messages"]] == ["system", "user"]
-    # each call's schema is decoded to, never read twice
-    assert [one["messages"][0]["content"] for one in sent] == [box.SYSTEM]
-
-
-def harness(tmp_path: Path, answered: dict, picked=("package.json",)) -> list[str]:
-    """A local harness's words: a script that reads the prompt and answers `picked` to a pick and `answered` to a
-    read, with what it saw."""
-    script = tmp_path / "harness" / "answer.py"
-    script.parent.mkdir()
-    script.write_text("import json, os, sys\nprompt = sys.stdin.read()\nprint('thinking...')\n"
-                      f"print(json.dumps({{'files': {list(picked)!r}}} if 'FILES:\\n' in prompt else {answered!r}))\n"
-                      "print(json.dumps({'cwd': os.getcwd(), 'listed': os.listdir('.'), 'read': len(prompt)}),"
-                      " file=sys.stderr)\n", encoding="utf-8")
-    return [sys.executable, "-I", str(script)]
+    assert record["state"] == "ran" and record["engine"] == "remote"
+    sent = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(sent) == 1
+    assert sent[0]["schema"] == box.OUTPUT
+    assert sent[0]["key"] == "sk-local" and "sk-local" not in sent[0]["argv"]
+    assert "--base-url" in sent[0]["argv"] and "http://127.0.0.1:8080/v1" in sent[0]["argv"]
+    assert "--protocol" in sent[0]["argv"] and "openai-chat" in sent[0]["argv"]
+    assert "--no-tools" in sent[0]["argv"]
+    # each call's schema is passed via --schema, never duplicated as text in the prompt
+    assert boxes.ANSWER not in sent[0]["prompt"]
 
 
 def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_project(tmp_path):
@@ -294,80 +301,48 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
     marker = tmp_path / "ran.txt"
     write(project, {"package.json": PACKAGE, "setup.py": f"open({str(marker)!r}, 'w').write('ran')\n",
                     "run.sh": f"echo ran > {marker}\n"})
-    argv = harness(tmp_path, answer(command()))
-    engine = boxes.engine_of({"engine": "command", "argv": argv})
-    seen = []
-    record = boxes.run(box.BOX, given(), engine, box.project(project), say=lambda kind, **data: seen.append(data))
-    assert record["state"] == "ran" and record["engine"] == "command" and len(record["output"]["commands"]) == 1
+    cwd_log = tmp_path / "cwd.json"
+    py_script = tmp_path / "fake_mukade_harness.py"
+    py_script.write_text(
+        "import json, os, sys\n"
+        "args = sys.argv[1:]\n"
+        "prompt = sys.stdin.read()\n"
+        "cwd = args[args.index('--cwd') + 1]\n"
+        f"open({str(cwd_log)!r}, 'w', encoding='utf-8').write(json.dumps([cwd, os.listdir(cwd)]))\n"
+        f"text = json.dumps({{'files': ['package.json']}} if 'FILES:\\n' in prompt else {answer(command())!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'claude_code', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_bin = tmp_path / "mukade_h.cmd"
+        mukade_bin.write_text(f'@"{sys.executable}" "{py_script}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_bin = tmp_path / "mukade_h"
+        mukade_bin.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_bin.chmod(0o755)
+    engine = boxes.engine_of({"engine": "claude_code"}, {"DAODAN_MUKADE": str(mukade_bin), "PATH": ""})
+    assert isinstance(engine, engines.MukadeHarness)
+    record = boxes.run(box.BOX, given(), engine, box.project(project))
+    assert record["state"] == "ran" and record["engine"] == "claude_code" and len(record["output"]["commands"]) == 1
     assert not marker.exists()
-    outcome = engines.Command(argv).run({"prompt": "p"})
-    assert outcome["state"] == "done" and "thinking" in outcome["text"]
-    failed = engines.Command([sys.executable, "-I", "-c", "import sys; sys.exit(3)"]).run({"prompt": "p"})
-    assert failed["state"] == "failed" and "code 3" in failed["cause"]
-    with pytest.raises(ValueError):
-        engines.Command([])
-
-
-def test_the_harness_s_folder_is_its_own_and_empty(tmp_path):
-    script = tmp_path / "where.py"
-    script.write_text("import json, os, sys\nsys.stdin.read()\nprint(json.dumps([os.getcwd(), os.listdir('.')]))\n",
-                      encoding="utf-8")
-    outcome = engines.Command([sys.executable, "-I", str(script)]).run({"prompt": "p", "cwd": str(tmp_path)})
-    folder, listed = json.loads(outcome["text"])
-    assert Path(folder) != tmp_path and listed == [] and not Path(folder).exists()
-
-
-def test_a_tool_of_an_mcp_server_answers_with_what_its_schema_takes(tmp_path):
-    from mcp.server import MCPServer
-    write(tmp_path, {"package.json": PACKAGE})
-    server, asked = MCPServer("box-host"), []
-
-    @server.tool()
-    def find_commands(prompt: str, schema: dict) -> str:
-        """Answers the box."""
-        asked.append({"prompt": prompt, "schema": schema})
-        return said_to({"prompt": prompt}, json.dumps(answer(command())))
-
-    @server.tool()
-    def structured(prompt: str) -> dict:
-        """Answers with structured content."""
-        return json.loads(said_to({"prompt": prompt}, json.dumps(answer(command(port=None, surface=None)))))
-
-    record = boxes.run(box.BOX, given(), engines.McpTool(server, "find_commands"), box.project(tmp_path))
-    assert record["state"] == "ran" and record["engine"] == "mcp" and len(record["output"]["commands"]) == 1, record["gaps"]
-    assert [one["schema"] for one in asked] == [box.OUTPUT] and asked[0]["prompt"].startswith("UNIT: shop")
-    record = boxes.run(box.BOX, given(), engines.McpTool(server, "structured"), box.project(tmp_path))
-    assert record["state"] == "ran" and record["output"]["commands"][0]["port"] is None
-    missing = engines.McpTool(server, "absent").run({"prompt": "p"})
-    assert missing["state"] == "failed" and "no tool 'absent'" in missing["cause"]
-    with pytest.raises(ValueError):
-        engines.McpTool({"args": []}, "x")
-
-
-def test_an_mcp_server_started_by_its_words_answers_over_stdio(tmp_path):
-    script = tmp_path / "server.py"
-    script.write_text("import json\nfrom mcp.server import MCPServer\nserver = MCPServer('box-host')\n\n"
-                      "@server.tool()\ndef complete(prompt: str) -> str:\n"
-                      "    \"\"\"Answers.\"\"\"\n    return json.dumps({'read': len(prompt)})\n\n"
-                      "server.run('stdio')\n", encoding="utf-8")
-    engine = boxes.engine_of({"engine": "mcp", "server": {"command": sys.executable, "args": ["-I", str(script)]},
-                              "tool": "complete"})
-    outcome = engine.run({"prompt": "four", "system": "s", "schema": {}})
-    assert outcome["state"] == "done" and json.loads(outcome["text"]) == {"read": 4}
+    folder, listed = json.loads(cwd_log.read_text(encoding="utf-8"))
+    assert Path(folder) != project.resolve() and listed == [] and not Path(folder).exists()
 
 
 def test_the_setting_of_a_box_comes_from_its_variable_else_every_box_s():
     assert boxes.setting("commands", {}) is None
     every = {"DAODAN_BOX": '{"engine": "codex"}'}
     assert boxes.setting("commands", every) == {"engine": "codex"}
-    own = {**every, "DAODAN_BOX_COMMANDS": '{"engine": "command", "argv": ["ollama", "run", "qwen3"]}'}
-    assert boxes.setting("commands", own)["engine"] == "command"
-    assert isinstance(boxes.engine_of(boxes.setting("commands", own)), engines.Command)
+    own = {**every, "DAODAN_BOX_COMMANDS": '{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'}
+    assert boxes.setting("commands", own)["engine"] == "remote"
+    assert isinstance(boxes.engine_of(boxes.setting("commands", own)), engines.MukadeRemote)
     for wrong in ('["codex"]', "{", '{"engine": 1}'):
         with pytest.raises(ValueError):
             boxes.setting("commands", {"DAODAN_BOX": wrong})
-    with pytest.raises(ValueError):
-        boxes.engine_of({"engine": "gpt"})
+    for legacy in ({"engine": "gpt"}, {"engine": "openai", "base_url": "https://a.test/v1", "model": "m"},
+                   {"engine": "claude"}, {"engine": "command", "argv": ["x"]}, {"engine": "mcp", "server": {"url": "http://127.0.0.1:1"}, "tool": "t"}):
+        with pytest.raises(ValueError):
+            boxes.engine_of(legacy)
 
 
 def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replace_the_user_s():
@@ -427,8 +402,25 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     proposed = command(source="proposal", declared_in=None, has=None, rests_on=["src/main.js:1"], why="Node runs it.",
                        argv=["node", "src/main.js"], surface=None, port=None)
     written = command(argv=["just", "dev"], declared_in="justfile:2", has="node src/main.js", surface=None, port=None)
-    setting = {"DAODAN_BOX_COMMANDS": json.dumps({"engine": "command", "argv": harness(
-        tmp_path, answer(proposed, written), picked=("package.json", "justfile"))})}
+    fake_py = tmp_path / "fake_mukade_pipe.py"
+    fake_py.write_text(
+        "import json, sys\n"
+        "prompt = sys.stdin.read()\n"
+        f"text = json.dumps({{'files': ['package.json', 'justfile']}} if 'FILES:\\n' in prompt else {answer(proposed, written)!r})\n"
+        "print(json.dumps({'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': text, 'ephemeral': True}))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        mukade_pipe = tmp_path / "mukade_pipe.cmd"
+        mukade_pipe.write_text(f'@"{sys.executable}" "{fake_py}" %*\r\n', encoding="utf-8")
+    else:
+        mukade_pipe = tmp_path / "mukade_pipe"
+        mukade_pipe.write_text(f"#!{sys.executable}\n" + fake_py.read_text(encoding="utf-8"), encoding="utf-8")
+        mukade_pipe.chmod(0o755)
+    setting = {
+        "DAODAN_MUKADE": str(mukade_pipe),
+        "DAODAN_BOX_COMMANDS": json.dumps({"engine": "remote", "base_url": "http://127.0.0.1:8080/v1", "model": "m"}),
+    }
     assert box.state(manifest, environment=setting) == "stale"
     record = box.ensure(manifest, environment=setting)
     assert record["state"] == "ran", record["gaps"]

@@ -116,7 +116,7 @@ def test_app_project_save_rejects_non_daodan_and_chosen_clears_key_on_origin_cha
     with pytest.raises(ValueError, match="non-Daodan"):
         app.project_save({"path": str(foreign)})
 
-    app.engine = {"engine": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-4o", "api_key": "sk-secret"}
+    app.engine = {"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "gpt-4o", "api_key": "sk-secret"}
     same_origin = app._chosen({"base_url": "https://api.openai.com/v2"})
     assert same_origin["api_key"] == "sk-secret"
     other_origin = app._chosen({"base_url": "https://evil.example/v1"})

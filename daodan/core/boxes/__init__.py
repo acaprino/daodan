@@ -7,10 +7,10 @@ the answer from the box's input in as many calls as it needs, each `ask(system, 
 (its instruction, the JSON Schema of that call's answer, the text the model reads) that returns the answer or None;
 `schema` is the answer's own; `check(given, output, project)` keeps of it what the project shows and gives a gap for
 what it drops. A box that asks in several calls gives the model only what each call needs: the context is Daodan's to
-build, the answer the model's. The engine is any of `engines` (`engines.configured`): an OpenAI-compatible endpoint (a
-small model under llama-server, vLLM or Ollama, a hosted API), a local harness by its words, Claude Code, Codex, a
-tool of an MCP server. Whatever answers, the record is the same, and what the pipeline reads of it is `output` after
-the checks.
+build, the answer the model's. The engine is any of `engines` (`engines.configured`): a `remote` HTTP API
+(OpenAI Chat/Responses, Anthropic, or a local server such as Ollama, vLLM or `llama-server`) or a local harness
+(`claude_code`, `codex`, `opencode`, `pi`, …), all invoked through Mukade CLI. Whatever answers, the record is the
+same, and what the pipeline reads of it is `output` after the checks.
 
 `state` is `stub` where no engine is set (`output` None, the gap `box_engine_unavailable`), `failed` where the setting
 fails (`box_setting_invalid`) or no call is answered, else `ran`. A call that fails leaves its gap and the others go
@@ -19,10 +19,11 @@ of a top-level list of an answer that breaks the schema is dropped with the gap 
 are kept. An engine that does not decode to a schema (`DECODES`) reads it after the instruction (`instruction`).
 
 The engine of a box is its setting, a JSON object in `DAODAN_BOX_<NAME>`, else in `DAODAN_BOX` for every box:
-`{"engine": "openai", "base_url", "model", "api_key_env"?}`, `{"engine": "command", "argv"}`,
-`{"engine": "mcp", "server": {"command", "args"?, "env"?} | {"url"}, "tool"}`, `{"engine": "claude"}`,
-`{"engine": "codex"}`. No key is in it: `api_key_env` names the variable that holds one. The text of every call is
-masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. Every engine starts in an empty folder of its own: no engine is given the project.
+`{"engine": "remote", "base_url", "model", "protocol"?, "api_key_env"?}` (OpenAI Chat/Responses, Anthropic,
+Ollama, vLLM, or `llama-server` via Mukade CLI) or a local harness (`{"engine": "claude_code"}`, `{"engine": "codex"}`,
+`{"engine": "opencode"}`, `{"engine": "pi"}`, … via Mukade CLI). No key is in it: `api_key_env` names the variable
+that holds one. The text of every call is masked by Secretlint (`secret_mask.tool_result`) before any engine reads it;
+where masking cannot run nothing is sent. Every engine starts in an empty folder of its own: no engine is given the project.
 """
 from __future__ import annotations
 
@@ -80,7 +81,13 @@ def setting(name: str, environment=os.environ) -> dict | None:
 def engine_of(chosen: dict, environment=os.environ):
     """The engine of a box's setting, its key read from the variable `api_key_env` names."""
     from daodan.core import engines
-    key = environment.get(chosen["api_key_env"]) if chosen.get("api_key_env") else None
+    env_name = chosen.get("api_key_env")
+    if env_name is not None:
+        if not isinstance(env_name, str) or "\x00" in env_name:
+            raise ValueError("api_key_env must be a string")
+        key = environment.get(env_name) if env_name else None
+    else:
+        key = None
     return engines.configured({**chosen, "api_key": key}, environment=environment)
 
 

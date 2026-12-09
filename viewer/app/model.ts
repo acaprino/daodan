@@ -13,7 +13,7 @@ import {
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
-import { isAsking, isLocalHarness, needsEndpoint, needsProtocol, NO_ENGINE } from './engine.ts';
+import { isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
 import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
@@ -612,8 +612,8 @@ export function createModel(host: Host) {
     const endpoint = needsEndpoint(engine);
     const local = isLocalHarness(engine);
     const key = endpoint ? draft.api_key.trim() : '';
-    const protocol = needsProtocol(engine) ? (draft.protocol ?? '').trim() : '';
-    const effort = (needsProtocol(engine) || local) ? (draft.effort ?? '').trim() : '';
+    const protocol = endpoint ? (draft.protocol ?? '').trim() : '';
+    const effort = (endpoint || local) ? (draft.effort ?? '').trim() : '';
     const harnessExe = local ? (draft.harness_exe ?? '').trim() : '';
     const harnessRoot = local ? (draft.harness_root ?? '').trim() : '';
     const harnessTarget = local ? (draft.harness_target ?? '').trim() : '';

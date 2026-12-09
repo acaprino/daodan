@@ -1,0 +1,258 @@
+"""Portable Mukade endpoint config (`.mukade/endpoints.json`), core `--endpoint` support, and opt-in live gateway tests.
+
+Offline tests run in every suite with zero network calls. Live tests (`@pytest.mark.live_llm`) run only when
+`DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` are set alongside a real `mukade` binary (locally via
+`python tests/llm_gateway.py setup` or on Modal via `python tests/modal_pytest.py --live-llm`).
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+import llm_gateway
+from daodan.core import app as app_mod
+from daodan.core import boxes, engines, ui_context
+
+
+def _make_fake_mukade(folder: Path, log_path: Path, *, answer_text: str = "pong") -> Path:
+    """Create a cross-platform fake `mukade` executable that validates `--endpoint` and logs every invocation."""
+    folder.mkdir(parents=True, exist_ok=True)
+    py_script = folder / "fake_mukade.py"
+    py_script.write_text(
+        "import json, os, pathlib, sys\n"
+        "args = sys.argv[1:]\n"
+        "data_dir = os.environ.get('MUKADE_DATA_DIR')\n"
+        "endpoints_path = pathlib.Path(data_dir) / 'endpoints.json' if data_dir else None\n"
+        "profiles = json.loads(endpoints_path.read_text(encoding='utf-8'))['endpoints'] if endpoints_path and endpoints_path.is_file() else {}\n"
+        "rec = {\n"
+        "    'argv': args,\n"
+        "    'data_dir': data_dir,\n"
+        "    'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
+        "    'api_key': os.environ.get('DAODAN_API_KEY'),\n"
+        "    'profiles': sorted(profiles),\n"
+        "    'stdin': sys.stdin.read() if args[:2] == ['ask', 'remote'] else '',\n"
+        "}\n"
+        f"with open({str(log_path)!r}, 'a', encoding='utf-8') as f:\n"
+        "    f.write(json.dumps(rec) + '\\n')\n"
+        "if args[:2] == ['models', 'remote']:\n"
+        "    ep = args[args.index('--endpoint') + 1] if '--endpoint' in args else None\n"
+        "    model_id = profiles[ep]['model'] if ep and ep in profiles else 'fallback'\n"
+        "    print(json.dumps({\n"
+        "        'schema': 'mukade.models/1',\n"
+        "        'harnesses': [{'harness': 'remote', 'ok': True, 'source': 'endpoint', 'models': [{'spec': model_id, 'id': model_id, 'provider': 'openai', 'name': model_id, 'efforts': [], 'hidden': False}]}],\n"
+        "    }))\n"
+        "elif args[:2] == ['ask', 'remote']:\n"
+        "    ep = args[args.index('--endpoint') + 1] if '--endpoint' in args else None\n"
+        "    if ep and ep not in profiles:\n"
+        "        print(json.dumps({'schema': 'mukade.ask/1', 'ok': False, 'harness': 'remote', 'error': {'message': f'unknown endpoint {ep}'}}))\n"
+        "        raise SystemExit(2)\n"
+        f"    print(json.dumps({{'schema': 'mukade.ask/1', 'ok': True, 'harness': 'remote', 'text': {answer_text!r}, 'ephemeral': True}}))\n"
+        "else:\n"
+        "    raise SystemExit(2)\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        binary = folder / "mukade.cmd"
+        binary.write_text(f'@"{sys.executable}" "{py_script}" %*\r\n', encoding="utf-8")
+        return binary
+    binary = folder / "mukade"
+    binary.write_text(f"#!{sys.executable}\n" + py_script.read_text(encoding="utf-8"), encoding="utf-8")
+    binary.chmod(0o755)
+    return binary
+
+
+def test_portable_endpoints_config_matches_mukade_schema_and_holds_no_secrets():
+    endpoints = llm_gateway.load_endpoints()
+    for profile in llm_gateway.PROFILES:
+        assert profile in endpoints
+        cfg = endpoints[profile]
+        assert cfg["protocol"] == "openai-chat"
+        assert cfg["base_url"] == "https://llm.janura.com/v1/"
+        assert cfg["key_env"] == llm_gateway.KEY_ENV
+        assert cfg["model"]
+        assert 1024 <= cfg["context_window"] <= 100_000_000
+        assert 1 <= cfg["max_output"] <= cfg["context_window"] // 2
+    assert endpoints[llm_gateway.FAST_PROFILE]["max_output"] <= endpoints[llm_gateway.BENCH_PROFILE]["max_output"]
+
+    # Ensure zero embedded secrets appear anywhere in tracked `.mukade/` files.
+    for filename in ("endpoints.json", "README.md", ".gitignore"):
+        text = (llm_gateway.MUKADE_DIR / filename).read_text(encoding="utf-8")
+        assert "sk-" not in text
+        assert "Bearer " not in text
+
+
+def test_portable_mukade_gitignore_tracks_config_and_ignores_runtime_files():
+    lines = [line.strip() for line in (llm_gateway.MUKADE_DIR / ".gitignore").read_text(encoding="utf-8").splitlines()]
+    assert "*" in lines
+    assert "!endpoints.json" in lines
+    assert "!.gitignore" in lines
+
+
+def test_product_stays_default_off_despite_portable_config():
+    assert engines.setting({})["engine"] is None
+    assert engines.setting({})["endpoint"] == ""
+    assert boxes.setting("commands", {}) is None
+    assert boxes.setting("runnable", {}) is None
+
+
+def test_default_mukade_env_stages_endpoints_outside_repo():
+    env = llm_gateway.mukade_env(environment={"PATH": ""})
+    staged = Path(env["MUKADE_DATA_DIR"]).resolve()
+    assert not staged.is_relative_to(llm_gateway.REPO.resolve())
+    assert (staged / "endpoints.json").is_file()
+    assert llm_gateway.load_endpoints(staged / "endpoints.json") == llm_gateway.load_endpoints()
+
+
+def test_mukade_remote_endpoint_profile_invokes_mukade_with_endpoint_and_data_dir(tmp_path):
+    log_path = tmp_path / "calls.jsonl"
+    mukade = _make_fake_mukade(tmp_path / "bin", log_path, answer_text="hello-endpoint")
+    staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
+    env = llm_gateway.mukade_env(
+        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        mukade_path=mukade,
+        data_dir=staged,
+    )
+
+    engine = llm_gateway.remote_engine(llm_gateway.FAST_PROFILE, environment=env, data_dir=staged, mukade_path=mukade)
+    outcome = engine.run({"prompt": "ping"})
+    assert outcome["state"] == "done" and outcome["text"] == "hello-endpoint"
+
+    overridden = llm_gateway.remote_engine(
+        llm_gateway.BENCH_PROFILE, model="custom-model", environment=env, data_dir=staged, mukade_path=mukade
+    )
+    assert overridden.run({"prompt": "ping2"})["state"] == "done"
+
+    calls = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(calls) == 2
+
+    first = calls[0]
+    assert first["argv"][:2] == ["ask", "remote"]
+    assert first["argv"][first["argv"].index("--endpoint") + 1] == llm_gateway.FAST_PROFILE
+    assert "--base-url" not in first["argv"]
+    assert "--protocol" not in first["argv"]
+    assert "--key-env" not in first["argv"]
+    assert "--model" not in first["argv"]
+    assert "--no-tools" in first["argv"]
+    assert Path(first["data_dir"]).resolve() == staged.resolve()
+    assert first["api_key"] == "test-placeholder-only"
+    assert set(llm_gateway.PROFILES).issubset(set(first["profiles"]))
+
+    second = calls[1]
+    assert second["argv"][second["argv"].index("--endpoint") + 1] == llm_gateway.BENCH_PROFILE
+    assert second["argv"][second["argv"].index("--model") + 1] == "custom-model"
+
+
+def test_list_models_with_endpoint_profile_passes_endpoint_only(tmp_path):
+    log_path = tmp_path / "models.jsonl"
+    mukade = _make_fake_mukade(tmp_path / "bin", log_path)
+    staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
+    env = llm_gateway.mukade_env(
+        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        mukade_path=mukade,
+        data_dir=staged,
+    )
+    listed = engines.list_models("remote", endpoint=llm_gateway.DEFAULT_PROFILE, environment=env)
+    assert listed["ok"] is True
+    assert [m["spec"] for m in listed["models"]] == [llm_gateway.profile_config(llm_gateway.DEFAULT_PROFILE)["model"]]
+
+    [call] = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert call["argv"][:2] == ["models", "remote"]
+    assert call["argv"][call["argv"].index("--endpoint") + 1] == llm_gateway.DEFAULT_PROFILE
+    assert "--base-url" not in call["argv"]
+    assert "--protocol" not in call["argv"]
+    assert "--key-env" not in call["argv"]
+
+
+def test_boxes_setting_app_and_ui_context_accept_portable_endpoint(tmp_path, monkeypatch):
+    log_path = tmp_path / "box.jsonl"
+    mukade = _make_fake_mukade(tmp_path / "bin", log_path)
+    staged = llm_gateway.stage_data_dir(tmp_path / "mukade-data")
+    env = llm_gateway.mukade_env(
+        environment={"DAODAN_API_KEY": "test-placeholder-only", "PATH": ""},
+        mukade_path=mukade,
+        data_dir=staged,
+    )
+
+    box_engine = boxes.engine_of(llm_gateway.box_setting(llm_gateway.BENCH_PROFILE), env)
+    assert isinstance(box_engine, engines.MukadeRemote)
+    assert box_engine.endpoint == llm_gateway.BENCH_PROFILE
+    assert box_engine.base_url == ""
+
+    env_setting = engines.setting({**env, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": llm_gateway.DEFAULT_PROFILE})
+    assert env_setting["endpoint"] == llm_gateway.DEFAULT_PROFILE
+    assert env_setting["base_url"] == ""
+    app_engine = engines.configured(env_setting, environment=env)
+    assert isinstance(app_engine, engines.MukadeRemote) and app_engine.endpoint == llm_gateway.DEFAULT_PROFILE
+
+    app = app_mod.App(tmp_path / "work", environment={**env, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": llm_gateway.DEFAULT_PROFILE})
+    listed = app.engine_models({})
+    assert listed["ok"] is True
+    switched = app._chosen({"base_url": "https://other.example/v1"})
+    assert switched["endpoint"] == "" and switched["base_url"] == "https://other.example/v1"
+
+    monkeypatch.setenv(ui_context.ENV_ENGINE, json.dumps(llm_gateway.box_setting(llm_gateway.FAST_PROFILE)))
+    monkeypatch.setenv("MUKADE_DATA_DIR", str(staged))
+    monkeypatch.setenv("DAODAN_MUKADE", str(mukade))
+    ui_engine = ui_context._runtime_engine()
+    assert isinstance(ui_engine, engines.MukadeRemote) and ui_engine.endpoint == llm_gateway.FAST_PROFILE
+
+
+@pytest.mark.parametrize("bad_name", ["all", "BAD", "-lead", "with space", "../escape", "a" * 33])
+def test_endpoint_profile_rejects_invalid_names(bad_name):
+    with pytest.raises(ValueError, match="endpoint"):
+        engines.MukadeRemote(endpoint=bad_name)
+    listed = engines.list_models("remote", endpoint=bad_name, environment={"PATH": ""})
+    assert listed["ok"] is False and "endpoint" in (listed["error"] or "")
+
+
+def test_endpoint_profile_rejects_conflicting_adhoc_options():
+    with pytest.raises(ValueError, match="base_url"):
+        engines.MukadeRemote("https://llm.janura.com/v1", endpoint="janura")
+    with pytest.raises(ValueError, match="api_key"):
+        engines.MukadeRemote(endpoint="janura", api_key="not-allowed")
+    with pytest.raises(ValueError, match="api_key_env"):
+        engines.configured({"engine": "remote", "endpoint": "janura", "api_key_env": "DAODAN_API_KEY"})
+    listed = engines.list_models("remote", endpoint="janura", base_url="https://llm.janura.com/v1", environment={"PATH": ""})
+    assert listed["ok"] is False and "base_url" in (listed["error"] or "")
+    wrong_harness = engines.list_models("claude_code", endpoint="janura", environment={"PATH": ""})
+    assert wrong_harness["ok"] is False and "remote" in (wrong_harness["error"] or "")
+
+
+@pytest.mark.live_llm
+def test_live_gateway_lists_configured_model(live_llm_env):
+    expected_model = llm_gateway.profile_config(llm_gateway.FAST_PROFILE)["model"]
+    listed = engines.list_models("remote", endpoint=llm_gateway.FAST_PROFILE, environment=live_llm_env)
+    assert listed["ok"] is True, listed
+    specs = {item["spec"] for item in listed["models"]}
+    assert expected_model in specs, f"{expected_model!r} missing from {specs!r}"
+
+
+@pytest.mark.live_llm
+def test_live_gateway_probe_succeeds(live_llm_engine, tmp_path):
+    result = engines.probe(live_llm_engine, tmp_path, seconds=60)
+    assert result["reachable"] is True, result
+
+
+@pytest.mark.live_llm
+def test_live_gateway_structured_or_plain_answer(live_llm_engine, live_llm_env):
+    caps = llm_gateway.mukade_capabilities(live_llm_env["DAODAN_MUKADE"])
+    schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["status"],
+        "properties": {"status": {"type": "string"}},
+    }
+    task = {"prompt": "Return JSON with status set to ok."}
+    if caps["schema"]:
+        task["schema"] = schema
+        task["schema_name"] = "gateway_smoke"
+    else:
+        task["system"] = "Answer with one JSON object {\"status\": \"ok\"} and nothing else."
+    outcome = live_llm_engine.run(task)
+    assert outcome["state"] == "done", outcome
+    parsed = boxes.answer_of(outcome["text"])
+    assert isinstance(parsed.get("status"), str) and parsed["status"].strip()

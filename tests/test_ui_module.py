@@ -479,6 +479,8 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
+        mukade_bin = _make_fake_mukade_proxy(tmp_path / "mukade-bin")
+        monkeypatch.setenv("DAODAN_MUKADE", str(mukade_bin))
         base_url = f"http://127.0.0.1:{server.server_port}"
         model = ui.LlamaServerModel(endpoint=f"{base_url}/v1", model_name="minicpm-ui", api_key="local-key")
         assert model.endpoint == base_url
@@ -501,7 +503,7 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         assert seen_requests[0]["body"]["temperature"] == 0.0
         assert seen_requests[0]["body"]["response_format"]["type"] == "json_schema"
 
-        # CLI --model-url invokes LlamaServerModel end-to-end.
+        # CLI --model-url invokes LlamaServerModel through Mukade end-to-end.
         pkt_file = tmp_path / "pkt.json"
         pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
         cli_out = io.StringIO()
@@ -523,6 +525,16 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
         assert no_ui.targets == ()
         assert no_ui.gaps == ()
 
+        # Without mukade installed, LlamaServerModel never calls HTTP directly and degrades to state='stub'.
+        before_calls = len(seen_requests)
+        monkeypatch.delenv("DAODAN_MUKADE", raising=False)
+        monkeypatch.delenv("DAODAN_TOOLS_DIR", raising=False)
+        monkeypatch.setenv("PATH", "")
+        missing = ui.detect(packet, root=tmp_path, model=model)
+        assert missing.state == "stub" and len(seen_requests) == before_calls
+        assert [g.kind for g in missing.gaps] == [ui.MODEL_ERROR_GAP_KIND]
+        assert "mukade is not installed" in missing.gaps[0].detail
+
         # Env factory honors DAODAN_UI_MODEL_URL.
         monkeypatch.delenv(ui.ENV_URL, raising=False)
         assert ui.LlamaServerModel.from_env() is None
@@ -532,6 +544,51 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
     finally:
         server.shutdown()
         server.server_close()
+
+
+def _make_fake_mukade_proxy(directory: Path) -> Path:
+    """Create a cross-platform fake `mukade` CLI that validates `ask remote` flags and forwards to `--base-url`."""
+    script = """
+import json, os, pathlib, sys, urllib.error, urllib.request
+
+args = sys.argv[1:]
+assert args[:3] == ["ask", "remote", "-"], args
+assert "--json" in args and "--ephemeral" in args and "--no-tools" in args, args
+base_url = args[args.index("--base-url") + 1].rstrip("/")
+protocol = args[args.index("--protocol") + 1]
+assert protocol == "openai-chat", protocol
+model = args[args.index("--model") + 1]
+schema_path = args[args.index("--schema") + 1]
+schema = json.loads(pathlib.Path(schema_path).read_text(encoding="utf-8"))
+schema_name = args[args.index("--schema-name") + 1] if "--schema-name" in args else "answer"
+system = args[args.index("--system") + 1] if "--system" in args else ""
+key_env = args[args.index("--key-env") + 1] if "--key-env" in args else None
+api_key = os.environ.get(key_env) if key_env else None
+prompt = sys.stdin.read()
+messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+payload = {
+    "model": model,
+    "temperature": 0.0,
+    "messages": messages,
+    "response_format": {"type": "json_schema", "json_schema": {"name": schema_name, "strict": True, "schema": schema}},
+}
+headers = {"Content-Type": "application/json", "Accept": "application/json"}
+if api_key:
+    headers["Authorization"] = f"Bearer {api_key}"
+req = urllib.request.Request(f"{base_url}/chat/completions", data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+try:
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+except urllib.error.HTTPError as err:
+    print(json.dumps({"schema": "mukade.ask/1", "ok": False, "harness": "remote", "error": {"message": f"HTTP {err.code}"}}))
+    sys.exit(1)
+except Exception as err:
+    print(json.dumps({"schema": "mukade.ask/1", "ok": False, "harness": "remote", "error": {"message": str(err)}}))
+    sys.exit(1)
+content = body["choices"][0]["message"]["content"]
+print(json.dumps({"schema": "mukade.ask/1", "ok": True, "harness": "remote", "text": content, "ephemeral": True}))
+"""
+    return _make_fake_llama_bin(directory, "mukade", script)
 
 
 def _make_fake_llama_bin(directory: Path, name: str, script_source: str) -> Path:
@@ -659,7 +716,8 @@ def test_download_verified_and_safe_archive_unpack(tmp_path: Path) -> None:
     assert (out_tar / "llama-b12924" / "libllama.so").read_bytes() == lib_bytes
 
 
-def test_managed_llama_server_lifecycle_and_cli(tmp_path: Path) -> None:
+def test_managed_llama_server_lifecycle_and_cli(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_mukade_proxy(tmp_path / "mukade-bin")))
     fake_server_code = """
 import json
 import sys

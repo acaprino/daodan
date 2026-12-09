@@ -22,3 +22,6 @@ exclude = ["daodan/core/tests"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]  # the benchmarks keep their own suites: some of their modules share a name with the core's
+markers = [
+    "live_llm: live LLM tests against the portable Mukade endpoint (.mukade/endpoints.json); opt-in via DAODAN_LIVE_LLM=1 and DAODAN_API_KEY",
+]

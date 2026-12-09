@@ -1,9 +1,9 @@
-"""Stdlib HTTP `Model` client for a local OpenAI-compatible `llama-server` (`daodan.ui`).
+"""Stdlib `Model` client for a local OpenAI-compatible server (`llama-server`, Ollama) via Mukade CLI (`daodan.ui`).
 
 Standard library only: zero dependencies on `daodan.core` or third-party HTTP libraries.
-Sends the pre-Step-7 `ContextPacket` (or normalized stack) to `/v1/chat/completions` with a
-strict JSON Schema (`response_format`), parses `UITarget` and `Gap` objects defensively, and
-restricts endpoints to loopback addresses by default to prevent SSRF.
+Sends the pre-Step-7 `ContextPacket` (or normalized stack) through `mukade ask remote --json --schema`
+to `<endpoint>/v1` (`openai-chat`), parses `UITarget` and `Gap` objects defensively, and restricts
+endpoints to loopback addresses by default to prevent SSRF. Only `/health` uses HTTP directly.
 """
 from __future__ import annotations
 
@@ -12,6 +12,9 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 from typing import Any
 import urllib.error
 import urllib.parse
@@ -29,6 +32,108 @@ MAX_RESPONSE_BYTES = 1_048_576
 MODEL_ERROR_GAP_KIND = "ui_model_error"
 MODEL_MALFORMED_GAP_KIND = "ui_model_malformed"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def _mukade_executable(environment: Mapping[str, str] | None = None) -> str | None:
+    """Resolve `mukade` safely from DAODAN_MUKADE, DAODAN_TOOLS_DIR, isolated bundle tools, or absolute PATH entries."""
+    env = os.environ if environment is None else environment
+    suffixes = (".exe", ".cmd", ".bat") if os.name == "nt" else ("",)
+    override = (env.get("DAODAN_MUKADE") or "").strip()
+    if override:
+        if not Path(override).is_absolute():
+            return None
+        candidates = (
+            [override + suffix for suffix in suffixes]
+            if os.name == "nt" and "." not in os.path.basename(override)
+            else [override]
+        )
+        return next((path for path in candidates if os.path.isfile(path) and os.access(path, os.X_OK)), None)
+    roots: list[Path] = []
+    tools_dir = (env.get("DAODAN_TOOLS_DIR") or "").strip()
+    if tools_dir and Path(tools_dir).is_absolute():
+        roots.append(Path(tools_dir))
+    if sys.flags.isolated:
+        roots.append(Path(sys.executable).resolve().parent.parent / "tools")
+    for root in roots:
+        for suffix in suffixes:
+            candidate = root / f"mukade{suffix}"
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                return str(candidate)
+    names = [f"mukade{suffix}" for suffix in suffixes]
+    for entry in (env.get("PATH") or "").split(os.pathsep):
+        entry = entry.strip('"')
+        if not entry or not Path(entry).is_absolute():
+            continue
+        for name in names:
+            candidate = os.path.join(entry, name)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
+def parse_content(
+    content: str,
+    *,
+    target_cls: type[Any],
+    command_cls: type[Any],
+    gap_cls: type[Any],
+) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
+    """Parse the JSON text returned by the UI detection model into validated `(targets, gaps)`."""
+    if not isinstance(content, str) or not content.strip():
+        return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="UI model response missing content"),)
+    try:
+        parsed = json.loads(content)
+    except ValueError as error:
+        return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"invalid JSON from UI model: {error}"),)
+    if not isinstance(parsed, Mapping) or not isinstance(parsed.get("targets"), Sequence):
+        return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="UI model payload must contain a targets array"),)
+
+    targets: list[Any] = []
+    gaps: list[Any] = []
+    for idx, item in enumerate(parsed["targets"]):
+        if not isinstance(item, Mapping):
+            gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] is not an object"))
+            continue
+        try:
+            raw_cmd = item.get("command")
+            cmd = None
+            if raw_cmd is not None:
+                if not isinstance(raw_cmd, Mapping):
+                    raise ValueError("command must be an object or null")
+                cmd = command_cls(
+                    argv=raw_cmd.get("argv"),
+                    cwd=raw_cmd.get("cwd", "."),
+                    port=raw_cmd.get("port"),
+                )
+            targets.append(
+                target_cls(
+                    name=item.get("name"),
+                    technology=item.get("technology"),
+                    kind=item.get("kind"),
+                    surface=item.get("surface"),
+                    root=item.get("root", "."),
+                    command=cmd,
+                )
+            )
+        except ValueError as error:
+            gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] rejected: {error}"))
+
+    raw_gaps = parsed.get("gaps") or ()
+    if isinstance(raw_gaps, Sequence) and not isinstance(raw_gaps, (str, bytes)):
+        for idx, item in enumerate(raw_gaps):
+            if not isinstance(item, Mapping):
+                continue
+            try:
+                gaps.append(
+                    gap_cls(
+                        kind=item.get("kind"),
+                        detail=item.get("detail"),
+                        remedy=item.get("remedy"),
+                    )
+                )
+            except ValueError as error:
+                gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"gap[{idx}] rejected: {error}"))
+    return tuple(targets), tuple(gaps)
 
 SYSTEM_PROMPT = (
     "You classify runnable user interfaces and CLI start commands for software repositories from "
@@ -149,12 +254,6 @@ class LlamaServerModel:
         api_key = os.environ.get(ENV_API_KEY, "").strip() or None
         return cls(endpoint=raw_url, model_name=model_name, api_key=api_key)
 
-    def _headers(self) -> dict[str, str]:
-        headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-        return headers
-
     def health(self, *, timeout: float = 2.0) -> bool:
         """Return True if `GET <endpoint>/health` answers HTTP 200."""
         request = urllib.request.Request(f"{self.endpoint}/health", method="GET")
@@ -208,59 +307,7 @@ class LlamaServerModel:
         content = message.get("content") if isinstance(message, Mapping) else None
         if not isinstance(content, str) or not content.strip():
             return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="llama-server response missing message.content"),)
-        try:
-            parsed = json.loads(content)
-        except ValueError as error:
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"invalid JSON from UI model: {error}"),)
-        if not isinstance(parsed, Mapping) or not isinstance(parsed.get("targets"), Sequence):
-            return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="UI model payload must contain a targets array"),)
-
-        targets: list[Any] = []
-        gaps: list[Any] = []
-        for idx, item in enumerate(parsed["targets"]):
-            if not isinstance(item, Mapping):
-                gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] is not an object"))
-                continue
-            try:
-                raw_cmd = item.get("command")
-                cmd = None
-                if raw_cmd is not None:
-                    if not isinstance(raw_cmd, Mapping):
-                        raise ValueError("command must be an object or null")
-                    cmd = command_cls(
-                        argv=raw_cmd.get("argv"),
-                        cwd=raw_cmd.get("cwd", "."),
-                        port=raw_cmd.get("port"),
-                    )
-                targets.append(
-                    target_cls(
-                        name=item.get("name"),
-                        technology=item.get("technology"),
-                        kind=item.get("kind"),
-                        surface=item.get("surface"),
-                        root=item.get("root", "."),
-                        command=cmd,
-                    )
-                )
-            except ValueError as error:
-                gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] rejected: {error}"))
-
-        raw_gaps = parsed.get("gaps") or ()
-        if isinstance(raw_gaps, Sequence) and not isinstance(raw_gaps, (str, bytes)):
-            for idx, item in enumerate(raw_gaps):
-                if not isinstance(item, Mapping):
-                    continue
-                try:
-                    gaps.append(
-                        gap_cls(
-                            kind=item.get("kind"),
-                            detail=item.get("detail"),
-                            remedy=item.get("remedy"),
-                        )
-                    )
-                except ValueError as error:
-                    gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"gap[{idx}] rejected: {error}"))
-        return tuple(targets), tuple(gaps)
+        return parse_content(content, target_cls=target_cls, command_cls=command_cls, gap_cls=gap_cls)
 
     def __call__(
         self,
@@ -271,42 +318,104 @@ class LlamaServerModel:
     ) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
         from . import Gap, StartCommand, SURFACES, UI_KINDS, UITarget
 
-        payload = self.build_payload(stack, context=context, ui_kinds=UI_KINDS, surfaces=SURFACES)
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(
-            f"{self.endpoint}/v1/chat/completions",
-            data=data,
-            headers=self._headers(),
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as resp:
-                raw = resp.read(MAX_RESPONSE_BYTES + 1)
-        except urllib.error.HTTPError as error:
+        mukade = _mukade_executable()
+        if mukade is None:
             return (), (Gap(
                 kind=MODEL_ERROR_GAP_KIND,
-                detail=f"llama-server HTTP {error.code} at {self.endpoint}",
-                remedy="check that llama-server is running and serving the configured UI model",
+                detail="mukade is not installed",
+                remedy="install Mukade CLI (or set DAODAN_MUKADE) to query the UI model",
             ),)
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+
+        active_packet = context if context is not None else ContextPacket(stack=tuple(stack))
+        prompt = compact_prompt(active_packet)
+        schema = response_schema(UI_KINDS, SURFACES)
+        timeout_secs = max(1, int(round(self.timeout)))
+        child_env = dict(os.environ)
+        child_env.pop(ENV_API_KEY, None)
+        is_batch = os.name == "nt" and mukade.lower().endswith((".cmd", ".bat"))
+
+        with tempfile.TemporaryDirectory(prefix="daodan-ui-mukade-", ignore_cleanup_errors=True) as work_dir:
+            work = Path(work_dir)
+            empty_cwd = work / "cwd"
+            empty_cwd.mkdir()
+            schema_path = work / "schema.json"
+            schema_path.write_text(json.dumps(schema, ensure_ascii=False), encoding="utf-8")
+            if not child_env.get("MUKADE_DATA_DIR") or not Path(child_env["MUKADE_DATA_DIR"]).is_absolute():
+                child_env["MUKADE_DATA_DIR"] = str(work / "data")
+            if not child_env.get("MUKADE_INTENT_DIR") or not Path(child_env["MUKADE_INTENT_DIR"]).is_absolute():
+                child_env["MUKADE_INTENT_DIR"] = str(work / "intents")
+            argv = [
+                mukade, "ask", "remote", "-", "--json", "--ephemeral", "--no-tools",
+                "--timeout", str(timeout_secs),
+                "--base-url", f"{self.endpoint}/v1",
+                "--protocol", "openai-chat",
+                "--model", self.model_name,
+                "--schema", str(schema_path),
+                "--schema-name", "daodan_ui_detection",
+            ]
+            if self.api_key:
+                child_env[ENV_API_KEY] = self.api_key
+                argv.extend(["--key-env", ENV_API_KEY])
+            if not is_batch:
+                argv.extend(["--system", SYSTEM_PROMPT])
+            else:
+                prompt = f"{SYSTEM_PROMPT}\n\n{prompt}"
+            try:
+                completed = subprocess.run(
+                    argv,
+                    input=prompt,
+                    cwd=str(empty_cwd),
+                    env=child_env,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout_secs + 15,
+                )
+            except subprocess.TimeoutExpired:
+                return (), (Gap(
+                    kind=MODEL_ERROR_GAP_KIND,
+                    detail=f"mukade timed out after {timeout_secs}s querying {self.endpoint}",
+                    remedy="check that the local UI model server is responsive",
+                ),)
+            except OSError as error:
+                return (), (Gap(
+                    kind=MODEL_ERROR_GAP_KIND,
+                    detail=f"mukade failed to start: {error}",
+                    remedy="check that Mukade CLI is installed and executable",
+                ),)
+
+        raw_out = completed.stdout.strip()
+        if len(raw_out.encode("utf-8")) > MAX_RESPONSE_BYTES:
             return (), (Gap(
                 kind=MODEL_ERROR_GAP_KIND,
-                detail=f"llama-server unreachable at {self.endpoint}: {type(error).__name__}",
-                remedy="start llama-server locally or unset DAODAN_UI_MODEL_URL to use stub mode",
-            ),)
-        if len(raw) > MAX_RESPONSE_BYTES:
-            return (), (Gap(
-                kind=MODEL_ERROR_GAP_KIND,
-                detail=f"llama-server response exceeded {MAX_RESPONSE_BYTES} bytes",
+                detail=f"mukade response exceeded {MAX_RESPONSE_BYTES} bytes",
                 remedy="reduce max_tokens or check the model output",
             ),)
-        try:
-            body = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError) as error:
+        payload: object = None
+        if raw_out:
+            try:
+                payload = json.loads(raw_out)
+            except ValueError:
+                payload = None
+        if not isinstance(payload, Mapping) or payload.get("schema") != "mukade.ask/1":
+            stderr_tail = completed.stderr.strip()[-400:]
+            detail = stderr_tail or f"mukade exited with code {completed.returncode}"
             return (), (Gap(
-                kind=MODEL_MALFORMED_GAP_KIND,
-                detail=f"llama-server returned non-JSON body: {error}",
+                kind=MODEL_ERROR_GAP_KIND,
+                detail=f"mukade remote error at {self.endpoint}: {detail}",
+                remedy="check that the local server is running and serving the configured UI model",
             ),)
-        if not isinstance(body, Mapping):
-            return (), (Gap(kind=MODEL_MALFORMED_GAP_KIND, detail="llama-server JSON body must be an object"),)
-        return self.parse_response(body, target_cls=UITarget, command_cls=StartCommand, gap_cls=Gap)
+        if not payload.get("ok") or completed.returncode != 0:
+            err = payload.get("error")
+            msg = err.get("message") if isinstance(err, Mapping) else None
+            detail = str(msg or completed.stderr.strip()[-400:] or f"mukade exited with code {completed.returncode}")
+            return (), (Gap(
+                kind=MODEL_ERROR_GAP_KIND,
+                detail=f"mukade remote error at {self.endpoint}: {detail}",
+                remedy="check that the local server is running and serving the configured UI model",
+            ),)
+        text = payload.get("text")
+        if not isinstance(text, str):
+            return (), (Gap(kind=MODEL_MALFORMED_GAP_KIND, detail="mukade response missing text"),)
+        return parse_content(text, target_cls=UITarget, command_cls=StartCommand, gap_cls=Gap)

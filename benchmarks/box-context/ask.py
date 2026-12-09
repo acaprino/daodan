@@ -1,12 +1,14 @@
 """The box `commands` asked of a real model, its answer scored against the corpus' labels.
 
-    python benchmarks/box-context/ask.py <work> --model sonnet [--variant toolchains] [--jobs N]
-                                         [--out results/x.json] [--rescore] [case ...]
+    python benchmarks/box-context/ask.py <work> [--endpoint janura-bench] [--model <id>] [--variant toolchains]
+                                         [--engine remote|claude_code] [--jobs N] [--out results/x.json]
+                                         [--rescore] [case ...]
 
-The box is the pipeline's (`boxes.commands`, its calls and its sizes), on the static records of `cases.analysed`. The
-engine is the box's `command` engine on `claude -p --model <model>` with no tool: the text of each call on its input,
-in an empty folder, masked by Secretlint first (`boxes.run`). What is counted is engine-neutral: the calls, the
-characters sent (the instruction with its schema, and the text) and received.
+The box is the pipeline's (`boxes.commands`, its calls and its sizes), on the static records of `cases.analysed`. By
+default the engine targets the repo's portable Mukade endpoint (`janura-bench` in `.mukade/endpoints.json`, key in
+`DAODAN_API_KEY`); `--engine claude_code --model sonnet` switches to a local harness. Every call runs in an empty
+folder, masked by Secretlint first (`boxes.run`). What is counted is engine-neutral: the calls, the characters sent
+(the instruction with its schema, and the text) and received.
 
 A label command the project writes is `placed` when a command of the answer cites its file within `NEAR` lines of its
 line (a label gives a script's body where an answer may give the words that call it, and both are the same line),
@@ -27,14 +29,19 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import os
 import sys
 import tempfile
 import threading
 import time
 from pathlib import Path
 
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "tests"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases  # noqa: E402
+import llm_gateway  # noqa: E402
 from measure_context import place, squeezed  # noqa: E402
 
 NEAR = 3  # the lines around a cited line that count as it, as the box's check has it (`boxes.commands.NEAR`)
@@ -67,10 +74,21 @@ class Counted:
         return outcome
 
 
-def engine_of(model: str) -> Counted:
+def engine_of(model: str, *, engine: str = "remote", endpoint: str = llm_gateway.BENCH_PROFILE) -> Counted:
     from daodan.core import boxes
-    return Counted(boxes.engine_of({"engine": "command", "argv": ["claude", "-p", "--model", model, "--tools=",
-                                                                  "--strict-mcp-config", "--no-session-persistence"]}, {}))
+    if engine == "remote" and endpoint:
+        env = llm_gateway.mukade_env()
+        return Counted(boxes.engine_of(llm_gateway.box_setting(endpoint, model=model), env))
+    setting = {"engine": engine, **({"model": model} if model else {})}
+    return Counted(boxes.engine_of(setting, os.environ))
+
+
+def model_label(model: str, *, engine: str = "remote", endpoint: str = llm_gateway.BENCH_PROFILE) -> str:
+    if model:
+        return model
+    if engine == "remote" and endpoint:
+        return str(llm_gateway.profile_config(endpoint)["model"])
+    return engine
 
 
 def toolchains(graph: dict) -> dict:
@@ -111,11 +129,13 @@ def kept_at(case: str, work: Path, model: str, variant: str) -> Path:
     return work / case / f"answer-box-{variant}-{model}.json"
 
 
-def run(case: str, work: Path, model: str, variant: str) -> dict:
+def run(case: str, work: Path, model: str, variant: str, *, engine_name: str = "remote",
+        endpoint: str = llm_gateway.BENCH_PROFILE) -> dict:
     from daodan.core import boxes
     from daodan.core.boxes import commands as box
     manifest = cases.analysed(case, work)
-    graph, engine, began = box._graph(manifest), engine_of(model), time.time()
+    label = model_label(model, engine=engine_name, endpoint=endpoint)
+    graph, engine, began = box._graph(manifest), engine_of(model, engine=engine_name, endpoint=endpoint), time.time()
     tools = toolchains(graph)
     with box._read(manifest, graph) as (project, found, _marks, why):
         given = box.given(manifest, graph=graph, evidence=(found, why))
@@ -126,20 +146,23 @@ def run(case: str, work: Path, model: str, variant: str) -> dict:
     kinds: dict = {}
     for gap in record["gaps"]:
         kinds[gap["kind"]] = kinds.get(gap["kind"], 0) + 1
-    row = {"case": case, "variant": variant, "model": model, "state": record["state"], "calls": engine.calls,
+    row = {"case": case, "variant": variant, "model": label, "state": record["state"], "calls": engine.calls,
            "instruction": engine.instruction, "context": engine.context, "received": engine.received,
            "seconds": round(time.time() - began), "gaps": kinds}
-    kept_at(case, work, model, variant).write_text(json.dumps({"row": row, "tools": tools, "output": record["output"],
+    kept_at(case, work, label, variant).write_text(json.dumps({"row": row, "tools": tools, "output": record["output"],
                                                                "gaps": record["gaps"]}, indent=1), encoding="utf-8")
     return {**row, **scored(case, record["output"], tools)}
 
 
-def rescored(case: str, work: Path, model: str, variant: str) -> dict:
-    kept = json.loads(kept_at(case, work, model, variant).read_text(encoding="utf-8"))
+def rescored(case: str, work: Path, model: str, variant: str, *, engine_name: str = "remote",
+             endpoint: str = llm_gateway.BENCH_PROFILE) -> dict:
+    label = model_label(model, engine=engine_name, endpoint=endpoint)
+    kept = json.loads(kept_at(case, work, label, variant).read_text(encoding="utf-8"))
     return {**kept["row"], **scored(case, kept["output"], kept["tools"])}
 
 
-def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
+def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str = "remote",
+               endpoint: str = llm_gateway.BENCH_PROFILE) -> dict:
     """Keep the original box baseline, or ask the module box on all (B, and G: the box at v6) or the selected units
     (C)."""
     from daodan.core import boxes
@@ -151,7 +174,8 @@ def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
     graph, premap = commands._graph(manifest), commands._premap(manifest)
     if not graph or not premap:
         raise ValueError(f"{case}: missing module graph or pre-map")
-    engine, selection_record = engine_of(model), None
+    label = model_label(model, engine=engine_name, endpoint=endpoint)
+    engine, selection_record = engine_of(model, engine=engine_name, endpoint=endpoint), None
     modules = runnable.given(manifest, graph=graph, premap_record=premap)
     if mode == "C":
         selection_record = boxes.run(runnable.BOX, modules, engine)
@@ -173,19 +197,22 @@ def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
     cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "repeated": repeated,
             "received": engine.received,
             "selection_calls": selection_calls, "selection_sent": selection_sent, "selection_received": selection_received}
-    kept = {"mode": mode, "model": model, "commands": record, "runnable": selection_record, "units": passed, "cost": cost,
+    kept = {"mode": mode, "model": label, "commands": record, "runnable": selection_record, "units": passed, "cost": cost,
             "calls": engine.kept}
-    target = work / f"needed-{mode}-{model}"
+    target = work / f"needed-{mode}-{label}"
     target.mkdir(exist_ok=True)
     (target / f"{case}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return {"case": case, "mode": mode, "model": model, "state": record["state"], **cost}
+    return {"case": case, "mode": mode, "model": label, "state": record["state"], **cost}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
-    parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--engine", default="remote", help="Mukade engine: remote (default) or a local harness (e.g. claude_code)")
+    parser.add_argument("--endpoint", default=llm_gateway.BENCH_PROFILE,
+                        help="Portable Mukade endpoint profile from .mukade/endpoints.json (used with --engine remote)")
+    parser.add_argument("--model", default="", help="Optional model id override (defaults to the endpoint profile's model)")
     parser.add_argument("--variant", choices=("base", "toolchains"), default="base")
     parser.add_argument("--needed-run", choices=("base", "B", "C", "G"),
                         help="write the records for the section 5 benchmark into the work directory")
@@ -204,13 +231,17 @@ if __name__ == "__main__":
     from daodan.core.boxes import commands as box
     if said.read:
         box.READ, said.variant = said.read, f"{said.variant}-{said.read}"  # kept apart from the box's own
+    chosen_model = said.model or ("" if said.engine == "remote" else "sonnet")
+    chosen_label = model_label(chosen_model, engine=said.engine, endpoint=said.endpoint)
 
     def one(name: str) -> dict:
         try:
-            row = (needed_run(name, work, said.model, said.needed_run) if said.needed_run else
-                   (rescored if said.rescore else run)(name, work, said.model, said.variant))
+            row = (needed_run(name, work, chosen_model, said.needed_run, engine_name=said.engine, endpoint=said.endpoint)
+                   if said.needed_run else
+                   (rescored if said.rescore else run)(name, work, chosen_model, said.variant,
+                                                       engine_name=said.engine, endpoint=said.endpoint))
         except Exception as error:  # noqa: BLE001 - one case that fails stops no other, and is said
-            row = {"case": name, "variant": said.variant, "model": said.model, "failed": f"{type(error).__name__}: {error}"}
+            row = {"case": name, "variant": said.variant, "model": chosen_label, "failed": f"{type(error).__name__}: {error}"}
         print(json.dumps(row), flush=True)
         return row
     with concurrent.futures.ThreadPoolExecutor(1 if said.rescore else said.jobs) as pool:

@@ -370,7 +370,7 @@ export const respond = async route => {
   }
   if (path === '/api/app/engine') {
     engineRequests.push(JSON.parse(route.request().postData() ?? '{}'));
-    return route.fulfill({ json: { engine: 'openai', engines: ['openai', 'remote', 'claude', 'codex'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
+    return route.fulfill({ json: { engine: 'remote', engines: ['remote', 'claude_code', 'codex'], api_key: 'unset', base_url: 'https://api.test/v1', model: 'm' } });
   }
   if (path === '/api/app/engine/harnesses') {
     return route.fulfill({ json: { available: true, vago: '/tools/vago', installations: [], error: null } });
@@ -431,7 +431,7 @@ export const respond = async route => {
   if (path === '/api/app/select') {
     selectRequests.push(route.request().postDataJSON());
     return route.fulfill(mode.selectRefused ? { status: 400, json: { error: mode.selectRefused } }
-      : { json: { context: null, job: { state: 'preparing', step: 'checkout', detail: 'dev' }, engine: { engine: 'claude', engines: ['claude'] } } });
+      : { json: { context: null, job: { state: 'preparing', step: 'checkout', detail: 'dev' }, engine: { engine: 'claude_code', engines: ['claude_code'] } } });
   }
   if (path === '/api/app/graph') {
     if (mode.graphStatus !== 200) return route.fulfill({ status: mode.graphStatus, json: { error: 'grafo non letto' } });
@@ -693,7 +693,7 @@ export const stream = state => {
     close() {}
   };
 };
-export const fresh = { context: run, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: planDone }, engine: { engine: 'claude', engines: ['claude'] }, links: { state: 'idle' } };
+export const fresh = { context: run, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: planDone }, engine: { engine: 'claude_code', engines: ['claude_code'] }, links: { state: 'idle' } };
 
 // The window of Tauri as the page finds it: it answers every call, and writes it down.
 const fakeWindow = () => {

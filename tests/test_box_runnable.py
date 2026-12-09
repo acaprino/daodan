@@ -262,7 +262,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert runnable.units(asked, record) == ["shop"]
     other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
     assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
-    setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
+    setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude_code"})}
     assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
 
 
@@ -319,6 +319,7 @@ def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_ga
     """`boxes.recorded()` rejects v8 or corrupt `runnable-box.json`, and `visual.build_envelope()` skips partial
     v8 verdicts while recording an explicit gap."""
     from daodan.core import snapshot, visual
+    from daodan.core.snapshot_store import STORAGE_VERSION
 
     project = tmp_path / "proj"
     project.mkdir()
@@ -328,7 +329,9 @@ def test_recorded_rejects_v8_or_corrupt_runnable_box_and_build_envelope_emits_ga
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True)
     snapshot.read_project(project, manifest)
-    (run_dir / "state.json").write_text(json.dumps({"snapshot": "snapshot/manifest.sqlite"}), encoding="utf-8")
+    (run_dir / "state.json").write_text(json.dumps({
+        "snapshot": {"format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"},
+    }), encoding="utf-8")
     rpath = runnable.path(manifest)
 
     # Stale v8 record without category/kind/surfaces must be ignored and surfaced as a gap.

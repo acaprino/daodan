@@ -197,13 +197,12 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
     assert [engines._program(name) for name in bad_names] == [None] * len(bad_names)
     assert engines._program(sys.executable) == sys.executable
     for engine in (
-        engines.ClaudeCode(seconds=10),
-        engines.Codex(seconds=10),
-        engines.Command(["ollama", "run", "m"], seconds=10),
-        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+        engines.configured({"engine": "claude_code"}, environment={"PATH": "."}),
+        engines.configured({"engine": "codex"}, environment={"PATH": "."}),
+        engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": "."}),
     ):
         outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+        assert outcome["state"] == "failed" and "mukade is not installed" in (outcome["cause"] or ""), outcome
     tool = _planted(tools, "claude")
     monkeypatch.setenv("PATH", os.pathsep.join([".", str(tools)]))
     assert engines._program("claude") == str(tool)
@@ -236,49 +235,19 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
 
 @marked
 def test_model_engines_run_nothing_planted_in_the_project_and_start_outside_it(searched):
-    """A project's planted `claude`, `codex`, `ollama` or `mcp-srv` never starts on the host; when an engine exists
-    on an absolute PATH entry and no `cwd` is given, it runs in an empty temporary folder outside the project."""
+    """Project-planted `claude`, `codex`, `ollama`, `vago`, or `mukade` binaries never run on the host."""
     from daodan.core import engines
-    project, tools, ran, own = searched
-    for name in ("claude", "codex", "ollama", "mcp-srv"):
+    project, _tools, ran, _own = searched
+    for name in ("claude", "codex", "ollama", "vago", "mukade"):
         _marked(project, name, ran)
     for engine in (
-        engines.ClaudeCode(seconds=10),
-        engines.Codex(seconds=10),
-        engines.Command(["ollama", "run", "m"], seconds=10),
-        engines.McpTool({"command": "mcp-srv"}, "complete", seconds=10),
+        engines.configured({"engine": "claude_code"}, environment={"PATH": "."}),
+        engines.configured({"engine": "codex"}, environment={"PATH": "."}),
+        engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": "."}),
     ):
         outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "failed" and "not on PATH" in (outcome["cause"] or ""), outcome
+        assert outcome["state"] == "failed" and "mukade is not installed" in (outcome["cause"] or ""), outcome
     assert not ran.exists(), ran.read_text(encoding="utf-8")
-
-    claude_bin = tools / "claude"
-    claude_bin.write_text(
-        "#!/bin/sh\ncat >/dev/null\n"
-        f'printf \'claude\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
-        'printf \'{"type":"result","result":"ok","is_error":false,"session_id":"s1"}\\n\'\n',
-        encoding="utf-8",
-    )
-    claude_bin.chmod(0o755)
-    codex_bin = tools / "codex"
-    codex_bin.write_text(
-        "#!/bin/sh\ncat >/dev/null\n"
-        f'printf \'codex\\t%s\\t%s\\n\' "$(pwd)" "$(ls -A | wc -l | tr -d \' \')" >> "{own}"\n'
-        'printf \'{"type":"item.completed","item":{"type":"agent_message","text":"ok"}}\\n\'\n',
-        encoding="utf-8",
-    )
-    codex_bin.chmod(0o755)
-
-    for engine in (engines.ClaudeCode(seconds=10), engines.Codex(seconds=10)):
-        outcome = engine.run({"prompt": "p"})
-        assert outcome["state"] == "done" and outcome["text"] == "ok", outcome
-    assert not ran.exists(), ran.read_text(encoding="utf-8")
-    rows = [line.split("\t") for line in own.read_text(encoding="utf-8").splitlines()]
-    assert [name for name, _cwd, _count in rows] == ["claude", "codex"]
-    for _name, raw_cwd, count in rows:
-        cwd = Path(raw_cwd).resolve()
-        assert count == "0" and cwd != project.resolve() and not cwd.is_relative_to(project.resolve())
-        assert not cwd.exists()
 
 
 def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries(tmp_path, monkeypatch):
@@ -311,9 +280,13 @@ def test_vago_and_mukade_resolve_safely_and_never_start_project_planted_binaries
     assert engines.vago_executable({"DAODAN_TOOLS_DIR": "tools", "PATH": "."}) is None
     assert engines.vago_executable({"DAODAN_VAGO": str(bundled_vago), "PATH": "."}) == str(bundled_vago)
     assert engines.mukade_executable({"DAODAN_MUKADE": str(bundled_mukade), "PATH": "."}) == str(bundled_mukade)
-    # Without mukade, legacy claude/codex fall back even if a stale model is present; non-string/NUL inputs raise ValueError
-    assert isinstance(engines.configured({"engine": "claude", "model": "gpt-4o"}, environment={"PATH": ""}), engines.ClaudeCode)
-    assert isinstance(engines.configured({"engine": "codex", "model": "gpt-4o"}, environment={"PATH": ""}), engines.Codex)
+    # Canonical Mukade engines only: zero legacy adapters or aliases
+    assert isinstance(engines.configured({"engine": "claude_code", "model": "gpt-4o"}, environment={"PATH": ""}), engines.MukadeHarness)
+    assert isinstance(engines.configured({"engine": "codex", "model": "gpt-4o"}, environment={"PATH": ""}), engines.MukadeHarness)
+    ollama = engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, environment={"PATH": ""})
+    assert isinstance(ollama, engines.MukadeRemote) and ollama.NAME == "remote" and ollama.protocol == "openai-chat"
+    for removed in ("OpenAICompatible", "ClaudeCode", "Codex", "Command", "McpTool"):
+        assert not hasattr(engines, removed), removed
     for bad in (
         lambda: engines.MukadeHarness(123),
         lambda: engines.MukadeHarness("claude_code", model="a\x00b"),
@@ -405,10 +378,10 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert [row["selectable"] for row in found["installations"]] == [True, False, True]
     assert found["installations"][2]["home"] == "/portables/oc-box"  # portable folder (marker dir), not /home
 
-    listed_local = engines.list_models("claude", exe="/opt/claude", root="/home/u/.claude", environment=env)
+    listed_local = engines.list_models("claude_code", exe="/opt/claude", root="/home/u/.claude", environment=env)
     assert listed_local["ok"] is True and listed_local["models"][0]["spec"] == "sonnet"
 
-    listed_openai = engines.list_models("openai", base_url="https://api.example/v1", protocol="anthropic", environment=env)
+    listed_openai = engines.list_models("remote", base_url="https://api.example/v1", protocol="openai-chat", environment=env)
     assert listed_openai["ok"] is True
 
     listed_remote = engines.list_models(
@@ -473,10 +446,10 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert engines.probe(engines.MukadeHarness("opencode", environment=env), tmp_path)["tools"] is False
     assert engines.probe(engines.MukadeRemote("https://api.example/v1", "m", environment={"PATH": ""}), tmp_path)["reachable"] is False
 
-    # boxes.engine_of routes remote and mukade settings cleanly
+    # boxes.engine_of routes canonical remote and harness settings cleanly
     from daodan.core import boxes
     assert isinstance(boxes.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
-    assert isinstance(boxes.engine_of({"engine": "mukade", "harness": "claude_code"}, env), engines.MukadeHarness)
+    assert isinstance(boxes.engine_of({"engine": "claude_code"}, env), engines.MukadeHarness)
 
     # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
     app = launcher.App(tmp_path / "work", environment=env)

@@ -85,7 +85,7 @@ try {
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
-    assert.match(await foot.innerText(), /App locale: il codice resta sul tuo disco · Motore: claude/);
+    assert.match(await foot.innerText(), /App locale: il codice resta sul tuo disco · Motore: claude_code/);
     const keys = () => foot.getByRole('list', { name: 'Tasti' }).innerText();  // Ctrl+K is on its button
     assert.match(await keys(), /F6\s*Regione successiva/);
     assert.doesNotMatch(await keys(), /Ctrl\s*[KF]/);  // this stage has no search
@@ -414,7 +414,7 @@ try {
     assert.match(await unreachable.innerText(), /Errore[\s\S]*Server non raggiungibile\.[\s\S]*il run non si legge/);
     assert.ok(await selectable(unreachable.getByText('il run non si legge')));
     await line('Server non raggiungibile').waitFor();
-    assert.match(await foot.innerText(), /Server non raggiungibile · Motore: claude/);
+    assert.match(await foot.innerText(), /Server non raggiungibile · Motore: claude_code/);
     for (const name of ['Motore', 'Codice', 'Grafo', 'Panoramica', 'Analisi']) {
       await tab(name).click();
       await screen(name);
@@ -665,7 +665,7 @@ try {
     await serve({ links: { state: 'failed', cause: 'nessuna regola' } });
     await alertIn(run, 'Chiamate fra i moduli').filter({ hasText: 'Non collegate. nessuna regola' }).waitFor();
     assert.ok(await focused(find));
-    await serve({ engine: { engine: null, engines: ['claude'] } });
+    await serve({ engine: { engine: null, engines: ['claude_code'] } });
     await says(run, /Scegli e salva prima un motore\.$/);
     assert.ok(await find.isDisabled());
     await button(run, 'Scegli il motore').click();
@@ -1346,7 +1346,7 @@ try {
     await serve({ context: null, job: { state: 'idle' } });
     await page.getByText('Seleziona prima una repository.', { exact: true }).waitFor();
     assert.deepEqual([await question.isDisabled(), await ask.isDisabled()], [true, true]);
-    await serve({ engine: { engine: null, engines: ['claude'] } });
+    await serve({ engine: { engine: null, engines: ['claude_code'] } });
     const choice = page.getByText('Scegli e salva prima un motore.', { exact: true });
     await choice.waitFor();
     assert.deepEqual([await question.isDisabled(), await ask.isDisabled()], [true, true]);
@@ -1394,13 +1394,13 @@ try {
     assert.equal(askRequests.length, 2);
     await leave();
     await leaveWorking();
-    // The engine: an endpoint has an address, a model and a key; a local harness has an optional model and no address or key.
-    await serve({ engine: { engine: 'openai', engines: ['claude', 'openai'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
+    // The engine: a remote API endpoint has protocol, address, model and key; a local harness has an optional model and no address or key.
+    await serve({ engine: { engine: 'remote', engines: ['claude_code', 'remote'], api_key: 'set', base_url: 'https://api.test/v1', model: 'm' } });
     const engine = main.getByRole('combobox', { name: 'Motore', exact: true });
-    assert.match(await engine.innerText(), /Claude Code \(riga di comando\)/);
+    assert.match(await engine.innerText(), /Claude Code/);
     assert.deepEqual([await field('Indirizzo dell’endpoint').count(), await field('Chiave').count(), await field('Modello').count()], [0, 0, 1]);
     await engine.click();
-    await page.getByRole('option', { name: 'Endpoint compatibile OpenAI' }).click();
+    await page.getByRole('option', { name: 'Servizio API (OpenAI / Anthropic / Ollama)' }).click();
     for (const label of ['Indirizzo dell’endpoint', 'Modello', 'Chiave', 'Domanda']) await field(label).waitFor();
     await main.getByText('Chiave impostata: lasciare vuoto per tenerla.', { exact: true }).waitFor();
     assert.equal(await field('Chiave').getAttribute('type'), 'password');
@@ -1429,16 +1429,16 @@ try {
     const probe = button('Prova il motore');
     leave = await answered('/api/app/probe', async route => {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      await route.fulfill({ json: { engine: 'openai', reachable: true, tools: true } });
+      await route.fulfill({ json: { engine: 'remote', reachable: true, tools: null } });
     });
     await probe.click();
     await busyNow(probe);
     await said('Prova in corso…').waitFor();
-    await said('openai: risponde, chiama gli strumenti.').waitFor();
+    await said('remote: risponde, strumenti tramite MCP.').waitFor();
     await leave();
-    leave = await answered('/api/app/probe', route => route.fulfill({ json: { engine: 'openai', reachable: false, tools: null, detail: 'rifiutato' } }));
+    leave = await answered('/api/app/probe', route => route.fulfill({ json: { engine: 'remote', reachable: false, tools: null, detail: 'rifiutato' } }));
     await probe.click();
-    await wrong('openai: non risponde. rifiutato').waitFor();
+    await wrong('remote: non risponde. rifiutato').waitFor();
     await leave();
     // The form is saved, and the key is not kept in the page.
     await field('Indirizzo dell’endpoint').fill('https://api.test/v1');
@@ -1446,7 +1446,7 @@ try {
     await field('Chiave').fill('segreta');
     await field('Chiave').press('Enter');
     await said('Motore salvato.').waitFor();
-    assert.deepEqual(engineRequests.slice(1), [{ engine: 'openai', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
+    assert.deepEqual(engineRequests.slice(1), [{ engine: 'remote', base_url: 'https://api.test/v1', model: 'm', api_key: 'segreta' }]);
     assert.equal(await field('Chiave').inputValue(), '');
     await page.setViewportSize({ width: 390, height: 820 });
     assert.deepEqual([await ask.isVisible(), await fits()], [true, true]);

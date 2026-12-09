@@ -132,6 +132,20 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
   il client dice solo «Could not connect to the Modal server») e `modal run tests/modal_pytest.py --args "<test> -q"`, perché
   il launcher `python tests/modal_pytest.py` toglie le variabili del proxy e qui la rete esce solo da lì.
 
+## Endpoint LLM interno per test, prove, box e benchmark
+
+- Per ogni test live, prova, esecuzione delle black box (`commands`, `runnable`, rilevazione UI `daodan.ui`) o benchmark
+  che richiede un modello reale, usa il gateway OpenAI-compatible interno configurato nella cartella Mukade portabile
+  [`.mukade/endpoints.json`](.mukade/endpoints.json) (`https://llm.janura.com/v1/`): `janura-fast` per test live e
+  prove rapide, `janura-bench` per le black box e i benchmark, `janura` come profilo generale.
+- Usa `tests/llm_gateway.py` (download on-demand del binario `mukade` in `.mukade/bin/`, ignorato da git, e staging
+  esterno di `MUKADE_DATA_DIR` fuori dal repository) e imposta le box con
+  `{"engine": "remote", "endpoint": "janura-bench"}` (o `janura-fast` per `DAODAN_UI_ENGINE`).
+- La chiave API sta solo nella variabile `DAODAN_API_KEY` (e su Modal nel secret `daodan-llm`), mai committata in git.
+- Il prodotto (`daodan/`) resta sempre **default-off** per gli utenti esterni: nessun riferimento hardcoded a questo
+  gateway entra in `daodan/`. I test live (`@pytest.mark.live_llm`) restano opt-in (`DAODAN_LIVE_LLM=1`, su Modal
+  `python tests/modal_pytest.py --live-llm`) e non entrano in Verify su `develop`.
+
 ## Markdown documentation
 
 Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.

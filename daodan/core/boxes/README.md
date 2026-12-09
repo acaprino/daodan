@@ -11,7 +11,7 @@ non il contratto né il record.
 | Campo | Che cosa dice |
 | --- | --- |
 | `state` | `stub` senza motore, `failed` se l'impostazione non si legge o nessuna chiamata ha risposta, `ran` altrimenti |
-| `engine` | il motore che ha risposto (`openai`, `command`, `mcp`, `claude`, `codex`) |
+| `engine` | il motore che ha risposto (`remote`, `claude_code`, `codex`, `opencode`, `pi`, … via Mukade) |
 | `output` | la risposta, valida per lo schema del box e controllata sul progetto (`check`) |
 | `gaps` | ciò che manca o è stato scartato, con il motivo |
 
@@ -31,15 +31,14 @@ altrimenti in `DAODAN_BOX`, che vale per tutti i box. La chiave non sta mai nell
 la variabile che la contiene.
 
 ```sh
-# il modello piccolo sotto llama-server, vLLM o Ollama, oppure un'API ospitata (decodifica allo schema)
-DAODAN_BOX_COMMANDS='{"engine": "openai", "base_url": "http://127.0.0.1:8080/v1", "model": "daodan-commands"}'
-DAODAN_BOX_COMMANDS='{"engine": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-5", "api_key_env": "OPENAI_API_KEY"}'
-# un harness locale qualsiasi: prompt sullo standard input, risposta sullo standard output
-DAODAN_BOX_COMMANDS='{"engine": "command", "argv": ["ollama", "run", "qwen3"]}'
-DAODAN_BOX_COMMANDS='{"engine": "claude"}'
-# un tool di un server MCP, avviato con le sue parole o raggiunto al suo indirizzo
-DAODAN_BOX_COMMANDS='{"engine": "mcp", "server": {"command": "uvx", "args": ["my-model-server"]}, "tool": "complete"}'
-DAODAN_BOX_COMMANDS='{"engine": "mcp", "server": {"url": "http://127.0.0.1:9000/mcp"}, "tool": "complete"}'
+# un'API remota o locale (OpenAI Chat/Responses, Anthropic, Ollama, vLLM, llama-server) tramite Mukade CLI
+DAODAN_BOX_COMMANDS='{"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}'
+DAODAN_BOX_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "gpt-5", "api_key_env": "OPENAI_API_KEY"}'
+# oppure un profilo nominato in MUKADE_DATA_DIR/endpoints.json
+DAODAN_BOX_COMMANDS='{"engine": "remote", "endpoint": "janura-bench"}'
+# un harness locale tramite Mukade CLI
+DAODAN_BOX_COMMANDS='{"engine": "claude_code"}'
+DAODAN_BOX_COMMANDS='{"engine": "codex"}'
 ```
 
 Un harness o un server MCP partono in una cartella vuota tutta loro, mai in quella del progetto. Il tool MCP riceve,

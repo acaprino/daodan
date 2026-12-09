@@ -30,7 +30,8 @@ qui. La dimensione di una chiamata era un parametro (6.000, 24.000 e 60.000 cara
 token: metà di una finestra da 30.000 token resta a istruzione e risposta); `--group` (60, 240 e 600 file) lo è ancora.
 
 `<lavoro>` è una cartella fuori dal repository. `split_graph.py` chiede `networkx`, che resta del benchmark. `ask.py`
-chiede `claude` sulla riga di comando e Secretlint (`secret_mask`): senza mascheramento non parte nulla.
+usa di default l'endpoint Mukade portabile `janura-bench` (`.mukade/endpoints.json`, chiave in `DAODAN_API_KEY`; oppure
+`--engine claude_code --model sonnet`) e Secretlint (`secret_mask`): senza mascheramento non parte nulla.
 
 ## Limiti della misura
 

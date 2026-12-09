@@ -1,0 +1,112 @@
+"""Live LLM test runner on Modal (Linux container) backed by the portable Mukade config (`.mukade/endpoints.json`).
+
+    python tests/modal_pytest.py --live-llm                                # runs tests/test_llm_gateway.py -m live_llm
+    python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
+    modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
+
+Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY`. Kept in its own Modal app/image so regular
+offline `tests/modal_pytest.py` runs never compile or download `mukade`.
+"""
+from __future__ import annotations
+
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+REMOTE = "/repo"
+PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
+
+# Pinned `acaprino/mukade` commit (`v0.1.1`: `--endpoint`, `--schema`, `--mcp`).
+# Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
+MUKADE_REPO = "https://github.com/acaprino/mukade.git"
+MUKADE_COMMIT = "87bf862bc6d746d6f4c916e6752830bc42b4b4ac"
+SECRETLINT = (
+    "https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
+    "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98",
+    "/opt/secretlint",
+)
+FETCH_SECRETLINT = (
+    "python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
+    "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT
+)
+
+if __name__ == "__main__":
+    environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
+    environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    raw = shlex.join(sys.argv[1:])
+    cmd = ["modal", "run", str(Path(__file__).resolve()), *(["--args", raw] if raw else [])]
+    raise SystemExit(subprocess.run(cmd, env=environment, cwd=REPO).returncode)
+
+import modal  # noqa: E402
+
+LOCAL = (REPO / "AGENTS.md").is_file()
+image = (
+    modal.Image.debian_slim(python_version="3.13")
+    .apt_install("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
+    .run_commands(
+        "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
+        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_COMMIT} && "
+        "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
+        "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
+        "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
+    )
+    .pip_install(
+        "pytest",
+        "mcp>=2.0.0,<3",
+        "tree-sitter==0.26.0",
+        "tree-sitter-language-pack==1.13.5",
+        "sqlglot>=30",
+        "keyring>=25",
+        "PyYAML>=6",
+        "protobuf==7.36.2",
+        "pip-requirements-parser==32.0.1",
+        "jsonpointer==3.0.0",
+        "jsonschema==4.26.0",
+    )
+    .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
+)
+if LOCAL:
+    skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
+    for folder in ("daodan", "plugins", "tests"):
+        image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=skipped)
+    for file in ("AGENTS.md", "pyproject.toml", ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
+        image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
+
+app = modal.App("daodan-live-llm", image=image)
+
+
+@app.function(
+    cpu=2,
+    memory=4096,
+    timeout=900,
+    secrets=[modal.Secret.from_name("daodan-llm")],
+    single_use_containers=True,
+)
+def run_live(arguments: list[str]) -> int:
+    subprocess.run(["git", "init", "-q", REMOTE], check=False)
+    # Mukade refuses a MUKADE_DATA_DIR inside a git repository: stage endpoints.json under /tmp.
+    external_mukade = Path("/tmp/daodan-mukade-data")
+    external_mukade.mkdir(parents=True, exist_ok=True)
+    (external_mukade / "endpoints.json").write_bytes(Path(REMOTE, ".mukade/endpoints.json").read_bytes())
+    command = [sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider", *arguments]
+    print("$", shlex.join(command), flush=True)
+    environment = {
+        **os.environ,
+        "PYTHONUTF8": "1",
+        "DAODAN_LIVE_LLM": "1",
+        "DAODAN_MUKADE": "/opt/mukade/mukade",
+        "DAODAN_SECRETLINT": SECRETLINT[2],
+        "MUKADE_DATA_DIR": str(external_mukade),
+    }
+    return subprocess.run(command, cwd=REMOTE, env=environment).returncode
+
+
+@app.local_entrypoint()
+def main(args: str = "tests/test_llm_gateway.py -m live_llm -v"):
+    code = run_live.remote(shlex.split(args))
+    if code:
+        raise SystemExit(code)

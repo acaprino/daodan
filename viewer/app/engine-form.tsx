@@ -4,8 +4,8 @@ import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text } fr
 import { Dialog, FormField, Note } from '@acaprino/sigrid/components';
 import type { NoteTone } from '@acaprino/sigrid/components';
 import {
-  canonicalHarness, DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions, harnessInstallOptions, hasKey,
-  isLocalHarness, keyHelp, modelChoiceOptions, needsEndpoint, needsProtocol, NO_ENGINE, protocolOptions,
+  DEFAULT_CHOICE, effortChoiceOptions, engineDirty, engineLabel, engineOptions, harnessInstallOptions, hasKey,
+  isLocalHarness, keyHelp, modelChoiceOptions, needsEndpoint, NO_ENGINE, protocolOptions,
 } from './engine.ts';
 import type { Snapshot } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
@@ -37,7 +37,7 @@ export function EngineForm() {
       model.editEngine({ harness_target: '', harness_exe: '', harness_root: '' });
       return;
     }
-    const wanted = canonicalHarness(draft?.engine);
+    const wanted = draft?.engine ?? '';
     const found = s.harnesses?.installations.find(item => item.selectable && item.harness === wanted && item.target === target);
     model.editEngine({
       harness_target: target,
@@ -74,10 +74,10 @@ export function EngineForm() {
             options={installs} onValueChange={pickInstall} />
         </FormField>}
         {endpoint && <>
-          {needsProtocol(draft?.engine) && <FormField label="Protocollo">
+          <FormField label="Protocollo">
             <Select value={draft?.protocol || 'openai-chat'} options={protocolOptions(engine?.protocols)}
               onValueChange={value => model.editEngine({ protocol: value })} />
-          </FormField>}
+          </FormField>
           <FormField label="Indirizzo dell’endpoint">
             <Input type="url" value={draft?.base_url ?? ''} onChange={event => model.editEngine({ base_url: event.target.value })} />
           </FormField>

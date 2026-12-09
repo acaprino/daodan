@@ -60,6 +60,11 @@ image = (
         "/daodan/plugins/codebase-map/roles/system-mapper.md",
         copy=True,
     )
+    .add_local_file(
+        REPO / ".mukade/endpoints.json",
+        "/daodan/.mukade/endpoints.json",
+        copy=True,
+    )
     .add_local_file(HERE / "blind_driver.py", "/daodan/blind_driver.py", copy=True)
 )
 
@@ -86,7 +91,9 @@ def _score_locally(case_dir: Path, raw_result: dict) -> dict:
 @app.local_entrypoint()
 def main(
     case: str = "bank-of-anthos",
-    models: str = "gemini-4-hydrogen",
+    engine: str = "remote",
+    endpoint: str = "janura-bench",
+    models: str = "",
     commit: str = "",
     run_commands: str = "preselected",
     session_timeout: int = 1200,
@@ -100,18 +107,19 @@ def main(
 
     model_list = [m.strip() for m in models.split(",") if m.strip()]
     if not model_list:
-        raise SystemExit("At least one model must be specified via --models")
+        model_list = [""] if engine == "remote" else ["gemini-4-hydrogen"]
 
     # Strictly blind: ONLY source.json enters the sandbox; never system.json, graph.json, or .daodan.
     sandbox_image = image.add_local_file(source_file, "/work/real/source.json", copy=True)
     boxes = modal.App.lookup("daodan-blind-discovery-boxes", create_if_missing=True)
+    secret_name = "daodan-llm" if engine == "remote" else "gemini-cli"
     box = modal.Sandbox.create(
         image=sandbox_image,
         app=boxes,
         cpu=4,
         memory=16384,
         timeout=3600,
-        secrets=[modal.Secret.from_name("gemini-cli")],
+        secrets=[modal.Secret.from_name(secret_name)],
         experimental_options={"vm_runtime": True},
     )
 
@@ -124,6 +132,8 @@ def main(
             time.sleep(1)
 
         payload = {
+            "engine": engine,
+            "endpoint": endpoint,
             "models": model_list,
             "commit": commit,
             "run_commands": run_commands,

@@ -2,6 +2,7 @@
 
     python tests/modal_pytest.py tests/test_codebase_map_premap.py -q -k toolchains
     python tests/modal_pytest.py --shards 32 -q -n 2     # every suite under tests/, in 32 containers at once
+    python tests/modal_pytest.py --live-llm              # opt-in live tests against .mukade/endpoints.json (Modal secret daodan-llm)
 
 Behind a proxy (a cloud session): `pip install 'modal[api-proxy-support]'`, and `modal run tests/modal_pytest.py --args "<tests> -q"`
 instead of the launcher, which drops the proxy variables of the shell.
@@ -57,8 +58,14 @@ PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY"
 if __name__ == "__main__":  # the launcher: Modal's client does not go through a proxy of this shell
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    raw_args = sys.argv[1:]
+    if "--live-llm" in raw_args:
+        forwarded = [arg for arg in raw_args if arg != "--live-llm"]
+        script = str(HERE / "modal_live_llm.py")
+        cmd = ["modal", "run", script, *(["--args", shlex.join(forwarded)] if forwarded else [])]
+        raise SystemExit(subprocess.run(cmd, env=environment, cwd=REPO).returncode)
     raise SystemExit(subprocess.run(["modal", "run", str(Path(__file__).resolve()), "--args",
-                                     shlex.join(sys.argv[1:])], env=environment, cwd=REPO).returncode)
+                                     shlex.join(raw_args)], env=environment, cwd=REPO).returncode)
 
 import modal  # noqa: E402
 
@@ -129,7 +136,8 @@ if LOCAL:
     for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
-    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):
+    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
+                 ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)
 DURATIONS = "tests/.test_durations"  # pytest-split's seconds per test id: in git, loaded by the image, refreshed by --store-durations

@@ -1,6 +1,6 @@
 # Motori AI di Daodan tramite Vago CLI e Mukade CLI
 
-> **Stato:** Fasi 1, 2 e 3-remote implementate nel codice il 9 dicembre 2026 (in attesa di verifica CI/release): include `--schema` e `--mcp` su `mukade ask remote` (Mukade `v0.1.1`) con filtro server-side `--allow-tools` su `daodan mcp`; resta solo `--mcp` nativo sulle harness locali quando Mukade lo aggiungerà. **Vago `v0.1.0`** è pubblicata su GitHub; **Mukade `v0.1.1`** è pronta al rilascio.  
+> **Stato:** Implementazione completata nel codice il 9 dicembre 2026: **ogni chiamata LLM uscente di Daodan** (App, black box `commands`/`runnable`, API OpenAI/Anthropic/Ollama/`llama-server` tramite `remote`, harness locali `claude_code`/`codex`/… e rilevazione UI Step 4 `ui_context`/`daodan.ui`) passa esclusivamente da **Mukade CLI** (`--schema`, `--mcp` con `--allow-tools` server-side) con scoperta harness via **Vago CLI** e mascheratura Secretlint fail-closed. Tutti gli adattatori e alias legacy (`OpenAICompatible`, `ClaudeCode`, `Codex`, `Command`, `McpTool`, `openai`, `claude`, `mukade`, `DAODAN_OPENAI_*` e le chiamate HTTP dirette a `/v1/chat/completions`) sono rimossi. **Vago `v0.1.0`** è pubblicata su GitHub; **Mukade `v0.1.1`** è pronta al rilascio.  
 > **Riferimenti:** [architettura](architettura.md) · [AI touchpoints](../architecture/services/ai-touchpoints.md) · [backlog](../backlog.md) · Vago (`acaprino/vago` `v0.1.0`, `vago.installations/1`) · Mukade (`acaprino/mukade` `v0.1.1`, `mukade.models/1`, `mukade.ask/1`).
 
 ## Decisioni fissate (9 dicembre 2026)
@@ -18,9 +18,10 @@
 | **Daodan** (`daodan/core/engines.py`, `app.py`, `boxes/`, `viewer/app/`) | Maschera ogni prompt e risposta tool con Secretlint fail-closed, espone il proprio server MCP a tool limitati (`App._tools`), invoca Vago/Mukade in cartella temporanea vuota, salva scelta in `settings.sqlite` e chiave API in `keyring` | Non contiene logica specifica per CLI vendor (`claude`, `codex`, ecc.) né client HTTP Chat Completions |
 
 **Restano fuori da Vago/Mukade:**
-- `EmbeddingGemma2` ONNX CPU locale (`daodan/core/embedding_worker.py`);
-- `daodan/ui/` micro-modello GGUF su `llama-server` (finché resta dedicato);
+- `EmbeddingGemma2` ONNX CPU locale (`daodan/core/embedding_worker.py`, non è un LLM testuale);
 - chiamate in ingresso da assistenti esterni verso Daodan via MCP/plugin (`codebase-map`, `senior-review`, `MCP read tools`), dove è la sessione esterna dell'utente a chiamare Daodan.
+
+*(Anche il rilevamento UI in Step 4 — `daodan/core/ui_context.py` con `DAODAN_UI_ENGINE`, `DAODAN_UI_MODEL_URL` su Ollama/`llama-server` o `ManagedLlamaServer` locale — e `daodan/ui/llama.py` interrogano l'endpoint esclusivamente tramite `mukade ask remote --schema`, con mascheratura Secretlint fail-closed in `ui_context.py`.)*
 
 ## Requisiti per repository
 

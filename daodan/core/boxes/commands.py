@@ -624,6 +624,8 @@ def _sources(manifest: Path, graph, premap_record, marks: dict, calls=()) -> str
 def state(manifest: Path, *, graph=None, premap_record=None, environment=os.environ) -> str:
     """`fresh`, `stale` or `missing` for the record beside `manifest` (`boxes.state`)."""
     manifest = Path(manifest).resolve()
+    if recorded(manifest)["state"] == "missing":
+        return "missing"
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     try:

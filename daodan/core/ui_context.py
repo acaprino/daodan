@@ -29,6 +29,7 @@ FILE = "ui.json"
 SCHEMA = ui.SCHEMA
 PROPOSED_BY = "daodan.ui"
 PACKET_VERSION = 2
+ENV_ENGINE = "DAODAN_UI_ENGINE"
 
 MAX_FILES_CHARS = ui_packet.PROMPT_MAX_CHARS
 MAX_FILES_PER_CASE = ui_packet.MAX_FILES_PER_CASE
@@ -337,6 +338,97 @@ def state(
     return "fresh" if current.get("inputs_digest") == digest else "stale"
 
 
+class _EngineUIModel:
+    """`daodan.ui.Model` adapter backed by `daodan.core.engines` (Mukade CLI) and Secretlint fail-closed masking."""
+
+    def __init__(self, engine: object) -> None:
+        self.engine = engine
+
+    def __call__(
+        self,
+        stack: tuple[ui.StackEntry, ...],
+        *,
+        context: ui.ContextPacket | None = None,
+        root: Path | None = None,
+    ) -> tuple[tuple[ui.UITarget, ...], tuple[ui.Gap, ...]]:
+        from daodan.core import boxes, llm_orchestrator
+        from daodan.ui import llama as ui_llama
+
+        active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
+        prompt = ui.compact_prompt(active_packet)
+        try:
+            masked = llm_orchestrator.mask_prompt(prompt)
+        except ValueError as error:
+            return (), (ui.Gap(
+                kind=ui.MODEL_ERROR_GAP_KIND,
+                detail=str(error),
+                remedy="ensure Secretlint is available before sending project context to the UI model",
+            ),)
+        decodes = bool(getattr(self.engine, "DECODES", False))
+        system = ui_llama.SYSTEM_PROMPT
+        if not decodes:
+            system = f"{system}\n\n{boxes.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
+        task: dict[str, object] = {
+            "prompt": masked,
+            "system": system,
+            "schema": ui.RESPONSE_SCHEMA,
+            "schema_name": "daodan_ui_detection",
+        }
+        outcome = self.engine.run(task)  # type: ignore[attr-defined]
+        if outcome.get("state") != "done":
+            return (), (ui.Gap(
+                kind=ui.MODEL_ERROR_GAP_KIND,
+                detail=str(outcome.get("cause") or f"UI model {outcome.get('state', 'failed')}"),
+                remedy="check Mukade CLI and the configured UI model endpoint or harness",
+            ),)
+        text = outcome.get("text") or ""
+        if not decodes and isinstance(text, str) and text.strip():
+            try:
+                text = json.dumps(boxes.answer_of(text), ensure_ascii=False)
+            except ValueError:
+                pass
+        return ui_llama.parse_content(
+            text,
+            target_cls=ui.UITarget,
+            command_cls=ui.StartCommand,
+            gap_cls=ui.Gap,
+        )
+
+
+def _runtime_engine() -> object | None:
+    """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or ui_runtime."""
+    from daodan.core import boxes, engines, ui_runtime
+
+    raw_engine = os.environ.get(ENV_ENGINE, "").strip()
+    if raw_engine:
+        chosen = json.loads(raw_engine)
+        if not isinstance(chosen, dict) or not isinstance(chosen.get("engine"), str):
+            raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
+        return boxes.engine_of(chosen)
+
+    env_model = ui.LlamaServerModel.from_env()
+    if env_model is not None:
+        return engines.MukadeRemote(
+            f"{env_model.endpoint}/v1",
+            env_model.model_name,
+            protocol="openai-chat",
+            api_key=env_model.api_key,
+            seconds=max(1, int(round(env_model.timeout))),
+        )
+
+    if ui_runtime.configured():
+        client = ui_runtime.model()
+        if client is not None:
+            return engines.MukadeRemote(
+                f"{client.endpoint}/v1",
+                client.model_name,
+                protocol="openai-chat",
+                api_key=client.api_key,
+                seconds=max(1, int(round(client.timeout))),
+            )
+    return None
+
+
 def ensure(
     manifest: Path,
     *,
@@ -357,8 +449,12 @@ def ensure(
 
     from daodan.core import ui_runtime
 
-    env_model = ui.LlamaServerModel.from_env() if model is None else None
-    has_runtime = model is not None or env_model is not None or ui_runtime.configured()
+    has_runtime = (
+        model is not None
+        or bool(os.environ.get(ENV_ENGINE, "").strip())
+        or bool(os.environ.get(ui.ENV_URL, "").strip())
+        or ui_runtime.configured()
+    )
     if model is None:
         cached = recorded(manifest)
         if cached.get("inputs_digest") == digest:
@@ -369,10 +465,12 @@ def ensure(
 
     packet = build_packet(manifest, graph=graph_data, tech_record=tech_data, stack_record=stack_data)
     runtime_error: str | None = None
-    active_model = model if model is not None else env_model
+    active_model = model
     if active_model is None and has_runtime:
         try:
-            active_model = ui_runtime.model()
+            engine = _runtime_engine()
+            if engine is not None:
+                active_model = _EngineUIModel(engine)
         except (OSError, RuntimeError, ValueError) as error:
             runtime_error = str(error)
 
@@ -380,7 +478,7 @@ def ensure(
         gap = ui.Gap(
             kind=ui.RUNTIME_ERROR_GAP_KIND,
             detail=runtime_error,
-            remedy="verify DAODAN_UI_LLAMA_BIN/URL and DAODAN_UI_GGUF_PATH/URL with matching SHA-256 digests",
+            remedy="verify DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or DAODAN_UI_LLAMA_BIN/GGUF settings",
         )
         detected = ui.Detection(state="stub", stack=packet.stack, targets=(), gaps=(gap,))
     else:
