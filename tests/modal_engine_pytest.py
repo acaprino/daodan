@@ -46,7 +46,7 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
         raise SystemExit("--keep-sandbox needs a benchmark command and a result to fetch")
     mounted = image
     if command:
-        for folder in ("benchmarks/box-context", "examples"):
+        for folder in ("benchmarks/box-context", "benchmarks/route-sources", "examples"):
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
     boxes = modal.App.lookup("daodan-engine-tests-boxes", create_if_missing=True)
