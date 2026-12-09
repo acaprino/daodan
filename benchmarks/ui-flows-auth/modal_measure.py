@@ -69,6 +69,7 @@ MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to
 UI_EXPLORED = 4  # explored UI projects the decision needs (the spec's «almeno 4»)
 UI_SHARE = 0.10  # share of the presses of one project that give an edge kind
 UI_PROJECTS = 3  # projects that must reach UI_SHARE for that edge kind to enter
+EVIDENCE = 6000  # the characters of each log the run prints as evidence
 LOGIN_SHARE = 1 / 3  # share of the reached pages that show a login
 ACCESS_PROJECTS = 2  # projects a need must be measured on («più progetti», AGENTS.md)
 
@@ -147,6 +148,18 @@ def _fetched(source: dict, commit: str) -> Path:
     return project
 
 
+def evidence(folder: Path) -> dict:
+    """What a start that failed left under `folder`, to read by hand: the end of each app's and build's whole log (a
+    gap keeps eight lines of it), and each container phase with its flags (the user and capabilities it ran with)."""
+    phases = [{"phase": row.get("phase"), "flags": row.get("flags"), "exit": row.get("exit_code")}
+              for file in sorted(folder.rglob("container-runs.jsonl"))
+              for line in file.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()
+              for row in [json.loads(line)]]
+    logs = {file.relative_to(folder).as_posix(): file.read_text(encoding="utf-8", errors="replace")[-EVIDENCE:]
+            for pattern in ("app-*.log", "build-*.log") for file in sorted(folder.rglob(pattern))}
+    return {"phases": phases, "logs": logs}
+
+
 def inside(case: str) -> dict:
     """One project, in the sandbox only: the pipeline with the app's exploration, then its counts."""
     if os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(DRIVER) or case not in CASES:
@@ -204,7 +217,8 @@ def inside(case: str) -> dict:
             "presses": apps[0]["presses"] if apps else presses({}), "screens": apps[0]["screens"] if apps else screens({}),
             "login_pages": [{"url": page["url"].split("?")[0], "login": page["login"]}  # read by hand: false positives
                             for one in observed.get("apps") or () for page in one.get("pages") or () if page.get("login")],
-            "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1)}
+            "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1),
+            "evidence": evidence(manifest.parent)}
 
 
 if modal is not None and __name__ != "__main__":
@@ -269,6 +283,8 @@ if modal is not None and __name__ != "__main__":
                 except Exception as error:  # noqa: BLE001 - one project's failure leaves the others running
                     rows[name] = {"error": f"{type(error).__name__}: {error}"[:600],
                                   "trace": traceback.format_exc()[-2000:]}
+                # in the run's log only: `measure.json` keeps the counts
+                print("EVIDENCE", name, json.dumps(rows[name].pop("evidence", None), ensure_ascii=False), flush=True)
                 print(name, json.dumps(rows[name].get("presses") or rows[name].get("error")), flush=True)
                 print(rows[name].get("trace") or "", flush=True)
                 path.write_text(json.dumps({"daodan": daodan, "date": time.strftime("%Y-%m-%d"),

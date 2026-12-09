@@ -50,3 +50,17 @@ def test_a_project_counts_as_its_most_pressed_app():
     assert rows[0]["presses"] == measure.presses(OBSERVED) and rows[0]["screens"] == measure.screens(OBSERVED)
     assert [row["root"] for row in measure.per_app({"apps": [side, *OBSERVED["apps"]]}, "mail")] == ["mail", "."]
     assert measure.per_app({}) == []
+
+
+def test_the_evidence_is_the_end_of_each_log_and_the_flags_of_each_phase(tmp_path):
+    out = tmp_path / "dynamic" / "out"
+    out.mkdir(parents=True)
+    (out / "app-0.log").write_text("x" * (measure.EVIDENCE + 5) + "EACCES", encoding="utf-8")
+    (tmp_path / "dynamic" / "build-1.log").write_text("built", encoding="utf-8")
+    (tmp_path / "dynamic" / "container-runs.jsonl").write_text(
+        '{"phase": "execute", "flags": ["--cap-drop", "ALL"], "exit_code": 0}\n', encoding="utf-8")
+    found = measure.evidence(tmp_path)
+    assert found["phases"] == [{"phase": "execute", "flags": ["--cap-drop", "ALL"], "exit": 0}]
+    assert found["logs"]["dynamic/build-1.log"] == "built"
+    assert len(found["logs"]["dynamic/out/app-0.log"]) == measure.EVIDENCE
+    assert found["logs"]["dynamic/out/app-0.log"].endswith("EACCES")
