@@ -3,6 +3,7 @@
 *   **Author:** Alfio Caprino
 *   **Status:** Proposed *(2026-12-09 — espansione della proposta del 2026-11-29, allineata a `develop`. Applicato e verificato su Modal il solo riconoscimento web `daodan/core/dynamic/login_wall.cjs`, lacuna `login_not_passed`, passo `T3.B.38` del [piano](../plans/refactoring.md), 114/114 test verdi su `ap-bdqbknWNuypULbnk9Zv1Fo`; il resto è nel [backlog](../backlog.md))*
 *   **Date:** 2026-12-09
+*   **Lavori:** congelati dal proprietario il 9 dicembre 2026. In `develop` c'è il solo vocabolario (i 10 verbi dei passi, `ui_ux`, `EDGE_FAMILY`). La misura della Fase A ([`benchmarks/ui-flows-auth`](../../benchmarks/ui-flows-auth/README.md)) non vale: sei app su otto non partono. Si riprende dopo il lavoro sull'avvio delle app, con una nuova misura.
 *   **Riferimenti normativi:** [`architettura.md`](architettura.md) · [`daodan/core/project_schema.sql`](../../daodan/core/project_schema.sql) · [`daodan/core/pipeline/plan.py`](../../daodan/core/pipeline/plan.py) · [`daodan/core/engines.py`](../../daodan/core/engines.py) · [`daodan/core/llm_orchestrator.py`](../../daodan/core/llm_orchestrator.py) · [`2026-12-09-motori-vago-mukade.md`](2026-12-09-motori-vago-mukade.md)
 
 > **Guida alla lettura a livelli espansivi**
