@@ -300,6 +300,24 @@ In `graph.json["module_edges"]` ogni arco `{"from": "<unit_key>", "to": "<unit_k
 - **NON mettere mai in `externals`** framework (`laravel`, `nextjs`, `sveltekit`, `spring-boot`, `customtkinter`), librerie UI/editor (`codemirror`, `react`, `lexicaleditor`) o strumenti locali di build/test/lint (`phpunit`, `phpstan`, `jest`, `vitest`, `eslint`, `esbuild`, `vite`): vanno solo in `technologies` dei moduli che li usano.
 - **Mettere in `externals`** solo sistemi esterni contattati o avviati a runtime (database come PostgreSQL/Redis, SaaS/API esterne come Stripe/Auth0/S3/OpenAI, broker Kafka/RabbitMQ, daemon esterni), usando una **specie esterna valida** (`attore`, `dispositivo`, `filesystem`, `servizio o API`, `gateway`, `database`, `coda`, `autenticazione`, `applicazione`, `altro`) identica tra `system.json` e `graph.json` quando condividono lo stesso `registry`.
 
+**Forma di una voce di `externals`:**
+
+| Campo | Regola |
+| --- | --- |
+| `type` | Obbligatorio: una delle dieci specie esterne qui sopra. |
+| `registry` | L'`id` di `service-registry.json`, quando il servizio è nel catalogo (mai una voce `framework` o `library`). |
+| `name` | Il nome del servizio, quando non è nel catalogo o quando più voci condividono lo stesso `registry`; `url` può accompagnarlo. |
+| `declared_in` | Il luogo, o i luoghi, in cui il progetto lo dichiara (dipendenza, configurazione, Compose). |
+| `used_by` | I luoghi dei sorgenti che lo usano (`path`, `path:line` o `path::Symbol`), non `unit_key`. |
+
+Ogni nodo esterno di `system.json` che ha un `registry` (tranne `attore`, `dispositivo` e `filesystem`) ha la sua voce in `graph.json`, con la stessa specie. Da `linkding`:
+
+```json
+{"registry": "postgresql", "type": "database",
+ "declared_in": ["bookmarks/settings/base.py:271", "pyproject.toml:29"],
+ "used_by": ["bookmarks/settings/base.py:273", "scripts/run-postgres.sh"]}
+```
+
 ---
 
 ## 6. Come i moduli si collegano a Punti di ingresso e Flussi
@@ -310,6 +328,14 @@ Una volta fissata l'architettura dei moduli, Daodan (o l'analista manuale) vi an
    - **I 10 tipi chiusi (`entry_kinds` in [`entry-queries.json`](../daodan/data/entry-queries.json)):** `controllo dell'interfaccia`, `rotta`, `comando`, `messaggio`, `evento hardware`, `orario`, `cambio di un dato`, `avvio di un processo`, `evento del repository`, `evento del sistema operativo`.
    - **Fonti in ordine di priorità:** (1) introspettore ufficiale del framework nel container (`next typegen`, `react-router routes`, `nuxt prepare`, `svelte-kit sync`, compilatori Angular/Astro); (2) scanner backend OWASP Noir + entrypoint dei manifest della pre-mappa; (3) query tree-sitter sull'host ([`entries.py`](../daodan/core/entries.py)) + click reali osservati in `run_and_observe`.
    - **Regola coi moduli:** in `graph.json["entry_points"]` il campo `module` (quando presente) deve risolvere a un `unit_key` esistente e non ambiguo del progetto (`strict_shape` ammette sia unità `module` sia unità `support`: nel corpus ~1.400 ingressi appartengono a suite `test`, siti `docs`, `example` o script `workspace`).
+   - **Forma in `graph.json`:** `entry_points` è un oggetto. Ogni chiave è un nome di tipo scelto da chi scrive il riferimento (nel corpus i più usati sono `route`, `test`, `page`, `action`, `main`, `event`, `scheduled`), non uno dei 10 tipi della pipeline; il valore è la lista degli ingressi di quel tipo. I controlli chiedono tre cose: `module`, quando c'è, risolve; ogni luogo citato (`at`, `handler`, `symbol`, `template`, `rendered_by`, `in`, `middleware`, `declared_in`) esiste al commit; una voce di `route` ha `path` e `at` (`path:line`), e quella riga contiene `literal` oppure, senza `literal`, il `path` fino al primo `*`. Da `linkding`:
+
+     ```json
+     {"route": [{"module": "linkding", "method": "GET", "path": "/", "literal": "r\"^$\"",
+                 "handler": "bookmarks/views/root.py::root", "at": "bookmarks/urls.py:23"}],
+      "main":  [{"module": "linkding", "symbol": "manage.py::main", "at": "manage.py:7",
+                 "what": "Django CLI entry point for runserver, migrate, run_huey, collectstatic, and custom management commands"}]}
+     ```
 2. **Flussi (`flows`):** percorsi ordinati di passi verificati che partono da uno o più `entries`, attraversano funzioni, moduli e confini (chiamate risolte da SCIP, match HTTP client → rotta, IPC, letture/scritture su `stores`) e arrivano agli `effects`.
    - **Flussi runtime di prodotto vs flussi `devops`/docs:** la non-appartenenza ai **flussi runtime del prodotto** è il criterio che definisce `category: "support"` (`runnable: false`), ma nella mappa di sistema (`system.json`) i flussi di tipo `devops` (CI, test, build, release) o di consultazione docs/demo possono legittimamente toccare nodi i cui `members` risiedono in unità `support` (351 flussi su 6.159 nel corpus; il livello L2 della verifica, §8 passo 7, non lo vieta).
    - **Nessun salto non provato:** il fatto che due funzioni stiano nello stesso modulo o nello stesso gruppo non dimostra che formino un flusso se manca l'arco che le congiunge.
