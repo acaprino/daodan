@@ -1,6 +1,6 @@
 # Indicizzatori SCIP: buchi a monte e cosa ne fa Daodan
 
-Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Le versioni in uso sono in [`codebase-map-linguaggi.md`](../plugins/codebase-map-linguaggi.md).
+Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Dal 9 dicembre il registro ha anche una riga per Noir, lo scanner di rotte, che non è un indicizzatore SCIP ma è uno strumento ufficiale con un difetto misurato. Le versioni in uso sono in [`codebase-map-linguaggi.md`](../plugins/codebase-map-linguaggi.md).
 
 ## Registro delle patch e dei buchi
 
@@ -11,8 +11,9 @@ Una riga per ogni differenza fra l'indicizzatore ufficiale e quello che Daodan u
 | [scip-clang v0.4.1](#scip-clang) | I simboli dichiarati in un blocco `extern "C"` | Buco dichiarato (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita, assente da v0.4.3 | Un rilascio contiene la #548 |
 | [scip-dotnet 0.2.16](#scip-dotnet) | I nomi con argomenti di tipo | Patch locale (`daodan/core/indexers/scip-dotnet.patch`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita | Un rilascio contiene la #138 e la PR dei gruppi di metodi |
 | [scip-dotnet 0.2.16](#scip-dotnet) | I gruppi di metodi passati come `Delegate` | La stessa patch locale | PR del proprietario dal ramo `method-group-candidate` di `acaprino/scip-dotnet`, aperta il 9 dicembre | 9 dicembre 2026: appena aperta | Come sopra |
+| [Noir 1.5.0](#noir) | Il prefisso di un router di Express montato con `app.use("/api", apiRouter)`, quando le rotte le registra una funzione di un altro file che riceve il router come argomento: 312 rotte di `anything-llm` senza `/api` | Niente: la rotta resta con il percorso di Noir. Nessuna patch e nessuna lacuna nel prodotto (il perché è nella nota) | Nessuna issue nostra. Su `main`, dopo v1.5.0, correzioni vicine non rilasciate (fra le altre PR [#3587](https://github.com/owasp-noir/noir/pull/3587) e [#3612](https://github.com/owasp-noir/noir/pull/3612)): non provato se coprono questo caso | 9 dicembre 2026: v1.5.0 (2 novembre) è l'ultimo rilascio | Un rilascio di Noir dà il prefisso su `anything-llm`; se dopo quel rilascio manca ancora, si apre la issue a monte |
 
-**Come si controlla.** Si legge lo stato delle PR e le note dell'ultimo rilascio. Per sapere se una correzione è nel codice senza fidarsi delle note: per scip-clang `LinkageSpecDecl` non è più nell'elenco dei casi non trattati di `indexer/SymbolFormatter.cc`; per scip-dotnet `ScipDotnet/ScipCSharpSyntaxWalker.cs` ha `VisitGenericName` e legge `CandidateSymbols`.
+**Come si controlla.** Si legge lo stato delle PR e le note dell'ultimo rilascio. Per sapere se una correzione è nel codice senza fidarsi delle note: per scip-clang `LinkageSpecDecl` non è più nell'elenco dei casi non trattati di `indexer/SymbolFormatter.cc`; per scip-dotnet `ScipDotnet/ScipCSharpSyntaxWalker.cs` ha `VisitGenericName` e legge `CandidateSymbols`. Per Noir si rifà la corsa di `anything-llm` (sotto) con il rilascio nuovo e si contano le rotte che cominciano con `/api`.
 
 **Come si passa al rilascio ufficiale.** scip-clang: si porta la versione in `clang.py` al rilascio con la correzione e si toglie `EXTERN_C` con il suo test. scip-dotnet: si portano `VERSION`, `COMMIT` e l'hash di `SOURCE` in `csharp.py` al rilascio, e si cancella `scip-dotnet.patch` con il passo che la applica; se il rilascio contiene una sola delle due correzioni, la patch si riduce all'altra. In entrambi i casi la prova è la misura su Modal che sta in questa nota (tinyxml2, eShop): gli stessi numeri senza la patch.
 
@@ -40,6 +41,18 @@ Una riga per ogni differenza fra l'indicizzatore ufficiale e quello che Daodan u
 - `ScipCSharpSyntaxWalker` scrive un'occorrenza per ogni `IdentifierNameSyntax` e legge solo `GetSymbolInfo(node).Symbol`. Restano senza occorrenza i nomi con argomenti di tipo (`GenericNameSyntax`: `new List<Order>()`, `AddSingleton<A, B>()`) e i gruppi di metodi convertiti in `System.Delegate` (`app.MapGet("/items", GetItems)`), dove Roslyn non dà un simbolo ma il metodo come unico candidato.
 - Su eShop i riferimenti di C# con risposta passano dall'84,7% al 92,1%: dei 966 nomi con argomenti di tipo senza occorrenza ne restano 55, degli altri 997 ne restano 911.
 - Daodan costruisce scip-dotnet dal sorgente del rilascio con la patch (`daodan/core/indexers/scip-dotnet.patch`, `daodan/core/indexers/csharp.py`) finché scip-dotnet non la integra. I testi per contribuire a monte sono [qui sotto](#contributo).
+
+<a id="noir"></a>
+
+## Noir: il prefisso di montaggio di Express
+
+**Misura:** 9 dicembre 2026, Noir 1.5.0 nel container di Daodan su Modal, `anything-llm` al commit `593c0943` (`benchmarks/route-sources/README.md`, dati in `results/express.json`; la corsa si rifà dal commit `c2b1c175`).
+
+- `server/index.js` crea `apiRouter`, lo monta con `app.use("/api", apiRouter)` e lo passa a una funzione per file (`systemEndpoints(apiRouter)`, e le altre). In `server/endpoints/system.js` la funzione è `function systemEndpoints(app)`, esportata per nome (`module.exports = { systemEndpoints }`), e registra le rotte sul parametro: `app.get("/ping", …)`.
+- Noir 1.5.0 trova queste rotte e Daodan le lega alla stessa funzione che dava il lettore degli alberi, ma il percorso è senza `/api` su 312 rotte. Non è misurato se questo impedisce di unire la rotta alla chiamata del client che usa il percorso vero.
+- Visto su un solo progetto. Su Hono (`documenso`) la stessa misura non dice quale dei due percorsi sia giusto per Noir.
+- A monte, letto il 9 dicembre: l'ultimo rilascio è v1.5.0 (2 novembre). Dopo quella data `main` ha più correzioni sui prefissi di Express, fra cui «carry a mount prefix through an aggregator factory that hands on the router» (PR #3587, issue #3575) e «mark unread router mount prefixes as unresolved» (PR #3612). La prima segue un router passato a una funzione; dal codice letto pare risolvere solo l'export predefinito, e qui l'export è per nome. Nessuna prova fatta con un Noir costruito da `main`.
+- Nessuna patch locale: Noir è un binario di Crystal scaricato dal rilascio, e una patch chiederebbe di compilarlo per ogni utente, a un costo non misurato; il caso è di un solo progetto («niente overfitting»). Nessuna lacuna nel prodotto: l'uscita di 1.5.0 non distingue un prefisso perso da un percorso senza prefisso. Con la PR #3612 un rilascio futuro potrebbe marcarlo, e allora Daodan lo legge.
 
 <a id="contributo"></a>
 

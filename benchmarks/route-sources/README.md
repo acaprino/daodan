@@ -212,4 +212,4 @@ di `anything-llm`.
 - **Il risolutore offre il valore di un `.env` tracciato solo per le variabili che Compose o un Dockerfile nominano**
   (`dynamic.variables_of`, punto 4): `FASTAPI_ENV` del `.env` del template non si può mai scegliere.
 - **Noir perde i prefissi di montaggio:** 312 rotte di `anything-llm` senza `/api`. Non misurato qui se questo impedisce di legare la rotta
-  alla chiamata del client che usa il percorso vero.
+  alla chiamata del client che usa il percorso vero. Riga nel registro: `docs/research/indexer-upstream-gaps.md`, «Noir».
