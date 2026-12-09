@@ -58,6 +58,10 @@ TOOLCHAIN_HOSTS = ("github.com", "api.github.com", "objects.githubusercontent.co
                    "codeload.github.com", "raw.githubusercontent.com", "nodejs.org", "mise.jdx.dev",
                    "mise-versions.jdx.dev", "registry.npmjs.org", "registry.yarnpkg.com", "cdn.playwright.dev",
                    "storage.googleapis.com")
+# The registries a project's Compose images come from: refused, the first run started `full-stack-fastapi` with no
+# backend, so no login could be passed and the access counts said nothing.
+IMAGE_HOSTS = ("ghcr.io", "pkg-containers.githubusercontent.com", "registry-1.docker.io", "auth.docker.io",
+               "production.cloudflare.docker.com")
 
 # README «Regola di decisione», proposal: change both places together.
 MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to count
@@ -96,6 +100,14 @@ def screens(observed: dict) -> dict:
     pages = [page for app in observed.get("apps") or () for page in app.get("pages") or ()
              if not page.get("redirected") and not page.get("left_the_app")]
     return {"reached": len(pages), "with_login": sum(1 for page in pages if page.get("login"))}
+
+
+def per_app(observed: dict) -> list[dict]:
+    """The counts of each explored app, the one with the most presses first: a project's own counts are the first's, so
+    a start declared twice or a side app (a mail preview) is not summed into them."""
+    rows = [{"root": app.get("root"), "declared_in": app.get("declared_in"), "presses": presses({"apps": [app]}),
+             "screens": screens({"apps": [app]})} for app in observed.get("apps") or ()]
+    return sorted(rows, key=lambda row: -row["presses"]["pressed"])
 
 
 def decide(rows: dict) -> dict:
@@ -158,7 +170,7 @@ def inside(case: str) -> dict:
             try:
                 rows = egress.pending(key)
                 allow = [row["host"] for row in rows if row.get("tool") != APP
-                         or any(row["host"] == host or row["host"].endswith("." + host) for host in TOOLCHAIN_HOSTS)]
+                         or any(row["host"] == host or row["host"].endswith("." + host) for host in TOOLCHAIN_HOSTS + IMAGE_HOSTS)]
                 deny = [row["host"] for row in rows if row["host"] not in allow]
                 for hosts, reply in ((allow, "once"), (deny, "no")):
                     if hosts:
@@ -180,13 +192,15 @@ def inside(case: str) -> dict:
 
     file = manifest.with_name(observed_entries.FILE)
     observed = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {"apps": []}
+    apps = per_app(observed)
     gaps = [{"analyzer": event.get("analyzer"), "kind": event["data"]["gap"].get("kind"),
              **{k: event["data"]["gap"][k] for k in ("kinds", "pages", "of") if k in event["data"]["gap"]},
              "detail": str(event["data"]["gap"].get("detail") or event.get("message") or "")[:300]}
             for event in events if event.get("kind") == "gap" and event.get("step") == STEP
             and isinstance((event.get("data") or {}).get("gap"), dict)]
     return {"repo": source["repo"], "commit": commit, "engine": engine,
-            "app": (steps.get(STEP) or {}).get("app"), "presses": presses(observed), "screens": screens(observed),
+            "app": (steps.get(STEP) or {}).get("app"), "apps": apps,
+            "presses": apps[0]["presses"] if apps else presses({}), "screens": apps[0]["screens"] if apps else screens({}),
             "login_pages": [{"url": page["url"].split("?")[0], "login": page["login"]}  # read by hand: false positives
                             for one in observed.get("apps") or () for page in one.get("pages") or () if page.get("login")],
             "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1)}

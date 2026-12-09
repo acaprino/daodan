@@ -48,6 +48,8 @@ codice di un progetto gira fuori dal container di Daodan.
 
 Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`modal_measure.py`):
 
+- **Per app** (`apps`): i conteggi di ogni app esplorata; quelli del progetto (`presses`, `screens`) sono dell'app con
+  più pressioni, così un avvio dichiarato due volte o un'app di contorno (un'anteprima di email) non si sommano.
 - **Pressioni** (`presses`): premute (`state: pressed`, comprese quelle rivelate), con `navigated`, con `handler_id`,
   con entrambi, con nessuno dei due (`neither`). `handler_id` c'è solo quando `dynamic/app.py` colloca il gestore preso
   da `explore.cjs` (`handler`) su una dichiarazione dello snapshot.
@@ -58,7 +60,7 @@ Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`
   attesa della tabella.
 - **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte da questa politica: ciò che chiede uno
   strumento diverso dall'app è permesso una volta; ciò che chiede l'app è permesso solo per gli host di installazione
-  (gli stessi di `benchmarks/project-model`) e rifiutato altrimenti, così un'API o un IdP remoto resta fuori portata.
+  (gli stessi di `benchmarks/project-model`) e i registri delle immagini di Compose (`IMAGE_HOSTS`), e rifiutato altrimenti, così un'API o un IdP remoto resta fuori portata.
 - **Fissati**: `run_commands="preselected"`, `LIMITS` di `explore.cjs` invariati, una VM Sandbox di Modal per progetto
   (4 CPU, 16 GiB, al più 60 minuti), motore `container.find_engine()` (il Kiri di Daodan come root).
 
@@ -114,4 +116,16 @@ Ogni corsa costa una VM per progetto.
 
 ## Risultati
 
-La misura non è ancora stata eseguita.
+La misura non è ancora stata eseguita su tutto il corpus.
+
+**Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
+
+| Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `astro-paper` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `full-stack-fastapi` | 569 | 157 | 21 | 4 | 395 | 31 | 2 |
+
+- `astro-paper` non è partito (`app_not_started`: `pnpm run dev` esce con codice 1 nella telemetria di Astro).
+- `full-stack-fastapi` contava tre app sommate (`.`, `frontend`, `packages/react-email`) ed è partito senza backend,
+  perché la politica rifiutava `ghcr.io` e `registry-1.docker.io`: da qui `apps` e `IMAGE_HOSTS`.
+- Aperto: una parte delle pressioni è sul pannello «TanStack Router Devtools», uno strumento di sviluppo e non l'app.

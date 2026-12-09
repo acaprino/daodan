@@ -40,3 +40,12 @@ def test_screens_count_the_pages_reached_as_themselves():
 def test_no_exploration_counts_nothing():
     assert measure.presses({"apps": []})["pressed"] == 0
     assert measure.screens({}) == {"reached": 0, "with_login": 0}
+
+
+def test_a_project_counts_as_its_most_pressed_app():
+    side = {"root": "mail", "pages": [{"url": "http://localhost:3000/", "controls": [
+        {"role": "link", "name": "Next", "state": "pressed"}]}]}
+    rows = measure.per_app({"apps": [side, *OBSERVED["apps"]]})
+    assert [row["root"] for row in rows] == [".", "mail"]
+    assert rows[0]["presses"] == measure.presses(OBSERVED) and rows[0]["screens"] == measure.screens(OBSERVED)
+    assert measure.per_app({}) == []
