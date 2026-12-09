@@ -73,7 +73,7 @@ no `VisitGenericName`, in 0.2.16 as on its main branch), so a name with type arg
 `new List<Order>()`) has no occurrence, and it reads the symbol a name binds to only, so a method group converted to
 `System.Delegate` (`app.MapGet("/items", GetItems)`), which binds none and names its method as the one candidate,
 has none either. The build writes both; the issue and the patch for scip-dotnet are in
-`docs/research/indexer-upstream-gaps.md`.
+`docs/upstream-gaps.md`.
 """
 from __future__ import annotations
 

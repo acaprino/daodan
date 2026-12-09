@@ -12,7 +12,7 @@ Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan 
 
 Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un difetto misurato, Daodan applica una patch locale solo se ricostruirlo costa poco a ogni utente; altrimenti dichiara il buco con la causa. Mai una copia intera del repository dello strumento.
 
-- Ogni patch e ogni buco ha una riga nel registro di [`docs/research/indexer-upstream-gaps.md`](docs/research/indexer-upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
+- Ogni patch e ogni buco ha una riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
 - Chi aggiunge una patch o un buco aggiunge la riga e propone la correzione a monte, così la differenza ha una scadenza.
 - Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si passa al rilascio ufficiale e si toglie la patch o il buco, come dice il registro.
 

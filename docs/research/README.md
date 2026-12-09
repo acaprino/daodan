@@ -4,7 +4,7 @@ Note di ricerca: letteratura letta, strumenti valutati, misure fatte in casa. Ne
 
 ## Regole della cartella
 
-- **Nome del file:** `<tema>-<argomento>[-<tipo>].md`. Il tema ordina la cartella: `context`, `flow`, `graph`, `indexer`, `prompt`, `review`, `stack`. Il tipo dice che cosa c'è dentro: `literature` è una rassegna di lavori pubblicati, `experiments` un diario di misure nostre, `tools` un confronto di strumenti. La data non sta nel nome: sta nella prima riga della nota e nella tabella qui sotto.
+- **Nome del file:** `<tema>-<argomento>[-<tipo>].md`. Il tema ordina la cartella: `context`, `flow`, `graph`, `prompt`, `review`, `stack`. Il tipo dice che cosa c'è dentro: `literature` è una rassegna di lavori pubblicati, `experiments` un diario di misure nostre, `tools` un confronto di strumenti. La data non sta nel nome: sta nella prima riga della nota e nella tabella qui sotto.
 - **Una nota, una domanda.** Una rassegna nuova sullo stesso tema entra nella nota che c'è, con la data dell'aggiunta, non in un file accanto.
 - **Ogni nota separa tre cose:** ciò che una fonte misura, ciò che ne deduciamo, ciò che il prodotto fa. Un numero porta la sua fonte; ciò che non è stato riletto alla fonte è scritto «non verificato».
 - **Una nota non diventa codice da sola.** Un'ipotesi entra nel prodotto dopo una misura in `benchmarks/`, su più progetti, con la regola di decisione scritta prima ([`AGENTS.md`](../../AGENTS.md), «Niente overfitting»).
@@ -21,7 +21,6 @@ Note di ricerca: letteratura letta, strumenti valutati, misure fatte in casa. Ne
 | Flussi | [`flow-reconstruction-literature.md`](flow-reconstruction-literature.md) | Rassegna a 38 lavori su come si ricostruiscono i flussi di un sistema, più i 15 della prima rassegna in appendice | 11 novembre 2026; appendice del 9 novembre | Non normativa |
 | Flussi | [`flow-connection-points.md`](flow-connection-points.md) | Catalogo dei modi in cui due parti senza un simbolo in comune si collegano: tre coppie di ruoli, tipi, chiavi | 14 novembre 2026 | Catalogo valido; la sezione sullo stato è di quel giorno |
 | Grafo | [`graph-construction-literature.md`](graph-construction-literature.md) | 28 lavori: quanto sbagliano i grafi delle chiamate statici e osservati, recupero dei moduli, impatto di una modifica, centralità, raccordi fra componenti, aggiornamento per commit | 9 dicembre 2026 | Ipotesi da misurare, nulla nel prodotto |
-| Indicizzatori | [`indexer-upstream-gaps.md`](indexer-upstream-gaps.md) | Occorrenze che scip-clang e scip-dotnet non scrivono; stato a monte e testi pronti per contribuire | 16 novembre 2026; stato a monte del 9 dicembre | In uso: un buco dichiarato, una patch; due commenti a monte pubblicati, una PR pronta sul fork |
 | Prompt | [`prompt-design-literature.md`](prompt-design-literature.md) | 18 lavori su istruzioni, vincoli, autocorrezione e citazioni; cinque pratiche per riordinare le istruzioni | 28 ottobre 2026; bibliografia ricontrollata il 9 dicembre | Raccomandazioni, non validate su misure nostre |
 | Review | [`review-model-tiering.md`](review-model-tiering.md) | Come qualificare un modello per una famiglia di review: catalogo, probe, benchmark, livelli | 7 novembre 2026 | Proposta; nessun modello qualificato |
 | Review | [`review-model-routing.md`](review-model-routing.md) | Come scegliere modello ed effort per un job senza un altro LLM; segue la nota sul tiering | 7 novembre 2026 | Proposta; router non implementato |
@@ -42,4 +41,4 @@ Le conclusioni che più note condividono, ognuna con la nota che la sostiene. So
 7. **Ogni istruzione in più costa obbedienza alle altre, e ogni token del contesto fisso si paga a ogni turno** ([prompt](prompt-design-literature.md), [cost](context-cost-literature.md)).
 8. **Senza una prova esterna un modello non si corregge da solo**: test, compilatore, un verificatore che non ha visto la traccia ([prompt](prompt-design-literature.md), [routing](review-model-routing.md)).
 9. **Si qualifica una configurazione, non un nome di modello**, e il prezzo sceglie solo fra le configurazioni idonee ([tiering](review-model-tiering.md)).
-10. **Uno strumento ufficiale prima di un lettore nostro**, e dove ha un buco il buco si dichiara ([project model](stack-project-model-tools.md), [indexer](indexer-upstream-gaps.md)).
+10. **Uno strumento ufficiale prima di un lettore nostro**, e dove ha un buco il buco si dichiara ([project model](stack-project-model-tools.md), [registro dei buchi a monte](../upstream-gaps.md)).

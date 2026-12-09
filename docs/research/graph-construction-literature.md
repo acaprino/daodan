@@ -2,7 +2,7 @@
 
 **Ricerca del 9 dicembre 2026.** Rassegna mirata, non sistematica: 28 lavori in tabella, 9 letti con meno resa in fondo. Risponde a una domanda: quanto ci si può fidare di un grafo delle chiamate statico, di uno osservato e della loro unione, e quali usi del grafo (moduli, impatto di una modifica, centralità, raccordi fra componenti, aggiornamento a ogni commit) hanno una misura pubblicata.
 
-[Grafi per il contesto](context-graph-literature.md) · [Flussi](flow-reconstruction-literature.md) · [Buchi degli indicizzatori](indexer-upstream-gaps.md) · [Indice](README.md)
+[Grafi per il contesto](context-graph-literature.md) · [Flussi](flow-reconstruction-literature.md) · [Buchi degli strumenti a monte](../upstream-gaps.md) · [Indice](README.md)
 
 ## In breve
 

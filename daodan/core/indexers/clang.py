@@ -349,7 +349,7 @@ UNDEFINED = ("a name a conditional directive tests, read as code because the dir
              "expression: the index names no symbol there")
 # scip-clang v0.4.1 names no symbol declared in a `LinkageSpecDecl` (SymbolFormatter.cc, getContextSymbol: "Pending:
 # LinkageSpecDecl"), and the C library's headers declare theirs in one under C++ (`__BEGIN_DECLS`). Upstream's
-# issue #544 and its fix, PR #548 (docs/research/indexer-upstream-gaps.md): take the release that has it.
+# issue #544 and its fix, PR #548 (docs/upstream-gaps.md): take the release that has it.
 EXTERN_C = ("`{}`, declared for C++ only in an `extern \"C\"` block (the C library's, or the project's C): "
             "scip-clang v0.4.1 names no symbol declared there (scip-clang issue #544; its fix, PR #548, is not "
             "released)")

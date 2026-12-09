@@ -1,6 +1,6 @@
-# Indicizzatori SCIP: buchi a monte e cosa ne fa Daodan
+# Strumenti ufficiali: buchi a monte e cosa ne fa Daodan
 
-Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Dal 9 dicembre il registro ha anche una riga per Noir, lo scanner di rotte, che non è un indicizzatore SCIP ma è uno strumento ufficiale con un difetto misurato. Le versioni in uso sono in [`codebase-map-linguaggi.md`](../plugins/codebase-map-linguaggi.md).
+Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore con una patch. Dal 9 dicembre il registro ha anche una riga per Noir, lo scanner di rotte, che non è un indicizzatore SCIP ma è uno strumento ufficiale con un difetto misurato. Le versioni in uso sono in [`codebase-map-linguaggi.md`](plugins/codebase-map-linguaggi.md).
 
 ## Registro delle patch e dei buchi
 
