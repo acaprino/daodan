@@ -28,10 +28,6 @@ on:
         description: "corpus: automatically answer public network requests for this isolated benchmark"
         type: boolean
         default: true
-      tool_downloads:
-        description: "corpus only: allow HTTPS to the five documented GitHub and .NET download hosts in Kiri"
-        type: boolean
-        default: false
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -167,7 +163,6 @@ jobs:
           ONLY: ${{ inputs.only }}
           KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
-          KIRI_TOOL_DOWNLOADS: ${{ inputs.tool_downloads && '1' || '0' }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.corpus-plan.outputs.count }}
         run: |

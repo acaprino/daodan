@@ -351,6 +351,27 @@ def test_an_analysis_responder_answers_the_live_proxy_and_preflight_only_for_its
     assert egress.preflight(PROJECT, ("files.example.org",))[0]
 
 
+def test_benchmark_once_requires_a_pending_request_in_each_analysis(checkout):
+    host = "storage.googleapis.com"
+    answered = []
+
+    def answer(row):
+        assert row in egress.pending(checkout)
+        answered.append(row["host"])
+        return "once"
+
+    for _ in range(2):
+        with egress.analysis(checkout, on_request=answer):
+            assert not egress.pending(checkout)
+            assert egress.decide(host, checkout, egress.load(checkout), egress.session(checkout)) == "ask"
+            for _download in range(2):
+                assert egress.collect(checkout, [{"host": host, "port": "443"}], waits=True) == ([], [])
+            assert egress.decide(host, checkout, egress.load(checkout), egress.session(checkout)) == "allow"
+        assert egress.load(checkout) == EMPTY
+
+    assert answered == [host, host]
+
+
 def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_person(monkeypatch):
     """`T1.F.3`: as a PC's firewall, where a person answers (`DAODAN_ANSWERS=app`, set by the app for the analyses it
     starts) a run does not start without its tool's hosts and does not stop either: it waits, with no time limit,

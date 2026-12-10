@@ -14,17 +14,10 @@ REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
 LIMIT = 1800
-IMAGE_HOSTS = ("production.cloudfront.docker.com", "ghcr.io", "registry-1.docker.io", "auth.docker.io")
-TOOL_HOSTS = ("github.com", "codeload.github.com", "objects.githubusercontent.com",
-              "release-assets.githubusercontent.com", "dotnetcli.azureedge.net")
 
 
 def automatic_approvals() -> bool:
     return os.environ.get("KIRI_AUTO_APPROVE", "1") == "1"
-
-
-def tool_hosts() -> tuple[str, ...]:
-    return TOOL_HOSTS if os.environ.get("KIRI_TOOL_DOWNLOADS") == "1" else ()
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
@@ -138,8 +131,6 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             phase = "snapshot"
             snapshot.read_project(project, manifest)
         with node_preparation.analysis(), egress.analysis(str(project), on_request=answer if automatic_approvals() else None):
-            for host in (*IMAGE_HOSTS, *tool_hosts()):
-                egress.respond(host, str(project), "once")
             phase = "premap"
             record = premap.load_record(manifest) if mode == "resume" else premap.write(
                 manifest, runner=container_runner.runner(manifest))
@@ -221,7 +212,7 @@ else:
         app.include(command_reader)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
-        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", f"KIRI_TOOL_DOWNLOADS={int(bool(tool_hosts()))}",
+        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
                            *(["DAODAN_ANSWERS=app"] if automatic_approvals() else []), "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -291,7 +282,7 @@ else:
         build = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
 
         def persist() -> None:
-            data = {"daodan": build, "shard": shard, "shards": shards, "tool_download_hosts": tool_hosts(),
+            data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
