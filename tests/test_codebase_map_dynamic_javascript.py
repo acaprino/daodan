@@ -71,6 +71,13 @@ def write(folder: Path, files: dict) -> Path:
     return folder
 
 
+def test_a_bare_posix_test_command_reports_a_placeholder_without_a_suite(tmp_path):
+    record = premapped(tmp_path, {"package.json": '{"name":"placeholder","scripts":{"test":"test"}}'})
+    assert not record.get("tests")
+    [gap] = [row for row in record["gaps"] if row["kind"] == "test_script_placeholder"]
+    assert gap["path"] == "package.json#scripts.test"
+
+
 # --- the pre-map: the test script a package declares -----------------------------------------------------------
 
 def premapped(tmp_path, files: dict) -> dict:

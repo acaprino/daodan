@@ -26,7 +26,7 @@ import re
 
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "npm-tests", "daodan/premap/v6", "reader"  # v3: Turborepo; v4, v5: other scripts; v6: Playwright
+NAME, VERSION, RANK = "npm-tests", "daodan/premap/v7", "reader"  # v7: a bare POSIX test is a placeholder
 WORD = r"(?<![\w.@-]){}(?![\w.-])"  # a program's name alone or at the end of its path, not a part of another's
 RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-scripts\s+test"))),
            ("vitest", re.compile(WORD.format("vitest"))),
@@ -126,6 +126,11 @@ def run(context):
             continue
         root = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
         script = scripts.get("test")
+        if isinstance(script, str) and script.strip() == "test":
+            # POSIX test with no operands always exits 1. It is not a test suite.
+            gaps.append({"kind": "test_script_placeholder", "path": f"{rel}#scripts.test",
+                         "detail": f"{rel}: the test script calls POSIX test with no operands and runs no suite"})
+            script = None
         if not isinstance(script, str) or not script.strip() or "no test specified" in script:
             script = None
         else:

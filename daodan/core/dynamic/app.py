@@ -435,6 +435,11 @@ def plan(
         {key: value for key, value in gap.items() if key != "source"}
         for gap in record.get("gaps", []) if gap.get("kind") == "no_start_command"
     ]
+    if verify:
+        active = {posixpath.normpath(one["root"] or ".") for one in apps}
+        gaps.extend({key: value for key, value in gap.items() if key != "source"}
+                    for gap in record.get("gaps") or () if gap.get("kind") == "test_script_placeholder"
+                    and (posixpath.dirname(gap["path"]) or ".") in active)
     left_out = {
         posixpath.normpath(root or ".") for root, entry in preselected.items()
         if root not in starts and surface(entry, held) in ACTIVE

@@ -196,6 +196,11 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    if name == "spring-petclinic":
+        # The project's README declares the local address. Supply it as a person can in the command form.
+        address = "http://localhost:8080/"
+        assert address in (project / "README.md").read_text(encoding="utf-8")
+        record["starts"] = [{**entry, "port": entry.get("port") or 8080} for entry in record["starts"]]
     planned = app.plan(record, project=project, verify=True)
     assert planned["apps"], planned["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
@@ -205,6 +210,8 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     }), flush=True)
     assert seen["state"] == "ran" and all(row["state"] == "ready" for row in seen["apps"]), seen
     assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
+    if name == "solid-hackernews":
+        assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
 
 
 # --- the plan --------------------------------------------------------------------------------------------------

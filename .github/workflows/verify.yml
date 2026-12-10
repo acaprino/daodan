@@ -32,6 +32,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  commit-test-viewer:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'acaprino/daodan' && github.ref == 'refs/heads/codex/kiri-module-run'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: kiri-live-viewer
+          path: ${{ runner.temp }}/kiri-live-viewer
+          run-id: 48513231655
+          github-token: ${{ github.token }}
+      - name: Commit the generated App files to the test branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet 2222255fb1dd8496b6db3d3eedc55952ebbf37ef HEAD -- viewer
+          test -f "$RUNNER_TEMP/kiri-live-viewer/index.html"
+          git rm -q -r -- daodan/assets/app
+          mkdir -p daodan/assets/app
+          cp -a "$RUNNER_TEMP/kiri-live-viewer/." daodan/assets/app/
+          git add -A -- daodan/assets/app
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Include the generated live Kiri viewer'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/codex/kiri-module-run
+
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
