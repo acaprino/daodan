@@ -3,8 +3,8 @@
 The owner's rule of 10 December 2026: what is in the project is in the project. The walk once left out the files
 whose name spoke of secrets (`secrets.yaml`, `credentials.py`, `*.pem`, `.npmrc`, a `*secret*` file holding a generated
 value), so a module named `secrets.rs` was missing from the map and from the build. A secret in a text is masked by
-Secretlint where the text leaves for a model (`secret_mask`). An environment file is walked as any other file; its
-kind is not one the snapshot records (`source_files.is_inventory_path`), so it is counted in `unread`.
+Secretlint where the text leaves for a model (`secret_mask`). An environment file is walked and recorded as any other file
+(`source_files.is_inventory_path`).
 """
 
 import base64
@@ -50,8 +50,8 @@ class SecretFilesTest(unittest.TestCase):
         self.addCleanup((self.root.parent / f"{self.root.name}.sqlite").unlink, True)
         self.assertEqual([entry for entry in header["excluded"] if entry["why"] == "forbidden"], [])
 
-    def test_the_snapshot_records_code_whose_name_speaks_of_secrets(self):
-        self.assertLessEqual(set(CODE), {path.name for path in snapshot.iter_files(self.root)})
+    def test_the_snapshot_records_code_whose_name_speaks_of_secrets_and_the_environment_files(self):
+        self.assertLessEqual({*CODE, *ENVIRONMENT}, {path.name for path in snapshot.iter_files(self.root)})
 
 
 if __name__ == "__main__":

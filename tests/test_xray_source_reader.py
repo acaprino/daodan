@@ -1013,7 +1013,7 @@ class SourceGraphTests(unittest.TestCase):
         self.assertNotIn({"source": "app.ts", "target": "lib/core.ts"}, before["imports"])
         self.assertEqual(after, before)
 
-    def test_graph_packet_never_opens_suspect_file_through_symlink_or_gitignore(self):
+    def test_graph_packet_never_opens_a_file_through_a_folder_that_became_a_link(self):
         write(self.root, "sub/my_secret.py", "def helper():\n    return 1\n")
         self.manifest = read_manifest(self.root)
         outside = Path(tempfile.mkdtemp(prefix="xray-outside-"))
@@ -1027,7 +1027,8 @@ class SourceGraphTests(unittest.TestCase):
         linked = self.root / "sub" / "my_secret.py"
         with source_must_not_open([linked, ext_file]):
             packet = self.graph(["leaf.py"])
-        self.assertEqual(packet["coverage"]["sub/my_secret.py"]["status"], "excluded")
+        coverage = {item["path"]: item for item in packet["coverage"]["files"]}
+        self.assertEqual(coverage["sub/my_secret.py"]["status"], "excluded")
         with source_must_not_open([linked, ext_file]):
             with self.assertRaises(ValueError):
                 self.graph(["sub/my_secret.py"])

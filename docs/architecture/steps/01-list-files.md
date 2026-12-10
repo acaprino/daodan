@@ -36,7 +36,7 @@ Walk the target repository once on the host, enforce the project perimeter and s
    - dot-directories except project config folders listed in `READ_DOT_DIRECTORIES` of `daodan.formats` (`.config`, `.github`, `.maestro`, `.mise`);
    - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`: the whole list, owned by `daodan/formats/data/file-formats.json`);
    - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. No file is left out for its name (owner's rule, 10 December 2026; see [Secrets & Masking](../services/secrets-and-masking.md)): a `secrets.rs`, a `credentials.json`, a `*.tfvars` is recorded as any file of its kind; an `.env` is a kind the snapshot does not record (`source_files.is_inventory_path`) and is counted in `unread`.
+3. No file is left out for its name (owner's rule, 10 December 2026; see [Secrets & Masking](../services/secrets-and-masking.md)): a `secrets.rs`, a `credentials.json`, a `*.tfvars` is recorded as any file of its kind, and an environment file (`.env`, `*.env`: `secrets.is_env_file`) by its name (`source_files.is_inventory_path`).
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);

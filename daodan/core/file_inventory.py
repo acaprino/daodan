@@ -9,7 +9,7 @@ expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), 
 tells it (`source_files.git_binary`). A dependency folder the walk never enters (`vendor/`, `node_modules/`, a
 committed `dist/`) is named by the same expressions and attributes. A generated file is known only from
 `.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out for its name (the owner's rule of
-10 December 2026, `daodan.secrets`): one of a kind the snapshot does not record is counted in `unread`. Where
+10 December 2026, `daodan.secrets`); an environment file is recorded by its name. Where
 Git cannot read the attributes the project declares, or tell binary files apart, `excluded_unknown` says why.
 """
 from __future__ import annotations

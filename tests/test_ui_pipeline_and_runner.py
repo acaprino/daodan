@@ -73,7 +73,7 @@ def _ready_app_json(port: int = 3000) -> str:
 # 1. ui_context: ContextPacket, secret filtering, caching, and FindModules
 # ---------------------------------------------------------------------------
 
-def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_code(tmp_path: Path) -> None:
+def test_ui_context_build_packet_names_every_file_and_never_executes_project_code(tmp_path: Path) -> None:
     project = tmp_path / "shop"
     marker = project / "host_exec_marker.txt"
     write(project, {
@@ -105,8 +105,9 @@ def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_cod
     assert not marker.exists(), "project code must never execute on host"
     assert "ultra-sensitive-token-999" not in serialized
     assert "top-secret-service-999" not in serialized
-    assert ".env" not in packet.paths
-    assert "service.env" not in packet.paths
+    # an environment file is a file of the project as any other (the owner's rule of 10 December 2026): the packet
+    # names it; its text is no snippet, and Secretlint masks the prompt where it leaves for the model
+    assert {".env", "service.env"} <= set(packet.paths)
     snippet_paths = {s.path for s in packet.files}
     assert {"package.json", "README.md", "Dockerfile"} <= snippet_paths
     pkg_snippet = next(s.content for s in packet.files if s.path == "package.json")

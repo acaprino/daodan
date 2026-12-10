@@ -1139,14 +1139,15 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
     assert given == [True, False, False]
 
 
-def test_the_readers_on_the_host_never_read_a_file_daodan_never_reads(tmp_path):
-    """A step that sources `./.env` does not make the host read it: the readers have no such file."""
+def test_the_readers_on_the_host_read_an_environment_file_as_any_file_of_the_project(tmp_path):
+    """The owner's rule of 10 December 2026: what is in the project is in the project. The readers have the text of
+    an `.env` the snapshot records as of any other file; nothing of it runs."""
     with context_of(tmp_path, {"ci.sh": "#!/bin/sh\n. ./.env\ndocker compose up -d db\n",
                                ".env": "#!/bin/sh\ndocker compose up -d x\n"}) as context:
         read = compose.reader(context)
-        assert read(".env") is None and read("./.env") is None and "docker compose" in read("ci.sh")
+        assert "up -d x" in read(".env") and "up -d x" in read("./.env") and "docker compose" in read("ci.sh")
         found, said = compose.started("ci.sh", read("ci.sh"), ".", read)
-    assert [argv[-1] for _, argv in found] == ["db"] and not said
+    assert "db" in [argv[-1] for _, argv in found] and not said
 
 
 def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project(tmp_path):

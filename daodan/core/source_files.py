@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
+from daodan import secrets
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 from daodan.formats import register as file_formats
@@ -59,11 +60,13 @@ STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
 
 def is_inventory_path(path: PurePath) -> bool:
-    """Whether the snapshot records this kind of file, independent of its contents and perimeter."""
+    """Whether the snapshot records this kind of file, independent of its contents and perimeter. An environment
+    file is one by its name (`secrets.is_env_file`: `.env.local` has no extension of a kind): a file of the project as
+    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds."""
     suffix = path.suffix.lower()
     return (suffix in SUPPORTED_EXTENSIONS or suffix in DOC_EXTENSIONS or suffix in PRESENTATION_EXTENSIONS
             or suffix in STACK_SOURCE_LANGUAGES or is_build_file(path.name)
-            or not suffix and path.parent.name in BUILD_FOLDERS)
+            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name))
 
 
 def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:

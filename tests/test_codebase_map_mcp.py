@@ -288,11 +288,11 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(registry["active"][0]["run_id"], "example")
         self.assertFalse((self.run_dir / "01-structure.md").exists())
 
-    def test_scope_keeps_git_dot_and_forbidden_file_perimeter(self):
+    def test_scope_keeps_the_git_and_dot_perimeter_and_counts_an_environment_file(self):
         (self.source / ".private").mkdir()
         (self.source / ".private/hidden.py").write_text("raise RuntimeError()")
-        (self.source / ".env").write_text("sensitive=do-not-read")
-        self.assertEqual(self.service.scope("src")["files"], 1)
+        (self.source / ".env").write_text("PORT=8000")  # a file of the project as any other
+        self.assertEqual(self.service.scope("src")["files"], 2)
         self.assertIn(".private", str(self.service.scope("src")["scope"]))
 
     def test_output_root_spellings_and_resolved_aliases_are_refused(self):

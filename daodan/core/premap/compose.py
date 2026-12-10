@@ -125,23 +125,17 @@ def env_examples(context) -> list[dict]:
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
     (`secrets.is_env_example`, D-291: its values are no secret), as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
-    the walk of the perimeter names (`source_files.iter_walked`: names alone, a kind the snapshot does not record)
-    and those the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
+    the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
     four projects before this rule (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None
     where two examples are beside it: which one is the project's choice."""
     from daodan import secrets
-    from daodan.core import source_files
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
     store = getattr(context, "store", None)
     if not callable(read_text) or store is None:
         return []
-    root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
-    base = Path(root) if root else None
-    named = {path.relative_to(base).as_posix() for path in source_files.iter_walked(base)} \
-        if base is not None and base.is_dir() else set()
-    held = sorted(rel for rel in {*named, *(getattr(inventory, "files", None) or ())}
+    held = sorted(rel for rel in getattr(inventory, "files", None) or ()
                   if secrets.is_env_file(posixpath.basename(rel)))
     present = set(held)
     examples = [rel for rel in held if secrets.is_env_example(posixpath.basename(rel))]
