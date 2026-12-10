@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 import posixpath
 
-from .base import IN, T, runs
+from .base import IN, T, invocations, runs
 
 VERSION = "2026.11.8"
 BINARY = (
@@ -18,7 +18,7 @@ ENV = f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_
 
 
 def used(one: dict) -> bool:
-    return runs(one, "mise") or any(run and run.get("runner") == "mise" for run in (one, one.get("build")))
+    return runs(one, "mise")
 
 
 def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
@@ -43,6 +43,16 @@ def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
 
 
 def toolchains(record: dict, one: dict) -> list[dict]:
-    if one.get("family") != "mise":
+    if not used(one):
         return []
-    return toolchains_at(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."))
+    roots = dict.fromkeys(
+        posixpath.normpath(run.get("root") or one.get("root") or ".")
+        for run in invocations(one, "mise")
+    ) or {posixpath.normpath(one.get("root") or "."): None}
+    stated = record.get("toolchains") or ()
+    found: list[dict] = []
+    for root in roots:
+        for item in toolchains_at(stated, root):
+            if item not in found:
+                found.append(item)
+    return found

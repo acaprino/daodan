@@ -4,11 +4,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from .base import folder
+from .base import OUT, folder
 
 NEED = None
 ENV = None
-OUT = "/daodan/out"
 ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
 SCREEN = {
     "packages": {
@@ -23,7 +22,7 @@ SCREEN = {
 
 
 def used(one: dict) -> bool:
-    return bool(one.get("pilot"))
+    return one.get("pilot") in SCREEN["packages"]
 
 
 def plan(project: Path, planned: dict) -> dict:
@@ -41,7 +40,10 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
     if not piloted:
         return []
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
-    pkgs = " ".join(dict.fromkeys(["xvfb", *(name for one in piloted for name in SCREEN["packages"][one["pilot"]])]))
+    pkgs = " ".join(dict.fromkeys([
+        "xvfb",
+        *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
+    ]))
     lines = [
         f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
         f" {pkgs} ; }} >&2"

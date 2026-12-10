@@ -23,7 +23,7 @@ import shutil
 from pathlib import Path
 
 from daodan.core import preparation
-from daodan.core.preparation.base import folder
+from daodan.core.preparation.base import OUT, folder
 from daodan.core.preparation import node_runtime
 from daodan.core.dynamic import module_runtime
 from daodan.core.dynamic import jvm as jvm_tests
@@ -33,7 +33,6 @@ from daodan.core.premap import jvm_files
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
-OUT = "/daodan/out"
 PY_SITE = f"{T}/py-site"
 READY = 90
 BUILD = 900
@@ -53,9 +52,7 @@ TOOL_VERSIONS = preparation.TOOL_VERSIONS
 MISE_ENV = preparation.MISE_ENV
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
 TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
-SCREEN = preparation.SCREEN
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
-OWN = ("cargo", "go", "dotnet")
 
 
 def memory(project: Path) -> int:
@@ -74,7 +71,7 @@ def family(entry: dict, record: dict) -> str | None:
     program = posixpath.basename(runner)
     if program in JVM:
         return JVM[program]
-    if (runner in preparation.TECHNOLOGIES and runner in FAMILIES) or runner in TASK_RUNNERS:
+    if runner in preparation.TECHNOLOGIES and runner in FAMILIES:
         return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
@@ -213,9 +210,8 @@ def command_text(entry: dict) -> str:
 
 def _exec_command(entry: dict) -> str:
     """Format `entry`'s command for container execution, letting its specialist inject offline runtime flags."""
-    for technology in preparation.TECHNOLOGIES.values():
-        if (argv := preparation.base.command_argv(technology, entry)) is not None:
-            return shlex.join(argv)
+    if (argv := preparation.base.rewrite_argv(preparation.TECHNOLOGIES.values(), entry)) is not None:
+        return shlex.join(argv)
     return command_text(entry)
 
 
@@ -305,7 +301,9 @@ def restored(project: Path, planned: dict) -> dict:
     extra_env: dict[str, str] = {}
     keep_root = False
     for name, technology in preparation.TECHNOLOGIES.items():
-        part = preparation.base.plan_technology(name, technology, project, planned)
+        part = preparation.base.plan_technology(
+            name, technology, project, planned, mised=stated, restore_fn=preparation.restore
+        )
         needs.update(part.get("needs", ()))
         extra_setup.extend(part.get("setup", ()))
         extra_files.extend(part.get("files", ()))
@@ -442,8 +440,8 @@ def build_scripts(
         verify = "verify" in one
         requirements = [own.get("checks", {}).get(one["root"])]
         if verify:
-            for technology in preparation.TECHNOLOGIES.values():
-                requirements.extend(preparation.base.verify_checks(technology, one))
+            for name, technology in preparation.TECHNOLOGIES.items():
+                requirements.extend(preparation.base.verify_checks(technology, one, name))
         if _node_app(one):
             requirements.append(node_runtime.verify(scope))
         if verify and any(requirements):

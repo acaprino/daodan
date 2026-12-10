@@ -2,12 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from pathlib import Path
 import posixpath
 
-from daodan.core import preparation
-
-from .base import IN, T, failure_marker, restore_manager_folders, runs
+from .base import IN, T, inside, invocations
 
 VERSION = "1.99.1"
 ARCHIVES = [
@@ -33,6 +30,8 @@ NEED = {
               f" && cp -R {T}/x/$c-*/$c/. {T}/rust/ && rm -rf {T}/x; done"],
     "version": VERSION,
 }
+MANAGER = "cargo"
+EXTRA = {"setup": [STD_SETUP], "files": [RUST_STD]}
 RESTORE = {
     "marks": ("Cargo.toml",),
     "locks": ("Cargo.lock",),
@@ -45,16 +44,19 @@ RESTORE = {
 ENV = None
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def crates_root(one: dict) -> str | None:
     """Cargo package root for a Cargo module or Tauri desktop app (`src-tauri`), else None."""
     root = posixpath.normpath(one.get("root") or ".")
     if one.get("pilot") == "tauri":
         return posixpath.normpath(posixpath.join(root, "src-tauri"))
-    return root if runs(one, "cargo") else None
+    if hits := invocations(one, "cargo"):
+        return posixpath.normpath(hits[0].get("root") or root)
+    return root if one.get("family") == "cargo" else None
+
+
+def roots(one: dict) -> list[str]:
+    crates = crates_root(one)
+    return [crates] if crates is not None else []
 
 
 def used(one: dict) -> bool:
@@ -67,7 +69,7 @@ def toolchain_at(stated: Sequence[dict], root: str) -> list[dict]:
         item for item in stated
         if item.get("tool") == "rust"
         and posixpath.basename(item.get("declared_in") or "") in RUSTUP_FILES
-        and _inside(root, posixpath.dirname(item["declared_in"]) or ".")
+        and inside(root, posixpath.dirname(item["declared_in"]) or ".")
     ]
     found.sort(key=lambda item: (-item["declared_in"].count("/"),
                                  RUSTUP_FILES.index(posixpath.basename(item["declared_in"]))))
@@ -77,24 +79,3 @@ def toolchain_at(stated: Sequence[dict], root: str) -> list[dict]:
 def toolchains(record: dict, one: dict) -> list[dict]:
     crates = crates_root(one)
     return toolchain_at(record.get("toolchains") or (), crates) if crates is not None else []
-
-
-def plan(project: Path, planned: dict) -> dict:
-    entries = [(crates, "verify" in one)
-               for one in planned.get("apps") or ()
-               if (crates := crates_root(one)) is not None]
-    if not entries:
-        return {}
-    mised = "rust" in preparation.mised_tools(planned.get("toolchains") or ())
-    return {
-        "needs": [] if mised else ["rust"],
-        "setup": [] if mised else [STD_SETUP],
-        "files": [] if mised else [RUST_STD],
-        "lines": restore_manager_folders(preparation.restore, "cargo", entries),
-        "hosts": RESTORE["hosts"],
-    }
-
-
-def checks(one: dict) -> list[str]:
-    crates = crates_root(one)
-    return [f"test ! -f {failure_marker('cargo', crates)}"] if crates is not None else []

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import posixpath
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, guarded, runs, unpacked
+from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs, unpacked
 
 VERSION = "1.13.1"
 HOME = f"{T}/sbt"
@@ -18,12 +18,30 @@ ENV = (f'export JAVA_HOME={JDK_HOME} PATH={HOME}/bin:{JDK_HOME}/bin:$PATH'
        ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 
 
+def _roots(one: dict) -> list[str]:
+    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, "sbt")]
+    if not found and one.get("family") == "sbt":
+        found.append(posixpath.normpath(one.get("root") or "."))
+    return list(dict.fromkeys(found))
+
+
 def used(one: dict) -> bool:
     return runs(one, "sbt")
 
 
 def restores(project: Path, apps: list[dict]) -> list[str]:
     """`sbt update compile` in each app's folder: the dependencies and the classes the execution, offline, runs on."""
-    return [guarded("sbt", one["root"], f"{JAVA_PROXY}; {ENV}; sbt -batch -no-colors -Dsbt.server.forcestart=false"
-                                         " -Dsbt.supershell=false update compile")
-            for one in apps if used(one)]
+    scoped_roots = {root for one in apps if "verify" in one for root in _roots(one)}
+    lines: dict[str, str] = {}
+    for one in apps:
+        for root in _roots(one):
+            lines.setdefault(
+                root,
+                guarded("sbt", root, f"{JAVA_PROXY}; {ENV}; sbt -batch -no-colors -Dsbt.server.forcestart=false"
+                                     " -Dsbt.supershell=false update compile", scoped=root in scoped_roots),
+            )
+    return list(lines.values())
+
+
+def checks(one: dict) -> list[str]:
+    return [f"test ! -f {failure_marker('sbt', root)}" for root in _roots(one)]

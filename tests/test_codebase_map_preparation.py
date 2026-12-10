@@ -1052,7 +1052,7 @@ def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner
 
 def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from_rust_observer(tmp_path):
     import ast
-    from daodan.core.dynamic import runner
+    from daodan.core.dynamic import app as dynamic_app, runner
     from daodan.core.indexers import rust as rust_indexer
     from daodan.core.preparation import base, rust
 
@@ -1104,7 +1104,7 @@ def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from
         assert any(f"DAODAN_RESTORE_FAILURE={marker}" in line for line in own["lines"])
         assert f"test ! -f {marker}" in execute
 
-    for mod in (runner, rust_indexer):
+    for mod in (dynamic_app, runner, rust_indexer):
         tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
         dynamic_imports = {
             alias.name
@@ -1120,14 +1120,154 @@ def test_preparation_package_has_no_top_level_imports_from_higher_pipeline_packa
 
     pkg_dir = Path(preparation.__file__).resolve().parent
     higher = ("daodan.core.premap", "daodan.core.entry_points", "daodan.core.indexers", "daodan.core.dynamic")
+    specialists = {Path(mod.__file__).resolve() for mod in (*preparation.TECHNOLOGIES.values(), preparation.base)}
     for path in sorted(pkg_dir.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in tree.body:
             if isinstance(node, ast.ImportFrom) and node.module:
                 assert not node.module.startswith(higher), (path.name, node.module)
+                if path in specialists:
+                    assert node.module != "daodan.core.preparation", (path.name, node.module)
+                    assert not (node.module == "daodan.core" and any(a.name == "preparation" for a in node.names)), path.name
             elif isinstance(node, ast.Import):
                 for alias in node.names:
                     assert not alias.name.startswith(higher), (path.name, alias.name)
+                    if path in specialists:
+                        assert not alias.name.startswith("daodan.core.preparation"), (path.name, alias.name)
+
+
+def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_and_explore_cache(tmp_path):
+    from unittest import mock
+    from daodan.core.dynamic import app as dynamic_app, module_runtime, runner
+    from daodan.core.preparation import base, display, tox
+
+    # Fix 2: hybrid Node app built by mise and verified by just installs both tools and resolves mise.toml toolchains.
+    stated = [{"tool": "zig", "version": "0.16.0", "declared_in": "web/mise.toml"}]
+    hybrid = {
+        "root": "web",
+        "mode": "start",
+        "runner": "npm",
+        "argv": ["npm", "start"],
+        "family": "node",
+        "port": 3000,
+        "declared_in": "web/package.json#scripts.start",
+        "needs_build": True,
+        "build": {"root": "web", "runner": "mise", "argv": ["mise", "run", "build"], "declared_in": "web/mise.toml:4"},
+        "verify": [{"root": "web", "runner": "just", "argv": ["just", "test"], "path": "web/justfile:2"}],
+    }
+    assert runner.stated_toolchains({"toolchains": stated}, hybrid) == stated
+    hybrid_own = runner.restored(tmp_path, {"apps": [hybrid], "toolchains": stated})
+    hybrid_prepare, hybrid_execute = runner.build_scripts({"apps": [hybrid], "toolchains": stated}, [], hybrid_own)
+    assert preparation.JUST in hybrid_own["files"] and preparation.MISE in hybrid_own["files"]
+    assert "mise install zig@0.16.0" in hybrid_prepare and preparation.MISE_ENV in hybrid_execute
+
+    # Fix 3 & 4: --build <dir> / -C <dir> with trailing target, bazel flags after label, and "" vs "." root markers.
+    cmake_targeted = {
+        "root": "",
+        "mode": "run",
+        "runner": "cmake",
+        "argv": ["build/calc"],
+        "family": "cmake",
+        "port": None,
+        "declared_in": "CMakeLists.txt",
+        "needs_build": True,
+        "build": {"root": "", "runner": "cmake", "argv": ["cmake", "--build", "build", "--target", "calc"],
+                  "declared_in": "CMakeLists.txt"},
+        "verify": [],
+    }
+    meson_targeted = {
+        "root": "",
+        "mode": "run",
+        "runner": "meson",
+        "argv": ["build/calc"],
+        "family": "meson",
+        "port": None,
+        "declared_in": "meson.build",
+        "needs_build": True,
+        "build": {"root": "", "runner": "meson", "argv": ["meson", "compile", "-C", "build", "calc"],
+                  "declared_in": "meson.build"},
+        "verify": [],
+    }
+    bazel_flagged = {
+        "root": "",
+        "mode": "run",
+        "runner": "bazel",
+        "argv": ["bazel", "run", "//srv:bin", "--", "--port", "8080"],
+        "family": "bazel",
+        "port": 8080,
+        "declared_in": "BUILD",
+        "verify": [{"root": ".", "runner": "bazel", "argv": ["bazel", "test", "//srv:unit", "--test_output=errors"],
+                    "path": "BUILD"}],
+    }
+    tox_root = {
+        "root": "",
+        "mode": "start",
+        "runner": "python",
+        "argv": ["python", "app.py"],
+        "family": "python",
+        "port": 8000,
+        "declared_in": "pyproject.toml",
+        "verify": [{"root": ".", "runner": "tox", "argv": ["tox"], "path": "tox.ini"}],
+    }
+    planned = {"apps": [cmake_targeted, meson_targeted, bazel_flagged, tox_root], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, [], own)
+    assert "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug" in prepare
+    assert "meson setup --buildtype=debug --wrap-mode nodownload build" in prepare
+    assert "fetch //srv:bin" in prepare and "fetch //srv:unit" in prepare
+    for manager in ("cmake", "meson", "bazel", "tox"):
+        marker = base.failure_marker(manager, ".")
+        assert f"touch {marker}" in prepare and f"test ! -f {marker}" in execute
+    assert f"export TOX_WORK_DIR={tox.workdir('.')}" in execute
+
+    # Fix 5, 7 & 8: sbt deduplication + verify checks, full test metadata in rewrite_argv, and unknown pilot safety.
+    sbt_a = {"root": "jvm", "mode": "start", "runner": "sbt", "argv": ["sbt", "run"], "family": "sbt",
+             "port": 8080, "declared_in": "jvm/build.sbt", "verify": []}
+    sbt_b = {**sbt_a, "argv": ["sbt", "runMain Main"]}
+    sbt_own = runner.restored(tmp_path, {"apps": [sbt_a, sbt_b], "toolchains": []})
+    assert len(sbt_own["lines"]) == 1 and f"touch {base.failure_marker('sbt', 'jvm')}" in sbt_own["lines"][0]
+
+    seen_entries: list[dict] = []
+
+    class ProbeTech:
+        @staticmethod
+        def command_argv(entry: dict) -> list[str] | None:
+            seen_entries.append(entry)
+            return None
+
+    with mock.patch.dict(preparation.TECHNOLOGIES, {"probe": ProbeTech}):
+        module_runtime.test_lines(
+            {"root": "svc", "verify": [{"root": "svc", "runner": "pytest", "path": "svc/test_a.py", "argv": ["pytest"]}]},
+            0, {}, "/daodan/out",
+        )
+    assert seen_entries and seen_entries[0]["runner"] == "pytest" and seen_entries[0]["path"] == "svc/test_a.py"
+    assert display.used({"pilot": "custom"}) is False and display.after_prepare([{"root": ".", "pilot": "custom"}]) == []
+
+    # Fix 1: changing a specialist module in preparation/*.py invalidates app.explore's explore.json cache.
+    record = {"starts": [{"root": ".", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],
+                          "port": 3000, "needs_build": False, "declared_in": "package.json#scripts.dev"}], "builds": []}
+    calls: list[int] = []
+
+    def fake_observe(_project, plan_arg, _folder, _engine=None, **_kw):
+        calls.append(len(plan_arg["apps"]))
+        return {"state": "ran", "apps": [], "gaps": []}
+
+    manifest = tmp_path / "manifest.sqlite"
+    runs_dir = tmp_path / "runs"
+    cmake_file = Path(preparation.cmake.__file__).resolve()
+    real_read_bytes = Path.read_bytes
+    with mock.patch.object(dynamic_app, "observe", side_effect=fake_observe), \
+            mock.patch.object(dynamic_app, "record", return_value=1):
+        first = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+        cached = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+        with mock.patch.object(
+            Path, "read_bytes",
+            autospec=True,
+            side_effect=lambda self: real_read_bytes(self) + b"\n# pin bump\n" if self.resolve() == cmake_file else real_read_bytes(self),
+        ):
+            invalidated = dynamic_app.explore(manifest, tmp_path, record, "snap-1", runs_dir)
+    assert first.get("reused") is None and cached.get("reused") is True and invalidated.get("reused") is None
+    assert len(calls) == 2
 
 
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):

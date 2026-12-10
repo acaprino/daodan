@@ -4,22 +4,21 @@ from __future__ import annotations
 from pathlib import Path
 import posixpath
 
-from .base import failure_marker, guarded, runs
+from .base import failure_marker, guarded, invocations
 
 NEED = None
 ENV = None
 
 
 def _roots(one: dict) -> list[str]:
-    return list(dict.fromkeys(
-        posixpath.normpath(run.get("root") or ".")
-        for run in (one, one.get("build"))
-        if run and run.get("runner") == "make"
-    ))
+    found = [posixpath.normpath(run.get("root") or one.get("root") or ".") for run in invocations(one, "make")]
+    if not found and one.get("family") == "make":
+        found.append(posixpath.normpath(one.get("root") or "."))
+    return list(dict.fromkeys(found))
 
 
 def used(one: dict) -> bool:
-    return runs(one, "make") or bool(_roots(one))
+    return bool(_roots(one))
 
 
 def restores(project: Path, apps: list[dict]) -> list[str]:

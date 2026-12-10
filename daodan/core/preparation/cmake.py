@@ -49,10 +49,21 @@ def used(one: dict) -> bool:
 
 
 def _top(build: dict) -> str:
-    return posixpath.dirname(build.get("declared_in") or "") or "."
+    return posixpath.normpath(posixpath.dirname((build.get("declared_in") or "").partition("#")[0]) or ".")
 
 
-def managed_restores(project_dir: Path, roots: Sequence[str], consumer: str = "Release") -> dict[str, dict]:
+def _build_dir(build: dict) -> str:
+    argv = build.get("argv") or ()
+    return next((argv[at + 1] for at, word in enumerate(argv[:-1]) if word == "--build"), argv[-1] if argv else "")
+
+
+def managed_restores(
+    project_dir: Path,
+    roots: Sequence[str],
+    consumer: str = "Release",
+    *,
+    scoped_roots: set[str] | frozenset[str] = frozenset(),
+) -> dict[str, dict]:
     """Per configure root declaring vcpkg or Conan, return `{manager, line, init}` installing its dependencies."""
     from daodan.core.premap import cmake as premap_cmake
 
@@ -74,8 +85,9 @@ def managed_restores(project_dir: Path, roots: Sequence[str], consumer: str = "R
         name, _marks, script = manager
         script = premap_cmake.conan(consumer) if name == "conan" else script
         key = premap_cmake._key(root)
+        mark = f"touch {failure_marker('cmake', root)}; " if root in scoped_roots else ""
         line = (f"( cd {folder(root)} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
-                f" > {LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
+                f" > {LOG} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
                 f" {{ grep -Ei '^error|error:' {LOG} || tail -n 30 {LOG}; }} | head -n 30;"
                 " echo DAODAN-RESTORE-END; } >&2")
         out[root] = {"manager": name, "line": line, "init": f"{premap_cmake.PREP}/{key}/init.cmake"}
@@ -89,14 +101,17 @@ def plan(project: Path, planned: dict) -> dict:
         return {}
     builds = [one for one in apps if (one.get("build") or {}).get("runner") == "cmake"]
     tops = list(dict.fromkeys(_top(one["build"]) for one in builds))
-    managed = managed_restores(project, tops, "Debug") if tops else {}
     scoped_tops = {_top(one["build"]) for one in builds if "verify" in one}
+    managed = managed_restores(project, tops, "Debug", scoped_roots=scoped_tops) if tops else {}
     configured: dict[str, str] = {}
     for one in builds:
         build = one["build"]
         top = _top(build)
+        bdir = _build_dir(build)
+        if not bdir:
+            continue
         init = f"-C {shlex.quote(managed[top]['init'])} " if top in managed else ""
-        command = f"cmake {init}-S . -B {shlex.quote(build['argv'][-1])} -DCMAKE_BUILD_TYPE=Debug"
+        command = f"cmake {init}-S . -B {shlex.quote(bdir)} -DCMAKE_BUILD_TYPE=Debug"
         configured.setdefault(top, guarded("cmake", top, command, scoped=top in scoped_tops))
     return {
         "needs": ["cmake", *(item["manager"] for item in managed.values())],

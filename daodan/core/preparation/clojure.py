@@ -5,7 +5,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, guarded, runs
+from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs
 
 VERSION = "1.12.8.1686"
 HOME = f"{T}/clojure"
@@ -23,12 +23,35 @@ ENV = (f'export JAVA_HOME={JDK_HOME} PATH={JDK_HOME}/bin:$PATH'
 ALIASES = ("-M:", "-X:", "-A:")  # the options of a start that name the aliases whose dependencies it needs
 
 
+def _entries(one: dict) -> list[tuple[str, tuple[str, ...]]]:
+    entries: list[tuple[str, tuple[str, ...]]] = []
+    for run in invocations(one, "clojure"):
+        root = posixpath.normpath(run.get("root") or one.get("root") or ".")
+        aliases = tuple(word for word in (run.get("argv") or ())[1:] if word.startswith(ALIASES))
+        if (root, aliases) not in entries:
+            entries.append((root, aliases))
+    if not entries and one.get("family") == "clojure":
+        entries.append((posixpath.normpath(one.get("root") or "."), ()))
+    return entries
+
+
 def used(one: dict) -> bool:
     return runs(one, "clojure")
 
 
 def restores(project: Path, apps: list[dict]) -> list[str]:
     """`clojure -Srepro -P` with each app's aliases: it downloads their dependencies and runs nothing."""
-    return [guarded("clojure", one["root"], f"{JAVA_PROXY}; {ENV}; clojure -Srepro -P "
-                    + shlex.join(word for word in (one.get("argv") or ())[1:] if word.startswith(ALIASES)))
-            for one in apps if used(one)]
+    targets: dict[tuple[str, tuple[str, ...]], bool] = {}
+    for one in apps:
+        scoped = "verify" in one
+        for key in _entries(one):
+            targets[key] = targets.get(key, False) or scoped
+    return [
+        guarded("clojure", root, f"{JAVA_PROXY}; {ENV}; clojure -Srepro -P " + shlex.join(aliases), scoped=scoped)
+        for (root, aliases), scoped in targets.items()
+    ]
+
+
+def checks(one: dict) -> list[str]:
+    return [f"test ! -f {failure_marker('clojure', root)}"
+            for root in dict.fromkeys(root for root, _aliases in _entries(one))]

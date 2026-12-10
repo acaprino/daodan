@@ -87,7 +87,7 @@ PLAYWRIGHT_PREPARE = Path(__file__).with_name("playwright_prepare.cjs")
 # so through the proxy, and from the VM itself, outside Docker, 1 request of 6 had an answer (`benchmarks/egress`,
 # `measure-ubuntu-https-direct`). With the browser archives of the project's own Playwright, which the project asks
 # for, preparation only.
-ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
+ARCHIVES = preparation.ARCHIVES
 BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com", "storage.googleapis.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
                  *ARCHIVES)

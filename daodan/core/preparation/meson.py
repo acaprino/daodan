@@ -5,7 +5,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
-from .base import IN, T, guarded
+from .base import IN, T, failure_marker, guarded, runs
 
 VERSION = "1.12.1"
 WHEEL = ("https://files.pythonhosted.org/packages/py3/m/meson/meson-1.12.1-py3-none-any.whl",
@@ -23,14 +23,37 @@ NEED = {"files": [WHEEL, NINJA],
 ENV = None  # its commands need nothing beside `PATH`
 
 
+def _build_target(one: dict) -> tuple[str, str] | None:
+    build = one.get("build") or {}
+    if build.get("runner") != "meson":
+        return None
+    argv = build.get("argv") or ()
+    into = next((argv[at + 1] for at, word in enumerate(argv[:-1]) if word == "-C"), argv[-1] if argv else "")
+    if not into:
+        return None
+    top = posixpath.normpath(posixpath.dirname((build.get("declared_in") or "").partition("#")[0]) or ".")
+    return top, into
+
+
 def used(one: dict) -> bool:
-    return (one.get("build") or {}).get("runner") == "meson"
+    return runs(one, "meson")
 
 
 def restores(project: Path, apps: list[dict]) -> list[str]:
     """`meson setup` once for each folder that declares a build, into the build folder its command names."""
-    tops = {}
-    for build in (one["build"] for one in apps if used(one)):
-        tops.setdefault(posixpath.dirname(build["declared_in"]) or ".", build["argv"][-1])
-    return [guarded("meson", top, f"meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(into)}")
-            for top, into in tops.items()]
+    scoped_tops = {target[0] for one in apps if "verify" in one and (target := _build_target(one)) is not None}
+    configured: dict[str, str] = {}
+    for one in apps:
+        if (target := _build_target(one)) is not None:
+            top, into = target
+            configured.setdefault(
+                top,
+                guarded("meson", top, f"meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(into)}",
+                        scoped=top in scoped_tops),
+            )
+    return list(configured.values())
+
+
+def checks(one: dict) -> list[str]:
+    target = _build_target(one)
+    return [f"test ! -f {failure_marker('meson', target[0])}"] if target is not None else []

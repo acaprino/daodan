@@ -19,7 +19,7 @@ def _build_target(one: dict) -> tuple[str, str] | None:
     bdir = argv[2] if len(argv) > 2 and argv[1] == "-C" else ""
     if not bdir:
         return None
-    top = posixpath.dirname(build.get("declared_in") or "") or "."
+    top = posixpath.normpath(posixpath.dirname((build.get("declared_in") or "").partition("#")[0]) or ".")
     return top, bdir
 
 

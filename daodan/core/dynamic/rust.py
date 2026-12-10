@@ -46,6 +46,8 @@ from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
+from daodan.core.preparation.base import inside as _inside
+from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
@@ -55,7 +57,6 @@ ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-from daodan.core.preparation.rust import RUSTUP_FILES, RUST_STD, STD_SETUP, toolchain_at as _toolchain
 TEST = re.compile(r"#\[[\w:]*test\b")
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
@@ -64,10 +65,6 @@ OUT, WORK = "/daodan/out/dynamic-rust", callgrind.WORK
 RESULT = re.compile(r"^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;", re.M)
 STARTED = "\nrunning "  # what a test executable prints first
 external = callgrind.external
-
-
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
 def _folder(root: str | None) -> str:

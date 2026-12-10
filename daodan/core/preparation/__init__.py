@@ -25,7 +25,7 @@ from daodan.core.tree_scope import Perimeter, workspace_glob
 
 from . import ant, autotools, bazel, clojure, cmake, display, dotnet, go, just, make, meson, mise, rust, sbt, task, tox, zig
 from .base import (GITHUB, HOME, IN, JAVA_PROXY, JDK_HOME, JDK_IN, LOG, STATE, T, TAR, TEMURIN, UNPACK_JDK, UNPACK_UV,
-                   UV, unpacked)
+                   UV, inside, unpacked)
 
 # The technologies with a file of their own in this package, in the order their restore lines run (`base`): the
 # remaining language ecosystems (`python`, `jvm`, `node`) follow in Steps 4-5.
@@ -448,8 +448,7 @@ def _folder(rel: str) -> str:
     return posixpath.dirname(rel) or "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
+_inside = inside
 
 
 def restores(files) -> dict[str, list[str]]:

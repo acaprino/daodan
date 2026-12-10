@@ -22,12 +22,9 @@ from pathlib import Path
 
 from daodan.core import preparation
 from daodan.core.dynamic import javascript
-from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import python as python_tests
 from daodan.core.dynamic import module_runtime, runner
 from daodan.core.preparation import node_runtime
-from daodan.core.dynamic import rust
-from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
 
 # Re-exported generic container runner constants and helpers (backward-compatible surface).
@@ -44,9 +41,7 @@ COREPACK = runner.COREPACK
 MISE = runner.MISE
 JVM = runner.JVM
 FAMILIES = runner.FAMILIES
-SCREEN = runner.SCREEN
 COMPILE = runner.COMPILE
-OWN = runner.OWN
 
 family = runner.family
 _unprepared = runner.unprepared
@@ -462,11 +457,6 @@ def plan(
     }
 
 
-def _piloted(planned: dict) -> list[dict]:
-    """The planned apps a desktop pilot launches (`pilot`), in a window."""
-    return [one for one in planned["apps"] if one.get("pilot")]
-
-
 def _app_explore(planned: dict, one: dict) -> bool:
     """Whether `one` runs under Playwright/Chromium exploration (defaults to `planned['explore']`)."""
     return bool(planned.get("explore")) and bool(one.get("explore", True))
@@ -821,8 +811,9 @@ def explore(
     )
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
-    for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), Path(node_runtime.__file__),
-                 Path(runner.preparation.__file__), *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
+    prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
+    for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), *prep_files,
+                 *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
     if planned["beside"].get("user_vars"):

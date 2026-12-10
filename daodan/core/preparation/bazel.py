@@ -1,10 +1,12 @@
 """Bazel in a container run: its pin, the environment of its commands and the restore of a project."""
 from __future__ import annotations
 
+from itertools import takewhile
 from pathlib import Path
+import posixpath
 import shlex
 
-from .base import GITHUB, HOME, IN, T, failure_marker, guarded, runs
+from .base import GITHUB, HOME, IN, T, failure_marker, guarded, invocations, runs
 
 VERSION = "9.3.1"
 BINARY = (f"https://github.com/bazelbuild/bazel/releases/download/{VERSION}/bazel-{VERSION}-linux-x86_64",
@@ -19,13 +21,20 @@ ENV = "export USER=daodan"
 ROOT = f"--output_user_root={HOME}/.cache/bazel-root"
 
 
-def _invocations(one: dict) -> list[dict]:
-    return [run for run in (one, one.get("build"), *one.get("verify", ()))
-            if run and (run.get("runner") == "bazel" or (run.get("argv") or [""])[0] == "bazel")]
+def _targets(one: dict) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for run in invocations(one, "bazel"):
+        argv = run.get("argv") or ()
+        root = posixpath.normpath(run.get("root") or one.get("root") or ".")
+        words = argv[2:] if len(argv) >= 2 and argv[0] == "bazel" else argv[1:]
+        for word in takewhile(lambda token: token != "--", words):
+            if word.startswith("//") and (root, word) not in found:
+                found.append((root, word))
+    return found
 
 
 def used(one: dict) -> bool:
-    return runs(one, "bazel") or bool(_invocations(one))
+    return runs(one, "bazel")
 
 
 def command_argv(entry: dict) -> list[str] | None:
@@ -43,20 +52,13 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
         if not used(one):
             continue
         scoped = "verify" in one
-        for run in _invocations(one):
-            target = (run.get("argv") or [""])[-1]
-            if target.startswith("//"):
-                key = (run.get("root") or one["root"], target)
-                targets[key] = targets.get(key, False) or scoped
+        for key in _targets(one):
+            targets[key] = targets.get(key, False) or scoped
     return [guarded("bazel", root, f"USER=daodan bazel {ROOT} --batch fetch {shlex.quote(target)}", scoped=scoped)
             for (root, target), scoped in targets.items()]
 
 
 def checks(one: dict) -> list[str]:
     """Require Bazel's dependency fetch to have succeeded before running verified module tests or startup."""
-    roots = dict.fromkeys(
-        run.get("root") or one["root"]
-        for run in _invocations(one)
-        if (run.get("argv") or [""])[-1].startswith("//")
-    )
+    roots = dict.fromkeys(root for root, _target in _targets(one))
     return [f"test ! -f {failure_marker('bazel', root)}" for root in roots]

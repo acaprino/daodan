@@ -22,4 +22,4 @@ ENV = None
 
 
 def used(one: dict) -> bool:
-    return runs(one, "ant") or one.get("runner") == "ant"
+    return runs(one, "ant")
