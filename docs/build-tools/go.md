@@ -49,7 +49,7 @@ Toolchain e build system integrato di Go (`go.mod` / `go.work`): in Daodan è co
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_go_mod`, `_go_work`) e [`daodan/core/premap/go.py`](../../daodan/core/premap/go.py): lettura statica e modello container `go`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["go"]`, `RESTORES["go"]`, `MINIMUMS["go"]`, `TOOLS["go"]`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["go"]`, `RESTORES["go"]`, `MINIMUMS["go"]`, `TOOLS["go"]`.
 - [`daodan/core/indexers/go.py`](../../daodan/core/indexers/go.py) e [`indexers/clang_run.py`](../../daodan/core/indexers/clang_run.py): indicizzatore `scip-go` (con fallback Dockerfile) e build cgo sotto Bear.
 - [`daodan/core/dynamic/go.py`](../../daodan/core/dynamic/go.py), [`go_record.go`](../../daodan/core/dynamic/go_record.go), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): strumentazione AST e runner `family="go"`.
 

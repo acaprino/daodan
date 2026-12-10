@@ -23,27 +23,24 @@ import shlex
 
 from daodan.core.tree_scope import Perimeter, workspace_glob
 
-STATE = "/daodan/state"
-IN, T = f"{STATE}/in", f"{STATE}/tools"
+from . import bazel, clojure, meson, sbt, tox, zig
+from .base import (GITHUB, HOME, IN, JAVA_PROXY, JDK_HOME, JDK_IN, LOG, STATE, T, TAR, TEMURIN, UNPACK_JDK, UNPACK_UV,
+                   UV, unpacked)
+
+# The technologies with a file of their own in this package, in the order their restore lines run (`base`): the
+# others are still rows of the tables below and blocks of `dynamic.runner`.
+TECHNOLOGIES = {"meson": meson, "bazel": bazel, "sbt": sbt, "zig": zig, "clojure": clojure, "tox": tox}
+
 # The base every container run starts from: what a language needs beside it, its toolchain and its tools, comes
 # into the run as an input. The image the other languages already run on (`container_runner.IMAGE`, Ubuntu
 # 24.04, glibc 2.39), pinned by digest: it has what the recipes and restores need, the CA certificates https clients
 # read (`go mod download`, cargo, git, mise) and `xz` (`tar -xJf`). Debian's slim image, the base before, has
 # neither (`benchmarks/egress/README.md`, `modal_image.py`); installing them in each run would ask the archive anew.
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
-# Temurin's JDK 17 (17.0.21+9), the release asset and the sha256 Adoptium publishes for it: the JDK of scip-java
-# and of the pre-map's JVM build tools.
-TEMURIN = ("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21%2B9/"
-           "OpenJDK17U-jdk_x64_linux_hotspot_17.0.21_9.tar.gz",
-           "8b9b611d917e3dfd8419d3566b5949226f69b052fed7e109c1368add1dfe8711")
-JDK_IN, JDK_HOME = f"{IN}/temurin-17.tar.gz", f"{STATE}/jdk"
-GITHUB = ("github.com", "codeload.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
-UV = ("https://github.com/astral-sh/uv/releases/download/0.11.28/uv-x86_64-unknown-linux-gnu.tar.gz",
-      "e490a6464492183c5d4534a5527fb4440f7f2bb2f228162ad7e4afe076dc0224", "uv.tar.gz")
 PATH = ":".join([f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
                  f"{STATE}/jdk/bin",  # Temurin's java and jar (`UNPACK_JDK`)
                  "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin", f"{T}/bun/bin"])
-ENV = {"PATH": PATH, "HOME": f"{STATE}/home", "GOPATH": f"{STATE}/go", "GOCACHE": f"{STATE}/go-build",
+ENV = {"PATH": PATH, "HOME": HOME, "GOPATH": f"{STATE}/go", "GOCACHE": f"{STATE}/go-build",
        "GOTELEMETRY": "off", "CARGO_HOME": f"{STATE}/cargo", "UV_CACHE_DIR": f"{STATE}/uv",
        "npm_config_cache": f"{STATE}/npm-cache", "npm_config_update_notifier": "false",
        "VCPKG_ROOT": f"{T}/vcpkg", "VCPKG_DISABLE_METRICS": "1", "VCPKG_BINARY_SOURCES": "clear",
@@ -54,59 +51,16 @@ CMAKE = ("3.28.3", "https://github.com/Kitware/CMake/releases/download/v3.28.3/c
          "804d231460ab3c8b556a42d2660af4ac7a0e21c98a7f8ee3318a74b4a9a187a6")  # Ubuntu 24.04's own CMake
 GO = ("https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
       "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40", "go.tar.gz")  # `engine_tools.GO_VERSION`
-ZIG_VERSION = "0.16.0"
-ZIG = (f"https://ziglang.org/download/{ZIG_VERSION}/zig-x86_64-linux-{ZIG_VERSION}.tar.xz",
-       "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00", "zig.tar.xz")
 RUST = [("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
          "2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f", "rustc.tar.xz"),
         ("https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
          "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a", "cargo.tar.xz")]
-UNPACK_UV = f"[ -x {T}/bin/uv ] || {{ mkdir -p {T}/uvc {T}/bin && tar -xzf {IN}/uv.tar.gz -C {T}/uvc && ln -sf {T}/uvc/*/uv {T}/bin/uv; }}"
-
-
-def unpacked(archive: str, home: str, program: str) -> str:
-    """Shell lines that unpack `archive`, a .tar.gz with one top folder, into `home` in the state volume once and
-    remove it: the volume carries `home` from the preparation to the execution, and `PATH` and the scripts look
-    there. Nothing goes to the container's own root, which the preparation (`NOBODY`) cannot write."""
-    return (f"if [ ! -x {home}/{program} ] && [ -f {archive} ]; then\n"
-            f"  mkdir -p {home} && tar -xzf {archive} -C {home} --strip-components=1 && rm -f {archive}\n"
-            f"fi\n")
-
-
-UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
 ANT_VERSION = "1.10.18"
 ANT_HOME = f"{T}/ant"
 ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-bin.tar.gz",
        "b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59", "ant.tar.gz")
 UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
-SBT_VERSION = "1.13.1"
-SBT_HOME = f"{T}/sbt"
-SBT = (f"https://github.com/sbt/sbt/releases/download/v{SBT_VERSION}/sbt-{SBT_VERSION}.tgz",
-       "4a20e36c1642b6d5be34ef641d2ed6c8c0d464e6145283730d5566716e4083be", "sbt.tgz")
-UNPACK_SBT = unpacked(f"{IN}/{SBT[2]}", SBT_HOME, "bin/sbt")
-CLOJURE_VERSION = "1.12.8.1686"
-CLOJURE_HOME = f"{T}/clojure"
-CLOJURE = (f"https://github.com/clojure/brew-install/releases/download/{CLOJURE_VERSION}/clojure-tools-{CLOJURE_VERSION}.tar.gz",
-           "0615476c9e4f36212169653b7023a9a9703133c32c98d386b187bfb0c8f8d059", "clojure-tools.tar.gz")
-CLOJURE_SETUP = (f"mkdir -p {CLOJURE_HOME}/libexec {T}/bin && "
-                 f"tar -xzf {IN}/{CLOJURE[2]} -C {CLOJURE_HOME} --strip-components=1 && "
-                 f"mv {CLOJURE_HOME}/*.jar {CLOJURE_HOME}/libexec/ && sed 's@PREFIX@{CLOJURE_HOME}@g' {CLOJURE_HOME}/clojure "
-                 f"> {T}/bin/clojure && chmod 755 {T}/bin/clojure")
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
-TOX_VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
-MESON_VERSION = "1.12.1"
-MESON_WHL = ("https://files.pythonhosted.org/packages/py3/m/meson/meson-1.12.1-py3-none-any.whl",
-             "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02", "meson.whl")
-NINJA_WHL = ("https://files.pythonhosted.org/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/"
-             "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
-             "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c", "ninja.whl")
-BAZEL_VERSION = "9.3.1"
-BAZEL_BIN = (f"https://github.com/bazelbuild/bazel/releases/download/{BAZEL_VERSION}/bazel-{BAZEL_VERSION}-linux-x86_64",
-             "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c", "bazel")
-BAZEL_HOSTS = ("bcr.bazel.build", "mirror.bazel.build", *GITHUB)
-# What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
-# `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
-TAR = ("CHOWN", "FOWNER")
 IMAGE_NEEDS = ("git",)  # the recipes that install into the image: in the preparation, which then runs as root
 ANDROID_HOME = f"{T}/android"  # the Android SDK: sdkmanager where Google's layout puts it, the packages it installs
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"  # it reads HTTPS_PROXY itself
@@ -130,29 +84,14 @@ NEEDS = {
     "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],
               "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-{CMAKE[0]}-linux-x86_64 {T}/cmake"],  # on `PATH`
               "version": CMAKE[0], "caps": TAR},
-    "meson": {"files": [MESON_WHL, NINJA_WHL],
-              "setup": [f"python3 -m zipfile -e {IN}/meson.whl {T}/meson && printf '%s\\n' '#!/bin/sh'"
-                        f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
-                        f" && chmod 755 {T}/bin/meson",
-                        f"python3 -m zipfile -e {IN}/ninja.whl {T}/ninja-whl"
-                        f" && cp {T}/ninja-whl/ninja-*.data/scripts/ninja {T}/bin/ && chmod 755 {T}/bin/ninja"],
-              "version": MESON_VERSION},
-    "bazel": {"files": [BAZEL_BIN],
-              "setup": [f"cp {IN}/bazel {T}/bin/bazel && chmod 755 {T}/bin/bazel"],
-              "hosts": BAZEL_HOSTS, "version": BAZEL_VERSION},
-    # Keep extraction under the installer UID so tar can restore modes with the tool phase's limited capabilities.
-    "zig": {"files": [ZIG], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ZIG[2]} -C {T}/zig"
-                                     " --strip-components=1 --no-same-owner"],
-            "version": ZIG_VERSION},
+    "meson": meson.NEED,
+    "bazel": bazel.NEED,
+    "zig": zig.NEED,
     "ant": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ANT],
             "setup": [UNPACK_JDK.rstrip(), UNPACK_ANT.rstrip(), f"mkdir -p {T}/bin && ln -sf {ANT_HOME}/bin/ant {T}/bin/ant"],
             "version": ANT_VERSION},
-    "sbt": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), SBT],
-            "setup": [UNPACK_JDK.rstrip(), UNPACK_SBT.rstrip(), f"mkdir -p {T}/bin && ln -sf {SBT_HOME}/bin/sbt {T}/bin/sbt"],
-            "hosts": ("repo.scala-sbt.org", "scala.jfrog.io"), "version": SBT_VERSION},
-    "clojure": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), CLOJURE],
-                "setup": [UNPACK_JDK.rstrip(), CLOJURE_SETUP],
-                "hosts": ("repo.clojars.org",), "version": CLOJURE_VERSION},
+    "sbt": sbt.NEED,
+    "clojure": clojure.NEED,
     "dotnet": {"files": [("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
                           "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d", "dotnet.tar.gz")],
                "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
@@ -187,11 +126,7 @@ NEEDS = {
         f" poetry=={POETRY_VERSION} && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"],
         "registries": True, "version": POETRY_VERSION,
         "caps": TAR},
-    "tox": {"files": [UV], "setup": [
-        f"{UNPACK_UV} && UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 {T}/tox"
-        f" && uv pip install -q --python {T}/tox tox=={TOX_VERSION} && ln -sf {T}/tox/bin/tox {T}/bin/tox"],
-        "registries": True, "version": TOX_VERSION,
-        "caps": TAR},
+    "tox": tox.NEED,
     "arm-none-eabi": {
         "files": [("https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
                    "arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
@@ -419,15 +354,6 @@ def android(stated: list[dict]) -> dict:
     return {"files": tools["files"], "lines": lines, "hosts": tools["hosts"], "gaps": gaps}
 
 
-# The JVM ignores HTTPS_PROXY: Java tools get the preparation's proxy as system properties, Maven also in its
-# settings (the same lines as `indexers.jvm.PREPARE`).
-JAVA_PROXY = (r'if [ -n "${HTTPS_PROXY:-}" ]; then a=${HTTPS_PROXY#*://}; a=${a%%/*}; h=${a%:*}; p=${a##*:};'
-              r' export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME -Dhttps.proxyHost=$h'
-              r' -Dhttps.proxyPort=$p -Dhttp.proxyHost=$h -Dhttp.proxyPort=$p"; mkdir -p "$HOME/.m2";'
-              r' printf "%s\n" "<settings><proxies>"'
-              r' "<proxy><id>https</id><protocol>https</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "<proxy><id>http</id><protocol>http</protocol><host>$h</host><port>$p</port></proxy>"'
-              r' "</proxies></settings>" > "$HOME/.m2/settings.xml"; fi')
 COREPACK = "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1"  # corepack: the pnpm or Yarn named
 # The corepack a Node ships may predate npm's registry key of January 2025, which corepack carries from 0.31.0, and
 # then cannot verify a package manager published since ("Cannot find matching keyid"); from Node 25 none ships.
@@ -535,7 +461,7 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
 
               "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi"},
 }
-LOG = "/tmp/daodan-restore.log"
+
 
 
 def _folder(rel: str) -> str:

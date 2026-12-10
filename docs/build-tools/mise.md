@@ -42,7 +42,7 @@ Gestore di toolchain e task runner (`mise.toml`): Daodan lo usa **in due ruoli**
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/task_commands.py`](../../daodan/core/premap/task_commands.py): sorgente `mise` (`mise tasks ls`) e decoder `_mise`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): pin `MISE` `2026.11.8`, `MISE_HOSTS`, `JDK_VENDORS` e `toolchains()` usato da tutti gli step nel container.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): pin `MISE` `2026.11.8`, `MISE_HOSTS`, `JDK_VENDORS` e `toolchains()` usato da tutti gli step nel container.
 - [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettore statico `_mise` per righe e fallback senza container.
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["mise"]` e invocazione `preparation.toolchains()` per i tool `runs_on` e retry JDK Gradle.
 - [`daodan/core/indexers/`](../../daodan/core/indexers/) e [`daodan/core/dynamic/`](../../daodan/core/dynamic/): usano `preparation.toolchains()` nella fase `prepare`; `dynamic/runner.py` ha la famiglia `mise` (`MISE_ENV`; i toolchain delle configurazioni e dei `.tool-versions` della cartella e di quelle superiori, per ogni tool la versione della più vicina, come mise le unisce).

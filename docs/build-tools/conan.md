@@ -23,7 +23,7 @@ Package manager C/C++ basato su ricette e profili (`conanfile.txt` / `conanfile.
 
 ## Comandi eseguiti da Daodan
 
-- **Setup strumento** (`preparation.py`, `NEEDS["conan"]`, `CONAN_HOME=/daodan/state/conan-home`):
+- **Setup strumento** (`preparation/`, `NEEDS["conan"]`, `CONAN_HOME=/daodan/state/conan-home`):
   ```sh
   uv venv -q --python python3 /daodan/state/tools/conan \
     && uv pip install -q --python /daodan/state/tools/conan conan==2.34.0 \
@@ -54,7 +54,7 @@ Package manager C/C++ basato su ricette e profili (`conanfile.txt` / `conanfile.
 
 ## File nel codice di Daodan
 
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `NEEDS["conan"]` (`2.34.0`, `center2.conan.io`, `CONAN_HOME`) e `COMPILERS` per cross-compiler nei profili.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `NEEDS["conan"]` (`2.34.0`, `center2.conan.io`, `CONAN_HOME`) e `COMPILERS` per cross-compiler nei profili.
 - [`daodan/core/premap/cmake.py`](../../daodan/core/premap/cmake.py): rileva `conanfile.*`, esegue `conan(consumer)`, `CONAN_PROFILE` e `GRAPHS["conan"]`, scrive `init.cmake`, legge il grafo (`_conan`) e tagga `config.conan_profiles`.
 - [`daodan/core/premap/renovate.py`](../../daodan/core/premap/renovate.py): il manager `conan` di Renovate dà i `packages` di ecosistema `conan`.
 - [`daodan/core/source_files.py`](../../daodan/core/source_files.py) e [`daodan/formats/data/file-formats.json`](../../daodan/formats/data/file-formats.json): inventaria i file senza estensione dentro `profiles/`.

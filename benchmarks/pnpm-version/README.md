@@ -48,7 +48,7 @@ Scrive [`results.json`](results.json).
 - **A non entra:** un solo progetto. `umami` resta una lacuna: `ERR_PNPM_UNSUPPORTED_ENGINE` nomina la versione voluta.
 - **B entra:** tre progetti. Dove i lockfile delle cartelle pnpm senza `packageManager` sono tutti di formato 6, il
   restore rende pnpm 8 il default di corepack (`corepack install -g pnpm@8`; `PNPM_LOCKS` in
-  `daodan/core/preparation.py`). La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
+  `daodan/core/preparation/`). La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
   [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
 ## Misura su Modal (10 dicembre 2026, a `cd59197`)

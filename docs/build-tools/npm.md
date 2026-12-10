@@ -50,7 +50,7 @@ Package manager e runner di script standard di Node.js (`package.json` / `packag
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py), [`premap/npm.py`](../../daodan/core/premap/npm.py), [`npm_lock.py`](../../daodan/core/premap/npm_lock.py), [`npm_start.py`](../../daodan/core/premap/npm_start.py), [`npm_tests.py`](../../daodan/core/premap/npm_tests.py), [`command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettori statici e modello `npm query`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `RESTORES["npm"]`, restore + `npm rebuild` e caching su volumi seed RO (`clone-node`).
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `RESTORES["npm"]`, restore + `npm rebuild` e caching su volumi seed RO (`clone-node`).
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["npm"]` e `_npm()` per installare tool pin (`typescript`, `renovate`).
 - [`daodan/core/indexers/typescript.py`](../../daodan/core/indexers/typescript.py), [`dynamic/javascript.py`](../../daodan/core/dynamic/javascript.py), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): indicizzazione e osservazione runtime.
 

@@ -10,7 +10,7 @@ Strumento per monorepo JavaScript/TypeScript (`lerna.json`): Daodan interroga `l
 | **Capacità** | Lettura ✅ (`lerna.json`, default `packages/*`) · Modello container ✅ (`lerna list --all --json` + `--graph`) · Comandi box ✅ (`npx --no lerna run <script>` + `package.json`) · Restore ✅ (`lerna bootstrap` per `< 7`, `lerna_major()` su npm/Yarn/pnpm) · Indice S6 ✅ (`"lerna"` in `scip-typescript`) · Runtime/Test S7 ✅ (test osservati con `javascript_record.js` + `NX_SKIP_NX_CACHE=true` per Lerna 6+) |
 | **Sito ufficiale** | [lerna.js.org](https://lerna.js.org/) |
 | **Versione fissata** | Installata dal progetto (`./node_modules/.bin/lerna`); `lerna_major()` legge la major da `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` o `package.json` |
-| **File trigger** | `lerna.json` (sempre attivo in `build_units.py`, `premap/lerna.py` e `preparation.py`) |
+| **File trigger** | `lerna.json` (sempre attivo in `build_units.py`, `premap/lerna.py` e `preparation/`) |
 
 ## Dove entra nella pipeline (e perché)
 
@@ -37,7 +37,7 @@ Strumento per monorepo JavaScript/TypeScript (`lerna.json`): Daodan interroga `l
 
 - [`daodan/core/premap/lerna.py`](../../daodan/core/premap/lerna.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["lerna"]`): sorgente `model` (`COMMAND_NODES = True`, `MODEL_FACETS`).
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_lerna`, con default `packages/*`) e [`premap/module_graph.py`](../../daodan/core/premap/module_graph.py): lettore statico di `lerna.json`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `RESTORES["lerna"]`, `_lerna()`, `lerna_major()` (npm/Yarn/pnpm), `_lerna_bootstraps()`, integrazione in `node_prepare()`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `RESTORES["lerna"]`, `_lerna()`, `lerna_major()` (npm/Yarn/pnpm), `_lerna_bootstraps()`, integrazione in `node_prepare()`.
 - [`daodan/core/premap/npm_tests.py`](../../daodan/core/premap/npm_tests.py), [`daodan/core/test_runners.py`](../../daodan/core/test_runners.py), [`daodan/core/dynamic/javascript.py`](../../daodan/core/dynamic/javascript.py), [`daodan/core/indexers/typescript.py`](../../daodan/core/indexers/typescript.py): riconoscimento runner `lerna`, bypass cache Nx e mapping `WORKSPACES`.
 
 ## Limiti, sicurezza e gap noti

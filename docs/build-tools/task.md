@@ -33,7 +33,7 @@ Task runner YAML (`Taskfile.yml`) scritto in Go: Daodan lo esegue nel container 
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/task_commands.py`](../../daodan/core/premap/task_commands.py): decoder `_task` e sorgente `task`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): pin `TASK` `3.55.0` e `NEEDS["task"]`, condivisi da pre-map e passo 7.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): pin `TASK` `3.55.0` e `NEEDS["task"]`, condivisi da pre-map e passo 7.
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): famiglia `task` (`TASK_RUNNERS`).
 - [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettore statico `_taskfile` (fornisce anche `cmds`/`deps` che il JSON di Task non espone).
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["task"]` (estrae `task` in `/daodan/state/tools/bin/task`).

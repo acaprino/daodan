@@ -75,7 +75,6 @@ RAN = ("passed", "failed", "xfailed", "xpassed")
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
 TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
-TOX_WORK = f"{preparation.STATE}/tox-work"  # isolated tox workdir per run (`--notest` in prepare, offline in execute)
 
 
 def _tox_env(argv: list[str]) -> str | None:
@@ -356,7 +355,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                  if has_tox else ())]
     for number, run in enumerate(runs):
         if run["runner"] == "tox":
-            work = f"{TOX_WORK}-{number}"
+            work = f"{preparation.tox.WORK}-{number}"  # one per run: `--notest` in prepare, offline in execute
             env_flags = ["-e", run["tox_env"]] if run.get("tox_env") else []
             prepare.append(f"( cd {shlex.quote('/work/' + run['root'])} && tox run --workdir {shlex.quote(work)}"
                            f" {shlex.join([*env_flags, '--notest'])} ) > /tmp/daodan-tox-{number}.log 2>&1 || {{"

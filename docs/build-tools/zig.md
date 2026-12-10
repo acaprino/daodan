@@ -27,7 +27,7 @@ Compilatore e build system programmabile (`build.zig` + `build.zig.zon`): Daodan
   zig version
   zig build --list-steps      # in ogni cartella che contiene build.zig
   ```
-- **Step 7 — Runner** (`dynamic/runner.py`, `family == "zig"`, `ZIG_ENV`):
+- **Step 7 — Runner** (`dynamic/runner.py` con `preparation/zig.py`, `ENV`):
   ```sh
   # prepare (se build.zig.zon è presente): zig build --list-steps
   # execute (offline): zig build <step_name>
@@ -38,8 +38,8 @@ Compilatore e build system programmabile (`build.zig` + `build.zig.zon`): Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_zig`): lettura statica di `build.zig.zon` (`zig-package`, `.name`, dipendenze `.path`).
 - [`daodan/core/premap/zig.py`](../../daodan/core/premap/zig.py): sorgente `model` (`COMMAND_NODES = True`, `MODEL_FACETS`), esegue `zig build --list-steps` in `prepare`, valida la tabella di uscita ed emette `builds`/`starts`/`tests`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): pin `ZIG_VERSION = "0.16.0"`, `NEEDS["zig"]`, `TOOLS["zig"]`.
-- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): famiglia `zig` (`ZIG_ENV`, restore `build.zig.zon` in `prepare`, esecuzione offline in `execute`).
+- [`daodan/core/preparation/zig.py`](../../daodan/core/preparation/zig.py) (pin `VERSION = "0.16.0"`, `NEED`, `ENV`, il restore di `build.zig.zon`) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["zig"]`).
+- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): chiede a `preparation/zig.py` il restore in `prepare` e l'ambiente dell'esecuzione offline in `execute`.
 - [`daodan/core/boxes/module_commands.py`](../../daodan/core/boxes/module_commands.py), [`commands.py`](../../daodan/core/boxes/commands.py), [`runnable.py`](../../daodan/core/boxes/runnable.py): consumo dei nodi `zig`.
 
 ## Limiti, sicurezza e gap noti

@@ -33,7 +33,7 @@ Command runner moderno basato su `justfile`: Daodan lo interroga nel container p
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/task_commands.py`](../../daodan/core/premap/task_commands.py): decoder `_just` dell'albero moduli JSON, sorgente `just` e `_declaring` (cerca in ampiezza fra gli `import` il file che dichiara una ricetta appiattita).
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): pin `JUST` `1.59.0` e `NEEDS["just"]`, condivisi da pre-map e passo 7.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): pin `JUST` `1.59.0` e `NEEDS["just"]`, condivisi da pre-map e passo 7.
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): famiglia `just` (`TASK_RUNNERS`).
 - [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettore statico `_just` (tree-sitter) per ricette e numeri di riga, `just_imports` per i file che un justfile importa.
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["just"]` (estrae il binario in `/daodan/state/tools/bin/just`).

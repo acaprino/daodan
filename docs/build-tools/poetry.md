@@ -18,7 +18,7 @@ Build tool e package manager Python basato su `pyproject.toml` (`[tool.poetry]`)
 | --- | --- | --- | --- |
 | **4 · `find_modules`** | Host (`build_units`, `python_build`, `python_tests`, `requirements`) + Container (`renovate`, `poetry`) | Estrae unità, `source_roots` (`packages[].from`), `registries`, `pytest`, dipendenze `path`/`git`, vincolo `python` e gli script di `[tool.poetry.scripts]`; in ogni cartella con `poetry.lock` chiede a Poetry la risoluzione del lock | `units` (`python-project`), `packages`, `toolchains`, `tests`, `starts` e `command_files` degli script, `package_graphs` (`pypi`) |
 | **6 · `link_calls`** | Host (`engine_tools.py`, `indexers/python.py`) | Legge i pin di `poetry.lock` con `tomllib` (tutti i gruppi, con i marker; senza lock i nomi di `dependencies`, `dev-dependencies` e `group.*`) e installa wheel tramite `uv` per `scip-python` | Venv wheel-only per `scip-python` |
-| **7 · `run_and_observe`** | Container (`preparation.py`, `dynamic/python.py`, `runner.py`) | Ripristina da `poetry.lock` con `poetry install --no-root`, ricava l'interprete con `poetry env info -e` ed esegue test `sys.monitoring` / avvii | Virtualenv Poetry → test osservati e avvii live |
+| **7 · `run_and_observe`** | Container (`preparation/`, `dynamic/python.py`, `runner.py`) | Ripristina da `poetry.lock` con `poetry install --no-root`, ricava l'interprete con `poetry env info -e` ed esegue test `sys.monitoring` / avvii | Virtualenv Poetry → test osservati e avvii live |
 
 ## Comandi eseguiti da Daodan
 
@@ -44,7 +44,7 @@ Build tool e package manager Python basato su `pyproject.toml` (`[tool.poetry]`)
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py), [`premap/python_build.py`](../../daodan/core/premap/python_build.py), [`premap/requirements.py`](../../daodan/core/premap/requirements.py), [`premap/python_tests.py`](../../daodan/core/premap/python_tests.py): lettori statici per `[tool.poetry.*]`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `POETRY_VERSION = "2.5.0"`, `NEEDS["poetry"]`, `RESTORES["poetry"]`, `python_interpreter()`, `_python_local()` (valida `poetry.lock`).
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `POETRY_VERSION = "2.5.0"`, `NEEDS["poetry"]`, `RESTORES["poetry"]`, `python_interpreter()`, `_python_local()` (valida `poetry.lock`).
 - [`daodan/core/premap/poetry.py`](../../daodan/core/premap/poetry.py): `package_graphs` da `poetry show`; [`premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py) (`_pyproject`): nodi di `[tool.poetry.scripts]`.
 - [`daodan/core/engine_tools.py`](../../daodan/core/engine_tools.py) (`_poetry_locked`): pin di `poetry.lock` per Step 6.
 - [`daodan/core/dynamic/python.py`](../../daodan/core/dynamic/python.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): supporto clausole `^`/`~` e uso dell'ambiente Poetry in Step 7.

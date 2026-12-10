@@ -27,7 +27,7 @@ Daodan splits codebase analysis across eight sequential pipeline steps (`steps/`
 | Component | Spec | Key code location | Packaging status |
 |---|---|---|---|
 | Pipeline orchestration, planner and router | [Pipeline orchestration](services/pipeline-orchestration.md) | `daodan/core/pipeline/`, `daodan/core/router.py`, `daodan/core/pipeline_tree.py` | In `daodan/core/` |
-| Container isolation and egress firewall | [Container & Egress](services/container-and-egress.md) | `daodan/core/container.py`, `kiri_linux.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `network_guard.py` | In `daodan/core/` |
+| Container isolation and egress firewall | [Container & Egress](services/container-and-egress.md) | `daodan/core/container.py`, `kiri_linux.py`, `container_runner.py`, `preparation/`, `docker_build.py`, `egress.py`, `network_guard.py` | In `daodan/core/` |
 | Secrets and masking boundary | [Secrets & Masking](services/secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `container.py`, `file_inventory.py`, `review_guard.py` | Standalone classifier + host/container guards in `daodan/core/` |
 | AI touchpoints and provenance | [AI touchpoints](services/ai-touchpoints.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `boxes/`, `flows.py`, `system_map.py`, `daodan/ui/` | In `daodan/core/`, `daodan/ui/`, and plugins |
 | Format registry & language disambiguation | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `daodan/formats/` (`register.py`, `catalog.py`, `detection.py`, `rules/`, `data/`) | Standalone (zero imports from `daodan.core`) |

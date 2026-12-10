@@ -30,7 +30,7 @@ Strumento ufficiale `tools.deps` / `clojure` basato su `deps.edn`: Daodan regist
   ```
 - **Step 7 — Restore ed esecuzione offline** (`preparation.RESTORES["clojure"]` e `dynamic/runner.py`, `family == "clojure"`):
   ```sh
-  # prepare (con JAVA_PROXY e CLJ_ENV)
+  # prepare (con JAVA_PROXY e clojure.ENV)
   clojure -Srepro -P -M:<alias>
   # execute (offline, CLJ_CACHE="$HOME/.cache/clojure", -Duser.home=$HOME)
   clojure -Srepro -M:<alias>
@@ -40,8 +40,8 @@ Strumento ufficiale `tools.deps` / `clojure` basato su `deps.edn`: Daodan regist
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_clojure`) e [`daodan/core/premap/module_graph.py`](../../daodan/core/premap/module_graph.py): registrazione statica di `deps.edn` come `clojure-project` senza parser EDN a mano.
 - [`daodan/core/premap/clojure.py`](../../daodan/core/premap/clojure.py): pin `1.12.8.1686`, script EDN `MODEL`, sorgente `model` (`COMMAND_NODES = True`).
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `CLOJURE_VERSION`, `CLOJURE_SETUP`, `NEEDS["clojure"]`, `RESTORES["clojure"]`, `TOOLS["clojure"]`.
-- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): famiglia `clojure` (`CLJ_ENV`, `prepare` `-Srepro -P`, esecuzione offline).
+- [`daodan/core/preparation/clojure.py`](../../daodan/core/preparation/clojure.py) (`VERSION`, `SETUP`, `NEED`, `ENV`, il restore), `RESTORES["clojure"]` in [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["clojure"]`).
+- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): chiede a `preparation/clojure.py` il `prepare` (`-Srepro -P`) e l'ambiente dell'esecuzione offline.
 - [`daodan/core/boxes/commands.py`](../../daodan/core/boxes/commands.py), [`module_commands.py`](../../daodan/core/boxes/module_commands.py), [`runnable.py`](../../daodan/core/boxes/runnable.py): consumo dei nodi `clojure` e proprietà su `deps.edn`.
 
 ## Limiti, sicurezza e gap noti

@@ -48,7 +48,7 @@ Build tool e gestore di dipendenze JVM basato su `pom.xml` e reactor multi-modul
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_pom`), [`premap/jvm_files.py`](../../daodan/core/premap/jvm_files.py) e [`premap/maven.py`](../../daodan/core/premap/maven.py): lettura statica + modello `effective-pom`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `RESTORES["maven"]`, `JAVA_PROXY`, `TOOLS["maven"]`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `RESTORES["maven"]`, `JAVA_PROXY`, `TOOLS["maven"]`.
 - [`daodan/core/indexers/jvm.py`](../../daodan/core/indexers/jvm.py), [`java.py`](../../daodan/core/indexers/java.py), [`kotlin.py`](../../daodan/core/indexers/kotlin.py): wrapper sicuro `mvnw`, `scip-java`, `PlainJavac.java`, Kotlin classpath + `KotlinAsk`.
 - [`daodan/core/dynamic/jvm.py`](../../daodan/core/dynamic/jvm.py), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py), [`dynamic/app.py`](../../daodan/core/dynamic/app.py): osservatore ASM e runner `family="maven"`.
 

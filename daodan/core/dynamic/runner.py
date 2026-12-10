@@ -23,6 +23,7 @@ import shutil
 from pathlib import Path
 
 from daodan.core import preparation
+from daodan.core.preparation.base import folder
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
 from daodan.core.indexers import clang as clang_index
@@ -53,15 +54,8 @@ FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant",
 TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
 MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
             " MISE_YES=1")
-TOX_WORK = f"{preparation.STATE}/tox-work"
-TOX_ENV = f"export TOX_WORK_DIR={TOX_WORK} TOX_SKIP_PKG_INSTALL=1"
 NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
 TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
-ZIG_ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={preparation.STATE}/zig-cache"
-SBT_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.SBT_HOME}/bin:{preparation.JDK_HOME}/bin:$PATH'
-           ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
-CLJ_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.JDK_HOME}/bin:$PATH'
-           ' CLJ_CACHE="$HOME/.cache/clojure" JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -246,8 +240,7 @@ def _exec_command(entry: dict) -> str:
     """Format `entry`'s command for container execution, injecting Bazel's offline cache flags."""
     argv = entry.get("argv")
     if argv and argv[0] == "bazel" and len(argv) >= 2 and argv[1] in ("build", "run", "test"):
-        broot = f"--output_user_root={preparation.ENV['HOME']}/.cache/bazel-root"
-        return shlex.join(["bazel", broot, "--batch", argv[1], "--nofetch", *argv[2:]])
+        return shlex.join(["bazel", preparation.bazel.ROOT, "--batch", argv[1], "--nofetch", *argv[2:]])
     return command_text(entry)
 
 
@@ -256,10 +249,6 @@ def chains(planned: dict) -> dict:
         item for item in planned.get("toolchains") or ()
         if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
     ], bundled={"go": preparation.NEEDS["go"]["version"]})
-
-
-def folder(root: str) -> str:
-    return shlex.quote(posixpath.normpath(posixpath.join("/work", root)))
 
 
 def managers(planned: dict) -> list[tuple[str, str]]:
@@ -337,19 +326,6 @@ def restored(project: Path, planned: dict) -> dict:
     if configured:
         needs.update(["cmake", *(item["manager"] for item in managed.values())])
         installs += [*(item["line"] for item in managed.values()), *configured.values()]
-    meson_configured = {}
-    for one in planned["apps"]:
-        build = one.get("build") or {}
-        if build.get("runner") == "meson":
-            top = posixpath.dirname(build["declared_in"]) or "."
-            bdir = build["argv"][-1]
-            meson_configured.setdefault(top, (
-                f"( cd {folder(top)} && meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(bdir)} )"
-                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED meson %s\\n' {shlex.quote(top)};"
-                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
-    if meson_configured:
-        needs.add("meson")
-        installs += list(meson_configured.values())
     autotools_configured = {}
     for one in planned["apps"]:
         build = one.get("build") or {}
@@ -365,19 +341,6 @@ def restored(project: Path, planned: dict) -> dict:
                     f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
     if autotools_configured:
         installs += list(autotools_configured.values())
-    bazel_fetches = []
-    for one in planned["apps"]:
-        if one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel":
-            needs.add("bazel")
-            target = (one.get("argv") or [""])[-1]
-            if target.startswith("//"):
-                bazel_fetches.append(
-                    f"( cd {folder(one['root'])} && USER=daodan bazel"
-                    f" --output_user_root={preparation.ENV['HOME']}/.cache/bazel-root --batch fetch {shlex.quote(target)} )"
-                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED bazel %s\\n' {shlex.quote(one['root'])};"
-                    f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
-                )
-    installs += bazel_fetches
     installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.own_configure`)
         f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
         f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
@@ -386,46 +349,13 @@ def restored(project: Path, planned: dict) -> dict:
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make"
                                   and premap_make.own_configure(
                                       lambda name, run=run: (project / (run["root"] or ".") / name).is_file()))]
-    for tool in ("ant", "sbt", "zig", "clojure", "mise", "just", "task", "tox"):
-        if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
+    for tool in ("ant", "mise", "just", "task"):
+        if any(preparation.base.runs(one, tool) for one in planned["apps"]):
             needs.add(tool)
-    for one in planned["apps"]:
-        if one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt":
-            installs.append(
-                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {SBT_ENV};"
-                f" sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false update compile )"
-                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED sbt %s\\n' {shlex.quote(one['root'])};"
-                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
-            )
-        if one.get("family") == "zig" and (project / (one["root"] or ".") / "build.zig.zon").is_file():
-            installs.append(
-                f"( cd {folder(one['root'])} && {ZIG_ENV}; zig build --list-steps )"
-                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED zig %s\\n' {shlex.quote(one['root'])};"
-                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
-            )
-        if one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure":
-            alias_args = [w for w in (one.get("argv") or ())[1:] if w.startswith(("-M:", "-X:", "-A:"))]
-            installs.append(
-                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {CLJ_ENV};"
-                f" clojure -Srepro -P {shlex.join(alias_args)} )"
-                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED clojure %s\\n' {shlex.quote(one['root'])};"
-                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
-            )
-    for one in planned["apps"]:
-        for run in (one, one.get("build")):
-            if run and run.get("runner") == "tox":
-                argv = list(run.get("argv") or [])
-                env_flags = []
-                for idx, word in enumerate(argv):
-                    if word in ("-e", "--env") and idx + 1 < len(argv):
-                        env_flags = ["-e", argv[idx + 1]]
-                        break
-                installs.append(
-                    f"( cd {folder(run['root'])} && tox run --workdir {TOX_WORK}"
-                    f" {shlex.join([*env_flags, '--notest'])} ) > {preparation.LOG} 2>&1 || {{ printf"
-                    f" 'DAODAN-RESTORE-FAILED tox %s\\n' {shlex.quote(run['root'])}; tail -n 30 {preparation.LOG};"
-                    " echo DAODAN-RESTORE-END; } >&2"
-                )
+    for name, technology in preparation.TECHNOLOGIES.items():
+        if any(technology.used(one) for one in planned["apps"]):
+            needs.add(name)
+            installs += technology.restores(project, planned["apps"])
     tools = preparation.setup(needs)
     std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
@@ -542,18 +472,13 @@ def build_scripts(
         *own["jvm"], *windowed_prepare(piloted),
     ]
     mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
-    toxed = any(run.get("runner") == "tox" for one in planned["apps"] for run in (one, one.get("build")) if run)
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
-    bazeled = any(one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel" for one in planned["apps"])
-    ziged = any(one.get("family") == "zig" or (one.get("build") or {}).get("runner") == "zig" for one in planned["apps"])
-    sbted = any(one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt" for one in planned["apps"])
-    cljed = any(one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure" for one in planned["apps"])
+    technologies = [technology.ENV for technology in preparation.TECHNOLOGIES.values()
+                    if technology.ENV and any(technology.used(one) for one in planned["apps"])]
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
-        *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []),
-        *(["export USER=daodan"] if bazeled else []), *([ZIG_ENV] if ziged else []),
-        *([SBT_ENV] if sbted else []), *([CLJ_ENV] if cljed else []),
+        *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []), *technologies,
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):

@@ -46,7 +46,7 @@ Build tool e package manager ufficiale di Rust (`Cargo.toml` / `Cargo.lock`): in
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_cargo`) e [`daodan/core/premap/cargo.py`](../../daodan/core/premap/cargo.py): lettura statica di `Cargo.toml` e modello `cargo metadata`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["rust"]`, `RESTORES["cargo"]`, `TOOLS["cargo"]`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["rust"]`, `RESTORES["cargo"]`, `TOOLS["cargo"]`.
 - [`daodan/core/indexers/rust.py`](../../daodan/core/indexers/rust.py): indicizzatore `scip-rust` (`cargo check` + `rust-analyzer scip`).
 - [`daodan/core/dynamic/rust.py`](../../daodan/core/dynamic/rust.py), [`callgrind.py`](../../daodan/core/dynamic/callgrind.py), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): osservatore test Callgrind e runner app (`family="cargo"`).
 

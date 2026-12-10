@@ -47,7 +47,7 @@ Build tool JVM/Android programmabile (`build.gradle` / `build.gradle.kts`, Groov
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py), [`premap/jvm_files.py`](../../daodan/core/premap/jvm_files.py), [`premap/gradle.py`](../../daodan/core/premap/gradle.py) e [`gradle_model.gradle`](../../daodan/core/premap/gradle_model.gradle): lettura statica e modello container.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `RESTORES["gradle"]`, `android()`/`sdkmanager`, `TOOLS["gradle"]` (3 GB RAM, retry JDK).
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `RESTORES["gradle"]`, `android()`/`sdkmanager`, `TOOLS["gradle"]` (3 GB RAM, retry JDK).
 - [`daodan/core/indexers/jvm.py`](../../daodan/core/indexers/jvm.py), [`java.py`](../../daodan/core/indexers/java.py), [`kotlin.py`](../../daodan/core/indexers/kotlin.py): wrapper `gradlew` sicuro, `SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`.
 - [`daodan/core/dynamic/jvm.py`](../../daodan/core/dynamic/jvm.py), [`tests.gradle`](../../daodan/core/dynamic/jvm_record/tests.gradle), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): osservatore ASM e runner `family="gradle"`.
 

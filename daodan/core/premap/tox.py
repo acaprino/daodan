@@ -23,7 +23,7 @@ from pathlib import PurePosixPath
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, python_tests
 
-NAME, VERSION, RANK = "tox", preparation.TOX_VERSION, "model"
+NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)

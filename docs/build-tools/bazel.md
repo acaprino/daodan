@@ -45,7 +45,7 @@ Build system multi-linguaggio basato su grafo ermetico (`MODULE.bazel` / `WORKSP
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/bazel.py`](../../daodan/core/premap/bazel.py): pin `9.3.1`, sorgente `model` con `package_graphs`, `command_files` (righe da `location`), `starts`, `builds`, `tests`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["bazel"]`, `TOOLS["bazel"]` (3 GB RAM, `USER=daodan`, host BCR/GitHub).
+- [`daodan/core/preparation/bazel.py`](../../daodan/core/preparation/bazel.py) (`NEED`, `ENV`, `ROOT`, il `fetch`) e [`container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["bazel"]` (3 GB RAM, `USER=daodan`, host BCR/GitHub).
 - [`daodan/core/indexers/clang.py`](../../daodan/core/indexers/clang.py) e [`clang_run.py`](../../daodan/core/indexers/clang_run.py): `BUILDS["bazel-target"] = "bazel"`, `bazel aquery` → `compile_commands.json` → `scip-clang`.
 - [`daodan/core/dynamic/clang.py`](../../daodan/core/dynamic/clang.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): separazione `fetch`/`--nofetch`, `-fdebug-prefix-map`, `--test_env=VALGRIND_LIB`, Callgrind e famiglia `bazel`.
 

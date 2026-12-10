@@ -6,7 +6,7 @@ import posixpath
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
-NAME, VERSION, RANK = "zig", preparation.ZIG_VERSION, "model"
+NAME, VERSION, RANK = "zig", preparation.zig.VERSION, "model"
 MANIFEST = "build.zig"
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")

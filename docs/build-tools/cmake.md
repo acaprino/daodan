@@ -57,7 +57,7 @@ Meta-build system standard per C e C++ (`CMakeLists.txt` + `CMakePresets.json`),
 - [`daodan/core/premap/meson.py`](../../daodan/core/premap/meson.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): pin Ninja `1.13.2` e `TOOLS["cmake"]`.
 - [`daodan/core/indexers/clang.py`](../../daodan/core/indexers/clang.py) e [`clang_run.py`](../../daodan/core/indexers/clang_run.py): `compile_commands.json`, dependency provider `FetchContent` e `scip-clang`.
 - [`daodan/core/dynamic/clang.py`](../../daodan/core/dynamic/clang.py) e [`callgrind.py`](../../daodan/core/dynamic/callgrind.py): osservatore CTest sotto Callgrind (`dynamic-callgrind-clang`).
-- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py) (famiglia `cmake`) e [`daodan/core/preparation.py`](../../daodan/core/preparation.py) (`CMAKE`, `NEEDS["cmake"]`): avvio degli eseguibili.
+- [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py) (famiglia `cmake`) e [`daodan/core/preparation/`](../../daodan/core/preparation/) (`CMAKE`, `NEEDS["cmake"]`): avvio degli eseguibili.
 
 ## Limiti, sicurezza e gap noti
 

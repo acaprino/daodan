@@ -23,7 +23,7 @@ Package manager C/C++ di Microsoft (`vcpkg.json`): Daodan legge il manifest, rip
 
 ## Comandi eseguiti da Daodan
 
-- **Setup strumento** (`preparation.py`, `NEEDS["vcpkg"]`, `VCPKG_DISABLE_METRICS=1 VCPKG_BINARY_SOURCES=clear`):
+- **Setup strumento** (`preparation/`, `NEEDS["vcpkg"]`, `VCPKG_DISABLE_METRICS=1 VCPKG_BINARY_SOURCES=clear`):
   ```sh
   git clone -q --filter=blob:none https://github.com/microsoft/vcpkg /daodan/state/tools/vcpkg \
     && cp /daodan/state/in/vcpkg /daodan/state/tools/vcpkg/vcpkg \
@@ -45,7 +45,7 @@ Package manager C/C++ di Microsoft (`vcpkg.json`): Daodan legge il manifest, rip
 
 - [`daodan/core/premap/vcpkg.py`](../../daodan/core/premap/vcpkg.py): lettore di `vcpkg.json` (`packages`); Renovate non ha un manager vcpkg.
 - [`daodan/core/premap/cmake.py`](../../daodan/core/premap/cmake.py): rileva `vcpkg.json`, gestisce precedenza vcpkg vs Conan, esegue `VCPKG` e `GRAPHS["vcpkg"]`, legge il grafo (`_vcpkg`).
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `NEEDS["vcpkg"]` (`2026-10-29`, `VCPKG_ROOT`, `VCPKG_DISABLE_METRICS=1`, `VCPKG_BINARY_SOURCES=clear`).
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `NEEDS["vcpkg"]` (`2026-10-29`, `VCPKG_ROOT`, `VCPKG_DISABLE_METRICS=1`, `VCPKG_BINARY_SOURCES=clear`).
 - [`daodan/core/indexers/clang.py`](../../daodan/core/indexers/clang.py): `restores()`, condiviso da Step 6, dall'observer `dynamic/clang.py` e dalle app CMake di `dynamic/runner.py` (`-C init.cmake`).
 
 ## Limiti, sicurezza e gap noti

@@ -68,7 +68,6 @@ from daodan.core.test_runners import BAZEL_RUNNER, CLANG_RUNNER as RUNNER, CLANG
 ARGV = [RUNNER, "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 MESON_ARGV = [MESON_RUNNER, "--print-errorlogs"]
 BAZEL_ARGV = [BAZEL_RUNNER, "--test_output=errors", "//..."]
-BAZEL_ROOT = f"{preparation.ENV['HOME']}/.cache/bazel-root"
 CMAKE = (index.CMAKE[1], index.CMAKE[2], "cmake.tar.gz")
 CMAKE_SETUP = (f"{{ tar -xzf {preparation.IN}/cmake.tar.gz -C {preparation.T} && mv {preparation.T}/cmake-"
                f"{index.CMAKE[0]}-linux-x86_64 {preparation.T}/cmake ; }} >&2"
@@ -279,7 +278,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
             targets = shlex.join(_bazel_targets(run["argv"]))
             bazel_fetches.append(
-                f"( cd {folder} && USER=daodan bazel --output_user_root={BAZEL_ROOT} --batch fetch {targets} )"
+                f"( cd {folder} && USER=daodan bazel {preparation.bazel.ROOT} --batch fetch {targets} )"
                 f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED bazel %s\\n'"
                 f" {shlex.quote(run['root'])}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
             )
@@ -326,8 +325,8 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             src = posixpath.normpath(f"{WORK}/{run['root']}")
             tail = run["argv"][2:] if run["argv"][:2] == ["bazel", "test"] else run["argv"][1:]
             bsteps = (f'export USER=daodan;'
-                      f' execroot=$(bazel --output_user_root={BAZEL_ROOT} --batch info execution_root 2>/dev/null || echo /proc/self/cwd);'
-                      f' exec bazel --output_user_root={BAZEL_ROOT} --batch test --compilation_mode=dbg'
+                      f' execroot=$(bazel {preparation.bazel.ROOT} --batch info execution_root 2>/dev/null || echo /proc/self/cwd);'
+                      f' exec bazel {preparation.bazel.ROOT} --batch test --compilation_mode=dbg'
                       f' --copt=-fdebug-prefix-map=/proc/self/cwd={shlex.quote(src)}'
                       f' --copt="-fdebug-prefix-map=$execroot={src}"'
                       f' --nofetch --strategy=TestRunner=local --test_env=VALGRIND_LIB'

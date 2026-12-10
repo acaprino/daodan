@@ -43,7 +43,7 @@ Runtime JavaScript/TypeScript con package manager, bundler e test runner. Daodan
 ## File nel codice di Daodan
 
 - [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json): instrada `"bunsh"` su `["npm", "npm-files", "npm-tests", "npm-start"]`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `BUN = "1.4.4"`, `BUN_INSTALL`, `RESTORES["bun"]` (`bun.lock`, `bun.lockb`, `unlocked`), esclusione dal seed condiviso `clone-node`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `BUN = "1.4.4"`, `BUN_INSTALL`, `RESTORES["bun"]` (`bun.lock`, `bun.lockb`, `unlocked`), esclusione dal seed condiviso `clone-node`.
 - [`daodan/core/premap/npm_start.py`](../../daodan/core/premap/npm_start.py), [`npm_tests.py`](../../daodan/core/premap/npm_tests.py), [`npm_lock.py`](../../daodan/core/premap/npm_lock.py), [`npm.py`](../../daodan/core/premap/npm.py), [`renovate.py`](../../daodan/core/premap/renovate.py): `runner="bun"`, `bun test`, `THROUGH` su `bun run`, origini `bun.lock`, toolchain Bun e nodi `bun run`.
 - [`dynamic/javascript.py`](../../daodan/core/dynamic/javascript.py), [`javascript_record_bun.cjs`](../../daodan/core/dynamic/javascript_record_bun.cjs), [`javascript_record_bun.sh`](../../daodan/core/dynamic/javascript_record_bun.sh) — piano dello Step 7 e registrazione tramite socket Unix privato del container.
 - [`daodan/core/secret_mask.py`](../../daodan/core/secret_mask.py): rimuove `BUN_*` e isola `cwd` per impedire che `bunfig.toml` esegua codice sull'host.

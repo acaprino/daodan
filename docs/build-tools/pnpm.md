@@ -42,7 +42,7 @@ Package manager JavaScript/TypeScript basato su content-addressable store e work
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_pnpm_workspace`), [`premap/npm_lock.py`](../../daodan/core/premap/npm_lock.py), [`npm_start.py`](../../daodan/core/premap/npm_start.py), [`renovate.py`](../../daodan/core/premap/renovate.py): workspace, registry, `runner="pnpm"` e cataloghi pnpm.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `RESTORES["pnpm"]`, Corepack, controllo copertura `pnpm-workspace.yaml` e dipendenze locali `link:`/`file:`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`node_preparation.py`](../../daodan/core/node_preparation.py): `RESTORES["pnpm"]`, Corepack, controllo copertura `pnpm-workspace.yaml` e dipendenze locali `link:`/`file:`.
 - [`daodan/core/indexers/typescript.py`](../../daodan/core/indexers/typescript.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): mapping membri workspace e shim Corepack in Step 6/7.
 
 ## Limiti, sicurezza e gap noti

@@ -43,7 +43,7 @@ Build system moderno per C/C++ (`meson.build`) basato su Ninja: Daodan esegue `m
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/meson.py`](../../daodan/core/premap/meson.py): pin Meson `1.12.1` + Ninja `1.13.2`, sorgente `model` con `--tests`, `command_files`, `starts`, `builds`, `tests`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["meson"]`, `TOOLS["meson"]`.
+- [`daodan/core/preparation/meson.py`](../../daodan/core/preparation/meson.py) (`NEED`, il `meson setup`) e [`container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["meson"]`).
 - [`daodan/core/indexers/clang.py`](../../daodan/core/indexers/clang.py) e [`clang_run.py`](../../daodan/core/indexers/clang_run.py): `BUILDS["meson-target"] = "meson"` + `scip-clang`.
 - [`daodan/core/dynamic/clang.py`](../../daodan/core/dynamic/clang.py), [`callgrind_sites.py`](../../daodan/core/dynamic/callgrind_sites.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): osservazione Callgrind (`meson test`), normalizzazione path out-of-tree `..` in `_inside` e famiglia `meson`.
 

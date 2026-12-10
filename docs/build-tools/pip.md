@@ -20,7 +20,7 @@ Installatore standard dell'ecosistema Python (`requirements*.txt` / `pyproject.t
 | **4 · `find_modules`** | Host (`premap/requirements.py`, `python_tests.py`) | Parsa `requirements*.txt`/`.in` e gli include `-r` (BFS) senza eseguire codice per unità, dipendenze, registry e `pytest` | `units` (`python-project`), `packages` (`pypi`), `registries`, `tests` |
 | **4 · `find_modules`** | Container (`premap/uv_pip.py`, `execute`) | `uv pip compile --universal` di ogni `.txt` che nessun altro `.txt` include (`-r`) o vincola (`-c`): la risoluzione che pip installerebbe, per ogni piattaforma, senza scrivere nel progetto; le righe `# via` di uv sono gli archi | `package_graphs` (`pypi`, un grafo per file) o gap `model_failed` con le parole di uv |
 | **6 · `link_calls`** | Host (`engine_tools.py`, `indexers/python.py`) | Installa solo wheel da `requirements*.txt` via `uv pip --only-binary :all:` e legge `.dist-info` direttamente (evitando `pip show`) | Venv wheel-only + environment JSON per `scip-python` |
-| **7 · `run_and_observe`** | Container (`preparation.py`, `dynamic/python.py`, `runner.py`) | Ripristina cartelle `requirements.txt` o `pyproject.toml` senza lockfile via `uv venv` + `uv pip install` per test `sys.monitoring` e avvii | `/daodan/state/venvs/*` → test osservati e avvii live |
+| **7 · `run_and_observe`** | Container (`preparation/`, `dynamic/python.py`, `runner.py`) | Ripristina cartelle `requirements.txt` o `pyproject.toml` senza lockfile via `uv venv` + `uv pip install` per test `sys.monitoring` e avvii | `/daodan/state/venvs/*` → test osservati e avvii live |
 
 ## Comandi eseguiti da Daodan
 
@@ -49,7 +49,7 @@ Installatore standard dell'ecosistema Python (`requirements*.txt` / `pyproject.t
 - [`daodan/core/premap/requirements.py`](../../daodan/core/premap/requirements.py): lettore statico `requirements@daodan/premap/v2` (include `-r`, `pip-compile`, percorsi locali, VCS, registry).
 - [`daodan/core/premap/uv_pip.py`](../../daodan/core/premap/uv_pip.py): sorgente `model` `uv-pip@0.11.28`, `uv pip compile` dei file radice e lettura delle righe `# via` come archi.
 - [`daodan/core/premap/python_tests.py`](../../daodan/core/premap/python_tests.py): cerca `pytest` nei file requirements e aggiunge `deps`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `RESTORES["pip"]` (default famiglia Python senza lockfile), `python_vcs()`, `_python_local()`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `RESTORES["pip"]` (default famiglia Python senza lockfile), `python_vcs()`, `_python_local()`.
 - [`daodan/core/engine_tools.py`](../../daodan/core/engine_tools.py) e [`daodan/core/indexers/python.py`](../../daodan/core/indexers/python.py): `python_manifests()`, installazione wheel-only e lettura `.dist-info`.
 
 ## Limiti, sicurezza e gap noti

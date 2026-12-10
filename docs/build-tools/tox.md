@@ -42,7 +42,7 @@ Strumento di automazione test multi-ambiente per Python (`tox.ini`, `tox.toml`, 
 
 ## File nel codice di Daodan
 
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) (`TOX_VERSION`, `NEEDS["tox"]`) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["tox"]`).
+- [`daodan/core/preparation/tox.py`](../../daodan/core/preparation/tox.py) (`VERSION`, `NEED`, `ENV`, il restore `--notest`) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) (`TOOLS["tox"]`).
 - [`daodan/core/premap/tox.py`](../../daodan/core/premap/tox.py): sorgente `model` (`COMMAND_NODES = True`), rilevazione dei 4 formati, scelta ambiente `>= 3.12` per `tests`.
 - [`daodan/core/premap/python_tests.py`](../../daodan/core/premap/python_tests.py) e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py): fallback statico `_tox` e righe di dichiarazione da `tox.ini`.
 - [`daodan/core/dynamic/python.py`](../../daodan/core/dynamic/python.py) e [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): esecuzione in due fasi (`--notest` / `--skip-pkg-install`) con `python_record.py` e famiglia `tox` per avvii/build.

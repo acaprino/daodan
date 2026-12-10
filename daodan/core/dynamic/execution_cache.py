@@ -14,8 +14,8 @@ def recorder_fingerprint(module: str) -> str:
     """Hash the installed observer, its recorder assets and the shared execution and join code once per process."""
     folder = Path(__file__).resolve().parent
     core = folder.parent
-    files = {folder / "__init__.py", folder / "execution_cache.py", core / "container.py", core / "preparation.py",
-             core / "code_graph.py", core / "edge_store.py"}
+    files = {folder / "__init__.py", folder / "execution_cache.py", core / "container.py",
+             *(core / "preparation").glob("*.py"), core / "code_graph.py", core / "edge_store.py"}
     name = module.rpartition(".")[2]
     if name.isidentifier() and (folder / f"{name}.py").is_file():
         files.add(folder / f"{name}.py")

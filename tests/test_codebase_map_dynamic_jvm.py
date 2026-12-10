@@ -587,9 +587,9 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(jvm.executed(run), ["sbt", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false",
                                              "-batch", "-no-colors", "test"])
         prepare, execute = jvm.scripts(run)
-        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.SBT[2]}", prepare)
+        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.sbt.ARCHIVE[2]}", prepare)
         self.assertIn("update Test/compile", prepare)
-        self.assertIn(f'PATH="{jvm.preparation.SBT_HOME}/bin:$PATH"', execute)
+        self.assertIn(f'PATH="{jvm.preparation.sbt.HOME}/bin:$PATH"', execute)
         self.assertLess(execute.index("-javaagent:"), execute.index("sbt -Dsbt.server.forcestart=false"))
         entry, gaps = jvm._outcome(run, "0", "[info] Passed: Total 25, Failed 0, Errors 0, Passed 25\n", "", "ran")
         self.assertEqual((entry["state"], entry["tests"], entry["failures"], gaps), ("ran", 25, 0, []))

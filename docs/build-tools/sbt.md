@@ -39,14 +39,14 @@ Build tool standard per Scala e progetti JVM (`build.sbt` + `project/build.prope
 - **Step 7 — Runner build/avvio** (`dynamic/runner.py`, `family == "sbt"`):
   ```sh
   # prepare: sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false update compile
-  # execute (offline, SBT_ENV con -Duser.home=$HOME): sbt ... <task>
+  # execute (offline, sbt.ENV con -Duser.home=$HOME): sbt ... <task>
   ```
 
 ## File nel codice di Daodan
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py) (`_sbt`) e [`daodan/core/premap/sbt.py`](../../daodan/core/premap/sbt.py): lettura statica di `build.sbt`, sorgente `model` `sbt@1.13.1` (`COMMAND_NODES = True`, `MODEL_FACETS`), `command_files`/`builds`/`tests`.
 - [`daodan/core/premap/renovate.py`](../../daodan/core/premap/renovate.py): estrae dipendenze (`maven`) e toolchain `scala`/`sbt`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): pin `SBT_VERSION = "1.13.1"`, `UNPACK_SBT`, `NEEDS["sbt"]`, `TOOLS["sbt"]` (3 GB RAM, host `repo.scala-sbt.org`, `scala.jfrog.io`).
+- [`daodan/core/preparation/sbt.py`](../../daodan/core/preparation/sbt.py) (pin `VERSION = "1.13.1"`, `UNPACK`, `NEED`, `ENV`, il restore) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["sbt"]` (3 GB RAM, host `repo.scala-sbt.org`, `scala.jfrog.io`).
 - [`daodan/core/test_runners.py`](../../daodan/core/test_runners.py), [`daodan/core/dynamic/jvm.py`](../../daodan/core/dynamic/jvm.py) e [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): `SBT_RUNNER`, esecuzione due-fasi dei test sotto agente JVM, famiglia `sbt` in `runner.py`.
 - [`daodan/core/indexers/jvm.py`](../../daodan/core/indexers/jvm.py): tiene `sbt-project` in `OTHER_BUILDS` per il gap esplicito di Step 6.
 

@@ -862,6 +862,44 @@ def test_bun_lockb_and_unlocked_package_manager_restore():
     assert any("bun install --ignore-scripts" in line for line in plan["lines"])
 
 
+def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of_its_technology(tmp_path):
+    """`preparation.TECHNOLOGIES`: one file each, with the row of `NEEDS`, the restore line of the preparation and the
+    environment of the execution. The runner asks them and knows none by name."""
+    from daodan.core.dynamic import runner
+
+    def app(family, root, argv, build=None):
+        return {"root": root, "mode": "start", "runner": argv[0], "argv": argv, "family": family, "port": None,
+                "declared_in": f"{root}/x", "needs_build": bool(build), **({"build": build} if build else {})}
+
+    (tmp_path / "z").mkdir()
+    (tmp_path / "z" / "build.zig.zon").write_text(".{}", encoding="utf-8")
+    compile_ = {"root": "m", "runner": "meson", "argv": ["meson", "compile", "-C", "out"], "declared_in": "m/meson.build"}
+    cases = {
+        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --buildtype=debug --wrap-mode nodownload out"),
+        "bazel": (app("bazel", "b", ["bazel", "run", "//app:server"]),
+                  f"USER=daodan bazel {preparation.bazel.ROOT} --batch fetch //app:server"),
+        "sbt": (app("sbt", "s", ["sbt", "run"]), "-Dsbt.supershell=false update compile"),
+        "zig": (app("zig", "z", ["zig", "build", "run"]), "zig build --list-steps"),
+        "clojure": (app("clojure", "c", ["clojure", "-M:dev", "-m", "core"]), "clojure -Srepro -P -M:dev"),
+        "tox": (app("tox", "t", ["tox", "run", "-e", "serve"]),
+                f"tox run --workdir {preparation.tox.WORK} -e serve --notest"),
+    }
+    assert list(cases) == list(preparation.TECHNOLOGIES)
+    for name, (one, command) in cases.items():
+        technology = preparation.TECHNOLOGIES[name]
+        planned = {"apps": [one], "toolchains": []}
+        own = runner.restored(tmp_path, planned)
+        _prepare, execute = runner.build_scripts(planned, [], own)
+        assert preparation.NEEDS[name] is technology.NEED
+        assert own["setup"] == preparation.setup([name])["lines"], name
+        [line] = own["lines"]
+        assert line.startswith(f"( cd /work/{one['root']} && ") and f"{command} ) > {preparation.LOG}" in line, name
+        assert f"DAODAN-RESTORE-FAILED {name} %s\\n' {one['root']};" in line, name
+        assert (technology.ENV in execute.splitlines()) is bool(technology.ENV), name
+    none = runner.restored(tmp_path, {"apps": [app("zig", "elsewhere", ["zig", "build", "run"])], "toolchains": []})
+    assert none["lines"] == [] and none["setup"] == preparation.setup(["zig"])["lines"]  # no `build.zig.zon`: no fetch
+
+
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json

@@ -38,7 +38,7 @@ ALLOWED = {
     "premap/make.py": 3, "premap/meson.py": 1, "premap/module_graph.py": 3, "premap/npm_lock.py": 2,
     "premap/npm_tests.py": 9, "premap/origins.py": 3, "premap/project_files.py": 1, "premap/python_build.py": 1,
     "premap/python_tests.py": 10, "premap/renovate.py": 14, "premap/requirements.py": 1, "premap/sbt.py": 2,
-    "premap/tsc.py": 1, "premap/uv.py": 1, "preparation.py": 11, "registry_build.py": 6, "repository.py": 3,
+    "premap/tsc.py": 1, "premap/uv.py": 1, "preparation/__init__.py": 11, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 4, "snapshot.py": 2, "source_files.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 6,

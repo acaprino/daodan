@@ -44,7 +44,7 @@ Package manager e gestore di ambienti Python ultraveloce di Astral (`pyproject.t
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/uv.py`](../../daodan/core/premap/uv.py), [`build_units.py`](../../daodan/core/build_units.py), [`premap/python_build.py`](../../daodan/core/premap/python_build.py): modello `uv.lock` e lettura `[tool.uv.*]`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["uv"]`, `RESTORES["uv"]`, `TOOLS["uv"]`, `python_environments()`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["uv"]`, `RESTORES["uv"]`, `TOOLS["uv"]`, `python_environments()`.
 - [`daodan/core/engine_tools.py`](../../daodan/core/engine_tools.py), [`languages/python_newer.py`](../../daodan/core/languages/python_newer.py), [`indexers/python.py`](../../daodan/core/indexers/python.py): binario `uv` host verificato SHA-256 e venv inerziali.
 - [`daodan/core/dynamic/python.py`](../../daodan/core/dynamic/python.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): restore, test `sys.monitoring` e avvii Python.
 

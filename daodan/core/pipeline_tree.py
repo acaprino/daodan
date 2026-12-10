@@ -265,16 +265,16 @@ def tree(decl: dict) -> dict:
 
     # servizi comuni
     C = [("motore di container", "container.py", "Kiri di Daodan (oggi su Windows; altrove una lacuna)", "Dove gira ogni comando che esegue codice del progetto. Senza motore il passo è una lacuna."),
-         ("immagine di base", "preparation.py", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
+         ("immagine di base", "preparation/", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
          ("proxy e firewall di rete", "container.py, egress.py", "Proxy HTTP/HTTPS nostro su python:3.13-alpine (porta 443, solo IP pubblici)", "Ogni fase (preparazione ed esecuzione) esce solo da qui: registri in data/package-managers.json e host approvati nel .daodan passano, gli altri chiedono nell'App o si bloccano."),
          ("piano unico", "pipeline/plan.py", "Codice nostro su store, giornale ed egress", "Espone passi, azioni, alternative dei comandi, politiche e lacune per App, MCP e riga di comando."),
          ("comandi del progetto", "commands.py", "Tabella commands e command_choice nel file .daodan", "Conserva comandi di test, avvio e build confermati dalla persona o proposti dall'assistente, e le scelte di esecuzione."),
-         ("toolchain del progetto", "preparation.py", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
-         ("ambienti Python", "preparation.py, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
+         ("toolchain del progetto", "preparation/", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
+         ("ambienti Python", "preparation/, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
          ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare stack-analyser, scip-python e i motori dei fogli di stile sull'host."),
-         ("JDK", "preparation.py", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
-         ("SDK Android", "preparation.py", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
-         ("dipendenze native", "preparation.py", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
+         ("JDK", "preparation/", "Temurin 17, più quello che la build chiede", "Per Gradle, Maven, sbt e scip-java."),
+         ("SDK Android", "preparation/", "sdkmanager di Google", "I pacchetti dell'SDK che una build Android dichiara."),
+         ("dipendenze native", "preparation/", "vcpkg e Conan", "Ripristina le librerie C e C++ che una radice CMake dichiara."),
          ("lanciatore dei comandi", "container_runner.py", "Codice nostro sopra il motore di container", "Esegue i comandi delle sorgenti in un container e ne riporta l'uscita, fuori dalla pre-mappa; analizzatori e osservatori passano da container.run_in_container.")]
     HOST_COMMON = {"Node di Daodan", "motore di container", "piano unico", "comandi del progetto"}
     for name, file, tool, does in C:

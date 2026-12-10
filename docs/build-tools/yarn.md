@@ -49,7 +49,7 @@ Package manager JavaScript/TypeScript in entrambe le generazioni (**Classic v1**
 
 - [`daodan/core/premap/renovate.py`](../../daodan/core/premap/renovate.py): `YARN_PARSERS = "3.1.0"`, controllo anti-escape su `yarn.lock`, cataloghi `.yarnrc.yml` e CI `yarn`.
 - [`daodan/core/premap/npm_lock.py`](../../daodan/core/premap/npm_lock.py), [`npm_start.py`](../../daodan/core/premap/npm_start.py), [`npm_tests.py`](../../daodan/core/premap/npm_tests.py), [`npm.py`](../../daodan/core/premap/npm.py): registry, `runner="yarn"` e nodi `yarn run`.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py): `RESTORES["yarn"]`, `YARN_PROXY` (Yarn 2+ ignora `HTTPS_PROXY`), `refusals`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/): `RESTORES["yarn"]`, `YARN_PROXY` (Yarn 2+ ignora `HTTPS_PROXY`), `refusals`.
 - [`daodan/core/indexers/typescript.py`](../../daodan/core/indexers/typescript.py) e [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): override PnP `YARN_NODE_LINKER=node-modules` e shim Corepack.
 
 ## Limiti, sicurezza e gap noti

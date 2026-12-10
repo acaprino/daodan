@@ -40,7 +40,7 @@ Build tool Java basato su `build.xml`: Daodan esegue l'API ufficiale di Ant nel 
 ## File nel codice di Daodan
 
 - [`daodan/core/premap/ant.py`](../../daodan/core/premap/ant.py) e [`AntModel.java`](../../daodan/core/premap/AntModel.java): sorgente `model` (`COMMAND_NODES = True`) ed estrattore XML dei target Ant.
-- [`daodan/core/preparation.py`](../../daodan/core/preparation.py) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): pin `ANT_VERSION = "1.10.18"`, `NEEDS["ant"]`, `TOOLS["ant"]`.
+- [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): pin `ANT_VERSION = "1.10.18"`, `NEEDS["ant"]`, `TOOLS["ant"]`.
 - [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py) (`_ant`) e [`daodan/core/languages/_treesitter.py`](../../daodan/core/languages/_treesitter.py) (grammatica `xml`): lettore statico di fallback.
 - [`daodan/core/dynamic/jvm.py`](../../daodan/core/dynamic/jvm.py): build Ant (`ant-project`) e tool `ant` nell'osservatore JVM.
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py) e [`daodan/core/module_derive.py`](../../daodan/core/module_derive.py): `family == "ant"` e mapping `ant-project`.

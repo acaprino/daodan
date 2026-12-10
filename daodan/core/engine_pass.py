@@ -381,7 +381,7 @@ class EngineSpec(NamedTuple):
 def adapter_fingerprint(indexer: str) -> str:
     """Identify the installed code and pins that produce this adapter's rows. Project files never enter this hash."""
     adapters = SCRIPT_DIR / "indexers"
-    files = {SCRIPT_DIR / "code_graph.py", SCRIPT_DIR / "preparation.py", SCRIPT_DIR / "engine_tools.py",
+    files = {SCRIPT_DIR / "code_graph.py", *(SCRIPT_DIR / "preparation").glob("*.py"), SCRIPT_DIR / "engine_tools.py",
              adapters / "runtime.py", adapters / f"{indexer}.py", *adapters.glob(f"{indexer}_*.*")}
     # The adapters also ship helpers outside their own filename prefix.
     if indexer in ("java", "kotlin", "csharp"):
