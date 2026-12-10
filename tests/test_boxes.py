@@ -415,8 +415,9 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"
     asked = box.given(manifest)
     files = {rel for found in asked["evidence"].values() for rel in found}
-    assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile"} <= files
-    assert not files & {".env", "logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
+    # `.env`: a tracked file as any other (the owner's rule of 10 December 2026); Secretlint masks each text of a call
+    assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile", ".env"} <= files
+    assert not files & {"logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
 
     proposed = command(source="proposal", declared_in=None, has=None, rests_on=["src/main.js:1"], why="Node runs it.",
                        argv=["node", "src/main.js"], surface=None, port=None)

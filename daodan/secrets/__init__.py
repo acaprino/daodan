@@ -1,25 +1,23 @@
 """Daodan's single module for identifying environment configuration files (`daodan.secrets`).
 
-Zero dependencies on `daodan.core`: standard library plus the Linguist catalogue in `daodan.formats`. Used by both
-`daodan.core` (snapshot inventory, container copy/masking, dynamic runners, Compose pre-map, review guard, boxes) and
-`daodan.ui` (`ContextPacket` filtering) so one rule governs the entire codebase.
-
-Does not walk project trees, parse `.gitignore`, or duplicate `stack-analyser` / `file_inventory` / `secret_mask`:
-callers pass already-discovered names or paths and receive a typed `Classification`.
+Zero dependencies on `daodan.core`: standard library plus the Linguist catalogue in `daodan.formats`. Used by
+`daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
+environment file everywhere. Callers pass already-discovered names or paths and receive a typed `Classification`.
 
 The owner's rule of 10 December 2026: what is in the project is in the project. No file is left out of the snapshot,
-the map or the container's copy because its name speaks of secrets (`secrets.rs`, `credentials.ts`, a test's `*.pem`,
-an `.npmrc` are what the project builds from); a secret in a text is masked by Secretlint where the text leaves for a
-model (`daodan.core.secret_mask`). The catalogue of secret file names, the entropy check on `*secret*` names and the
-content scanner that stood here are gone with that rule.
+the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
+`credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
+in a text is masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), for what Secretlint
+knows: the shapes of tokens and keys of its recommended preset, not a password a project chose
+(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second rule stands beside Secretlint: each
+one is code to maintain. The catalogue of secret file names, the entropy check on `*secret*` names, the content
+scanner and the `forbidden` mark that stood here are gone with that rule.
 
-What stays is the environment files (`env_secret` vs `env_example`), which are in the map by another road: built
-from Linguist's `Dotenv` catalogue (`daodan.formats`) and `data/secret-files.json` -> `ENV_PATTERNS` (`.env`,
-`.env.*`, `*.env`), their values are read only in a container of Daodan's and stand in the map as their names.
-Secretlint's recommended preset knows the shapes of tokens and keys, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), so an environment file never goes to a model as text. Measured on 46 fetched
-projects (`benchmarks/box-context/README.md` «File d'ambiente»): names find every tracked file Compose declares,
-whereas parsing arbitrary files as `KEY=VALUE` produced 10 false positives out of 13.
+What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
+their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
+`Dotenv` catalogue (`daodan.formats`) and `data/secret-files.json` -> `ENV_PATTERNS` (`.env`, `.env.*`, `*.env`).
+Measured on 46 fetched projects (`benchmarks/box-context/README.md` «File d'ambiente»): names find every tracked file
+Compose declares, whereas parsing arbitrary files as `KEY=VALUE` produced 10 false positives out of 13.
 
 Evaluated ready-made libraries/tools:
 - Secretlint 14.0.1 (MIT, already pinned in Daodan): masks the texts that leave for a model (`secret_mask`); does
@@ -82,19 +80,15 @@ class Classification:
 
     kind: str
     pattern: str | None = None
-    forbidden: bool = False
     env: bool = False
     example: bool = False
-    secret_for_model: bool = False
 
     def to_dict(self) -> dict[str, object]:
         return {
             "kind": self.kind,
             "pattern": self.pattern,
-            "forbidden": self.forbidden,
             "env": self.env,
             "example": self.example,
-            "secret_for_model": self.secret_for_model,
         }
 
 
@@ -137,14 +131,8 @@ def classify(name: str) -> Classification:
     if env_glob is None:
         return _NONE
     is_example = _is_env_example_lower(lowered)
-    return Classification(
-        kind="env_example" if is_example else "env_secret",
-        pattern=env_glob,
-        forbidden=True,
-        env=True,
-        example=is_example,
-        secret_for_model=not is_example,
-    )
+    return Classification(kind="env_example" if is_example else "env_secret", pattern=env_glob, env=True,
+                          example=is_example)
 
 
 def is_env_file(name: str) -> bool:
@@ -157,17 +145,6 @@ def is_env_example(name: str) -> bool:
     """Whether `name` (or relative path) is an environment file example published by the project."""
     lowered = bare_name(name).lower()
     return bool(lowered) and _match(lowered, ENV_PATTERNS) is not None and _is_env_example_lower(lowered)
-
-
-def is_forbidden(name: str) -> bool:
-    """True for an environment file, which Daodan's snapshot and host readers never open: its values are read in a
-    container of Daodan's and stand in the map as their names. Case-insensitive."""
-    return classify(name).forbidden
-
-
-def is_secret_for_model(name: str) -> bool:
-    """True for a non-example environment file, whose text never reaches an AI/LLM."""
-    return classify(name).secret_for_model
 
 
 def filter_env_paths(paths: Iterable[str]) -> list[tuple[str, bool]]:
@@ -279,7 +256,5 @@ __all__ = [
     "find_env_shell",
     "is_env_example",
     "is_env_file",
-    "is_forbidden",
-    "is_secret_for_model",
     "main",
 ]

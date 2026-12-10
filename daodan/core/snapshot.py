@@ -72,7 +72,7 @@ from daodan.core import file_inventory  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
 from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
-from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_forbidden, iter_files,  # noqa: E402,F401
+from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, iter_files,  # noqa: E402,F401
                           MANIFEST_FILES, MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS, read_text,
                           relative_to_root, repo_root, scope_record)
 from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, PARSER_PACKAGES, parser_profile  # noqa: E402,F401
@@ -104,7 +104,6 @@ __all__ = [
     "compare_symbols",
     "file_entry",
     "hash_text",
-    "is_forbidden",
     "iter_files",
     "module_targets",
     "parser_fingerprint",

@@ -22,11 +22,11 @@ Walk the target repository once on the host, enforce the project perimeter and s
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | Orchestrates the single walk (`write`), groups exclusions (`grouped`, `excluded`), expands collapsed forbidden folders (`forbidden_paths`), writes the inventory header (`SCHEMA = 1`) | In `daodan/core/` |
+| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | Orchestrates the single walk (`write`), groups exclusions (`grouped`, `excluded`), writes the inventory header (`SCHEMA = 1`) | In `daodan/core/` |
 | [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | Single owner of the walk perimeter (`Perimeter`, `GIT_OPTIONS`, `DEPENDENCY_DIRS`, `READ_DOT_DIRECTORIES`, `program()`) | In `daodan/core/` |
-| [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | Walk iterator (`iter_walked`), thin aliases to `daodan.secrets` (`is_forbidden`, `SECRET_NAME_GLOBS`), `MAX_FILE_BYTES`, Git attribute/binary queries (`git_attributes`, `git_binary`, `git_info`) | In `daodan/core/` |
+| [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | Walk iterator (`iter_walked`), `MAX_FILE_BYTES`, Git attribute/binary queries (`git_attributes`, `git_binary`, `git_info`) | In `daodan/core/` |
 | [`daodan/formats/`](../../../daodan/formats/README.md) | Format registry (`file-formats.json`), static YAML-only GitHub Linguist catalog (`linguist-catalog.json`), content-based disambiguation (`language-rules.toml`, `rules/header.py`, `rules/sql_rowtype.py`) | Standalone module (zero imports from `daodan.core`) |
-| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Single secret and environment file classifier (`secret-files.json`, Linguist `Dotenv`, entropy check for suspect names, optional content scanner hook) | Standalone module (zero imports from `daodan.core`) |
+| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`secret-files.json`, Linguist `Dotenv`); forbids none | Standalone module (zero imports from `daodan.core`) |
 
 ## Mechanics
 
@@ -36,15 +36,12 @@ Walk the target repository once on the host, enforce the project perimeter and s
    - dot-directories except project config folders listed in `READ_DOT_DIRECTORIES` of `daodan.formats` (`.config`, `.github`, `.maestro`, `.mise`);
    - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`: the whole list, owned by `daodan/formats/data/file-formats.json`);
    - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. Secret and environment quarantine delegates exclusively to [`daodan.secrets`](../../../daodan/secrets/README.md) (full classification rules, limits, and holes are in [Secrets & Masking](../services/secrets-and-masking.md)):
-   - Files matching `.env`/credential patterns are classified as `forbidden` from their path alone and are never opened on the host.
-   - Suspect names (`SECRET_NAME_GLOBS`: `*secret*`, `*credential*`) have their first 2 MiB (`secrets.MAX_SCAN_BYTES`) checked for high-entropy runs (≥ 20 chars) and become `forbidden` on hit or read error.
-   - `file_inventory.forbidden_paths(store, root)` expands collapsed `folder/` forbidden entries (names only, no symlink crossed) for downstream readers such as Compose and profile discovery.
+3. No file is left out for its name (owner's rule, 10 December 2026; see [Secrets & Masking](../services/secrets-and-masking.md)): a `secrets.rs`, a `credentials.json`, a `*.tfvars` is recorded as any file of its kind; an `.env` is a kind the snapshot does not record (`source_files.is_inventory_path`) and is counted in `unread`.
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
    - extension fallback across 17 parsed languages and 63 extensions: the extension's own language (`SOURCES` of `daodan.formats`, from the `languages` of `file-formats.json`).
-5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`.
+5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`.
 
    `file_inventory.excluded` combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`).
 6. `unread` counts, by Linguist name and type, two groups of walked files no language reader reads:
@@ -59,7 +56,7 @@ Walk the target repository once on the host, enforce the project perimeter and s
 - Oversized (`> MAX_FILE_BYTES`, 20,000,000 bytes) or unreadable files get no inventory row; `file_inventory.write` lists them as `file_too_large` / `file_unreadable` under `gaps` in the inventory header, which Step 2 copies into the published snapshot.
 - If `git` cannot read `.gitattributes` or identify binary files, `excluded_unknown` explains why.
 - A generated file is detected only via `.gitattributes` (`linguist-generated`): Linguist's Ruby `generated.rb` code is never executed.
-- `excluded` is metadata for downstream consumers (such as `recognize_stack` and the UI): Step 2 still reads files in the inventory unless forbidden.
+- `excluded` is metadata for downstream consumers (such as `recognize_stack` and the UI): Step 2 still reads the files in the inventory.
 
 ## Handoffs
 

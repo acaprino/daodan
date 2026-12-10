@@ -459,8 +459,8 @@ class SourceReaderTests(unittest.TestCase):
             with self.subTest(path=path), source_must_not_open([self.path]), self.assertRaises(ValueError):
                 source_reader.read_packet(self.manifest, [{"path": path, "full_file": True}])
 
-    def test_forged_inventory_cannot_read_forbidden_dot_or_dependency_paths(self):
-        for relative in ("credentials.py", ".cache/hidden.py", "node_modules/pkg/file.py"):
+    def test_forged_inventory_cannot_read_dot_or_dependency_paths(self):
+        for relative in (".cache/hidden.py", "node_modules/pkg/file.py"):
             with self.subTest(relative=relative):
                 denied = write(self.src, relative, SOURCE)
                 key = denied.relative_to(Path(self.manifest["root"])).as_posix()
@@ -797,8 +797,8 @@ class SourceGraphTests(unittest.TestCase):
         self.assertEqual(packet["totals"]["declarations"], 6)
         self.assertEqual(packet["coverage"]["counts"], {"ast": 6})
 
-    def test_forged_forbidden_inventory_is_excluded_without_opening_it_or_expanding_graph(self):
-        denied = ["credentials.py", ".cache/hidden.py", "node_modules/pkg/hidden.py"]
+    def test_forged_inventory_outside_the_perimeter_is_excluded_without_opening_it_or_expanding_graph(self):
+        denied = [".cache/hidden.py", "node_modules/pkg/hidden.py"]
         for relative in denied:
             write(self.root, relative, self.sources["leaf.py"])
             self.manifest["files"][relative] = copy.deepcopy(self.manifest["files"]["leaf.py"])

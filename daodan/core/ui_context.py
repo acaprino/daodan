@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
 
-from daodan import secrets, ui
+from daodan import ui
 from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
@@ -69,14 +69,8 @@ def recorded(manifest: Path) -> dict[str, object]:
     return raw if ok else {"schema": SCHEMA, "state": "missing", "targets": [], "gaps": []}
 
 
-def _is_secret_path(rel: str) -> bool:
-    return secrets.is_forbidden(rel)
-
-
 def _path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:
     """Priority tier 1..4 for a snapshot path, or None if not relevant for UI detection."""
-    if _is_secret_path(rel):
-        return None
     return ui_packet.path_tier(rel, manifests, ui_roots)
 
 
@@ -138,7 +132,7 @@ def _module_nodes_and_edges(
         raw_members = mod.get("members") if isinstance(mod.get("members"), list) else ()
         raw_manifests = [
             p for p in (mod.get("manifests") or ())
-            if isinstance(p, str) and p.strip() and not _is_secret_path(p)
+            if isinstance(p, str) and p.strip()
         ]
         candidate_root = (
             raw_paths[0] if raw_paths else
@@ -195,8 +189,7 @@ def _clean_stack(stack_record: Mapping[str, object] | None) -> tuple[ui.StackEnt
     entries = ui.normalize_stack(stack_record)
     cleaned: list[ui.StackEntry] = []
     for entry in entries:
-        signs = tuple(sign for sign in entry.signs if not (sign.path and _is_secret_path(sign.path)))
-        cleaned.append(ui.StackEntry(id=entry.id, signs=signs))
+        cleaned.append(ui.StackEntry(id=entry.id, signs=tuple(entry.signs)))
     return tuple(cleaned)
 
 
@@ -208,7 +201,7 @@ def _select_paths_and_snippets(
     mod_edges: tuple[ui.ModuleEdge, ...],
 ) -> tuple[tuple[str, ...], tuple[ui.FileSnippet, ...]]:
     ui_roots = ui_packet.ui_module_roots(mod_nodes)
-    safe_files = [rel for rel in inv.files if not _is_secret_path(rel)]
+    safe_files = list(inv.files)
     ranked: list[tuple[tuple[int, int, int, int, int, str], str]] = []
     non_tiered: list[tuple[int, str]] = []
     for rel in safe_files:

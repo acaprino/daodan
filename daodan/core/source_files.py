@@ -8,7 +8,6 @@ import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
-from daodan import secrets
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 from daodan.formats import register as file_formats
@@ -57,10 +56,6 @@ PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name befor
 # File-level sources whose explicit module references are read by the stack checker.
 STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
-# Environment file identification lives in one standalone module (`daodan.secrets`): the only files the walk
-# leaves out for their name (their values are read in a container of Daodan's). A thin alias here, so the
-# `source_files` / `snapshot` callers use that single source of truth.
-is_forbidden = secrets.is_forbidden
 
 
 def is_inventory_path(path: PurePath) -> bool:
@@ -71,19 +66,14 @@ def is_inventory_path(path: PurePath) -> bool:
             or not suffix and path.parent.name in BUILD_FOLDERS)
 
 
-def iter_walked(target: Path, perimeter: Perimeter | None = None,
-                forbidden: list[Path] | None = None) -> Iterator[Path]:
-    """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order. A
-    file `is_forbidden` forbids is never yielded: its path alone goes to `forbidden`, when given."""
+def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
+    """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order:
+    none is left out for its name (the owner's rule of 10 December 2026, `daodan.secrets`)."""
     perimeter = perimeter or Perimeter(target)
     for directory, filenames in perimeter.walk():
         for name in filenames:
             path = directory / name
             if target.is_file() and path != target:
-                continue
-            if is_forbidden(name):
-                if forbidden is not None:
-                    forbidden.append(path)
                 continue
             yield path
 

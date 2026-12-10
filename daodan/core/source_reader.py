@@ -169,8 +169,6 @@ def _source_path(rel: str, root: Path, target: Path, perimeter: Perimeter) -> Pa
     elif path != target:
         raise ValueError(f"source is outside the manifest target: {rel}")
     _no_links(path)
-    if snapshot.is_forbidden(Path(rel).name):
-        raise ValueError(f"forbidden source path: {rel}")
     if not path.is_file():
         raise ValueError(f"source is not a regular file: {rel}")
     if not perimeter.covers(path):
@@ -416,7 +414,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             raise ValueError(f"invalid import metadata for {rel}; refresh the manifest")
         path = root / rel
         within = path.is_relative_to(target) if target.is_dir() else path == target
-        if not within or not perimeter.covers(path) or snapshot.is_forbidden(path.name):
+        if not within or not perimeter.covers(path):
             if paths is not None and rel in selected:
                 raise ValueError(f"graph seed is outside the current perimeter: {rel}")
             excluded[rel] = {"status": "excluded", "reason": "outside-current-perimeter",

@@ -37,7 +37,6 @@ import shlex  # only to write an argv back as a line (`shlex.join`)
 from daodan.core import confinement
 from daodan.core import graph_algorithms
 from daodan.core.premap import shell
-from daodan.core.source_files import is_forbidden
 
 
 def is_compose_file(name: str) -> bool:
@@ -126,12 +125,12 @@ def env_examples(context) -> list[dict]:
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
     (`secrets.is_env_example`, D-291: its values are no secret), as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
-    the snapshot names by their path alone (`excluded`, `forbidden`: nothing opens them) and those it lists, by
-    their names (`secrets.is_env_file`): no program starts on the host. Measured on four projects before this rule
-    (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None where two examples are beside
-    it: which one is the project's choice."""
+    the walk of the perimeter names (`source_files.iter_walked`: names alone, a kind the snapshot does not record)
+    and those the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
+    four projects before this rule (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None
+    where two examples are beside it: which one is the project's choice."""
     from daodan import secrets
-    from daodan.core import file_inventory
+    from daodan.core import source_files
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
@@ -139,7 +138,9 @@ def env_examples(context) -> list[dict]:
     if not callable(read_text) or store is None:
         return []
     root = getattr(context, "root", None) or (store.get("root") if hasattr(store, "get") else None)
-    named = set(file_inventory.forbidden_paths(store, root))
+    base = Path(root) if root else None
+    named = {path.relative_to(base).as_posix() for path in source_files.iter_walked(base)} \
+        if base is not None and base.is_dir() else set()
     held = sorted(rel for rel in {*named, *(getattr(inventory, "files", None) or ())}
                   if secrets.is_env_file(posixpath.basename(rel)))
     present = set(held)
@@ -445,15 +446,14 @@ def facts(found: list[tuple[str, list[str]]], cwd: str, **more) -> list[dict]:
 
 def reader(context):
     """A checkout file's text by its path: the snapshot's, else the file on disk the snapshot leaves out (a script
-    with no suffix), links not followed; None for no file, and for an `.env` file, whose values only a
-    container of Daodan's reads."""
+    with no suffix), links not followed; None for no file."""
     def read(rel: str) -> str | None:
         try:
             if rel in context.inventory.headers:
                 return context.inventory.text(rel)
             path = Path(context.root) / rel
             confinement.reject_link_chain(path)
-            if not path.is_file() or is_forbidden(path.name):
+            if not path.is_file():
                 return None
             return path.read_text(encoding="utf-8", errors="replace")
         except (OSError, ValueError):

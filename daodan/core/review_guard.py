@@ -3,10 +3,9 @@
 Active only during a review — when an active `.team-review/guard.json` (or `DAODAN_REVIEW_GUARD`) exists,
 or when invoked by `senior-review:isolated-worker`. Outside a review it exits 0 without touching anything.
 
-Secret detection reuses Daodan's single `daodan.secrets` classifier (the environment files: `secret-files.json`,
-Linguist `Dotenv`) alongside `secret_mask` (Secretlint 14.0.1). At `write`, the target tree is walked under
-Daodan's `Perimeter` and scanned in batches with Secretlint so forbidden files are blocked before `Read` or
-`Grep` opens them; unscanned or modified files are checked live with Secretlint on `Read` (fail-closed).
+Secret detection is `secret_mask` (Secretlint 14.0.1) alone: no file is forbidden for its name (the owner's rule of
+10 December 2026, `daodan.secrets`). At `write`, the target tree is walked under Daodan's `Perimeter` and scanned in
+batches with Secretlint so the files it flags are blocked before `Read` or `Grep` opens them; unscanned or modified files are checked live with Secretlint on `Read` (fail-closed).
 
 Commands:
     daodan review_guard --hook
@@ -23,7 +22,6 @@ import os
 import sys
 from pathlib import Path, PurePosixPath
 
-from daodan import secrets
 from daodan.core import confinement, secret_mask, source_files
 from daodan.core.container import Gap
 
@@ -79,11 +77,6 @@ def _candidates(raw: str | Path, base: Path) -> list[Path]:
     logical = _abs(raw, base)
     resolved = logical.resolve(strict=False)
     return [logical] if _same_path(logical, resolved) else [logical, resolved]
-
-
-def _is_name_forbidden(path: Path) -> bool:
-    """Daodan's single environment-file check (`daodan.secrets`: `.env`, `.env.*`, `*.env`), by the name alone."""
-    return secrets.is_forbidden(path.as_posix())
 
 
 def _expand_braces(token: str) -> list[str]:
@@ -215,8 +208,6 @@ def _rel_key(rel: str) -> str:
 
 def _forbidden_match(target: Path, root: Path, forbidden_paths: list[Path], forbidden_globs: list[str]) -> str | None:
     for candidate in (target, target.resolve(strict=False)):
-        if _is_name_forbidden(candidate):
-            return f"secret/forbidden file {candidate.name!r}"
         for banned in forbidden_paths:
             if _same_path(candidate, banned) or _same_path(candidate, banned.resolve(strict=False)):
                 return f"forbidden path {banned.name!r}"
@@ -314,16 +305,6 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
     return None
 
 
-def _collect_name_forbidden_under(root: Path) -> list[Path]:
-    """Fallback walk when an isolated-worker runs Grep without a Phase 0 guard.json."""
-    if not root.is_dir():
-        return []
-    found: list[Path] = []
-    for _ in source_files.iter_walked(root, forbidden=found):
-        pass
-    return found
-
-
 def evaluate(event: dict, *, env: dict | None = None) -> str | None:
     """Return a denial reason if `event` violates active review guard rules, else None to allow."""
     if not isinstance(event, dict):
@@ -403,11 +384,17 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
                 f"Blocked Grep on {raw_dir or str(cwd)!r}: Secretlint scan did not complete at review start "
                 f"({policy['secretlint'].get('error', 'unavailable')}). Resolve Secretlint and re-run review_guard write."
             )
-        check_banned = forbidden_paths if policy is not None else _collect_name_forbidden_under(search_target)
+        if policy is None:  # an isolated worker with no scan of the review's start: the scan is now, of what it searches
+            flagged, _, summary = scan_target(search_target)
+            if summary["status"] == "gap":
+                return (f"Blocked Grep on {raw_dir or str(cwd)!r}: Secretlint did not scan it "
+                        f"({summary.get('error', 'unavailable')}).")
+            scanned_base = search_target.parent if search_target.is_file() else search_target
+            forbidden_paths = [_abs(rel, scanned_base.resolve()) for rel in flagged]
         exposed: list[str] = []
         glob_str = tool_input.get("glob")
         file_type = tool_input.get("type")
-        for banned in check_banned:
+        for banned in forbidden_paths:
             rel = _rel_under(banned, search_target)
             if rel is not None and not _grep_excludes(rel, glob_str, file_type):
                 exposed.append(rel)
@@ -422,20 +409,19 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
 
 
 def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[str], dict[str, list[int]], dict]:
-    """Walk `root` under Daodan's Perimeter, collect name-forbidden/`*.env` files, and scan text files with Secretlint.
+    """Walk `root` under Daodan's Perimeter and scan its text files with Secretlint: the files it flags are forbidden.
 
     Returns `(forbidden_rel_paths, scanned_files_stat_map, secretlint_summary)`.
     Never opens explicitly forbidden files (`skip_rels`) and never includes secret contents in any returned structure.
     """
     resolved_root = Path(root).resolve()
     skip_keys = {_rel_key(r) for r in (skip_rels or ())}
-    name_forbidden: list[Path] = []
     text_items: list[tuple[str, str]] = []
     stat_map: dict[str, list[int]] = {}
     rel_base = resolved_root.parent if resolved_root.is_file() else resolved_root
 
     if resolved_root.exists():
-        for path in source_files.iter_walked(resolved_root, forbidden=name_forbidden):
+        for path in source_files.iter_walked(resolved_root):
             rel = _rel_under(path, rel_base)
             if rel is None:
                 continue
@@ -451,17 +437,13 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
             text_items.append((rel, text))
             stat_map[rel] = [st.st_mtime_ns, st.st_size]
 
-    forbidden_rels = [
-        rel for path in name_forbidden if (rel := _rel_under(path, rel_base)) is not None
-    ]
     try:
         hits = secret_mask.scan_texts(text_items)
     except Gap as error:
         summary = {"status": "gap", "error": str(error), "remedy": error.remedy, "scanned_files": 0, "flagged_files": 0}
-        return list(dict.fromkeys(forbidden_rels)), {}, summary
+        return [], {}, summary
 
     for rel in hits:
-        forbidden_rels.append(rel)
         stat_map.pop(rel, None)
     summary = {
         "status": "scanned",
@@ -469,7 +451,7 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
         "flagged_files": len(hits),
         "findings": [{"path": rel, "kinds": kinds} for rel, kinds in sorted(hits.items())],
     }
-    return list(dict.fromkeys(forbidden_rels)), stat_map, summary
+    return list(hits), stat_map, summary
 
 
 def write_policy(out: Path, root: Path, writable: list[Path],

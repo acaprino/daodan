@@ -11,7 +11,7 @@ import re
 from pathlib import Path, PurePosixPath
 
 from daodan.core.snapshot_store import file_headers, header_metadata
-from daodan.core.source_files import MAX_PARSE_BYTES, is_forbidden
+from daodan.core.source_files import MAX_PARSE_BYTES
 from daodan.core.tree_scope import Perimeter
 
 
@@ -177,7 +177,7 @@ class _ConfigReader:
             path.resolve().relative_to(self.root)
         except ValueError:
             return False
-        return self.perimeter.covers(path) and not is_forbidden(path.name)
+        return self.perimeter.covers(path)
 
     def read(self, path: Path) -> dict:
         path = path.resolve()
@@ -422,8 +422,6 @@ class _ImportResolver:
         self.by_norm: dict[str, str] = {}
         self.allowed: set[str] = set()
         for rel in self.files:
-            if is_forbidden(Path(rel).name):
-                continue
             full_path = root / rel
             resolved_rel = full_path.resolve()
             if (resolved_rel.is_relative_to(target) or resolved_rel == target) and perimeter.covers(resolved_rel):

@@ -120,7 +120,7 @@ After Step 1 has resolved the target (and captured any uncommitted diff), activa
 daodan review_guard write --out .team-review/guard.json --root <target_root> --writable .team-review
 ```
 
-This scans `<target_root>` under Daodan's `Perimeter` with `file-formats.json` forbidden rules, `*.env`, and **Secretlint** (`secret_mask`), automatically populating `forbidden_paths` so `Read`/`Grep`/`Write` cannot open secret files or write outside `.team-review/`. Record any Secretlint-flagged paths (path and rule ID only, never secret contents) or Secretlint gap in the review output; close the guard in Step 5 before any Fix Loop (`daodan review_guard close --guard .team-review/guard.json`).
+This scans `<target_root>` under Daodan's `Perimeter` with **Secretlint** (`secret_mask`), automatically populating `forbidden_paths` with the files it flags so `Read`/`Grep`/`Write` cannot open them or write outside `.team-review/`. Record any Secretlint-flagged paths (path and rule ID only, never secret contents) or Secretlint gap in the review output; close the guard in Step 5 before any Fix Loop (`daodan review_guard close --guard .team-review/guard.json`).
 
 ## Step 1b: Intent Discovery
 

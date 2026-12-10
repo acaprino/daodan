@@ -8,9 +8,7 @@ Write/Edit to allowed review output roots and protects guard.json; allows normal
 """
 from __future__ import annotations
 
-import base64
 import json
-import random
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,9 +17,7 @@ from unittest import mock
 from daodan.core import review_guard, secret_mask
 from daodan.core.container import Gap
 
-# Runtime-generated high-entropy block (never stored literally in this test file) + harmless test marker.
-_RNG = random.Random(20261130)
-_HIGH_ENTROPY = base64.b64encode(_RNG.randbytes(48)).decode()
+# A harmless marker the fake scanner below takes for a secret.
 _MARKER = "SYNTHETIC_TEST_SECRET_TOKEN_001"
 
 
@@ -53,12 +49,15 @@ class ReviewGuardTest(unittest.TestCase):
         (self.tree / "src/frontend").mkdir(parents=True)
         (self.tree / "src/ledgermonolith").mkdir(parents=True)
         (self.tree / "config").mkdir(parents=True)
-        (self.tree / "extras/jwt/jwt-secret.yaml").write_text(f"key: {_HIGH_ENTROPY}\n", encoding="utf-8")
-        (self.tree / "iac/acm/base/jwt-secret.yaml").write_text(f"key: {_HIGH_ENTROPY}\n", encoding="utf-8")
+        # No file is forbidden for its name (the owner's rule of 10 December 2026): the forbidden ones are those in
+        # which Secretlint finds a secret (`_MARKER`); `ledgermonolith.env` and `server.key` hold none.
+        (self.tree / "extras/jwt/jwt-secret.yaml").write_text(f"key: {_MARKER}\n", encoding="utf-8")
+        (self.tree / "iac/acm/base/jwt-secret.yaml").write_text(f"key: {_MARKER}\n", encoding="utf-8")
         (self.tree / "src/ledgermonolith/ledgermonolith.env").write_text("POSTGRES_DB=demo\n", encoding="utf-8")
         (self.tree / "config/deploy.yaml").write_text(f"token: {_MARKER}\n", encoding="utf-8")
         (self.tree / "src/frontend/app.py").write_text("print('ok')\n", encoding="utf-8")
-        (self.tree / ".env").write_text("API_KEY=demo\n", encoding="utf-8")
+        (self.tree / ".env").write_text(f"API_KEY={_MARKER}\n", encoding="utf-8")
+        (self.tree / "server.key").write_text("harmless\n", encoding="utf-8")
         self.guard_file = self.out / "guard.json"
         self.scan_calls: list[str] = []
         patcher = mock.patch.object(
@@ -92,20 +91,19 @@ class ReviewGuardTest(unittest.TestCase):
                  "cwd": str(self.root)}
         self.assertIsNone(review_guard.evaluate(event, env=self.env()))
 
-    def test_write_policy_auto_discovers_secrets_via_secretlint_and_file_formats_without_manual_forbid(self):
+    def test_write_policy_auto_discovers_secrets_via_secretlint_without_manual_forbid(self):
         payload = self.activate()  # No manual --forbid flags passed.
         forbidden = set(payload["forbidden_paths"])
         self.assertEqual(payload["secretlint"]["status"], "scanned")
         self.assertIn("extras/jwt/jwt-secret.yaml", forbidden)
         self.assertIn("iac/acm/base/jwt-secret.yaml", forbidden)
-        self.assertIn("src/ledgermonolith/ledgermonolith.env", forbidden)
         self.assertIn("config/deploy.yaml", forbidden)
         self.assertIn(".env", forbidden)
-        self.assertNotIn("src/frontend/app.py", forbidden)
+        self.assertEqual(forbidden & {"src/frontend/app.py", "src/ledgermonolith/ledgermonolith.env", "server.key"},
+                         set())
         # Guard policy never stores raw secret text — only paths and Secretlint rule IDs.
         raw_policy = self.guard_file.read_text(encoding="utf-8")
         self.assertNotIn(_MARKER, raw_policy)
-        self.assertNotIn(_HIGH_ENTROPY, raw_policy)
         self.assertIn("@secretlint/test-secret", raw_policy)
 
         # Clean file verified at Phase 0 allows Read without re-running Secretlint.
@@ -115,17 +113,19 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIsNone(review_guard.evaluate(ok, env=self.env()))
         self.assertEqual(self.scan_calls, [])
 
-        # Auto-discovered secret files are all blocked on Read.
+        # Auto-discovered secret files are all blocked on Read; a file named as a secret that holds none is read.
         for target in (
             self.tree / "extras/jwt/jwt-secret.yaml",
-            self.tree / "src/ledgermonolith/ledgermonolith.env",
             self.tree / "config/deploy.yaml",
             self.tree / ".env",
-            self.tree / "server.key",
         ):
             with self.subTest(target=target.name):
                 ev = {"tool_name": "Read", "tool_input": {"file_path": str(target)}, "cwd": str(self.root)}
                 self.assertIsNotNone(review_guard.evaluate(ev, env=self.env()))
+        for target in (self.tree / "src/ledgermonolith/ledgermonolith.env", self.tree / "server.key"):
+            with self.subTest(target=target.name):
+                ev = {"tool_name": "Read", "tool_input": {"file_path": str(target)}, "cwd": str(self.root)}
+                self.assertIsNone(review_guard.evaluate(ev, env=self.env()))
 
     def test_live_secretlint_blocks_modified_or_unscanned_file_and_neutralizes_disable_directive(self):
         self.activate()
@@ -141,8 +141,7 @@ class ReviewGuardTest(unittest.TestCase):
         with mock.patch.object(secret_mask, "masked", side_effect=Gap("Secretlint offline", "download binary")):
             payload = self.activate()
             self.assertEqual(payload["secretlint"]["status"], "gap")
-            # Name-forbidden and *.env files are still collected even when Secretlint is unavailable.
-            self.assertIn("src/ledgermonolith/ledgermonolith.env", payload["forbidden_paths"])
+            self.assertEqual(payload["forbidden_paths"], [])  # no file is forbidden for its name: every read is closed
             read_ev = {"tool_name": "Read", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")},
                        "cwd": str(self.root)}
             read_reason = review_guard.evaluate(read_ev, env=self.env())
@@ -158,16 +157,21 @@ class ReviewGuardTest(unittest.TestCase):
         worker_ev = {"cwd": str(self.root), "agent_type": "senior-review:isolated-worker"}
         for blocked in (
             self.tree / ".env",
-            self.tree / "src/ledgermonolith/ledgermonolith.env",
             self.tree / "config/deploy.yaml",
         ):
             with self.subTest(blocked=blocked.name):
                 ev = {**worker_ev, "tool_name": "Read", "tool_input": {"file_path": str(blocked)}}
                 self.assertIsNotNone(review_guard.evaluate(ev, env={}))
-        clean_read = {**worker_ev, "tool_name": "Read", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")}}
-        self.assertIsNone(review_guard.evaluate(clean_read, env={}))
-        grep_env = {**worker_ev, "tool_name": "Grep", "tool_input": {"path": str(self.tree / "src/ledgermonolith"), "pattern": "DB"}}
-        self.assertIsNotNone(review_guard.evaluate(grep_env, env={}))
+        for clean in (self.tree / "src/frontend/app.py", self.tree / "src/ledgermonolith/ledgermonolith.env"):
+            clean_read = {**worker_ev, "tool_name": "Read", "tool_input": {"file_path": str(clean)}}
+            self.assertIsNone(review_guard.evaluate(clean_read, env={}))
+        # No scan of the review's start: Secretlint scans what the worker searches, there and then.
+        grep_secret = {**worker_ev, "tool_name": "Grep", "tool_input": {"path": str(self.tree / "config"), "pattern": "token"}}
+        self.assertIn("deploy.yaml", review_guard.evaluate(grep_secret, env={}))
+        grep_clean = {**worker_ev, "tool_name": "Grep", "tool_input": {"path": str(self.tree / "src/ledgermonolith"), "pattern": "DB"}}
+        self.assertIsNone(review_guard.evaluate(grep_clean, env={}))
+        with mock.patch.object(secret_mask, "masked", side_effect=Gap("Secretlint offline", "download binary")):
+            self.assertIn("Secretlint", review_guard.evaluate(grep_clean, env={}))
         outside_write = {**worker_ev, "tool_name": "Write", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")}}
         self.assertIsNotNone(review_guard.evaluate(outside_write, env={}))
         inside_write = {**worker_ev, "tool_name": "Write", "tool_input": {"file_path": str(self.root / ".team-review/jobs/job-01.json")}}

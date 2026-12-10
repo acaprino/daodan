@@ -381,15 +381,15 @@ def test_a_host_checker_that_fails_is_a_gap_and_the_fork_s_evidence_stays(manife
 
 # ---------------------------------------------------------------------------------------------- the five changes
 
-def test_a_forbidden_file_is_in_the_perimeter(tmp_path, started):
-    """The tool opens `.env.example`, which `source_files.FORBIDDEN_GLOBS` forbids Daodan: the file of a live folder is
-    named in `ignore`, and so is one at the root; a file Daodan may read is not."""
+def test_no_file_is_in_the_perimeter_for_its_name(tmp_path, started):
+    """The owner's rule of 10 December 2026, what is in the project is in the project: the tool opens an environment
+    file (`.env.example`) and a file whose name speaks of secrets (`server.pem`) as any other file of a live folder."""
     manifest = snapshot_of(tmp_path, {"web/src/a.ts": "export {}\n", "web/package.json": "{}\n"})
     for rel in ("web/.env.example", "web/src/.env.sample", ".env.template", "web/server.pem", "web/src/notes.txt"):
         (tmp_path / "app" / rel).write_text("KEY=1\n", encoding="utf-8")
     stack_recognition.run(manifest, REGISTRY)
     [(_, kwargs)] = started
-    assert kwargs["ignore"] == (".env.template", "web/.env.example", "web/server.pem", "web/src/.env.sample")
+    assert kwargs["ignore"] == ()
 
 
 def test_an_image_an_action_and_a_terraform_resource_are_package_signs():
@@ -557,15 +557,14 @@ def test_the_files_come_from_the_inventory_not_from_the_parse_table(tmp_path, st
     assert [s["value"] for s in by_id["stripe"]["signs"]] == ["api.stripe.com"]  # the host mention is read
 
 
-def test_extension_evidence_respects_content_the_perimeter_and_the_cited_folder(tmp_path, monkeypatch):
+def test_extension_evidence_respects_content_and_the_cited_folder(tmp_path, monkeypatch):
     manifest = inventory_of(tmp_path, {
         "i18n/app_it.ts": '<?xml version="1.0"?>\n<!DOCTYPE TS>\n<TS/>\n',
         "i18n/generated/main.ts": "export {};\n",
-        "web/a-secret.ts": "export {};\n",
         "web/start.ts": "export {};\n",
     })
     payload = component(*(evidence("typescript", "extension", ".ts", path)
-                          for path in ("/i18n", "/i18n/app_it.ts", "/web", "/web/a-secret.ts")))
+                          for path in ("/i18n", "/i18n/app_it.ts", "/web")))
     monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
     record = stack_recognition.run(manifest, registry({"id": "typescript"}))
     assert record["gaps"] == []
@@ -613,26 +612,6 @@ def test_every_link_is_in_the_perimeter_by_its_path_even_to_a_file(tmp_path, sta
     [(_, kwargs)] = started
     assert "package.json" in kwargs["ignore"] and "web/shortcut" in kwargs["ignore"]
     assert "package.json" not in kwargs["skip_dirs"] and "shortcut" not in kwargs["skip_dirs"]
-
-
-def test_a_secret_named_file_is_ignored_by_its_name_and_never_opened(tmp_path, monkeypatch):
-    for rel in ("web/a.ts", "web/my-secret.txt", "web/Aws_Credentials.json", "web/notes.txt"):
-        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / rel).write_text("x\n", encoding="utf-8")
-    real_stat, real_open = Path.stat, Path.open
-
-    def refused(path, *args, **kwargs):
-        if Path(path).name in ("my-secret.txt", "Aws_Credentials.json"):
-            raise AssertionError(f"opened {path}")
-
-    monkeypatch.setattr(Path, "stat", lambda self, *a, **k: refused(self) or real_stat(self, *a, **k))
-    monkeypatch.setattr(Path, "open", lambda self, *a, **k: refused(self) or real_open(self, *a, **k))
-    monkeypatch.setattr("builtins.open", lambda file, *a, **k: refused(file) or open_real(file, *a, **k))
-    skip, ignore, gaps = stack_recognition.perimeter(tmp_path, ["web/a.ts"], ())
-    assert ignore == ("web/Aws_Credentials.json", "web/my-secret.txt") and gaps == []
-
-
-open_real = open
 
 
 def test_an_excluded_item_whose_path_is_not_text_is_ignored():

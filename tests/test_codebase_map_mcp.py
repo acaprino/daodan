@@ -890,12 +890,6 @@ class MapServiceTests(unittest.TestCase):
         self.service.stop("example", "Workers stopped")
         self.assertEqual(self.service.runs()["registry"]["active"], [])
 
-    def test_new_credential_files_are_forbidden(self):
-        for name in ("prod-service-account.json", "kubeconfig", "main.tfstate", "main.tfstate.backup",
-                     "release.keystore", "app.jks"):
-            with self.subTest(name=name):
-                self.assertTrue(snapshot.is_forbidden(name))
-
     def test_foreign_manifest_and_state_bindings_are_refused_even_for_outline(self):
         # Explicit JSON compatibility remains an upstream-only supported format.
         self.create(format="json")
