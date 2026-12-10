@@ -90,6 +90,9 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
             if run.get("argv") and posixpath.normpath(run["root"] or ".") in roots
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
+        # The Python observer supplies its interpreter separately. Here argv must be a complete command.
+        if observer is python and not run.get("script") and run["argv"][:1] == ["-m"]:
+            run["argv"] = ["python3", *run["argv"]]
         if run.get("declared_in"):
             continue
         if run.get("tool") == "gradle":

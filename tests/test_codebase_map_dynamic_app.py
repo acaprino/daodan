@@ -117,18 +117,23 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
     files, record = {}, {"starts": [], "tests": [], "units": []}
     for root, version in (("older", "3.11"), ("newer", "3.12")):
         files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "",
-                      f"{root}/check.py": f"import sys\nassert sys.version.startswith('{version}.')\n"})
+                      f"{root}/check.py": f"import sys\nassert sys.version.startswith('{version}.')\n",
+                      f"{root}/test_version.py": "import sys, unittest\nclass TestVersion(unittest.TestCase):\n"
+                                                 "    def test_version(self):\n"
+                                                 f"        self.assertTrue(sys.version.startswith('{version}.'))\n"})
         record["units"].append({"root": root, "kind": "python-project", "name": root})
         record["starts"].append({**start(root, "start", runner="python"),
                                  "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]})
         record["tests"].append({"root": root, "runner": "python", "argv": ["python", "check.py"],
                                 "declared_in": f"{root}/check.py"})
+        record["tests"].append({"root": root, "runner": "unittest", "args": ["discover"],
+                                "declared_in": f"{root}/test_version.py"})
     project = write(tmp_path / "proj", files)
     seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
     assert [row["root"] for row in seen["apps"]] == ["newer", "older"], seen
     for row in seen["apps"]:
         assert row["state"] == "ready" and row["port_source"] == "process", seen
-        assert row["tests"][0]["state"] == "passed", row
+        assert len(row["tests"]) == 2 and all(test["state"] == "passed" for test in row["tests"]), row
         assert row["versions"]["python"].startswith(files[f"{row['root']}/.python-version"] + ".")
 
 
