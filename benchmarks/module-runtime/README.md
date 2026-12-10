@@ -6,7 +6,7 @@ La riga conserva le dichiarazioni rilevate, gli avvii tentati, gli esiti delle s
 
 ## Esecuzione
 
-Il workflow **Modal** in modalità `corpus` suddivide la lista in otto parti. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
+Il workflow **Modal** in modalità `corpus` esegue al massimo otto gruppi in parallelo. Ciascun gruppo contiene fino a trenta progetti per la prova nativa o sei per quella con il modello. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
 
 Per ripetere una parte direttamente su Modal.
 
@@ -15,7 +15,7 @@ modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --s
 modal run benchmarks/module-runtime/modal_corpus.py --out smoke.json --only solid-hackernews,spring-petclinic
 ```
 
-Il risultato del catalogo è completo quando gli otto file contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
+Il risultato del catalogo è completo quando gli artefatti contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
 
 Nel CSV `avvii_tentati` conta i moduli per cui Kiri ha preso in carico il comando. Un test fallito può fermare il modulo prima che il processo parta. Il riepilogo JSON conta per progetto sia le lacune della pre-mappa quando manca un avvio atteso, sia quelle di esecuzione quando Kiri ha preso in carico almeno un modulo e nessuno è pronto. Uno stesso progetto può presentare più lacune.
 

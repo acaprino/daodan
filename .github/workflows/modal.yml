@@ -109,6 +109,10 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
       count: ${{ steps.plan.outputs.count }}
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: examples
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
@@ -116,9 +120,13 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import json, math, os
+          from pathlib import Path
           names = set(filter(None, os.environ["ONLY"].split(",")))
+          projects = len(names) if names else sum(1 for _ in Path("examples").glob("*/source.json"))
+          if not projects:
+              raise SystemExit("no pinned examples in the checkout")
           per_group = 6 if os.environ["DISCOVERY"] == "true" else 30
-          count = min(8, math.ceil(len(names) / per_group)) if names else 8
+          count = math.ceil(projects / per_group)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print(f"shards={json.dumps(list(range(count)))}", file=out)
               print(f"count={count}", file=out)
@@ -131,6 +139,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
         shard: ${{ fromJSON(needs.corpus-plan.outputs.shards) }}
     steps:
