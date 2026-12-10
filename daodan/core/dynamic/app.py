@@ -426,10 +426,7 @@ def plan(
     if not record.get("starts"):
         gaps.append({
             "kind": "no_start_command",
-            "detail": (
-                "no file of the project declares a start (a start or dev script, a binary, a main package, "
-                "an executable project, a Python script or application): nothing is explored"
-            ),
+            "detail": "Daodan found no start command. Module environment preparation has not begun.",
         })
     gaps += [
         {key: value for key, value in gap.items() if key != "source"}
