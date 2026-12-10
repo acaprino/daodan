@@ -90,10 +90,17 @@ for call_id in sorted(incomplete):
             labels.add(kind)
         if kind == "box_engine_failed":
             detail = str(gap.get("detail", "")).lower()
-            if "timeout" in detail or "did not finish in time" in detail:
+            status = re.search(r"\bhttp(?: status)?\s+([45][0-9][0-9])\b", detail)
+            if status:
+                labels.add("http_" + status.group(1))
+            elif "timeout" in detail or "in time" in detail or "timed out" in detail:
                 labels.add("engine_timeout")
             elif "context" in detail or "too many tokens" in detail:
                 labels.add("engine_context")
+            elif "json" in detail or "schema" in detail:
+                labels.add("structured_response_error")
+            elif "network" in detail or "connection" in detail or "transport" in detail:
+                labels.add("transport_error")
             else:
                 labels.add("other_engine_error")
     groups.update(labels or {"other"})
