@@ -16,6 +16,17 @@ Esecuzione mostra la fase corrente dal vivo. Quando un download richiede accesso
 
 Cambiare una toolchain, un servizio o un comando richiede un nuovo piano prima dei test. La nuova preparazione deve usare i volumi compatibili con le nuove scelte e ripetere le verifiche che dipendono da esse.
 
+## Strumenti con una preparazione nel runner
+
+| Ecosistema | Strumenti |
+| --- | --- |
+| JavaScript e TypeScript | Node.js, npm, pnpm, Yarn, Bun. Il runner rispetta il linker scelto dal progetto, compreso Yarn Plug’n’Play. |
+| JVM | JDK, Gradle, Maven, Ant, sbt e Clojure CLI. Gradle e Maven hanno la selezione del JDK per build. |
+| Python | Python, uv, pip, Poetry e tox. |
+| Go, Rust e .NET | Go Modules, Cargo e .NET SDK. |
+| Build native | CMake, Meson, Autotools, Bazel e Zig. CMake può ripristinare librerie con Conan o vcpkg quando dichiarati. |
+| Comandi e servizi | Make, mise, Just, Task, immagini Dockerfile tramite BuildKit e servizi Compose o di CI. |
+
 ## Verifica
 
 - I test del runner coprono due versioni di Node e di pnpm nello stesso repository, la selezione del JDK, l’ordine dei comandi e la propagazione degli esiti al registro.
