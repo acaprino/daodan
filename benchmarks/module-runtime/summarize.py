@@ -31,12 +31,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
         raise ValueError("the shards used different Daodan commits")
 
     states, discovery = Counter(), Counter()
+    missing_start_gaps, unready_gaps = Counter(), Counter()
     output.mkdir(parents=True, exist_ok=True)
     with (output / "kiri-corpus.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",
                          "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi",
-                         "stato_llm", "avvii_llm", "proposte_avvio_selezionate"])
+                         "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
@@ -75,6 +76,11 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
                          for test in tests)
             versions = sorted({f"{key} {value}" for app in apps for key, value in (app.get("versions") or {}).items()})
             gaps = sorted({gap["kind"] for gap in row.get("gaps", ())})
+            premap_gaps = sorted({gap["kind"] for gap in row.get("premap_gaps", ())})
+            if row["state"] == "ran" and has_catalog_start and not starts:
+                missing_start_gaps.update(premap_gaps)
+            if apps and not ready:
+                unready_gaps.update(gaps)
             cause = row.get("cause") or next((gap.get("detail") for gap in row.get("gaps", ())
                                              if gap["kind"] in ("app_not_started", "app_port_in_use", "not_ready",
                                                                 "module_test_failed", "module_environment_failed",
@@ -83,9 +89,11 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
             writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
                              len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
-                             len(row.get("selected_proposals", ())) if model else ""])
+                             len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps))])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),
+            "lacune_premappa_senza_avvio_nativo": dict(missing_start_gaps.most_common()),
+            "lacune_con_avvio_selezionato_e_nessun_pronto": dict(unready_gaps.most_common()),
             "mancanti": sorted(expected - rows.keys())}
 
 

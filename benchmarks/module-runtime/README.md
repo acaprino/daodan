@@ -17,6 +17,8 @@ modal run benchmarks/module-runtime/modal_corpus.py --out smoke.json --only soli
 
 Il risultato del catalogo è completo quando gli otto file contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
 
+Nel CSV `avvii_tentati` conta i moduli per cui Kiri ha preso in carico il comando. Un test fallito può fermare il modulo prima che il processo parta. Il riepilogo JSON conta per progetto sia le lacune della pre-mappa quando manca un avvio atteso, sia quelle di esecuzione quando Kiri ha preso in carico almeno un modulo e nessuno è pronto. Uno stesso progetto può presentare più lacune.
+
 ## Verifica con il modello
 
 Con `discovery=true` Kiri prepara l’ingresso del box di produzione `commands` dalla pre-mappa e dal grafo dei moduli. Un processo Modal separato legge lo stesso commit con Secretlint e Mukade sul profilo di benchmark. Il modello riceve solo le fonti della sua analisi. Il confronto con `commands.json` avviene dopo la risposta.
