@@ -97,6 +97,14 @@ jobs:
           CORPUS_RUN: ${{ inputs.corpus_run }}
         run: python benchmarks/module-runtime/client_events.py
 
+      - name: Downloadable client counters
+        if: inputs.run == 'client-events'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kiri-llm-live
+          path: kiri-llm-live.json
+          if-no-files-found: error
+
       - name: Compare one masked commands request per selected project
         if: inputs.run == 'compare-effort'
         env:

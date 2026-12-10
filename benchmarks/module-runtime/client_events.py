@@ -4,7 +4,7 @@ import os
 import re
 import subprocess
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from modal import FunctionCall
@@ -126,3 +126,12 @@ for call_id in sorted(incomplete):
         output_limits.extend(sources[call_id])
 print("KIRI_INCOMPLETE_READERS " + json.dumps({"readers": len(incomplete), "gap_counts": dict(groups)}))
 print("KIRI_OUTPUT_LIMIT_EXAMPLES " + json.dumps(sorted(output_limits)[:12]))
+Path("kiri-llm-live.json").write_text(json.dumps({
+    "github_run_id": run, "misurato_utc": datetime.now(timezone.utc).isoformat(),
+    "gruppi_con_eventi_consultati": len(clients), "revisioni_con_eventi": len(revisions),
+    "chiamate_iniziate": counts["start"], "chiamate_concluse": counts["end"],
+    "risposte_utilizzabili": counts["answered"], "retry": counts["retry"],
+    "risposte_utilizzabili_dopo_retry": counts["answered_after_retry"],
+    "lettori_con_risposte_inutilizzabili": len(incomplete), "cause_per_lettore": dict(groups),
+    "nota": "Le risposte sono conteggiate dopo il controllo JSON. Gli avvii dei moduli sono nel report del corpus.",
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
