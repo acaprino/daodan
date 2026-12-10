@@ -587,7 +587,7 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
 def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_the_host_gives_now(tmp_path, monkeypatch):
     """`runner.shape`: the container that builds, tests and starts the project gets the memory the person kept for it
     on this machine (`commands.set_memory_gb`) with the CPUs of a CI's runner; without one, what the host gives as the
-    run starts: a CI runner's shape, or as many CPUs as its free memory carries (`javascript.shape`). The script takes
+    run starts: a CI runner's shape, or as many CPUs as its free memory carries (`container.shape`). The script takes
     its CPUs from the run (`runner.CPUS_ENV`)."""
     from daodan.core import commands
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
