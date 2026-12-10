@@ -584,9 +584,11 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
 
-def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_the_runner_s_own(tmp_path, monkeypatch):
-    """`runner.memory`: the limit of the container that builds, tests and starts the project is what the person kept
-    for it on this machine (`commands.set_memory_gb`), else `runner.MEMORY`; forgotten, the runner's own again."""
+def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_the_host_gives_now(tmp_path, monkeypatch):
+    """`runner.shape`: the container that builds, tests and starts the project gets the memory the person kept for it
+    on this machine (`commands.set_memory_gb`) with the CPUs of a CI's runner; without one, what the host gives as the
+    run starts: a CI runner's shape, or as many CPUs as its free memory carries (`javascript.shape`). The script takes
+    its CPUs from the run (`runner.CPUS_ENV`)."""
     from daodan.core import commands
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
@@ -594,14 +596,16 @@ def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_the_ru
                                                             'version = "1"\n[project.scripts]\nserve = "p.web:main"\n',
                                         "py/uv.lock": "version = 1\n", "py/p/__init__.py": ""})
     planned, given = app.plan({"starts": [SCRIPT], "units": [PYTHON]}), []
-    with mock.patch.object(container, "run_in_container", played), \
-            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
-            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
-        for kept in (None, 8, None):
+    for kept, free in ((None, 64), (8, 64), (None, 9), (None, 1), (None, None)):
+        with mock.patch.object(container, "run_in_container", played), \
+                mock.patch.object(container, "free_memory", return_value=free and free * 2**30), \
+                mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
             commands.set_memory_gb(str(project), kept)
             app.observe(project, planned, tmp_path / "runs")
-            given.append(played.given["memory"])
-    assert given == [runner_module.MEMORY, 8 * 2**30, runner_module.MEMORY] and runner_module.MEMORY == 4 * 2**30
+            given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
+    assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
+    execute = played.given["command"][2]
+    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
 
 
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
@@ -1055,9 +1059,10 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
     memory, failed = seen["gaps"]
     assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
-                      "detail": ".: the kernel killed a process of the test at the container's memory limit (4 GB); "
+                      "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",
-                      "remedy": "give the project's containers more memory, then run the commands again"}
+                      "remedy": "give the project's containers more memory, or free some on this machine, then run the "
+                                "commands again"}
     assert failed["kind"] == "module_test_failed" and "exited with code 1" in failed["detail"]
     assert seen["apps"][0]["state"] == "not_started"
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
@@ -1065,7 +1070,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
     # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
     pin = execute.index('taskset -cp "$cpus" $$')
-    assert f"head -n {app.javascript.CPUS} " in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
+    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):

@@ -345,15 +345,19 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
     assert network == {"canonical": list(container.REGISTRIES), "approved": [], "blocked": [], "other": "ask",
                        "answered_in": "app"}
     assert planned["policy"]["container"]["engine"] == "off" and planned["policy"]["container"]["remedy"]
-    assert planned["policy"]["memory_gb"] == {"kept": None, "default": 4}  # no project yet: the runner's own
+    memory = planned["policy"]["memory_gb"]  # no project yet: what this host gives now, a CI runner's at most
+    assert memory["kept"] is None and 2.5 <= memory["default"] <= 16
 
 
-def test_the_policy_says_the_memory_the_person_set_for_the_project_s_containers(tmp_path, shared):
-    from daodan.core import commands
+def test_the_policy_says_the_memory_the_person_set_for_the_project_s_containers_and_what_the_host_gives(tmp_path, shared):
+    from daodan.core import commands, container
     planning = _planning()
     commands.set_memory_gb(str(tmp_path), 8)
-    assert planning._policy(str(tmp_path))["memory_gb"] == {"kept": 8, "default": 4}
-    assert planning._policy(str(tmp_path / "other"))["memory_gb"] == {"kept": None, "default": 4}
+    with mock.patch.object(container, "free_memory", return_value=9 * 2**30):  # three processes fit: 7.5 GB
+        assert planning._policy(str(tmp_path))["memory_gb"] == {"kept": 8, "default": 7.5}
+        assert planning._policy(str(tmp_path / "other"))["memory_gb"] == {"kept": None, "default": 7.5}
+    with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+        assert planning._policy(str(tmp_path))["memory_gb"]["default"] == 16
 
 
 def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_cause_elsewhere(monkeypatch):
@@ -367,7 +371,8 @@ def test_the_policy_names_daodan_s_engine_on_windows_and_no_engine_with_the_caus
         ("linux-user", "posix", "linux", 1000),
         ("macos", "posix", "darwin", 0),
     )
-    with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")):
+    with mock.patch.object(container, "find_engine", side_effect=AssertionError("an engine was looked for")), \
+            mock.patch.object(container, "free_memory", return_value=None):  # the host's, not the played system's
         _planning()._policy(None)  # imports plan, egress and project_file first: no Path is made under the patch
         for label, system, platform_name, euid in cases:
             with mock.patch.object(container.os, "name", system), \

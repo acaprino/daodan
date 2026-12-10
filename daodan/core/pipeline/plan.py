@@ -621,7 +621,8 @@ def _policy(project: str | None) -> dict:
     engine is Daodan's own, its Kiri, else off with the cause and remedy of `container.unavailable` (asked again by
     `container.find_engine` when a run starts). `memory_gb` is the memory of each container that builds, tests and
     starts the project: `kept` what the person set for it on this machine (`commands.memory_gb`, None for none),
-    `default` the runner's own (`dynamic.runner.MEMORY`), which holds without it."""
+    `default` the GB this host gives now without it (`dynamic.runner.automatic`: a CI runner's, or what the free memory
+    carries)."""
     from daodan.core import commands
     from daodan.core import container
     from daodan.core import egress
@@ -633,4 +634,4 @@ def _policy(project: str | None) -> dict:
             "container": ({"engine": "off", "cause": gap.cause, "remedy": gap.remedy} if gap else
                           {"engine": "daodan"}),
             "memory_gb": {"kept": commands.memory_gb(project) if project else None,
-                          "default": runner.MEMORY // 2**30}}
+                          "default": round(runner.automatic()[1] / 2**30, 1)}}

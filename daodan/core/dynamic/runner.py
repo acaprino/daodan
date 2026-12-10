@@ -31,8 +31,8 @@ DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
+CPUS_ENV = "DAODAN_CPUS"  # the CPUs of the run's shape, given to the modules' script (`build_scripts`)
 BUILD = 900
-MEMORY = 4 * 2**30  # a container's memory where the person set none for the project (`memory`)
 TOOLCHAINS = preparation.NODE_TOOLCHAINS
 NODE_PROGRAMS = preparation.NODE_PROGRAMS
 COREPACK = preparation.COREPACK_MANAGERS
@@ -48,12 +48,27 @@ TURBO_ENV = preparation.TURBO_ENV
 COMPILE = preparation.JVM_COMPILE
 
 
-def memory(project: Path) -> int:
-    """The memory limit, in bytes, of each container that builds, tests and starts `project`: what the person set
-    for it on this machine (`commands.memory_gb`), else `MEMORY`."""
+def automatic() -> tuple[int, int]:
+    """`(cpus, memory)` of a container of a project's own commands on this host as it is now: the shape of the tests
+    under the recorder (`javascript.shape`: a CI's runner, or as many CPUs as the free memory carries), and one
+    process's where not even one fits: the container then says the memory that is free."""
+    from daodan.core import container
+    return javascript.shape(container.free_memory()) or (1, javascript.WORKER)
+
+
+def shape(project: Path) -> tuple[int, int]:
+    """`(cpus, memory)` of a container that builds, tests or starts `project`, read when it starts: the memory the
+    person set for it on this machine (`commands.memory_gb`) with the CPUs of a CI's runner, else what this host
+    gives now (`automatic`)."""
     from daodan.core import commands
     kept = commands.memory_gb(str(Path(project).resolve()))
-    return kept * 2**30 if kept else MEMORY
+    return (javascript.CPUS, kept * 2**30) if kept else automatic()
+
+
+def memory(project: Path) -> int:
+    """The memory limit, in bytes, of a container that builds an image or runs a stage's tests of `project`
+    (`shape`)."""
+    return shape(project)[1]
 
 
 def family(entry: dict, record: dict) -> str | None:
@@ -287,10 +302,11 @@ def build_scripts(
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
         *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
-        # Builds, tests and starts run on the CPUs of a CI's runner, as the tests under the recorder do (`javascript.CPUS`):
-        # a tool starts its workers by the CPUs it sees, and on all those of the machine they do not fit in the container's
-        # memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on the twenty CPUs it saw).
-        javascript.pinned(javascript.CPUS), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
+        # Builds, tests and starts run on the CPUs the run gives them with its memory (`shape`, `CPUS_ENV`), as the tests
+        # under the recorder do: a tool starts its workers by the CPUs it sees, and on all those of the machine they do
+        # not fit in the container's memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on
+        # the twenty CPUs it saw).
+        javascript.pinned(f'"${{{CPUS_ENV}:-{javascript.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
     ]
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
@@ -369,7 +385,8 @@ def memory_gap(one: dict, step: str, path: str, limit: int, log: str) -> dict:
     return {"kind": "memory_limit_reached", "path": path,
             "detail": f"{root}: the kernel killed a process of the {step} at the container's memory limit "
                       f"({limit / 2**30:g} GB); see {log}",
-            "remedy": "give the project's containers more memory, then run the commands again"}
+            "remedy": "give the project's containers more memory, or free some on this machine, then run the "
+                      "commands again"}
 
 
 def read_text(path: Path) -> str:
@@ -803,16 +820,17 @@ def run_processes(
         all_services = merge_services(beside_cfg.get("services") or [], extra_services)
         all_paths = {**(beside_cfg.get("paths") or {}), **extra_paths}
         progress = module_runtime.Progress(runnable_apps, report) if report else None
+        cpus, limit = shape(project)  # read once: the script's CPUs, the container's memory and the limit a gap says
         with container.phase_reporting(progress), \
                 container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
-                env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env},
+                env={**preparation.ENV, "TERM": "dumb", "CI": "true", CPUS_ENV: str(cpus), **extra_env},
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
                          + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                 prepare_timeout=3600,
-                memory=memory(project),
+                memory=limit,
                 engine=eng,
                 inputs=inputs,
                 keep_root=keep_root,
@@ -863,7 +881,7 @@ def run_processes(
         execute_log = read_text(out_dir / "execute.log")
         failed_environments = {int(number) for number in module_runtime.ENV_FAILED.findall(execute_log)}
         exec_marks = marks(execute_log)
-        killed, limit = module_runtime.memory_kills(execute_log), memory(project)
+        killed = module_runtime.memory_kills(execute_log)
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})

@@ -40,7 +40,7 @@ test('the step of the commands says what ran out of the container’s memory, wi
   const said = runAdvice({ ...s(PLAN), events: [event] }, 'run_and_observe').find(one => one.title === 'Memoria dei container esaurita.');
   assert.deepEqual([said?.tone, said?.items, said?.text], ['warning',
     ['api · Memoria esaurita durante la build: il kernel ha chiuso un processo al limite del container'],
-    'Rimedio: aumenta «Memoria dei container (GB)» ed esegui di nuovo i comandi.']);
+    'Rimedio: aumenta «Memoria dei container (GB)», o libera memoria su questo PC, ed esegui di nuovo i comandi.']);
   assert.ok(!runAdvice({ ...s(PLAN), events: [event] }, 'link_calls').some(one => one.title === said?.title));
   assert.ok(!runAdvice(s(PLAN), 'run_and_observe').some(one => one.title === said?.title));
 });

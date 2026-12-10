@@ -143,8 +143,8 @@ export function CommandsResult() {
           </Split>
           {off && <Text id={WHY} variant="note">{off}</Text>}
           <FormField label="Memoria dei container (GB)" error={memory.error || undefined}
-            help={`Per ogni container che costruisce, prova e avvia il progetto. Vuoto: ${memory.fallback} GB. Resta su questo PC e vale dal prossimo avvio.`}>
-            <Input short="xs" inputMode="numeric" autoComplete="off" disabled={sending} placeholder={String(memory.fallback)}
+            help={`Per ogni container che costruisce, prova e avvia il progetto. Vuoto: Daodan usa la memoria libera di questo PC, fino a quella di una CI (ora ${memory.fallback.toLocaleString('it-IT')} GB). Resta su questo PC e vale dal prossimo avvio.`}>
+            <Input short="xs" inputMode="numeric" autoComplete="off" disabled={sending} placeholder={memory.fallback.toLocaleString('it-IT')}
               value={memory.value} onChange={event => model.editMemory(event.target.value)} />
           </FormField>
           <Grid min="md" gap="lg">{groups.map(group => <Card key={group.key}>

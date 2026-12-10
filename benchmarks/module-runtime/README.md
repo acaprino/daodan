@@ -6,7 +6,7 @@ Il campo `declared_toolchains` conserva i requisiti di versione con i file da cu
 
 Con `approve_network=true`, quando Kiri apre una richiesta per un host pubblico, il benchmark risponde «consenti una volta». Il permesso scade al termine dell’analisi di quel progetto. Una nuova analisi richiede nuovamente il permesso se usa lo stesso host. Il proxy verifica che la destinazione sia pubblica. Il campo `network_decisions` e il report `kiri-host.csv` riportano le decisioni con fase, strumento, host e porta. Con `approve_network=false` si applica la normale gestione delle richieste di Daodan.
 
-Con `memory_gb` ogni container che costruisce, prova e avvia un progetto riceve quei GB, come quando una persona li imposta prima dell’avvio (`commands.set_memory_gb`); vuoto, resta il limite di Daodan (4 GB). La VM di un progetto ha 16 GB: un valore che supera la memoria libera produce la lacuna del container, con la causa. Il file della corsa riporta il valore in `memory_gb`.
+Con `memory_gb` ogni container che costruisce, prova e avvia un progetto riceve quei GB, come quando una persona li imposta prima dell’avvio (`commands.set_memory_gb`); vuoto, Daodan dimensiona ogni container dalla memoria libera della VM (`runner.automatic`). La VM di un progetto ha 16 GB: un valore che supera la memoria libera produce la lacuna del container, con la causa. Il file della corsa riporta il valore in `memory_gb`.
 
 ## Le CPU dei moduli
 
@@ -15,6 +15,12 @@ Parametro: le CPU su cui girano build, test e avvii dei moduli. Prima: tutte que
 Regola, scritta prima della misura: sugli otto progetti che a 4 GB avevano un passo chiuso dal kernel o `rustc` chiuso (chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce), con gli stessi 4 GB, il pin resta se almeno quattro non hanno più un passo chiuso per memoria e nessuno perde un modulo pronto o un test passato rispetto alla misura senza pin (corsa `48639616617` a 12 GB esclusa: lì cambia la memoria). Altrimenti si toglie.
 
 Risultato (corsa `48657302907`, `7cfe1b5c`, 4 GB, pin a quattro CPU; il confronto è con la misura a 4 GB senza pin del catalogo a `117b77a`): cinque degli otto non hanno più un passo chiuso per memoria (heroui, koel, paperless-ngx, halloy, lapce) e nessuno perde un modulo pronto o un test passato; il pin resta. paperless-ngx passa due test, che senza pin non passava nemmeno a 12 GB (corsa `48639616617`). Restano chiuse per memoria, ora dette come `memory_limit_reached`, tre build di un solo processo: `apps/www` di chakra-ui e la radice di umami (build Next.js), `krokiet` di czkawka (`rustc`).
+
+## La memoria dei moduli dalla macchina
+
+Parametro: memoria e CPU del container dei moduli quando la persona non ne imposta. Prima: 4 GB fissi, con quattro CPU. Da provare: la forma che i test sotto il registratore già prendono dalla memoria libera (`javascript.shape`, `runner.automatic`): quattro CPU e 16 GB, o meno CPU a 2,5 GB l'una.
+
+Regola, scritta prima della misura: sugli stessi otto progetti, senza `memory_gb`, la forma automatica resta se almeno due delle tre build ancora chiuse per memoria a 4 GB (`apps/www` di chakra-ui, la radice di umami, `krokiet` di czkawka) non lo sono più e nessun progetto perde un modulo pronto o un test passato rispetto alla corsa `48657302907`. Altrimenti tornano i 4 GB.
 
 ## Esecuzione
 

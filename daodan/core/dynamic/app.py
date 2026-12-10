@@ -34,7 +34,6 @@ OUT = runner.OUT
 PY_SITE = runner.PY_SITE
 READY = runner.READY
 BUILD = runner.BUILD
-MEMORY = runner.MEMORY
 TOOLCHAINS = runner.TOOLCHAINS
 NODE_PROGRAMS = runner.NODE_PROGRAMS
 COREPACK = runner.COREPACK
@@ -823,7 +822,8 @@ def explore(
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
     key = hashlib.sha256(
-        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, runner.memory(project)], sort_keys=True).encode()
+        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, commands.memory_gb(str(Path(project).resolve()))],
+                   sort_keys=True).encode()
     ).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))

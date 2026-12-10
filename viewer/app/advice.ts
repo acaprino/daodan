@@ -50,7 +50,7 @@ export function runAdvice(s: Snapshot, stage: string): Advice[] {
   const killed = stage === 'run_and_observe' ? memoryKills(s) : [];
   if (killed.length) {
     found.push({ tone: 'warning', title: 'Memoria dei container esaurita.', items: killed,
-      text: 'Rimedio: aumenta «Memoria dei container (GB)» ed esegui di nuovo i comandi.' });
+      text: 'Rimedio: aumenta «Memoria dei container (GB)», o libera memoria su questo PC, ed esegui di nuovo i comandi.' });
   }
   const undone = actionsOf(s, stage).filter(action => action.note !== '' && !action.waiting);
   if (undone.length) {
