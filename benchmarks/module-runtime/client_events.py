@@ -7,6 +7,9 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from modal import FunctionCall
+from modal.exception import OutputExpiredError
+
 
 def modal(*args):
     return subprocess.check_output(["modal", *args], text=True, timeout=90)
@@ -37,12 +40,14 @@ if len(clients) != len(starts):
 
 counts = Counter()
 revisions = set()
+incomplete = set()
 for app_id in clients:
     if not re.fullmatch(r"ap-[a-zA-Z0-9]+", app_id):
         raise SystemExit("Unexpected app identifier")
-    logs = modal("app", "logs", app_id, "--since", min(starts).isoformat(), "--search", "KIRI_LLM_REQUEST")
+    logs = modal("app", "logs", app_id, "--since", min(starts).isoformat(),
+                 "--show-function-call-id", "--search", "KIRI_LLM_REQUEST")
     for line in logs.splitlines():
-        _, marker, payload = line.partition("KIRI_LLM_REQUEST ")
+        prefix, marker, payload = line.partition("KIRI_LLM_REQUEST ")
         if not marker:
             continue
         try:
@@ -60,8 +65,36 @@ for app_id in clients:
             counts["answered"] += 1
             counts["answered_after_retry"] += int(item.get("attempts", 1) > 1)
         if event == "end" and item.get("answered") is False:
+            call_id = re.search(r"\bfc-[a-zA-Z0-9]+\b", prefix)
+            if call_id:
+                incomplete.add(call_id.group())
             if item.get("seconds", 0) >= 300:
                 counts["no_usable_answer_after_300s"] += 1
             else:
                 counts["no_usable_answer_under_300s"] += 1
 print("KIRI_CLIENT_TOTALS " + json.dumps({"apps": len(clients), "revisions": len(revisions), **counts}))
+groups = Counter()
+for call_id in sorted(incomplete):
+    try:
+        result = FunctionCall.from_id(call_id).get(timeout=0)
+    except (TimeoutError, OutputExpiredError):
+        groups["result_pending_or_expired"] += 1
+        continue
+    except Exception:  # A failed reader propagates its own exception on retrieval.
+        groups["result_unavailable"] += 1
+        continue
+    labels = set()
+    for gap in result.get("gaps", []):
+        kind = gap.get("kind")
+        if kind in {"box_answer_malformed", "box_prompt_withheld"}:
+            labels.add(kind)
+        if kind == "box_engine_failed":
+            detail = str(gap.get("detail", "")).lower()
+            if "timeout" in detail or "did not finish in time" in detail:
+                labels.add("engine_timeout")
+            elif "context" in detail or "too many tokens" in detail:
+                labels.add("engine_context")
+            else:
+                labels.add("other_engine_error")
+    groups.update(labels or {"other"})
+print("KIRI_INCOMPLETE_READERS " + json.dumps({"readers": len(incomplete), "gap_counts": dict(groups)}))
