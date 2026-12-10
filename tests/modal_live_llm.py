@@ -73,7 +73,8 @@ if LOCAL:
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     for folder in ("daodan", "plugins", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=skipped)
-    for file in ("AGENTS.md", "pyproject.toml", ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
+    for file in ("AGENTS.md", "pyproject.toml", ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md",
+                 "examples/streamlit-uber-pickups/source.json", "examples/streamlit-uber-pickups/commands.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 
 app = modal.App("daodan-live-llm", image=image)

@@ -223,6 +223,34 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
 
 
 @pytest.mark.live_llm
+def test_live_commands_recovers_a_documented_start_from_a_pinned_project(live_llm_env, tmp_path):
+    """Isolate discovery from environment preparation when the native reader produced no start."""
+    from daodan.core import modules, snapshot
+    from daodan.core.boxes import commands
+    from real_build_tools import checkout
+
+    case = Path(__file__).resolve().parents[1] / "examples" / "streamlit-uber-pickups"
+    source = json.loads((case / "source.json").read_text())
+    project = tmp_path / "source"
+    checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    graph = modules.sync_with_premap(manifest, {})
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    answer = commands.ensure(manifest, graph=graph, premap_record={}, environment=live_llm_env, engine=engine)
+    expected = json.loads((case / "commands.json").read_text())["commands"]
+    references = {(one["root"], tuple(one["argv"])) for one in expected if one["kind"] == "starts"}
+    starts = [one for one in (answer.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
+    matches = [{"root": one["root"], "argv": one["argv"], "source": one.get("declared_in")} for one in starts
+               if (one["root"], tuple(one["argv"])) in references]
+    evidence = {"project": case.name, "commit": source["commit"], "state": answer["state"], "starts": len(starts),
+                "matched": matches, "gaps": sorted({gap["kind"] for gap in answer["gaps"]})}
+    print("KIRI_DISCOVERY_CONTROL " + json.dumps(evidence), flush=True)
+    assert answer["state"] == "ran" and matches, evidence
+
+
+@pytest.mark.live_llm
 def test_live_gateway_lists_configured_model(live_llm_env):
     expected_model = llm_gateway.profile_config(llm_gateway.FAST_PROFILE)["model"]
     listed = engines.list_models("remote", endpoint=llm_gateway.FAST_PROFILE, environment=live_llm_env)
