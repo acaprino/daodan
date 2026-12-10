@@ -25,7 +25,7 @@ on:
         type: string
         default: ""
       wide:
-        description: "corpus: schedule all shards concurrently, up to six project VMs per shard"
+        description: "corpus: run project VMs in parallel while limiting simultaneous model requests"
         type: boolean
         default: false
       corpus_revision:
@@ -129,11 +129,15 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
       count: ${{ steps.plan.outputs.count }}
       revision: ${{ steps.revision.outputs.sha }}
+      workers: ${{ steps.plan.outputs.workers }}
+      job_limit: ${{ steps.plan.outputs.job_limit }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          sparse-checkout: examples
+          sparse-checkout: |
+            examples
+            benchmarks/module-runtime
           fetch-depth: ${{ inputs.corpus_revision && '0' || '1' }}
       - id: revision
         env:
@@ -150,19 +154,9 @@ jobs:
           DISCOVERY: ${{ inputs.discovery }}
           WIDE: ${{ inputs.wide }}
         run: |
-          python3 - <<'PYTHON'
-          import json, math, os
-          from pathlib import Path
-          names = set(filter(None, os.environ["ONLY"].split(",")))
-          projects = len(names) if names else sum(1 for _ in Path("examples").glob("*/source.json"))
-          if not projects:
-              raise SystemExit("no pinned examples in the checkout")
-          per_group = 6 if "true" in (os.environ["DISCOVERY"], os.environ["WIDE"]) else 30
-          count = math.ceil(projects / per_group)
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print(f"shards={json.dumps(list(range(count)))}", file=out)
-              print(f"count={count}", file=out)
-          PYTHON
+          # Use the workflow's planner with the checkout whose tools will actually run.
+          git show "$GITHUB_SHA:benchmarks/module-runtime/plan.py" > "$RUNNER_TEMP/kiri-plan.py"
+          python3 "$RUNNER_TEMP/kiri-plan.py" >> "$GITHUB_OUTPUT"
 
   corpus:
     needs: corpus-plan
@@ -171,7 +165,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: ${{ inputs.wide && 256 || 8 }}
+      max-parallel: ${{ fromJSON(needs.corpus-plan.outputs.job_limit) }}
       matrix:
         shard: ${{ fromJSON(needs.corpus-plan.outputs.shards) }}
     steps:
@@ -188,7 +182,7 @@ jobs:
           ONLY: ${{ inputs.only }}
           KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
-          PARALLEL: ${{ inputs.wide && 6 || 3 }}
+          PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.corpus-plan.outputs.count }}
         run: |

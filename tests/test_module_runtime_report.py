@@ -48,3 +48,27 @@ def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, 
     shard(second, {"beta": {"commit": "beta", "state": "ran"}}, **settings)
     with pytest.raises(ValueError, match=message):
         SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+
+
+def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts_unknown(tmp_path, runs):
+    first, _ = runs
+    error = {"kind": "box_engine_failed", "detail": "remote request did not finish in time"}
+    model = {"state": "ran", "output": {"commands": []}, "gaps": [error]}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery": model},
+                  "beta": {"commit": "beta", "state": "ran", "discovery":
+                           {**model, "gateway": {"calls": [{"answered": True}, {"answered": False}]}}}})
+    result = SUMMARY(tmp_path, first, tmp_path / "report")
+    assert result["rilevamento_llm"]["progetti_con_risposte_parziali"] == 2
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8") as stream:
+        old, new = csv.DictReader(stream)
+    assert old["completezza_llm"] == "parziale" and old["errori_llm"] == error["detail"]
+    assert (old["chiamate_llm"], old["risposte_llm"]) == ("", "")
+    assert (new["chiamate_llm"], new["risposte_llm"]) == ("2", "1")
+
+
+def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
+    plan = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/plan.py"))["plan"]
+    assert plan(238, discovery=True, wide=True, bounded_reader=True) == (8, 30, 4)
+    assert plan(4, discovery=True, wide=True, bounded_reader=True) == (4, 1, 4)
+    assert plan(238, discovery=False, wide=True, bounded_reader=True) == (40, 6, 256)
+    assert plan(238, discovery=True, wide=True, bounded_reader=False) == (40, 1, 1)

@@ -84,13 +84,14 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
         writer = csv.writer(stream)
         writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",
                          "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi",
-                         "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa"])
+                         "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa",
+                         "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
                 pending = "in_attesa" if partial else "senza_esito"
                 states[pending] += 1
-                writer.writerow([name, source["commit"], pending] + [""] * 14)
+                writer.writerow([name, source["commit"], pending] + [""] * 18)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
@@ -101,6 +102,18 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             model_starts = [one for one in (model.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
             approved = row.get("selected_proposals") or []
             roots.update(one["root"] or "." for one in approved)
+            failures = [g for g in model.get("gaps", ()) if g.get("kind") in
+                        ("box_engine_failed", "inference_failed", "box_answer_malformed", "box_prompt_withheld")]
+            coverage = model.get("state", "non_eseguito")
+            calls = (model.get("gateway") or {}).get("calls")
+            if coverage == "ran" and failures:
+                coverage = "parziale"
+                discovery["progetti_con_risposte_parziali"] += 1
+            elif coverage == "ran" and calls == []:
+                coverage = "nessuna_chiamata"
+                discovery["progetti_senza_chiamate"] += 1
+            errors = sorted({str(g.get("detail") or g["kind"]) if g["kind"] in ("box_engine_failed", "inference_failed")
+                             else g["kind"] for g in failures})
             if model:
                 discovery[model["state"]] += 1
                 if not starts and model_starts:
@@ -137,7 +150,9 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
                              len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
-                             len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps))])
+                             len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
+                             _cell(" / ".join(errors)), len(calls) if calls is not None else "",
+                             sum(c["answered"] for c in calls) if calls is not None else ""])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),

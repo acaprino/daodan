@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -227,7 +228,7 @@ else:
                 return json.loads(line.removeprefix("RESULT "))
         return {"state": "blocked", "phase": mode, "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
 
-    def _case(boxes, source: dict, name: str) -> dict:
+    def _case(boxes, source: dict, name: str, model_slot: threading.Lock, peers: int) -> dict:
         box = None
         started = time.monotonic()
         progress = {}
@@ -240,23 +241,26 @@ else:
 
         try:
             combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
-            limit = LIMIT * 2 + 1200 if combined else LIMIT + 60
+            # Include time queued behind other readers. The workflow itself expires after 350 minutes.
+            limit = min(345 * 60, (2 + peers) * LIMIT + 120) if combined else LIMIT + 60
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
             phase = entering("discovery" if combined else "native")
             result = _invoke(box, source, phase)
             if combined and result.get("state") == "prepared":
                 progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains", "network_decisions")}
-                phase = entering("inference")
-                try:
-                    task = infer_commands.spawn(source, result["given"])
+                phase = entering("waiting_for_model")
+                with model_slot:
+                    phase = entering("inference")
                     try:
-                        model = task.get(timeout=900)
-                    except TimeoutError:
-                        task.cancel()
-                        raise
-                except Exception as error:
-                    model = {"state": "failed", "gaps": [{"kind": "inference_failed",
-                             "detail": f"{type(error).__name__}: {error}"[:400]}]}
+                        task = infer_commands.spawn(source, result["given"])
+                        try:
+                            model = task.get(timeout=LIMIT + 30)
+                        except TimeoutError:
+                            task.cancel()
+                            raise
+                    except Exception as error:
+                        model = {"state": "failed", "gaps": [{"kind": "inference_failed",
+                                 "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
                 catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
                 references = [{key: one.get(key) for key in ("kind", "root", "argv")}
@@ -293,8 +297,10 @@ else:
         if not selected:
             return
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
-        with ThreadPoolExecutor(max_workers=parallel) as pool:
-            waiting = {pool.submit(_case, boxes, source, name): (name, source) for name, source in selected}
+        model_slot = threading.Lock()
+        peers = min(parallel, len(selected))
+        with ThreadPoolExecutor(max_workers=peers) as pool:
+            waiting = {pool.submit(_case, boxes, source, name, model_slot, peers): (name, source) for name, source in selected}
             for done in as_completed(waiting):
                 name, source = waiting[done]
                 rows[name] = {**done.result(), "commit": source["commit"], "repo": source["repo"]}

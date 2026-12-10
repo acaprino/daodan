@@ -435,7 +435,7 @@ def _unit(given: dict, name: str, ask, text) -> list[dict]:
             for answer in answers]
 
 
-def asked(given: dict, ask, project: Project | None) -> dict | None:
+def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS) -> dict | None:
     """The box's answer from its calls (see the module): None where calls were made and none was answered. Without a
     project no file is read, and the answer is empty."""
     answered: list[bool] = []
@@ -445,7 +445,7 @@ def asked(given: dict, ask, project: Project | None) -> dict | None:
         answered.append(output is not None)
         return output
     text = project.text if project is not None else lambda rel: None
-    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         answers = [answer for found in pool.map(lambda name: _unit(given, name, counted, text),
                                                 sorted(given.get("evidence") or {})) for answer in found]
     if answered and not any(answered):

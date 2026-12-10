@@ -83,9 +83,12 @@ app = modal.App("daodan-live-llm", image=image)
 
 
 # Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
-@app.function(cpu=2, memory=4096, timeout=900, max_containers=4,
+@app.function(cpu=2, memory=4096, timeout=1800, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict) -> dict:
+    from dataclasses import replace
+    from time import monotonic
+
     sys.path.insert(0, REMOTE)
     sys.path.insert(0, f"{REMOTE}/tests")
     import llm_gateway
@@ -96,12 +99,25 @@ def infer_commands(source: dict, given: dict) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         project = Path(folder) / "project"
         checkout_source(project, source)
-        engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, mukade_path="/opt/mukade/mukade",
+        engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, seconds=300, mukade_path="/opt/mukade/mukade",
                                            data_dir=Path(folder) / "mukade-config")
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
+        calls = []
+
+        def read_units(given, ask, project):
+            def timed(system, schema, text):
+                started = monotonic()
+                answer = ask(system, schema, text)
+                calls.append({"answered": answer is not None, "seconds": round(monotonic() - started, 2)})
+                return answer
+
+            return commands.asked(given, timed, project, workers=1)
+
         with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-            return boxes.run(commands.BOX, given, engine, checked)
+            result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, checked)
+        result["gateway"] = {"profile": llm_gateway.BENCH_PROFILE, "timeout_seconds": engine.seconds, "calls": calls}
+        return result
 
 
 @app.function(
