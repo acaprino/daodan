@@ -184,8 +184,7 @@ step() {
 trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
 JDK=17
-if [ -n "${DAODAN_JAVA:-}" ]; then
-  JAVA_HOME=$(MISE_DATA_DIR=/daodan/state/tools/mise /daodan/state/in/mise where "java@$DAODAN_JAVA") || exit 70
+if [ "${DAODAN_JAVA_EXACT:-}" = 1 ]; then
   JDK=$DAODAN_JDK
 else
   for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
@@ -353,12 +352,17 @@ def script(phase: str, body: str, *, setup: str = "", jdk: int = JDK, root: str 
     when one was installed), the shared head, which works in the build's folder `root` of the copy, the
     preparation's network setup, then `body`."""
     first = (f"# daodan {phase}\nPHASE_OUT={KEPT if phase == 'prepare' else OUT}\nDAODAN_JDK={jdk}\n"
-             + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else "")
-             + (f"DAODAN_JAVA={shlex.quote(java)}\n" if java else ""))
+             + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else ""))
+    selected = ""
+    if java:
+        selected = f"DAODAN_JAVA={shlex.quote(java)}\nDAODAN_JAVA_EXACT=1\n"
+        selected += (f"export JAVA_HOME={preparation.JDK_HOME}\n" if java == "bundled" else (
+            f'JAVA_HOME=$(MISE_DATA_DIR={preparation.T}/mise {preparation.IN}/mise where "java@$DAODAN_JAVA") || exit 70\n'
+            "export JAVA_HOME\n"))
     if phase == "prepare":
-        return f"{first}{preparation.UNPACK_JDK}{setup}{HEAD}{PREPARE}{body}"
+        return f"{first}{preparation.UNPACK_JDK}{setup}{selected}{HEAD}{PREPARE}{body}"
     carry = f'if [ -z "${{DAODAN_OUT:-}}" ] && [ -d {KEPT} ]; then cp -a {KEPT}/. "$OUT"/ || exit 70; fi\n'
-    return f"{first}{preparation.UNPACK_JDK}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
+    return f"{first}{preparation.UNPACK_JDK}{selected}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
 
 
 def toolchains(record: dict) -> list[dict]:

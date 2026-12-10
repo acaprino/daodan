@@ -32,7 +32,7 @@ from daodan.core.dynamic import rust
 from daodan.core.indexers import clang as clang_index
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
-from daodan.core.premap import command_nodes, make as premap_make
+from daodan.core.premap import command_nodes, jvm_files, make as premap_make
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -117,9 +117,10 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
         "" if norm == "." else norm,
     )
     stated = jvm.applying(jvm.for_tool(jvm.toolchains(record), tool), build)
-    runtime_files = (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", "gradle-daemon-jvm.properties")
+    runtime_files = {posixpath.join(build, name)
+                     for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", jvm_files.DAEMON)}
     runtime_jdks = [item for item in stated if item["tool"] == "java"
-                    and posixpath.basename(item["declared_in"].partition("#")[0]) in runtime_files
+                    and item["declared_in"].partition("#")[0] in runtime_files
                     and preparation.EXACT.fullmatch(str(item.get("version") or ""))]
     pinned = max(runtime_jdks, key=lambda item: (jvm.daemon_jdk(item), item["declared_in"].count("/")), default=None)
     return {"root": build, "jdk": pinned or jvm.build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
@@ -406,7 +407,7 @@ def jvm_prepared(root: str, tool: str, build: dict, chain: dict) -> str:
     script = jvm.script(
         "prepare", body, setup="".join(f"{line}\n" for line in chain["lines"]),
         jdk=jdk_major(build), root=root,
-        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "",
+        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled",
     )
     return f"bash -c {shlex.quote(script)}"
 
@@ -423,7 +424,7 @@ printf 'DAODAN-VERSION {number} java %s\\n' "$v"
         f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{version}{line}\n'
     )
     script = jvm.script("execute", body, jdk=jdk_major(build), root=build["root"],
-                        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "")
+                        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled")
     return f"DAODAN_OUT={OUT} bash -c {shlex.quote(script)}"
 
 

@@ -81,7 +81,7 @@ jobs:
 
       - name: Selected modules on Kiri
         if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
-        run: modal run tests/modal_kiri_pytest.py
+        run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'

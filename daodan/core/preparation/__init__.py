@@ -545,12 +545,12 @@ def python_interpreter(env, manager, workdir) -> str:
 LIMIT = 600  # the seconds a folder's lifecycle scripts may take (`rebuild`)
 
 
-def _report(manager: str, mark: str, log: str | None = None) -> str:
+def _report(manager: str, mark: str, log: str | None = None, *, scoped: bool = False) -> str:
     """The shell that prints `DAODAN-<mark>-FAILED manager folder` (`$f`), the error lines of `log` (`LOG`, or its
     last ones), `DAODAN-<mark>-END` on stderr."""
     log = log or LOG
-    return (f"{{ if [ -n \"${{DAODAN_NODE_FAILURE:-}}\" ]; then touch \"$DAODAN_NODE_FAILURE\"; fi;"
-            f" printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
+    flag = 'touch "$DAODAN_NODE_FAILURE"; ' if scoped else ""
+    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
             f" {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
 
 
@@ -559,7 +559,7 @@ def _sq(text: str) -> str:
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
-def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
+def restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
     `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
@@ -572,7 +572,7 @@ def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     failed = f" && ! grep -Eq '{spec['failed']}' {LOG}" if spec.get("failed") else ""
 
     def report(mark: str, log: str | None = None) -> str:
-        return _report(manager, mark, log)
+        return _report(manager, mark, log, scoped=scoped)
 
     attempt = f"( cd \"$f\" && {line} ) > {LOG} 2>&1{failed} || {report('RESTORE')}"
     if spec.get("without"):
@@ -585,7 +585,7 @@ def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     return f"{before}for f in {names}; do {attempt}; done; true"
 
 
-def rebuild(manager: str, folders: list[str]) -> str:
+def rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
     """The shell line that runs, in each of `folders` a Node restore installed without them, the lifecycle scripts
     of its packages with the manager's own command (`npm rebuild`, `pnpm rebuild`, `yarn rebuild`): the
     dependencies' `preinstall`, `install`, `postinstall` and, for npm, the package's own, where a framework generates
@@ -596,7 +596,7 @@ def rebuild(manager: str, folders: list[str]) -> str:
     names = " ".join(_sq(f) for f in folders)
     before = f"{COREPACK_INSTALL}; {COREPACK}; " if spec.get("before") == COREPACK else ""
     return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {LOG} 2>&1"
-            f" || {_report(manager, 'GENERATE')}; done; true")
+            f" || {_report(manager, 'GENERATE', scoped=scoped)}; done; true")
 
 
 # A lockfile's format (`lockfileVersion`, its major) -> the pnpm line that writes it, for a folder that names no pnpm:
@@ -922,13 +922,13 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
         lines = [
             node_runtime.restore(scopes[folder], (
                 (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-                + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, [folder], unlocked)
+                + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, [folder], unlocked, scoped=True)
             )) for manager, folders, unlocked in found for folder in folders
         ]
         if bootstrap:
-            lines += [node_runtime.restore(scopes[folder], restore("lerna", [folder]))
+            lines += [node_runtime.restore(scopes[folder], restore("lerna", [folder], scoped=True))
                       for folder in sorted(bootstrap)]
-        generate = [node_runtime.restore(scopes[folder], rebuild(manager, [folder]), install=False)
+        generate = [node_runtime.restore(scopes[folder], rebuild(manager, [folder], scoped=True), install=False)
                     for manager, folders, _unlocked in generation for folder in folders]
     return {"restores": plan, "lines": lines, "generate": generate, "gaps": gaps,
             "hosts": tuple(dict.fromkeys(host for manager in plan for host in RESTORES[manager]["hosts"])),

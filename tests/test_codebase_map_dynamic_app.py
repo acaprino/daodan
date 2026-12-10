@@ -127,7 +127,7 @@ def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):
     assert "DAODAN_JAVA=17.0.14" in execute and "java@21" not in prepare
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
     for root, node, pnpm, lock, port in [
@@ -168,7 +168,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
 def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     from daodan.core import container_runner, premap, snapshot

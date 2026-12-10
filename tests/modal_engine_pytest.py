@@ -45,6 +45,10 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
     if keep_sandbox and not (command and fetch):
         raise SystemExit("--keep-sandbox needs a benchmark command and a result to fetch")
     mounted = image
+    if smoke.upper() == "MODULE_RUNTIME":
+        for case in ("solid-hackernews", "spring-petclinic"):
+            source = f"examples/{case}/source.json"
+            mounted = mounted.add_local_file(REPO / source, f"{REMOTE}/{source}", copy=True)
     if command:
         for folder in ("benchmarks/box-context", "examples"):
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
