@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus]
+        options: [suite, proof, measure, tests, corpus, report]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -20,6 +20,10 @@ on:
         description: "corpus: check native commands with the configured model, then run reference-matched proposals"
         type: boolean
         default: false
+      corpus_run:
+        description: "report only: GitHub Actions run ID of the corpus to download"
+        type: string
+        default: ""
       tool_downloads:
         description: "corpus only: allow HTTPS to the five documented GitHub and .NET download hosts in Kiri"
         type: boolean
@@ -49,7 +53,7 @@ env:
 
 jobs:
   modal:
-    if: inputs.run != 'corpus'
+    if: inputs.run != 'corpus' && inputs.run != 'report'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -175,21 +179,34 @@ jobs:
 
   corpus-summary:
     needs: corpus
-    if: always() && !cancelled() && inputs.run == 'corpus'
+    if: always() && !cancelled() && (inputs.run == 'corpus' || inputs.run == 'report')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MODAL_TOKEN_ID: ""
+      MODAL_TOKEN_SECRET: ""
+      CORPUS_RUN: ${{ inputs.run == 'report' && inputs.corpus_run || github.run_id }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: kiri-corpus-*
+          github-token: ${{ github.token }}
+          run-id: ${{ env.CORPUS_RUN }}
+          pattern: kiri-corpus-[0-9]*
           path: corpus-shards
           merge-multiple: true
       - name: Check coverage and produce the matrix
         env:
           ONLY: ${{ inputs.only }}
-        run: python3 benchmarks/module-runtime/summarize.py --inputs corpus-shards --out corpus-report --only "$ONLY"
+          MODE: ${{ inputs.run }}
+        run: |
+          args=(--inputs corpus-shards --out corpus-report --only "$ONLY" --run-id "$CORPUS_RUN")
+          if [ "$MODE" = report ]; then args+=(--partial); fi
+          python3 benchmarks/module-runtime/summarize.py "${args[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

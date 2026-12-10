@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from datetime import datetime, timezone
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,7 +14,7 @@ def _cell(value: str | None) -> str:
     return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
 
 
-def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
+def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False) -> dict:
     sources = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
                for path in sorted((root / "examples").glob("*/source.json"))}
     expected = set(only.split(",")) if only else set(sources)
@@ -41,8 +42,9 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
-                states["senza_esito"] += 1
-                writer.writerow([name, source["commit"], "senza_esito"])
+                pending = "in_attesa" if partial else "senza_esito"
+                states[pending] += 1
+                writer.writerow([name, source["commit"], pending] + [""] * 14)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
@@ -102,12 +104,18 @@ def main() -> None:
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--only", default="")
+    parser.add_argument("--partial", action="store_true", help="publish an interim report while shards are running")
+    parser.add_argument("--run-id")
     args = parser.parse_args()
-    result = summary(Path(__file__).resolve().parents[2], args.inputs, args.out, args.only)
+    result = summary(Path(__file__).resolve().parents[2], args.inputs, args.out, args.only, partial=args.partial)
+    if args.partial:
+        result.update(generato_utc=datetime.now(timezone.utc).isoformat(), in_attesa=len(result["mancanti"]))
+    if args.run_id:
+        result["github_run_id"] = args.run_id
     text = json.dumps(result, indent=2, ensure_ascii=False)
     (args.out / "kiri-summary.json").write_text(text + "\n", encoding="utf-8")
     print(text)
-    if result["mancanti"]:
+    if result["mancanti"] and not args.partial:
         raise SystemExit(1)
 
 
