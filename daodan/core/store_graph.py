@@ -130,14 +130,6 @@ def _preflight(store, db, selected, explicit, observations=None):
             rebuild |= row[0] != "excluded"
             continue
         _no_links(path)
-        if snapshot.is_forbidden(path.name, path):
-            if explicit and rel in selected:
-                raise ValueError(f"graph seed is outside the current perimeter: {rel}")
-            excluded = {"status": "excluded", "reason": "outside-current-perimeter", "verified_source": False,
-                        "reference_count": 0, "resolved_count": 0}
-            db.execute("INSERT INTO q_cover VALUES(?,?,0,?)", (rel, "excluded", _pack(excluded)))
-            rebuild |= row[0] != "excluded"
-            continue
         _source_path(rel, root, target, perimeter)
         if entry.get("parser_profile") != snapshot.parser_profile(path, entry.get("language")):
             raise ValueError(f"parser backend changed for {rel}; refresh the manifest")

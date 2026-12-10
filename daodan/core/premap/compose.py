@@ -445,15 +445,15 @@ def facts(found: list[tuple[str, list[str]]], cwd: str, **more) -> list[dict]:
 
 def reader(context):
     """A checkout file's text by its path: the snapshot's, else the file on disk the snapshot leaves out (a script
-    with no suffix), links not followed; None for no file, and for one Daodan never reads (an `.env` file among
-    them), which only the container's copy holds."""
+    with no suffix), links not followed; None for no file, and for an `.env` file, whose values only a
+    container of Daodan's reads."""
     def read(rel: str) -> str | None:
         try:
             if rel in context.inventory.headers:
                 return context.inventory.text(rel)
             path = Path(context.root) / rel
             confinement.reject_link_chain(path)
-            if not path.is_file() or is_forbidden(path.name, path):
+            if not path.is_file() or is_forbidden(path.name):
                 return None
             return path.read_text(encoding="utf-8", errors="replace")
         except (OSError, ValueError):

@@ -134,8 +134,8 @@ def source_lines(root, finding):
     path = (root / file).resolve()
     if not path.is_relative_to(root.resolve()) or not path.is_file():
         return None
-    if secrets.is_forbidden(path.as_posix(), path):
-        return escape(f"Not shown: {path.name} is a credential file.")
+    if secrets.is_forbidden(path.as_posix()):
+        return escape(f"Not shown: {path.name} is an environment file.")
     try:
         lines = secret_mask.masked(path.read_text(encoding="utf-8", errors="replace"), path.name)["text"].splitlines()
     except Gap as gap:

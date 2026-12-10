@@ -177,7 +177,7 @@ class _ConfigReader:
             path.resolve().relative_to(self.root)
         except ValueError:
             return False
-        return self.perimeter.covers(path) and not is_forbidden(path.name, path)
+        return self.perimeter.covers(path) and not is_forbidden(path.name)
 
     def read(self, path: Path) -> dict:
         path = path.resolve()
@@ -422,7 +422,7 @@ class _ImportResolver:
         self.by_norm: dict[str, str] = {}
         self.allowed: set[str] = set()
         for rel in self.files:
-            if is_forbidden(Path(rel).name, root / rel):
+            if is_forbidden(Path(rel).name):
                 continue
             full_path = root / rel
             resolved_rel = full_path.resolve()

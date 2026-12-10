@@ -766,7 +766,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     if project is None:
         return []
     from daodan import secrets
-    from daodan.core import confinement, container
+    from daodan.core import confinement, container, source_files
     base = Path(project)
     if tracked is None:
         try:
@@ -778,7 +778,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     for rel in sorted(tracked):
         if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
-                read = confinement.read_source(base.absolute(), base / rel, secrets.MAX_SCAN_BYTES)
+                read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
             except (OSError, ValueError):
                 continue
             if read is not None:

@@ -58,8 +58,8 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
     live folder is listed. A folder that is not live goes by its name to `skip_dirs` (the tool skips it at every depth),
     or, when a live folder has that name or the tool refuses it as a name (`_refused`), by its path to `ignore`, as does
     every link (never followed; `skipDirs` does not stop the tool opening a link to a file), each path the snapshot leaves
-    out and each file of a live folder whose name `source_files.is_forbidden` forbids or speaks of secrets
-    (`SECRET_NAME_GLOBS`), decided by the name alone, which the tool would open. An `ignore` entry the tool refuses
+    out and each environment file of a live folder (`secrets.is_forbidden`, by the name alone), which the tool would
+    open. An `ignore` entry the tool refuses
     (`_refused`) is left out and is a gap `perimeter_entry_left_out`: the tool enters that folder, and the evidence
     outside the snapshot is dropped afterwards."""
     live = {"."} | {parent.as_posix() for rel in files for parent in PurePosixPath(rel).parents}
@@ -75,7 +75,7 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
             continue
         for name, is_folder, link in listed:
             rel = (PurePosixPath(folder) / name).as_posix()
-            if link or (not is_folder and secrets.should_ignore_by_name(rel)):
+            if link or (not is_folder and secrets.is_forbidden(rel)):
                 ignore.add(rel)
             elif not is_folder:
                 continue
@@ -216,7 +216,7 @@ def _scanner_input(root: Path, copy: Path, expected: dict[str, str | None], excl
 
     remaining = MAX_STACK_COPY_BYTES
     for rel, digest in expected.items():
-        if service_registry._is_excluded(rel, excluded) or secrets.should_ignore_by_name(rel):
+        if service_registry._is_excluded(rel, excluded) or secrets.is_forbidden(rel):
             continue
         path = Path(rel)
         if path.anchor or ".." in path.parts or not path.parts:

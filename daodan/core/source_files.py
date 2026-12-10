@@ -26,7 +26,7 @@ MAX_FILE_BYTES = 20_000_000
 # application config (`.properties`, `.config`) are inventoried as file-level
 # entries: a claim can cite them and a diff notices their edits, with no symbols
 # invented for them. Outbound reads and reviews pass through Secretlint
-# (`secret_mask` / `review_guard`) alongside the name-based `FORBIDDEN_GLOBS`.
+# (`secret_mask` / `review_guard`).
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 
 # Build manifests without an extension of their own. They declare the modules
@@ -57,10 +57,9 @@ PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name befor
 # File-level sources whose explicit module references are read by the stack checker.
 STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
-# Secret and environment file identification lives in one standalone module (`daodan.secrets`).
-# Kept as thin aliases here so existing `source_files` / `snapshot` callers use that single source of truth.
-FORBIDDEN_GLOBS = secrets.FORBIDDEN_PATTERNS
-SECRET_NAME_GLOBS = secrets.SUSPECT_PATTERNS
+# Environment file identification lives in one standalone module (`daodan.secrets`): the only files the walk
+# leaves out for their name (their values are read in a container of Daodan's). A thin alias here, so the
+# `source_files` / `snapshot` callers use that single source of truth.
 is_forbidden = secrets.is_forbidden
 
 
@@ -82,7 +81,7 @@ def iter_walked(target: Path, perimeter: Perimeter | None = None,
             path = directory / name
             if target.is_file() and path != target:
                 continue
-            if is_forbidden(name, path):
+            if is_forbidden(name):
                 if forbidden is not None:
                     forbidden.append(path)
                 continue

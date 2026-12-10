@@ -237,8 +237,8 @@ def _modules(graph: dict) -> list[dict]:
 
 def _tracked(inventory) -> tuple[dict, str | None]:
     """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
-    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never a file Daodan
-    forbids (`daodan.secrets.is_forbidden`), one in a dependency folder, a link, one longer
+    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never an environment
+    file (`daodan.secrets.is_forbidden`), one in a dependency folder, a link, one longer
     than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
     from daodan import secrets
     from daodan.core import source_files
@@ -254,8 +254,7 @@ def _tracked(inventory) -> tuple[dict, str | None]:
             status = os.lstat(path)
         except OSError:
             continue
-        if stat.S_ISREG(status.st_mode) and 0 < status.st_size <= source_files.MAX_FILE_BYTES \
-                and not secrets.is_forbidden(rel, path):
+        if stat.S_ISREG(status.st_mode) and 0 < status.st_size <= source_files.MAX_FILE_BYTES:
             sizes[rel] = status.st_size
     binary, unknown = source_files.git_binary(inventory.root, sorted(sizes))
     return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
