@@ -7,6 +7,7 @@ import type { Advice } from './advice.ts';
 import { CallsResult } from './calls-screen.tsx';
 import { CommandsResult } from './command-list.tsx';
 import { EntriesResult } from './entries-screen.tsx';
+import { modulePhase } from './notices.ts';
 import { currentAction, planSteps } from './plan.ts';
 import type { StepRow } from './plan.ts';
 import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
@@ -26,12 +27,16 @@ const PAGE: Record<string, StepPage | undefined> = {
 // How the step goes, on a page that has room for it: the action under way, and why it failed or could not do something. A page that
 // fills has them in its drawer alone, but for a failure.
 function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[]; fill: boolean }) {
-  const now = currentAction(useModel());
+  const s = useModel();
+  const now = currentAction(s);
+  const phase = row.id === 'run_and_observe' && row.status === 'running' ? modulePhase(s) : undefined;
+  const action = now?.action.step === row.id ? now : null;
   return <>
     {advice.filter(one => one.tone === 'error').map(({ title, text }) => <Note key={title} tone="error" title={title}><Text pre data-selectable="">{text}</Text></Note>)}
-    {!fill && now && now.action.step === row.id && <Column>
-      <Text variant="strong">{now.action.title}</Text>
-      <Progress aria-label="Azione in corso" value={now.total ? Math.round(100 * now.done / now.total) : null} showValue={now.total > 0} />
+    {!fill && (phase || action) && <Column>
+      <Text variant="strong" role={phase ? 'status' : undefined}>{phase || action?.action.title}</Text>
+      <Progress aria-label="Azione in corso" value={!phase && action?.total ? Math.round(100 * action.done / action.total) : null}
+        showValue={!phase && Boolean(action?.total)} />
     </Column>}
     {!fill && advice.filter(one => one.tone === 'warning').map(({ title, text, items }) => <Note key={title} tone="warning" announce={false} title={title} items={items}>{text}</Note>)}
   </>;

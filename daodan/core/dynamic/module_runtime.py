@@ -79,8 +79,15 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
     runs = [run for run in observer.plan(allowed, files, read)["runs"]
             if run.get("argv") and posixpath.normpath(run["root"] or ".") in roots
             and (not jvm_build or run.get("tool") == one["family"])]
-    return [{**run, "argv": [*run["argv"], "test"]}
-            if run.get("tool") == "gradle" and not run.get("declared_in") else run for run in runs]
+    for run in runs:
+        if run.get("declared_in"):
+            continue
+        if run.get("tool") == "gradle":
+            run["argv"] = [*run["argv"], "test"]
+        if run.get("tool") == "maven":
+            # The observer harvests traces from failing tests. Here Maven's exit code decides whether we start.
+            run["argv"] = [word for word in run["argv"] if word != "-Dmaven.test.failure.ignore=true"]
+    return runs
 
 
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path_prefix: str = "") -> list[str]:

@@ -10,6 +10,12 @@ Daodan prepara e verifica ogni modulo scelto in **Analisi → Esecuzione**. I co
 4. Il runner avvia il comando dichiarato e aspetta la disponibilità. Un avvio web selezionato richiede una risposta HTTP con stato inferiore a 500. Un servizio già in ascolto sulla porta dichiarata produce un esito distinto. L’esplorazione usa il processo avviato e il runner lo arresta al termine.
 5. Attività mostra preparazione, installazione, test, avvio ed esito. Gli eventi conservano directory del modulo, fonti e versioni rilevate. I file `prepare.log`, `node-restore.log`, `verify-*.log`, `build-*.log` e `app-*.log` conservano i dettagli pertinenti alla corsa.
 
+## Controllo durante la preparazione
+
+Esecuzione mostra la fase corrente dal vivo. Quando un download richiede accesso a un host, la richiesta di rete esistente mostra l’operazione in attesa. La persona può consentire o negare l’accesso e Kiri prosegue con quella decisione.
+
+Cambiare una toolchain, un servizio o un comando richiede un nuovo piano prima dei test. La nuova preparazione deve usare i volumi compatibili con le nuove scelte e ripetere le verifiche che dipendono da esse.
+
 ## Verifica
 
 - I test del runner coprono due versioni di Node e di pnpm nello stesso repository, la selezione del JDK, l’ordine dei comandi e la propagazione degli esiti al registro.

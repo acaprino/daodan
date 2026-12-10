@@ -207,6 +207,14 @@ def executed(run: dict) -> list[str]:
     return [*run["argv"], *missing]
 
 
+def maven_providers(words: list[str]) -> list[str]:
+    """Fetch Maven test providers in preparation, without running any test JVM."""
+    online = shlex.join(word for word in words if word not in ("-o", "--offline"))
+    return [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
+            f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
+            f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
+
+
 def scripts(run: dict) -> tuple[str, str]:
     """The preparation's body and the execution's, each after `indexers/jvm.py`'s head (`jvm.script`). The
     convention's Gradle run takes the Test tasks the preparation named; a declared command runs its own."""
@@ -229,10 +237,7 @@ def scripts(run: dict) -> tuple[str, str]:
     words = executed(run)
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
         goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
-        online = shlex.join(word for word in goals if word not in ("-o", "--offline"))
-        prepare += [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
-                    f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
-                    f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
+        prepare += maven_providers(goals)
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
         if run["tool"] in ("maven", ANT, SBT) or run.get("declared_in") else [

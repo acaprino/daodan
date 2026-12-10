@@ -126,7 +126,7 @@ export type AppState = {
 export type RunEvent = {
   run?: boolean; event?: string; timestamp?: string; message: string;
   kind?: string; step?: string; analyzer?: string; level?: string; at?: string;
-  data?: { cause?: string; gap?: { detail?: string; remedy?: string }; outputs?: string[]; inputs?: string[] };
+  data?: { cause?: string; gap?: { detail?: string; remedy?: string }; outputs?: string[]; inputs?: string[]; phase?: string };
 };
 export type Cursors = { after: number; pipeline_after: number; pulse_after: number };
 export type EventsFrame = {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accessFeedback, preferredBranch, preparation, repositoryContext, repositorySlug } from '../app/repository.ts';
 import { askReason } from '../app/engine.ts';
-import { buildStatus, linksNote, logItems, mapNotice, passAlert, passWord, serviceLine } from '../app/notices.ts';
+import { buildStatus, linksNote, logItems, mapNotice, modulePhase, passAlert, passWord, serviceLine } from '../app/notices.ts';
 import { statusOf } from '../app/plan.ts';
 import type { RunEvent } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
@@ -13,6 +13,16 @@ const of = (server: object | null, more: object = {}) => ({
   server, serverError: '', events: [], premapError: '', checked: null, checking: false, graph: null, graphLoading: false, ...more,
 }) as unknown as Snapshot;
 const run = (state: string | undefined, events: Partial<RunEvent>[] = [], more: object = {}) => of({ context, job: { state: 'ready' }, run: { pass: { state, reason: null }, ...more } }, { events });
+
+test('execution shows the current Kiri phase and leaves out events from an earlier attempt', () => {
+  const started_at = '2026-12-10T09:00:00Z';
+  const plan = { steps: [{ id: 'run_and_observe', started_at }] };
+  const phase = { kind: 'log', step: 'run_and_observe', analyzer: 'app', data: { phase: 'prepare' } };
+  const old = { ...phase, at: '2026-12-10T08:59:59Z', message: 'Preparazione terminata' };
+  const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'Installazione delle dipendenze in Kiri' };
+  assert.equal(modulePhase(run('running', [old], { plan })), undefined);
+  assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), current.message);
+});
 
 test('a GitHub address is read with or without its scheme, and nothing else is one', () => {
   for (const url of ['https://github.com/demo/shop', ' github.com/demo/shop/ ', 'https://github.com/demo/shop.git']) assert.equal(repositorySlug(url), 'demo/shop');

@@ -294,6 +294,7 @@ def restored(project: Path, planned: dict) -> dict:
     paths: dict[str, str] = {}
     held = None
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in planned["apps"] if "jvm" in one}
+    maven_tests = {one["jvm"]["root"] for one in planned["apps"] if one.get("family") == "maven" and one.get("verify")}
     jvm_chains = [jvm.jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
     for one in planned["apps"]:
         kind, root = one.get("family", "node"), posixpath.normpath(one["root"] or ".")
@@ -389,7 +390,7 @@ def restored(project: Path, planned: dict) -> dict:
         "paths": paths,
         "gaps": [gap for chain in jvm_chains for gap in chain["gaps"]],
         "jvm": [
-            jvm_prepared(root, tool, build, chain)
+            jvm_prepared(root, tool, build, chain, providers=tool == "maven" and root in maven_tests)
             for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
         ],
         "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
@@ -401,9 +402,11 @@ def jdk_major(build: dict) -> int:
     return preparation.jdk_major(build["jdk"]["version"]) if build["jdk"] else jvm.JDK
 
 
-def jvm_prepared(root: str, tool: str, build: dict, chain: dict) -> str:
+def jvm_prepared(root: str, tool: str, build: dict, chain: dict, *, providers: bool = False) -> str:
     """Build the preparation script for one Gradle/Maven project."""
     body = f"{preparation.restore(tool, ['.'])}\nstep compile {COMPILE[tool]}\n"
+    if providers:
+        body += "\n".join(jvm_tests.maven_providers(jvm_tests.MAVEN_TEST)) + "\n"
     script = jvm.script(
         "prepare", body, setup="".join(f"{line}\n" for line in chain["lines"]),
         jdk=jdk_major(build), root=root,
