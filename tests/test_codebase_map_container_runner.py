@@ -103,6 +103,8 @@ def test_one_container_run_per_source_with_its_setup_first_and_its_answers_back(
     first, *rest = call["commands"]
     assert first["phase"] == "prepare" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
     assert [c["argv"] for c in rest] == [["go", "x"], ["go", "x"]]
+    assert first["env"]["TAR_OPTIONS"] == "--no-same-owner"
+    assert all("TAR_OPTIONS" not in c["env"] for c in rest)
     assert rest[0]["env"]["A"] == "1" and rest[0]["env"]["PATH"].startswith(container_runner.T)
     assert call["env"] == container_runner.ENV  # separate lifecycle phases use the same tool paths
     assert call["inputs"]() == {f"{container_runner.IN}/go.tar.gz": Path("/host/go.tar.gz")}
