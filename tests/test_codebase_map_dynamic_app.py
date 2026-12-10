@@ -185,6 +185,18 @@ def test_maven_verification_keeps_failed_tests_visible_in_its_exit_code(tmp_path
     assert "-Dmaven.test.failure.ignore=true" not in selected["argv"]
 
 
+def test_source_starts_use_native_node_requirements_before_docker_image_tags():
+    from daodan.core.preparation import node_runtime
+
+    image = {"tool": "node", "version": "lts-alpine", "declared_in": "Containerfile"}
+    native = {"tool": "node", "version": ">=22", "declared_in": "package.json#engines.node"}
+    child = {"tool": "node", "version": "lts/*", "declared_in": "docs/.nvmrc"}
+    for declarations in ([image, native, child], [child, native, image]):
+        assert node_runtime.toolchains_at(declarations, ".") == [native]
+        assert node_runtime.toolchains_at(declarations, "docs/guide") == [child]
+    assert node_runtime.toolchains_at([image], ".") == [image]
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
@@ -201,6 +213,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
             f"{root}/verify.cjs": (
                 f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
                 f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
+                "require('node:child_process').execFileSync('mise', ['--version']);\n"
                 "require('node:fs').writeFileSync('verified', 'yes');\n"
             ),
             f"{root}/server.cjs": (
@@ -210,7 +223,14 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
         })
         record["starts"].append(start(root, "start", runner="pnpm", port=port))
         record["tests"].append({"root": root, "runner": "node:test", "declared_in": f"{root}/package.json#scripts.test"})
-        record["toolchains"].append({"tool": "node", "version": node, "declared_in": f"{root}/.node-version"})
+        lts = "lts/iron" if root == "legacy" else "lts/*"
+        files[f"{root}/.nvmrc"] = lts
+        files[f"{root}/Dockerfile"] = "FROM node:lts-alpine\n"
+        record["toolchains"].extend([
+            {"tool": "node", "version": node, "declared_in": f"{root}/.node-version"},
+            {"tool": "node", "version": lts, "declared_in": f"{root}/.nvmrc"},
+            {"tool": "node", "version": "lts-alpine", "declared_in": f"{root}/Dockerfile"},
+        ])
         record["units"].append({"root": root, "kind": "npm-package", "name": root})
     project = write(tmp_path / "proj", files)
     planned = app.plan(record, project=project, verify=True)

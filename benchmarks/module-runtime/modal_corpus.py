@@ -14,13 +14,10 @@ REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
 LIMIT = 1800
-IMAGE_HOSTS = ("production.cloudfront.docker.com", "ghcr.io", "registry-1.docker.io", "auth.docker.io")
-TOOL_HOSTS = ("github.com", "codeload.github.com", "objects.githubusercontent.com",
-              "release-assets.githubusercontent.com", "dotnetcli.azureedge.net")
 
 
-def tool_hosts() -> tuple[str, ...]:
-    return TOOL_HOSTS if os.environ.get("KIRI_TOOL_DOWNLOADS") == "1" else ()
+def automatic_approvals() -> bool:
+    return os.environ.get("KIRI_AUTO_APPROVE", "1") == "1"
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
@@ -118,15 +115,22 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     output.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     phase = "checkout"
+    network = []
+
+    def answer(request: dict) -> str:
+        # Kiri's proxy checks the resolved address again before connecting.
+        decision = "no" if request["network"] else "once"
+        network.append({"phase": phase, "host": request["host"], "port": request["port"],
+                        "tool": request.get("tool") or "", "decision": decision})
+        return decision
+
     try:
         manifest = output / "snapshot" / "manifest.sqlite"
         if mode != "resume":
             checkout_source(project, source)
             phase = "snapshot"
             snapshot.read_project(project, manifest)
-        with node_preparation.analysis(), egress.analysis(str(project)):
-            for host in (*IMAGE_HOSTS, *tool_hosts()):
-                egress.respond(host, str(project), "once")
+        with node_preparation.analysis(), egress.analysis(str(project), on_request=answer if automatic_approvals() else None):
             phase = "premap"
             record = premap.load_record(manifest) if mode == "resume" else premap.write(
                 manifest, runner=container_runner.runner(manifest))
@@ -135,7 +139,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 from daodan.core.boxes import commands
                 phase = "discovery_input"
                 graph = modules.sync_with_premap(manifest, record)
-                return {"state": "prepared", "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                return {"state": "prepared", "network_decisions": network, "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                        "declared_toolchains": record.get("toolchains", []),
                         "given": commands.given(manifest, graph=graph, premap_record=record)}
             native = record
             picked, approved, model = None, [], {}
@@ -153,8 +158,9 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
+            "network_decisions": network,
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
-            "starts": native.get("starts", []),
+            "starts": native.get("starts", []), "declared_toolchains": native.get("toolchains", []),
             **({"discovery": model, "selected_proposals": approved} if review else {}),
             "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
@@ -165,7 +171,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         cause = f"{type(error).__name__}: {error}"
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             cause = error.stderr.decode("utf-8", errors="replace").strip()
-        return {"state": "blocked", "phase": phase, "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
+        return {"state": "blocked", "phase": phase, "network_decisions": network, "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
 
 
 def brief(row: dict) -> dict:
@@ -206,8 +212,9 @@ else:
         app.include(command_reader)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
-        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", f"KIRI_TOOL_DOWNLOADS={int(bool(tool_hosts()))}",
-                           "python", "-B", DRIVER,
+        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
+                           f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
+                           *(["DAODAN_ANSWERS=app"] if automatic_approvals() else []), "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
         if review is not None:
             process.stdin.write((json.dumps(review) + "\n").encode())
@@ -238,7 +245,7 @@ else:
             phase = entering("discovery" if combined else "native")
             result = _invoke(box, source, phase)
             if combined and result.get("state") == "prepared":
-                progress = {key: result[key] for key in ("starts", "premap_gaps")}
+                progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains", "network_decisions")}
                 phase = entering("inference")
                 try:
                     task = infer_commands.spawn(source, result["given"])
@@ -256,6 +263,7 @@ else:
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
                 result = _invoke(box, source, phase, {"model": model, "references": references})
+                result["network_decisions"] = progress["network_decisions"] + result.get("network_decisions", [])
             return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
             return {**progress, "state": "blocked", "phase": phase, "cause": f"{type(error).__name__}: {error}"[:1000],
@@ -274,7 +282,8 @@ else:
         build = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
 
         def persist() -> None:
-            data = {"daodan": build, "shard": shard, "shards": shards, "tool_download_hosts": tool_hosts(), "projects": rows}
+            data = {"daodan": build, "shard": shard, "shards": shards,
+                    "automatic_approvals": automatic_approvals(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)

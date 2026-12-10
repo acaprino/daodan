@@ -44,6 +44,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -101,15 +102,23 @@ def within(project: str):
         PROJECT.reset(token)
 
 
+# A trusted analysis can supply the answer synchronously; proxy reader threads share the project registration.
+_ANALYSIS_ANSWERS: dict[str, Callable[[dict], str]] = {}
+
+
 @contextlib.contextmanager
-def analysis(project: str):
+def analysis(project: str, *, on_request: Callable[[dict], str] | None = None):
     """One analysis of the project, all its steps: the requests of the one before are gone when it starts (`begin`),
     its "once" and "no" answers when it ends, however it ends (`end`); its runs ask under the project's name."""
     begin(project)
+    if on_request is not None:
+        _ANALYSIS_ANSWERS[project] = on_request
     try:
         with within(project):
             yield
     finally:
+        if on_request is not None:
+            _ANALYSIS_ANSWERS.pop(project, None)
         end(project)
 
 
@@ -510,6 +519,13 @@ def collect(project: str, refused: list[dict], where: dict | None = None,
                 shared = _read(SESSION_FILE)
                 shared[project] = {**_row(shared, project), "looked": _looked(project) + looked}
                 _write(SESSION_FILE, shared)
+        if responder := _ANALYSIS_ANSWERS.get(project):
+            for row in asks:
+                decision = responder(row)
+                if decision not in ("once", "no"):
+                    raise ValueError("an analysis responder can only answer once or no")
+                respond(row["host"], project, decision)
+            return requests(refused, project, state, session(project), WHERE.get(project) if where is None else where)
     return asks, gaps
 
 

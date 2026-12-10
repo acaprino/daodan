@@ -3,24 +3,29 @@ from __future__ import annotations
 
 import posixpath
 import shlex
+from pathlib import PurePosixPath
 
 from daodan.core import preparation
+from daodan.formats import detection
 
 
 def toolchains_at(stated, root: str) -> list[dict]:
-    """Keep declarations from the nearest directory for each runtime."""
-    nearest: dict[str, tuple[int, list[dict]]] = {}
+    """Prefer the nearest native runtime declaration. A Dockerfile describes its image at that root."""
+    nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
     for item in stated:
         tool = item.get("tool")
         if tool not in ("node", "bun") or not item.get("declared_in"):
             continue
-        directory = preparation._folder(item["declared_in"].partition("#")[0])
+        source = item["declared_in"].partition("#")[0]
+        directory = preparation._folder(source)
         if not preparation._inside(root, directory):
             continue
         depth = 0 if directory == "." else directory.count("/") + 1
-        if tool not in nearest or depth > nearest[tool][0]:
-            nearest[tool] = (depth, [])
-        if depth == nearest[tool][0]:
+        native = detection.linguist_name(PurePosixPath(source)) != ["Dockerfile"]
+        rank = (depth, native)
+        if tool not in nearest or rank > nearest[tool][0]:
+            nearest[tool] = (rank, [])
+        if rank == nearest[tool][0]:
             nearest[tool][1].append(item)
     return [item for _, items in nearest.values() for item in items]
 
@@ -132,7 +137,14 @@ def verify(scope: dict) -> str:
     for requirement in scope.get("declared", ()):
         version = str(requirement.get("version") or "")
         tool = requirement["tool"]
-        if version and not preparation.EXACT.fullmatch(version):
+        # nvm's LTS selectors name a release line. Node itself exposes its LTS codename.
+        alias = version.lower()
+        if tool == "node" and (alias == "lts" or alias.startswith("lts/")):
+            name = "*" if alias == "lts" else alias.removeprefix("lts/")
+            lts = shlex.quote("const lts = process.release.lts; process.exit(typeof lts === 'string' && "
+                              "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)")
+            checks.append(f'{prefix(scope)}node -e {lts} -- {shlex.quote(name)}')
+        elif version and not preparation.EXACT.fullmatch(version):
             checks.append(f'v=$({prefix(scope)}{tool} --version)'
                           f' && {preparation.T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}')
     return " && ".join(checks) or ":"
