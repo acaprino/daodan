@@ -30,7 +30,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
     if len(revisions) > 1:
         raise ValueError("the shards used different Daodan commits")
 
-    states = Counter()
+    states, discovery = Counter(), Counter()
     output.mkdir(parents=True, exist_ok=True)
     with (output / "kiri-corpus.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
@@ -50,7 +50,17 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
             roots = {item["root"] or "." for item in starts}
             model = row.get("discovery") or {}
             model_starts = [one for one in (model.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
-            roots.update(one["root"] or "." for one in model_starts)
+            approved = row.get("selected_proposals") or []
+            roots.update(one["root"] or "." for one in approved)
+            if model:
+                discovery[model["state"]] += 1
+                if not starts and model_starts:
+                    discovery["progetti_con_avvio_solo_llm"] += 1
+                if approved:
+                    discovery["progetti_con_proposta_selezionata"] += 1
+                if any(app["state"] == "ready" and app["declared_in"] == one["declared_in"]
+                       for app in apps for one in approved):
+                    discovery["progetti_con_proposta_avviata"] += 1
             status = (
                 "bloccato" if row["state"] != "ran" else "pronti" if ready and ready == len(roots)
                 else "pronto_in_parte" if ready else "non_avviato" if apps else "avvio_non_supportato" if starts
@@ -75,7 +85,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else ""])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
-            "esiti": dict(sorted(states.items())), "mancanti": sorted(expected - rows.keys())}
+            "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),
+            "mancanti": sorted(expected - rows.keys())}
 
 
 def main() -> None:

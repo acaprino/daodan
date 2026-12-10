@@ -143,7 +143,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 phase = "discovery_input"
                 graph = modules.sync_with_premap(manifest, record)
                 return {"state": "prepared", "given": commands.given(manifest, graph=graph, premap_record=record)}
-            native_starts = record.get("starts", [])
+            native = record
             picked, approved, model = None, [], {}
             if review:
                 model = review["model"]
@@ -154,16 +154,15 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             with egress.asking("app"):
                 result = app.observe(project, planned, output / "apps")
             phase = "tests"
-            suites = _uncovered_tests(project, {**record, "tests": [one for one in record.get("tests", ())
-                                      if one.get("grade") != "proposto"]}, result["apps"], output / "test-only")
+            suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
             with egress.asking("dockerfile-stages"):
                 stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
-            "starts": native_starts,
+            "starts": native.get("starts", []),
             **({"discovery": model, "selected_proposals": approved} if review else {}),
-            "declared_tests": record.get("tests", []),
+            "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
@@ -217,14 +216,17 @@ else:
             sys.path.insert(0, "/repo")
             sys.path.insert(0, "/repo/tests")
             import llm_gateway
-            from daodan.core import boxes
+            from daodan.core import boxes, snapshot
             from daodan.core.boxes import commands
             with tempfile.TemporaryDirectory() as folder:
                 project = Path(folder) / "project"
                 _checkout(project, source)
                 engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, mukade_path="/opt/mukade/mukade",
                                                    data_dir=Path(folder) / "mukade-config")
-                return boxes.run(commands.BOX, given, engine, commands.project(project))
+                manifest = Path(folder) / "snapshot" / "manifest.sqlite"
+                snapshot.read_project(project, manifest)
+                with commands._read(manifest, {}) as (checked, _found, _marks, _why):
+                    return boxes.run(commands.BOX, given, engine, checked)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
@@ -257,6 +259,9 @@ else:
                 references = [{key: one.get(key) for key in ("kind", "root", "argv")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 result = _invoke(box, source, "resume", {"model": model, "references": references})
+                result.setdefault("discovery", model)
+                result.setdefault("selected_proposals", [])
+                result["seconds"] = round(time.monotonic() - started, 1)
             return {**result, "sandbox": box.object_id}
         except Exception as error:
             return {"state": "blocked", "phase": "sandbox", "cause": f"{type(error).__name__}: {error}"[:1000],

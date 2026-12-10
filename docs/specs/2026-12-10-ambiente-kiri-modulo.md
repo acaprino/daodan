@@ -7,7 +7,7 @@ Daodan prepara e verifica ogni modulo scelto in **Analisi → Esecuzione**. I co
 1. Il piano parte dalla directory del comando di avvio selezionato. Mostra tecnologie, fonti dei requisiti di toolchain, gestore delle dipendenze, servizi e test. I comandi di CI, i file del progetto e le scelte confermate alimentano lo stesso piano.
 2. Kiri prepara i runtime e ripristina le dipendenze. I comandi Node ereditano le dichiarazioni dalla directory applicabile più vicina. Una dichiarazione Corepack ha precedenza su una versione installabile in `engines.pnpm` e sul formato noto del lockfile. Il JDK effettivo è scelto per build e usato anche per i suoi test e per l’avvio.
 3. La build dichiarata e le verifiche di funzionamento precedono l’avvio. Il runner registra un esito per ogni comando di test attribuito al modulo, anche quando un altro test fallisce. Un requisito obbligatorio indisponibile o un test irrisolto o fallito interrompe l’avvio del modulo.
-4. Il runner avvia il comando dichiarato e aspetta la disponibilità. Un avvio web selezionato richiede una risposta HTTP con stato inferiore a 500. Un servizio già in ascolto sulla porta dichiarata produce un esito distinto. L’esplorazione usa il processo avviato e il runner lo arresta al termine.
+4. Il runner avvia il comando dichiarato e aspetta la disponibilità. Un avvio web selezionato richiede una risposta HTTP con stato inferiore a 500. In assenza di porta o URL dichiarati, Kiri può verificare l’unica porta TCP locale in ascolto appartenente al gruppo di processi che ha avviato. Un servizio già in ascolto sulla porta dichiarata produce un esito distinto. L’esplorazione usa il processo avviato e il runner lo arresta al termine.
 5. Attività mostra preparazione, installazione, test, avvio ed esito. Gli eventi conservano directory del modulo, fonti e versioni rilevate. I file `prepare.log`, `node-restore.log`, `verify-*.log`, `build-*.log` e `app-*.log` conservano i dettagli pertinenti alla corsa.
 
 ## Controllo durante la preparazione
@@ -34,3 +34,7 @@ Cambiare una toolchain, un servizio o un comando richiede un nuovo piano prima d
 - Il completamento sul corpus richiede corse registrate su più progetti di `examples/`, inclusi un progetto Node/pnpm e uno Java. Per ogni progetto si registrano commit, requisiti, versioni effettive, test, esito di avvio e causa di eventuali lacune.
 
 Un intervallo di Node o Bun viene verificato sul runtime disponibile. Se quest’ultimo è incompatibile, serve una versione installabile dichiarata. Un avvio da immagine con test nativi richiesti rimane sospeso finché Kiri può eseguire quei test nell’immagine prima di avviare il servizio.
+
+Le preparazioni verificate di Go, Cargo, .NET e Python registrano un ripristino fallito nella directory dell’ambiente interessato. Per i moduli Python gestiti con pip, uv sceglie l’interprete nella directory di ripristino leggendo i requisiti del progetto. Il registro conserva la versione effettiva usata per l’avvio.
+
+Un avvio proposto dal box `commands` può completare la porta o la superficie di un comando nativo conservandone i prerequisiti di build. La selezione di un test proposto si applica al comando e alla directory confermati.
