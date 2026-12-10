@@ -899,7 +899,8 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         "autotools": (app("autotools", "at", ["out/app"], auto_build),
                       "autoreconf -fi && mkdir -p /daodan/state/build/at"
                       " && ( cd /daodan/state/build/at && /work/at/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' )"),
-        "make": (app("make", "mk", ["make", "run"]), "./configure"),
+        "make": (app("make", "mk", ["make", "run"]),
+                 "if [ -x ./configure ]; then ./configure; else sh ./configure; fi"),
         "ant": (app("ant", "an", ["ant", "run"]), None),
         "mise": (app("mise", "mi", ["mise", "run", "serve"]), None),
         "just": (app("just", "ju", ["just", "serve"]), None),
