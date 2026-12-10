@@ -8,13 +8,13 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
-## Strumenti ufficiali con un difetto
+## Strumenti ufficiali con un difetto (la regola del proprietario, 2026-12-10)
 
-Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un difetto misurato, Daodan applica una patch locale solo se ricostruirlo costa poco a ogni utente; altrimenti dichiara il buco con la causa. Mai una copia intera del repository dello strumento.
+Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un difetto misurato, la correzione vive in un fork del proprietario (`acaprino/<strumento>`, come `acaprino/stack-analyzer-daodan`): un ramo che parte dal rilascio ufficiale e porta solo la correzione, da cui Daodan prende il sorgente o il rilascio a commit e hash fissati. Mai una patch nel repository di Daodan: una patch poggia su codice che cambia sotto di noi. Dove nemmeno un fork si presta, Daodan dichiara il buco con la causa.
 
-- Ogni patch e ogni buco ha una riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
-- Chi aggiunge una patch o un buco aggiunge la riga e propone la correzione a monte, così la differenza ha una scadenza.
-- Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si passa al rilascio ufficiale e si toglie la patch o il buco, come dice il registro.
+- Ogni fork e ogni buco ha una riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md): che cosa manca, che cosa fa Daodan, la issue o la PR a monte, la data dell'ultimo controllo, quando si toglie.
+- Chi aggiunge un fork o un buco aggiunge la riga e propone la correzione a monte, dal ramo del fork, così la differenza ha una scadenza.
+- Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si torna al rilascio ufficiale e si toglie il fork o il buco, come dice il registro.
 
 ## Principi di lavoro
 
