@@ -790,49 +790,25 @@ def git_project(root: Path, files: dict, tracked: list[str]) -> Path:
     return root
 
 
-def test_the_copy_carries_the_env_files_git_tracks_and_names_each_file_it_withholds(tmp_path):
-    """As the CI's checkout: the `.env` files Git tracks reach the container's copy (`dotenv` names them); a file
-    Daodan never reads that Git does not track, or that is no `.env` file, stays out as a `file_withheld` gap
-    naming it and the rule; what Git ignores is no checkout's, and no gap."""
+def test_the_copy_carries_every_file_of_the_project_and_names_its_env_files(tmp_path):
+    """The owner's rule of 10 December 2026: what is in the project is in the copy, whatever its name (a key, a
+    credentials file, an `.env` Git does not track), and `dotenv` names the `.env` files, whose values the run
+    replaces and masks; what Git ignores is no checkout's, and no gap."""
     project = git_project(tmp_path / "p", {
         ".env": DOTENV, "backend/.env.test": "MODE=test\n", "certs/server.pem": "x\n", ".env.local": "TOKEN=mine\n",
-        ".env.prod": "TOKEN=prod\n", ".gitignore": ".env.prod\n", "app.py": "print(1)\n"},
-        [".env", "backend/.env.test", "certs/server.pem", ".gitignore", "app.py"])
+        ".env.prod": "TOKEN=prod\n", ".gitignore": ".env.prod\n", "app.py": "print(1)\n",
+        "api/service.env": "KEY=one\n", "local.env": "KEY=untracked\n", "src/secrets.rs": "pub fn load() {}\n",
+        ".aws/credentials": "[default]\naws_secret_access_key=x\n", ".kube/config": "apiVersion: v1\n"},
+        [".env", "backend/.env.test", "certs/server.pem", ".gitignore", "app.py", "api/service.env",
+         ".aws/credentials", ".kube/config"])
     digest = container.copy_perimeter(project, tmp_path / "copy.tar")
     with tarfile.open(tmp_path / "copy.tar") as bundle:
         assert {member.name for member in bundle.getmembers() if member.isfile()} == {
-            "work/.env", "work/backend/.env.test", "work/.gitignore", "work/app.py"}
-    assert digest["dotenv"] == [".env", "backend/.env.test"]
-    withheld = {gap["path"]: gap["detail"] for gap in digest["gaps"] if gap["kind"] == "file_withheld"}
-    assert sorted(withheld) == [".env.local", "certs/server.pem"] and len(digest["gaps"]) == 2
-    assert "*.pem" in withheld["certs/server.pem"] and "Git does not track it" in withheld[".env.local"]
-
-
-def test_untracked_star_env_is_withheld_and_tracked_star_env_is_carried(tmp_path):
-    """Under `daodan.secrets`, a tracked `*.env` (`api/service.env`) reaches the copy as a `dotenv` file while an
-    untracked `*.env` (`local.env`) and path-based credential files (`.aws/credentials`, `.kube/config`) are
-    withheld as `file_withheld`."""
-    project = git_project(
-        tmp_path / "p",
-        {
-            "api/service.env": "KEY=one\n",
-            "local.env": "KEY=untracked\n",
-            ".aws/credentials": "[default]\naws_secret_access_key=x\n",
-            ".kube/config": "apiVersion: v1\n",
-            "app.py": "print(1)\n",
-        },
-        ["api/service.env", ".aws/credentials", ".kube/config", "app.py"],
-    )
-    digest = container.copy_perimeter(project, tmp_path / "copy.tar")
-    with tarfile.open(tmp_path / "copy.tar") as bundle:
-        assert {member.name for member in bundle.getmembers() if member.isfile()} == {
-            "work/api/service.env", "work/app.py"}
-    assert digest["dotenv"] == ["api/service.env"]
-    withheld = {gap["path"]: gap["detail"] for gap in digest["gaps"] if gap["kind"] == "file_withheld"}
-    assert sorted(withheld) == [".aws/credentials", ".kube/config", "local.env"]
-    assert "*.env" in withheld["local.env"] and "Git does not track it" in withheld["local.env"]
-    assert ".aws/credentials" in withheld[".aws/credentials"]
-    assert ".kube/config" in withheld[".kube/config"]
+            "work/.env", "work/.env.local", "work/backend/.env.test", "work/certs/server.pem", "work/.gitignore",
+            "work/app.py", "work/api/service.env", "work/local.env", "work/src/secrets.rs", "work/.aws/credentials",
+            "work/.kube/config"}
+    assert digest["dotenv"] == [".env", ".env.local", "api/service.env", "backend/.env.test", "local.env"]
+    assert digest["gaps"] == []
 
 
 def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name(tmp_path):
@@ -1935,8 +1911,8 @@ class PodTest(unittest.TestCase):
 
     def test_tracked_env_files_carry_placeholders_by_default_while_examples_stay_and_services_still_get_values(self):
         """By default (`real_env=False`), tracked non-example env files enter `/work` with `./daodan-dotenv-...`
-        placeholders instead of secret values, published examples stay untouched, `.envrc`/`*.tfvars` are withheld
-        from the copy entirely, and services still receive their interpolated `.env` values."""
+        placeholders instead of secret values, published examples stay untouched, `.envrc`/`*.tfvars` are in
+        the copy as the project holds them, and services still receive their interpolated `.env` values."""
         project = git_project(self.scratch / "default-named", {
             ".env": "# cfg\nSECRET_KEY=changethis\nPOSTGRES_PASSWORD=changethis\nPORT=5432\nDEBUG=true\n",
             ".env-prod": "PROD_TOKEN=prodsecret99\n",
@@ -1951,7 +1927,7 @@ class PodTest(unittest.TestCase):
             "mkdir -p ../daodan/out && cp .env ../daodan/out/seen-env.txt "
             "&& cp .env-prod ../daodan/out/seen-prod.txt && cp .flaskenv ../daodan/out/seen-flask.txt "
             "&& cp .env.example ../daodan/out/seen-example.txt "
-            "&& test ! -e .envrc && test ! -e prod.tfvars"
+            "&& test -e .envrc && test -e prod.tfvars"
         )
         with container.beside([spec], {}) as said:
             result = container.run_in_container(project, ["sh", "-c", script], image="fake/runtime:1",
@@ -1971,8 +1947,6 @@ class PodTest(unittest.TestCase):
         assert (self.out / "out" / "seen-example.txt").read_text(encoding="utf-8") == (
             "PUBLIC_URL=http://localhost:3000\n"
         )
-        withheld = {gap["path"] for gap in result.get("gaps") or () if gap["kind"] == "file_withheld"}
-        assert {".envrc", "prod.tfvars"} <= withheld
         [service] = self.created("daodan-svc-")
         assert "POSTGRES_PASSWORD=changethis" in service
         kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())

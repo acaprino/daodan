@@ -6,12 +6,14 @@ project and the dynamic reviews share. Its guarantees:
 
 1. The project's code runs only in the container, never on the host.
 2. The container gets a copy of the files the snapshot perimeter walks and of those Git
-   tracks, dot directories included, minus the files the snapshot never reads, as a tar
-   through `cp -`; what Git ignores stays out, and a link Git tracks is that link only when
-   it leads inside the project (`copy_perimeter`). The `.env` files Git tracks are in it, as
-   in the CI's checkout: their values are read only in a container of Daodan's
-   (`dotenv_values`) and masked in what the run keeps (`masker`); any other file the snapshot
-   never reads stays out, a `file_withheld` gap. The project is never mounted or written;
+   tracks, dot directories included, as a tar through `cp -`; what Git ignores stays out,
+   and a link Git tracks is that link only when it leads inside the project
+   (`copy_perimeter`). No file is left out for its name or its content (the owner's rule of
+   10 December 2026: what is in the project is in the copy; a secret is masked where a text
+   leaves for a model, `secret_mask`): a module named `secrets.rs`, a test's `*.pem`, an
+   `.npmrc` are what the build reads. The values of its `.env` files are read only in a
+   container of Daodan's (`dotenv_values`) and masked in what the run keeps (`masker`).
+   The project is never mounted or written;
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
 3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
    execution) is on the run's internal network, whose only way out is a proxy that opens
@@ -892,24 +894,11 @@ def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
     return out
 
 
-def _withheld(relative: str, hit: secrets.Classification, mode: int | None) -> dict:
-    """The gap of a file the copy leaves out because Daodan never reads it, with the rule its name or content
-    meets."""
-    rule = (f"its name matches {hit.pattern}" if hit.pattern and hit.kind != "secret_content"
-            else "its name speaks of secrets and it holds a generated value")
-    why = ("Git does not track it, so the CI's checkout has no such file" if mode is None and hit.env
-           else "only the .env files Git tracks reach the copy")
-    return {"kind": "file_withheld", "path": relative,
-            "detail": f"{relative} is a file Daodan never reads ({rule}) and {why}: the copy leaves it out, and what "
-                      "reads it there finds nothing"}
-
-
 def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]], list[tuple[str, Path, str]],
                                     list[dict]]:
     """What the copy of `project` carries (`copy_perimeter`), relative to it: the folders the snapshot perimeter
-    walks (`.` the root), the files `(relative, path, mode)`, the `.env` files Git tracks among them, the links Git
-    tracks inside it `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`, and
-    `file_withheld` for any other file the snapshot never reads."""
+    walks (`.` the root), the files `(relative, path, mode)`, whatever their name, the links Git tracks inside it
+    `(relative, path, target)`, and the gaps of what it leaves out: `link_outside`."""
     modes = tracked(project)
     folders, files = {"."}, dict.fromkeys(modes)
     for directory, names in Perimeter(project).walk():
@@ -938,13 +927,6 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
                 confinement.reject_link(path)
             except confinement.ConfinementError:
                 plain = False
-        hit = secrets.classify(relative, path if plain else None)
-        if hit.forbidden:
-            if plain and mode not in (None, LINK) and hit.env:  # as the CI's checkout holds it
-                kept.append((relative, path, mode))
-            elif plain or path.is_symlink():
-                gaps.append(_withheld(relative, hit, mode))
-            continue
         link = _link(path, sha) if mode == LINK else None
         if link is not None and _within(relative, link):
             links.append((relative, path, link))
@@ -960,13 +942,13 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
 def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None = None,
                    readable: bool = False) -> dict:
     """A tar of what a build may need: under `work/`, the files the snapshot perimeter walks and the files Git
-    tracks (dot directories included), minus the files the snapshot never reads; `inputs` at their own paths.
+    tracks (dot directories included), none left out for its name; `inputs` at their own paths.
 
     What Git ignores stays out. A tracked file keeps the executable bit Git records, also where the disk has none.
     A link Git tracks whose target lies inside the project is that link in the copy, never followed; one whose
     target lies outside stays out, a `link_outside` gap of the returned `gaps`, which the run's result carries.
-    The `.env` files Git tracks are in it, `dotenv` naming them, and `published` the other files Git tracks, where
-    their values may stand (`dotenv_values`); any other file the snapshot never reads is a `file_withheld` gap.
+    `dotenv` names its `.env` files, and `published` the other files Git tracks, where their values may stand
+    (`dotenv_values`).
     """
     walked, files, tracked_links, gaps = carried(project)
     dotenv_files = [relative for relative, path, _ in files if secrets.is_env_file(path.name)]

@@ -31,7 +31,7 @@ Define one verifiable chain of custody for secrets across the entire analysis: q
 
 ## Container environment protection and output masking
 
-1. **Copy perimeter (`container.copy_perimeter`, `carried`):** untracked `.env` files and all key/credential-named files never enter the container (`file_withheld`, or silently skipped when Git-ignored / inside a pruned dot-folder). Git-tracked `.env` files are copied from the working tree only to feed the reader below.
+1. **Copy perimeter (`container.copy_perimeter`, `carried`):** the copy leaves no file out for its name or content (owner's rule, 10 December 2026: what is in the project is in the copy; a secret is masked where a text leaves for a model, `secret_mask`). A module named `secrets.rs`, a test's `*.pem`, an `.npmrc` and every `.env` file the perimeter walks are in it; what Git ignores, or a pruned dot-folder holds untracked, is not. The `.env` files feed the reader below.
 2. **Placeholder rewrite (`dotenv_values`, `_named_copy`, `named()`):**
    - A dedicated reader container (`PROXY_IMAGE`, `--network none`, uid `65532`, no capabilities, 64 MiB, 16 PIDs) parses tracked `.env` files via `RESOLVE`. `dotenv_answer`, `_named_answer`, and `published` fail closed (`RuntimeError`) on non-zero exit or malformed/wrong-type JSON before any project phase starts.
    - For default runs (`real_env=False`) and BuildKit image builds (`_build_image_once`), `_named_copy` rewrites tracked non-example `.env` files in `copy-named.tar` to `./daodan-dotenv-<file_hex>-<name_hex>` placeholders before any project container starts. Empty values, boolean words, numbers of up to 5 digits (`UNMASKED`), comments, and published example files stay as written.

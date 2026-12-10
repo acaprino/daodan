@@ -209,7 +209,6 @@ class FakeEngineTest(unittest.TestCase):
             "data/fixture.csv": "a,b\n1,2\n",
             "ignored.txt": "ignored by git\n",
             "build-out/bundle.js": "built\n",
-            ".env": "TOKEN=abc\n",
             "src/secrets.json": '{"key": "value"}\n',
             "node_modules/lib/index.js": "module.exports = 1;\n",
             ".cache/entry": "cached\n",
@@ -422,20 +421,25 @@ class FakeEngineTest(unittest.TestCase):
                                            out_dir=canonical, engine=self.engine)
 
     # Guarantee 2: only the snapshot perimeter enters the copy.
-    def test_copy_holds_the_perimeter_without_ignored_or_forbidden_files(self):
+    def test_copy_holds_the_perimeter_without_what_git_ignores_and_no_file_is_left_out_for_its_name(self):
         if not self.git:
             self.skipTest("git is needed to ask what Git ignores")
         self.run_operation(["exit", "0"])
         name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = sorted(member.name for member in bundle.getmembers() if member.isfile())
-        self.assertEqual(names, ["work/.gitignore", "work/data/fixture.csv", "work/package.json", "work/src/app.js"])
+        self.assertEqual(names, ["work/.gitignore", "work/data/fixture.csv", "work/package.json", "work/src/app.js",
+                                 "work/src/secrets.json"])
 
-    def test_credential_files_stay_out_of_the_copy_in_every_folder_tracked_or_not(self):
-        written = [".npmrc", "packages/app/.npmrc", ".pypirc", "tools/.netrc"]
+    def test_a_file_named_as_a_secret_is_in_the_copy_in_every_folder_tracked_or_not(self):
+        """The owner's rule of 10 December 2026: what is in the project is in the copy. In the Kiri corpus (run
+        48558041954) the copy left out by name what the build reads: atuin's `secrets.rs`, pocket-id's `secrets.go`,
+        dex's test `*.pem`, the `.npmrc` with `legacy-peer-deps=true` of spring-boot-admin (`npm ci` failed)."""
+        written = [".npmrc", "packages/app/.npmrc", ".pypirc", "tools/.netrc", "src/secrets.rs", "certs/test.pem",
+                   "internal/credentials.go", ".aws/credentials"]
         for name in written:
             (self.project / name).parent.mkdir(parents=True, exist_ok=True)
-            (self.project / name).write_text("//registry.npmjs.org/:_authToken=secret\n", encoding="utf-8")
+            (self.project / name).write_text("legacy-peer-deps=true\n", encoding="utf-8")
         if self.git:
             git = [self.git, "-C", str(self.project)]
             subprocess.run([*git, "add", "-f", *written], check=True, capture_output=True)
@@ -443,14 +447,14 @@ class FakeEngineTest(unittest.TestCase):
         name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = [member.name for member in bundle.getmembers()]
-        for secret in written:
-            self.assertNotIn(f"work/{secret}", names)
+        for one in written:
+            self.assertIn(f"work/{one}", names)
 
     def test_copy_holds_what_git_tracks_in_dot_directories_with_the_mode_git_records(self):
         if not self.git:
             self.skipTest("git is needed to ask what Git tracks")
         written = {".mvn/wrapper/maven-wrapper.properties": "distributionUrl=x\n", ".mvn/jvm.config": "-Xmx1g\n",
-                   "mvnw": "#!/bin/sh\n", ".mvn/cache/entry": "ignored by git\n"}
+                   "mvnw": "#!/bin/sh\n", ".mvn/cache/entry": "ignored by git\n", ".env": "TOKEN=abc\n"}
         for name, text in written.items():
             path = self.project / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -468,9 +472,9 @@ class FakeEngineTest(unittest.TestCase):
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             files = {member.name: member.mode for member in bundle.getmembers() if member.isfile()}
             env_body = bundle.extractfile("work/.env").read().decode("utf-8")
-        self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",  # .env: tracked
+        self.assertEqual(sorted(files), ["work/.env", "work/.gitignore", "work/.mvn/jvm.config",
                                          "work/.mvn/wrapper/maven-wrapper.properties", "work/data/fixture.csv",
-                                         "work/mvnw", "work/package.json", "work/src/app.js"])
+                                         "work/mvnw", "work/package.json", "work/src/app.js", "work/src/secrets.json"])
         self.assertEqual(env_body, f"TOKEN=./daodan-dotenv-{b'.env'.hex()}-{b'TOKEN'.hex()}\n")
         self.assertEqual(files["work/mvnw"], 0o755)
         self.assertEqual(files["work/.mvn/jvm.config"], 0o644)
@@ -509,8 +513,6 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(members["work/docs/advanced/coerce.py"].isfile() and members["work/tests"].isdir())
         self.assertNotIn("work/tests/up.py", members)
         self.assertNotIn("work/tests/root.py", members)
-        self.assertEqual({gap["path"] for gap in result["gaps"] if gap["kind"] == "file_withheld"},
-                         {".env", "src/secrets.json"})  # files Daodan never reads, which Git does not track
         self.assertEqual([(gap["kind"], gap["path"], gap["target"]) for gap in result["gaps"]
                           if gap["kind"] == "link_outside"], [
             ("link_outside", "tests/root.py", "/etc/passwd"), ("link_outside", "tests/up.py", "../../outside.py")])
@@ -1018,10 +1020,10 @@ class FakeEngineTest(unittest.TestCase):
         done = self.run_operation(["exit", "0"], prepare=["exit", "0"])
         self.assertEqual(done["state"], "done")  # a step that succeeds keeps its result, the request stays visible
         self.assertEqual([row["host"] for row in done["asked"]], ["git.example.com"])
-        self.assertEqual([gap["kind"] for gap in done["gaps"] if gap["kind"] != "file_withheld"], ["host_denied"])
+        self.assertEqual([gap["kind"] for gap in done["gaps"]], ["host_denied"])
         self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
         failed = self.run_operation(["exit", "0"], prepare=["exit", "3"])
-        gaps = [gap for gap in failed["gaps"] if gap["kind"] != "file_withheld"]
+        gaps = failed["gaps"]
         self.assertEqual([gap["kind"] for gap in gaps], ["host_denied", "approval_required"])
         self.assertEqual(gaps[1]["hosts"], ["git.example.com"])
         self.assertEqual(len(egress.pending(str(self.project))), 1)  # once, however many runs asked
@@ -1085,8 +1087,7 @@ class FakeEngineTest(unittest.TestCase):
             failed = self.run_operation(["exit", "0"], prepare=["exit", "0"])
         self.assertEqual(failed["state"], "failed")
         self.assertEqual(failed["refused"], [{"host": "git.example.com", "port": "443"}])
-        self.assertEqual([gap["kind"] for gap in failed["gaps"] if gap["kind"] != "file_withheld"],
-                         ["approval_required"])
+        self.assertEqual([gap["kind"] for gap in failed["gaps"]], ["approval_required"])
         self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
         calls = self.calls()
         logs = max(index for index, call in enumerate(calls) if call[0] == "logs")
@@ -1101,7 +1102,7 @@ class FakeEngineTest(unittest.TestCase):
         [proxy] = [call for call in self.created() if "3128" in call]
         self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org", "git.example.com"])
         self.assertEqual(done.get("asked"), [])
-        [gap] = [gap for gap in done["gaps"] if gap["kind"] != "file_withheld"]
+        [gap] = done["gaps"]
         self.assertEqual((gap["kind"], gap["host"], gap["port"]), ("host_denied", "git.example.com", "8443"))
         self.assertIn("port 443 only", gap["detail"])
 
