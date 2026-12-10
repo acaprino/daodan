@@ -332,6 +332,25 @@ def test_preflight_asks_for_the_hosts_nobody_decided_and_names_the_files_that_de
     assert egress.preflight("/work/other", ("github.com",))[0][0]["declared_in"] == []  # declared for another project
 
 
+def test_an_analysis_responder_answers_the_live_proxy_and_preflight_only_for_its_project(shared):
+    seen = []
+
+    def answer(row):
+        seen.append((row["host"], row["port"], row["network"]))
+        return "no" if row["network"] else "once"
+
+    with egress.analysis(PROJECT, on_request=answer):
+        assert egress.preflight(PROJECT, ("download.example.org",)) == ([], [])
+        assert egress.collect(PROJECT, [{"host": "files.example.org", "port": "443"}], waits=True) == ([], [])
+        asked, denied = egress.collect(PROJECT, [{"host": "169.254.169.254", "port": "80"}])
+        assert not asked and denied[0]["kind"] == "host_denied"
+        assert not egress.pending(PROJECT)
+        assert egress.preflight("/work/other", ("files.example.org",))[0]
+    assert seen == [("download.example.org", "443", False), ("files.example.org", "443", False),
+                    ("169.254.169.254", "80", True)]
+    assert egress.preflight(PROJECT, ("files.example.org",))[0]
+
+
 def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_person(monkeypatch):
     """`T1.F.3`: as a PC's firewall, where a person answers (`DAODAN_ANSWERS=app`, set by the app for the analyses it
     starts) a run does not start without its tool's hosts and does not stop either: it waits, with no time limit,

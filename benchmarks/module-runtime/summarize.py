@@ -14,6 +14,31 @@ def _cell(value: str | None) -> str:
     return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
 
 
+def write_network_report(rows: dict, output: Path) -> None:
+    with (output / "kiri-host.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["progetto", "fase", "strumento", "host", "porta", "esito", "moduli_pronti"])
+        for name, row in sorted(rows.items()):
+            ready = sum(app["state"] == "ready" for app in row.get("apps", ()))
+            events = {(one["phase"], one.get("tool") or "", one["host"], str(one["port"]),
+                       "approvato" if one["decision"] == "once" else "isolamento")
+                      for one in row.get("network_decisions", ())}
+            groups = [("premappa", row.get("premap_gaps", ())), ("verifica_moduli", row.get("gaps", ()))]
+            groups.extend(("test", suite.get("gaps", ())) for suite in row.get("test_only", ()))
+            groups.append(("test_immagine", (row.get("stages") or {}).get("gaps", ())))
+            for phase, gaps in groups:
+                for gap in gaps:
+                    if gap.get("kind") == "approval_required":
+                        requests = gap.get("requests") or [{"host": host} for host in gap.get("hosts", ())]
+                        events.update((phase, req.get("tool") or "", req["host"], str(req.get("port") or ""),
+                                       "approvazione_richiesta") for req in requests)
+                    elif gap.get("kind") == "host_denied" and gap.get("host"):
+                        events.add((phase, gap.get("tool") or "", gap["host"], str(gap.get("port") or ""),
+                                    "connessione_rifiutata"))
+            for fields in sorted(events):
+                writer.writerow([name, *(_cell(value) for value in fields), ready])
+
+
 def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False) -> dict:
     sources = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
                for path in sorted((root / "examples").glob("*/source.json"))}
@@ -34,6 +59,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     states, discovery = Counter(), Counter()
     missing_start_gaps, unready_gaps = Counter(), Counter()
     output.mkdir(parents=True, exist_ok=True)
+    write_network_report(rows, output)
     with (output / "kiri-corpus.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",

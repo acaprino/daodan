@@ -24,6 +24,10 @@ on:
         description: "report only: GitHub Actions run ID of the corpus to download"
         type: string
         default: ""
+      approve_network:
+        description: "corpus: automatically answer public network requests for this isolated benchmark"
+        type: boolean
+        default: true
       tool_downloads:
         description: "corpus only: allow HTTPS to the five documented GitHub and .NET download hosts in Kiri"
         type: boolean
@@ -37,7 +41,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}
+  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -162,6 +166,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_TOOL_DOWNLOADS: ${{ inputs.tool_downloads && '1' || '0' }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.corpus-plan.outputs.count }}
