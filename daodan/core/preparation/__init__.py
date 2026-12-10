@@ -381,6 +381,12 @@ NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")  # npm's lockfiles: the
 # the install again where they conflict together
 PIP_FILES = ('r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"; for x in *requirements*.txt'
              ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done')
+def _pip_restore(venv: str) -> str:
+    return (f'{PIP_FILES}; {venv} "{VENVS}/$f"'
+            f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ]'
+            f' && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}')
+
+
 RESTORES = {  # manager -> the files that mark where its build starts, its own restore, what in its output is an
     # error (`error`) or a failure it reports with success (`failed`), the hosts beside the registries
     "gradle": {"marks": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
@@ -441,8 +447,8 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
     # where it is (`pip install -r`), and no workspace names one (uv's and Poetry's members are pyproject projects)
     "pip": {"marks": PYTHON, "family": "python", "alone": ("requirements.txt",), "needs": ["uv"], "before": UV_ENV,
             "error": f"^error|No solution|not found|{UV_CAUSES}", "hosts": (),
-            "line": f'{PIP_FILES}; uv venv -q --python python3 "{VENVS}/$f"'
-                    f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ] && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}',
+            "line": _pip_restore("uv venv -q --python python3"),
+            "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q"),
             "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}'},
     "go": {"marks": ("go.mod",), "nested": True, "needs": ["go"], "error": "go: |go.mod:|error", "hosts": (),
            "line": "go mod download"},  # each module is its own; the toolchain go.mod names comes from its proxy
@@ -549,7 +555,7 @@ def _report(manager: str, mark: str, log: str | None = None, *, scoped: bool = F
     """The shell that prints `DAODAN-<mark>-FAILED manager folder` (`$f`), the error lines of `log` (`LOG`, or its
     last ones), `DAODAN-<mark>-END` on stderr."""
     log = log or LOG
-    flag = 'touch "$DAODAN_NODE_FAILURE"; ' if scoped else ""
+    flag = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scoped else ""
     return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
             f" {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
 
@@ -559,7 +565,7 @@ def _sq(text: str) -> str:
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
-def restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False) -> str:
+def restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False, project_python: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
     `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
@@ -569,6 +575,8 @@ def restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped:
     prints the restore's mark with the error lines of both."""
     spec = RESTORES[manager]
     line = spec["unlocked" if unlocked else "line"]
+    if project_python:
+        line = spec.get("project_line", line)
     failed = f" && ! grep -Eq '{spec['failed']}' {LOG}" if spec.get("failed") else ""
 
     def report(mark: str, log: str | None = None) -> str:

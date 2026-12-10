@@ -100,6 +100,26 @@ def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tm
     assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
+    files, record = {}, {"starts": [], "tests": [], "units": []}
+    for root, version in (("older", "3.11"), ("newer", "3.12")):
+        files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "",
+                      f"{root}/check.py": f"import sys\nassert sys.version.startswith('{version}.')\n"})
+        record["units"].append({"root": root, "kind": "python-project", "name": root})
+        record["starts"].append({**start(root, "start", runner="python"),
+                                 "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]})
+        record["tests"].append({"root": root, "runner": "python", "argv": ["python", "check.py"],
+                                "declared_in": f"{root}/check.py"})
+    project = write(tmp_path / "proj", files)
+    seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    assert [row["root"] for row in seen["apps"]] == ["newer", "older"], seen
+    for row in seen["apps"]:
+        assert row["state"] == "ready" and row["port_source"] == "process", seen
+        assert row["tests"][0]["state"] == "passed", row
+        assert row["versions"]["python"].startswith(files[f"{row['root']}/.python-version"] + ".")
+
+
 def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
     from daodan.core.dynamic.module_runtime import Progress
 
@@ -1132,6 +1152,23 @@ def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_sc
     found = drive(tmp_path, {"server.js": LISTEN.format(port=port, announce="{}")}, limit=6)
     assert found["state"] == "no_address" and found["address"] is None
     assert closed(port)
+
+
+@MODAL
+def test_verified_web_module_uses_its_own_listener_when_no_url_is_declared(tmp_path):
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        found = drive(tmp_path, {"server.js": LISTEN.format(port=0, announce="{}")}, verify_http=True)
+        assert found["state"] == "ready" and found["port_source"] == "process"
+        assert found["port"] != other.getsockname()[1] and closed(found["port"])
+
+
+@MODAL
+def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_path):
+    server = LISTEN.format(port=0, announce="{}") + "http.createServer().listen(0, '127.0.0.1');"
+    found = drive(tmp_path, {"server.js": server}, limit=2, verify_http=True)
+    assert found["state"] == "no_address"
 
 
 @MODAL

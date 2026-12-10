@@ -292,6 +292,7 @@ def restored(project: Path, planned: dict) -> dict:
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
     paths: dict[str, str] = {}
+    checks, interpreters, required = {}, {}, set()
     held = None
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in planned["apps"] if "jvm" in one}
     maven_tests = {one["jvm"]["root"] for one in planned["apps"] if one.get("family") == "maven" and one.get("verify")}
@@ -301,6 +302,9 @@ def restored(project: Path, planned: dict) -> dict:
         if one.get("pilot") == "tauri":
             kind, root = "cargo", crates_root(one) or root
         if kind in OWN:
+            if "verify" in one:
+                required.add((kind, root))
+                checks[one["root"]] = f"test ! -f {preparation.base.failure_marker(kind, root)}"
             restores.setdefault(kind, [])
             if root not in restores[kind]:
                 restores[kind].append(root)
@@ -311,16 +315,35 @@ def restored(project: Path, planned: dict) -> dict:
             if env is None:
                 continue
             python = preparation.python_interpreter(env, held[env], "/work")
+            if "verify" in one:
+                required.add((held[env], env))
+                marker = preparation.base.failure_marker(held[env], env)
+                checks[one["root"]] = f"test ! -f {marker} && test -x {python}"
+                interpreters[one["root"]] = python
             paths[one["root"]] = f'"$(dirname {python})"'
             folders = restores.setdefault(held[env], [])
             if env not in folders:
                 folders.append(env)
                 if packaged(project, env):
+                    mark = (f"touch {preparation.base.failure_marker(held[env], env)}; "
+                            if (held[env], env) in required else "")
                     installs.append(
                         f"uv pip install -q --python {python} --no-deps -e {folder(env)}"
-                        f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                        f" > {preparation.LOG} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                         f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
                     )
+    restore_lines = []
+    for manager, folders in restores.items():
+        if not any((manager, root) in required for root in folders):
+            restore_lines.append(preparation.restore(manager, folders))
+            continue
+        for root in folders:
+            scoped = (manager, root) in required
+            recipe = preparation.restore(manager, [root], scoped=scoped, project_python=scoped)
+            if scoped:
+                marker = preparation.base.failure_marker(manager, root)
+                recipe = f"DAODAN_RESTORE_FAILURE={marker} sh -c {shlex.quote(recipe)}"
+            restore_lines.append(recipe)
     needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
     configured = {}  # a CMake build's top folder -> its configure, in the preparation: FetchContent reaches the registries
     tops = list(dict.fromkeys(posixpath.dirname(one["build"]["declared_in"]) or "." for one in planned["apps"]
@@ -376,11 +399,12 @@ def restored(project: Path, planned: dict) -> dict:
         "files": [*tools["files"], *([rust.RUST_STD] if std else [])],
         "lines": [
             *([f"mkdir -p {preparation.VENVS}"] if venvs else []),
-            *(preparation.restore(manager, folders) for manager, folders in restores.items()),
+            *restore_lines,
             *installs,
         ],
         "hosts": (
             *tools["hosts"],
+            *(preparation.RESTORES["uv"]["hosts"] if any(m == "pip" for m, _ in required) else ()),
             *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]),
             *(
                 host for (root, tool), chain in zip(builds, jvm_chains)
@@ -388,6 +412,8 @@ def restored(project: Path, planned: dict) -> dict:
             ),
         ),
         "paths": paths,
+        "checks": checks,
+        "interpreters": interpreters,
         "gaps": [gap for chain in jvm_chains for gap in chain["gaps"]],
         "jvm": [
             jvm_prepared(root, tool, build, chain, providers=tool == "maven" and root in maven_tests)
@@ -520,8 +546,11 @@ def build_scripts(
         node_env = node_runtime.prefix(scope) if _node_app(one) else ""
         execute.append("s=$(date +%s); c=0")
         verify = "verify" in one
-        if verify and _node_app(one):
-            check = node_runtime.verify(scope)
+        requirements = [own.get("checks", {}).get(one["root"])]
+        if _node_app(one):
+            requirements.append(node_runtime.verify(scope))
+        if verify and any(requirements):
+            check = " && ".join(item for item in requirements if item)
             execute += [
                 f"if ! ( cd {cwd} && {check} ); then",
                 f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
@@ -561,6 +590,9 @@ def build_scripts(
                  if _node_app(one) else [])
                 + ([scope["manager"]] if scope.get("manager") in (*COREPACK, *MISE) else [])
             ))
+            if python := own.get("interpreters", {}).get(one["root"]):
+                execute.append(f"""v=$({python} -I -c 'import platform; print(platform.python_version())')"""
+                               f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"')
             for tool in tools:
                 execute.append(f'( cd {cwd} && v=$({node_env}{tool} --version 2>/dev/null)'
                                f' && printf "DAODAN-VERSION {number} {tool} %s\\n" "$v" )')

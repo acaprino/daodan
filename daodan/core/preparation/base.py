@@ -7,6 +7,7 @@ planned apps are its own (`used`) and the lines that restore them in the prepara
 """
 from __future__ import annotations
 
+import hashlib
 import posixpath
 import shlex
 
@@ -66,3 +67,9 @@ def guarded(name: str, root: str, command: str) -> str:
     goes on."""
     return (f"( cd {folder(root)} && {command} ) > {LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n'"
             f" {shlex.quote(root)}; tail -n 30 {LOG}; echo DAODAN-RESTORE-END; }} >&2")
+
+
+def failure_marker(manager: str, root: str) -> str:
+    """File shared by preparation and verification for one dependency environment."""
+    key = hashlib.sha256(f"{manager}/{root}".encode()).hexdigest()
+    return f"{HOME}/restore-{key}.failed"
