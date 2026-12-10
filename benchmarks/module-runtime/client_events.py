@@ -37,20 +37,13 @@ for app in json.loads(modal("app", "list", "--json")):
         if any(start <= created < start + timedelta(minutes=6) for start in starts):
             clients.append(app["app_id"])
 if len(clients) != len(starts):
-    # The recent-app list can omit finished groups during a long run. Its initializer also
-    # records the same app ID in the GitHub job that launched that exact group.
-    for job in jobs:
-        if job["status"] != "completed" or not re.fullmatch(r"corpus \([0-9]+\)", job["name"]):
-            continue
-        log = subprocess.check_output(
-            ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/jobs/{job['id']}/logs"],
-            text=True, timeout=40,
-        )
-        found = set(re.findall(r"https://modal\.com/apps/[^\s]+?/(ap-[a-zA-Z0-9]+)\b", log))
-        if len(found) != 1:
-            raise SystemExit(f"Cannot identify a single Modal app for {job['name']}")
-        clients.extend(found)
-    clients = list(dict.fromkeys(clients))
+    # Completed job logs contain one initializer URL per group even when the recent-app list expires.
+    completed = set(filter(None, os.environ.get("COMPLETED_APPS", "").split(",")))
+    finished = sum(job["status"] == "completed" and bool(re.fullmatch(r"corpus \([0-9]+\)", job["name"]))
+                   for job in jobs)
+    if len(completed) > finished or not all(re.fullmatch(r"ap-[a-zA-Z0-9]+", ref) for ref in completed):
+        raise SystemExit("Unexpected completed benchmark app references")
+    clients = sorted(set(clients) | completed)
 if len(clients) != len(starts):
     raise SystemExit(f"Found {len(clients)} matching benchmark apps for {len(starts)} started groups")
 
