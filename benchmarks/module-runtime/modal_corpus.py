@@ -27,8 +27,8 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
         raise ValueError(f"unknown examples: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
-    return [(name, source) for index, (name, source) in enumerate(entries.items())
-            if name in names and index % shards == shard]
+    selected = [(name, source) for name, source in entries.items() if name in names]
+    return selected[shard::shards]
 
 
 def _checkout(project: Path, source: dict) -> None:
