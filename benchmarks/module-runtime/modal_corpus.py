@@ -94,38 +94,76 @@ def _logs(folder: Path) -> dict:
     return found
 
 
-def measure(source: dict) -> dict:
+def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
+    """Use the ordinary app selector. The pinned references stand in for a person's selection only
+    when a missing start's folder and complete argv exactly match a command the model identified."""
+    from daodan.core import dynamic
+    from daodan.core.boxes import commands
+
+    record = commands.merged(native, answer)
+    offered = dynamic.offered(None, record)
+    choices = dynamic.preselected(offered)
+    occupied = {choice["root"] for choice in choices}
+    expected = {(one["root"] or ".", tuple(one["argv"])) for one in references
+                if one.get("kind") == "starts" and one.get("argv")}
+    approved = []
+    for option in offered:
+        if option.get("proposed_by") != commands.PROPOSED_BY or option["root"] in occupied:
+            continue
+        if (option["root"], tuple(option["argv"] or ())) in expected:
+            approved.append(option)
+            occupied.add(option["root"])
+    return record, choices + approved, approved
+
+
+def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
     from daodan.core.dynamic import app, runner
 
     project, output = Path("/work/project"), Path("/work/result")
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     phase = "checkout"
     try:
-        _checkout(project, source)
-        phase = "snapshot"
         manifest = output / "snapshot" / "manifest.sqlite"
-        snapshot.read_project(project, manifest)
+        if mode != "resume":
+            _checkout(project, source)
+            phase = "snapshot"
+            snapshot.read_project(project, manifest)
         with node_preparation.analysis(), egress.analysis(str(project)):
             for host in IMAGE_HOSTS:
                 egress.respond(host, str(project), "once")
             phase = "premap"
-            record = premap.write(manifest, runner=container_runner.runner(manifest))
+            record = premap.load_record(manifest) if mode == "resume" else premap.write(
+                manifest, runner=container_runner.runner(manifest))
+            if mode == "discovery":
+                from daodan.core import modules
+                from daodan.core.boxes import commands
+                phase = "discovery_input"
+                graph = modules.sync_with_premap(manifest, record)
+                return {"state": "prepared", "given": commands.given(manifest, graph=graph, premap_record=record)}
+            native_starts = record.get("starts", [])
+            picked, approved, model = None, [], {}
+            if review:
+                model = review["model"]
+                record, picked, approved = _reviewed_starts(record, model, review["references"])
             phase = "planning"
-            planned = app.plan(record, project=project, verify=True)
+            planned = app.plan(record, project=project, verify=True, picked=picked)
             phase = "run"
             with egress.asking("app"):
                 result = app.observe(project, planned, output / "apps")
             phase = "tests"
-            suites = _uncovered_tests(project, record, result["apps"], output / "test-only")
+            suites = _uncovered_tests(project, {**record, "tests": [one for one in record.get("tests", ())
+                                      if one.get("grade") != "proposto"]}, result["apps"], output / "test-only")
             with egress.asking("dockerfile-stages"):
                 stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
-            "starts": record.get("starts", []), "declared_tests": record.get("tests", []),
+            "starts": native_starts,
+            **({"discovery": model, "selected_proposals": approved} if review else {}),
+            "declared_tests": record.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
@@ -143,13 +181,18 @@ def brief(row: dict) -> dict:
     return {"commit": row["commit"], "state": row["state"], "phase": row.get("phase"),
             "cause": row.get("cause"), "modules": len(row.get("modules", ())), "starts": len(row.get("starts", ())),
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
-            "seconds": row.get("seconds")}
+            "seconds": row.get("seconds"),
+            **({"llm": row["discovery"]["state"], "llm_starts": sum(
+                one["kind"] == "starts" for one in (row["discovery"].get("output") or {}).get("commands", [])),
+                "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
 
 
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/module-runtime/modal_corpus.py")
-    print("RESULT " + json.dumps(measure(json.loads(sys.argv[1])), ensure_ascii=False), flush=True)
+    mode = sys.argv[2] if len(sys.argv) > 2 else "native"
+    review = json.load(sys.stdin) if mode == "resume" else None
+    print("RESULT " + json.dumps(measure(json.loads(sys.argv[1]), mode, review), ensure_ascii=False), flush=True)
 else:
     import modal
 
@@ -161,19 +204,59 @@ else:
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-module-corpus", image=image)
 
-    def _case(boxes, source: dict) -> dict:
+    if os.environ.get("KIRI_CORPUS_LLM") == "1":
+        sys.path.insert(0, str(REPO / "tests"))
+        from modal_live_llm import image as inference_image
+
+        @app.function(image=inference_image.env({"KIRI_CORPUS_LLM": "1", "DAODAN_SECRETLINT": "/opt/secretlint"}),
+                      serialized=True, timeout=900, max_containers=4,
+                      secrets=[modal.Secret.from_name("daodan-llm")])
+        def infer(source: dict, given: dict) -> dict:
+            # Only the trusted command reader receives the model credential. Application sandboxes have none.
+            import tempfile
+            sys.path.insert(0, "/repo")
+            sys.path.insert(0, "/repo/tests")
+            import llm_gateway
+            from daodan.core import boxes
+            from daodan.core.boxes import commands
+            with tempfile.TemporaryDirectory() as folder:
+                project = Path(folder) / "project"
+                _checkout(project, source)
+                engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, mukade_path="/opt/mukade/mukade",
+                                                   data_dir=Path(folder) / "mukade-config")
+                return boxes.run(commands.BOX, given, engine, commands.project(project))
+
+    def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
+        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
+                           json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
+        if review is not None:
+            process.stdin.write((json.dumps(review) + "\n").encode())
+            process.stdin.write_eof()
+            process.stdin.drain()
+        output = process.stdout.read()
+        code = process.wait()
+        for line in reversed(output.splitlines()):
+            if line.startswith("RESULT "):
+                return json.loads(line.removeprefix("RESULT "))
+        return {"state": "blocked", "phase": mode, "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
+
+    def _case(boxes, source: dict, name: str) -> dict:
         box = None
         started = time.monotonic()
         try:
-            box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 60)
-            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
-                               json.dumps(source), workdir="/repo", timeout=LIMIT)
-            output = process.stdout.read()
-            code = process.wait()
-            result = next((json.loads(line.removeprefix("RESULT ")) for line in reversed(output.splitlines())
-                           if line.startswith("RESULT ")), None)
-            if result is None:
-                result = {"state": "blocked", "phase": "sandbox", "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
+            combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
+            limit = LIMIT * 2 + 1200 if combined else LIMIT + 60
+            box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
+            result = _invoke(box, source, "discovery" if combined else "native")
+            if combined and result.get("state") == "prepared":
+                try:
+                    model = infer.remote(source, result["given"])
+                except Exception as error:
+                    model = {"state": "failed", "gaps": [{"kind": "inference_failed", "detail": str(error)[:400]}]}
+                catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
+                references = [{key: one.get(key) for key in ("kind", "root", "argv")}
+                              for one in catalog["commands"] if one["kind"] == "starts"]
+                result = _invoke(box, source, "resume", {"model": model, "references": references})
             return {**result, "sandbox": box.object_id}
         except Exception as error:
             return {"state": "blocked", "phase": "sandbox", "cause": f"{type(error).__name__}: {error}"[:1000],
@@ -202,7 +285,7 @@ else:
             return
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
         with ThreadPoolExecutor(max_workers=parallel) as pool:
-            waiting = {pool.submit(_case, boxes, source): (name, source) for name, source in selected}
+            waiting = {pool.submit(_case, boxes, source, name): (name, source) for name, source in selected}
             for done in as_completed(waiting):
                 name, source = waiting[done]
                 rows[name] = {**done.result(), "commit": source["commit"], "repo": source["repo"]}

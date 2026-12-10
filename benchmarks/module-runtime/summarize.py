@@ -35,7 +35,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
     with (output / "kiri-corpus.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",
-                         "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi"])
+                         "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi",
+                         "stato_llm", "avvii_llm", "proposte_avvio_selezionate"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
@@ -47,9 +48,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
             catalog = json.loads((root / "examples" / name / "commands.json").read_text(encoding="utf-8"))
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
+            model = row.get("discovery") or {}
+            model_starts = [one for one in (model.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
+            roots.update(one["root"] or "." for one in model_starts)
             status = (
                 "bloccato" if row["state"] != "ran" else "pronti" if ready and ready == len(roots)
                 else "pronto_in_parte" if ready else "non_avviato" if apps else "avvio_non_supportato" if starts
+                else "avvio_proposto" if model_starts else "rilevamento_llm_incompleto" if model.get("state") == "failed"
                 else "avvio_non_rilevato" if has_catalog_start else "senza_avvio"
             )
             tests = [test for app in apps for test in app.get("tests") or ()]
@@ -67,7 +72,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
             states[status] += 1
             writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
                              len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
-                             row.get("seconds")])
+                             row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
+                             len(row.get("selected_proposals", ())) if model else ""])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             "esiti": dict(sorted(states.items())), "mancanti": sorted(expected - rows.keys())}
 

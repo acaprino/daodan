@@ -13,7 +13,7 @@ const { spawn } = require('node:child_process');
 
 const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
 // What a dev server prints is a log line, which has no grammar: a regular expression reads the local address it says
-// (the only address Daodan uses without a declared port: never a scan).
+// (the process may also publish a listener without printing its address).
 const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -72,6 +72,34 @@ function printedAddress(text) {
   try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
 }
 
+// procfs identifies LISTEN sockets by inode. Match them to descriptors of this process group
+// before probing a single loopback port. A sidecar or a second listener cannot select an address.
+function listenerPort(pid) {
+  if (!pid) return null;
+  const owned = new Set();
+  for (const member of members(pid, entry => entry)) {
+    const dir = `/proc/${member}/fd`;
+    let fds;
+    try { fds = fs.readdirSync(dir); } catch { continue; }
+    for (const fd of fds) {
+      try { owned.add(fs.readlinkSync(`${dir}/${fd}`)); } catch { /* descriptor closed */ }
+    }
+  }
+  const ports = new Set();
+  for (const table of ['tcp', 'tcp6']) {
+    let rows;
+    try { rows = fs.readFileSync(`/proc/net/${table}`, 'utf8'); } catch { continue; }
+    for (const row of rows.trim().split('\n').slice(1)) {
+      const fields = row.trim().split(/\s+/);
+      if (fields[3] !== '0A' || !owned.has(`socket:[${fields[9]}]`)) continue;
+      const [address, port] = fields[1].split(':');
+      if (['00000000', '0100007F', '00000000000000000000000000000000',
+           '00000000000000000000000001000000'].includes(address)) ports.add(parseInt(port, 16));
+    }
+  }
+  return ports.size === 1 ? [...ports][0] : null;
+}
+
 // `{state, address, port}`: ready; exited (before the port answered); not_ready (the port or the printed address
 // never answered); no_address (alive, no declared port, nothing printed).
 async function waitReady(app, declared, limit, requireHttp = false) {
@@ -81,10 +109,13 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     if (app.ended) return { state: 'exited' };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const port = declared || reportedPort;
+    const observed = !declared && !reportedPort && requireHttp && listenerPort(app.child?.pid);
+    const port = declared || reportedPort || observed;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
-      if (await (requireHttp ? httpReady(address) : canConnect(port))) return { state: 'ready', address, port };
+      if (await (requireHttp ? httpReady(address) : canConnect(port))) {
+        return { state: 'ready', address, port, ...(observed ? { port_source: 'process' } : {}) };
+      }
     }
     await sleep(200);
   }

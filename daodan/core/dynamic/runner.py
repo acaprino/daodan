@@ -656,10 +656,14 @@ def outcome(
             f"{command} declares no port and printed no local address in {READY} s, and Daodan "
             f"scans no port: {log_tail}",
         )
+    if state != "ready":
+        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command}: unknown driver state {state!r}")
     entry.update(
         state="ready", address=found.get("address"), port=found.get("port"),
         seconds=found.get("seconds"), stopped=found.get("stopped"),
     )
+    if found.get("port_source"):
+        entry["port_source"] = found["port_source"]
     gaps: list[dict] = []
     left = found.get("left") or []
     if left:

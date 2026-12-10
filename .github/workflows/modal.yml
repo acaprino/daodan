@@ -16,6 +16,10 @@ on:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
         type: string
         default: ""
+      discovery:
+        description: "corpus: check native commands with the configured model, then run reference-matched proposals"
+        type: boolean
+        default: false
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -113,6 +117,7 @@ jobs:
       - name: Run the shard in Modal
         env:
           ONLY: ${{ inputs.only }}
+          KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ inputs.only == '' && '8' || '1' }}
         run: |
