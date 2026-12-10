@@ -496,9 +496,12 @@ def build_scripts(
     ] if mgrs else []
 
     prepare = [
-        "set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *own["setup"],
-        *tc["lines"], *extra_prepare, *runtime.get("lines", ()), "cd /work || exit 70", *restores, *corepack, *own["lines"],
-        *own["jvm"], *windowed_prepare(piloted),
+        "set -u", f'mkdir -p {T}/bin "$HOME"', "echo 'DAODAN-PREPARE toolchains'",
+        *preparation.setup(["node"])["lines"], *own["setup"],
+        *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
+        *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
+        *restores, *corepack, *own["lines"],
+        *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *windowed_prepare(piloted),
     ]
     mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
@@ -530,6 +533,7 @@ def build_scripts(
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
             execute += [
                 'if [ "$c" = 0 ]; then',
+                f"echo 'DAODAN-MODULE {number} build -'",
                 f"( cd {cwd} && {command} ) > {OUT}/build-{number}.log 2>&1; c=$?",
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
                 "fi",

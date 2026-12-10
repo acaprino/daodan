@@ -13,7 +13,6 @@ is terminated.
 """
 from __future__ import annotations
 
-import inspect
 import json
 import shlex
 from pathlib import Path
@@ -54,9 +53,7 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
     boxes = modal.App.lookup("daodan-engine-tests-boxes", create_if_missing=True)
-    vm = ({"runtime": "vm"} if "runtime" in inspect.signature(modal.Sandbox.create).parameters
-          else {"experimental_options": {"vm_runtime": True}})
-    box = modal.Sandbox.create(image=mounted, app=boxes, cpu=4, memory=16384, timeout=3600, **vm)
+    box = modal.Sandbox.create(image=mounted, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
     results = []
     retained = False
     try:

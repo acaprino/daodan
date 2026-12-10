@@ -12,8 +12,13 @@ from daodan.core.preparation.base import folder
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
-MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
+MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
 VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|bun|pnpm|yarn|java) ([A-Za-z0-9._+\-]{1,60})")
+PREPARATION = {
+    b"DAODAN-PREPARE toolchains": ("toolchains", "Installazione delle toolchain in Kiri"),
+    b"DAODAN-PREPARE dependencies": ("dependencies", "Installazione delle dipendenze in Kiri"),
+    b"DAODAN-PREPARE jvm": ("jvm", "Preparazione del JDK e delle dipendenze JVM in Kiri"),
+}
 
 
 def tests(record: dict, one: dict, project: Path | str | None = None) -> list[dict]:
@@ -152,17 +157,23 @@ class Progress:
             if phase in messages:
                 self.report(messages[phase], phase=phase)
             return
-        if phase != "execute":
+        if phase not in ("prepare", "execute"):
             return
         *lines, self.pending = (self.pending + chunk).split(b"\n")
         self.pending = self.pending[-256:]
         for line in lines:
+            if phase == "prepare":
+                if operation := PREPARATION.get(line):
+                    self.report(operation[1], phase=operation[0])
+                continue
             match = MARK.fullmatch(line)
             one = self.apps.get(int(match[1])) if match else None
             if not one:
                 continue
             root = one["root"] or "."
-            if match[2] == b"start":
+            if match[2] == b"build":
+                self.report(f"{root} · Build del modulo in Kiri", phase="build", root=root)
+            elif match[2] == b"start":
                 self.report(f"{root} · Avvio del modulo e verifica della disponibilità", phase="start", root=root)
             elif match[3].isdigit() and (index := int(match[3])) < len(one.get("verify") or ()):
                 path = one["verify"][index]["path"]

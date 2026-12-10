@@ -107,10 +107,11 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
     app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
     progress = Progress([app_info], lambda message, **data: events.append((message, data)))
     progress("prepare", None)
+    progress("prepare", b"actual prepare log\nDAODAN-PREPARE dependencies\n")
     progress("execute", None)
     progress("execute", b"unrelated log\nDAODAN-MODULE 0 te")
     progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
-    assert [data["phase"] for _, data in events] == ["prepare", "execute", "test", "test", "start"]
+    assert [data["phase"] for _, data in events] == ["prepare", "dependencies", "execute", "test", "test", "start"]
     assert all("unrelated log" not in message for message, _ in events)
 
 
@@ -125,6 +126,18 @@ def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):
     prepare, execute = app.scripts(planned, [], app._restored(tmp_path, planned))
     assert "install java@17.0.14" in prepare
     assert "DAODAN_JAVA=17.0.14" in execute and "java@21" not in prepare
+
+
+def test_maven_verification_keeps_failed_tests_visible_in_its_exit_code(tmp_path):
+    from daodan.core.dynamic import jvm, module_runtime
+
+    project = write(tmp_path / "proj", {"pom.xml": "<project/>"})
+    one = {"root": ".", "family": "maven", "jvm": {"root": "."}}
+    run = {"root": ".", "tool": "maven", "runner": "mvn", "argv": jvm.MAVEN_TEST}
+    with mock.patch.object(jvm, "plan", return_value={"runs": [run]}):
+        [selected] = module_runtime.tests({}, one, project)
+    assert selected["argv"][-1] == "test"
+    assert "-Dmaven.test.failure.ignore=true" not in selected["argv"]
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
