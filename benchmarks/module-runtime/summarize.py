@@ -1,0 +1,90 @@
+"""Combine Kiri corpus shards and check coverage against the commits pinned in examples."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from collections import Counter
+from pathlib import Path
+
+
+def _cell(value: str | None) -> str:
+    value = value or ""
+    return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+
+def summary(root: Path, inputs: Path, output: Path, only: str = "") -> dict:
+    sources = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
+               for path in sorted((root / "examples").glob("*/source.json"))}
+    expected = set(only.split(",")) if only else set(sources)
+    if extra := expected - sources.keys():
+        raise ValueError(f"unknown examples: {', '.join(sorted(extra))}")
+    rows, revisions = {}, set()
+    for path in sorted(inputs.glob("kiri-corpus-*.json")):
+        shard = json.loads(path.read_text(encoding="utf-8"))
+        revisions.add(shard["daodan"])
+        for name, row in shard["projects"].items():
+            if name in rows or name not in expected or row["commit"] != sources[name]["commit"]:
+                raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched example {name}")
+            rows[name] = row
+    if len(revisions) > 1:
+        raise ValueError("the shards used different Daodan commits")
+
+    states = Counter()
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "kiri-corpus.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",
+                         "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi"])
+        for name in sorted(expected):
+            source, row = sources[name], rows.get(name)
+            if row is None:
+                states["senza_esito"] += 1
+                writer.writerow([name, source["commit"], "senza_esito"])
+                continue
+            apps, starts = row.get("apps", ()), row.get("starts", ())
+            ready = sum(app["state"] == "ready" for app in apps)
+            catalog = json.loads((root / "examples" / name / "commands.json").read_text(encoding="utf-8"))
+            has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
+            roots = {item["root"] or "." for item in starts}
+            status = (
+                "bloccato" if row["state"] != "ran" else "pronti" if ready and ready == len(roots)
+                else "pronto_in_parte" if ready else "non_avviato" if apps else "avvio_non_supportato" if starts
+                else "avvio_non_rilevato" if has_catalog_start else "senza_avvio"
+            )
+            tests = [test for app in apps for test in app.get("tests") or ()]
+            tests += [test for suite in row.get("test_only", ()) for test in suite.get("runs") or ()]
+            tests += (row.get("stages") or {}).get("runs") or []
+            passed = sum(test.get("state") == "passed" or (test.get("state") == "ran"
+                         and test.get("exit_code") == 0 and not (test.get("failures") or test.get("errors")))
+                         for test in tests)
+            versions = sorted({f"{key} {value}" for app in apps for key, value in (app.get("versions") or {}).items()})
+            gaps = sorted({gap["kind"] for gap in row.get("gaps", ())})
+            cause = row.get("cause") or next((gap.get("detail") for gap in row.get("gaps", ())
+                                             if gap["kind"] in ("app_not_started", "app_port_in_use", "not_ready",
+                                                                "module_test_failed", "module_environment_failed",
+                                                                "port_not_declared", "build_failed")), None)
+            states[status] += 1
+            writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
+                             len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
+                             row.get("seconds")])
+    return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
+            "esiti": dict(sorted(states.items())), "mancanti": sorted(expected - rows.keys())}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", default="")
+    args = parser.parse_args()
+    result = summary(Path(__file__).resolve().parents[2], args.inputs, args.out, args.only)
+    text = json.dumps(result, indent=2, ensure_ascii=False)
+    (args.out / "kiri-summary.json").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    if result["mancanti"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

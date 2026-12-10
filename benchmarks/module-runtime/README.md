@@ -6,7 +6,7 @@ La riga conserva le dichiarazioni rilevate, gli avvii tentati, gli esiti delle s
 
 ## Esecuzione
 
-Il workflow **Modal** in modalità `corpus` suddivide la lista in otto parti. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
+Il workflow **Modal** in modalità `corpus` suddivide la lista in otto parti. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
 
 Per ripetere una parte direttamente su Modal.
 
