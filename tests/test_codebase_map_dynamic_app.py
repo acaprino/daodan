@@ -142,18 +142,17 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
-def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path, monkeypatch):
+def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path):
     """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
     without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
     beside it stays passed."""
     from daodan.core import commands
 
-    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     project = write(tmp_path / "proj", {
         ".python-version": "3.12", "requirements.txt": "",
         "eat.py": "held = []\nwhile True:\n    held.append(b'x' * 2**26)\n",
         "fine.py": "print('fine')\n"})
-    commands.set_memory_gb(str(project.resolve()), 2)
+    commands.set_memory_gb(str(project.resolve()), 2)  # in the VM's own cache: Kiri takes no shared folder under /tmp
     record = {"units": [{"root": ".", "kind": "python-project", "name": "proj"}],
               "starts": [{**start(".", "start", runner="python"),
                           "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}],
