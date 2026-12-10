@@ -145,13 +145,13 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
 def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path):
     """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
     without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
-    beside it stays passed."""
+    beside it stays passed, and it passes only on the CPUs of a CI's runner (the pin of `runner.build_scripts`)."""
     from daodan.core import commands
 
     project = write(tmp_path / "proj", {
         ".python-version": "3.12", "requirements.txt": "",
         "eat.py": "held = []\nwhile True:\n    held.append(b'x' * 2**26)\n",
-        "fine.py": "print('fine')\n"})
+        "fine.py": "import os\nassert len(os.sched_getaffinity(0)) <= 4, os.sched_getaffinity(0)\n"})
     commands.set_memory_gb(str(project.resolve()), 2)  # in the VM's own cache: Kiri takes no shared folder under /tmp
     record = {"units": [{"root": ".", "kind": "python-project", "name": "proj"}],
               "starts": [{**start(".", "start", runner="python"),
@@ -1062,6 +1062,9 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
     assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
+    # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
+    pin = execute.index('taskset -cp "$cpus" $$')
+    assert f"head -n {app.javascript.CPUS} " in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):

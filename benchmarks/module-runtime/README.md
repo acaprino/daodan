@@ -8,6 +8,12 @@ Con `approve_network=true`, quando Kiri apre una richiesta per un host pubblico,
 
 Con `memory_gb` ogni container che costruisce, prova e avvia un progetto riceve quei GB, come quando una persona li imposta prima dell’avvio (`commands.set_memory_gb`); vuoto, resta il limite di Daodan (4 GB). La VM di un progetto ha 16 GB: un valore che supera la memoria libera produce la lacuna del container, con la causa. Il file della corsa riporta il valore in `memory_gb`.
 
+## Le CPU dei moduli
+
+Parametro: le CPU su cui girano build, test e avvii dei moduli. Prima: tutte quelle che la macchina mostra (nella VM della misura circa venti, da «using 19 workers» di una build Next.js). Da provare: le quattro di un runner di CI (`javascript.CPUS`, il pin di `runner.build_scripts`), come già i test sotto il registratore.
+
+Regola, scritta prima della misura: sugli otto progetti che a 4 GB avevano un passo chiuso dal kernel o `rustc` chiuso (chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce), con gli stessi 4 GB, il pin resta se almeno quattro non hanno più un passo chiuso per memoria e nessuno perde un modulo pronto o un test passato rispetto alla misura senza pin (corsa `48639616617` a 12 GB esclusa: lì cambia la memoria). Altrimenti si toglie.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.

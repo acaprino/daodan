@@ -25,6 +25,7 @@ from pathlib import Path
 from daodan.core import preparation
 from daodan.core.preparation.base import OUT, folder
 from daodan.core.preparation import node_runtime
+from daodan.core.dynamic import javascript
 from daodan.core.dynamic import module_runtime
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.indexers import jvm
@@ -429,6 +430,10 @@ def build_scripts(
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
         *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []), *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
+        # Builds, tests and starts run on the CPUs of a CI's runner, as the tests under the recorder do (`javascript.CPUS`):
+        # a tool starts its workers by the CPUs it sees, and on all those of the machine they do not fit in the container's
+        # memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on the twenty CPUs it saw).
+        javascript.pinned(javascript.CPUS), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
     ]
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
