@@ -255,7 +255,7 @@ def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected
     outcome = engine.run({"prompt": "same request", **settings}, lambda kind, **data: notices.append((kind, data)))
     assert outcome["state"] == expected
     assert calls == ["same request"] * len(results)
-    assert sum(kind == "retry" for kind, _ in notices) == int(len(results) == 2 or stop_waiting)
+    assert sum(kind == "retry" for kind, _ in notices) == int(len(results) == 2)
     if results == ["timeout", "timeout"]:
         assert outcome["cause"] == "provider result: timeout"
 
@@ -315,10 +315,12 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
         def run(self, task, say, cancelled):
             nonlocal now
             assert not cancelled()
+            assert task["retry_on_transient"] is True
             if now == 1:
                 now = 10
                 assert cancelled()
                 return {"state": "cancelled", "cause": None}
+            say("retry", cause="http_502", attempt=2, wait_seconds=3)
             now = 1 if cutoff == "during_call" else 10
             return {"state": "done", "text": json.dumps(answer)}
 
@@ -333,6 +335,9 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
         assert [row["argv"] for row in result["output"]["commands"]] == [["demo"]]
         assert "box_commands_dropped" in gaps and "box_engine_failed" not in gaps
         assert [call["answered"] for call in calls] == ([True, False] if cutoff == "during_call" else [True])
+        assert calls[0]["attempts"] == 2 and calls[0]["retry_causes"] == ["http_502"]
+        if cutoff == "during_call":
+            assert calls[1]["attempts"] == 1 and calls[1]["retry_causes"] == []
 
 
 @pytest.mark.live_llm

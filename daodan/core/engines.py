@@ -834,9 +834,9 @@ class MukadeRemote:
                     if cancelled():
                         return _outcome("cancelled")
                     delay = 2 + secrets.randbelow(4)
-                    say("retry", attempt=attempt + 1, cause=cause, wait_seconds=delay)
                     if not _wait_for_remote_retry(delay, cancelled):
                         return _outcome("cancelled")
+                    say("retry", attempt=attempt + 1, cause=cause, wait_seconds=delay)
             except OSError as error:
                 return _outcome("failed", cause=f"mukade failed to start: {error}")
         return _ask_outcome(state, code, payload, stderr, self.seconds, say)

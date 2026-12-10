@@ -9,7 +9,7 @@ from daodan.core.boxes import commands
 
 def read(given, project, engine, commit, *, deadline, clock=monotonic):
     calls = []
-    retries = 0
+    retry_causes = []
     expired = False
 
     def exhausted():
@@ -23,21 +23,21 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
         print("KIRI_LLM_REQUEST " + json.dumps(record), flush=True)
 
     def on_event(kind, **fields):
-        nonlocal retries
         if kind == "retry":
-            retries += 1
+            retry_causes.append(fields["cause"])
             emit("retry", len(calls) + 1, **fields)
 
     def read_units(given, ask, project):
         def timed(system, schema, text):
             if exhausted():
                 return None
-            started, before = clock(), retries
+            started, before = clock(), len(retry_causes)
             number = len(calls) + 1
             emit("start", number)
             answer = ask(system, schema, text)
+            causes = retry_causes[before:]
             outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
-                       "attempts": 1 + retries - before}
+                       "attempts": 1 + len(causes), "retry_causes": causes}
             calls.append(outcome)
             emit("end", number, **outcome)
             return answer
