@@ -415,7 +415,7 @@ def plan(
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
-                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project)
+                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project, choices)
                 planned_entry["technologies"] = sorted({
                     technology for unit in units if unit_root(unit) == norm_root
                     for technology in unit.get("technologies") or ()

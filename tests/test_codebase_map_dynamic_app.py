@@ -87,6 +87,18 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
 
 
+def test_only_the_selected_model_test_gates_the_module_start():
+    from daodan.core import commands
+    proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",
+                "grade": commands.GRADES["assistant"], "declared_in": "commands-box.json#commands.1"}
+    record = {"starts": [start(".", "start")], "tests": [proposal]}
+    choice = {**proposal, "kind": "tests", "source": dynamic.source(proposal)}
+    assert app.plan(record, verify=True)["apps"][0]["verify"] == []
+    assert app.plan(record, choices=[dict(choice, argv=["node", "-v"])], verify=True)["apps"][0]["verify"] == []
+    [suite] = app.plan(record, choices=[choice], verify=True)["apps"][0]["verify"]
+    assert suite["argv"] == ["node", "--test"]
+
+
 def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tmp_path):
     log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n"
     played = Played({}, {"execute.log": log})

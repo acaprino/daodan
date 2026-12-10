@@ -21,15 +21,20 @@ PREPARATION = {
 }
 
 
-def tests(record: dict, one: dict, project: Path | str | None = None) -> list[dict]:
+def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
     """The selected folder's declared suites. Keep the original cwd and argv where the pre-map has them."""
+    from daodan.core import dynamic
     from daodan.core.dynamic import jvm
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
     found = {}
     for test in record.get("tests") or ():
-        if test.get("grade") == GRADES["assistant"] or posixpath.normpath(test.get("root") or ".") != root:
+        if posixpath.normpath(test.get("root") or ".") != root:
+            continue
+        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
+        if test.get("grade") == GRADES["assistant"] and not any(
+                dynamic._same(choice, alternative) for choice in choices or ()):
             continue
         path = test.get("declared_in") or ""
         if test.get("image"):
