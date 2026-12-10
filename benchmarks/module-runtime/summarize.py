@@ -76,7 +76,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
 
-    states, discovery = Counter(), Counter()
+    states, discovery, discovery_errors = Counter(), Counter(), Counter()
     missing_start_gaps, unready_gaps = Counter(), Counter()
     output.mkdir(parents=True, exist_ok=True)
     write_network_report(rows, output)
@@ -107,6 +107,12 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                         ("box_engine_failed", "inference_failed", "box_answer_malformed", "box_prompt_withheld")]
             coverage = model.get("state", "non_eseguito")
             calls = (model.get("gateway") or {}).get("calls")
+            answers = ""
+            if calls is not None:
+                answers = sum(c["answered"] for c in calls)
+                discovery["progetti_con_chiamate_misurate"] += 1
+                discovery["chiamate_llm"] += len(calls)
+                discovery["risposte_llm"] += answers
             retries, recovered = "", ""
             if calls is not None and all("attempts" in c for c in calls):
                 retries = sum(c["attempts"] - 1 for c in calls)
@@ -122,6 +128,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 discovery["progetti_senza_chiamate"] += 1
             errors = sorted({str(g.get("detail") or g["kind"]) if g["kind"] in ("box_engine_failed", "inference_failed")
                              else g["kind"] for g in failures})
+            discovery_errors.update(errors)
             if model:
                 discovery[model["state"]] += 1
                 if not starts and model_starts:
@@ -160,10 +167,11 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
-                             sum(c["answered"] for c in calls) if calls is not None else "", retries, recovered])
+                             answers, retries, recovered])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),
+            **({"progetti_per_errore_llm": dict(discovery_errors.most_common())} if discovery_errors else {}),
             "lacune_premappa_senza_avvio_nativo": dict(missing_start_gaps.most_common()),
             "lacune_con_avvio_selezionato_e_nessun_pronto": dict(unready_gaps.most_common()),
             "mancanti": sorted(expected - rows.keys())}

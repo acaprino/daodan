@@ -53,7 +53,7 @@ def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, 
 def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts_unknown(tmp_path, runs):
     first, _ = runs
     error = {"kind": "box_engine_failed", "detail": "remote request did not finish in time"}
-    model = {"state": "ran", "output": {"commands": []}, "gaps": [error]}
+    model = {"state": "ran", "output": {"commands": []}, "gaps": [error, error]}
     shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery": model},
                   "beta": {"commit": "beta", "state": "ran", "discovery":
                            {**model, "gateway": {"calls": [{"answered": True, "attempts": 2},
@@ -68,6 +68,10 @@ def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts
     assert (old["retry_llm"], old["risposte_dopo_retry"]) == ("", "")
     assert (new["retry_llm"], new["risposte_dopo_retry"]) == ("2", "1")
     assert result["rilevamento_llm"]["risposte_dopo_retry"] == 1
+    assert result["rilevamento_llm"]["progetti_con_chiamate_misurate"] == 1
+    assert result["rilevamento_llm"]["chiamate_llm"] == 2
+    assert result["rilevamento_llm"]["risposte_llm"] == 1
+    assert result["progetti_per_errore_llm"] == {error["detail"]: 2}
 
 
 def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
