@@ -1,0 +1,834 @@
+{
+  "baseline": {
+    "progetti": 238,
+    "progetti_con_pronti": 50,
+    "moduli_pronti": 116,
+    "progetti_con_comando_preso_in_carico_senza_pronti": 133,
+    "avvii_presi_in_carico": 793,
+    "comandi_test": 595,
+    "test_passati": 147,
+    "rilevamenti_falliti": 156,
+    "rilevamenti_parziali": 54,
+    "progetti_per_causa": {
+      "timeout_richiesta_client_o_provider": 186,
+      "timeout_lavoro_modal": 24
+    }
+  },
+  "corpus": {
+    "progetti": 238,
+    "progetti_con_pronti": 51,
+    "moduli_pronti": 117,
+    "progetti_con_comando_preso_in_carico_senza_pronti": 134,
+    "avvii_presi_in_carico": 804,
+    "comandi_test": 597,
+    "test_passati": 148,
+    "rilevamenti_falliti": 76,
+    "rilevamenti_parziali": 36,
+    "progetti_per_causa": {
+      "limite_output": 33,
+      "timeout_richiesta_client_o_provider": 42,
+      "trasporto": 29,
+      "http_502": 7,
+      "timeout_lavoro_modal": 2
+    }
+  },
+  "revisione_matrice": "117b77a442d1b7fa956a5c66ee115adae7333247",
+  "numero_progetti_distinti_verificati": 238,
+  "verifica_preparatore_successiva_alla_matrice": [
+    {
+      "daodan": "6a05dc0a0ad604f3da43a9bcd60f882aea351123",
+      "run": 48632123342,
+      "test_passati": 163,
+      "test_saltati": 4,
+      "prove_vm_passate": 4
+    },
+    {
+      "daodan": "e03a851e0ad1b4052afa2db944e3b71700fdcccd",
+      "run": 48646784664,
+      "test_passati": 166,
+      "test_saltati": 4,
+      "prove_vm_passate": 4
+    }
+  ],
+  "rete": {
+    "approvato": {
+      "righe": 1202,
+      "progetti": 165,
+      "host_distinti": 197,
+      "righe_per_porta": {
+        "443": 1064,
+        "80": 137,
+        "4317": 1
+      }
+    },
+    "connessione_rifiutata": {
+      "righe": 238,
+      "progetti": 37,
+      "host_distinti": 24,
+      "righe_per_porta": {
+        "80": 231,
+        "33763": 1,
+        "35013": 1,
+        "43451": 1,
+        "43911": 1,
+        "4317": 1,
+        "48581": 1,
+        "49239": 1
+      }
+    },
+    "isolamento": {
+      "righe": 13,
+      "progetti": 9,
+      "host_distinti": 5,
+      "righe_per_porta": {
+        "80": 7,
+        "33763": 1,
+        "35013": 1,
+        "43451": 1,
+        "43911": 1,
+        "48581": 1,
+        "49239": 1
+      }
+    }
+  },
+  "differenze_tra_eventi_e_risultati_della_corsa_principale": {
+    "ordine_contatori": [
+      "chiamate_concluse",
+      "risposte_utilizzabili",
+      "retry"
+    ],
+    "progetti": {
+      "auto-dark-mode": {
+        "eventi": [
+          28,
+          28,
+          0
+        ],
+        "restituiti": [
+          14,
+          14,
+          0
+        ]
+      },
+      "files-winui": {
+        "eventi": [
+          30,
+          30,
+          0
+        ],
+        "restituiti": [
+          19,
+          19,
+          0
+        ]
+      },
+      "iced-lib": {
+        "eventi": [
+          77,
+          75,
+          0
+        ],
+        "restituiti": null
+      },
+      "yaak": {
+        "eventi": [
+          74,
+          0,
+          74
+        ],
+        "restituiti": null
+      }
+    },
+    "controlli_esterni_alla_corsa_principale": [
+      "leptos-start-axum",
+      "ora",
+      "rich",
+      "streamlit-uber-pickups"
+    ]
+  },
+  "progetti_con_cause_interessate_dalle_fix_successive": {
+    "errore_ora_ammesso_al_retry": [
+      "apache-answer",
+      "ardalis-cleanarchitecture",
+      "axum",
+      "blueprint",
+      "chakra-ui",
+      "codex-monitor",
+      "docuseal",
+      "elk",
+      "epic-stack",
+      "full-stack-fastapi",
+      "glances",
+      "hono",
+      "ionic-conference",
+      "jhipster-sample",
+      "jjui",
+      "k9s",
+      "kotlinconf",
+      "listmonk",
+      "locust",
+      "mall",
+      "nicegui-fastapi-template",
+      "openfga",
+      "opengist",
+      "peopleinspace",
+      "petclinic-microservices",
+      "pot-desktop",
+      "pyfa",
+      "ratatui-lib",
+      "rn-template-obytes",
+      "robot-shop",
+      "simplenote-electron",
+      "superfile",
+      "transmission",
+      "vaultwarden",
+      "voting-app"
+    ],
+    "scadenza_lavoro_lettore": [
+      "iced-lib",
+      "yaak"
+    ]
+  },
+  "copertura_versioni_osservate": {
+    "bun": {
+      "progetti": 3,
+      "versioni": [
+        "1.3.14",
+        "1.3.2",
+        "1.4.5"
+      ]
+    },
+    "java": {
+      "progetti": 6,
+      "versioni": [
+        "17.0.21"
+      ]
+    },
+    "node": {
+      "progetti": 84,
+      "versioni": [
+        "v16.14.0",
+        "v18.18.0",
+        "v20.19.6",
+        "v20.20.2",
+        "v21.7.3",
+        "v22.12.0",
+        "v22.22.2",
+        "v22.23.4",
+        "v22.23.5",
+        "v22.24.0",
+        "v24.14.1",
+        "v24.15.0",
+        "v24.18.0",
+        "v24.19.0",
+        "v24.22.1",
+        "v24.22.2",
+        "v24.22.3",
+        "v24.24.0",
+        "v26.12.1",
+        "v26.13.0",
+        "v26.13.1",
+        "v26.14.0",
+        "v26.15.0",
+        "v26.3.0",
+        "v26.4.0",
+        "v26.5.0",
+        "v8.16.1"
+      ]
+    },
+    "npm": {
+      "progetti": 84,
+      "versioni": [
+        "10.5.0",
+        "10.8.2",
+        "10.9.0",
+        "10.9.7",
+        "10.9.9",
+        "11.11.0",
+        "11.12.1",
+        "11.16.0",
+        "11.17.0",
+        "11.19.1",
+        "11.20.0",
+        "11.21.3",
+        "12.2.3",
+        "6.4.1",
+        "8.3.1",
+        "9.8.1"
+      ]
+    },
+    "pip": {
+      "progetti": 9,
+      "versioni": [
+        "26.2.1",
+        "26.3",
+        "26.3.1"
+      ]
+    },
+    "pnpm": {
+      "progetti": 34,
+      "versioni": [
+        "10.0.0",
+        "10.12.3",
+        "10.14.0",
+        "10.20.0",
+        "10.26.2",
+        "10.32.1",
+        "10.33.1",
+        "10.34.5",
+        "10.34.8",
+        "10.34.9",
+        "11.0.1",
+        "11.15.1",
+        "11.28.3",
+        "11.28.9",
+        "11.3.0",
+        "11.6.0",
+        "11.9.0",
+        "12.16.1",
+        "12.18.0",
+        "12.20.0",
+        "12.21.0",
+        "12.22.0",
+        "12.25.1",
+        "12.28.0",
+        "12.3.4",
+        "8.15.9",
+        "9.7.0"
+      ]
+    },
+    "python": {
+      "progetti": 20,
+      "versioni": [
+        "3.10.20",
+        "3.11.15",
+        "3.12.3",
+        "3.15.0b3"
+      ]
+    },
+    "yarn": {
+      "progetti": 12,
+      "versioni": [
+        "1.22.22",
+        "4.10.3",
+        "4.12.0",
+        "4.15.0",
+        "4.17.1",
+        "4.18.1"
+      ]
+    }
+  },
+  "confronto_alacritty_atuin": [
+    {
+      "project": "alacritty",
+      "call": 2,
+      "results": [
+        {
+          "effort": "default",
+          "outcome": "unusable",
+          "seconds": 23.28
+        },
+        {
+          "effort": "low",
+          "outcome": "unusable",
+          "seconds": 23.28
+        }
+      ],
+      "commit_progetto": "791efff6d74c66bee390c259e322626ca93aadb6"
+    },
+    {
+      "project": "atuin",
+      "call": 2,
+      "results": [
+        {
+          "effort": "default",
+          "outcome": "unusable",
+          "seconds": 25.22
+        },
+        {
+          "effort": "low",
+          "outcome": "unusable",
+          "seconds": 25.22
+        }
+      ],
+      "commit_progetto": "fd95859eb5caf78850914493641c56f1f7481312"
+    }
+  ],
+  "commit_confronto": "e73ef8ba9f3eea658a5d8c4e783a278056366076",
+  "eventi_corsa_principale": {
+    "github_run_id": "48579102463",
+    "misurato_utc": "2026-12-10T21:03:02.125650+00:00",
+    "gruppi_con_eventi_consultati": 8,
+    "revisioni_con_eventi": 233,
+    "chiamate_iniziate": 2522,
+    "chiamate_concluse": 2522,
+    "risposte_utilizzabili": 1544,
+    "retry": 613,
+    "risposte_utilizzabili_dopo_retry": 1,
+    "lettori_con_risposte_inutilizzabili": 112,
+    "cause_per_lettore": {
+      "length_before_any_answer": 27,
+      "output_token_limit": 33,
+      "length_before_complete_json": 7,
+      "result_unavailable": 2,
+      "http_502": 7,
+      "transport_error": 29,
+      "engine_timeout": 42
+    },
+    "secondi_chiamate_fallite_per_causa_unica_e_tentativi": {
+      "engine_timeout/2": {
+        "n": 538,
+        "min": 22.2,
+        "mediana": 24.2,
+        "max": 27.6
+      },
+      "http_502/1": {
+        "n": 38,
+        "min": 0.3,
+        "mediana": 0.5,
+        "max": 0.5
+      },
+      "output_token_limit/1": {
+        "n": 43,
+        "min": 76.2,
+        "mediana": 115.5,
+        "max": 135.6
+      },
+      "transport_error/1": {
+        "n": 221,
+        "min": 0.2,
+        "mediana": 0.3,
+        "max": 0.5
+      }
+    },
+    "nota": "Le risposte sono conteggiate dopo il controllo JSON. Gli avvii dei moduli sono nel report del corpus."
+  },
+  "iced_prima_eventi_client": {
+    "start": 77,
+    "end": 77,
+    "answered": 75,
+    "answered_after_retry": 0
+  },
+  "iced_riprova": {
+    "progetto": "iced-lib",
+    "commit_progetto": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
+    "daodan": "482325dea49a5eda33a07d1744b6bb3945894b02",
+    "stato_prova": "ran",
+    "stato_llm": "failed",
+    "profilo": "janura-bench",
+    "timeout_secondi": 300,
+    "lacune_llm": {
+      "box_engine_failed": 1
+    },
+    "comandi_con_citazione_accettata": 0,
+    "chiamate": [
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 26.45
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.32
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.25
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.29
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.25
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.29
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.55
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.25
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.29
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.27
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.32
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.28
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.28
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.25
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.31
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.32
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.37
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.33
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.37
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.27
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.27
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.27
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.26
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.3
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.36
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.35
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 24.31
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 22.34
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 25.37
+      },
+      {
+        "answered": false,
+        "attempts": 2,
+        "seconds": 23.35
+      }
+    ],
+    "esiti_app": {
+      "not_started": 55
+    },
+    "esiti_test": {
+      "ran": 1
+    },
+    "lacune_runtime": {
+      "app_not_started": 54,
+      "build_failed": 1
+    }
+  },
+  "openfga_riprova": {
+    "progetto": "openfga",
+    "commit_progetto": "a6d23adba6a686d94d337958816559acb191f4c1",
+    "daodan": "5b84f1ab037ecdad7c84f4370c97aeb1f5ff6af3",
+    "stato_prova": "ran",
+    "stato_llm": "failed",
+    "profilo": "janura-bench",
+    "timeout_secondi": 300,
+    "lacune_llm": {
+      "box_engine_failed": 1
+    },
+    "comandi_con_citazione_accettata": 0,
+    "chiamate": [
+      {
+        "answered": false,
+        "attempts": 2,
+        "retry_causes": [
+          "timeout"
+        ],
+        "seconds": 24.93
+      }
+    ],
+    "esiti_app": {
+      "not_started": 1
+    },
+    "esiti_test": {
+      "failed": 1
+    },
+    "lacune_runtime": {
+      "module_test_failed": 1
+    }
+  }
+}

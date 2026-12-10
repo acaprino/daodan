@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot]
+        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -65,7 +65,7 @@ env:
 
 jobs:
   modal:
-    if: inputs.run != 'corpus' && inputs.run != 'report'
+    if: inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -189,6 +189,49 @@ jobs:
           name: ui-flows-auth-measure
           path: benchmarks/ui-flows-auth/measure.json
           if-no-files-found: warn
+
+  verified-report:
+    if: inputs.run == 'verified-report'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MODAL_TOKEN_ID: ""
+      MODAL_TOKEN_SECRET: ""
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.corpus_run }}
+          name: kiri-corpus-report
+          path: report
+      - name: Verify the pinned corpus before including the separate measurements
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          expected = {p.parent.name: json.loads(p.read_text())["commit"] for p in Path("examples").glob("*/source.json")}
+          report = Path("report")
+          summary = json.loads((report / "kiri-summary.json").read_text())
+          with (report / "kiri-corpus.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(expected) == len(rows) == summary["misurati"] == 238
+          assert len({r["progetto"] for r in rows}) == 238
+          assert {r["progetto"]: r["commit"] for r in rows} == expected
+          assert not any(r["esito"] in {"senza_esito", "in_attesa"} for r in rows)
+          assert summary["daodan"] == "117b77a442d1b7fa956a5c66ee115adae7333247"
+          assert not summary["presenti_in_entrambe_le_corse"]
+          PY
+          cp benchmarks/module-runtime/verification/LEGGIMI.md benchmarks/module-runtime/verification/prove-mirate.json report/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daodan-kiri-238-progetti
+          path: report/
+          if-no-files-found: error
 
   corpus-plan:
     if: inputs.run == 'corpus'
