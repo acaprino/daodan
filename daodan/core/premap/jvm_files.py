@@ -20,9 +20,9 @@ import xml.etree.ElementTree as ET
 
 from daodan.core.build_units import pom_version
 from daodan.core import confinement
+from daodan.core.preparation.jvm import DAEMON, parse_properties as _properties
 
 NAME, VERSION, RANK = "jvm-files", "daodan/premap/v5", "reader"
-DAEMON = "gradle/gradle-daemon-jvm.properties"  # what `updateDaemonJvm` writes: the JDK a Gradle build's daemon runs on
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
 JAVA_PROPERTIES = ("maven.compiler.release", "maven.compiler.source", "maven.compiler.target", "java.version",
@@ -41,18 +41,6 @@ def _placeholder_name(value: str) -> str | None:
     if value.startswith("${") and value.endswith("}") and "}" not in value[2:-1] and len(value) > 3:
         return value[2:-1]
     return None
-
-
-def _unescape_prop(text: str) -> str:
-    out, i = [], 0
-    while i < len(text):
-        if text[i] == "\\" and i + 1 < len(text):
-            out.append(text[i + 1])
-            i += 2
-        else:
-            out.append(text[i])
-            i += 1
-    return "".join(out)
 
 
 def _catalog(text: str) -> dict[str, list[tuple[str, str | None]]]:
@@ -99,19 +87,6 @@ def _uses(accessors: dict[str, list[str]], path: str) -> list[str]:
     parts = path.split(".")
     return next((accessors[".".join(parts[:n])] for n in range(len(parts), 0, -1)
                  if ".".join(parts[:n]) in accessors), [])
-
-
-def _properties(text: str) -> dict:
-    """A Java `.properties` file's keys and values, escapes undone."""
-    out = {}
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line[0] in "#!":
-            continue
-        parts = re.split(r"(?<!\\)\s*[=:]\s*", line, maxsplit=1)
-        if len(parts) == 2:
-            out[parts[0].strip()] = _unescape_prop(parts[1].strip())
-    return out
 
 
 def _line(text: str, needle: str) -> int | None:

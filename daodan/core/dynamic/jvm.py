@@ -207,12 +207,7 @@ def executed(run: dict) -> list[str]:
     return [*run["argv"], *missing]
 
 
-def maven_providers(words: list[str]) -> list[str]:
-    """Fetch Maven test providers in preparation, without running any test JVM."""
-    online = shlex.join(word for word in words if word not in ("-o", "--offline"))
-    return [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
-            f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
-            f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
+maven_providers = preparation.jvm.maven_providers
 
 
 def scripts(run: dict) -> tuple[str, str]:

@@ -662,6 +662,7 @@ def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
             mock.patch.object(jvm, "fetched", lambda url, target, digest, **more: target), \
+            mock.patch.object(preparation.jvm, "fetched", lambda url, target, digest, **more: target), \
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, app.plan(record), tmp_path / "runs")
         inputs = played.given["inputs"]()

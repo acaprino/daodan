@@ -81,8 +81,7 @@ NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript"
 # The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
-IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # git, for
-# a package a manifest takes from a repository (`indexers/clang.py` IMAGE)
+IMAGE = preparation.IMAGE
 WORK, OUT = "/work", "/daodan/out"  # the copy (`container.WORKDIR`), and where the index is brought back from
 CONFIG = f"{preparation.STATE}/scip-typescript/tsconfig.json"  # the generated tsconfig, carried with the copy
 TYPES = f"{preparation.STATE}/scip-typescript/typescript_types.py"  # carried with the copy; installs into `TYPES_DIR`
@@ -525,14 +524,9 @@ def structure(record: dict) -> dict:
 def _prepared(project_dir: Path, roots, refused=(), *, runtime_roots=None, toolchains=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
     lockfile and workspace declarations beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
-    names = ("package.json", "pnpm-workspace.yaml", "lerna.json",
-             *(lock for spec in preparation.RESTORES.values() if spec.get("family") == "node"
-               for lock in spec.get("locks", ())))
-    files = [posixpath.join(root, name) for root in sorted(roots) for name in names
-             if (project_dir / root / name).is_file()]
-    restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",
-                                                                                       errors="replace"), refused,
-                                        runtime_roots=runtime_roots, toolchains=toolchains)
+    restored = preparation.node.prepared_roots(
+        project_dir, roots, refused, runtime_roots=runtime_roots, toolchains=toolchains
+    )
     if runtime_roots is not None:
         return restored  # the dynamic runner uses the project's own linker
     return node_modules(project_dir, restored, "TypeScript's resolver reads no .pnp.cjs")
