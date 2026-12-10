@@ -34,8 +34,8 @@ script under the recorder, preloaded through NODE_OPTIONS so it starts before an
 and thread the script starts, which writes its sites as it runs and at its exit, so a process killed with SIGKILL
 leaves those of its last write; stopped after `LIMIT` seconds by a signal the recorder writes its sites on, with
 TURBO_ENV_MODE=loose (Turborepo's documented setting: its default, strict, passes a task NODE_OPTIONS and not the
-recorder's own variables), on the CPUs and the memory of the runner GitHub hosts for a CI (`CPUS`, `MEMORY`), or
-on fewer where the host has less memory free (`shape`; each run says the shape it ran with). The
+recorder's own variables), on the CPUs and the memory of the runner GitHub hosts for a CI, or on fewer where the host has less memory free
+(`container.shape`, as every container of a project's commands; each run says the shape it ran with). The
 project is not changed. The recorder puts its Babel plugin where the code is
 compiled:
 
@@ -69,6 +69,7 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core import container
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.indexers import typescript  # the image, the unit kinds and the restores of the analyzer of the same languages
@@ -99,21 +100,6 @@ WEB_SERVER = re.compile(r"\bcommand\s*:\s*(['\"`])(?P<command>(?:(?!\1).)*?(?<![
                         r"--project[\s=]+(?P<project>[^\s'\"`]+)(?:(?!\1).)*)\1")
 BABEL = "7.29.7"  # @babel/core on npm: the recorder prints with it the code it records
 MOCKS = ("jest-mock", "sinon", "tinyspy", "@vitest/spy")  # a function of theirs stands for another: no destination
-# The tests run at most as on the runner GitHub hosts for a CI (ubuntu-latest, public repositories: 4 CPUs, 16 GB):
-# a runner starts its workers by the CPUs it sees (Jest: all but one), and a host with less memory free gets as many
-# CPUs as it carries at WORKER each, what one process took under the recorder (tududi's Jest: 4 processes, 9.9 GB).
-CPUS, MEMORY, WORKER = 4, 16 * 2**30, 5 * 2**29
-
-
-def shape(free: int | None) -> tuple[int, int] | None:
-    """`(cpus, memory)` of the runs on a host with `free` bytes of memory free (None: it does not say), None when
-    not even one process fits."""
-    if free is None or free >= MEMORY:
-        return CPUS, MEMORY
-    cpus = min(CPUS, free // WORKER)
-    return (cpus, cpus * WORKER) if cpus else None
-
-
 def pinned(cpus: int) -> str:
     """The line setting `cpus`: the first `cpus` CPUs the container may use, as `taskset -c` takes them, the affinity
     Node counts its parallelism by."""
@@ -262,7 +248,7 @@ def _browser_args(run: dict, read) -> list[str]:
     return args
 
 
-def scripts(planned: dict, restores: list[str], cpus: int = CPUS, *, open_inspector: bool = False,
+def scripts(planned: dict, restores: list[str], cpus: int = container.CPUS, *, open_inspector: bool = False,
             install_bun: bool = True) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and the stated Node's install (`preparation.toolchains`):
     `restores` are the lines of the project's own restore, `cpus` the CPUs each run is pinned to."""
@@ -515,17 +501,16 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""
-    from daodan.core import container
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     free = container.free_memory()
-    fits = shape(free)
+    fits = container.shape(free)
     unrun = list(planned.get("unrun") or ())
     if fits is None:
         return {"state": "gap", "cause": f"{free / 2**30:.1f} GB of memory free; one process of the tests under the "
-                                         f"recorder needs {WORKER / 2**30:.1f} GB", "remedy": "close programs to "
+                                         f"recorder needs {container.WORKER / 2**30:.1f} GB", "remedy": "close programs to "
                                          "free memory", "sites": [], "runs": [], "gaps": unrun}
     cpus, memory = fits
     from daodan.core import node_preparation
@@ -551,7 +536,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
         outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true"}, timeout=len(runs) * (LIMIT + 120),
-        prepare_timeout=3600, memory=memory, engine=engine, inputs=inputs, **shared,
+        prepare_timeout=3600, memory=memory, memory_exact=True, engine=engine, inputs=inputs, **shared,
         keep_root=browser_needed,
         registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(BROWSER_HOSTS if browser_needed else ()),
                                         *restored["hosts"], *chains["hosts"],

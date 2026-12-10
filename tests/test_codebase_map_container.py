@@ -1423,8 +1423,8 @@ class FakeEngineTest(unittest.TestCase):
 
     # Guarantee 3: limits.
     def test_limits_are_passed_and_a_timed_out_container_is_removed(self):
-        result = self.run_operation(["sleep", "30"], timeout=2, memory=512 * 2**20, pids=64, cpus=1.5)
-        self.assertEqual(result["state"], "timeout")
+        result = self.run_operation(["sleep", "30"], timeout=2, memory=512 * 2**20, memory_exact=True, pids=64, cpus=1.5)
+        self.assertEqual((result["state"], result["memory"]), ("timeout", 512 * 2**20))
         [execute] = self.ran()
         name = execute[execute.index("--name") + 1]
         self.assertEqual(execute[execute.index("--memory") + 1], str(512 * 2**20))
@@ -1434,6 +1434,29 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(execute[execute.index("--security-opt") + 1], "no-new-privileges")
         self.assertIn(["kill", name], self.calls())
         self.assertIn(["rm", "-f", name], self.calls())
+
+    def test_a_container_takes_its_memory_from_the_host_as_it_starts_and_never_under_what_its_tool_starts_with(self):
+        """No fixed limit (`container.granted`): a CI runner's 16 GB where the host has them free, else what its free
+        memory carries at one process a CPU, and the tool's own least where that is more; the result says the limit.
+        A host without the least free is the gap that says the memory that is free."""
+        self.assertEqual([container.shape(free and free * 2**30) for free in (64, None, 12, 6, 3, 2)],
+                         [(4, 16 * 2**30), (4, 16 * 2**30), (4, 10 * 2**30), (2, 5 * 2**30), (1, 5 * 2**29), None])
+        limits = []
+        for free, least in ((64, 2), (9, 2), (9, 8), (2, 2)):
+            self.engine_calls = None
+            with mock.patch.object(container, "free_memory", return_value=free * 2**30):
+                result = container.run_in_container(self.project, ["emit", "/out/a.txt", "a"], image="fake/runtime:1",
+                                                    out_dir=self.out, engine=self.engine, memory=least * 2**30)
+            self.assertEqual(result["state"], "done", result)
+            execute = self.ran()[-1]
+            self.assertEqual(execute[execute.index("--memory") + 1], str(result["memory"]))
+            limits.append(result["memory"] / 2**30)
+        self.assertEqual(limits, [16, 7.5, 8, 2])
+        with mock.patch.object(container, "free_memory", return_value=2**30):
+            result = container.run_in_container(self.project, ["emit", "/out/a.txt", "a"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, memory=2 * 2**30)
+        self.assertEqual(result["state"], "gap")
+        self.assertIn("1.0 GB of memory free; the container's limit is 2.0 GB", result["cause"])
 
     def test_a_stalled_artifact_copy_fails_and_releases_the_run(self):
         (self.state / "slow-output").touch()

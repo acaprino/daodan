@@ -424,7 +424,7 @@ def _uncollected(log: str) -> list[dict]:
     return found
 
 
-def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One run's entry and its gaps, from the marks its script printed and its tests' log. The runner's exit code
     says how the tests ended (pytest's: 1 some failed or a module could not be collected, 5 none found, any other
     the run did not start; `timeout`'s 124); a runner the environment does not hold never started them. The
@@ -456,7 +456,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
     elif stop == "killed":
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed after {entry['seconds']} s, as a process is when the "
-                                        f"container's memory limit ({MEMORY // 2**30} GB) is reached: {tail}"))
+                                        f"container's memory limit ({memory / 2**30:g} GB) is reached: {tail}"))
     elif entry["exit_code"] == 5 and not run.get("script"):  # an arbitrary command's codes are its own
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
@@ -550,7 +550,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                          "detail": f"{run['declared_in']} declares pytest and the restored environment does not hold "
                                    f"it: Daodan's {found['brought']} ran the tests"})
         entry, own = _outcome(run, found, _text(back / f"tests-{number}.log"),
-                              len(list(back.glob(f"observed-{number}-*.json"))), result["state"])
+                              len(list(back.glob(f"observed-{number}-*.json"))), result["state"],
+                              result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
     return {"state": "ran", "sites": sites(back), "runs": entries, "gaps": gaps}

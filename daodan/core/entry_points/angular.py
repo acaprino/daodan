@@ -242,7 +242,7 @@ def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> 
     elif result["returncode"] == 124:  # `timeout` ended the command
         cause = f"the type-checker did not end in {seconds} seconds"
     elif result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({MEMORY_GB} GB)")
+        cause = (f"the type-checker was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({frameworks.memory_gb(result, MEMORY_GB)} GB)")
     elif result["returncode"] != 0:
         cause = f"{SCRIPT} --types exited with {result['returncode']}: {_tail(result)}"
     else:

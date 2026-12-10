@@ -352,14 +352,14 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One root's entry and its gaps, from its exit code and its log: CTest says `Test project` when it starts
     and ends with a summary line; before it, the configure's and the build's words."""
     found = SUMMARY.findall(log)
     failed, total = (int(found[-1][1]), int(found[-1][2])) if found else (0, 0)
     entry = {"root": run["root"], "runner": run["runner"], "argv": run["argv"], "state": "not_started",
              "tests": {"passed": total - failed, "failed": failed}}
-    stop = callgrind.stopped(entry, code, LIMIT, MEMORY)
+    stop = callgrind.stopped(entry, code, LIMIT, memory)
     command = f"{' '.join(run['argv'])} in {run['root']}"
     tail = " | ".join(line.strip() for line in log.strip().splitlines()
                       if line.strip() and not line.startswith(NOISE))[-600:]
@@ -494,7 +494,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     entries = []
     for number, run in enumerate(runs):
         entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", MEMORY))
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)

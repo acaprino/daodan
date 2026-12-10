@@ -526,7 +526,7 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, suites: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
     """One build's entry (`root`, `runner`, how its tests ended as `dynamic.TESTS` says) and its gaps, from the
     tests' exit code, their log and the counts of the JUnit XML reports this run wrote (Gradle's and Surefire's
     are of one format)."""
@@ -568,7 +568,7 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     elif stop == "killed":  # the container's memory limit, or `timeout`'s KILL of a build that outlived its TERM
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed before its end, at the container's memory limit "
-                                        f"({MEMORY // 2**30} GB) or {LIMIT} s: what ran until then is observed: "
+                                        f"({memory / 2**30:g} GB) or {LIMIT} s: what ran until then is observed: "
                                         f"{tail}"))
     elif not tests and not (run.get("script") and exit_code == 0):  # a script's reports are its own
         entry["state"] = "no_tests" if exit_code == 0 else "not_started"
@@ -659,7 +659,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         if run["tool"] == "gradle" and not run.get("declared_in"):  # the Test tasks the preparation named
             run = {**run, "argv": [*run["argv"], *sorted(set(_text(back / "test-tasks.txt").split()))]}
         entry, own = _outcome(run, _text(back / "tests.code"), _text(back / "tests.log"), _text(back / "suites.txt"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", MEMORY))
         observed = read(back / "calls")
         entry["jvms"] = observed["jvms"]
         attempt["entry"] = entry

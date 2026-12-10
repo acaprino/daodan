@@ -386,7 +386,7 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dict]]:
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = csharp.MIN_FREE) -> tuple[dict, list[dict]]:
     """One project's entry (`root`, `runner`, how its tests ended as `dynamic.TESTS` says) and its gaps, from the
     tests' exit code and the summary `dotnet test` printed (Microsoft.Testing.Platform's or VSTest's)."""
     counts = collections.Counter()
@@ -414,7 +414,7 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
     elif stop == "killed":
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed before its end, at the container's memory limit "
-                                        f"({csharp.MIN_FREE // 2**30} GB) or {LIMIT} s: what ran until then is "
+                                        f"({memory / 2**30:g} GB) or {LIMIT} s: what ran until then is "
                                         f"observed: {tail}"))
     elif not tests:
         entry["state"] = "no_tests" if exit_code in (0, 8) else "not_started"  # 8: the platform ran zero tests
@@ -476,7 +476,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                          f"build: {' | '.join(line.strip() for line in tail)[-600:] or 'the preparation ended first'}"})
             continue
         entry, own = _outcome(run, _text(back / f"tests-{number}.code"), _text(back / f"tests-{number}.log"),
-                              result["state"])
+                              result["state"],
+                              result.get("memory", csharp.MIN_FREE))
         entries.append(entry)
         gaps += own
     rewrite = steps.get("rewrite") or {}

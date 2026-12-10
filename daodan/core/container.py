@@ -2166,6 +2166,40 @@ def tool_phase(engine: Engine, image: str, tools: dict, network: str, env: dict[
                  paused=paused)
 
 
+# No container has a fixed memory: each takes what the host gives as it starts. A project's commands are written for the
+# runner GitHub hosts for a CI (ubuntu-latest, public repositories: 4 CPUs, 16 GB), and a tool starts its workers by the
+# CPUs it sees (Jest: all but one): a host with less memory free gets as many CPUs as it carries at WORKER each, what
+# one process took under the JavaScript recorder (tududi's Jest: 4 processes, 9.9 GB).
+CPUS, MEMORY, WORKER = 4, 16 * 2**30, 5 * 2**29
+LEAST, BUILD_LEAST = 2 * 2**30, 4 * 2**30  # what a run and an image's build start with, where their tool says no more
+
+
+def shape(free: int | None) -> tuple[int, int] | None:
+    """`(cpus, memory)` of a container on a host with `free` bytes of memory free (None: it does not say), None when
+    not even one process fits."""
+    if free is None or free >= MEMORY:
+        return CPUS, MEMORY
+    cpus = min(CPUS, free // WORKER)
+    return (cpus, cpus * WORKER) if cpus else None
+
+
+def granted(least: int) -> int:
+    """The memory limit of a container that starts now: what the host gives (`shape` of its free memory), and never
+    under `least`, what its tool starts with. Where the host has not `least` free, the run is the gap that says the
+    memory that is free (`run_once`)."""
+    fits = shape(free_memory())
+    return max(int(least), fits[1]) if fits else int(least)
+
+
+def _sized(options: dict, least: int) -> dict:
+    """`options` with the memory the container gets (`granted`, over the tool's own least): `memory_exact` keeps the
+    memory as passed, where the caller sized the run itself (the person's setting, a shape with its CPUs)."""
+    options = dict(options)
+    memory = options.get("memory", least)
+    options["memory"] = int(memory) if options.pop("memory_exact", False) else granted(memory)
+    return options
+
+
 def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
     """The result of a run that cannot happen, recorded."""
     append_record(record, {"phase": "execute", "image": image, "command": list(command), "outcome": "gap",
@@ -2179,7 +2213,10 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     """`run_once` (its arguments and its result), and once more when its tool gave up waiting for a host that the user
     then allowed (`Asked.settle`, the owner's decision of 28 November 2026): the second run opens it from the start,
     and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file.
-    Within `beside`, the hosts the one result asked go to its `Said` (`asked`)."""
+    Within `beside`, the hosts the one result asked go to its `Said` (`asked`). `memory` is the least the tool starts
+    with: the container gets what the host gives now over it (`granted`; `memory_exact` keeps it as passed), and the
+    result's `memory` is the limit it ran with."""
+    options = _sized(options, LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options
@@ -2204,6 +2241,7 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
             caller_engine.stop()
     if (beside := BESIDE.get()) and result.get("asked"):
         beside[3].asked.extend(result["asked"])
+    result["memory"] = options["memory"]  # the limit it ran with: what a gap of a killed process says
     return result
 
 
@@ -2226,7 +2264,7 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
 
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
-             prepare_timeout: float = 1800, memory: int = 2 * 2**30, pids: int = 1024,
+             prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
              cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
@@ -2569,7 +2607,8 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     """Commands as data, each `{tool, argv, cwd, env, phase}`, in one container run over a copy of `project`:
     those whose `phase` is "prepare" in the preparation, the others ("execute", the default) in execution; both
     phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
-    copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
+    copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout`, `stderr` and the
+    run's `memory` limit,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
     hold each value's name before they run (`named`), so what they print is kept as printed (`blind`). With
     `values`, for Daodan's helper alone, which runs no code of the project (`daodan-dockerfile`), the true values
@@ -2620,7 +2659,8 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
         read = {name: (folder / str(number) / name).read_text(encoding="utf-8", errors="replace")
                 if (folder / str(number) / name).is_file() else "" for name in ("code", *STREAMS)}
         code = read.pop("code").strip()
-        results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read})
+        results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read,
+                        "memory": result.get("memory")})  # the run's limit: what a killed command's gap says
     gaps = result.get("gaps") or []
     if result.get("asked") and any(item["returncode"] != 0 for item in results) and not any(
             gap["kind"] == "approval_required" for gap in gaps):  # a command failed where the run asked for a host
@@ -2734,7 +2774,7 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
 
 
 def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
-                      timeout: float = 900, memory: int = 4 * 2**30, pids: int = 1024,
+                      timeout: float = 900, memory: int = BUILD_LEAST, pids: int = 1024,
                       registries: tuple[str, ...] = REGISTRIES, keep_engine: bool = False,
                       log_name: str = "image-build.log") -> dict:
     """Build one project image via BuildKit rootless (`BUILDKIT_IMAGE`, `BUILDKIT_FLAGS`) on Daodan's `--internal`
@@ -3009,7 +3049,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
 def build_image(project: Path, spec: dict, **options) -> dict:
     """`_build_image_once` with the same one-retry-on-late-approval and engine-ownership contract as
-    `run_in_container`."""
+    `run_in_container`, its memory included (`granted`, `memory_exact`)."""
+    options = _sized(options, BUILD_LEAST)
     caller_engine = options.get("engine")
     owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
     first_options = {**options, "keep_engine": True} if owns_passed else options

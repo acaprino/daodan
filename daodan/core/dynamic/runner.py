@@ -22,6 +22,7 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core import container
 from daodan.core import preparation
 from daodan.core.preparation import node_runtime
 from daodan.core.preparation.base import OUT, folder
@@ -50,10 +51,9 @@ COMPILE = preparation.JVM_COMPILE
 
 def automatic() -> tuple[int, int]:
     """`(cpus, memory)` of a container of a project's own commands on this host as it is now: the shape of the tests
-    under the recorder (`javascript.shape`: a CI's runner, or as many CPUs as the free memory carries), and one
+    under the recorder (`container.shape`: a CI's runner, or as many CPUs as the free memory carries), and one
     process's where not even one fits: the container then says the memory that is free."""
-    from daodan.core import container
-    return javascript.shape(container.free_memory()) or (1, javascript.WORKER)
+    return container.shape(container.free_memory()) or (1, container.WORKER)
 
 
 def shape(project: Path) -> tuple[int, int]:
@@ -62,7 +62,7 @@ def shape(project: Path) -> tuple[int, int]:
     gives now (`automatic`)."""
     from daodan.core import commands
     kept = commands.memory_gb(str(Path(project).resolve()))
-    return (javascript.CPUS, kept * 2**30) if kept else automatic()
+    return (container.CPUS, kept * 2**30) if kept else automatic()
 
 
 def memory(project: Path) -> int:
@@ -306,7 +306,7 @@ def build_scripts(
         # under the recorder do: a tool starts its workers by the CPUs it sees, and on all those of the machine they do
         # not fit in the container's memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on
         # the twenty CPUs it saw).
-        javascript.pinned(f'"${{{CPUS_ENV}:-{javascript.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
+        javascript.pinned(f'"${{{CPUS_ENV}:-{container.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
     ]
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
@@ -486,7 +486,6 @@ def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
     """Git-tracked example environment files (`secrets.is_env_example`) in the folders of `apps`, passed to
     `container.run_in_container`."""
     from daodan import secrets
-    from daodan.core import container
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [
@@ -558,7 +557,6 @@ def _build_images(
     beside_cfg: dict,
     eng,
 ) -> tuple[list[tuple[str, str | None]], dict[int, tuple[dict, list[dict]]], list[dict], list[dict], dict[str, str], list[dict], dict | None]:
-    from daodan.core import container
     from daodan.core.dynamic import services as plan_services
     built_images: list[tuple[str, str | None]] = []
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
@@ -582,7 +580,7 @@ def _build_images(
         df_rel = img_spec.get("dockerfile") or one.get("declared_in") or "Dockerfile"
         built = container.build_image(
             project, img_spec, out_dir=out_dir, engine=eng, timeout=BUILD,
-            memory=memory(project), keep_engine=True, log_name=f"build-{number}.log",
+            memory=memory(project), memory_exact=True, keep_engine=True, log_name=f"build-{number}.log",
         )
         build_gaps += list(built.get("gaps") or ())
         if built["state"] == "gap":
@@ -642,7 +640,6 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict
     removed; its RUN instructions are the step's check, which no recorder enters. `{runs, gaps}`, a run `{root,
     runner, declared_in, dockerfile, target, state}`: `passed` where the build ended, `failed` with the instruction that
     failed (`line`, a `tests_failed` gap naming it), `not_started` where it did not start (an approval asked for)."""
-    from daodan.core import container
     runs, gaps = [], []
     entries = stage_entries(record)
     if not entries:
@@ -653,7 +650,8 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict
             run = {"root": test["root"], "runner": STAGE_RUNNER, "declared_in": test.get("declared_in"),
                    "dockerfile": spec["dockerfile"], "target": spec.get("target")}
             built = container.build_image(project, spec, out_dir=Path(out_dir) / f"stage-{number}", engine=found,
-                                          timeout=STAGE_LIMIT, memory=memory(project), keep_engine=True)
+                                          timeout=STAGE_LIMIT, memory=memory(project), memory_exact=True,
+                                          keep_engine=True)
             gaps += list(built.get("gaps") or ())
             if built["state"] == "built":
                 container.remove_image(found, built["image"], built.get("registry_entry"))
@@ -687,7 +685,6 @@ def run_processes(
     report=None,
 ) -> dict:
     """Run all planned container processes in one isolated container run and return `{state, apps, gaps}`."""
-    from daodan.core import container
     from daodan.core import node_preparation
     from daodan.core.dynamic import APP, _service_gaps, _step_gaps
 
@@ -830,7 +827,7 @@ def run_processes(
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
                          + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                 prepare_timeout=3600,
-                memory=limit,
+                memory=limit, memory_exact=True,
                 engine=eng,
                 inputs=inputs,
                 keep_root=keep_root,

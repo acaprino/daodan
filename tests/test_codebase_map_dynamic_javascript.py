@@ -471,12 +471,13 @@ def test_the_tests_run_on_the_cpus_and_memory_of_the_ci_runner(tmp_path):
     container may use, the affinity runners count their workers by. That shape is the ceiling: a host with less
     memory free pins as many CPUs as it carries at `WORKER` each (tududi's Jest: 4 processes, 9.9 GB), at least
     one, with that memory; with not even one, no container starts and the gap says why. Each run says its shape."""
-    assert (observer.CPUS, observer.MEMORY, observer.WORKER) == (4, 16 * 2**30, 5 * 2**29)
+    assert (container.CPUS, container.MEMORY, container.WORKER) == (4, 16 * 2**30, 5 * 2**29)
     for free, cpus, memory in ((64 * 2**30, 4, 16 * 2**30), (None, 4, 16 * 2**30), (12 * 2**30, 4, 10 * 2**30),
                                (6 * 2**30, 2, 5 * 2**30), (3 * 2**30, 1, 5 * 2**29)):
         played = Played({"tests-0.log": "ok\n"}, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\n"})
         [run] = observe(tmp_path, played, free=free)["runs"]
         assert (played.given["memory"], run["cpus"], run["memory"]) == (memory, cpus, memory)
+        assert played.given["memory_exact"] is True  # its own shape, memory with CPUs: the container adds nothing
         execute = played.given["command"][-1]
         assert observer.pinned(cpus) in execute and '${cpus:+taskset -c "$cpus"} timeout' in execute
     played = Played()
@@ -484,11 +485,11 @@ def test_the_tests_run_on_the_cpus_and_memory_of_the_ci_runner(tmp_path):
     assert played.given is None and result["state"] == "gap" and "2.0 GB of memory free" in result["cause"]
     if shutil.which("taskset") is None or not hasattr(os, "sched_getaffinity"):
         pytest.skip("taskset and CPU affinity are Linux's")
-    done = subprocess.run(["sh", "-c", f'{observer.pinned(observer.CPUS)}; echo "$cpus"'], capture_output=True,
+    done = subprocess.run(["sh", "-c", f'{observer.pinned(container.CPUS)}; echo "$cpus"'], capture_output=True,
                           text=True)
     chosen = [int(cpu) for cpu in done.stdout.strip().split(",")]
     allowed = sorted(os.sched_getaffinity(0))
-    assert chosen == allowed[:observer.CPUS]
+    assert chosen == allowed[:container.CPUS]
 
 
 def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(tmp_path):
@@ -513,7 +514,7 @@ def test_the_tests_run_as_declared_under_the_recorder_and_only_in_the_container(
     assert result["state"] == "ran" and result["gaps"] == []
     assert result["runs"] == [{"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test",
                                "state": "ran", "exit_code": 0, "seconds": 3, "processes": 1,
-                               "cpus": observer.CPUS, "memory": observer.MEMORY}]
+                               "cpus": container.CPUS, "memory": container.MEMORY}]
     assert result["sites"] == [{**site("test/index.test.js", 5, 25, "first", FIRST), "role": "call"}]
 
 

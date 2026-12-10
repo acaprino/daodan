@@ -604,6 +604,7 @@ def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_t
             app.observe(project, planned, tmp_path / "runs")
             given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
     assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
+    assert played.given["memory_exact"] is True  # the run sized itself, memory with CPUs: the container adds nothing
     execute = played.given["command"][2]
     assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
 

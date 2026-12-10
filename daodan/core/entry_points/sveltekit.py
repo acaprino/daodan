@@ -77,7 +77,7 @@ def _failed(command: dict, result: dict) -> str:
     if result["returncode"] == 124:  # `timeout` ended the command
         return f"svelte-kit sync did not end in {seconds} seconds"
     if result["returncode"] == 137:  # `timeout` had to kill it, or the memory of the run did: the signal does not say which
-        return f"svelte-kit sync was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({MEMORY_GB} GB)"
+        return f"svelte-kit sync was killed (exit 137): it did not end in {seconds} seconds, or it ran out of memory ({frameworks.memory_gb(result, MEMORY_GB)} GB)"
     return f"svelte-kit sync exited with {result['returncode']}: {frameworks.excerpt(result)}"
 
 
