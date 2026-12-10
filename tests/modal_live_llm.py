@@ -9,7 +9,6 @@ offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
 from __future__ import annotations
 
-import json
 import os
 import shlex
 import subprocess
@@ -81,19 +80,23 @@ if LOCAL:
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 
 app = modal.App("daodan-live-llm", image=image)
+READER_SECONDS = 30 * 60
+# Leave the inference budget intact. The worker needs time to stop a child, check citations and return its results.
+READER_HARD_LIMIT = READER_SECONDS + 120
 
 
 # Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
-@app.function(cpu=2, memory=4096, timeout=1800, max_containers=1,
+@app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict) -> dict:
-    from dataclasses import replace
     from time import monotonic
 
+    deadline = monotonic() + READER_SECONDS
     sys.path.insert(0, REMOTE)
     sys.path.insert(0, f"{REMOTE}/tests")
+    import corpus_reader
     import llm_gateway
-    from daodan.core import boxes, snapshot
+    from daodan.core import snapshot
     from daodan.core.boxes import commands
     from real_build_tools import checkout_source
 
@@ -104,36 +107,8 @@ def infer_commands(source: dict, given: dict) -> dict:
                                            data_dir=Path(folder) / "mukade-config")
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
-        calls = []
-        retries = 0
-
-        def on_event(kind, **fields):
-            nonlocal retries
-            if kind == "retry":
-                retries += 1
-                print("KIRI_LLM_REQUEST " + json.dumps({"profile": llm_gateway.BENCH_PROFILE,
-                      "project_commit": source["commit"], "call": len(calls) + 1, "event": "retry", **fields}), flush=True)
-
-        def read_units(given, ask, project):
-            def timed(system, schema, text):
-                started = monotonic()
-                request = {"profile": llm_gateway.BENCH_PROFILE, "project_commit": source["commit"],
-                           "call": len(calls) + 1}
-                print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "start"}), flush=True)
-                before = retries
-                answer = ask(system, schema, text)
-                outcome = {"answered": answer is not None, "seconds": round(monotonic() - started, 2),
-                           "attempts": 1 + retries - before}
-                calls.append(outcome)
-                print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "end", **outcome}), flush=True)
-                return answer
-
-            return commands.asked(given, timed, project, workers=1)
-
         with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-            result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, checked, say=on_event)
-        result["gateway"] = {"profile": llm_gateway.BENCH_PROFILE, "timeout_seconds": engine.seconds, "calls": calls}
-        return result
+            return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline)
 
 
 @app.function(
