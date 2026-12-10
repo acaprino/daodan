@@ -181,7 +181,8 @@ def brief(row: dict) -> dict:
             "cause": row.get("cause"), "modules": len(row.get("modules", ())), "starts": len(row.get("starts", ())),
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
             "seconds": row.get("seconds"),
-            **({"llm": row["discovery"]["state"], "llm_starts": sum(
+            **({"llm": row["discovery"]["state"], "llm_gaps": sorted({
+                gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": sum(
                 one["kind"] == "starts" for one in (row["discovery"].get("output") or {}).get("commands", [])),
                 "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
 

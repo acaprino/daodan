@@ -1206,6 +1206,10 @@ def test_on_modal_the_http_probe_requires_a_response_below_500(tmp_path):
     found = drive(tmp_path / "unhealthy", {"server.js": server.replace("r.end('ok')", "r.writeHead(503).end('wait')")},
                   port=port, limit=2, verify_http=True)
     assert found["state"] == "not_ready" and closed(port)
+    found = drive(tmp_path / "discovered-unhealthy", {
+        "server.js": LISTEN.format(port=0, announce="{}").replace("r.end('ok')", "r.writeHead(503).end('wait')"),
+    }, limit=3, verify_http=True)
+    assert found["state"] == "not_ready" and found["port_source"] == "process" and closed(found["port"])
 
 
 @MODAL

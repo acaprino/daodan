@@ -678,15 +678,15 @@ def outcome(
             "app_not_started", f"{command} {why} before its port answered: {log_tail}"
         )
     if state == "not_ready":
-        where = f"its port {one['port']}" if one.get("port") else f"the address it printed ({found.get('port')})"
-        return {**entry, "state": "not_started"}, gap(
-            "not_ready", f"{command}: {where} did not answer in {READY} s: {log_tail}"
+        port = found.get("port") or one.get("port")
+        probe = {key: found[key] for key in ("address", "port_source") if found.get(key)}
+        return {**entry, "state": "not_started", "port": port, **probe}, gap(
+            "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}"
         )
     if state == "no_address":
         return {**entry, "state": "not_started"}, gap(
             "port_not_declared",
-            f"{command} declares no port and printed no local address in {READY} s, and Daodan "
-            f"scans no port: {log_tail}",
+            f"{command}: no local address could be established in {READY} s: {log_tail}",
         )
     if state != "ready":
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command}: unknown driver state {state!r}")

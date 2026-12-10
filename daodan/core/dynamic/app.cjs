@@ -100,11 +100,11 @@ function listenerPort(pid) {
   return ports.size === 1 ? [...ports][0] : null;
 }
 
-// `{state, address, port}`: ready; exited (before the port answered); not_ready (the port or the printed address
-// never answered); no_address (alive, no declared port, nothing printed).
+// Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
 async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
   let printed = null;
+  let lastProbe = null;
   while (Date.now() < deadline) {
     if (app.ended) return { state: 'exited' };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
@@ -113,13 +113,15 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     const port = declared || reportedPort || observed;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
+      lastProbe = { address, port, ...(observed ? { port_source: 'process' } : {}) };
       if (await (requireHttp ? httpReady(address) : canConnect(port))) {
-        return { state: 'ready', address, port, ...(observed ? { port_source: 'process' } : {}) };
+        return { state: 'ready', ...lastProbe };
       }
     }
     await sleep(200);
   }
-  return app.ended ? { state: 'exited' } : { state: declared || printed ? 'not_ready' : 'no_address' };
+  if (app.ended) return { state: 'exited' };
+  return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 
 // The live members of the app's process group, from /proc (Linux, the container's; no `ps` to depend on): a zombie is
