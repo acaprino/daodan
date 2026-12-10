@@ -1459,7 +1459,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     except (OSError, KeyError, TypeError, ValueError):
         pages = []
     if record.get("starts"):
-        bus.emit("analyzer.started", f"{APP}: the app started and explored", step=STEP, analyzer=APP)
+        bus.emit("analyzer.started", "Preparazione del piano di avvio in Kiri", step=STEP, analyzer=APP)
     def report(message, **data):
         bus.emit("log", message, step=STEP, analyzer=APP, **data)
 

@@ -28,7 +28,7 @@ its input; the six others are its steps (`STEPS`):
    (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
 7. `run_and_observe`: first the black box `commands` reads the static graph (its modules, edges and entry points) and
-   proposes how to start, test and build what declares no way (`boxes.commands`, a stub with no engine set); then one
+   checks or proposes start and test commands (`boxes.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and

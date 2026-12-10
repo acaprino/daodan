@@ -4,9 +4,11 @@ Ogni riga corrisponde a un `examples/*/source.json` e al suo commit. La prova cl
 
 La riga conserva le dichiarazioni rilevate, gli avvii tentati, gli esiti delle suite, le versioni effettive e le lacune. Un progetto che non dichiara un’app è comunque misurato. Un checkout fallito, un limite di tempo o un requisito indisponibile producono un esito con la fase e la causa. Le richieste ai registri delle immagini elencati dal benchmark si aggiungono alla politica di rete di Daodan.
 
+L’opzione `tool_downloads` concede, per la singola analisi nella VM di benchmark, accesso HTTPS a `github.com`, `codeload.github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` e `dotnetcli.azureedge.net`. È disattivata per impostazione predefinita. Il campo `tool_download_hosts` di ciascun artefatto registra gli host abilitati.
+
 ## Esecuzione
 
-Il workflow **Modal** in modalità `corpus` suddivide la lista in otto parti. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
+Il workflow **Modal** in modalità `corpus` esegue al massimo otto gruppi in parallelo. Ciascun gruppo contiene fino a trenta progetti per la prova nativa o sei per quella con il modello. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
 
 Per ripetere una parte direttamente su Modal.
 
@@ -15,4 +17,12 @@ modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --s
 modal run benchmarks/module-runtime/modal_corpus.py --out smoke.json --only solid-hackernews,spring-petclinic
 ```
 
-Il risultato del catalogo è completo quando gli otto file contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
+Il risultato del catalogo è completo quando gli artefatti contengono una sola riga per ciascun progetto, con il commit corrispondente alla fonte. Un avvio conta come riuscito quando il modulo ha esito `ready`. La misura conserva a parte i progetti senza avvio dichiarato e quelli bloccati, con la causa.
+
+Nel CSV `avvii_tentati` conta i moduli per cui Kiri ha preso in carico il comando. Un test fallito può fermare il modulo prima che il processo parta. Il riepilogo JSON conta per progetto sia le lacune della pre-mappa quando manca un avvio atteso, sia quelle di esecuzione quando Kiri ha preso in carico almeno un modulo e nessuno è pronto. Uno stesso progetto può presentare più lacune.
+
+## Verifica con il modello
+
+Con `discovery=true` Kiri prepara l’ingresso del box di produzione `commands` dalla pre-mappa e dal grafo dei moduli. Un processo Modal separato legge lo stesso commit con Secretlint e Mukade sul profilo di benchmark. Il modello riceve solo le fonti della sua analisi. Il confronto con `commands.json` avviene dopo la risposta.
+
+Il runner mantiene gli avvii già selezionati. In una directory senza avvio seleziona la prima proposta con directory e argomenti identici a una dichiarazione del catalogo. Il CSV riporta gli avvii nativi, lo stato del modello, le sue proposte e quante sono state selezionate. Il JSON conserva anche le citazioni, i test proposti e i motivi degli scarti. Ogni fase Kiri ha un limite di 30 minuti. Il runner attende al massimo 15 minuti per la risposta del modello, inclusa la coda. Nel log, le righe `KIRI_PHASE` indicano per progetto l’inizio della scoperta, dell’inferenza e delle verifiche. Se le verifiche si interrompono, la riga conserva gli avvii già rilevati e l’esito del modello.

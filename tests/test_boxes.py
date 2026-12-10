@@ -363,6 +363,22 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
     assert box.merged(record, {"state": "stub", "output": None}) is record
 
 
+def test_model_can_complete_a_native_start_without_changing_its_preselection():
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app
+
+    native = {"root": "web", "runner": "npm", "mode": "dev", "argv": ["npm", "run", "dev"],
+              "declared_in": "web/package.json#scripts.dev", "needs_build": True, "port": None}
+    record = {"starts": [native], "builds": [{"root": "web", "runner": "npm", "argv": ["npm", "run", "build"],
+                                            "declared_in": "web/package.json#scripts.build"}]}
+    model = command(root="web", port=5173, surface="web")
+    combined = box.merged(record, {"state": "ran", "output": answer(model, model)})
+    options = dynamic.offered(None, combined)
+    assert len(options) == 2 and app.chosen(combined) == {"web": native}
+    [selected] = app.plan(combined, picked=[options[1]], verify=True)["apps"]
+    assert selected["port"] == 5173 and selected["build"] == record["builds"][0]
+
+
 def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setting_changes(tmp_path):
     """The record in the pipeline, on a Git checkout: the evidence holds the text files Git tracks that the snapshot
     does not record. The checkout's Git configuration names its own programs (an fsmonitor hook, a hooks folder, a

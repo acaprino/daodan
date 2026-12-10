@@ -223,6 +223,40 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
 
 
 @pytest.mark.live_llm
+@pytest.mark.parametrize("project_name", ["streamlit-uber-pickups", "microblog"])
+def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project_name, live_llm_env, tmp_path):
+    """Isolate discovery from environment preparation when the native reader produced no start."""
+    from daodan.core import modules, snapshot
+    from daodan.core.boxes import commands
+    from real_build_tools import checkout_source
+
+    case = Path(__file__).resolve().parents[1] / "examples" / project_name
+    source = json.loads((case / "source.json").read_text())
+    project = tmp_path / "source"
+    checkout_source(project, source)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    graph = modules.sync_with_premap(manifest, {})
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    answer = commands.ensure(manifest, graph=graph, premap_record={}, environment=live_llm_env, engine=engine)
+    expected = json.loads((case / "commands.json").read_text())
+    references = {(one["root"], tuple(one["argv"])) for one in expected["commands"] if one["kind"] == "starts"}
+    with commands._read(manifest, graph) as (checked, _found, _marks, _why):
+        labels, _ = commands.check({}, commands.label(expected), checked)
+    starts = [one for one in (answer.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
+    matches = [{"root": one["root"], "argv": one["argv"], "source": one["source"],
+                "declared_in": one.get("declared_in"), "rests_on": one.get("rests_on")} for one in starts
+               if (one["root"], tuple(one["argv"])) in references]
+    evidence = {"project": case.name, "commit": source["commit"], "state": answer["state"], "starts": len(starts),
+                "matched": matches, "reference_starts_accepted": sum(one["kind"] == "starts" for one in labels["commands"]),
+                "gaps": sorted({gap["kind"] for gap in answer["gaps"]}),
+                "rejections": [gap["detail"] for gap in answer["gaps"] if gap["kind"] == "box_commands_dropped"]}
+    print("KIRI_DISCOVERY_CONTROL " + json.dumps(evidence), flush=True)
+    assert answer["state"] == "ran" and matches, evidence
+
+
+@pytest.mark.live_llm
 def test_live_gateway_lists_configured_model(live_llm_env):
     expected_model = llm_gateway.profile_config(llm_gateway.FAST_PROFILE)["model"]
     listed = engines.list_models("remote", endpoint=llm_gateway.FAST_PROFILE, environment=live_llm_env)

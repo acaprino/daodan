@@ -1,7 +1,6 @@
 """The environment of each Node restore and application in the dynamic runner."""
 from __future__ import annotations
 
-import hashlib
 import posixpath
 import shlex
 
@@ -80,7 +79,7 @@ def plan(roots, restores: dict, manifests: dict, read, stated) -> dict:
             "pnpm": manager,
             "manager": owners.get(owner),
             "declared": declarations,
-            "failure": f"{preparation.HOME}/restore-{hashlib.sha256(owner.encode()).hexdigest()}.failed" if owner else "",
+            "failure": preparation.base.failure_marker(owners[owner], owner) if owner else "",
             "required": sorted({tool for tool, _ in versions}),
             "conflict": len(versions) != len({tool for tool, _ in versions}),
         }
@@ -106,7 +105,7 @@ def restore(scope: dict, line: str, *, install: bool = True) -> str:
     """Apply the scope to a complete shell recipe, including nested lifecycle commands."""
     env = prefix(scope)
     if scope.get("failure"):
-        env += f'DAODAN_NODE_FAILURE={scope["failure"]} '
+        env += f'DAODAN_RESTORE_FAILURE={scope["failure"]} '
     if not env:
         return line
     pin = scope.get("pnpm")
@@ -115,7 +114,7 @@ def restore(scope: dict, line: str, *, install: bool = True) -> str:
         version = shlex.quote(f"pnpm@{pin['version']}")
         activate = (f"{preparation.COREPACK_INSTALL}; {preparation.COREPACK}; "
                     f"corepack install -g {version} >&2 || {{ echo 'DAODAN-MISSING {version}' >&2;"
-                    ' touch "$DAODAN_NODE_FAILURE"; exit 1; }; ')
+                    ' touch "$DAODAN_RESTORE_FAILURE"; exit 1; }; ')
     # Other target folders still get their own preparation if this one failed.
     return f"{env}sh -c {shlex.quote(activate + line)} || true"
 

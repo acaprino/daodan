@@ -16,6 +16,14 @@ on:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
         type: string
         default: ""
+      discovery:
+        description: "corpus: check native commands with the configured model, then run reference-matched proposals"
+        type: boolean
+        default: false
+      tool_downloads:
+        description: "corpus only: allow HTTPS to the five documented GitHub and .NET download hosts in Kiri"
+        type: boolean
+        default: false
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -25,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}
+  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -98,23 +106,61 @@ jobs:
           path: benchmarks/ui-flows-auth/measure.json
           if-no-files-found: warn
 
+  corpus-plan:
+    if: inputs.run == 'corpus'
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: examples
+      - id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+          DISCOVERY: ${{ inputs.discovery }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, math, os
+          from pathlib import Path
+          names = set(filter(None, os.environ["ONLY"].split(",")))
+          projects = len(names) if names else sum(1 for _ in Path("examples").glob("*/source.json"))
+          if not projects:
+              raise SystemExit("no pinned examples in the checkout")
+          per_group = 6 if os.environ["DISCOVERY"] == "true" else 30
+          count = math.ceil(projects / per_group)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"shards={json.dumps(list(range(count)))}", file=out)
+              print(f"count={count}", file=out)
+          PYTHON
+
   corpus:
+    needs: corpus-plan
     if: inputs.run == 'corpus'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        shard: ${{ fromJSON(inputs.only == '' && '[0,1,2,3,4,5,6,7]' || '[0]') }}
+        shard: ${{ fromJSON(needs.corpus-plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: inputs.discovery
+        with:
+          python-version: "3.13"
       - name: Run the shard in Modal
         env:
           ONLY: ${{ inputs.only }}
+          KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_TOOL_DOWNLOADS: ${{ inputs.tool_downloads && '1' || '0' }}
           SHARD: ${{ matrix.shard }}
-          SHARDS: ${{ inputs.only == '' && '8' || '1' }}
+          SHARDS: ${{ needs.corpus-plan.outputs.count }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q modal

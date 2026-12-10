@@ -474,13 +474,13 @@ APP_FILES = {"package.json": '{"scripts": {"dev": "vite --port 5173"}}', "src/ma
 def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_not(tmp_path):
     from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)
-    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1,
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{"state": "ready"}, {"state": "not_started"}], "kept": 1,
                                        "gaps": [{"kind": "explore_cap", "detail": "stopped at 300 presses"}]})
     with mock.patch.object(app, "explore", explored):
         result, seen, _asked = step(manifest)
     [call] = explored.call_args_list
     assert call.args[0] == manifest and call.args[4] == manifest.parent / dynamic.RUNS / dynamic.APP
-    assert result["app"] == {"state": "ran", "apps": 1, "kept": 1}
+    assert result["app"] == {"state": "ran", "apps": 2, "kept": 1}
     assert len(gaps(seen, "explore_cap")) == 1
     [done] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
     assert "1 apps started, 1 explored" in done["message"]

@@ -892,7 +892,7 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         "zig": (app("zig", "z", ["zig", "build", "run"]), "zig build --list-steps"),
         "clojure": (app("clojure", "c", ["clojure", "-M:dev", "-m", "core"]), "clojure -Srepro -P -M:dev"),
         "tox": (app("tox", "t", ["tox", "run", "-e", "serve"]),
-                f"tox run --workdir {preparation.tox.WORK} -e serve --notest"),
+                f"tox run --workdir {preparation.tox.workdir('t')} -e serve --notest"),
     }
     assert list(cases) == list(preparation.TECHNOLOGIES)
     for name, (one, command) in cases.items():

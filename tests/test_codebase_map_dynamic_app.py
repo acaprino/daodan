@@ -87,6 +87,18 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
 
 
+def test_only_the_selected_model_test_gates_the_module_start():
+    from daodan.core import commands
+    proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",
+                "grade": commands.GRADES["assistant"], "declared_in": "commands-box.json#commands.1"}
+    record = {"starts": [start(".", "start")], "tests": [proposal]}
+    choice = {**proposal, "kind": "tests", "source": dynamic.source(proposal)}
+    assert app.plan(record, verify=True)["apps"][0]["verify"] == []
+    assert app.plan(record, choices=[dict(choice, argv=["node", "-v"])], verify=True)["apps"][0]["verify"] == []
+    [suite] = app.plan(record, choices=[choice], verify=True)["apps"][0]["verify"]
+    assert suite["argv"] == ["node", "--test"]
+
+
 def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tmp_path):
     log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n"
     played = Played({}, {"execute.log": log})
@@ -100,6 +112,35 @@ def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tm
     assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
+    files, record = {}, {"starts": [], "tests": [], "units": []}
+    for root, version in (("older", "3.11"), ("newer", "3.12")):
+        files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "pip==24.3.1" if root == "newer" else "",
+                      f"{root}/check.py": "import subprocess, sys\n"
+                                         f"assert sys.version.startswith('{version}.')\n"
+                                         "subprocess.run([sys.executable, '-I', '-m', 'pip', '--version'], check=True)\n",
+                      f"{root}/test_version.py": "import sys, unittest\nclass TestVersion(unittest.TestCase):\n"
+                                                 "    def test_version(self):\n"
+                                                 f"        self.assertTrue(sys.version.startswith('{version}.'))\n"})
+        record["units"].append({"root": root, "kind": "python-project", "name": root})
+        record["starts"].append({**start(root, "start", runner="python"),
+                                 "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]})
+        record["tests"].append({"root": root, "runner": "python", "argv": ["python", "check.py"],
+                                "declared_in": f"{root}/check.py"})
+        record["tests"].append({"root": root, "runner": "unittest", "args": ["discover"],
+                                "declared_in": f"{root}/test_version.py"})
+    project = write(tmp_path / "proj", files)
+    seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    assert [row["root"] for row in seen["apps"]] == ["newer", "older"], seen
+    for row in seen["apps"]:
+        assert row["state"] == "ready" and row["port_source"] == "process", seen
+        assert len(row["tests"]) == 2 and all(test["state"] == "passed" for test in row["tests"]), row
+        assert row["versions"]["python"].startswith(files[f"{row['root']}/.python-version"] + ".")
+        assert row["versions"]["pip"]
+    assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
+
+
 def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
     from daodan.core.dynamic.module_runtime import Progress
 
@@ -111,7 +152,11 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
     progress("execute", None)
     progress("execute", b"unrelated log\nDAODAN-MODULE 0 te")
     progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
-    assert [data["phase"] for _, data in events] == ["prepare", "dependencies", "execute", "test", "test", "start"]
+    progress("execute", b"DAODAN-VERSION 0 python 3.11.9\nDAODAN-ENVIRONMENT 0 fai")
+    progress("execute", b"led\n")
+    assert [data["phase"] for _, data in events] == [
+        "prepare", "dependencies", "execute", "test", "test", "start", "version", "environment_failed"]
+    assert events[-2][1] == {"phase": "version", "root": "api", "tool": "python", "version": "3.11.9"}
     assert all("unrelated log" not in message for message, _ in events)
 
 
@@ -173,8 +218,8 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     seen = app.observe(project, planned, tmp_path / "runs")
     assert seen["state"] == "ran", seen
     assert [(row["root"], row["state"], row["versions"]) for row in seen["apps"]] == [
-        ("current", "ready", {"node": "v22.14.0", "pnpm": "9.15.9"}),
-        ("legacy", "ready", {"node": "v20.19.0", "pnpm": "8.15.9"}),
+        ("current", "ready", {"node": "v22.14.0", "npm": "10.9.2", "pnpm": "9.15.9"}),
+        ("legacy", "ready", {"node": "v20.19.0", "npm": "10.8.2", "pnpm": "8.15.9"}),
     ], seen
     assert all(row["tests"][0]["state"] == "passed" for row in seen["apps"]), seen
     assert not any(gap["kind"] == "app_not_stopped" for gap in seen["gaps"]), seen
@@ -196,11 +241,6 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
-    if name == "spring-petclinic":
-        # The project's README declares the local address. Supply it as a person can in the command form.
-        address = "http://localhost:8080/"
-        assert address in (project / "README.md").read_text(encoding="utf-8")
-        record["starts"] = [{**entry, "port": entry.get("port") or 8080} for entry in record["starts"]]
     planned = app.plan(record, project=project, verify=True)
     assert planned["apps"], planned["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
@@ -208,12 +248,15 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
         "project": name, "commit": source["commit"], "state": seen["state"],
         "apps": seen["apps"], "gaps": seen["gaps"],
     }), flush=True)
-    assert seen["state"] == "ran" and all(row["state"] == "ready" for row in seen["apps"]), seen
+    assert seen["state"] == "ran" and seen["apps"], seen
     assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
     if name == "solid-hackernews":
+        # At this pinned commit the start backgrounds the HTTP server and Rollup fails to load its ESM config.
+        assert all(row["state"] == "not_started" for row in seen["apps"]), seen
+        assert any(gap["kind"] == "app_not_started" and "RollupError" in gap["detail"] for gap in seen["gaps"]), seen
         assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
     else:
-        assert all(row["versions"].get("java") for row in seen["apps"]), seen
+        assert all(row["state"] == "ready" and row["versions"].get("java") for row in seen["apps"]), seen
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
@@ -1140,6 +1183,23 @@ def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_sc
 
 
 @MODAL
+def test_verified_web_module_uses_its_own_listener_when_no_url_is_declared(tmp_path):
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        found = drive(tmp_path, {"server.js": LISTEN.format(port=0, announce="{}")}, verify_http=True)
+        assert found["state"] == "ready" and found["port_source"] == "process"
+        assert found["port"] != other.getsockname()[1] and closed(found["port"])
+
+
+@MODAL
+def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_path):
+    server = LISTEN.format(port=0, announce="{}") + "http.createServer().listen(0, '127.0.0.1');"
+    found = drive(tmp_path, {"server.js": server}, limit=2, verify_http=True)
+    assert found["state"] == "no_address"
+
+
+@MODAL
 def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last_lines(tmp_path):
     found = drive(tmp_path, {"server.js": "console.error('Error: no config'); process.exit(3);\n"}, port=free_port())
     assert found["state"] == "exited" and found["exit"] == 3 and "Error: no config" in found["tail"]
@@ -1162,6 +1222,18 @@ def test_on_modal_the_http_probe_requires_a_response_below_500(tmp_path):
     found = drive(tmp_path / "unhealthy", {"server.js": server.replace("r.end('ok')", "r.writeHead(503).end('wait')")},
                   port=port, limit=2, verify_http=True)
     assert found["state"] == "not_ready" and closed(port)
+    found = drive(tmp_path / "discovered-unhealthy", {
+        "server.js": LISTEN.format(port=0, announce="{}").replace("r.end('ok')", "r.writeHead(503).end('wait')"),
+    }, limit=3, verify_http=True)
+    assert found["state"] == "not_ready" and found["port_source"] == "process" and closed(found["port"])
+
+
+@MODAL
+def test_a_web_server_that_exits_after_one_success_is_not_ready(tmp_path):
+    server = ("require('http').createServer((req, res) => { res.end('ok'); "
+              "setTimeout(() => process.exit(0), 150); }).listen(0, '127.0.0.1');")
+    found = drive(tmp_path, {"server.js": server}, limit=4, verify_http=True)
+    assert found["state"] == "exited" and found["exit"] == 0
 
 
 @MODAL
@@ -1227,6 +1299,16 @@ def explorer(calls: list):
         (back / "explore-0.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
         return {"state": "ran", "apps": [{"state": "ready"}], "gaps": [{"kind": "explore_cap", "detail": "stopped"}]}
     return observe
+
+
+def test_preselected_pipeline_start_verifies_native_suites(tmp_path):
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "declared_in": "package.json#scripts.test"}]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    calls = []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", picked=selected)
+    assert calls[0]["apps"][0]["verify"][0]["argv"] == ["node", "--test"]
 
 
 def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_and_the_plan_stay(tmp_path):

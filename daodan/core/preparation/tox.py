@@ -1,8 +1,10 @@
 """tox in a container run: its pin, the environment of its commands and the restore of a project."""
 from __future__ import annotations
 
-from pathlib import Path
+import hashlib
+import posixpath
 import shlex
+from pathlib import Path
 
 from .base import STATE, T, TAR, UNPACK_UV, UV, guarded
 
@@ -13,12 +15,18 @@ NEED = {"files": [UV], "setup": [
     "registries": True, "version": VERSION,
     "caps": TAR}
 WORK = f"{STATE}/tox-work"  # the environments, outside the copy: made in the preparation, run offline in the execution
-ENV = f"export TOX_WORK_DIR={WORK} TOX_SKIP_PKG_INSTALL=1"
+ENV = "export TOX_SKIP_PKG_INSTALL=1"
 
 
 def runs(one: dict) -> list[dict]:
-    """The start and the build of a planned app that tox runs."""
-    return [run for run in (one, one.get("build")) if run and run.get("runner") == "tox"]
+    """The start, build and selected functional suites that use tox."""
+    return [run for run in (one, one.get("build"), *one.get("verify", ())) if run and run.get("runner") == "tox"]
+
+
+def workdir(root: str) -> str:
+    """Separate identically named tox environments belonging to different modules."""
+    key = hashlib.sha256(posixpath.normpath(root or ".").encode()).hexdigest()
+    return f"{WORK}/{key}"
 
 
 def used(one: dict) -> bool:
@@ -29,8 +37,10 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
     """`tox run --notest` for the environment each run names (`-e`), or for the default ones: it makes the
     environments and installs their dependencies without running the tests."""
     lines = []
-    for run in (run for one in apps for run in runs(one)):
-        argv = list(run.get("argv") or [])
-        named = next((["-e", argv[at + 1]] for at, word in enumerate(argv[:-1]) if word in ("-e", "--env")), [])
-        lines.append(guarded("tox", run["root"], f"tox run --workdir {WORK} {shlex.join([*named, '--notest'])}"))
-    return lines
+    for one in apps:
+        for run in runs(one):
+            argv = list(run.get("argv") or [])
+            named = next((["-e", argv[at + 1]] for at, word in enumerate(argv[:-1]) if word in ("-e", "--env")), [])
+            command = f"tox run --workdir {workdir(run['root'])} {shlex.join([*named, '--notest'])}"
+            lines.append(guarded("tox", run["root"], command, scoped="verify" in one))
+    return list(dict.fromkeys(lines))

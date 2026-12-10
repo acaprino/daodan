@@ -13,7 +13,8 @@ from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
 MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
-VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|bun|pnpm|yarn|java) ([A-Za-z0-9._+\-]{1,60})")
+VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|npm|bun|pnpm|yarn|java|python|pip) ([A-Za-z0-9._+\-]{1,60})")
+ENV_FAILED = re.compile(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$", re.MULTILINE)
 PREPARATION = {
     b"DAODAN-PREPARE toolchains": ("toolchains", "Installazione delle toolchain in Kiri"),
     b"DAODAN-PREPARE dependencies": ("dependencies", "Installazione delle dipendenze in Kiri"),
@@ -21,15 +22,20 @@ PREPARATION = {
 }
 
 
-def tests(record: dict, one: dict, project: Path | str | None = None) -> list[dict]:
+def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
     """The selected folder's declared suites. Keep the original cwd and argv where the pre-map has them."""
+    from daodan.core import dynamic
     from daodan.core.dynamic import jvm
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
     found = {}
     for test in record.get("tests") or ():
-        if test.get("grade") == GRADES["assistant"] or posixpath.normpath(test.get("root") or ".") != root:
+        if posixpath.normpath(test.get("root") or ".") != root:
+            continue
+        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
+        if test.get("grade") == GRADES["assistant"] and not any(
+                dynamic._same(choice, alternative) for choice in choices or ()):
             continue
         path = test.get("declared_in") or ""
         if test.get("image"):
@@ -85,6 +91,9 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
             if run.get("argv") and posixpath.normpath(run["root"] or ".") in roots
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
+        # The Python observer supplies its interpreter separately. Here argv must be a complete command.
+        if observer is python and not run.get("script") and run["argv"][:1] == ["-m"]:
+            run["argv"] = ["python3", *run["argv"]]
         if run.get("declared_in"):
             continue
         if run.get("tool") == "gradle":
@@ -165,6 +174,18 @@ class Progress:
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
                     self.report(operation[1], phase=operation[0])
+                continue
+            status = line.decode("ascii", errors="replace")
+            if version := VERSION.fullmatch(status):
+                if one := self.apps.get(int(version[1])):
+                    root = one["root"] or "."
+                    self.report(f"{root} · {version[2]} {version[3]}", phase="version", root=root,
+                                tool=version[2], version=version[3])
+                continue
+            if failed := ENV_FAILED.fullmatch(status):
+                if one := self.apps.get(int(failed[1])):
+                    root = one["root"] or "."
+                    self.report(f"{root} · Preparazione dell’ambiente fallita", phase="environment_failed", root=root)
                 continue
             match = MARK.fullmatch(line)
             one = self.apps.get(int(match[1])) if match else None

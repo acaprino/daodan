@@ -12,8 +12,9 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
+const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher is already shutting down
 // What a dev server prints is a log line, which has no grammar: a regular expression reads the local address it says
-// (the only address Daodan uses without a declared port: never a scan).
+// (the process may also publish a listener without printing its address).
 const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -72,23 +73,62 @@ function printedAddress(text) {
   try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
 }
 
-// `{state, address, port}`: ready; exited (before the port answered); not_ready (the port or the printed address
-// never answered); no_address (alive, no declared port, nothing printed).
+// procfs identifies LISTEN sockets by inode. Match them to descriptors of this process group
+// before probing a single loopback port. A sidecar or a second listener cannot select an address.
+function listenerPort(pid) {
+  if (!pid) return null;
+  const owned = new Set();
+  for (const member of members(pid, entry => entry)) {
+    const dir = `/proc/${member}/fd`;
+    let fds;
+    try { fds = fs.readdirSync(dir); } catch { continue; }
+    for (const fd of fds) {
+      try { owned.add(fs.readlinkSync(`${dir}/${fd}`)); } catch { /* descriptor closed */ }
+    }
+  }
+  const ports = new Set();
+  for (const table of ['tcp', 'tcp6']) {
+    let rows;
+    try { rows = fs.readFileSync(`/proc/net/${table}`, 'utf8'); } catch { continue; }
+    for (const row of rows.trim().split('\n').slice(1)) {
+      const fields = row.trim().split(/\s+/);
+      if (fields[3] !== '0A' || !owned.has(`socket:[${fields[9]}]`)) continue;
+      const [address, port] = fields[1].split(':');
+      if (['00000000', '0100007F', '00000000000000000000000000000000',
+           '00000000000000000000000001000000'].includes(address)) ports.add(parseInt(port, 16));
+    }
+  }
+  return ports.size === 1 ? [...ports][0] : null;
+}
+
+// Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
 async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
   let printed = null;
+  let lastProbe = null;
+  let answered = null;
   while (Date.now() < deadline) {
     if (app.ended) return { state: 'exited' };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const port = declared || reportedPort;
+    const observed = !declared && !reportedPort && requireHttp && listenerPort(app.child?.pid);
+    const port = declared || reportedPort || observed;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
-      if (await (requireHttp ? httpReady(address) : canConnect(port))) return { state: 'ready', address, port };
+      lastProbe = { address, port, ...(observed ? { port_source: 'process' } : {}) };
+      if (await (requireHttp ? httpReady(address) : canConnect(port))) {
+        if (app.ended) return { state: 'exited' };
+        if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
+        answered = address;
+        await sleep(HTTP_CONFIRM_MS);
+        continue;
+      }
     }
+    answered = null;
     await sleep(200);
   }
-  return app.ended ? { state: 'exited' } : { state: declared || printed ? 'not_ready' : 'no_address' };
+  if (app.ended) return { state: 'exited' };
+  return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 
 // The live members of the app's process group, from /proc (Linux, the container's; no `ps` to depend on): a zombie is
@@ -133,6 +173,13 @@ async function stopApp(app, port) {
 
 const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(line => line.trim()).join(' | ').slice(-600);
 
+function failureDetail(text) {
+  const end = tail(text);
+  // Stack frames at the end of a tool log can push its actual error out of the excerpt.
+  const error = text.replace(COLOR, '').split('\n').find(line => /\b(?:\w*Error\b|ERR_[A-Z_]+|fatal:)/i.test(line));
+  return error && !end.includes(error.trim()) ? `${error.trim().slice(0, 400)} | ${end}` : end;
+}
+
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same.
@@ -153,7 +200,8 @@ async function run([out, name, cwd, port, limit, command], between) {
     try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port), { tail: tail(app.text) });
+  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port),
+    { tail: ready.state === 'ready' ? tail(app.text) : failureDetail(app.text) });
   fs.writeFileSync(`${out}/app-${name}.log`, app.text);
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }

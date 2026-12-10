@@ -415,7 +415,7 @@ def plan(
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
-                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project)
+                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project, choices)
                 planned_entry["technologies"] = sorted({
                     technology for unit in units if unit_root(unit) == norm_root
                     for technology in unit.get("technologies") or ()
@@ -426,10 +426,7 @@ def plan(
     if not record.get("starts"):
         gaps.append({
             "kind": "no_start_command",
-            "detail": (
-                "no file of the project declares a start (a start or dev script, a binary, a main package, "
-                "an executable project, a Python script or application): nothing is explored"
-            ),
+            "detail": "Daodan found no start command. Module environment preparation has not begun.",
         })
     gaps += [
         {key: value for key, value in gap.items() if key != "source"}
@@ -827,7 +824,7 @@ def explore(
         project=project,
         choices=choices,
         ui_record=ui_context.recorded(manifest),
-        verify=choices is not None,
+        verify=picked is not None or choices is not None,
     )
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()

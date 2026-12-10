@@ -4,19 +4,23 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-import re
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
 LIMIT = 1800
 IMAGE_HOSTS = ("production.cloudfront.docker.com", "ghcr.io", "registry-1.docker.io", "auth.docker.io")
+TOOL_HOSTS = ("github.com", "codeload.github.com", "objects.githubusercontent.com",
+              "release-assets.githubusercontent.com", "dotnetcli.azureedge.net")
+
+
+def tool_hosts() -> tuple[str, ...]:
+    return TOOL_HOSTS if os.environ.get("KIRI_TOOL_DOWNLOADS") == "1" else ()
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
@@ -27,20 +31,8 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
         raise ValueError(f"unknown examples: {', '.join(sorted(unknown))}")
     if not 0 <= shard < shards:
         raise ValueError("shard must be between zero and shards - 1")
-    return [(name, source) for index, (name, source) in enumerate(entries.items())
-            if name in names and index % shards == shard]
-
-
-def _checkout(project: Path, source: dict) -> None:
-    repo, commit = source["repo"], source["commit"]
-    url = urlsplit(repo)
-    if url.scheme != "https" or url.netloc != "github.com" or not re.fullmatch(r"[a-f0-9]{40}", commit):
-        raise ValueError("the catalog must name a GitHub repository and a full commit")
-    project.mkdir()
-    env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"}
-    for words in (("init", "-q"), ("fetch", "-q", "--depth=1", repo, commit),
-                  ("-c", "core.hooksPath=/dev/null", "checkout", "-q", "--detach", "FETCH_HEAD")):
-        subprocess.run(["git", *words], cwd=project, env=env, check=True, timeout=180, capture_output=True)
+    selected = [(name, source) for name, source in entries.items() if name in names]
+    return selected[shard::shards]
 
 
 def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path) -> list[dict]:
@@ -94,38 +86,77 @@ def _logs(folder: Path) -> dict:
     return found
 
 
-def measure(source: dict) -> dict:
+def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
+    """Use the ordinary app selector. The pinned references stand in for a person's selection only
+    when a missing start's folder and complete argv exactly match a command the model identified."""
+    from daodan.core import dynamic
+    from daodan.core.boxes import commands
+
+    record = commands.merged(native, answer)
+    offered = dynamic.offered(None, record)
+    choices = dynamic.preselected(offered)
+    occupied = {choice["root"] for choice in choices}
+    expected = {(one["root"] or ".", tuple(one["argv"])) for one in references
+                if one.get("kind") == "starts" and one.get("argv")}
+    approved = []
+    for option in offered:
+        if option.get("proposed_by") != commands.PROPOSED_BY or option["root"] in occupied:
+            continue
+        if (option["root"], tuple(option["argv"] or ())) in expected:
+            approved.append(option)
+            occupied.add(option["root"])
+    return record, choices + approved, approved
+
+
+def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
+    from real_build_tools import checkout_source
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
     from daodan.core.dynamic import app, runner
 
     project, output = Path("/work/project"), Path("/work/result")
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     phase = "checkout"
     try:
-        _checkout(project, source)
-        phase = "snapshot"
         manifest = output / "snapshot" / "manifest.sqlite"
-        snapshot.read_project(project, manifest)
+        if mode != "resume":
+            checkout_source(project, source)
+            phase = "snapshot"
+            snapshot.read_project(project, manifest)
         with node_preparation.analysis(), egress.analysis(str(project)):
-            for host in IMAGE_HOSTS:
+            for host in (*IMAGE_HOSTS, *tool_hosts()):
                 egress.respond(host, str(project), "once")
             phase = "premap"
-            record = premap.write(manifest, runner=container_runner.runner(manifest))
+            record = premap.load_record(manifest) if mode == "resume" else premap.write(
+                manifest, runner=container_runner.runner(manifest))
+            if mode == "discovery":
+                from daodan.core import modules
+                from daodan.core.boxes import commands
+                phase = "discovery_input"
+                graph = modules.sync_with_premap(manifest, record)
+                return {"state": "prepared", "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                        "given": commands.given(manifest, graph=graph, premap_record=record)}
+            native = record
+            picked, approved, model = None, [], {}
+            if review:
+                model = review["model"]
+                record, picked, approved = _reviewed_starts(record, model, review["references"])
             phase = "planning"
-            planned = app.plan(record, project=project, verify=True)
+            planned = app.plan(record, project=project, verify=True, picked=picked)
             phase = "run"
             with egress.asking("app"):
                 result = app.observe(project, planned, output / "apps")
             phase = "tests"
-            suites = _uncovered_tests(project, record, result["apps"], output / "test-only")
+            suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
             with egress.asking("dockerfile-stages"):
                 stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
-            "starts": record.get("starts", []), "declared_tests": record.get("tests", []),
+            "starts": native.get("starts", []),
+            **({"discovery": model, "selected_proposals": approved} if review else {}),
+            "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
@@ -143,13 +174,19 @@ def brief(row: dict) -> dict:
     return {"commit": row["commit"], "state": row["state"], "phase": row.get("phase"),
             "cause": row.get("cause"), "modules": len(row.get("modules", ())), "starts": len(row.get("starts", ())),
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
-            "seconds": row.get("seconds")}
+            "seconds": row.get("seconds"),
+            **({"llm": row["discovery"]["state"], "llm_gaps": sorted({
+                gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": sum(
+                one["kind"] == "starts" for one in (row["discovery"].get("output") or {}).get("commands", [])),
+                "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
 
 
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/module-runtime/modal_corpus.py")
-    print("RESULT " + json.dumps(measure(json.loads(sys.argv[1])), ensure_ascii=False), flush=True)
+    mode = sys.argv[2] if len(sys.argv) > 2 else "native"
+    review = json.load(sys.stdin) if mode == "resume" else None
+    print("RESULT " + json.dumps(measure(json.loads(sys.argv[1]), mode, review), ensure_ascii=False), flush=True)
 else:
     import modal
 
@@ -158,25 +195,70 @@ else:
                           "kmod", "util-linux", "xz-utils", "git")
              .pip_install_from_pyproject(str(REPO / "pyproject.toml"))
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True, ignore=["**/__pycache__/**"])
+             .add_local_file(REPO / "tests" / "real_build_tools.py",
+                             "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-module-corpus", image=image)
 
-    def _case(boxes, source: dict) -> dict:
+    if os.environ.get("KIRI_CORPUS_LLM") == "1":
+        sys.path.insert(0, str(REPO / "tests"))
+        from modal_live_llm import app as command_reader, infer_commands
+        app.include(command_reader)
+
+    def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
+        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", f"KIRI_TOOL_DOWNLOADS={int(bool(tool_hosts()))}",
+                           "python", "-B", DRIVER,
+                           json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
+        if review is not None:
+            process.stdin.write((json.dumps(review) + "\n").encode())
+            process.stdin.write_eof()
+            process.stdin.drain()
+        output = process.stdout.read()
+        code = process.wait()
+        for line in reversed(output.splitlines()):
+            if line.startswith("RESULT "):
+                return json.loads(line.removeprefix("RESULT "))
+        return {"state": "blocked", "phase": mode, "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
+
+    def _case(boxes, source: dict, name: str) -> dict:
         box = None
         started = time.monotonic()
+        progress = {}
+        phase = "sandbox"
+
+        def entering(name_of_phase: str) -> str:
+            print("KIRI_PHASE " + json.dumps({"project": name, "phase": name_of_phase,
+                  "seconds": round(time.monotonic() - started, 1)}), flush=True)
+            return name_of_phase
+
         try:
-            box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 60)
-            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
-                               json.dumps(source), workdir="/repo", timeout=LIMIT)
-            output = process.stdout.read()
-            code = process.wait()
-            result = next((json.loads(line.removeprefix("RESULT ")) for line in reversed(output.splitlines())
-                           if line.startswith("RESULT ")), None)
-            if result is None:
-                result = {"state": "blocked", "phase": "sandbox", "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
-            return {**result, "sandbox": box.object_id}
+            combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
+            limit = LIMIT * 2 + 1200 if combined else LIMIT + 60
+            box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
+            phase = entering("discovery" if combined else "native")
+            result = _invoke(box, source, phase)
+            if combined and result.get("state") == "prepared":
+                progress = {key: result[key] for key in ("starts", "premap_gaps")}
+                phase = entering("inference")
+                try:
+                    task = infer_commands.spawn(source, result["given"])
+                    try:
+                        model = task.get(timeout=900)
+                    except TimeoutError:
+                        task.cancel()
+                        raise
+                except Exception as error:
+                    model = {"state": "failed", "gaps": [{"kind": "inference_failed",
+                             "detail": f"{type(error).__name__}: {error}"[:400]}]}
+                progress.update(discovery=model, selected_proposals=[])
+                catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
+                references = [{key: one.get(key) for key in ("kind", "root", "argv")}
+                              for one in catalog["commands"] if one["kind"] == "starts"]
+                phase = entering("resume")
+                result = _invoke(box, source, phase, {"model": model, "references": references})
+            return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
-            return {"state": "blocked", "phase": "sandbox", "cause": f"{type(error).__name__}: {error}"[:1000],
+            return {**progress, "state": "blocked", "phase": phase, "cause": f"{type(error).__name__}: {error}"[:1000],
                     "seconds": round(time.monotonic() - started, 1)}
         finally:
             if box is not None:
@@ -192,7 +274,7 @@ else:
         build = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
 
         def persist() -> None:
-            data = {"daodan": build, "shard": shard, "shards": shards, "projects": rows}
+            data = {"daodan": build, "shard": shard, "shards": shards, "tool_download_hosts": tool_hosts(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)
@@ -202,7 +284,7 @@ else:
             return
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
         with ThreadPoolExecutor(max_workers=parallel) as pool:
-            waiting = {pool.submit(_case, boxes, source): (name, source) for name, source in selected}
+            waiting = {pool.submit(_case, boxes, source, name): (name, source) for name, source in selected}
             for done in as_completed(waiting):
                 name, source = waiting[done]
                 rows[name] = {**done.result(), "commit": source["commit"], "repo": source["repo"]}

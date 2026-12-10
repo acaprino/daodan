@@ -663,18 +663,26 @@ def merged(record: dict, box_record: dict | None) -> dict:
         if kind not in ASKED or not one.get("argv"):
             continue
         there = list(out.get(kind) or ())
-        if any(posixpath.normpath(entry.get("root") or ".") == one["root"]
-               and (list(entry.get("argv") or ()) == one["argv"]
-                    or entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"])
-               for entry in there):
+        same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
+        if any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in same_root):
             continue
-        entry = {"root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
+        same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
+        # An alternative can supply a README port or surface that the native reader could not establish.
+        # Keep its build prerequisites, and leave the original plan intact until the person selects it.
+        details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
+        if same_command and (kind != "starts" or not details or any(
+                all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
+            continue
+        original = same_command[0] if same_command else {}
+        entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
                  "by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
         if kind == "tests":
             entry["runner"] = one.get("runner") or one["argv"][0]
         else:
-            entry.update(mode="start", runner=one["argv"][0], port=one.get("port"), needs_build=False)
-            if one.get("surface"):
-                entry["surface"] = one["surface"]
+            entry.setdefault("mode", "start")
+            entry.setdefault("runner", one["argv"][0])
+            entry.setdefault("needs_build", False)
+            entry.setdefault("port", None)
+            entry.update(details)
         out[kind] = [*there, entry]
     return out
