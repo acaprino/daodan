@@ -3,7 +3,7 @@ import json
 import os
 import re
 import subprocess
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -39,6 +39,7 @@ if len(clients) != len(starts):
     raise SystemExit(f"Found {len(clients)} matching benchmark apps for {len(starts)} started groups")
 
 counts = Counter()
+by_project = defaultdict(Counter)
 revisions = set()
 incomplete = set()
 sources = {}
@@ -61,10 +62,14 @@ for app_id in clients:
         if event not in {"start", "end", "retry"}:
             continue
         counts[event] += 1
+        per_project = by_project[catalog[item["project_commit"]]]
+        per_project[event] += 1
         revisions.add(item["project_commit"])
         if event == "end" and item.get("answered") is True:
             counts["answered"] += 1
             counts["answered_after_retry"] += int(item.get("attempts", 1) > 1)
+            per_project["answered"] += 1
+            per_project["answered_after_retry"] += int(item.get("attempts", 1) > 1)
         if event == "end" and item.get("answered") is False:
             call_id = re.search(r"\bfc-[a-zA-Z0-9]+\b", prefix)
             if call_id:
@@ -133,5 +138,6 @@ Path("kiri-llm-live.json").write_text(json.dumps({
     "risposte_utilizzabili": counts["answered"], "retry": counts["retry"],
     "risposte_utilizzabili_dopo_retry": counts["answered_after_retry"],
     "lettori_con_risposte_inutilizzabili": len(incomplete), "cause_per_lettore": dict(groups),
+    "eventi_per_progetto": dict(sorted(by_project.items())),
     "nota": "Le risposte sono conteggiate dopo il controllo JSON. Gli avvii dei moduli sono nel report del corpus.",
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
