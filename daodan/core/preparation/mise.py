@@ -4,8 +4,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 import posixpath
 
-from daodan.core.premap import command_nodes
-
 from .base import IN, T, runs
 
 VERSION = "2026.11.8"
@@ -25,6 +23,8 @@ def used(one: dict) -> bool:
 
 def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
     """Merge toolchains declared in `root` and ancestor folders across mise configs and `.tool-versions`."""
+    from daodan.core.premap import command_nodes
+
     def above(item: dict) -> int | None:
         path = str(item.get("declared_in") or "").partition("#")[0]
         if command_nodes.named((*command_nodes.MISEFILES, TOOL_VERSIONS), path) is None:

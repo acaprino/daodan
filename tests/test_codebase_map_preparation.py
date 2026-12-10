@@ -1114,6 +1114,21 @@ def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from
         assert "rust" not in dynamic_imports, mod.__name__
 
 
+def test_preparation_package_has_no_top_level_imports_from_higher_pipeline_packages():
+    import ast
+
+    pkg_dir = Path(preparation.__file__).resolve().parent
+    higher = ("daodan.core.premap", "daodan.core.entry_points", "daodan.core.indexers", "daodan.core.dynamic")
+    for path in sorted(pkg_dir.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module:
+                assert not node.module.startswith(higher), (path.name, node.module)
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert not alias.name.startswith(higher), (path.name, alias.name)
+
+
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
