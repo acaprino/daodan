@@ -244,7 +244,8 @@ def test_live_commands_recovers_a_documented_start_from_a_pinned_project(live_ll
     with commands._read(manifest, graph) as (checked, _found, _marks, _why):
         labels, _ = commands.check({}, commands.label(expected), checked)
     starts = [one for one in (answer.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
-    matches = [{"root": one["root"], "argv": one["argv"], "source": one.get("declared_in")} for one in starts
+    matches = [{"root": one["root"], "argv": one["argv"], "source": one["source"],
+                "declared_in": one.get("declared_in"), "rests_on": one.get("rests_on")} for one in starts
                if (one["root"], tuple(one["argv"])) in references]
     evidence = {"project": case.name, "commit": source["commit"], "state": answer["state"], "starts": len(starts),
                 "matched": matches, "reference_starts_accepted": sum(one["kind"] == "starts" for one in labels["commands"]),
