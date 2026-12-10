@@ -132,6 +132,10 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
   il client dice solo «Could not connect to the Modal server») e `modal run tests/modal_pytest.py --args "<test> -q"`, perché
   il launcher `python tests/modal_pytest.py` toglie le variabili del proxy e qui la rete esce solo da lì.
 
+## Approvazioni di rete nei test Kiri
+
+Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, parti dalla normale politica di rete di Daodan. Quando Kiri presenta una richiesta per un host pubblico, rispondi «consenti una volta» per la sola analisi di quel progetto e registra la decisione. Se una nuova analisi richiede lo stesso host, rispondi di nuovo. È vietato aggiungere un host agli elenchi preapprovati del prodotto o del benchmark per far passare un test.
+
 ## Endpoint LLM interno per test, prove, box e benchmark
 
 - Per ogni test live, prova, esecuzione delle black box (`commands`, `runnable`, rilevazione UI `daodan.ui`) o benchmark
