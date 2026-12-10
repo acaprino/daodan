@@ -679,7 +679,7 @@ def outcome(
             else f"was ended by {found.get('signal')}"
         )
         return {**entry, "state": "not_started"}, gap(
-            "app_not_started", f"{command} {why} before its port answered: {log_tail}"
+            "app_not_started", f"{command} {why} before readiness was confirmed: {log_tail}"
         )
     if state == "not_ready":
         port = found.get("port") or one.get("port")
