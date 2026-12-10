@@ -56,6 +56,8 @@ const PHASE: Record<string, string> = {
   start: 'Avvio del modulo e verifica della disponibilità',
 };
 const TEST: Record<string, string> = { running: 'Test in corso', passed: 'Test riuscito', failed: 'Test fallito' };
+// The step a process of which the kernel killed at the container's memory limit (the phase `memory`, `module_runtime.memory_kills`).
+const DURING: Record<string, string> = { build: 'la build', test: 'il test', start: 'l’avvio' };
 const listed = (label: string, items: readonly string[] | undefined) => items?.length ? `${label}: ${items.join(', ')}` : '';
 
 // A phase in words, its folder first; undefined for a phase with no words here, which keeps the event's own line.
@@ -63,6 +65,7 @@ export function phaseWords(d: ModulePhase): string | undefined {
   const parts: (string | undefined)[] =
     d.phase === 'version' ? [`${d.tool} ${d.version}`]
       : d.phase === 'test' ? [TEST[d.outcome ?? ''], d.path]
+        : d.phase === 'memory' ? [`Memoria esaurita durante ${DURING[d.during ?? ''] ?? 'un comando'}: il kernel ha chiuso un processo al limite del container`, d.path]
         : d.phase === 'plan' ? [
           listed('Tecnologie', d.technologies),
           listed('Toolchain', d.toolchains?.map(one => `${one.tool} ${one.version ?? '?'} (${one.declared_in})`)),
@@ -78,14 +81,16 @@ export function phaseWords(d: ModulePhase): string | undefined {
 const isModulePhase = (e: RunEvent) => e.step === 'run_and_observe' && e.analyzer === 'app' && !!e.data?.phase;
 const said = (e: RunEvent) => (isModulePhase(e) && phaseWords(e.data!)) || e.message;
 
-export function modulePhase(s: Pick<Snapshot, 'events' | 'server'>): string | undefined {
+// The phases of the modules' run the journal holds since the step last began, the oldest first.
+function phasesOfRun(s: Pick<Snapshot, 'events' | 'server'>): RunEvent[] {
   const started = s.server?.run?.plan?.steps.find(step => step.id === 'run_and_observe')?.started_at;
-  for (let index = s.events.length - 1; index >= 0; index--) {
-    const event = s.events[index];
-    if (isModulePhase(event) && event.kind === 'log'
-        && (!started || (event.at && Date.parse(event.at) >= Date.parse(started)))) return said(event);
-  }
+  return s.events.filter(event => isModulePhase(event) && event.kind === 'log'
+    && (!started || (event.at && Date.parse(event.at) >= Date.parse(started))));
 }
+export const modulePhase = (s: Pick<Snapshot, 'events' | 'server'>): string | undefined => phasesOfRun(s).map(said).at(-1);
+// The steps of that run that ended with a process killed at the container's memory limit, each once, in words.
+export const memoryKills = (s: Pick<Snapshot, 'events' | 'server'>): string[] =>
+  [...new Set(phasesOfRun(s).filter(event => event.data?.phase === 'memory').map(said))];
 
 // The events of the run, in words, without the progress and the debug: the journal is a chronicle, the plan says how the steps are.
 export function logItems(s: Pick<Snapshot, 'events'>): LogItem[] {

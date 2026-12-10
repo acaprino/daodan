@@ -35,6 +35,16 @@ test('how a step went is said with it: a failure, what could not be done, and wh
   assert.deepEqual(runAdvice(s(PLAN), 'list_files'), []);
 });
 
+test('the step of the commands says what ran out of the container’s memory, with what raises it', () => {
+  const event = { kind: 'log', step: 'run_and_observe', analyzer: 'app', message: 'memory', data: { phase: 'memory', root: 'api', during: 'build' } };
+  const said = runAdvice({ ...s(PLAN), events: [event] }, 'run_and_observe').find(one => one.title === 'Memoria dei container esaurita.');
+  assert.deepEqual([said?.tone, said?.items, said?.text], ['warning',
+    ['api · Memoria esaurita durante la build: il kernel ha chiuso un processo al limite del container'],
+    'Rimedio: aumenta «Memoria dei container (GB)» ed esegui di nuovo i comandi.']);
+  assert.ok(!runAdvice({ ...s(PLAN), events: [event] }, 'link_calls').some(one => one.title === said?.title));
+  assert.ok(!runAdvice(s(PLAN), 'run_and_observe').some(one => one.title === said?.title));
+});
+
 test('the graph has the whole window only where it is shown', () => {
   const at = (kept: object, server: object = { context, run: { pass: { state: 'fresh' } } }): any => ({ kept: { ...DEFAULTS, graphWhole: true, ...kept }, server });
   assert.deepEqual([graphShown(at({ screen: 'graph' })), graphShown(at({ screen: 'graph' }, { context: null })), graphShown(at({ analysisStage: 'list_files' }))], [true, false, false]);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accessFeedback, preferredBranch, preparation, repositoryContext, repositorySlug } from '../app/repository.ts';
 import { askReason } from '../app/engine.ts';
-import { buildStatus, linksNote, logItems, mapNotice, modulePhase, passAlert, passWord, phaseWords, serviceLine } from '../app/notices.ts';
+import { buildStatus, linksNote, logItems, mapNotice, memoryKills, modulePhase, passAlert, passWord, phaseWords, serviceLine } from '../app/notices.ts';
 import { statusOf } from '../app/plan.ts';
 import type { RunEvent } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
@@ -22,6 +22,21 @@ test('execution shows the current Kiri phase and leaves out events from an earli
   const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'dependencies', data: { phase: 'dependencies' } };
   assert.equal(modulePhase(run('running', [old], { plan })), undefined);
   assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), 'Installazione delle dipendenze in Kiri');
+});
+
+test('a step that ran out of the container’s memory is said as it ends and stays said for that run, each once', () => {
+  const plan = { steps: [{ id: 'run_and_observe', started_at: '2026-12-10T09:00:00Z' }] };
+  const phase = { kind: 'log', step: 'run_and_observe', analyzer: 'app', message: 'memory', at: '2026-12-10T09:00:04Z' };
+  const test_ = { ...phase, data: { phase: 'memory', root: 'web', during: 'test', path: 'web/package.json#scripts.test' } };
+  const build = { ...phase, data: { phase: 'memory', root: 'api', during: 'build' } };
+  const s = run('running', [{ ...build, at: '2026-12-10T08:00:00Z' }, test_, test_, { ...phase, data: { phase: 'memory', root: '.', during: 'start' } },
+    { ...phase, data: { phase: 'build', root: 'api' } }], { plan });
+  assert.deepEqual(memoryKills(s), [
+    'web · Memoria esaurita durante il test: il kernel ha chiuso un processo al limite del container · web/package.json#scripts.test',
+    '. · Memoria esaurita durante l’avvio: il kernel ha chiuso un processo al limite del container']);
+  assert.equal(phaseWords(build.data), 'api · Memoria esaurita durante la build: il kernel ha chiuso un processo al limite del container');
+  assert.equal(modulePhase(s), 'api · Build del modulo in Kiri');
+  assert.deepEqual(memoryKills(run('running', [{ ...phase, data: { phase: 'build', root: 'api' } }], { plan })), []);
 });
 
 test('a phase of the modules’ run is said in the App’s words from the data the core gives, and an unknown one keeps its line', () => {

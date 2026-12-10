@@ -428,6 +428,7 @@ def build_scripts(
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
         *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []), *extra_execute, *technologies,
+        module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
     ]
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
@@ -459,6 +460,7 @@ def build_scripts(
                 'if [ "$c" = 0 ]; then',
                 f"echo 'DAODAN-MODULE {number} build -'",
                 f"( cd {cwd} && {command} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                module_runtime.memory_line(number, "build"),
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
                 "fi",
             ]
@@ -500,6 +502,7 @@ def build_scripts(
             'if [ "$c" = 0 ]; then',
             f"  {jvm_started(one['jvm'], line, number=number if verify else None) if 'jvm' in one else line}",
             f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"',
+            f"  {module_runtime.memory_line(number, 'start')}",
             "fi",
         ]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
@@ -509,6 +512,16 @@ def _node_app(one: dict) -> bool:
     return one.get("family", "node") == "node" or (
         (one.get("build") or {}).get("runner") in (*NODE_PROGRAMS, *COREPACK, *MISE)
     )
+
+
+def memory_gap(one: dict, step: str, path: str, limit: int, log: str) -> dict:
+    """The gap of a step of `one` during which the kernel killed a process at the container's memory limit
+    (`module_runtime.memory_kills`): the cause in place of the step's exit code, with what raises the limit."""
+    root = one["root"] or "."
+    return {"kind": "memory_limit_reached", "path": path,
+            "detail": f"{root}: the kernel killed a process of the {step} at the container's memory limit "
+                      f"({limit / 2**30:g} GB); see {log}",
+            "remedy": "give the project's containers more memory, then run the commands again"}
 
 
 def read_text(path: Path) -> str:
@@ -998,6 +1011,7 @@ def run_processes(
         execute_log = read_text(out_dir / "execute.log")
         failed_environments = {int(number) for number in module_runtime.ENV_FAILED.findall(execute_log)}
         exec_marks = marks(execute_log)
+        killed, limit = module_runtime.memory_kills(execute_log), memory(project)
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
@@ -1023,6 +1037,8 @@ def run_processes(
                     {"kind": "module_test_unresolved", "path": test["path"],
                      "detail": f"{one['root']}: Daodan could not resolve the declared test command"}
                     if not one["verify"][index].get("argv") else
+                    memory_gap(one, "test", test["path"], limit, f"verify-{number}-{index}.log")
+                    if (number, "test", index) in killed else
                     {"kind": "module_test_failed", "path": test["path"],
                      "detail": f"{one['root']}: the test exited with code {test['exit']}; "
                                f"see verify-{number}-{index}.log"}
@@ -1040,6 +1056,10 @@ def run_processes(
                     one, number, exec_marks.get((number, "build")), result["state"], back,
                     extra_outcome=bound_extra,
                 )
+                step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
+                if entry["state"] == "not_started" and (number, step, None) in killed:
+                    log = f"build-{number}.log" if step == "build" else f"driver-{number}.log"
+                    own_gaps = [memory_gap(one, step, one["declared_in"], limit, log)]
             if "verify" in one:
                 entry["tests"] = checked
                 if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):

@@ -128,6 +128,7 @@ export type AppState = {
 // the words are `phaseWords`' (`notices.ts`).
 export type ModulePhase = {
   phase?: string; root?: string; tool?: string; version?: string; path?: string; outcome?: string; state?: string;
+  during?: string;  // of the phase `memory`: the step (`build`, `test`, `start`) a process of which the kernel killed at the memory limit
   technologies?: string[]; toolchains?: { tool: string; version?: string; declared_in: string }[]; services?: string[];
   dependency_manager?: string | null; versions?: Record<string, string>;
 };

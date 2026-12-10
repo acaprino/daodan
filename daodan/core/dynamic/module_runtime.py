@@ -19,6 +19,14 @@ PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE depe
                b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
 PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
 OUTCOMES = {None: "running", b"0": "passed"}  # a test's marker: no code while it runs, then its exit code
+# The kernel counts the processes it kills in a container that reaches its memory limit (cgroup v2, `memory.events`,
+# the line `oom_kill <n>`: docs.kernel.org/admin-guide/cgroup-v2.html). The script prints the count where it begins and
+# after each build, test and start (`memory_line`): a step that ends with a higher count had a process killed for
+# memory. `-` where the file is not there (cgroup v1): nothing is known, and nothing is said.
+MEMORY_MARK = "DAODAN-MEMORY"
+MEMORY_STEPS = ("begin", "build", "test", "start")
+MEMORY_FUNCTION = ("daodan_memory() { echo \"" + MEMORY_MARK + " $1 $2 $3"
+                   " $(sed -n 's/^oom_kill //p' /sys/fs/cgroup/memory.events 2>/dev/null | grep . || echo -)\"; }")
 
 
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
@@ -103,6 +111,38 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
     return runs
 
 
+def memory_line(number: int | None, step: str, index: int | None = None) -> str:
+    """The script's line that prints the kernel's count after `step` of the module `number` (`MEMORY_FUNCTION`)."""
+    return f"daodan_memory {'-' if number is None else number} {step} {'-' if index is None else index}"
+
+
+def memory_mark(line: str) -> tuple[int | None, str, int | None, int] | None:
+    """`(module, step, test index, count)` of a line `memory_line` printed, None for any other line and for one whose
+    count the kernel did not give. Its own marker of five words: no grammar to parse."""
+    parts = line.split()
+    if len(parts) != 5 or parts[0] != MEMORY_MARK or parts[2] not in MEMORY_STEPS or not parts[4].isdigit():
+        return None
+    if not all(word == "-" or word.isdigit() for word in (parts[1], parts[3])):
+        return None
+    return (None if parts[1] == "-" else int(parts[1]), parts[2], None if parts[3] == "-" else int(parts[3]),
+            int(parts[4]))
+
+
+def memory_kills(log: str) -> set[tuple[int, str, int | None]]:
+    """The steps `(module, step, test index)` of `log` during which the kernel killed a process at the container's
+    memory limit: those whose count is above the one printed before them."""
+    killed, before = set(), None
+    for line in log.splitlines():
+        mark = memory_mark(line)
+        if mark is None:
+            continue
+        number, step, index, count = mark
+        if before is not None and count > before and number is not None:
+            killed.add((number, step, index))
+        before = count
+    return killed
+
+
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path_prefix: str = "") -> list[str]:
     """Run each declared suite at the app's cwd. Exit status `c` gates that app's start."""
     lines = []
@@ -123,6 +163,7 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
             f"echo 'DAODAN-MODULE {number} test {index}'",
             f"( cd {cwd} && {path_prefix}{node_runtime.prefix(scope)}{line} )"
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
+            memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
             'if [ "$t" != 0 ]; then c=$t; fi',
         ]
@@ -157,6 +198,7 @@ class Progress:
         self.apps = {one.get("_index", index): one for index, one in enumerate(apps)}
         self.report = report
         self.pending = b""
+        self.kills: int | None = None  # the kernel's count at the last memory mark (`memory_mark`)
 
     def __call__(self, phase: str, chunk: bytes | None) -> None:
         if chunk is None:
@@ -183,6 +225,15 @@ class Progress:
                 if one := self.apps.get(int(failed[1])):
                     root = one["root"] or "."
                     self.report("environment_failed", root=root)
+                continue
+            if mark := memory_mark(status):
+                number, step, index, count = mark
+                one = self.apps.get(number)
+                if one and self.kills is not None and count > self.kills:
+                    tests = one.get("verify") or ()
+                    self.report("memory", root=one["root"] or ".", during=step,
+                                **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
+                self.kills = count
                 continue
             match = MARK.fullmatch(line)
             one = self.apps.get(int(match[1])) if match else None

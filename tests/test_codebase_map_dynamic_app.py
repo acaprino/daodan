@@ -141,6 +141,31 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
     assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path, monkeypatch):
+    """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
+    without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
+    beside it stays passed."""
+    from daodan.core import commands
+
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    project = write(tmp_path / "proj", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "eat.py": "held = []\nwhile True:\n    held.append(b'x' * 2**26)\n",
+        "fine.py": "print('fine')\n"})
+    commands.set_memory_gb(str(project.resolve()), 2)
+    record = {"units": [{"root": ".", "kind": "python-project", "name": "proj"}],
+              "starts": [{**start(".", "start", runner="python"),
+                          "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}],
+              "tests": [{"root": ".", "runner": "python", "argv": ["python", name], "declared_in": name}
+                        for name in ("eat.py", "fine.py")]}
+    seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    [row] = seen["apps"]
+    assert sorted((test["path"], test["state"]) for test in row["tests"]) == [("eat.py", "failed"), ("fine.py", "passed")], seen
+    [gap] = [gap for gap in seen["gaps"] if gap["path"] == "eat.py"]
+    assert gap["kind"] == "memory_limit_reached" and "(2 GB)" in gap["detail"], seen
+
+
 def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
     from daodan.core.dynamic.module_runtime import Progress
 
@@ -998,6 +1023,69 @@ def test_a_port_that_never_answers_is_not_ready_and_one_never_told_is_not_declar
     seen = observe(tmp_path, played, [start(".", "dev", port=5173), start("b", "start")])
     assert [gap["kind"] for gap in seen["gaps"]] == ["not_ready", "port_not_declared"]
     assert "compiling..." in seen["gaps"][0]["detail"] and "5173" in seen["gaps"][0]["detail"]
+
+
+# --- a step killed at the container's memory limit says so, with what raises the limit ----------------------------
+
+def test_the_kernel_s_count_of_kills_names_the_steps_that_ran_out_of_memory():
+    """`module_runtime.memory_kills`: the script prints the kernel's count (cgroup v2 `memory.events`, `oom_kill`)
+    where it begins and after each step; a step that ends with a higher count had a process killed for memory. Where
+    the kernel gives no count (`-`), or the line is not the script's, nothing is said."""
+    from daodan.core.dynamic import module_runtime
+    log = ("DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 0\nDAODAN-MEMORY 0 test 0 2\nDAODAN-MEMORY 0 test 1 2\n"
+           "DAODAN-MEMORY 1 build - 3\nDAODAN-MEMORY 1 start - 3\nDAODAN-MEMORY 2 start - x\nDAODAN-MEMORY 2 run - 9\n")
+    assert module_runtime.memory_kills(log) == {(0, "test", 0), (1, "build", None)}
+    assert module_runtime.memory_kills("DAODAN-MEMORY - begin - -\nDAODAN-MEMORY 0 build - -\n") == set()  # cgroup v1
+    assert module_runtime.memory_kills("DAODAN-MEMORY 0 build - 4\n") == set()  # no count before it to compare with
+    assert module_runtime.memory_line(3, "test", 1) == "daodan_memory 3 test 1"
+    assert "/sys/fs/cgroup/memory.events" in module_runtime.MEMORY_FUNCTION
+
+
+def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_another_stays_a_failed_test(tmp_path):
+    log = ("DAODAN-MEMORY - begin - 0\nDAODAN-MODULE 0 test 0\nDAODAN-MEMORY 0 test 0 1\nDAODAN-MODULE 0 test 0 137\n"
+           "DAODAN-MODULE 0 test 1\nDAODAN-MEMORY 0 test 1 1\nDAODAN-MODULE 0 test 1 1\n")
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
+               {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    memory, failed = seen["gaps"]
+    assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
+                      "detail": ".: the kernel killed a process of the test at the container's memory limit (4 GB); "
+                                "see verify-0-0.log",
+                      "remedy": "give the project's containers more memory, then run the commands again"}
+    assert failed["kind"] == "module_test_failed" and "exited with code 1" in failed["detail"]
+    assert seen["apps"][0]["state"] == "not_started"
+    execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
+    assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
+    assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
+
+
+def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):
+    built = Played({"build-0.log": "Killed\n"},
+                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 1\nDAODAN-APP 0 build 137 7\n"})
+    seen = observe(tmp_path / "built", built, [{**start(".", "start", needs_build=True), "build": build(".")}])
+    [gap] = seen["gaps"]
+    assert gap["kind"] == "memory_limit_reached" and "of the build" in gap["detail"] and "build-0.log" in gap["detail"]
+    started = Played({"app-0.json": result(state="exited", exit=None, signal="SIGKILL")},
+                     {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-APP 0 exit 0 9\nDAODAN-MEMORY 0 start - 1\n"})
+    seen = observe(tmp_path / "started", started)
+    [gap] = seen["gaps"]
+    assert (gap["kind"], gap["path"]) == ("memory_limit_reached", "package.json#scripts.dev") and "of the start" in gap["detail"]
+    ready = Played({"app-0.json": result()},
+                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-APP 0 exit 0 4\nDAODAN-MEMORY 0 start - 1\n"})
+    seen = observe(tmp_path / "ready", ready)  # a worker was killed and the app answered: the start is what it is
+    assert seen["gaps"] == [] and seen["apps"][0]["state"] == "ready"
+
+
+def test_module_progress_says_a_step_that_ran_out_of_memory_as_it_ends():
+    from daodan.core.dynamic.module_runtime import Progress
+    events = []
+    app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
+    progress = Progress([app_info], lambda phase, **data: events.append((phase, data)))
+    progress("execute", b"DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 0\nDAODAN-MEMORY 0 test 0 1\n"
+                        b"DAODAN-MEMORY 0 start - 2\nDAODAN-MEMORY 9 start - 3\n")
+    assert events == [("memory", {"root": "api", "during": "test", "path": "api/package.json#scripts.test"}),
+                      ("memory", {"root": "api", "during": "start"})]
 
 
 def test_a_process_that_survives_the_stop_is_a_gap(tmp_path):

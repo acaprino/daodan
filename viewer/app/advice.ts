@@ -2,7 +2,7 @@
 // the list or the graph. It draws nothing.
 import { entriesVerdict, entryRows } from './entries.ts';
 import { graphVerdict } from './graph.ts';
-import { mapNotice } from './notices.ts';
+import { mapNotice, memoryKills } from './notices.ts';
 import { actionsOf, gapRows, planSteps } from './plan.ts';
 import { dependencyRows, fileRows, filesVerdict, modulesVerdict, OUT, readRows, readVerdict, technologiesVerdict, technologyRows } from './premap.ts';
 import { complete } from './snapshot.ts';
@@ -36,7 +36,7 @@ export function foundAdvice(stage: string, { premap, entries }: Found): Advice |
   return null;
 }
 
-// How the step went: why it failed, what could not be done, and of the last one what its graph holds and how the map of the system is.
+// How the step went: why it failed, what ran out of memory in the container, what could not be done, and of the last one what its graph holds and how the map of the system is.
 export function runAdvice(s: Snapshot, stage: string): Advice[] {
   const row = planSteps(s).find(step => step.id === stage), found: Advice[] = [];
   if (row?.status === 'error') found.push({ tone: 'error', title: 'Il passo non è riuscito.', text: row.note });
@@ -46,6 +46,11 @@ export function runAdvice(s: Snapshot, stage: string): Advice[] {
       ...(gapRows(s).length > 0 && { act: { label: 'Vedi che cosa manca', chosen: { tab: 'gaps' } } }) });
     const map = mapNotice(s);
     if (map) found.push({ tone: map.tone, title: map.title, text: map.message });
+  }
+  const killed = stage === 'run_and_observe' ? memoryKills(s) : [];
+  if (killed.length) {
+    found.push({ tone: 'warning', title: 'Memoria dei container esaurita.', items: killed,
+      text: 'Rimedio: aumenta «Memoria dei container (GB)» ed esegui di nuovo i comandi.' });
   }
   const undone = actionsOf(s, stage).filter(action => action.note !== '' && !action.waiting);
   if (undone.length) {
