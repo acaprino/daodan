@@ -37,6 +37,7 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
+from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
 from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt  # noqa: E402
 
@@ -66,11 +67,18 @@ def _jar(name: str, folder: str, program: str) -> str:
             f" && ln -sf {T}/{folder}/bin/{program} {T}/bin/{program}")
 
 
-DOCKERFILE = (f"mkdir -p {STATE}/dockerfile && cp {IN}/dockerfile_stages.go {STATE}/dockerfile/main.go"
-              f" && cd {STATE}/dockerfile && go mod init daodan-dockerfile"
-              f" && GOFLAGS=-mod=mod go get github.com/moby/buildkit@{dockerfile.VERSION}"
-              f" github.com/docker/buildx@{dockerfile.BUILDX}"
-              f" && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o {T}/bin/daodan-dockerfile .")
+def _modules() -> Path:
+    """The Go modules of Daodan's helper, by the lock beside its source, downloaded on the host (`go_modules`)."""
+    return go_modules.archive(BUILD_SCRIPTS / "go.sum")
+
+
+# Daodan's helper, built with no network: its modules are carried and Go checks each against `go.sum`
+MODULES = f"{STATE}/dockerfile-modules"
+DOCKERFILE = (f"mkdir -p {STATE}/dockerfile {MODULES} && tar -xf {IN}/{go_modules.NAME} -C {MODULES}"
+              f" && rm -f {IN}/{go_modules.NAME} && cp {IN}/dockerfile_stages.go {STATE}/dockerfile/main.go"
+              f" && cp {IN}/go.mod {IN}/go.sum {STATE}/dockerfile/ && cd {STATE}/dockerfile"
+              f" && CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOPROXY=file://{MODULES}"
+              f" go build -o {T}/bin/daodan-dockerfile . && rm -rf {MODULES}")
 # Prefer the project's own restored TypeScript binary (searching upward to /work) before falling back to Daodan's pin.
 TSC_WRAPPER = (
     f"printf '%s\\n' '#!/bin/sh' 'd=\"$PWD\"' 'while [ \"$d\" != \"/\" ]; do'"
@@ -78,7 +86,8 @@ TSC_WRAPPER = (
     f" '  [ \"$d\" = \"/work\" ] && break' '  d=$(dirname \"$d\")' 'done'"
     f" 'exec {T}/npm/bin/tsc \"$@\"' > {T}/bin/tsc && chmod 755 {T}/bin/tsc"
 )
-TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the registries, extra hosts, memory GB
+TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function: what Daodan makes), the setup,
+    # whether it needs the registries, extra hosts, memory GB
     "noir": {"files": [noir.DOWNLOAD], "setup": [f"install -m 755 {IN}/noir {T}/bin/noir"]},
     "go": {"files": [GO], "setup": [UNPACK["go"]], "runs_on": ("go",)},
     "zig": {"files": preparation.NEEDS["zig"]["files"], "setup": preparation.NEEDS["zig"]["setup"],
@@ -87,10 +96,12 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     # `values`: the true values of the tracked .env files beside the copy (`container.run_commands`), which Daodan's
     # helper alone reads, for Compose: it builds Daodan's own Go and runs BuildKit's parser and Compose's `config`,
     # no code of the project (D-311)
-    "daodan-dockerfile": {"files": [GO, (None, None, "dockerfile_stages.go"), (*compose.DOWNLOAD, "docker-compose")],
+    "daodan-dockerfile": {"files": [GO, *((None, None, name) for name in ("dockerfile_stages.go", "go.mod", "go.sum")),
+                                    (_modules, None, go_modules.NAME),
+                                    (*compose.DOWNLOAD, "docker-compose")],
                           "setup": [UNPACK["go"], DOCKERFILE, f"cp {IN}/docker-compose {T}/bin/docker-compose"
                                                               f" && chmod 755 {T}/bin/docker-compose"],
-                          "registries": True, "values": True},
+                          "values": True},
     "cargo": {"files": preparation.NEEDS["rust"]["files"], "setup": preparation.NEEDS["rust"]["setup"],
               "runs_on": ("rust",)},
     # uv reads the lock with no interpreter (`premap.uv`): it runs on no Python of the project
@@ -215,8 +226,10 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
 }
 
 
-def fetched(url: str | None, sha256: str | None, name: str) -> Path:
+def fetched(url, sha256: str | None, name: str) -> Path:
     """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`SCRIPTS`, `BUILD_SCRIPTS`)."""
+    if callable(url):  # a file Daodan makes itself (`_modules`)
+        return url()
     if url is None:
         return next((folder / name for folder in (SCRIPTS, BUILD_SCRIPTS) if (folder / name).is_file()), SCRIPTS / name)
     return preparation.fetched(url, sha256, name)

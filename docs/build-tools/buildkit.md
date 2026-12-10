@@ -22,10 +22,15 @@ Motore e parser ufficiale dei `Dockerfile` di Docker/Moby: Daodan lo usa per leg
 
 ## Comandi eseguiti da Daodan
 
-- **Step 4 — Compilazione helper** (`phase="prepare"`, Go `1.27.3`):
+- **Step 4 — Compilazione helper** (`phase="execute"`, senza rete, Go `1.27.3`): i moduli Go dell'helper li scarica
+  Daodan fuori dal container, una volta, da `proxy.golang.org` (`preparation/go_modules.py`: ogni file che nomina il
+  `go.sum` accanto al sorgente, `daodan/core/premap/go.sum`), e li porta dentro in un solo archivio; Go li controlla
+  contro `go.sum`. Il container non chiede nessun host.
   ```sh
-  go mod init daodan-dockerfile && GOFLAGS=-mod=mod go get github.com/moby/buildkit@v0.35.1 github.com/docker/buildx@v0.39.1 && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o /daodan/state/tools/bin/daodan-dockerfile .
+  tar -xf /daodan/state/in/go-modules.tar -C /daodan/state/dockerfile-modules && CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOPROXY=file:///daodan/state/dockerfile-modules go build -o /daodan/state/tools/bin/daodan-dockerfile .
   ```
+  Per cambiare versione di BuildKit o Buildx: `go get github.com/moby/buildkit@<v> github.com/docker/buildx@<v> && go mod tidy`
+  in `daodan/core/premap/`, con `VERSION` e `BUILDX` di `premap/dockerfile.py` uguali (un test li confronta).
 - **Step 4 — Lettura Compose e Dockerfile isolati** (`phase="execute"`, offline):
   ```sh
   cd <folder> && exec daodan-dockerfile --compose <compose-basename>

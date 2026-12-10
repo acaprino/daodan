@@ -7,6 +7,7 @@ the latter with Compose's OPENTELEMETRY_CPP_VERSION (1.28.0, its `.env`) and wit
 """
 import json
 import sys
+import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -15,7 +16,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
-from daodan.core import container_runner  # noqa: E402
+from daodan.core import container, container_runner, engine_tools, preparation  # noqa: E402
+from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.premap import command_nodes, compose, dockerfile  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
@@ -216,10 +218,78 @@ def test_a_dockerfile_buildkit_does_not_read_is_a_gap_naming_it():
 
 def test_the_helper_is_built_in_the_container_with_buildkit_at_its_pin():
     spec = container_runner.TOOLS["daodan-dockerfile"]
-    assert spec["registries"] and (None, None, "dockerfile_stages.go") in spec["files"]
+    assert (None, None, "dockerfile_stages.go") in spec["files"]
     assert (*premap.compose.DOWNLOAD, "docker-compose") in spec["files"]  # Compose's own reading of its files
-    assert f"github.com/moby/buildkit@{dockerfile.VERSION}" in " ".join(spec["setup"])
+    lock = (container_runner.BUILD_SCRIPTS / "go.mod").read_text(encoding="utf-8").splitlines()
+    assert f"\tgithub.com/moby/buildkit {dockerfile.VERSION}" in lock
+    assert f"\tgithub.com/docker/buildx {dockerfile.BUILDX}" in lock
+    asked = next(line.split()[1] for line in lock if line.startswith("go "))  # `GOTOOLCHAIN=local`: Daodan's Go builds it
+    assert preparation._release(asked) <= preparation._release(preparation.NEEDS["go"]["version"])
     assert dockerfile in premap.SOURCES and "docker_builds" in premap.IDENTITY
+
+
+def test_the_helper_s_build_reaches_no_host_its_modules_are_carried_in():
+    """The owner's rule of 28 November 2026: what is Daodan's, Daodan downloads once and carries in; the container
+    downloads only what the project asks. The helper's build opens no registry and names no host: it reads the
+    modules Daodan carried (`go_modules.archive`) and Go checks them against the `go.sum` beside the source."""
+    spec = container_runner.TOOLS["daodan-dockerfile"]
+    first, files, hosts, _gaps, _tools = container_runner.plan("daodan-dockerfile", [])
+    assert not spec.get("registries") and hosts == () and first["phase"] == "execute"
+    assert {(None, None, "go.mod"), (None, None, "go.sum"),
+            (container_runner._modules, None, go_modules.NAME)} <= set(files)
+    script = first["argv"][2]
+    assert f"GOPROXY=file://{container_runner.MODULES} go build" in script and "GOFLAGS=-mod=readonly" in script
+    assert "go get" not in script and "go mod init" not in script
+    for name in ("dockerfile_stages.go", "go.mod", "go.sum"):
+        assert container_runner.fetched(None, None, name) == container_runner.BUILD_SCRIPTS / name
+
+
+def test_go_sum_names_the_files_of_the_module_proxy():
+    lock = ("github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c h1:udKWzYgxTojEKWjV8V+WSxDXJ4NFATAsZjh8iIbsQIg=\n"
+            "github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c/go.mod h1:xomTg63KZ2rFqZQzSB4Vz2SUXa1BpHTVz9L5PTmOC4E=\n"
+            "\n"
+            "github.com/docker/cli v29.9.3+incompatible h1:x=\n")
+    assert go_modules.files(lock) == [
+        "github.com/!azure/go-ansiterm/@v/v0.0.0-20250102033503-faa5f7b0171c.zip",
+        "github.com/!azure/go-ansiterm/@v/v0.0.0-20250102033503-faa5f7b0171c.mod",
+        "github.com/docker/cli/@v/v29.9.3+incompatible.zip"]
+    own = (container_runner.BUILD_SCRIPTS / "go.sum").read_text(encoding="utf-8")
+    named = go_modules.files(own)
+    assert len(named) == len(set(named)) == len(own.splitlines())
+    assert {f"github.com/moby/buildkit/@v/{dockerfile.VERSION}.zip",
+            f"github.com/docker/buildx/@v/{dockerfile.BUILDX}.zip"} <= set(named)
+
+
+def test_the_modules_are_downloaded_once_on_the_host_into_one_archive(tmp_path, monkeypatch):
+    lock = tmp_path / "go.sum"
+    lock.write_text("example.com/Kept v1.2.3 h1:a=\nexample.com/Kept v1.2.3/go.mod h1:b=\n", encoding="utf-8")
+    asked = []
+
+    def download(url, target, **_options):
+        asked.append(url)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(url.encode("utf-8"))
+        return target
+
+    monkeypatch.setattr(engine_tools, "shared_engine_dir", lambda name: tmp_path / "shared" / name)
+    monkeypatch.setattr(engine_tools, "download", download)
+    made = go_modules.archive(lock)
+    names = ["example.com/!kept/@v/v1.2.3.zip", "example.com/!kept/@v/v1.2.3.mod"]
+    assert sorted(asked) == sorted(f"{go_modules.PROXY}/{name}" for name in names)
+    with tarfile.open(made) as bundle:
+        assert bundle.getnames() == names
+        assert bundle.extractfile(names[1]).read() == f"{go_modules.PROXY}/{names[1]}".encode("utf-8")
+    assert [path.name for path in made.parent.iterdir()] == [go_modules.NAME]  # nothing but the archive stays
+    assert go_modules.archive(lock) == made and len(asked) == 2  # once: the second analysis downloads nothing
+
+    def cut(url, target, **_options):
+        raise OSError("connection reset")
+
+    monkeypatch.setattr(engine_tools, "download", cut)
+    lock.write_text("example.com/other v0.1.0 h1:c=\n", encoding="utf-8")
+    with pytest.raises(container.Gap, match="could not be downloaded from https://proxy.golang.org"):
+        go_modules.archive(lock)
+    assert not list((tmp_path / "shared").rglob("*.tar"))[1:]  # the first archive alone
 
 
 def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked_dotenv():

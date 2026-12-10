@@ -2,7 +2,8 @@
 
 `commands` describes, in the execution of Daodan's container, `daodan-dockerfile`: `dockerfile_stages.go` beside
 this file, built with BuildKit's Dockerfile frontend at `VERSION` (its parser, `instructions.Parse` and the shell
-lexer BuildKit expands words with), which prints each stage with its base and each instruction with its lines,
+lexer BuildKit expands words with; the `go.mod` and `go.sum` beside it lock the modules, which Daodan downloads on
+the host and carries in, `preparation.go_modules`: the build has no network), which prints each stage with its base and each instruction with its lines,
 its words expanded with the Dockerfile's ARG and ENV values and its flags. A build is declared where Compose
 declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Compose picks it), Compose itself
 (`docker-compose config --format json`, the static binary `compose` pins, which the helper runs) resolves each
