@@ -61,11 +61,12 @@ def runs(one: dict, name: str) -> bool:
     return one.get("family") == name or (one.get("build") or {}).get("runner") == name
 
 
-def guarded(name: str, root: str, command: str) -> str:
+def guarded(name: str, root: str, command: str, *, scoped: bool = False) -> str:
     """One restore line: `command` in `root`, its output in `LOG`. A failure names the tool and the folder on
     stderr and shows the end of the log (`DAODAN-RESTORE-FAILED` ... `DAODAN-RESTORE-END`), and the preparation
     goes on."""
-    return (f"( cd {folder(root)} && {command} ) > {LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED {name} %s\\n'"
+    mark = f"touch {failure_marker(name, root)}; " if scoped else ""
+    return (f"( cd {folder(root)} && {command} ) > {LOG} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n'"
             f" {shlex.quote(root)}; tail -n 30 {LOG}; echo DAODAN-RESTORE-END; }} >&2")
 
 

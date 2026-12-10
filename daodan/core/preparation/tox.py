@@ -37,9 +37,10 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
     """`tox run --notest` for the environment each run names (`-e`), or for the default ones: it makes the
     environments and installs their dependencies without running the tests."""
     lines = []
-    for run in (run for one in apps for run in runs(one)):
-        argv = list(run.get("argv") or [])
-        named = next((["-e", argv[at + 1]] for at, word in enumerate(argv[:-1]) if word in ("-e", "--env")), [])
-        command = f"tox run --workdir {workdir(run['root'])} {shlex.join([*named, '--notest'])}"
-        lines.append(guarded("tox", run["root"], command))
+    for one in apps:
+        for run in runs(one):
+            argv = list(run.get("argv") or [])
+            named = next((["-e", argv[at + 1]] for at, word in enumerate(argv[:-1]) if word in ("-e", "--env")), [])
+            command = f"tox run --workdir {workdir(run['root'])} {shlex.join([*named, '--notest'])}"
+            lines.append(guarded("tox", run["root"], command, scoped="verify" in one))
     return list(dict.fromkeys(lines))

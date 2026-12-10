@@ -549,6 +549,9 @@ def build_scripts(
         execute.append("s=$(date +%s); c=0")
         verify = "verify" in one
         requirements = [own.get("checks", {}).get(one["root"])]
+        if verify:
+            requirements.extend(f"test ! -f {preparation.base.failure_marker('tox', root)}"
+                                for root in dict.fromkeys(run["root"] for run in preparation.tox.runs(one)))
         if _node_app(one):
             requirements.append(node_runtime.verify(scope))
         if verify and any(requirements):
