@@ -56,7 +56,8 @@ def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts
     model = {"state": "ran", "output": {"commands": []}, "gaps": [error]}
     shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery": model},
                   "beta": {"commit": "beta", "state": "ran", "discovery":
-                           {**model, "gateway": {"calls": [{"answered": True}, {"answered": False}]}}}})
+                           {**model, "gateway": {"calls": [{"answered": True, "attempts": 2},
+                                                          {"answered": False, "attempts": 2}]}}}})
     result = SUMMARY(tmp_path, first, tmp_path / "report")
     assert result["rilevamento_llm"]["progetti_con_risposte_parziali"] == 2
     with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8") as stream:
@@ -64,6 +65,9 @@ def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts
     assert old["completezza_llm"] == "parziale" and old["errori_llm"] == error["detail"]
     assert (old["chiamate_llm"], old["risposte_llm"]) == ("", "")
     assert (new["chiamate_llm"], new["risposte_llm"]) == ("2", "1")
+    assert (old["retry_llm"], old["risposte_dopo_retry"]) == ("", "")
+    assert (new["retry_llm"], new["risposte_dopo_retry"]) == ("2", "1")
+    assert result["rilevamento_llm"]["risposte_dopo_retry"] == 1
 
 
 def test_wide_kiri_workers_are_independent_of_the_model_request_limit():

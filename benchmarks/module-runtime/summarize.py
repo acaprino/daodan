@@ -85,13 +85,14 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
         writer.writerow(["progetto", "commit", "esito", "moduli", "avvii_rilevati", "avvii_tentati", "pronti",
                          "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi",
                          "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa",
-                         "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm"])
+                         "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm",
+                         "retry_llm", "risposte_dopo_retry"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
                 pending = "in_attesa" if partial else "senza_esito"
                 states[pending] += 1
-                writer.writerow([name, source["commit"], pending] + [""] * 18)
+                writer.writerow([name, source["commit"], pending] + [""] * 20)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
@@ -106,6 +107,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                         ("box_engine_failed", "inference_failed", "box_answer_malformed", "box_prompt_withheld")]
             coverage = model.get("state", "non_eseguito")
             calls = (model.get("gateway") or {}).get("calls")
+            retries, recovered = "", ""
+            if calls is not None and all("attempts" in c for c in calls):
+                retries = sum(c["attempts"] - 1 for c in calls)
+                recovered = sum(c["answered"] and c["attempts"] > 1 for c in calls)
+                discovery["chiamate_con_tentativi_misurati"] += len(calls)
+                discovery["retry_llm"] += retries
+                discovery["risposte_dopo_retry"] += recovered
             if coverage == "ran" and failures:
                 coverage = "parziale"
                 discovery["progetti_con_risposte_parziali"] += 1
@@ -152,7 +160,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
-                             sum(c["answered"] for c in calls) if calls is not None else ""])
+                             sum(c["answered"] for c in calls) if calls is not None else "", retries, recovered])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),

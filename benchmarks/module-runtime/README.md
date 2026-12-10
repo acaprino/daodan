@@ -31,4 +31,4 @@ Il runner mantiene gli avvii già selezionati. In una directory senza avvio sele
 
 Il report conserva lo stato della box e indica in `completezza_llm` le risposte parziali anche quando la box ha proseguito. `errori_llm` riporta i timeout del client o del lavoro Modal. Le nuove misure conservano il profilo e i tempi delle chiamate nel JSON, e i conteggi di chiamate e risposte nel CSV.
 
-La scoperta dei comandi ripete una sola volta una richiesta di sola lettura scaduta, dopo una pausa casuale di 2–5 secondi. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata.
+La scoperta dei comandi ripete una sola volta una richiesta di sola lettura scaduta, dopo una pausa casuale di 2–5 secondi. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry.
