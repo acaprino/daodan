@@ -223,13 +223,14 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
 
 
 @pytest.mark.live_llm
-def test_live_commands_recovers_a_documented_start_from_a_pinned_project(live_llm_env, tmp_path):
+@pytest.mark.parametrize("project_name", ["streamlit-uber-pickups", "microblog"])
+def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project_name, live_llm_env, tmp_path):
     """Isolate discovery from environment preparation when the native reader produced no start."""
     from daodan.core import modules, snapshot
     from daodan.core.boxes import commands
     from real_build_tools import checkout_source
 
-    case = Path(__file__).resolve().parents[1] / "examples" / "streamlit-uber-pickups"
+    case = Path(__file__).resolve().parents[1] / "examples" / project_name
     source = json.loads((case / "source.json").read_text())
     project = tmp_path / "source"
     checkout_source(project, source)
