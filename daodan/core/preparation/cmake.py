@@ -7,7 +7,7 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
-from .base import GITHUB, IN, LOG, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, runs
+from .base import GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
 
 VERSION = "3.28.3"
 CMAKE = (
@@ -85,16 +85,17 @@ def managed_restores(
         name, _marks, script = manager
         script = premap_cmake.conan(consumer) if name == "conan" else script
         key = premap_cmake._key(root)
+        target_log = restore_log()
         mark = f"touch {failure_marker('cmake', root)}; " if root in scoped_roots else ""
         line = (f"( cd {folder(root)} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
-                f" > {LOG} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
-                f" {{ grep -Ei '^error|error:' {LOG} || tail -n 30 {LOG}; }} | head -n 30;"
+                f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
+                f" {{ grep -Ei '^error|error:' {target_log} || tail -n 30 {target_log}; }} | head -n 30;"
                 " echo DAODAN-RESTORE-END; } >&2")
         out[root] = {"manager": name, "line": line, "init": f"{premap_cmake.PREP}/{key}/init.cmake"}
     return out
 
 
-def plan(project: Path, planned: dict) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> dict:
     """Configure each CMake root in preparation (with vcpkg or Conan when declared) while registries are open."""
     apps = [one for one in planned.get("apps") or () if used(one)]
     if not apps:

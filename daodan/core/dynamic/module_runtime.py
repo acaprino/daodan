@@ -8,7 +8,7 @@ from pathlib import Path
 
 from daodan.core import confinement, preparation
 from daodan.core.commands import GRADES
-from daodan.core.preparation.base import folder
+from daodan.core.preparation.base import folder, inside
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
@@ -83,7 +83,7 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
     jvm_build = one.get("jvm") or {}
     roots = {root, posixpath.normpath(jvm_build.get("root") or root)}
     files = [rel for rel in preparation.perimeter_files(project)
-             if any(preparation._inside(rel, root) for root in roots)]
+             if any(inside(rel, root) for root in roots)]
 
     def read(rel: str) -> str | None:
         try:

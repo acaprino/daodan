@@ -1,0 +1,324 @@
+"""Python in a container run: `uv`, `poetry` and `pip` environments, VCS fallbacks, editable installs, and probes."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+import posixpath
+import shlex
+import tomllib
+
+from daodan.core.test_runners import PYTHON_RUNNERS
+
+from .base import (
+    STATE,
+    T,
+    TAR,
+    UNPACK_UV,
+    UV,
+    WITHOUT,
+    failure_marker,
+    folder,
+    folder_of,
+    inside,
+    invocations,
+    local_refusals,
+    perimeter_files,
+    restore_line,
+    restore_log,
+    restore_manager_folders,
+    restores_for,
+    sq,
+)
+
+UV_VERSION = "0.11.28"
+POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
+UV_NEED = {"files": [UV], "setup": [UNPACK_UV], "version": UV_VERSION, "caps": TAR}
+POETRY_NEED = {
+    "files": [UV],
+    "setup": [
+        f"{UNPACK_UV} && uv venv -q --python python3 {T}/poetry && uv pip install -q --python {T}/poetry"
+        f" poetry=={POETRY_VERSION} && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"
+    ],
+    "registries": True,
+    "version": POETRY_VERSION,
+    "caps": TAR,
+}
+NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
+ENV = None
+
+PYTHON = ("pyproject.toml", "requirements.txt")
+VENVS = f"{STATE}/venvs"
+UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
+UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
+UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
+PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
+PIP_FILES = (
+    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"; for x in *requirements*.txt'
+    ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done'
+)
+
+
+def _pip_restore(venv: str) -> str:
+    return (
+        f'{PIP_FILES}; {venv} "{VENVS}/$f"'
+        f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ]'
+        f' && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}'
+    )
+
+
+RESTORES = {
+    "uv": {
+        "marks": PYTHON,
+        "family": "python",
+        "locks": ("uv.lock",),
+        "needs": ["uv"],
+        "before": UV_ENV,
+        "error": f"^error|needs to be updated|No solution|{UV_CAUSES}",
+        "hosts": ("releases.astral.sh",),
+        "line": f"{UV_SYNC} uv sync --locked --all-packages --no-install-project",
+        "without": (
+            f"{UV_SYNC} uv sync --locked --all-packages --no-install-project"
+            f" $(sed 's/ .*//; s/^/--no-install-package /' {WITHOUT})"
+        ),
+    },
+    "poetry": {
+        "marks": PYTHON,
+        "family": "python",
+        "locks": ("poetry.lock",),
+        "needs": ["poetry"],
+        "error": "poetry.lock|Error|error",
+        "hosts": (),
+        "line": "poetry install --no-root --no-interaction",
+    },
+    "pip": {
+        "marks": PYTHON,
+        "family": "python",
+        "alone": ("requirements.txt",),
+        "needs": ["uv"],
+        "before": UV_ENV,
+        "error": f"^error|No solution|not found|{UV_CAUSES}",
+        "hosts": (),
+        "line": _pip_restore("uv venv -q --python python3"),
+        "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
+        "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}',
+    },
+}
+
+
+PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RUNNERS if runner != "tox"))
+
+
+def used(one: dict) -> bool:
+    return one.get("family") == "python" or any(invocations(one, name) for name in (*RESTORES, *PYTHON_PROGRAMS))
+
+
+def family(entry: dict, _record: dict) -> str | None:
+    return "python" if entry["runner"] in RESTORES else None
+
+
+def fallback_family(entry: dict, record: dict) -> str | None:
+    """Classify an arbitrary script command inside a `python-project` folder as Python."""
+    from daodan.core import premap
+
+    norm = posixpath.normpath(entry.get("root") or ".")
+    held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
+    return "python" if any(inside(norm, root) for root in held) else None
+
+
+def python_locks(files, exists) -> list[str]:
+    """Checkout lockfiles sitting beside Python manifests in `files` when `files` comes from the lockless snapshot."""
+    locks = {
+        posixpath.join(posixpath.dirname(rel), lock)
+        for rel in files
+        if posixpath.basename(rel) in PYTHON
+        for manager in RESTORES.values()
+        for lock in manager.get("locks", ())
+    }
+    return sorted(lock for lock in locks - set(files) if exists(lock))
+
+
+def python_environments(files, exists=None) -> dict[str, str]:
+    """`{folder: manager}` of the Python virtual environments restored across `files`."""
+    all_files = [*files, *(python_locks(files, exists) if exists else ())]
+    return {
+        env_folder: manager
+        for manager, folders in restores_for(RESTORES, all_files).items()
+        for env_folder in folders
+    }
+
+
+def python_environment(held, target_folder: str) -> str | None:
+    """Nearest restored Python environment folder in `held` at or above `target_folder`, else None."""
+    above = [env for env in held if inside(target_folder, env)]
+    return max(above, key=lambda env: (env != ".", len(env))) if above else None
+
+
+def python_interpreter(env: str, manager: str, workdir: str) -> str:
+    """Shell expression resolving the Python interpreter binary of `env` restored by `manager`."""
+    if manager == "poetry":
+        return f'"$(cd {shlex.quote(posixpath.join(workdir, env))} && poetry env info -e)"'
+    return shlex.quote(f"{VENVS}/{env}/bin/python")
+
+
+def packaged(project: Path, rel_folder: str) -> bool:
+    """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
+    if (project / rel_folder / "setup.py").is_file():
+        return True
+    try:
+        return "build-system" in tomllib.loads((project / rel_folder / "pyproject.toml").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+
+
+def python_vcs(files, read) -> dict:
+    """`{names, hosts}` of VCS requirements declared in Python manifests among `files`."""
+    from urllib.parse import urlsplit
+    from daodan.core.premap.requirements import vcs_requirements
+
+    names, hosts = set(), set()
+    for rel in files:
+        base = posixpath.basename(rel)
+        if base not in ("pyproject.toml", "setup.cfg", "setup.py") and not (
+            base.endswith((".txt", ".in")) and "requirements" in rel
+        ):
+            continue
+        for name, url in vcs_requirements(rel, read(rel) or ""):
+            names.add(name)
+            try:
+                hosts.add(urlsplit(url).hostname or "")
+            except ValueError:
+                continue
+    return {"names": sorted(names - {""}), "hosts": sorted(hosts - {""})}
+
+
+def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
+    """`(entry, base_folder, path)` tuples of local filesystem dependencies in a Python manifest or lockfile."""
+    from daodan.core.premap.requirements import local_requirements
+
+    name, base_folder = posixpath.basename(rel), folder_of(rel)
+    if name not in ("uv.lock", "poetry.lock"):
+        return [(entry, base_folder, path) for entry, path in local_requirements(rel, text)]
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return []
+    found = []
+    for package in data.get("package") or [] if isinstance(data.get("package"), list) else []:
+        source = package.get("source") if isinstance(package, dict) else None
+        if not isinstance(source, dict):
+            continue
+        if name == "uv.lock":
+            found += [
+                (f"{package.get('name')}: {key} = {source[key]}", base_folder, source[key])
+                for key in ("directory", "editable", "path")
+                if isinstance(source.get(key), str)
+            ]
+        elif source.get("type") in ("directory", "file") and isinstance(source.get("url"), str):
+            found.append((f"{package.get('name')}: {source['type']} = {source['url']}", base_folder, source["url"]))
+    return found
+
+
+def is_local_manifest(rel: str) -> bool:
+    base = posixpath.basename(rel)
+    return base in PYTHON_LOCAL or (base.endswith((".txt", ".in")) and "requirements" in rel)
+
+
+def local_dependencies(files, read) -> list[dict]:
+    return local_refusals(files, read, is_local_manifest, local_entries)
+
+
+def without(names: list[str]) -> str:
+    """Shell line writing `WITHOUT` with impossible platform markers for VCS packages in `names`."""
+    return f"printf '%s ; sys_platform == \"never\"\\n' {' '.join(sq(name) for name in names)} > {WITHOUT}"
+
+
+def _default_restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False,
+                     project_python: bool = False) -> str:
+    return restore_line(RESTORES, manager, folders, unlocked, scoped=scoped, project_python=project_python)
+
+
+def plan(
+    project: Path,
+    planned: dict,
+    *,
+    mised: set[str] | frozenset[str] = frozenset(),
+    restore_fn: Callable[..., str] | None = None,
+) -> dict:
+    """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks."""
+    py_apps = [one for one in planned.get("apps") or () if used(one)]
+    if not py_apps:
+        return {}
+    held = python_environments(perimeter_files(project))
+    resolved: list[tuple[dict, str, str]] = []
+    required: set[tuple[str, str]] = set()
+    for one in py_apps:
+        root = posixpath.normpath(one.get("root") or ".")
+        env = python_environment(held, root)
+        if env is None:
+            continue
+        resolved.append((one, env, held[env]))
+        if "verify" in one:
+            required.add((held[env], env))
+    if not resolved:
+        return {}
+
+    restores: dict[str, list[str]] = {}
+    installs: list[str] = []
+    paths: dict[str, str] = {}
+    checks_map: dict[str, str] = {}
+    interpreters: dict[str, str] = {}
+    target_log = restore_log()
+    for one, env, manager in resolved:
+        python_bin = python_interpreter(env, manager, "/work")
+        if "verify" in one:
+            marker = failure_marker(manager, env)
+            checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
+            interpreters[one["root"]] = python_bin
+        paths[one["root"]] = f'"$(dirname {python_bin})"'
+        folders = restores.setdefault(manager, [])
+        if env not in folders:
+            folders.append(env)
+            if packaged(project, env):
+                mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
+                installs.append(
+                    f"uv pip install -q --python {python_bin} --no-deps -e {folder(env)}"
+                    f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                    f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
+                )
+    build_restore = restore_fn or _default_restore
+    restore_lines: list[str] = []
+    for manager, folders in restores.items():
+        entries = [(env, (manager, env) in required) for env in folders]
+        restore_lines.extend(restore_manager_folders(build_restore, manager, entries, project_python=True))
+    needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
+    hosts = (
+        *(RESTORES["uv"]["hosts"] if any(manager == "pip" for manager, _ in required) else ()),
+        *(host for manager in restores for host in RESTORES[manager]["hosts"]),
+    )
+    return {
+        "needs": needs,
+        "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
+        "hosts": hosts,
+        "paths": paths,
+        "checks": checks_map,
+        "interpreters": interpreters,
+    }
+
+
+def checks(one: dict, own: dict | None = None) -> list[str]:
+    """Verify that `one`'s Python virtual environment restored cleanly and holds an executable interpreter."""
+    check = ((own or {}).get("checks") or {}).get(one["root"])
+    return [check] if check else []
+
+
+def version_lines(one: dict, number: int, own: dict) -> list[str]:
+    """Emit `DAODAN-VERSION` probes for `python` and `pip` in `one`'s prepared virtual environment."""
+    python_bin = (own.get("interpreters") or {}).get(one["root"])
+    if not python_bin:
+        return []
+    return [
+        f"""v=$({python_bin} -I -c 'import platform; print(platform.python_version())')"""
+        f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"',
+        f"""v=$({python_bin} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
+        f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"',
+    ]

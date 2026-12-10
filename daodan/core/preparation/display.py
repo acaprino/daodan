@@ -25,7 +25,7 @@ def used(one: dict) -> bool:
     return one.get("pilot") in SCREEN["packages"]
 
 
-def plan(project: Path, planned: dict) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> dict:
     """Open Ubuntu package archives, retain root for `apt-get` in preparation, and set Electron's proxy flag."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:

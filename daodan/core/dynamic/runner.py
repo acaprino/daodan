@@ -23,14 +23,9 @@ import shutil
 from pathlib import Path
 
 from daodan.core import preparation
-from daodan.core.preparation.base import OUT, folder
 from daodan.core.preparation import node_runtime
-from daodan.core.dynamic import javascript
-from daodan.core.dynamic import module_runtime
-from daodan.core.dynamic import jvm as jvm_tests
-from daodan.core.indexers import jvm
-from daodan.core.indexers import typescript
-from daodan.core.premap import jvm_files
+from daodan.core.preparation.base import OUT, folder
+from daodan.core.dynamic import javascript, module_runtime
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -38,22 +33,19 @@ PY_SITE = f"{T}/py-site"
 READY = 90
 BUILD = 900
 MEMORY = 4 * 2**30  # a container's memory where the person set none for the project (`memory`)
-TOOLCHAINS = ("node", "bun")
-NODE_PROGRAMS = ("node", "npm", "npx")
-COREPACK = tuple(
-    manager for manager, spec in preparation.RESTORES.items()
-    if spec.get("before") == preparation.COREPACK
-)
-MISE = ("bun",)
-JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
+TOOLCHAINS = preparation.NODE_TOOLCHAINS
+NODE_PROGRAMS = preparation.NODE_PROGRAMS
+COREPACK = preparation.COREPACK_MANAGERS
+MISE = preparation.MISE_RUNNERS
+JVM = preparation.JVM_PROGRAMS
 TASK_RUNNERS = ("make", "mise", "just", "task", "tox")  # a start or build of a task runner's node: the family is the runner
 FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "sbt", "cmake", "meson", "autotools",
             "bazel", "zig", "clojure", *TASK_RUNNERS, "image")
 TOOL_VERSIONS = preparation.TOOL_VERSIONS
 MISE_ENV = preparation.MISE_ENV
-NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
-TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
-COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
+NX_ENV = preparation.NX_ENV
+TURBO_ENV = preparation.TURBO_ENV
+COMPILE = preparation.JVM_COMPILE
 
 
 def memory(project: Path) -> int:
@@ -68,55 +60,26 @@ def family(entry: dict, record: dict) -> str | None:
     """Resolve the restore family (`FAMILIES`) for a start or build entry, or None when unsupported."""
     if entry.get("image"):
         return "image"
-    runner = entry["runner"]
-    program = posixpath.basename(runner)
-    if program in JVM:
-        return JVM[program]
-    if runner in preparation.TECHNOLOGIES and runner in FAMILIES:
-        return runner
-    if runner in NODE_PROGRAMS or runner in MISE:
-        return "node"
-    if runner in preparation.RESTORES:
-        return preparation.RESTORES[runner].get("family", runner)
-    from daodan.core import premap
-    norm = posixpath.normpath(entry.get("root") or ".")
-    held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
-    return "python" if any(root == "." or norm == root or norm.startswith(root + "/") for root in held) else None
+    for name, technology in preparation.TECHNOLOGIES.items():
+        if (found := preparation.base.family_of(name, technology, entry, record, FAMILIES)) is not None:
+            return found
+    for technology in preparation.TECHNOLOGIES.values():
+        if (found := preparation.base.fallback_family(technology, entry, record)) is not None:
+            return found
+    return None
 
 
 def unprepared(entry: dict, toolchains: list[dict], kind: str | None) -> str | None:
     """Return why `entry`'s runner has no container preparation, or None when supported."""
-    runner = entry["runner"]
     if kind not in FAMILIES:
         return "the exploration has no preparation for it"
-    if runner in MISE:
-        if any(item.get("tool") == runner and preparation.EXACT.match(str(item.get("version") or ""))
-               for item in toolchains):
-            return None
-        return (
-            f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
-            "version (a version file, `packageManager` or `engines`, as Renovate reads them)"
-        )
+    for technology in preparation.TECHNOLOGIES.values():
+        if (why := preparation.base.unprepared_reason(technology, entry, toolchains)) is not None:
+            return why
     return None
 
 
-def jvm_build(record: dict, root: str, tool: str) -> dict:
-    """Resolve the enclosing Gradle or Maven build folder and declared JDK for a JVM start."""
-    norm = posixpath.normpath(root or ".")
-    build = next(
-        (held for held, tools in jvm.build_tools(record).items() if tool in tools and jvm.inside(norm, held)),
-        "" if norm == "." else norm,
-    )
-    stated = jvm.applying(jvm.for_tool(jvm.toolchains(record), tool), build)
-    runtime_files = {posixpath.join(build, name)
-                     for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", jvm_files.DAEMON)}
-    runtime_jdks = [item for item in stated if item["tool"] == "java"
-                    and item["declared_in"].partition("#")[0] in runtime_files
-                    and preparation.EXACT.fullmatch(str(item.get("version") or ""))]
-    pinned = max(runtime_jdks, key=lambda item: (jvm.daemon_jdk(item), item["declared_in"].count("/")), default=None)
-    return {"root": build, "jdk": pinned or jvm.build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
-
-
+jvm_build = preparation.jvm_build
 crates_root = preparation.crates_root
 
 
@@ -225,80 +188,25 @@ def chains(planned: dict) -> dict:
     ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
-def managers(planned: dict) -> list[tuple[str, str]]:
-    """`(root, manager)` pairs for starts and builds managed by Corepack (`pnpm`, `yarn`)."""
-    return list(dict.fromkeys(
-        (one["root"], run["runner"])
-        for one in planned["apps"]
-        for run in (one, one.get("build"))
-        if run and run["runner"] in COREPACK
-    ))
-
-
-def packaged(project: Path, rel_folder: str) -> bool:
-    """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
-    import tomllib
-    if (project / rel_folder / "setup.py").is_file():
-        return True
-    try:
-        return "build-system" in tomllib.loads((project / rel_folder / "pyproject.toml").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
+managers = preparation.corepack_managers
+packaged = preparation.packaged
 
 
 def restored(project: Path, planned: dict) -> dict:
-    """Preparation setup, restores, hosts, paths, and JVM build scripts for non-Node runtimes."""
+    """Aggregate tool setups, dependency restores, hosts, paths, and JVM build scripts across `TECHNOLOGIES`."""
     stated = preparation.mised_tools(planned.get("toolchains") or ())
-    restores: dict[str, list[str]] = {}
-    installs: list[str] = []
-    paths: dict[str, str] = {}
-    checks, interpreters, required = {}, {}, set()
-    held = None
-    builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in planned["apps"] if "jvm" in one}
-    maven_tests = {one["jvm"]["root"] for one in planned["apps"] if one.get("family") == "maven" and one.get("verify")}
-    jvm_chains = [jvm.jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
-    for one in planned["apps"]:
-        kind, root = one.get("family", "node"), posixpath.normpath(one["root"] or ".")
-        if kind == "python":
-            if held is None:
-                held = preparation.python_environments(preparation.perimeter_files(project))
-            env = preparation.python_environment(held, root)
-            if env is None:
-                continue
-            python = preparation.python_interpreter(env, held[env], "/work")
-            if "verify" in one:
-                required.add((held[env], env))
-                marker = preparation.base.failure_marker(held[env], env)
-                checks[one["root"]] = f"test ! -f {marker} && test -x {python}"
-                interpreters[one["root"]] = python
-            paths[one["root"]] = f'"$(dirname {python})"'
-            folders = restores.setdefault(held[env], [])
-            if env not in folders:
-                folders.append(env)
-                if packaged(project, env):
-                    mark = (f"touch {preparation.base.failure_marker(held[env], env)}; "
-                            if (held[env], env) in required else "")
-                    installs.append(
-                        f"uv pip install -q --python {python} --no-deps -e {folder(env)}"
-                        f" > {preparation.LOG} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
-                        f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
-                    )
-    restore_lines = []
-    for manager, folders in restores.items():
-        if not any((manager, root) in required for root in folders):
-            restore_lines.append(preparation.restore(manager, folders))
-            continue
-        for root in folders:
-            scoped = (manager, root) in required
-            recipe = preparation.restore(manager, [root], scoped=scoped, project_python=scoped)
-            if scoped:
-                marker = preparation.base.failure_marker(manager, root)
-                recipe = f"DAODAN_RESTORE_FAILURE={marker} sh -c {shlex.quote(recipe)}"
-            restore_lines.append(recipe)
-    needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
+    needs: set[str] = set()
     extra_setup: list[str] = []
     extra_files: list[tuple] = []
+    lines: list[str] = []
     extra_hosts: list[str] = []
+    paths: dict[str, str] = {}
+    checks: dict[str, str] = {}
+    interpreters: dict[str, str] = {}
+    gaps: list[dict] = []
+    jvm_scripts: list[str] = []
+    jvm_files: list[tuple] = []
+    builds: list[tuple[str, str]] = []
     extra_env: dict[str, str] = {}
     keep_root = False
     for name, technology in preparation.TECHNOLOGIES.items():
@@ -308,76 +216,38 @@ def restored(project: Path, planned: dict) -> dict:
         needs.update(part.get("needs", ()))
         extra_setup.extend(part.get("setup", ()))
         extra_files.extend(part.get("files", ()))
-        installs += part.get("lines", ())
+        lines.extend(part.get("lines", ()))
         extra_hosts.extend(part.get("hosts", ()))
+        paths.update(part.get("paths") or {})
+        checks.update(part.get("checks") or {})
+        interpreters.update(part.get("interpreters") or {})
+        gaps.extend(part.get("gaps", ()))
+        jvm_scripts.extend(part.get("jvm", ()))
+        jvm_files.extend(part.get("jvm_files", ()))
+        builds.extend(part.get("builds", ()))
         extra_env.update(part.get("env") or {})
         keep_root = keep_root or bool(part.get("keep_root", False))
     tools = preparation.setup(needs)
-    venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
     return {
         "setup": [*tools["lines"], *extra_setup],
         "files": [*tools["files"], *extra_files],
-        "lines": [
-            *([f"mkdir -p {preparation.VENVS}"] if venvs else []),
-            *restore_lines,
-            *installs,
-        ],
-        "hosts": (
-            *tools["hosts"],
-            *extra_hosts,
-            *(preparation.RESTORES["uv"]["hosts"] if any(m == "pip" for m, _ in required) else ()),
-            *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]),
-            *(
-                host for (root, tool), chain in zip(builds, jvm_chains)
-                for host in (*jvm.registries(Path(project) / root), *preparation.RESTORES[tool]["hosts"], *chain["hosts"])
-            ),
-        ),
+        "lines": lines,
+        "hosts": (*tools["hosts"], *extra_hosts),
         "paths": paths,
         "checks": checks,
         "interpreters": interpreters,
-        "gaps": [gap for chain in jvm_chains for gap in chain["gaps"]],
-        "jvm": [
-            jvm_prepared(root, tool, build, chain, providers=tool == "maven" and root in maven_tests)
-            for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
-        ],
-        "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
-        "builds": list(builds),
+        "gaps": gaps,
+        "jvm": jvm_scripts,
+        "jvm_files": jvm_files,
+        "builds": builds,
         **({"env": extra_env} if extra_env else {}),
         **({"keep_root": True} if keep_root else {}),
     }
 
 
-def jdk_major(build: dict) -> int:
-    return preparation.jdk_major(build["jdk"]["version"]) if build["jdk"] else jvm.JDK
-
-
-def jvm_prepared(root: str, tool: str, build: dict, chain: dict, *, providers: bool = False) -> str:
-    """Build the preparation script for one Gradle/Maven project."""
-    body = f"{preparation.restore(tool, ['.'])}\nstep compile {COMPILE[tool]}\n"
-    if providers:
-        body += "\n".join(jvm_tests.maven_providers(jvm_tests.MAVEN_TEST)) + "\n"
-    script = jvm.script(
-        "prepare", body, setup="".join(f"{line}\n" for line in chain["lines"]),
-        jdk=jdk_major(build), root=root,
-        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled",
-    )
-    return f"bash -c {shlex.quote(script)}"
-
-
-def jvm_started(build: dict, line: str, *, number: int | None = None) -> str:
-    """Wrap a JVM start command under `jvm.script` with proxy settings and Gradle daemon disabled."""
-    version = "" if number is None else (
-        f"""v=$(java -version 2>&1 | awk -F '"' '$1 ~ /version $/ && $2 {{print $2; exit}}')
-printf 'DAODAN-VERSION {number} java %s\\n' "$v"
-"""
-    )
-    body = (
-        f"{jvm.ON_PATH}\n{preparation.JAVA_PROXY}\nexport JAVA_TOOL_OPTIONS"
-        f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{version}{line}\n'
-    )
-    script = jvm.script("execute", body, jdk=jdk_major(build), root=build["root"],
-                        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled")
-    return f"DAODAN_OUT={OUT} bash -c {shlex.quote(script)}"
+jdk_major = preparation.build_jdk_major
+jvm_prepared = preparation.jvm_prepared
+jvm_started = preparation.jvm_started
 
 
 def build_scripts(
@@ -399,18 +269,7 @@ def build_scripts(
     tc = chains(planned)
     runtime = own.get("node") or {}
     scopes = runtime.get("scopes") or {}
-    mgrs = list(dict.fromkeys([
-        *managers(planned),
-        *((root, scopes[root]["manager"]) for one in planned["apps"] if _node_app(one)
-          for root in [posixpath.normpath(one["root"] or ".")]
-          if root in scopes and scopes[root]["manager"] in COREPACK),
-    ]))
-    corepack = [
-        f"{{ {preparation.COREPACK_INSTALL}; {preparation.COREPACK};"
-        f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in mgrs}))} ; }} >&2",
-        *(f"( cd {folder(root)} && {node_runtime.prefix(scopes.get(posixpath.normpath(root or '.'), {}))}"
-          f"{manager} --version ) >&2" for root, manager in mgrs),
-    ] if mgrs else []
+    mgrs, corepack = preparation.corepack_prepare(planned, scopes)
     after_prepare = [line for technology in preparation.TECHNOLOGIES.values()
                      for line in preparation.base.after_prepare_lines(technology, planned["apps"])]
 
@@ -422,13 +281,11 @@ def build_scripts(
         *restores, *corepack, *own["lines"],
         *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *after_prepare,
     ]
-    nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
-    turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     technologies = [line for technology in preparation.TECHNOLOGIES.values()
                     for line in preparation.base.execute_lines(technology, planned["apps"])]
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
-        *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []), *extra_execute, *technologies,
+        *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
         # Builds, tests and starts run on the CPUs of a CI's runner, as the tests under the recorder do (`javascript.CPUS`):
         # a tool starts its workers by the CPUs it sees, and on all those of the machine they do not fit in the container's
@@ -444,21 +301,22 @@ def build_scripts(
             execute.extend(preparation.base.module_lines(technology, one))
         execute.append("s=$(date +%s); c=0")
         verify = "verify" in one
-        requirements = [own.get("checks", {}).get(one["root"])]
-        if verify:
-            for name, technology in preparation.TECHNOLOGIES.items():
-                requirements.extend(preparation.base.verify_checks(technology, one, name))
-        if _node_app(one):
-            requirements.append(node_runtime.verify(scope))
-        if verify and any(requirements):
-            check = " && ".join(item for item in requirements if item)
+        requirements = [
+            item
+            for name, technology in (preparation.TECHNOLOGIES.items() if verify else ())
+            for item in preparation.base.verify_checks(technology, one, name, own)
+            if item
+        ]
+        if requirements:
+            check = " && ".join(requirements)
             execute += [
                 f"if ! ( cd {cwd} && {check} ); then",
                 f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
                 "fi",
             ]
+        path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
         if one.get("build") and not one.get("image"):
-            command = f"{node_env}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
+            command = f"{node_env}{path_prefix}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
             execute += [
@@ -470,7 +328,6 @@ def build_scripts(
                 "fi",
             ]
         port = one.get("port") or "-"
-        path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
         spec = per_process(idx, number, one, own, path_prefix) if per_process else {}
         driver = spec.get("driver", DRIVER)
         more = spec.get("more", "")
@@ -487,19 +344,8 @@ def build_scripts(
         )
         if verify:
             wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
-            tools = list(dict.fromkeys(
-                (["node", "npm", *(item["tool"] for item in scope.get("declared", ()))]
-                 if _node_app(one) else [])
-                + ([scope["manager"]] if scope.get("manager") in (*COREPACK, *MISE) else [])
-            ))
-            if python := own.get("interpreters", {}).get(one["root"]):
-                execute.append(f"""v=$({python} -I -c 'import platform; print(platform.python_version())')"""
-                               f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"')
-                execute.append(f"""v=$({python} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
-                               f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"')
-            for tool in tools:
-                execute.append(f'( cd {cwd} && v=$({node_env}{tool} --version 2>/dev/null)'
-                               f' && printf "DAODAN-VERSION {number} {tool} %s\\n" "$v" )')
+            for technology in preparation.TECHNOLOGIES.values():
+                execute.extend(preparation.base.version_lines(technology, one, number, own))
             execute += ['if [ "$c" = 0 ]; then',
                         *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
                         "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
@@ -513,10 +359,7 @@ def build_scripts(
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
 
 
-def _node_app(one: dict) -> bool:
-    return one.get("family", "node") == "node" or (
-        (one.get("build") or {}).get("runner") in (*NODE_PROGRAMS, *COREPACK, *MISE)
-    )
+_node_app = preparation.is_node_app
 
 
 def memory_gap(one: dict, step: str, path: str, limit: int, log: str) -> dict:
@@ -904,9 +747,13 @@ def run_processes(
 
         node_roots = [one["root"] for one in runnable_apps if _node_app(one)]
         scoped = "node_toolchains" in run_plan and bool(node_roots)
-        restored_node = typescript._prepared(project, run_plan.get("roots") or (), run_plan.get("refused") or (),
-                                             runtime_roots=node_roots if scoped else None,
-                                             toolchains=run_plan.get("node_toolchains") or ())
+        restored_node = preparation.node_prepared_roots(
+            project,
+            run_plan.get("roots") or (),
+            run_plan.get("refused") or (),
+            runtime_roots=node_roots if scoped else None,
+            toolchains=run_plan.get("node_toolchains") or (),
+        )
         restore_lines, shared = node_preparation.options(
             restored_node, () if scoped else run_plan.get("toolchains") or (), ())
         others = restored(project, run_plan)
@@ -942,7 +789,7 @@ def run_processes(
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
                 **{
                     path: file for root, tool in others["builds"]
-                    for path, file in jvm.builders(project / root, tool).items()
+                    for path, file in preparation.jvm_builders(project / root, tool).items()
                 },
                 **{
                     f"{IN}/{name}": preparation.fetched(url, digest, name)
@@ -959,7 +806,7 @@ def run_processes(
         with container.phase_reporting(progress), \
                 container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
             result = container.run_in_container(
-                project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
+                project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
                 env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env},
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
@@ -973,7 +820,7 @@ def run_processes(
                 **({"keep_engine": True} if has_images else {}),
                 **({"secret_env": secret_env} if secret_env else {}),
                 **shared,
-                **({"pids": jvm.PIDS} if others["jvm"] else {}),
+                **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
                 registries=tuple(dict.fromkeys([
                     *preparation.NODE_REGISTRIES,
                     *extra_registries,

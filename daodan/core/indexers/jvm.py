@@ -36,7 +36,7 @@ A phase is one bash script (`script`). Each step prints `DAODAN_STEP` lines into
 from __future__ import annotations
 
 import collections
-import hashlib
+import posixpath
 import re
 import shlex
 import shutil
@@ -45,10 +45,11 @@ from typing import Callable
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.preparation import jvm as jvm_prep
 
 VERSION = "0.14.2"  # org.scip-code:scip-java, released 2026-11-12
 IMAGE = preparation.IMAGE
-JDK = 17  # `preparation.TEMURIN`
+JDK = jvm_prep.JDK
 # The classpath coursier 2.1.24 resolves for org.scip-code:scip-java:0.14.2 (14 November 2026), from Maven Central.
 CLASSPATH = (
     ("org.scip-code:scip-java:0.14.2", "77c9d643438dab356b0e760f8f427ea29d092a81cfc55591719a66772c19909a"),
@@ -88,28 +89,15 @@ CLASSPATH = (
      "59f741adfe62053066782d8b1a45afd06685a4bc64b33277e54876b993ed885c"),
     ("net.java.dev.jna:jna:5.14.0", "34ed1e1f27fa896bca50dbc4e99cf3732967cec387a7a0d5e3486c09673fe8c6"),
 )
-# The build tool of a project without a wrapper: the versions scip-java's release image ships.
-GRADLE = ("9.9.1", "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228")
-MAVEN = ("3.10.0", "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff")
-# The official distribution sites, the only ones a wrapper may name.
-GRADLE_SITE = "https://services.gradle.org/distributions/"
-MAVEN_SITE = "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/"
-DISTRIBUTION = {
-    "gradle": re.compile(r"https://services\.gradle\.org/distributions/gradle-[\w.\-]+-(?:bin|all)\.zip"),
-    "maven": re.compile(r"https://(?:repo\.maven\.apache\.org|repo1\.maven\.org)/maven2/org/apache/maven/"
-                        r"apache-maven/([\w.\-]+)/apache-maven-\1-bin\.zip"),
-}
-# The only hosts a JVM build reaches: the build runs project code, and a registry that accepts publishing
-# (npm, RubyGems, PyPI, crates.io, NuGet, Go) would let it publish the source. Maven Central under its two
-# names, Google's Maven under its two and JCenter take no upload (Central publishes through central.sonatype.com
-# and the OSSRH hosts, never listed; JCenter is read-only since 2021). For Gradle also the Plugin Portal and its
-# artifact host: the Portal does take plugin uploads, with the publisher's key, and Gradle resolves its plugins
-# there; no other way exists to build a Gradle project that applies one.
-READ_ONLY = ("repo1.maven.org", "repo.maven.apache.org", "dl.google.com", "maven.google.com", "jcenter.bintray.com")
-PLUGIN_PORTAL = ("plugins.gradle.org", "plugins-artifacts.gradle.org")
-LIB, TOOLS, KEPT, OUT = "/daodan/state/scip-java/lib", "/daodan/state/tools", "/daodan/state/out", "/daodan/out"
+GRADLE = jvm_prep.GRADLE
+MAVEN = jvm_prep.MAVEN
+GRADLE_SITE = jvm_prep.GRADLE_SITE
+MAVEN_SITE = jvm_prep.MAVEN_SITE
+READ_ONLY = jvm_prep.READ_ONLY
+PLUGIN_PORTAL = jvm_prep.PLUGIN_PORTAL
+LIB, TOOLS, KEPT, OUT = "/daodan/state/scip-java/lib", jvm_prep.TOOLS, jvm_prep.KEPT, "/daodan/out"
 ENV = {"TERM": "dumb"}
-PIDS = 4096  # threads count: Gradle, the Kotlin daemon and scip-java each start a hundred or more
+PIDS = jvm_prep.PIDS
 
 # scip-java's index of the build, which the analyzers' scripts run (`scip_index`). A Gradle build runs scip-java's
 # own tasks (its command when none is given) with Daodan's init script, in the phase's temporary folder:
@@ -163,90 +151,9 @@ SCIP_INDEX = r'''scip_index() {
 }
 '''.replace("@SCIP_GRADLE@", SCIP_GRADLE).replace("@ANDROID_GRADLE@", ANDROID_GRADLE)
 
-# C.UTF-8 is built into glibc; the slim image holds no other locale.
-HEAD = r'''set -u
-export LANG=C.UTF-8 LC_ALL=C.UTF-8
-WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
-OUT=${DAODAN_OUT:-$PHASE_OUT}
-SCIP_JAVA=/app/scip-java/bin/scip-java
-MAVEN_TARGETROOT="$WORK/.daodan-scip-targetroot"  # `SCIP_INDEX`: outside every module's target/
-mkdir -p "$OUT" /app/scip-java/bin "$HOME"
-cd "$WORK" || exit 70
-step() {
-  local name=$1 code
-  shift
-  echo "DAODAN_STEP begin $name $(date +%s.%N)"
-  "$@"
-  code=$?
-  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
-  return $code
-}
-trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
-export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
-JDK=17
-if [ "${DAODAN_JAVA_EXACT:-}" = 1 ]; then
-  JDK=$DAODAN_JDK
-else
-  for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
-    [ -x "$java" ] && "$java" -version 2>&1 | grep -q "version \"\(1\.\)\?$DAODAN_JDK[.\"]" \
-      && JAVA_HOME=${java%/bin/java} && JDK=$DAODAN_JDK
-  done
-fi
-export JAVA_HOME
-export PATH="$JAVA_HOME/bin:$PATH"
-# The Android SDK the preparation installed (`preparation.android`), for the Android plugin in either phase.
-[ -d /daodan/state/tools/android/cmdline-tools ] && export ANDROID_HOME=/daodan/state/tools/android
-if ! "$JAVA_HOME/bin/java" -version 2>&1 | grep -q "version \"\(1\.\)\?$JDK[.\"]"; then  # JDK 8 is 1.8.0_N
-  step jdk sh -c "echo 'no JDK $JDK at $JAVA_HOME'; exit 70"
-  exit 70
-fi
-# The options scip-java's own image gives its JVM, for the compiler classes it reads.
-JAVA_OPTS=--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED
-for package in code model tree util; do
-  JAVA_OPTS="$JAVA_OPTS --add-exports=jdk.compiler/com.sun.tools.javac.$package=ALL-UNNAMED"
-done
-export JAVA_OPTS
-printf '#!/bin/sh\nexec java $JAVA_OPTS -classpath "%s/*" org.scip_code.scip_java.ScipJava "$@"\n' \
-  /daodan/state/scip-java/lib > "$SCIP_JAVA"
-chmod +x "$SCIP_JAVA"
-# The JVM reads user.home from the account, not HOME: Maven's repository and Gradle's home follow HOME.
-JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"
-export GRADLE_USER_HOME="$HOME/.gradle"
-# A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
-# none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
-paths=/daodan/state/jdk
-for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
-  [ -x "$java" ] && paths="$paths,${java%/bin/java}"
-done
-mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
-  > "$GRADLE_USER_HOME/gradle.properties"
-'''
-
-# The build tools the preparation unpacked, first on the path of an execution (`PREPARE` does it in its own phase).
-ON_PATH = ("for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
-           '  [ -f "$tool" ] && PATH="${tool%/*}:$PATH"\ndone\nexport PATH')
-# The JVM ignores HTTPS_PROXY: the preparation's proxy for Java tools (`preparation.JAVA_PROXY`). The build
-# tools Daodan brought are unpacked and put first on the PATH, and a wrapper only calls them.
-PREPARE = preparation.JAVA_PROXY + "\n" + r'''export JAVA_TOOL_OPTIONS
-for zip in /daodan/state/tools/*.zip; do
-  [ -f "$zip" ] || continue
-  mkdir -p "${zip%.zip}" && (cd "${zip%.zip}" && jar xf "$zip") && rm -f "$zip" || exit 70
-done
-for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do
-  [ -f "$tool" ] || continue
-  chmod +x "${tool%/*}"/*
-  PATH="${tool%/*}:$PATH"
-  wrapper=gradlew
-  [ "${tool##*/}" = mvn ] && wrapper=mvnw
-  # scip-java finds a Gradle build by settings.gradle, gradlew, build.gradle or build.gradle.kts, never by
-  # settings.gradle.kts alone (a composite build's root): there it finds the wrapper.
-  if [ -e "$wrapper" ] || { [ "$wrapper" = gradlew ] && [ -f settings.gradle.kts ]; }; then
-    printf '#!/bin/sh\nexec %s "$@"\n' "$tool" > "$wrapper"
-    chmod +x "$wrapper"
-  fi
-done
-export PATH
-'''
+HEAD = jvm_prep.HEAD
+ON_PATH = jvm_prep.ON_PATH
+PREPARE = jvm_prep.PREPARE
 # Under Maven scip-java indexes Java only (its getting-started table: Maven, Kotlin no). After its build, the
 # Kotlin Analysis API indexer it ships reads each module's Kotlin files, as scip-java does after a Gradle build:
 # the files in the source folders Maven's own model gives the module (the pre-map's, `DAODAN_MODULES`: a line per
@@ -341,79 +248,20 @@ NEWER = (re.compile(r"languageVersion=(\d+)(?=(?:, vendor=(?P<vendor>[^,}]+))?)"
 CLASS_FILE = re.compile(r"class file (?:has wrong )?version (\d+)\.0")
 
 
-def registries(project_dir: Path) -> tuple[str, ...]:
-    """The hosts the build of `project_dir` may reach: `READ_ONLY`, and `PLUGIN_PORTAL` when Gradle builds it."""
-    gradle = any(tool == "gradle" for tool, *_ in wanted(project_dir))
-    return READ_ONLY + (PLUGIN_PORTAL if gradle else ())
+registries = jvm_prep.registries
 
 
 def script(phase: str, body: str, *, setup: str = "", jdk: int = JDK, root: str = "", java: str = "") -> str:
-    """The bash script of one phase: `setup` (the preparation's toolchains, before the head picks the JDK, `jdk`
-    when one was installed), the shared head, which works in the build's folder `root` of the copy, the
-    preparation's network setup, then `body`."""
-    first = (f"# daodan {phase}\nPHASE_OUT={KEPT if phase == 'prepare' else OUT}\nDAODAN_JDK={jdk}\n"
-             + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else ""))
-    selected = ""
-    if java:
-        selected = f"DAODAN_JAVA={shlex.quote(java)}\nDAODAN_JAVA_EXACT=1\n"
-        selected += (f"export JAVA_HOME={preparation.JDK_HOME}\n" if java == "bundled" else (
-            f'JAVA_HOME=$(MISE_DATA_DIR={preparation.T}/mise {preparation.IN}/mise where "java@$DAODAN_JAVA") || exit 70\n'
-            "export JAVA_HOME\n"))
-    if phase == "prepare":
-        return f"{first}{preparation.UNPACK_JDK}{setup}{selected}{HEAD}{PREPARE}{body}"
-    carry = f'if [ -z "${{DAODAN_OUT:-}}" ] && [ -d {KEPT} ]; then cp -a {KEPT}/. "$OUT"/ || exit 70; fi\n'
-    return f"{first}{preparation.UNPACK_JDK}{selected}{HEAD}{carry}export JAVA_TOOL_OPTIONS\n{body}"
+    return jvm_prep.script(phase, body, setup=setup, jdk=jdk, root=root, java=java, prepare_head=PREPARE)
 
 
-def toolchains(record: dict) -> list[dict]:
-    """The JDKs and the Android SDK packages the pre-map states (`toolchains`, tool `java` and those of
-    `preparation.ANDROID`): what the stage hands `run`."""
-    return [item for item in record.get("toolchains", []) if item.get("tool") in ("java", *preparation.ANDROID)]
-
-
-_major = preparation.jdk_major  # the one parser of a JDK version, shared with the pre-map's runner
-
-
-def daemon_jdk(item: dict) -> bool:
-    """Whether a stated toolchain is the JDK a Gradle build's daemon file names (`premap.jvm_files.DAEMON`)."""
-    from daodan.core.premap import jvm_files
-    return item.get("declared_in", "").split("#")[0].endswith(jvm_files.DAEMON)
-
-
-def for_tool(stated, tool: str | None) -> list[dict]:
-    """The toolchains `stated` that state for a build by `tool` (None: the tool scip-java finds): the JDK of a daemon
-    file is Gradle's alone."""
-    return [item for item in stated or () if tool in (None, "gradle") or not daemon_jdk(item)]
-
-
-def wanted_jdk(stated) -> dict | None:
-    """The newest JDK `stated` above the image's, or at its major of another vendor than its (Temurin): a release or
-    toolchain the image's JDK compiles needs nothing, one above it is installed by the preparation at the version
-    stated, with the vendor's (`jetbrains-21`). Of two at one major, the one that names a vendor. Where a Gradle
-    build's daemon file names a JDK, that one: the daemon runs on it, whatever toolchains the scripts name, which the
-    preparation installs beside it."""
-    java = [item for item in stated or () if item.get("tool") == "java"]
-    java = [item for item in java if daemon_jdk(item)] or java
-    other = lambda item: preparation.vendor_key(item.get("vendor")) != preparation.vendor_key(None)  # noqa: E731
-    above = [item for item in java if (
-        (_major(item.get("version")) or 0) > JDK or _major(item.get("version")) == JDK and other(item))]
-    return max(above, key=lambda item: (_major(item["version"]), other(item))) if above else None
-
-
-def inside(rel: str, folder: str) -> bool:
-    """Whether the checkout path `rel` is in the build folder `folder` ('' or '.' for the project's root)."""
-    return not folder or folder == "." or rel == folder or rel.startswith(folder.rstrip("/") + "/")
-
-
-def applying(stated, root: str) -> list[dict]:
-    """The toolchains of `stated` that state for the build in `root`: those of its own files and of a file in a
-    folder above it (a `.tool-versions` at the checkout's root), never another build's."""
-    out = []
-    for item in stated or ():
-        file = item.get("declared_in", "").split("#")[0]
-        if inside(file, root) or inside(root, file.rpartition("/")[0]):
-            out.append(item)
-    return out
+toolchains = jvm_prep.toolchains
+_major = preparation.jdk_major
+daemon_jdk = jvm_prep.daemon_jdk
+for_tool = jvm_prep.for_tool
+wanted_jdk = jvm_prep.wanted_jdk
+inside = jvm_prep.inside
+applying = jvm_prep.applying
 
 
 # What a build stops without that the project keeps out of version control: (its words, the file, the plugin that
@@ -473,42 +321,8 @@ def _copies(folder: Path):
                 yield path, start + 1, " ".join(words.split())
 
 
-def build_jdk(run: dict, stated) -> dict | None:
-    """The JDK a build `{root, tool}` states, None for the image's: one `stated` above the image's (`wanted_jdk`);
-    for Maven, which compiles with the JDK that runs it, else the JDK of the newest level the build's poms declare
-    (`source`, `target`, `java.version`; Temurin's oldest, 8, for one below, which `stated` keeps) when it is
-    below the image's: a
-    compiler plugin of the pom's time may not read a newer JDK's classes (Error Prone's own javac 9). Not for a pom
-    that declares a `release`, which javac 9 or later compiles for it; not for Gradle, which runs on the image's
-    JDK and finds the toolchain its scripts ask for."""
-    stated = [item for item in applying(for_tool(stated, run["tool"]), run["root"]) if item.get("tool") == "java"]
-    above = wanted_jdk(stated)
-    if above or run["tool"] != "maven":
-        return above
-    poms = [item for item in stated if item.get("declared_in", "").split("#")[0].rsplit("/", 1)[-1] == "pom.xml"
-            and inside(item["declared_in"].split("#")[0], run["root"])]
-    if not poms or any(item["declared_in"].endswith("release") for item in poms):
-        return None
-    newest = max(poms, key=lambda item: _major(item["version"]) or 0)
-    level = _major(newest["version"]) or JDK
-    return {**newest, "version": str(max(level, 8)), "stated": newest["version"]} if level < JDK else None
-
-
-def jdks(jdk: dict | None, toolchains) -> dict:
-    """What installs the JDK a build runs on (`jdk`, None for the image's) and each other one a Gradle toolchain of
-    `toolchains` asks for, which Gradle finds beside it (`HEAD`): `{files, lines, hosts, gaps}`."""
-    others, runs_on = {}, _major(jdk["version"]) if jdk else JDK
-    for item in toolchains:
-        major = _major(item.get("version")) if item.get("tool") == "java" else None
-        # A level under 8 names no JDK to find: none is built, and the image's compiles it raised.
-        if major and major >= 8 and ".gradle" in item.get("declared_in", "") and major not in (JDK, runs_on):
-            others.setdefault(major, {**item, "version": str(major)})
-    parts = [preparation.toolchains([item]) for item in [*([jdk] if jdk else []), *others.values()]]
-    return {"files": list(dict.fromkeys(file for part in parts for file in part["files"])),
-            "lines": [line for line in ([f"mkdir -p {preparation.T}/bin"] if parts else [])
-                      + [line for part in parts for line in part["lines"]]],
-            "hosts": tuple(dict.fromkeys(host for part in parts for host in part["hosts"])),
-            "gaps": [gap for part in parts for gap in part["gaps"]]}
+build_jdk = jvm_prep.build_jdk
+jdks = jvm_prep.jdks
 
 
 def raise_line(toolchains, root: str, under: int, what: str) -> str:
@@ -545,72 +359,14 @@ def edited(runs: list[dict], root: str, declared: str = "gave no index",
              f"the build as declared {declared}{f' ({said[:600]})' if said else ''}: {this}, " + ", and ".join(how)}]
 
 
-def restore_lines(project_dir: Path) -> str:
-    """The preparation's restore of Gradle's and Maven's dependencies, per build folder (`preparation.restores`)."""
-    marks = {mark for manager in ("gradle", "maven") for mark in preparation.RESTORES[manager]["marks"]}
-    skipped = {"build", "target", "node_modules"}
-    files = [path.relative_to(project_dir).as_posix() for path in Path(project_dir).rglob("*")
-             if path.name in marks and path.is_file()
-             and not any(part.startswith(".") or part in skipped for part in path.relative_to(project_dir).parts[:-1])]
-    return "".join(preparation.restore(manager, folders) + "\n"
-                   for manager, folders in preparation.restores(files).items() if manager in ("gradle", "maven"))
-
-
-def properties(path: Path) -> dict[str, str]:
-    """A Java properties file's `key=value` lines, with the escapes `\\:` and `\\=` read back."""
-    out = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        match = re.match(r"\s*([^#!\s=:][^\s=:]*)\s*[=:]\s*(.*?)\s*$", line)
-        if match:
-            out[match.group(1)] = re.sub(r"\\(.)", r"\1", match.group(2))
-    return out
+restore_lines = jvm_prep.restore_lines
+properties = jvm_prep.properties
+sha256 = jvm_prep.sha256
+fetched = jvm_prep.fetched
 
 
 def wanted(project_dir: Path) -> list[tuple[str, str, str | None, str]]:
-    """`(tool, url, sha256, where)` of each build tool the project's build asks for, `sha256` None when only the
-    distribution site states it."""
-    project_dir, out = Path(project_dir), []
-    builds = {"gradle": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
-              "maven": ("pom.xml",)}
-    wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
-    defaults = {"gradle": (f"{GRADLE_SITE}gradle-{GRADLE[0]}-bin.zip", GRADLE[1]),
-                "maven": (f"{MAVEN_SITE}{MAVEN[0]}/apache-maven-{MAVEN[0]}-bin.zip", MAVEN[1])}
-    for tool, files in builds.items():
-        if not any((project_dir / name).is_file() for name in files):
-            continue
-        wrapper = project_dir / wrappers[tool]
-        values = properties(wrapper) if wrapper.is_file() else {}
-        if values.get("distributionUrl"):
-            out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
-        else:
-            out.append((tool, *defaults[tool], "Daodan's default"))
-    return out
-
-
-def sha256(path: Path) -> str:
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
-def fetched(url: str, target: Path, digest: str | None, *, published: str | None = None,
-            sha1_url: str | None = None) -> Path:
-    """`url` in the shared directory once, verified with `digest`, else with the sha256 `published` names or the
-    sha1 at `sha1_url`; a cached file is checked again when `digest` is known. A Gap when it cannot be."""
-    from daodan.core import container
-    from daodan.core.resolve_edges import download, open_url
-    try:
-        if target.is_file():
-            if digest is None or sha256(target) == digest:
-                return target
-            raise ValueError(f"checksum mismatch for {url}")
-        if digest is None and published:
-            with open_url(published, timeout=60) as response:
-                digest = response.read().decode("ascii", "replace").split()[0].lower()
-        return download(url, target, sha256=digest, sha1_url=None if digest else sha1_url)
-    except (OSError, ValueError, IndexError) as error:
-        raise container.Gap(f"{url} could not be downloaded and verified: {error}",
-                            "check the connection; with a mismatch, check the wrapper's distributionSha256Sum") \
-            from error
+    return jvm_prep.wanted(project_dir, gradle=GRADLE, maven=MAVEN)
 
 
 def maven_jars(folder: str, pinned) -> dict[str, Path]:
@@ -633,25 +389,7 @@ def tools(project_dir: Path) -> dict[str, Path]:
 
 
 def builders(project_dir: Path, only: str | None = None) -> dict[str, Path]:
-    """The container paths and host files of the JDK and the build tools the project asks for (`wanted`; with `only`,
-    that tool alone), downloaded once into the shared directory; a Gap when a wrapper names another site or a file
-    cannot be verified."""
-    from daodan.core import container
-    from daodan.core.resolve_edges import shared_engine_dir
-    jdk = preparation.JDK_IN
-    inputs = {jdk: preparation.fetched(*preparation.TEMURIN, jdk.rsplit("/", 1)[1])}  # where the pre-map's is
-    for tool, url, digest, where in wanted(project_dir):
-        if only not in (None, tool):
-            continue
-        if not DISTRIBUTION[tool].fullmatch(url):
-            site = GRADLE_SITE if tool == "gradle" else "Maven Central"
-            raise container.Gap(f"the {tool} wrapper ({where}) asks for {url}, which is not {site}; nothing is "
-                                f"fetched from it", f"point distributionUrl in {where} at {site}")
-        name = url.rsplit("/", 1)[1]
-        inputs[f"{TOOLS}/{name}"] = fetched(url, shared_engine_dir(tool) / name, digest,
-                                            published=url + ".sha256" if tool == "gradle" else None,
-                                            sha1_url=url + ".sha1" if tool == "maven" else None)
-    return inputs
+    return jvm_prep.builders(project_dir, only, fetch_tool=fetched, gradle=GRADLE, maven=MAVEN)
 
 
 def _newer(text: str, used: int = JDK, has=None) -> tuple[int, str, str | None] | None:
@@ -863,22 +601,10 @@ def with_gaps(part: dict, result: dict) -> dict:
     return {**part, "gaps": gaps} if gaps else part
 
 
-BUILDS = ({"gradle-project"}, {"maven-module"})  # a Gradle build and a Maven reactor build the modules inside them
-BUILD_KINDS = frozenset().union(*BUILDS)
-BUILD_TOOLS = ("gradle", "maven")  # the build tool of each of `BUILDS`, in its order
-
-
-def build_tools(record: dict) -> dict[str, list[str]]:
-    """The folder of each build to run, as the pre-map names it, with the tools that build it: per build tool,
-    the outermost unit, '' for the project's root. A module inside one is built by it."""
-    from daodan.core import premap
-    found = {}
-    for kinds, tool in zip(BUILDS, BUILD_TOOLS):
-        roots = premap.roots(record, kinds)
-        for root in sorted(roots):
-            if not any(other != root and (other == "" or root.startswith(f"{other}/")) for other in roots):
-                found.setdefault(root, []).append(tool)
-    return found
+BUILDS = jvm_prep.BUILDS
+BUILD_KINDS = jvm_prep.BUILD_KINDS
+BUILD_TOOLS = jvm_prep.BUILD_TOOLS
+build_tools = jvm_prep.build_tools
 
 
 def build_roots(record: dict) -> set[str]:
@@ -903,8 +629,6 @@ def modules(record: dict) -> list[list]:
 def modules_line(modules, root: str) -> str:
     """The script line that hands `MAVEN_KOTLIN` the modules of the build in `root` ('' the project's), their
     folders relative to the build's."""
-    import posixpath
-    import shlex
     inside = [(module, folders) for module, folders in modules
               if not root or module == root or module.startswith(f"{root}/")]
     rows = "\n".join(f"{posixpath.relpath(module or '.', root or '.')}\t"
