@@ -155,3 +155,20 @@ def test_dynamic_runner_supports_tox_starts(tmp_path):
     assert any("--notest" in line and "-e serve" in line for line in own["lines"])
     _, execute = runner.build_scripts(planned, [], own)
     assert "TOX_WORK_DIR=" in execute and "TOX_SKIP_PKG_INSTALL=1" in execute
+
+
+def test_tox_needed_only_by_the_tests_is_prepared_per_module(tmp_path):
+    from daodan.core.preparation import tox
+
+    planned = {"apps": [
+        {"root": root, "runner": "node", "family": "node", "argv": ["node", "server.js"],
+         "verify": [{"root": root, "runner": "tox", "argv": ["tox", "run", "-e", "unit"], "path": "tox.ini"}]}
+        for root in ("api", "ui")
+    ]}
+    own = runner.restored(tmp_path, planned)
+    _, execute = runner.build_scripts(planned, [], own)
+    assert any("tox==" in line for line in own["setup"])
+    assert tox.workdir("api") != tox.workdir("ui")
+    for root in ("api", "ui"):
+        assert any(f"--workdir {tox.workdir(root)} -e unit --notest" in line for line in own["lines"])
+        assert f"export TOX_WORK_DIR={tox.workdir(root)}" in execute

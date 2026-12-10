@@ -544,6 +544,8 @@ def build_scripts(
         cwd = folder(one["root"])
         scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
         node_env = node_runtime.prefix(scope) if _node_app(one) else ""
+        if preparation.tox.ENV in technologies:
+            execute.append(f"export TOX_WORK_DIR={preparation.tox.workdir(one['root'])}")
         execute.append("s=$(date +%s); c=0")
         verify = "verify" in one
         requirements = [own.get("checks", {}).get(one["root"])]
