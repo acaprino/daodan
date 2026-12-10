@@ -18,7 +18,6 @@ from collections.abc import Callable, Sequence
 import contextlib
 import json
 import posixpath
-import re
 import shlex
 import shutil
 from pathlib import Path
@@ -1112,8 +1111,7 @@ def run_processes(
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
         execute_log = read_text(out_dir / "execute.log")
-        failed_environments = {int(number) for number in re.findall(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$",
-                                                                    execute_log, re.MULTILINE)}
+        failed_environments = {int(number) for number in module_runtime.ENV_FAILED.findall(execute_log)}
         exec_marks = marks(execute_log)
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}

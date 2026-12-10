@@ -148,7 +148,11 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
     progress("execute", None)
     progress("execute", b"unrelated log\nDAODAN-MODULE 0 te")
     progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
-    assert [data["phase"] for _, data in events] == ["prepare", "dependencies", "execute", "test", "test", "start"]
+    progress("execute", b"DAODAN-VERSION 0 python 3.11.9\nDAODAN-ENVIRONMENT 0 fai")
+    progress("execute", b"led\n")
+    assert [data["phase"] for _, data in events] == [
+        "prepare", "dependencies", "execute", "test", "test", "start", "version", "environment_failed"]
+    assert events[-2][1] == {"phase": "version", "root": "api", "tool": "python", "version": "3.11.9"}
     assert all("unrelated log" not in message for message, _ in events)
 
 

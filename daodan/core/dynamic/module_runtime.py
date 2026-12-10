@@ -14,6 +14,7 @@ from daodan.core.preparation import node_runtime
 TEST_TIMEOUT = 900
 MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
 VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|bun|pnpm|yarn|java|python) ([A-Za-z0-9._+\-]{1,60})")
+ENV_FAILED = re.compile(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$", re.MULTILINE)
 PREPARATION = {
     b"DAODAN-PREPARE toolchains": ("toolchains", "Installazione delle toolchain in Kiri"),
     b"DAODAN-PREPARE dependencies": ("dependencies", "Installazione delle dipendenze in Kiri"),
@@ -173,6 +174,18 @@ class Progress:
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
                     self.report(operation[1], phase=operation[0])
+                continue
+            status = line.decode("ascii", errors="replace")
+            if version := VERSION.fullmatch(status):
+                if one := self.apps.get(int(version[1])):
+                    root = one["root"] or "."
+                    self.report(f"{root} · {version[2]} {version[3]}", phase="version", root=root,
+                                tool=version[2], version=version[3])
+                continue
+            if failed := ENV_FAILED.fullmatch(status):
+                if one := self.apps.get(int(failed[1])):
+                    root = one["root"] or "."
+                    self.report(f"{root} · Preparazione dell’ambiente fallita", phase="environment_failed", root=root)
                 continue
             match = MARK.fullmatch(line)
             one = self.apps.get(int(match[1])) if match else None
