@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort]
+        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort, retry-sample]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -74,6 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.run == 'retry-sample' && '5b84f1ab037ecdad7c84f4370c97aeb1f5ff6af3' || github.sha }}
           persist-credentials: false
 
       - name: The secrets
@@ -96,6 +97,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CORPUS_RUN: ${{ inputs.corpus_run }}
         run: python benchmarks/module-runtime/client_events.py
+
+      - name: Replay OpenFGA on the recorded retry fix with one free reader
+        if: inputs.run == 'retry-sample'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIRI_CORPUS_LLM: "1"
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48579102463/jobs?per_page=100" > "$RUNNER_TEMP/corpus-jobs.json"
+          jq -e '[.jobs[] | select(.name | test("^corpus \\([0-9]+\\)$"))] |
+              length == 8 and all(.status == "in_progress" or .status == "completed") and
+              ([.[] | select(.status == "in_progress")] | length <= 3)' "$RUNNER_TEMP/corpus-jobs.json"
+          modal run benchmarks/module-runtime/modal_corpus.py --only openfga --parallel 1 --out retry-sample.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.run == 'retry-sample'
+        with:
+          name: kiri-openfga-retry
+          path: retry-sample.json
+          if-no-files-found: error
 
       - name: Downloadable client counters
         if: inputs.run == 'client-events'
