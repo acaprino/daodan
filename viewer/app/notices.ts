@@ -39,6 +39,16 @@ const KIND: Record<string, string> = {
   'analyzer.unavailable': 'strumento non disponibile', 'analyzer.finished': 'strumento completato', gap: 'informazione mancante', 'graph.ready': 'grafo pronto', log: 'nota',
 };
 export type LogItem = { title: string; detail: string; type: 'error' | 'gap' | ''; at?: string };
+
+export function modulePhase(s: Pick<Snapshot, 'events' | 'server'>): string | undefined {
+  const started = s.server?.run?.plan?.steps.find(step => step.id === 'run_and_observe')?.started_at;
+  for (let index = s.events.length - 1; index >= 0; index--) {
+    const event = s.events[index];
+    if (event.step === 'run_and_observe' && event.analyzer === 'app' && event.kind === 'log' && event.data?.phase
+        && (!started || (event.at && Date.parse(event.at) >= Date.parse(started)))) return event.message;
+  }
+}
+
 // The events of the run, in words, without the progress and the debug: the journal is a chronicle, the plan says how the steps are.
 export function logItems(s: Pick<Snapshot, 'events'>): LogItem[] {
   return s.events.filter(e => e.run || (e.kind !== 'progress' && e.level !== 'debug')).map((e): LogItem => {

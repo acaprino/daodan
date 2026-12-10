@@ -44,6 +44,178 @@ def build(root: str, runner: str = "npm") -> dict:
             "declared_in": f"{root}/package.json#scripts.build" if root != "." else "package.json#scripts.build"}
 
 
+def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start():
+    from daodan.core.preparation import node_runtime
+
+    record = {
+        "starts": [start("web", "start", runner="pnpm", needs_build=True), start("docs", "start", runner="pnpm")],
+        "builds": [build("web", "pnpm")],
+        "toolchains": [
+            {"tool": "node", "version": "22.14.0", "declared_in": "web/.node-version"},
+            {"tool": "node", "version": "20.19.0", "declared_in": "docs/.node-version"},
+        ],
+        "tests": [
+            {"root": "web", "runner": "node:test", "declared_in": "web/package.json#scripts.test"},
+            {"root": "web", "runner": "node:test", "declared_in": "web/package.json#scripts.check",
+             "argv": ["pnpm", "run", "check"]},
+            {"root": "cli", "runner": "node:test", "declared_in": "cli/package.json#scripts.test"},
+        ],
+    }
+    planned = app.plan(record, verify=True)
+    manifests = {
+        "web/package.json": '{"engines":{"pnpm":"9.15.9"}}',
+        "web/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        "docs/package.json": "{}",
+        "docs/pnpm-lock.yaml": "lockfileVersion: '6.0'\n",
+    }
+    restored = preparation.node_prepare(manifests, manifests.__getitem__, runtime_roots=["web", "docs"],
+                                        toolchains=planned["node_toolchains"])
+    runtime = restored["runtime"]
+    docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
+    assert docs["bin"] != web["bin"]
+    assert docs["pnpm"] == {"version": "8", "declared_in": "docs/pnpm-lock.yaml"}
+    assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
+    assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
+               for scope in (docs, web) for key in ("lines", "generate"))
+    assert any("node@20.19.0" in line for line in runtime["lines"])
+    assert any("node@22.14.0" in line for line in runtime["lines"])
+    own = {"setup": [], "lines": [], "paths": {}, "jvm": [], "node": runtime}
+    _, execute = app.scripts(planned, restored["lines"], own)
+    assert execute.index("pnpm run build") < execute.index("pnpm run test") < execute.index("pnpm run check")
+    assert execute.index("pnpm run check") < execute.index("DAODAN-MODULE 1 start -")
+    assert f"{node_runtime.prefix(web)}timeout" in execute
+    assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
+
+
+def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tmp_path):
+    log = "DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n"
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
+               {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    [one] = seen["apps"]
+    assert one["state"] == "not_started"
+    assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
+    [gap] = seen["gaps"]
+    assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
+
+
+def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
+    from daodan.core.dynamic.module_runtime import Progress
+
+    events = []
+    app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
+    progress = Progress([app_info], lambda message, **data: events.append((message, data)))
+    progress("prepare", None)
+    progress("prepare", b"actual prepare log\nDAODAN-PREPARE dependencies\n")
+    progress("execute", None)
+    progress("execute", b"unrelated log\nDAODAN-MODULE 0 te")
+    progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
+    assert [data["phase"] for _, data in events] == ["prepare", "dependencies", "execute", "test", "test", "start"]
+    assert all("unrelated log" not in message for message, _ in events)
+
+
+def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):
+    record = {"starts": [{**start("api", "start"), "runner": "mvn", "argv": ["mvn", "spring-boot:run"]}],
+              "units": [{"root": "api", "kind": "maven-module"}],
+              "toolchains": [{"tool": "java", "version": "17.0.14", "declared_in": "api/.java-version"},
+                             {"tool": "java", "version": "21", "declared_in": "worker/.java-version"}]}
+    planned = app.plan(record, verify=True)
+    [one] = planned["apps"]
+    assert one["jvm"]["jdk"] == record["toolchains"][0]
+    prepare, execute = app.scripts(planned, [], app._restored(tmp_path, planned))
+    assert "install java@17.0.14" in prepare
+    assert "DAODAN_JAVA=17.0.14" in execute and "java@21" not in prepare
+
+
+def test_maven_verification_keeps_failed_tests_visible_in_its_exit_code(tmp_path):
+    from daodan.core.dynamic import jvm, module_runtime
+
+    project = write(tmp_path / "proj", {"pom.xml": "<project/>"})
+    one = {"root": ".", "family": "maven", "jvm": {"root": "."}}
+    run = {"root": ".", "tool": "maven", "runner": "mvn", "argv": jvm.MAVEN_TEST}
+    with mock.patch.object(jvm, "plan", return_value={"runs": [run]}):
+        [selected] = module_runtime.tests({}, one, project)
+    assert selected["argv"][-1] == "test"
+    assert "-Dmaven.test.failure.ignore=true" not in selected["argv"]
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
+    files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
+    for root, node, pnpm, lock, port in [
+        ("legacy", "20.19.0", "8.15.9", "6.0", 5101),
+        ("current", "22.14.0", "9.15.9", "9.0", 5102),
+    ]:
+        files.update({
+            f"{root}/package.json": json.dumps({"name": root, "version": "1.0.0", "engines": {"pnpm": pnpm},
+                                                "scripts": {"test": "node verify.cjs", "start": "node server.cjs"}}),
+            f"{root}/pnpm-lock.yaml": f"lockfileVersion: '{lock}'\n"
+            "settings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n",
+            f"{root}/.node-version": f"{node}\n",
+            f"{root}/verify.cjs": (
+                f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
+                f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
+                "require('node:fs').writeFileSync('verified', 'yes');\n"
+            ),
+            f"{root}/server.cjs": (
+                "require('node:fs').accessSync('verified');\n"
+                f"require('node:http').createServer((req, res) => res.end('ok')).listen({port});\n"
+            ),
+        })
+        record["starts"].append(start(root, "start", runner="pnpm", port=port))
+        record["tests"].append({"root": root, "runner": "node:test", "declared_in": f"{root}/package.json#scripts.test"})
+        record["toolchains"].append({"tool": "node", "version": node, "declared_in": f"{root}/.node-version"})
+        record["units"].append({"root": root, "kind": "npm-package", "name": root})
+    project = write(tmp_path / "proj", files)
+    planned = app.plan(record, project=project, verify=True)
+    planned["roots"] = ["legacy", "current"]
+    seen = app.observe(project, planned, tmp_path / "runs")
+    assert seen["state"] == "ran", seen
+    assert [(row["root"], row["state"], row["versions"]) for row in seen["apps"]] == [
+        ("current", "ready", {"node": "v22.14.0", "pnpm": "9.15.9"}),
+        ("legacy", "ready", {"node": "v20.19.0", "pnpm": "8.15.9"}),
+    ], seen
+    assert all(row["tests"][0]["state"] == "passed" for row in seen["apps"]), seen
+    assert not any(gap["kind"] == "app_not_stopped" for gap in seen["gaps"]), seen
+    assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
+def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
+    from daodan.core import container_runner, premap, snapshot
+    from real_build_tools import checkout
+
+    source = json.loads((SCRIPTS.parents[1] / "examples" / name / "source.json").read_text(encoding="utf-8"))
+    project = tmp_path / "proj"
+    checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate)
+    if name == "spring-petclinic":
+        sources = (premap.jvm_files, premap.renovate, premap.maven)
+    record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    if name == "spring-petclinic":
+        # The project's README declares the local address. Supply it as a person can in the command form.
+        address = "http://localhost:8080/"
+        assert address in (project / "README.md").read_text(encoding="utf-8")
+        record["starts"] = [{**entry, "port": entry.get("port") or 8080} for entry in record["starts"]]
+    planned = app.plan(record, project=project, verify=True)
+    assert planned["apps"], planned["gaps"]
+    seen = app.observe(project, planned, tmp_path / "runs")
+    print("CATALOG_MODULE_RESULT", json.dumps({
+        "project": name, "commit": source["commit"], "state": seen["state"],
+        "apps": seen["apps"], "gaps": seen["gaps"],
+    }), flush=True)
+    assert seen["state"] == "ran" and all(row["state"] == "ready" for row in seen["apps"]), seen
+    assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
+    if name == "solid-hackernews":
+        assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
+    else:
+        assert all(row["versions"].get("java") for row in seen["apps"]), seen
+
+
 # --- the plan --------------------------------------------------------------------------------------------------
 
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():
@@ -907,12 +1079,14 @@ LISTEN = ("const http = require('http');\n"
           "const server = http.createServer((q, r) => r.end('ok')).listen({port}, '127.0.0.1', () => {announce});\n")
 
 
-def drive(tmp_path, files: dict, port: int | None = None, limit: int = 20, command: str = "node server.js") -> dict:
+def drive(tmp_path, files: dict, port: int | None = None, limit: int = 20, command: str = "node server.js",
+          *, verify_http: bool = False) -> dict:
     project = write(tmp_path / "proj", files)
     out = tmp_path / "out"
     out.mkdir()
     done = subprocess.run(["node", str(SCRIPTS / "dynamic/app.cjs"), str(out), "0", str(project),
-                           str(port or "-"), str(limit), command], capture_output=True, text=True, timeout=limit + 60)
+                           str(port or "-"), str(limit), command], capture_output=True, text=True, timeout=limit + 60,
+                          env={**os.environ, "DAODAN_VERIFY_HTTP": "1" if verify_http else "0"})
     assert done.returncode == 0, done.stderr[-1500:]
     return json.loads((out / "app-0.json").read_text(encoding="utf-8"))
 
@@ -977,6 +1151,17 @@ def test_on_modal_a_port_nobody_opens_is_not_ready_after_the_limit(tmp_path):
     found = drive(tmp_path, {"server.js": "console.log('compiling'); setInterval(() => {}, 1000);\n"},
                   port=free_port(), limit=5)
     assert found["state"] == "not_ready" and "compiling" in found["tail"] and time.monotonic() - started < 40
+
+
+@MODAL
+def test_on_modal_the_http_probe_requires_a_response_below_500(tmp_path):
+    port = free_port()
+    server = LISTEN.format(port=port, announce="{}")
+    found = drive(tmp_path / "healthy", {"server.js": server}, port=port, verify_http=True)
+    assert found["state"] == "ready" and closed(port)
+    found = drive(tmp_path / "unhealthy", {"server.js": server.replace("r.end('ok')", "r.writeHead(503).end('wait')")},
+                  port=port, limit=2, verify_http=True)
+    assert found["state"] == "not_ready" and closed(port)
 
 
 @MODAL

@@ -24,7 +24,8 @@ from daodan.core import preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import runner
+from daodan.core.dynamic import module_runtime, runner
+from daodan.core.preparation import node_runtime
 from daodan.core.dynamic import rust
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
@@ -333,6 +334,7 @@ def plan(
     project: Path | str | None = None,
     choices: list[dict] | None = None,
     ui_record: dict | None = None,
+    verify: bool = False,
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
@@ -369,13 +371,13 @@ def plan(
         is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
         if is_no_ui:
             no_ui_roots.append(norm_root)
-            if explore:
+            if explore and not verify:
                 continue
         on = None if is_no_ui else surface(entry, held)
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [
             (one, why) for one in (entry, build) if one
-            for why in [_unprepared(one, toolchains, family(one, record))] if why
+            for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
         if not is_no_ui and on not in ACTIVE:
             if entry.get("surface"):
@@ -412,6 +414,12 @@ def plan(
                 **ui_fields,
             }
             _attach_docker_stages(planned_entry, record)
+            if verify:
+                planned_entry["verify"] = module_runtime.tests(record, planned_entry, project)
+                planned_entry["technologies"] = sorted({
+                    technology for unit in units if unit_root(unit) == norm_root
+                    for technology in unit.get("technologies") or ()
+                })
             apps.append(planned_entry)
             toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
 
@@ -427,6 +435,11 @@ def plan(
         {key: value for key, value in gap.items() if key != "source"}
         for gap in record.get("gaps", []) if gap.get("kind") == "no_start_command"
     ]
+    if verify:
+        active = {posixpath.normpath(one["root"] or ".") for one in apps}
+        gaps.extend({key: value for key, value in gap.items() if key != "source"}
+                    for gap in record.get("gaps") or () if gap.get("kind") == "test_script_placeholder"
+                    and (posixpath.dirname(gap["path"]) or ".") in active)
     left_out = {
         posixpath.normpath(root or ".") for root, entry in preselected.items()
         if root not in starts and surface(entry, held) in ACTIVE
@@ -443,6 +456,8 @@ def plan(
         "gaps": [*gaps, *beside.pop("gaps")],
         "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)) if node else [],
         "toolchains": toolchains,
+        "node_toolchains": [item for item in record.get("toolchains", ()) if item.get("tool") in TOOLCHAINS],
+        "refused": preparation.refusals(record),
         "explore": explore,
         "seeds": list(seeds),
         "beside": beside,
@@ -608,7 +623,7 @@ def _browser_run_options(run_plan: dict) -> dict:
     }
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=None) -> dict:
     """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True."""
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
@@ -639,6 +654,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         script_builder=scripts,
         run_options=_browser_run_options,
         extra_outcome=extra_outcome,
+        report=report,
     )
 
 
@@ -796,6 +812,7 @@ def explore(
     pages: list[dict] = (),
     picked: list[dict] | None = None,
     choices: list[dict] | None = None,
+    report=None,
 ) -> dict:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
     from daodan.core import commands, technologies, ui_context
@@ -810,10 +827,12 @@ def explore(
         project=project,
         choices=choices,
         ui_record=ui_context.recorded(manifest),
+        verify=choices is not None,
     )
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
-    for path in (Path(__file__), Path(runner.__file__), *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
+    for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), Path(node_runtime.__file__),
+                 Path(runner.preparation.__file__), *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
     if planned["beside"].get("user_vars"):
@@ -827,14 +846,14 @@ def explore(
     ).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
-        if kept["key"] == key and planned["apps"]:
+        if choices is None and kept["key"] == key and planned["apps"]:
             return {**kept["result"], "reused": True}
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
-    seen = observe(project, planned, folder, engine)
+    seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
     seen["kept"] = record(manifest, planned, folder, digest)
-    if seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
+    if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
     return seen

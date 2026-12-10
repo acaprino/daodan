@@ -184,6 +184,17 @@ SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
 BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}))  # `beside`'s chosen `dotenv_env` and `secret_env`
 HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
+PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
+
+
+@contextlib.contextmanager
+def phase_reporting(report):
+    """Observe phase boundaries and output of the current run without changing the container's logs."""
+    token = PHASE_REPORT.set(report)
+    try:
+        yield
+    finally:
+        PHASE_REPORT.reset(token)
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # a variable a shell exports
 # A CI step's shell as GitHub's runner runs it: none named, `bash -e` where the image has bash, else `sh -e`
 STEP_SHELLS = {None: "$SH", "bash": "bash --noprofile --norc -eo pipefail", "sh": "sh -e"}
@@ -1464,6 +1475,9 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
+    report = PHASE_REPORT.get()
+    if report:
+        report(name, None)
     try:
         hold("containers", box)
         checked(cli(engine, *args, image, *command), "create")
@@ -1474,7 +1488,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         row["log"] = str(path)
         with path.open("ab" if log else "wb") as handle:
             try:
-                row["exit_code"] = attached(engine, box, handle, timeout, paused)
+                row["exit_code"] = attached(engine, box, handle, timeout, paused,
+                                            **({"output": lambda chunk: report(name, chunk)} if report else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -1500,13 +1515,17 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     return row
 
 
-def logged(stream, handle, cap: int | None = None, tail: bytearray | None = None) -> None:
+def logged(stream, handle, cap: int | None = None, tail: bytearray | None = None, *, output=None) -> None:
     """What a container prints (`stream`), into its log (`handle`) up to `LOG_CAP` bytes, then `LOG_CUT` once: the
     rest is read and dropped, so a project that prints without end fills no disk and never waits on a full pipe."""
     written, cut = 0, False
     cap = LOG_CAP if cap is None else cap
     with stream:
         for chunk in iter(lambda: stream.read1(2**16), b""):
+            if output:
+                # Status callbacks must not close the pipe of a running container.
+                with contextlib.suppress(Exception):
+                    output(chunk)
             if tail is not None:
                 tail.extend(chunk)
                 del tail[:-BUILD_LOG_TAIL]
@@ -1530,7 +1549,8 @@ def _stop_cli(process) -> None:
             process.wait(timeout=5)
 
 
-def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
+def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None, *,
+             output=None) -> int:
     """`start -a` of the created `box`, what it prints into `handle` (`logged`), within `timeout` seconds: with
     `paused`, the seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so
     the person's time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process
@@ -1538,7 +1558,8 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
     engine.check()
     argv = [*engine.argv, "start", "-a", box]
     process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    reader = threading.Thread(target=logged, args=(process.stdout, handle), daemon=True)
+    reader = threading.Thread(target=logged, args=(process.stdout, handle),
+                              kwargs={"output": output} if output else {}, daemon=True)
     reader.start()
     spent, last = 0.0, time.monotonic()
     try:

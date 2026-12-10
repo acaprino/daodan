@@ -235,7 +235,7 @@ def _release(version: str) -> tuple[int, ...]:
     return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
 
 
-def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None) -> dict:
+def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
     """`{files, lines, hosts, gaps}` that install with mise the toolchains the pre-map's `toolchains` facet states,
     each at the version it states: never one mise would pick. A tool mise has no entry for here, or a version that
     is a range, is a gap naming both; so is a second version of a tool, but for minimums (`MINIMUMS`): the highest
@@ -281,11 +281,11 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None) -> 
     if not wanted:
         return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
     mise = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {IN}/mise"
-    lines = [f"chmod 755 {IN}/mise"]
+    lines = [f"chmod 755 {IN}/mise", f"mkdir -p {bin_dir}"] if bin_dir != f"{T}/bin" else [f"chmod 755 {IN}/mise"]
     for tool, version in sorted(wanted.items()):  # each program behind `mise x`, which sets what it needs (rustup's)
         wrap = (f"for d in $({mise} bin-paths {tool}@{version}); do for b in \"$d\"/*; do n=${{b##*/}};"
-                f" printf '#!/bin/sh\\nexec env {mise} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {T}/bin/$n"
-                f" && chmod 755 {T}/bin/$n; done; done")
+                f" printf '#!/bin/sh\\nexec env {mise} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
+                f" && chmod 755 {bin_dir}/$n; done; done")
         lines.append(f"{{ {mise} install {tool}@{version} >&2 && {wrap}; }}"
                      f" || echo 'DAODAN-MISSING {tool}@{version}' >&2")
     hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in sorted(wanted) for h in MISE_HOSTS[tool]), *hosts_of]))
@@ -545,11 +545,12 @@ def python_interpreter(env, manager, workdir) -> str:
 LIMIT = 600  # the seconds a folder's lifecycle scripts may take (`rebuild`)
 
 
-def _report(manager: str, mark: str, log: str | None = None) -> str:
+def _report(manager: str, mark: str, log: str | None = None, *, scoped: bool = False) -> str:
     """The shell that prints `DAODAN-<mark>-FAILED manager folder` (`$f`), the error lines of `log` (`LOG`, or its
     last ones), `DAODAN-<mark>-END` on stderr."""
     log = log or LOG
-    return (f"{{ printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
+    flag = 'touch "$DAODAN_NODE_FAILURE"; ' if scoped else ""
+    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
             f" {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
 
 
@@ -558,7 +559,7 @@ def _sq(text: str) -> str:
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
-def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
+def restore(manager: str, folders: list[str], unlocked: bool = False, *, scoped: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
     `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
@@ -571,7 +572,7 @@ def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     failed = f" && ! grep -Eq '{spec['failed']}' {LOG}" if spec.get("failed") else ""
 
     def report(mark: str, log: str | None = None) -> str:
-        return _report(manager, mark, log)
+        return _report(manager, mark, log, scoped=scoped)
 
     attempt = f"( cd \"$f\" && {line} ) > {LOG} 2>&1{failed} || {report('RESTORE')}"
     if spec.get("without"):
@@ -584,7 +585,7 @@ def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     return f"{before}for f in {names}; do {attempt}; done; true"
 
 
-def rebuild(manager: str, folders: list[str]) -> str:
+def rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
     """The shell line that runs, in each of `folders` a Node restore installed without them, the lifecycle scripts
     of its packages with the manager's own command (`npm rebuild`, `pnpm rebuild`, `yarn rebuild`): the
     dependencies' `preinstall`, `install`, `postinstall` and, for npm, the package's own, where a framework generates
@@ -595,7 +596,7 @@ def rebuild(manager: str, folders: list[str]) -> str:
     names = " ".join(_sq(f) for f in folders)
     before = f"{COREPACK_INSTALL}; {COREPACK}; " if spec.get("before") == COREPACK else ""
     return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {LOG} 2>&1"
-            f" || {_report(manager, 'GENERATE')}; done; true")
+            f" || {_report(manager, 'GENERATE', scoped=scoped)}; done; true")
 
 
 # A lockfile's format (`lockfileVersion`, its major) -> the pnpm line that writes it, for a folder that names no pnpm:
@@ -780,7 +781,7 @@ def _lerna_bootstraps(options: dict, name: str, manager: str | None) -> bool:
     return True
 
 
-def node_prepare(files, read, stated=()) -> dict:
+def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -> dict:
     """`{restores, lines, generate, hosts, gaps}` for the Node packages among `files`, `read(rel)` a file's text:
     per manager the folders its restore runs in (`node_restores`; a manifest's `packageManager`, the field corepack
     reads, names the manager), the shell lines that restore them without their lifecycle scripts (`restore`), on
@@ -840,7 +841,8 @@ def node_prepare(files, read, stated=()) -> dict:
     found = [(manager, kept, unlocked) for manager, folders, unlocked in found
              for kept in [[f for f in folders if f not in blocked]] if kept]
     # Keep the existing lifecycle step for package folders whose own install Lerna will replace.
-    generate = [rebuild(manager, folders) for manager, folders, _unlocked in found]
+    generation = found
+    generate = [rebuild(manager, folders) for manager, folders, _unlocked in generation]
     lerna_versions = {}
     for root in (lerna.keys() & roots.keys()) - blocked:
         lock = next((posixpath.normpath(f"{root}/{name}") for name in (*NPM_LOCKS, "pnpm-lock.yaml", "yarn.lock")
@@ -909,8 +911,28 @@ def node_prepare(files, read, stated=()) -> dict:
     if bootstrap:
         plan["lerna"] = sorted(bootstrap)
         lines.append(restore("lerna", sorted(bootstrap)))
+    runtime = {}
+    if runtime_roots is not None:
+        from . import node_runtime
+        environs = {manager: set(folders) for manager, folders in plan.items()}
+        for manager, folders, _unlocked in generation:
+            environs.setdefault(manager, set()).update(folders)
+        runtime = node_runtime.plan(runtime_roots, environs, manifests, read, toolchains)
+        scopes = runtime["scopes"]
+        lines = [
+            node_runtime.restore(scopes[folder], (
+                (f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
+                + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, [folder], unlocked, scoped=True)
+            )) for manager, folders, unlocked in found for folder in folders
+        ]
+        if bootstrap:
+            lines += [node_runtime.restore(scopes[folder], restore("lerna", [folder], scoped=True))
+                      for folder in sorted(bootstrap)]
+        generate = [node_runtime.restore(scopes[folder], rebuild(manager, [folder], scoped=True), install=False)
+                    for manager, folders, _unlocked in generation for folder in folders]
     return {"restores": plan, "lines": lines, "generate": generate, "gaps": gaps,
-            "hosts": tuple(dict.fromkeys(host for manager in plan for host in RESTORES[manager]["hosts"]))}
+            "hosts": tuple(dict.fromkeys(host for manager in plan for host in RESTORES[manager]["hosts"])),
+            **({"runtime": runtime} if runtime else {})}
 
 
 RESTORE = re.compile(r"DAODAN-RESTORE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-RESTORE-END")

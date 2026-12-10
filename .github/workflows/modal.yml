@@ -8,12 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite: every test; proof: the real install of stack-analyser; measure: benchmarks/ui-flows-auth; tests: the files of `tests`"
+        description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests]
+        options: [suite, proof, measure, tests, corpus]
         required: true
       only:
-        description: "measure: the projects, separated by commas (empty: all of them, one VM each)"
+        description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
         type: string
         default: ""
       tests:
@@ -41,6 +41,7 @@ env:
 
 jobs:
   modal:
+    if: inputs.run != 'corpus'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -79,6 +80,10 @@ jobs:
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no test file named"; exit 1; }
           python tests/modal_pytest.py "${files[@]}" -q
 
+      - name: Selected modules on Kiri
+        if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
+        run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
+
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'
         env:
@@ -91,4 +96,57 @@ jobs:
         with:
           name: ui-flows-auth-measure
           path: benchmarks/ui-flows-auth/measure.json
+          if-no-files-found: warn
+
+  corpus:
+    if: inputs.run == 'corpus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.only == '' && '[0,1,2,3,4,5,6,7]' || '[0]') }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the shard in Modal
+        env:
+          ONLY: ${{ inputs.only }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ inputs.only == '' && '8' || '1' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q modal
+          "$RUNNER_TEMP/venv/bin/modal" run benchmarks/module-runtime/modal_corpus.py \
+            --out "kiri-corpus-$SHARD.json" --shard "$SHARD" --shards "$SHARDS" --only "$ONLY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kiri-corpus-${{ matrix.shard }}
+          path: kiri-corpus-${{ matrix.shard }}.json
+          if-no-files-found: warn
+
+  corpus-summary:
+    needs: corpus
+    if: always() && !cancelled() && inputs.run == 'corpus'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: kiri-corpus-*
+          path: corpus-shards
+          merge-multiple: true
+      - name: Check coverage and produce the matrix
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python3 benchmarks/module-runtime/summarize.py --inputs corpus-shards --out corpus-report --only "$ONLY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kiri-corpus-report
+          path: corpus-report/
           if-no-files-found: warn

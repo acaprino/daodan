@@ -18,18 +18,21 @@ from collections.abc import Callable, Sequence
 import contextlib
 import json
 import posixpath
+import re
 import shlex
 import shutil
 from pathlib import Path
 
 from daodan.core import preparation
 from daodan.core.preparation.base import folder
+from daodan.core.preparation import node_runtime
+from daodan.core.dynamic import module_runtime
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
 from daodan.core.indexers import clang as clang_index
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
-from daodan.core.premap import command_nodes, make as premap_make
+from daodan.core.premap import command_nodes, jvm_files, make as premap_make
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -114,7 +117,13 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
         "" if norm == "." else norm,
     )
     stated = jvm.applying(jvm.for_tool(jvm.toolchains(record), tool), build)
-    return {"root": build, "jdk": jvm.build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
+    runtime_files = {posixpath.join(build, name)
+                     for name in (".java-version", TOOL_VERSIONS, "mise.toml", ".mise.toml", jvm_files.DAEMON)}
+    runtime_jdks = [item for item in stated if item["tool"] == "java"
+                    and item["declared_in"].partition("#")[0] in runtime_files
+                    and preparation.EXACT.fullmatch(str(item.get("version") or ""))]
+    pinned = max(runtime_jdks, key=lambda item: (jvm.daemon_jdk(item), item["declared_in"].count("/")), default=None)
+    return {"root": build, "jdk": pinned or jvm.build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
 
 
 def crates_root(one: dict) -> str | None:
@@ -247,7 +256,9 @@ def _exec_command(entry: dict) -> str:
 def chains(planned: dict) -> dict:
     return preparation.toolchains([
         item for item in planned.get("toolchains") or ()
-        if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
+        if ("node_toolchains" not in planned or item.get("tool") not in TOOLCHAINS
+            or any(one.get("family") == "mise" for one in planned["apps"]))
+        and (item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or "")))
     ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
@@ -283,6 +294,7 @@ def restored(project: Path, planned: dict) -> dict:
     paths: dict[str, str] = {}
     held = None
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in planned["apps"] if "jvm" in one}
+    maven_tests = {one["jvm"]["root"] for one in planned["apps"] if one.get("family") == "maven" and one.get("verify")}
     jvm_chains = [jvm.jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
     for one in planned["apps"]:
         kind, root = one.get("family", "node"), posixpath.normpath(one["root"] or ".")
@@ -378,7 +390,7 @@ def restored(project: Path, planned: dict) -> dict:
         "paths": paths,
         "gaps": [gap for chain in jvm_chains for gap in chain["gaps"]],
         "jvm": [
-            jvm_prepared(root, tool, build, chain)
+            jvm_prepared(root, tool, build, chain, providers=tool == "maven" and root in maven_tests)
             for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
         ],
         "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
@@ -390,23 +402,32 @@ def jdk_major(build: dict) -> int:
     return preparation.jdk_major(build["jdk"]["version"]) if build["jdk"] else jvm.JDK
 
 
-def jvm_prepared(root: str, tool: str, build: dict, chain: dict) -> str:
+def jvm_prepared(root: str, tool: str, build: dict, chain: dict, *, providers: bool = False) -> str:
     """Build the preparation script for one Gradle/Maven project."""
     body = f"{preparation.restore(tool, ['.'])}\nstep compile {COMPILE[tool]}\n"
+    if providers:
+        body += "\n".join(jvm_tests.maven_providers(jvm_tests.MAVEN_TEST)) + "\n"
     script = jvm.script(
         "prepare", body, setup="".join(f"{line}\n" for line in chain["lines"]),
         jdk=jdk_major(build), root=root,
+        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled",
     )
     return f"bash -c {shlex.quote(script)}"
 
 
-def jvm_started(build: dict, line: str) -> str:
+def jvm_started(build: dict, line: str, *, number: int | None = None) -> str:
     """Wrap a JVM start command under `jvm.script` with proxy settings and Gradle daemon disabled."""
+    version = "" if number is None else (
+        f"""v=$(java -version 2>&1 | awk -F '"' '$1 ~ /version $/ && $2 {{print $2; exit}}')
+printf 'DAODAN-VERSION {number} java %s\\n' "$v"
+"""
+    )
     body = (
         f"{jvm.ON_PATH}\n{preparation.JAVA_PROXY}\nexport JAVA_TOOL_OPTIONS"
-        f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{line}\n'
+        f' GRADLE_OPTS="${{GRADLE_OPTS:-}} -Dorg.gradle.daemon=false"\n{version}{line}\n'
     )
-    script = jvm.script("execute", body, jdk=jdk_major(build), root=build["root"])
+    script = jvm.script("execute", body, jdk=jdk_major(build), root=build["root"],
+                        java=preparation.mise_version(build["jdk"]) if build["jdk"] else "bundled")
     return f"DAODAN_OUT={OUT} bash -c {shlex.quote(script)}"
 
 
@@ -458,18 +479,29 @@ def build_scripts(
     """
     own = own or {"setup": [], "lines": [], "paths": {}, "jvm": []}
     tc = chains(planned)
-    mgrs = managers(planned)
+    runtime = own.get("node") or {}
+    scopes = runtime.get("scopes") or {}
+    mgrs = list(dict.fromkeys([
+        *managers(planned),
+        *((root, scopes[root]["manager"]) for one in planned["apps"] if _node_app(one)
+          for root in [posixpath.normpath(one["root"] or ".")]
+          if root in scopes and scopes[root]["manager"] in COREPACK),
+    ]))
     piloted = [one for one in planned["apps"] if one.get("pilot")]
     corepack = [
         f"{{ {preparation.COREPACK_INSTALL}; {preparation.COREPACK};"
         f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in mgrs}))} ; }} >&2",
-        *(f"( cd {folder(root)} && {manager} --version ) >&2" for root, manager in mgrs),
+        *(f"( cd {folder(root)} && {node_runtime.prefix(scopes.get(posixpath.normpath(root or '.'), {}))}"
+          f"{manager} --version ) >&2" for root, manager in mgrs),
     ] if mgrs else []
 
     prepare = [
-        "set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *own["setup"],
-        *tc["lines"], *extra_prepare, "cd /work || exit 70", *restores, *corepack, *own["lines"],
-        *own["jvm"], *windowed_prepare(piloted),
+        "set -u", f'mkdir -p {T}/bin "$HOME"', "echo 'DAODAN-PREPARE toolchains'",
+        *preparation.setup(["node"])["lines"], *own["setup"],
+        *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
+        *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
+        *restores, *corepack, *own["lines"],
+        *(["echo 'DAODAN-PREPARE jvm'"] if own["jvm"] else []), *own["jvm"], *windowed_prepare(piloted),
     ]
     mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
@@ -484,11 +516,27 @@ def build_scripts(
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
         cwd = folder(one["root"])
+        scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
+        node_env = node_runtime.prefix(scope) if _node_app(one) else ""
         execute.append("s=$(date +%s); c=0")
-        if one.get("build") and not one.get("image"):
+        verify = "verify" in one
+        if verify and _node_app(one):
+            check = node_runtime.verify(scope)
             execute += [
-                f"( cd {cwd} && timeout -k 30 {BUILD} {_exec_command(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                f"if ! ( cd {cwd} && {check} ); then",
+                f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
+                "fi",
+            ]
+        if one.get("build") and not one.get("image"):
+            command = f"{node_env}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
+            if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
+                command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
+            execute += [
+                'if [ "$c" = 0 ]; then',
+                f"echo 'DAODAN-MODULE {number} build -'",
+                f"( cd {cwd} && {command} ) > {OUT}/build-{number}.log 2>&1; c=$?",
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
+                "fi",
             ]
         port = one.get("port") or "-"
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
@@ -500,18 +548,38 @@ def build_scripts(
         execute.extend(spec.get("pre_lines") or ())
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
+        http_probe = "DAODAN_VERIFY_HTTP=1 " if verify and one.get("surface") == "web" else ""
         line = (
-            f"{path_prefix}{app_env}timeout -k 30 {extra_timeout + ready + 60} {T}/node/bin/node"
+            f"{node_env}{path_prefix}{app_env}{http_probe}timeout -k 30 {extra_timeout + ready + 60} {T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
         )
+        if verify:
+            wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
+            tools = list(dict.fromkeys(
+                (["node", *(item["tool"] for item in scope.get("declared", ()))]
+                 if _node_app(one) else [])
+                + ([scope["manager"]] if scope.get("manager") in (*COREPACK, *MISE) else [])
+            ))
+            for tool in tools:
+                execute.append(f'( cd {cwd} && v=$({node_env}{tool} --version 2>/dev/null)'
+                               f' && printf "DAODAN-VERSION {number} {tool} %s\\n" "$v" )')
+            execute += ['if [ "$c" = 0 ]; then',
+                        *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
+                        "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
         execute += [
             'if [ "$c" = 0 ]; then',
-            f"  {jvm_started(one['jvm'], line) if 'jvm' in one else line}",
+            f"  {jvm_started(one['jvm'], line, number=number if verify else None) if 'jvm' in one else line}",
             f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"',
             "fi",
         ]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
+
+
+def _node_app(one: dict) -> bool:
+    return one.get("family", "node") == "node" or (
+        (one.get("build") or {}).get("runner") in (*NODE_PROGRAMS, *COREPACK, *MISE)
+    )
 
 
 def read_text(path: Path) -> str:
@@ -567,6 +635,8 @@ def outcome(
     state, log_tail = found.get("state"), found.get("tail") or ""
     if state == "not_launched":
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {log_tail}")
+    if state == "port_in_use":
+        return {**entry, "state": "not_started"}, gap("app_port_in_use", f"{command}: port {found['port']} already answers")
     if state == "exited":
         why = (
             f"exited with code {found.get('exit')}" if found.get("exit") is not None
@@ -690,6 +760,13 @@ def _build_images(
         if not one.get("image"):
             runnable.append({**one, "_index": number})
             continue
+        if one.get("verify"):
+            pre_outcomes[number] = (
+                {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"},
+                [{"kind": "module_tests_need_image_runner", "path": one["declared_in"],
+                  "detail": f"{one['root']}: the selected image cannot run the module's required tests before startup"}],
+            )
+            continue
         img_spec = one["image"]
         df_rel = img_spec.get("dockerfile") or one.get("declared_in") or "Dockerfile"
         built = container.build_image(
@@ -796,6 +873,7 @@ def run_processes(
     run_options: Callable[[dict], dict] | None = None,
     extra_outcome: Callable[[dict, int, dict, Path, dict], tuple[dict, list[dict]]] | None = None,
     service_label: str = "the app",
+    report=None,
 ) -> dict:
     """Run all planned container processes in one isolated container run and return `{state, apps, gaps}`."""
     from daodan.core import container
@@ -873,9 +951,38 @@ def run_processes(
                 if val is not None:
                     secret_env[var_name] = val
 
-        restored_node = typescript._prepared(project, run_plan.get("roots") or ())
-        restore_lines, shared = node_preparation.options(restored_node, run_plan.get("toolchains") or (), ())
+        node_roots = [one["root"] for one in runnable_apps if _node_app(one)]
+        scoped = "node_toolchains" in run_plan and bool(node_roots)
+        restored_node = typescript._prepared(project, run_plan.get("roots") or (), run_plan.get("refused") or (),
+                                             runtime_roots=node_roots if scoped else None,
+                                             toolchains=run_plan.get("node_toolchains") or ())
+        restore_lines, shared = node_preparation.options(
+            restored_node, () if scoped else run_plan.get("toolchains") or (), ())
         others = restored(project, run_plan)
+        runtime = restored_node.get("runtime") or {}
+        others["node"] = runtime
+        if report:
+            for one in runnable_apps:
+                root = posixpath.normpath(one["root"] or ".")
+                scope = runtime.get("scopes", {}).get(root, {})
+                jdk = (one.get("jvm") or {}).get("jdk")
+                requirements = [
+                    *scope.get("declared", ()),
+                    *([{"tool": "pnpm", **scope["pnpm"]}] if scope.get("pnpm") else []),
+                    *([jdk] if jdk else []),
+                ]
+                summary = ", ".join(f"{item['tool']} {item.get('version', '?')} ({item['declared_in']})"
+                                    for item in requirements)
+                technologies = ", ".join(one.get("technologies") or [one.get("family", one["runner"])])
+                services = [service["name"] for service in beside_cfg.get("services", ())]
+                manager = scope.get("manager")
+                report(f"{root} · Tecnologie: {technologies}"
+                       + (f" · Toolchain: {summary}" if summary else "")
+                       + (f" · Dipendenze tramite {manager}" if manager else "")
+                       + (f" · Servizi: {', '.join(services)}" if services else ""),
+                       phase="plan", root=root, technologies=one.get("technologies") or [], toolchains=requirements,
+                       services=services, dependency_manager=manager,
+                       tests=[test["path"] for test in one.get("verify", ())])
         make_scripts = script_builder or build_scripts
         prepare, execute = make_scripts(run_plan, restore_lines, others)
         tc = chains(run_plan)
@@ -897,7 +1004,7 @@ def run_processes(
                 **{
                     f"{IN}/{name}": preparation.fetched(url, digest, name)
                     for url, digest, name in dict.fromkeys((
-                        preparation.NODE, *tc["files"], *others["files"], *others["jvm_files"]
+                        preparation.NODE, *tc["files"], *others["files"], *others["jvm_files"], *runtime.get("files", ())
                     ))
                 },
             }
@@ -905,12 +1012,15 @@ def run_processes(
 
         all_services = merge_services(beside_cfg.get("services") or [], extra_services)
         all_paths = {**(beside_cfg.get("paths") or {}), **extra_paths}
-        with container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
+        progress = module_runtime.Progress(runnable_apps, report) if report else None
+        with container.phase_reporting(progress), \
+                container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
             result = container.run_in_container(
                 project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
                 outputs=[OUT],
                 env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env},
-                timeout=len(runnable_apps) * (BUILD + READY + extra_timeout + 300),
+                timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
+                         + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                 prepare_timeout=3600,
                 memory=MEMORY,
                 engine=eng,
@@ -926,6 +1036,7 @@ def run_processes(
                     *extra_registries,
                     *restored_node["hosts"],
                     *tc["hosts"],
+                    *runtime.get("hosts", ()),
                     *(container.REGISTRIES if others["lines"] else ()),
                     *others["hosts"],
                     *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
@@ -938,8 +1049,9 @@ def run_processes(
             }
         prepared_log = read_text(out_dir / "prepare.log")
         gaps = [
-            *unrun, *build_gaps, *tc["gaps"], *others["gaps"], *preparation.missing(prepared_log),
-            *preparation.restore_gaps(prepared_log), *(result.get("gaps") or ()),
+            *unrun, *build_gaps, *tc["gaps"], *others["gaps"], *runtime.get("gaps", ()), *restored_node["gaps"],
+            *preparation.missing(prepared_log), *preparation.restore_gaps(prepared_log),
+            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()),
         ]
         if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
             from daodan.core import egress
@@ -958,7 +1070,10 @@ def run_processes(
         if non_app_planned:
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
-        exec_marks = marks(read_text(out_dir / "execute.log"))
+        execute_log = read_text(out_dir / "execute.log")
+        failed_environments = {int(number) for number in re.findall(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$",
+                                                                    execute_log, re.MULTILINE)}
+        exec_marks = marks(execute_log)
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
@@ -971,7 +1086,25 @@ def run_processes(
         for idx, one in enumerate(runnable_apps):
             number = one.get("_index", idx)
             svc_row = app_svc_rows.get(one.get("_service", ""))
-            if svc_row and svc_row.get("outcome") != "ready":
+            checked = module_runtime.results(execute_log, number, one.get("verify", []))
+            failed = [test for test in checked if test["state"] == "failed"]
+            if number in failed_environments:
+                entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
+                own_gaps = [{"kind": "module_environment_failed", "path": one["declared_in"],
+                             "detail": f"{one['root']}: the required tools or dependencies were not prepared; "
+                                       "see prepare.log and node-restore.log"}]
+            elif failed:
+                entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
+                own_gaps = [
+                    {"kind": "module_test_unresolved", "path": test["path"],
+                     "detail": f"{one['root']}: Daodan could not resolve the declared test command"}
+                    if not one["verify"][index].get("argv") else
+                    {"kind": "module_test_failed", "path": test["path"],
+                     "detail": f"{one['root']}: the test exited with code {test['exit']}; "
+                               f"see verify-{number}-{index}.log"}
+                    for index, test in enumerate(checked) if test["state"] == "failed"
+                ]
+            elif svc_row and svc_row.get("outcome") != "ready":
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
                 own_gaps = [{
                     "kind": "app_not_started",
@@ -983,6 +1116,21 @@ def run_processes(
                     one, number, exec_marks.get((number, "build")), result["state"], back,
                     extra_outcome=bound_extra,
                 )
+            if "verify" in one:
+                entry["tests"] = checked
+                if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
+                    entry["state"] = "not_verified"
+                    own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
+                                     "detail": f"{one['root']}: the launch did not record every required test result"})
+            versions = module_runtime.versions(execute_log, number)
+            if versions:
+                entry["versions"] = versions
+            if report:
+                root = one["root"] or "."
+                label = "Modulo disponibile" if entry["state"] == "ready" else "Avvio non riuscito"
+                summary = ", ".join(f"{name} {version}" for name, version in versions.items())
+                report(f"{root} · {label}" + (f" · {summary}" if summary else ""),
+                       phase="result", root=root, state=entry["state"], versions=versions)
             run_outcomes[number] = (entry, own_gaps)
         apps_out: list[dict] = []
         for number in range(len(planned["apps"])):

@@ -522,7 +522,7 @@ def structure(record: dict) -> dict:
     return {key: value for key, value in found.items() if value or key == "roots"}
 
 
-def _prepared(project_dir: Path, roots, refused=()) -> dict:
+def _prepared(project_dir: Path, roots, refused=(), *, runtime_roots=None, toolchains=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
     lockfile and workspace declarations beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
     names = ("package.json", "pnpm-workspace.yaml", "lerna.json",
@@ -531,7 +531,10 @@ def _prepared(project_dir: Path, roots, refused=()) -> dict:
     files = [posixpath.join(root, name) for root in sorted(roots) for name in names
              if (project_dir / root / name).is_file()]
     restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",
-                                                                                       errors="replace"), refused)
+                                                                                       errors="replace"), refused,
+                                        runtime_roots=runtime_roots, toolchains=toolchains)
+    if runtime_roots is not None:
+        return restored  # the dynamic runner uses the project's own linker
     return node_modules(project_dir, restored, "TypeScript's resolver reads no .pnp.cjs")
 
 
