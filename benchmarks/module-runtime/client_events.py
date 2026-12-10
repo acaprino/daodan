@@ -97,10 +97,20 @@ for call_id in sorted(incomplete):
                 labels.add("engine_timeout")
             elif "context" in detail or "too many tokens" in detail:
                 labels.add("engine_context")
+            elif "output limit" in detail or "--max-tokens" in detail:
+                labels.add("output_token_limit")
+            elif "returned no text" in detail or "returned no answer" in detail:
+                labels.add("empty_provider_answer")
+            elif "could not be read" in detail:
+                labels.add("unreadable_provider_answer")
+            elif "missing the required" in detail or "missing required" in detail:
+                labels.add("missing_response_field")
             elif "json" in detail or "schema" in detail:
                 labels.add("structured_response_error")
-            elif "network" in detail or "connection" in detail or "transport" in detail:
+            elif any(s in detail for s in ("network", "connection", "transport", "could not be reached")):
                 labels.add("transport_error")
+            elif "exited with code" in detail:
+                labels.add("client_process_exit")
             else:
                 labels.add("other_engine_error")
     groups.update(labels or {"other"})
