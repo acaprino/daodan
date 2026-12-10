@@ -832,7 +832,7 @@ def explore(
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
     key = hashlib.sha256(
-        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes], sort_keys=True).encode()
+        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, runner.memory(project)], sort_keys=True).encode()
     ).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))

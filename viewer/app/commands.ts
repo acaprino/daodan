@@ -313,6 +313,22 @@ export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
 }
 // «Usa i consigliati»: each slot with the command it arrives with, as the server knows it.
 export const PRESELECTED = { preselected: true } as const;
+// The memory of the project's containers (`policy.memory_gb`), as its field shows it and as the button sends it. `draft` is what the
+// person typed, null while they typed nothing: then the field shows what is kept and nothing is sent. An empty field asks for the
+// default again (`send` null); a whole number of GB from 1 is sent as it is; anything else is an error and nothing starts.
+export type MemoryField = { value: string; fallback: number; error: string; send?: number | null };
+export function memoryField(plan: Plan | null | undefined, draft: string | null): MemoryField {
+  const kept = plan?.policy?.memory_gb?.kept ?? null, fallback = plan?.policy?.memory_gb?.default ?? 4;
+  if (draft === null) return { value: kept === null ? '' : String(kept), fallback, error: '' };
+  const typed = draft.trim();
+  if (typed === '') return { value: draft, fallback, error: '', send: null };
+  const digits = [...typed].every(char => char >= '0' && char <= '9');
+  if (!digits || Number(typed) < 1) return { value: draft, fallback, error: 'Scrivi un numero intero di GB, da 1 in su.' };
+  return { value: draft, fallback, error: '', send: Number(typed) };
+}
+// The body of the run with the memory the person typed, when they typed one.
+export const withMemory = <Body extends object>(body: Body, field: MemoryField): Body | (Body & { memory_gb: number | null }) =>
+  field.send === undefined ? body : { ...body, memory_gb: field.send };
 export const hasPreselection = (groups: readonly Group[]) =>
   groups.some(group => group.slots.some(slot => slot.choices.some(choice => choice.alternative?.preselected)));
 

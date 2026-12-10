@@ -103,6 +103,8 @@ export type Alternative = {
 export type Policy = {
   network: { canonical: string[]; approved: string[]; blocked: string[]; other: string; answered_in: string };
   container: { engine: string; cause?: string; remedy?: string };
+  // The memory, in GB, of each container that builds, tests and starts the project: `kept` what the person set on this PC, `default` without it.
+  memory_gb?: { kept: number | null; default: number };
 };
 export type PlanGap = { kind: string; detail: string; language?: string; files?: number };
 export type Plan = { steps: PlanStep[]; policy: Policy; actions: PlanAction[]; gaps: PlanGap[] };

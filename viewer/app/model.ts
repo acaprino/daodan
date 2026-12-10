@@ -7,8 +7,8 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
-  runOff, runWords, setBody, setWords, workOf,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, PRESELECTED, removeBody, removedWords, runBody,
+  runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
@@ -47,7 +47,7 @@ export function createModel(host: Host) {
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {},
+    commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -193,7 +193,7 @@ export function createModel(host: Host) {
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -821,10 +821,14 @@ export function createModel(host: Host) {
   };
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
+  const editMemory = (text: string) => set({ memoryDraft: text });
   async function runCommands(preselected: boolean): Promise<void> {
     if (runOff(now.server)) return;
+    const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
+    if (memory.error) return;  // the field says what is wrong: nothing starts
     const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
-    const done = await commandWork(preselected ? 'preselected' : 'run', body, runWords(preselected), '/api/app/run');
+    const done = await commandWork(preselected ? 'preselected' : 'run', withMemory(body, memory), runWords(preselected), '/api/app/run');
+    if (done) set({ memoryDraft: null });  // the server keeps it now: the field shows what the plan says
     if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
@@ -893,7 +897,7 @@ export function createModel(host: Host) {
     editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
-    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
     changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

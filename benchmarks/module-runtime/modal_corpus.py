@@ -21,6 +21,11 @@ def automatic_approvals() -> bool:
     return os.environ.get("KIRI_AUTO_APPROVE", "1") == "1"
 
 
+def memory_gb() -> int | None:
+    """The memory of each project's containers in this run (`KIRI_MEMORY_GB`), None for Daodan's own limit."""
+    return int(os.environ["KIRI_MEMORY_GB"]) if os.environ.get("KIRI_MEMORY_GB") else None
+
+
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
     entries = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
                for path in sorted((root / "examples").glob("*/source.json"))}
@@ -109,11 +114,13 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
+    from daodan.core import commands as kept
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
     from daodan.core.dynamic import app, runner
 
     project, output = Path("/work/project"), Path("/work/result")
     output.mkdir(parents=True, exist_ok=True)
+    kept.set_memory_gb(str(project), memory_gb())  # as the person sets it before a run (`App.run`)
     started = time.monotonic()
     phase = "checkout"
     network = []
@@ -215,6 +222,7 @@ else:
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}",
+                           *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            *(["DAODAN_ANSWERS=app"] if automatic_approvals() else []), "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
         if review is not None:
@@ -288,6 +296,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
+                    "memory_gb": memory_gb(),
                     "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")

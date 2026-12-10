@@ -46,7 +46,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     expected = set(only.split(",")) if only else set(sources)
     if extra := expected - sources.keys():
         raise ValueError(f"unknown examples: {', '.join(sorted(extra))}")
-    rows, revisions, policies = {}, set(), set()
+    rows, revisions, policies, memories = {}, set(), set(), set()
     modes = set()
     overlaps = []
     for folder in (inputs, supplement):
@@ -57,6 +57,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             shard = json.loads(path.read_text(encoding="utf-8"))
             revisions.add(shard["daodan"])
             policies.add(shard.get("automatic_approvals"))
+            memories.add(shard.get("memory_gb"))
             if "discovery" in shard:
                 modes.add(shard["discovery"])
             else:
@@ -75,6 +76,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
         raise ValueError("the shards used different command discovery modes")
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
+    if len(memories) > 1:
+        raise ValueError("the shards gave the projects' containers different memory")
 
     states, discovery, discovery_errors = Counter(), Counter(), Counter()
     missing_start_gaps, unready_gaps = Counter(), Counter()
@@ -170,6 +173,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
                              answers, retries, recovered])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
+            **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),
             **({"progetti_per_errore_llm": dict(discovery_errors.most_common())} if discovery_errors else {}),

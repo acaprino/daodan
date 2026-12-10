@@ -5,6 +5,7 @@ or for the run alone where the project has none (`commands`).
 """
 from __future__ import annotations
 
+import json
 import sys
 from contextlib import closing
 from pathlib import Path
@@ -58,6 +59,29 @@ def test_without_a_project_file_the_command_holds_for_the_run_and_is_written_now
     assert not (egress.shared_cache_dir() / "commands.json").exists()  # nor the shared folder's file of before
     commands.HELD.clear()  # another process: what the run kept is gone
     assert commands.listed(project) == []
+
+
+def test_the_memory_of_a_project_s_runs_is_kept_on_this_machine_for_that_project_alone(project, checkout, tmp_path,
+                                                                                       monkeypatch):
+    """`memory_gb`: what the person gave the containers that build, test and start a project, in the user's machine
+    cache (it says what this machine can give), never in the project nor in a `.daodan`; null forgets it, and a value
+    that is no whole number of GB from 1 is refused and changes nothing."""
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    kept = tmp_path / "shared" / commands.MEMORY_FILE
+    assert commands.memory_gb(project) is None and not kept.exists()
+    assert commands.set_memory_gb(project, 8) == 8 and commands.memory_gb(project) == 8
+    assert commands.memory_gb(checkout) is None  # another project has its own
+    commands.set_memory_gb(checkout, 2)
+    assert json.loads(kept.read_text(encoding="utf-8")) == {project: 8, checkout: 2}
+    assert [path.name for path in Path(project).rglob("*")] == ["web"] and list(tmp_path.rglob("*.daodan")) == []
+    for wrong in (0, -1, 1.5, "8", True):
+        with pytest.raises(ValueError, match="memory_gb"):
+            commands.set_memory_gb(project, wrong)
+    assert commands.memory_gb(project) == 8
+    assert commands.set_memory_gb(project, None) is None and commands.memory_gb(project) is None
+    assert json.loads(kept.read_text(encoding="utf-8")) == {checkout: 2}
+    kept.write_text(json.dumps({checkout: "many"}), encoding="utf-8")  # a file written by hand: no number, no setting
+    assert commands.memory_gb(checkout) is None
 
 
 def test_the_app_s_checkout_keeps_them_in_its_project_file_with_author_and_instant_never_in_the_checkout(checkout):

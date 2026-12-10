@@ -38,10 +38,18 @@ def test_supplement_fills_missing_projects_and_counts_repeated_measurements_once
         assert [(r["progetto"], r["secondi"]) for r in csv.DictReader(stream)] == [("alpha", "2"), ("beta", "7")]
 
 
+def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path, runs):
+    first, _ = runs
+    assert "memoria_gb" not in SUMMARY(tmp_path, first, tmp_path / "report")  # Daodan's own limit
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "seconds": 2}}, memory_gb=12)
+    assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
+
+
 @pytest.mark.parametrize(("settings", "message"), [
     ({"daodan": "other-build"}, "different Daodan commits"),
     ({"automatic_approvals": False}, "different network approval policies"),
     ({"discovery": True}, "different command discovery modes"),
+    ({"memory_gb": 12}, "different memory"),
 ])
 def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, message):
     first, second = runs

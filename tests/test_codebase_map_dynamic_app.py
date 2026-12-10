@@ -555,6 +555,26 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
 
+def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_the_runner_s_own(tmp_path, monkeypatch):
+    """`runner.memory`: the limit of the container that builds, tests and starts the project is what the person kept
+    for it on this machine (`commands.set_memory_gb`), else `runner.MEMORY`; forgotten, the runner's own again."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"py/pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "p"\n'
+                                                            'version = "1"\n[project.scripts]\nserve = "p.web:main"\n',
+                                        "py/uv.lock": "version = 1\n", "py/p/__init__.py": ""})
+    planned, given = app.plan({"starts": [SCRIPT], "units": [PYTHON]}), []
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        for kept in (None, 8, None):
+            commands.set_memory_gb(str(project), kept)
+            app.observe(project, planned, tmp_path / "runs")
+            given.append(played.given["memory"])
+    assert given == [runner_module.MEMORY, 8 * 2**30, runner_module.MEMORY] and runner_module.MEMORY == 4 * 2**30
+
+
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
           "needs_build": False, "declared_in": "shop/api/build.gradle.kts#plugins.org.springframework.boot"}
 MAVEN = {"root": "billing", "mode": "start", "runner": "mvn", "argv": ["mvn", "-pl", "com.acme:billing", "spring-boot:run"],
@@ -1422,6 +1442,20 @@ def test_a_run_without_a_service_or_a_step_of_the_ci_is_not_kept_so_the_next_ana
         first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
         again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+def test_a_run_kept_for_reuse_is_made_again_when_the_person_changes_the_memory_of_the_project(tmp_path, monkeypatch):
+    """The memory is in the key of the kept run: what was killed at one limit is tried again at another."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    record = {"starts": [start(".", "dev")], "builds": []}
+    manifest, calls = tmp_path / "manifest.sqlite", []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        commands.set_memory_gb(str(tmp_path), 8)
+        raised = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+    assert len(calls) == 2 and raised.get("reused") is None and again["reused"] is True
 
 
 def test_a_step_of_the_ci_the_plan_does_not_run_keeps_the_run_for_reuse(tmp_path):

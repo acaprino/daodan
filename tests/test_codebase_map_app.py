@@ -1834,6 +1834,13 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert commands.chosen(app._project()) == []
     assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
     assert service.ran == ["none", "chosen", "chosen"]
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
+    with pytest.raises(ValueError, match="memory_gb"):
+        app.run({"choices": None, "memory_gb": 0})
+    app.run({"choices": None, "memory_gb": 8})  # the memory of the project's containers is kept with the button
+    assert commands.memory_gb(app._project()) == 8
+    app.run({"choices": None, "memory_gb": None})
+    assert commands.memory_gb(app._project()) is None and service.ran == ["none", "chosen", "chosen"]
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):

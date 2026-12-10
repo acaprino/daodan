@@ -37,7 +37,7 @@ OUT = "/daodan/out"
 PY_SITE = f"{T}/py-site"
 READY = 90
 BUILD = 900
-MEMORY = 4 * 2**30
+MEMORY = 4 * 2**30  # a container's memory where the person set none for the project (`memory`)
 TOOLCHAINS = ("node", "bun")
 NODE_PROGRAMS = ("node", "npm", "npx")
 COREPACK = tuple(
@@ -56,6 +56,14 @@ TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
 SCREEN = preparation.SCREEN
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
 OWN = ("cargo", "go", "dotnet")
+
+
+def memory(project: Path) -> int:
+    """The memory limit, in bytes, of each container that builds, tests and starts `project`: what the person set
+    for it on this machine (`commands.memory_gb`), else `MEMORY`."""
+    from daodan.core import commands
+    kept = commands.memory_gb(str(Path(project).resolve()))
+    return kept * 2**30 if kept else MEMORY
 
 
 def family(entry: dict, record: dict) -> str | None:
@@ -698,7 +706,7 @@ def _build_images(
         df_rel = img_spec.get("dockerfile") or one.get("declared_in") or "Dockerfile"
         built = container.build_image(
             project, img_spec, out_dir=out_dir, engine=eng, timeout=BUILD,
-            memory=MEMORY, keep_engine=True, log_name=f"build-{number}.log",
+            memory=memory(project), keep_engine=True, log_name=f"build-{number}.log",
         )
         build_gaps += list(built.get("gaps") or ())
         if built["state"] == "gap":
@@ -769,7 +777,7 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict
             run = {"root": test["root"], "runner": STAGE_RUNNER, "declared_in": test.get("declared_in"),
                    "dockerfile": spec["dockerfile"], "target": spec.get("target")}
             built = container.build_image(project, spec, out_dir=Path(out_dir) / f"stage-{number}", engine=found,
-                                          timeout=STAGE_LIMIT, memory=MEMORY, keep_engine=True)
+                                          timeout=STAGE_LIMIT, memory=memory(project), keep_engine=True)
             gaps += list(built.get("gaps") or ())
             if built["state"] == "built":
                 container.remove_image(found, built["image"], built.get("registry_entry"))
@@ -941,7 +949,7 @@ def run_processes(
                 timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
                          + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                 prepare_timeout=3600,
-                memory=MEMORY,
+                memory=memory(project),
                 engine=eng,
                 inputs=inputs,
                 keep_root=keep_root,

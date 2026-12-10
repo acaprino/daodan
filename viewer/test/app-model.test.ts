@@ -277,6 +277,23 @@ test('the commands picked in the list are started once, with the token; the pres
   assert.equal(asked('/api/app/run').length, 2);
 });
 
+test('the memory typed for the project\'s containers goes with the button, once, and a wrong one starts nothing', async () => {
+  const { model, sources, now, asked } = setup({ '/api/app/run': () => ready });
+  model.start();
+  sources[0].send('app', ready);
+  model.editMemory('molta');
+  await model.runCommands(true);
+  assert.deepEqual([asked('/api/app/run').length, now().memoryDraft], [0, 'molta']);  // the field says what is wrong
+  model.editMemory('8');
+  await model.runCommands(true);
+  assert.deepEqual([asked('/api/app/run').at(-1)?.body, now().memoryDraft], [{ preselected: true, memory_gb: 8 }, null]);
+  await model.runCommands(true);  // nothing typed since: the server keeps what it has
+  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
+  model.editMemory('');
+  await model.runCommands(false);
+  assert.equal(asked('/api/app/run').at(-1)?.body.memory_gb, null);  // emptied: the default again
+});
+
 test('a run in view again, after none or chosen anew, is read again', async () => {
   const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph() },
     { ...DEFAULTS, analysisStage: 'find_modules', runId: 'r1' });

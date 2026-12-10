@@ -207,7 +207,8 @@ def current(manifest, *, recorded=None) -> dict:
       `remedy` when failed, and `started_at` and `ended_at` where the journal has them): `list_files` and `read_code`
       from the store's header (`reading`), the others from the journal (`events.read`); `executes` is the step's
       `EXECUTES`, `stops` whether the steps after it need it (`WITHOUT is None`).
-    - `policy`: what a run may reach (`egress`) and the container engine (`container.unavailable`).
+    - `policy`: what a run may reach (`egress`), the container engine (`container.unavailable`) and the memory of
+      the project's containers (`commands.memory_gb`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
       of the plan of the store (`plan(stored(store))`, `target` their `on`, with `needs` when non-empty); those the
       steps 3–5 find in their fresh
@@ -618,12 +619,18 @@ def _policy(project: str | None) -> dict:
     ones are open, one the project blocked is refused, every other asks (`egress.load`: the lists of its project file),
     and only the app answers (`egress.reply`); the container
     engine is Daodan's own, its Kiri, else off with the cause and remedy of `container.unavailable` (asked again by
-    `container.find_engine` when a run starts)."""
+    `container.find_engine` when a run starts). `memory_gb` is the memory of each container that builds, tests and
+    starts the project: `kept` what the person set for it on this machine (`commands.memory_gb`, None for none),
+    `default` the runner's own (`dynamic.runner.MEMORY`), which holds without it."""
+    from daodan.core import commands
     from daodan.core import container
     from daodan.core import egress
+    from daodan.core.dynamic import runner
     state = egress.load(project)
     gap = container.unavailable()
     return {"network": {"canonical": list(container.REGISTRIES), "approved": state["always"],
                         "blocked": state["block"], "other": "ask", "answered_in": "app"},
             "container": ({"engine": "off", "cause": gap.cause, "remedy": gap.remedy} if gap else
-                          {"engine": "daodan"})}
+                          {"engine": "daodan"}),
+            "memory_gb": {"kept": commands.memory_gb(project) if project else None,
+                          "default": runner.MEMORY // 2**30}}

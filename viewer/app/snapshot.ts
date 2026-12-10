@@ -89,6 +89,7 @@ export type Snapshot = Readonly<{
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
+  memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
 }>;
 
 type Run = Pick<Snapshot, 'server'>;

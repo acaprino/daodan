@@ -362,6 +362,8 @@ class App:
         enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
         `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
         last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
+        With `"memory_gb"`, a whole number of GB or null, each container that builds, tests and starts the project
+        gets that memory from this run on (`commands.set_memory_gb`: kept on this machine, null the runner's own).
         Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
         (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
         and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
@@ -372,6 +374,8 @@ class App:
         if preselect is True and "env_values" in body:
             raise ValueError('env_values cannot be sent with {"preselected": true}')
         self._idle("run the commands when it ends")
+        if "memory_gb" in body:
+            commands.set_memory_gb(project, body["memory_gb"])
         choices = body.get("choices")
         env_values = body.get("env_values")
         if preselect:
