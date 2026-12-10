@@ -12,6 +12,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
+const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher is already shutting down
 // What a dev server prints is a log line, which has no grammar: a regular expression reads the local address it says
 // (the process may also publish a listener without printing its address).
 const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
@@ -105,6 +106,7 @@ async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
   let printed = null;
   let lastProbe = null;
+  let answered = null;
   while (Date.now() < deadline) {
     if (app.ended) return { state: 'exited' };
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
@@ -115,9 +117,14 @@ async function waitReady(app, declared, limit, requireHttp = false) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
       lastProbe = { address, port, ...(observed ? { port_source: 'process' } : {}) };
       if (await (requireHttp ? httpReady(address) : canConnect(port))) {
-        return { state: 'ready', ...lastProbe };
+        if (app.ended) return { state: 'exited' };
+        if (!requireHttp || answered === address) return { state: 'ready', ...lastProbe };
+        answered = address;
+        await sleep(HTTP_CONFIRM_MS);
+        continue;
       }
     }
+    answered = null;
     await sleep(200);
   }
   if (app.ended) return { state: 'exited' };
@@ -166,6 +173,13 @@ async function stopApp(app, port) {
 
 const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(line => line.trim()).join(' | ').slice(-600);
 
+function failureDetail(text) {
+  const end = tail(text);
+  // Stack frames at the end of a tool log can push its actual error out of the excerpt.
+  const error = text.replace(COLOR, '').split('\n').find(line => /\b(?:\w*Error\b|ERR_[A-Z_]+|fatal:)/i.test(line));
+  return error && !end.includes(error.trim()) ? `${error.trim().slice(0, 400)} | ${end}` : end;
+}
+
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same.
@@ -186,7 +200,8 @@ async function run([out, name, cwd, port, limit, command], between) {
     try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port), { tail: tail(app.text) });
+  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port),
+    { tail: ready.state === 'ready' ? tail(app.text) : failureDetail(app.text) });
   fs.writeFileSync(`${out}/app-${name}.log`, app.text);
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }

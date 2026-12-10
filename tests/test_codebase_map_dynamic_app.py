@@ -240,12 +240,15 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
         "project": name, "commit": source["commit"], "state": seen["state"],
         "apps": seen["apps"], "gaps": seen["gaps"],
     }), flush=True)
-    assert seen["state"] == "ran" and all(row["state"] == "ready" for row in seen["apps"]), seen
+    assert seen["state"] == "ran" and seen["apps"], seen
     assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
     if name == "solid-hackernews":
+        # At this pinned commit the start backgrounds the HTTP server and Rollup fails to load its ESM config.
+        assert all(row["state"] == "not_started" for row in seen["apps"]), seen
+        assert any(gap["kind"] == "app_not_started" and "RollupError" in gap["detail"] for gap in seen["gaps"]), seen
         assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
     else:
-        assert all(row["versions"].get("java") for row in seen["apps"]), seen
+        assert all(row["state"] == "ready" and row["versions"].get("java") for row in seen["apps"]), seen
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
@@ -1215,6 +1218,14 @@ def test_on_modal_the_http_probe_requires_a_response_below_500(tmp_path):
         "server.js": LISTEN.format(port=0, announce="{}").replace("r.end('ok')", "r.writeHead(503).end('wait')"),
     }, limit=3, verify_http=True)
     assert found["state"] == "not_ready" and found["port_source"] == "process" and closed(found["port"])
+
+
+@MODAL
+def test_a_web_server_that_exits_after_one_success_is_not_ready(tmp_path):
+    server = ("require('http').createServer((req, res) => { res.end('ok'); "
+              "setTimeout(() => process.exit(0), 150); }).listen(0, '127.0.0.1');")
+    found = drive(tmp_path, {"server.js": server}, limit=4, verify_http=True)
+    assert found["state"] == "exited" and found["exit"] == 0
 
 
 @MODAL
