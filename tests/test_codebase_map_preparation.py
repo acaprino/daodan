@@ -877,14 +877,33 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
     environment of the execution. The runner asks them and knows none by name."""
     from daodan.core.dynamic import runner
 
-    def app(family, root, argv, build=None):
+    def app(family, root, argv, build=None, **more):
         return {"root": root, "mode": "start", "runner": argv[0], "argv": argv, "family": family, "port": None,
-                "declared_in": f"{root}/x", "needs_build": bool(build), **({"build": build} if build else {})}
+                "declared_in": f"{root}/x", "needs_build": bool(build), **({"build": build} if build else {}), **more}
 
     (tmp_path / "z").mkdir()
     (tmp_path / "z" / "build.zig.zon").write_text(".{}", encoding="utf-8")
+    (tmp_path / "mk").mkdir()
+    for name in ("Makefile.in", "configure"):
+        (tmp_path / "mk" / name).write_text("", encoding="utf-8")
+    cmake_build = {"root": "cm", "runner": "cmake", "argv": ["cmake", "--build", "out"],
+                   "declared_in": "cm/CMakeLists.txt"}
+    auto_build = {"root": "at", "runner": "autotools", "argv": ["make", "-C", "/daodan/state/build/at"],
+                  "declared_in": "at/configure.ac"}
     compile_ = {"root": "m", "runner": "meson", "argv": ["meson", "compile", "-C", "out"], "declared_in": "m/meson.build"}
     cases = {
+        "rust": (app("cargo", "rs", ["cargo", "run"]), preparation.restore("cargo", ["rs"])),
+        "go": (app("go", "g", ["go", "run", "."]), preparation.restore("go", ["g"])),
+        "dotnet": (app("dotnet", "dn", ["dotnet", "run"]), preparation.restore("dotnet", ["dn"])),
+        "cmake": (app("cmake", "cm", ["out/app"], cmake_build), "cmake -S . -B out -DCMAKE_BUILD_TYPE=Debug"),
+        "autotools": (app("autotools", "at", ["out/app"], auto_build),
+                      "autoreconf -fi && mkdir -p /daodan/state/build/at"
+                      " && ( cd /daodan/state/build/at && /work/at/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' )"),
+        "make": (app("make", "mk", ["make", "run"]), "./configure"),
+        "ant": (app("ant", "an", ["ant", "run"]), None),
+        "mise": (app("mise", "mi", ["mise", "run", "serve"]), None),
+        "just": (app("just", "ju", ["just", "serve"]), None),
+        "task": (app("task", "tk", ["task", "serve"]), None),
         "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --buildtype=debug --wrap-mode nodownload out"),
         "bazel": (app("bazel", "b", ["bazel", "run", "//app:server"]),
                   f"USER=daodan bazel {preparation.bazel.ROOT} --batch fetch //app:server"),
@@ -893,21 +912,206 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         "clojure": (app("clojure", "c", ["clojure", "-M:dev", "-m", "core"]), "clojure -Srepro -P -M:dev"),
         "tox": (app("tox", "t", ["tox", "run", "-e", "serve"]),
                 f"tox run --workdir {preparation.tox.workdir('t')} -e serve --notest"),
+        "display": (app("node", "ui", ["npm", "start"], pilot="electron"), None),
     }
     assert list(cases) == list(preparation.TECHNOLOGIES)
     for name, (one, command) in cases.items():
         technology = preparation.TECHNOLOGIES[name]
         planned = {"apps": [one], "toolchains": []}
         own = runner.restored(tmp_path, planned)
-        _prepare, execute = runner.build_scripts(planned, [], own)
-        assert preparation.NEEDS[name] is technology.NEED
-        assert own["setup"] == preparation.setup([name])["lines"], name
-        [line] = own["lines"]
-        assert line.startswith(f"( cd /work/{one['root']} && ") and f"{command} ) > {preparation.LOG}" in line, name
-        assert f"DAODAN-RESTORE-FAILED {name} %s\\n' {one['root']};" in line, name
+        prepare, execute = runner.build_scripts(planned, [], own)
+        if technology.NEED is not None:
+            assert preparation.NEEDS[name] is technology.NEED
+            expected_setup = [*preparation.setup([name])["lines"],
+                              *([preparation.rust.STD_SETUP] if name == "rust" else [])]
+            assert own["setup"] == expected_setup, name
+        else:
+            assert own["setup"] == [], name
+        if command is not None:
+            [line] = own["lines"]
+            if hasattr(technology, "RESTORE"):
+                assert line == command, name
+            else:
+                assert line.startswith(f"( cd /work/{one['root']} && ") and f"{command} ) > {preparation.LOG}" in line, name
+                assert f"DAODAN-RESTORE-FAILED {name} %s\\n' {one['root']};" in line, name
+        else:
+            assert own["lines"] == [], name
         assert (technology.ENV in execute.splitlines()) is bool(technology.ENV), name
+        if name == "display":
+            assert "xvfb" in prepare and "Xvfb :99" in execute
     none = runner.restored(tmp_path, {"apps": [app("zig", "elsewhere", ["zig", "build", "run"])], "toolchains": []})
     assert none["lines"] == [] and none["setup"] == preparation.setup(["zig"])["lines"]  # no `build.zig.zon`: no fetch
+
+
+def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_with_verification_guard(tmp_path):
+    from daodan.core.dynamic import runner
+    from daodan.core.preparation import base, bazel
+
+    one = {
+        "root": "srv",
+        "mode": "start",
+        "runner": "./bazel-bin/srv/bin",
+        "argv": ["./bazel-bin/srv/bin"],
+        "family": "bazel",
+        "port": 8080,
+        "declared_in": "srv/BUILD",
+        "needs_build": True,
+        "build": {"root": "srv", "runner": "bazel", "argv": ["bazel", "build", "//srv:bin"], "declared_in": "srv/BUILD"},
+        "verify": [{"root": "srv", "runner": "bazel", "argv": ["bazel", "test", "//srv:unit"], "path": "srv/BUILD"}],
+    }
+    planned = {"apps": [one], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    _prepare, execute = runner.build_scripts(planned, [], own)
+
+    marker = base.failure_marker("bazel", "srv")
+    assert len(own["lines"]) == 2
+    assert any(f"fetch //srv:bin" in line and f"touch {marker}" in line for line in own["lines"])
+    assert any(f"fetch //srv:unit" in line and f"touch {marker}" in line for line in own["lines"])
+    assert f"test ! -f {marker}" in execute
+    assert f"bazel {bazel.ROOT} --batch build --nofetch //srv:bin" in execute
+    assert f"bazel {bazel.ROOT} --batch test --nofetch //srv:unit" in execute
+    assert "'./bazel-bin/srv/bin'" in execute or "./bazel-bin/srv/bin" in execute
+
+
+def test_specialist_module_hooks_apply_only_to_matching_modules_without_named_branches_in_runner(tmp_path):
+    import ast
+    from daodan.core.dynamic import module_runtime, runner
+    from daodan.core.preparation import tox
+
+    web = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "start"], "family": "node",
+           "port": 3000, "declared_in": "web/package.json#scripts.start", "verify": []}
+    api = {"root": "api", "mode": "start", "runner": "python", "argv": ["python", "app.py"], "family": "python",
+           "port": 8000, "declared_in": "api/pyproject.toml",
+           "verify": [{"root": "api", "runner": "tox", "argv": ["tox", "run", "-e", "py312"], "path": "api/tox.ini"}]}
+    planned = {"apps": [web, api], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    _prepare, execute = runner.build_scripts(planned, [], own)
+
+    assert f"export TOX_WORK_DIR={tox.workdir('api')}" in execute
+    assert tox.workdir("web") not in execute
+
+    for mod in (runner, module_runtime):
+        tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+        named = {node.attr for node in ast.walk(tree)
+                 if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                 and node.value.id == "preparation" and node.attr in preparation.TECHNOLOGIES}
+        assert named == set(), (mod.__name__, named)
+
+
+def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner_from_clang_indexer(tmp_path):
+    import ast
+    from daodan.core.dynamic import runner
+    from daodan.core.preparation import base, display
+
+    (tmp_path / "conanfile.txt").write_text("[requires]\nfmt/10.2.1\n", encoding="utf-8")
+    cmake_app = {
+        "root": "app",
+        "mode": "run",
+        "runner": "cmake",
+        "argv": ["out/app"],
+        "family": "cmake",
+        "port": None,
+        "declared_in": "app/CMakeLists.txt",
+        "needs_build": True,
+        "build": {"root": "app", "runner": "cmake", "argv": ["cmake", "--build", "out"], "declared_in": "CMakeLists.txt"},
+        "verify": [],
+    }
+    electron_app = {
+        "root": "desk",
+        "mode": "start",
+        "runner": "npm",
+        "argv": ["npm", "exec", "electron", "."],
+        "family": "node",
+        "port": None,
+        "declared_in": "desk/package.json#main",
+        "surface": "webview",
+        "pilot": "electron",
+    }
+    planned = {"apps": [cmake_app, electron_app], "toolchains": []}
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, ["RESTORE"], own)
+
+    marker = base.failure_marker("cmake", ".")
+    assert any(f"touch {marker}" in line and "cmake -C" in line for line in own["lines"])
+    assert f"test ! -f {marker}" in execute
+    assert own["keep_root"] is True
+    assert own["env"] == {"ELECTRON_GET_USE_PROXY": "1"}
+    assert set(display.ARCHIVES) <= set(own["hosts"])
+    assert prepare.index("RESTORE") < prepare.index("electron/install.js")
+
+    tree = ast.parse(Path(runner.__file__).read_text(encoding="utf-8"))
+    imported_indexers = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "daodan.core.indexers"
+        for alias in node.names
+    }
+    assert "clang" not in imported_indexers
+
+
+def test_compiled_specialists_compose_tauri_and_decouple_runner_and_indexer_from_rust_observer(tmp_path):
+    import ast
+    from daodan.core.dynamic import runner
+    from daodan.core.indexers import rust as rust_indexer
+    from daodan.core.preparation import base, rust
+
+    tauri_app = {
+        "root": "desk",
+        "mode": "dev",
+        "runner": "npm",
+        "argv": ["npm", "run", "tauri"],
+        "family": "node",
+        "port": None,
+        "declared_in": "desk/package.json#scripts.tauri",
+        "surface": "webview",
+        "pilot": "tauri",
+        "verify": [],
+    }
+    go_app = {
+        "root": "api",
+        "mode": "start",
+        "runner": "go",
+        "argv": ["go", "run", "."],
+        "family": "go",
+        "port": 8080,
+        "declared_in": "api/go.mod",
+        "verify": [],
+    }
+    dotnet_app = {
+        "root": "svc",
+        "mode": "start",
+        "runner": "dotnet",
+        "argv": ["dotnet", "run"],
+        "family": "dotnet",
+        "port": 5000,
+        "declared_in": "svc/Svc.csproj",
+        "verify": [],
+    }
+    planned = {
+        "apps": [tauri_app, go_app, dotnet_app],
+        "toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "svc/global.json"}],
+    }
+    own = runner.restored(tmp_path, planned)
+    prepare, execute = runner.build_scripts(planned, [], own)
+
+    assert rust.RUST_STD in own["files"] and rust.STD_SETUP in own["setup"]
+    assert preparation.GO in own["files"]
+    assert not any(name == "dotnet.tar.gz" for _, _, name in own["files"])  # mise installs dotnet@8.0.404 instead
+    assert "libwebkit2gtk-4.1-dev" in prepare and "Xvfb :99" in execute
+    for manager, root in (("cargo", "desk/src-tauri"), ("go", "api"), ("dotnet", "svc")):
+        marker = base.failure_marker(manager, root)
+        assert any(f"DAODAN_RESTORE_FAILURE={marker}" in line for line in own["lines"])
+        assert f"test ! -f {marker}" in execute
+
+    for mod in (runner, rust_indexer):
+        tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+        dynamic_imports = {
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module == "daodan.core.dynamic"
+            for alias in node.names
+        }
+        assert "rust" not in dynamic_imports, mod.__name__
 
 
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):

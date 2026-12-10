@@ -110,6 +110,11 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         argv = test.get("argv")
         if test.get("script") and scope.get("manager") in ("pnpm", "yarn", "bun"):
             argv = [scope["manager"], "run", test["script"]]
+        elif argv:
+            for technology in preparation.TECHNOLOGIES.values():
+                if (rewritten := preparation.base.command_argv(technology, {"argv": argv})) is not None:
+                    argv = rewritten
+                    break
         command = shlex.join(argv) if argv else "exit 127"
         line = f"timeout -k 30 {TEST_TIMEOUT} sh -c {shlex.quote(command)}"
         cwd = folder(test.get("root") or one["root"])

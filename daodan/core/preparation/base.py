@@ -1,13 +1,17 @@
 """What the preparation of every technology shares: where a container run keeps its things, the JDK and uv the
-tools come with, and the shape of a restore line.
+tools come with, the shape of a restore line, and the composable hooks a technology specialist exposes.
 
-A technology with a file of its own here (`TECHNOLOGIES` in the package) names in it, and only there, its pinned
-tool (`NEED`, its row of `NEEDS`), the environment of its commands in the execution (`ENV`, where it has one), which
-planned apps are its own (`used`) and the lines that restore them in the preparation (`restores`).
+A technology module registered in `TECHNOLOGIES` owns how that technology is configured and verified in Kiri:
+- `used(one)` (required): whether a planned module process (`start`, `build`, `verify` test, or pilot) uses it;
+- `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
+- `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
+  per-module verification predicates, and offline runtime flags.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 import hashlib
+from pathlib import Path
 import posixpath
 import shlex
 
@@ -74,3 +78,91 @@ def failure_marker(manager: str, root: str) -> str:
     """File shared by preparation and verification for one dependency environment."""
     key = hashlib.sha256(f"{manager}/{root}".encode()).hexdigest()
     return f"{HOME}/restore-{key}.failed"
+
+
+def plan_technology(name: str, technology: object, project: Path, planned: dict) -> dict:
+    """Return `technology`'s preparation contribution (`needs`, `lines`, and optional extra fields) for `planned`."""
+    planner = getattr(technology, "plan", None)
+    if planner is not None:
+        return planner(project, planned)
+    apps = planned.get("apps") or ()
+    if not any(technology.used(one) for one in apps):
+        return {}
+    needs_fn = getattr(technology, "needs", None)
+    needs = list(needs_fn(project, apps)) if needs_fn is not None else ([name] if getattr(technology, "NEED", None) else [])
+    restores_fn = getattr(technology, "restores", None)
+    lines = list(restores_fn(project, apps)) if restores_fn is not None else []
+    return {"needs": needs, "lines": lines}
+
+
+def execute_lines(technology: object, apps: Sequence[dict]) -> list[str]:
+    """Global `execute` preamble lines contributed once when any process in `apps` uses `technology`."""
+    if not any(technology.used(one) for one in apps):
+        return []
+    lines_fn = getattr(technology, "execute_lines", None)
+    if lines_fn is not None:
+        return list(lines_fn(apps))
+    env = getattr(technology, "ENV", None)
+    return [env] if env else []
+
+
+def module_lines(technology: object, one: dict) -> list[str]:
+    """Per-module `execute` setup lines emitted before `one` runs when `technology.used(one)` holds."""
+    lines_fn = getattr(technology, "module_lines", None)
+    return list(lines_fn(one)) if lines_fn is not None and technology.used(one) else []
+
+
+def verify_checks(technology: object, one: dict) -> list[str]:
+    """Shell predicates checking `one`'s prepared environment before tests and startup."""
+    checks_fn = getattr(technology, "checks", None)
+    return list(checks_fn(one)) if checks_fn is not None and technology.used(one) else []
+
+
+def command_argv(technology: object, entry: dict) -> list[str] | None:
+    """Rewritten `argv` for `entry` when `technology` injects offline runtime flags, else None."""
+    argv_fn = getattr(technology, "command_argv", None)
+    return list(rewritten) if argv_fn is not None and (rewritten := argv_fn(entry)) is not None else None
+
+
+def after_prepare_lines(technology: object, apps: Sequence[dict]) -> list[str]:
+    """Preparation lines emitted after dependency and JVM restores (e.g. Xvfb and desktop pilot binaries)."""
+    if not any(technology.used(one) for one in apps):
+        return []
+    after_fn = getattr(technology, "after_prepare", None)
+    return list(after_fn(apps)) if after_fn is not None else []
+
+
+def stated_toolchains(technology: object, record: dict, one: dict) -> list[dict]:
+    """Project toolchains `record` states for `one` according to `technology`'s scoping rules."""
+    toolchains_fn = getattr(technology, "toolchains", None)
+    return list(toolchains_fn(record, one)) if toolchains_fn is not None and technology.used(one) else []
+
+
+def restore_manager_folders(
+    restore_fn,
+    manager: str,
+    entries: Sequence[tuple[str, bool]],
+    *,
+    project_python: bool = False,
+) -> list[str]:
+    """Build dependency restore lines for `(folder, verified)` pairs, scoping failure markers when any is verified."""
+    folders: list[str] = []
+    scoped_roots: set[str] = set()
+    for root, verified in entries:
+        if root not in folders:
+            folders.append(root)
+        if verified:
+            scoped_roots.add(root)
+    if not folders:
+        return []
+    if not scoped_roots:
+        return [restore_fn(manager, folders)]
+    lines: list[str] = []
+    for root in folders:
+        scoped = root in scoped_roots
+        recipe = restore_fn(manager, [root], scoped=scoped, project_python=project_python and scoped)
+        if scoped:
+            marker = failure_marker(manager, root)
+            recipe = f"DAODAN_RESTORE_FAILURE={marker} sh -c {shlex.quote(recipe)}"
+        lines.append(recipe)
+    return lines

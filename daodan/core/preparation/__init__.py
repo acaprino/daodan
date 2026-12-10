@@ -23,13 +23,19 @@ import shlex
 
 from daodan.core.tree_scope import Perimeter, workspace_glob
 
-from . import bazel, clojure, meson, sbt, tox, zig
+from . import ant, autotools, bazel, clojure, cmake, display, dotnet, go, just, make, meson, mise, rust, sbt, task, tox, zig
 from .base import (GITHUB, HOME, IN, JAVA_PROXY, JDK_HOME, JDK_IN, LOG, STATE, T, TAR, TEMURIN, UNPACK_JDK, UNPACK_UV,
                    UV, unpacked)
 
 # The technologies with a file of their own in this package, in the order their restore lines run (`base`): the
-# others are still rows of the tables below and blocks of `dynamic.runner`.
-TECHNOLOGIES = {"meson": meson, "bazel": bazel, "sbt": sbt, "zig": zig, "clojure": clojure, "tox": tox}
+# remaining language ecosystems (`python`, `jvm`, `node`) follow in Steps 4-5.
+TECHNOLOGIES = {
+    "rust": rust, "go": go, "dotnet": dotnet,
+    "cmake": cmake, "autotools": autotools, "make": make,
+    "ant": ant, "mise": mise, "just": just, "task": task,
+    "meson": meson, "bazel": bazel, "sbt": sbt, "zig": zig, "clojure": clojure, "tox": tox,
+    "display": display,
+}
 
 # The base every container run starts from: what a language needs beside it, its toolchain and its tools, comes
 # into the run as an input. The image the other languages already run on (`container_runner.IMAGE`, Ubuntu
@@ -47,65 +53,36 @@ ENV = {"PATH": PATH, "HOME": HOME, "GOPATH": f"{STATE}/go", "GOCACHE": f"{STATE}
        "CONAN_HOME": f"{STATE}/conan-home"}  # what every container command of the preparation and after runs with
 NODE = ("https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.gz",
         "061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2", "node.tar.gz")  # `renovate.NODE`
-CMAKE = ("3.28.3", "https://github.com/Kitware/CMake/releases/download/v3.28.3/cmake-3.28.3-linux-x86_64.tar.gz",
-         "804d231460ab3c8b556a42d2660af4ac7a0e21c98a7f8ee3318a74b4a9a187a6")  # Ubuntu 24.04's own CMake
-GO = ("https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
-      "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40", "go.tar.gz")  # `engine_tools.GO_VERSION`
-RUST = [("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-         "2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f", "rustc.tar.xz"),
-        ("https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-         "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a", "cargo.tar.xz")]
-ANT_VERSION = "1.10.18"
-ANT_HOME = f"{T}/ant"
-ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-bin.tar.gz",
-       "b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59", "ant.tar.gz")
-UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
+CMAKE = cmake.CMAKE
+GO = go.ARCHIVE
+RUST = rust.ARCHIVES
+crates_root = rust.crates_root
+ANT_VERSION, ANT_HOME, ANT, UNPACK_ANT = ant.VERSION, ant.HOME, ant.ARCHIVE, ant.UNPACK
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 IMAGE_NEEDS = ("git",)  # the recipes that install into the image: in the preparation, which then runs as root
 ANDROID_HOME = f"{T}/android"  # the Android SDK: sdkmanager where Google's layout puts it, the packages it installs
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"  # it reads HTTPS_PROXY itself
-MISE = ("https://github.com/jdx/mise/releases/download/v2026.11.8/mise-v2026.11.8-linux-x64",
-        "32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d", "mise")
-JUST = ("https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz",
-        "409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e", "just.tar.gz")
-TASK = ("https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz",
-        "82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03", "task.tar.gz")
+MISE, MISE_ENV, TOOL_VERSIONS = mise.BINARY, mise.ENV, mise.TOOL_VERSIONS
+JUST = just.ARCHIVE
+TASK = task.ARCHIVE
+SCREEN, ARCHIVES = display.SCREEN, display.ARCHIVES
 NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
              "version": "24.22.3", "caps": TAR},
-    "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
-    # the task runners on `PATH` (`just <recipe>`, `task <name>`), each one file of its release archive
-    "just": {"files": [JUST], "setup": [f"tar -xzf {IN}/{JUST[2]} -C {T}/bin --no-same-owner just"],
-             "version": "1.59.0"},
-    "task": {"files": [TASK], "setup": [f"tar -xzf {IN}/{TASK[2]} -C {T}/bin --no-same-owner task"],
-             "version": "3.55.0"},
-    # mise on `PATH`, the task runner (`mise run`); the toolchains it installs are `toolchains()`'s
-    "mise": {"files": [MISE], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": "2026.11.8"},
-    "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],
-              "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-{CMAKE[0]}-linux-x86_64 {T}/cmake"],  # on `PATH`
-              "version": CMAKE[0], "caps": TAR},
+    "go": go.NEED,
+    "just": just.NEED,
+    "task": task.NEED,
+    "mise": mise.NEED,
+    "cmake": cmake.NEED,
     "meson": meson.NEED,
     "bazel": bazel.NEED,
     "zig": zig.NEED,
-    "ant": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ANT],
-            "setup": [UNPACK_JDK.rstrip(), UNPACK_ANT.rstrip(), f"mkdir -p {T}/bin && ln -sf {ANT_HOME}/bin/ant {T}/bin/ant"],
-            "version": ANT_VERSION},
+    "ant": ant.NEED,
     "sbt": sbt.NEED,
     "clojure": clojure.NEED,
-    "dotnet": {"files": [("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
-                          "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d", "dotnet.tar.gz")],
-               "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
-                         f" && ln -sf {T}/dotnet/dotnet {T}/bin/dotnet"], "version": "10.0.404", "caps": TAR},
-    "rust": {"files": RUST, "setup": [f"for c in rustc cargo; do mkdir -p {T}/x && tar -xJf {IN}/$c.tar.xz -C {T}/x"
-                                      f" && cp -R {T}/x/$c-*/$c/. {T}/rust/ && rm -rf {T}/x; done"],
-             "version": "1.99.1"},
-    "vcpkg": {  # the tool, Microsoft's build; the registry is cloned at its default branch, blobs on demand
-        "files": [("https://github.com/microsoft/vcpkg-tool/releases/download/2026-10-29/vcpkg-glibc",
-                   "8b10d43c1392a2d51622b1e439cb952289dcf56cbb595eb935847e79fe00d303", "vcpkg")],
-        "setup": [f"git clone -q --filter=blob:none https://github.com/microsoft/vcpkg {T}/vcpkg"
-                  f" && cp {IN}/vcpkg {T}/vcpkg/vcpkg && chmod 755 {T}/vcpkg/vcpkg && touch {T}/vcpkg/.vcpkg-root"
-                  f" && ln -sf {T}/vcpkg/vcpkg {T}/bin/vcpkg"],
-        "registries": True, "hosts": GITHUB, "version": "2026-10-29"},  # ports: sources where portfiles say
+    "dotnet": dotnet.NEED,
+    "rust": rust.NEED,
+    "vcpkg": cmake.VCPKG_NEED,
     "uv": {"files": [UV], "setup": [UNPACK_UV], "version": "0.11.28", "caps": TAR},
     # The image's own git (VCS requirements need it; Python's Debian image has none), from its archive by the plain
     # HTTP its sources name: apt checks the signed Release files and each package's hash, and the proxy opens only a
@@ -117,10 +94,7 @@ NEEDS = {
         ' -o Acquire::Languages=none update && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
         ' install -y --no-install-recommends git'],
         "hosts": ("http://deb.debian.org",), "version": "debian"},
-    "conan": {"files": [UV], "setup": [  # the image's Python has no pip: uv makes the environment
-        f"{UNPACK_UV} && uv venv -q --python python3 {T}/conan && uv pip install -q --python {T}/conan conan==2.34.0"
-        f" && ln -sf {T}/conan/bin/conan {T}/bin/conan"],
-              "registries": True, "hosts": ("center2.conan.io",), "version": "2.34.0", "caps": TAR},
+    "conan": cmake.CONAN_NEED,
     "poetry": {"files": [UV], "setup": [
         f"{UNPACK_UV} && uv venv -q --python python3 {T}/poetry && uv pip install -q --python {T}/poetry"
         f" poetry=={POETRY_VERSION} && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"],
@@ -228,7 +202,17 @@ def setup(names) -> dict:
 # The files whose version their tool's documentation makes a minimum: a go.mod or go.work's go line is the least Go
 # its module or workspace needs, its toolchain line (goV) the toolchain it prefers, and the go command runs its own
 # toolchain when that is at least as new as both, else the newer one they name (go.dev/doc/toolchain).
-MINIMUMS = {"go": ("go.mod", "go.work")}
+MINIMUMS = {"go": go.MINIMUMS}
+
+
+def mised_tools(stated: list[dict]) -> set[str]:
+    """Tool names among `stated` that `mise` installs rather than falling back to Daodan's bundled binaries."""
+    eligible = [
+        item for item in stated or ()
+        if item.get("tool") == "go" or EXACT.match(str(item.get("version") or ""))
+    ]
+    bundled = set(toolchains(eligible, bundled={"go": NEEDS["go"]["version"]})["bundled"])
+    return {str(item["tool"]) for item in eligible if item.get("tool")} - bundled
 
 
 def _release(version: str) -> tuple[int, ...]:
@@ -453,22 +437,9 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
             "line": _pip_restore("uv venv -q --python python3"),
             "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
             "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}'},
-    "go": {"marks": ("go.mod",), "nested": True, "needs": ["go"], "error": "go: |go.mod:|error", "hosts": (),
-           "line": "go mod download"},  # each module is its own; the toolchain go.mod names comes from its proxy
-    "dotnet": {"marks": (), "suffixes": (".sln", ".slnx", ".csproj", ".fsproj", ".vbproj"), "needs": ["dotnet"],
-               "before": "export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
-               # a folder's solution, else its one project; a solution that does not restore (one project needs
-               # what the container lacks, a workload) restores each project it lists, and its failure stays a gap
-               "error": "error", "hosts": (),
-               "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore $s || { [ -n \"$s\" ] &&"
-                       " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
-                       " \"$p\"; done; false; }; }"},
-    # A `Cargo.lock` is written at the root of a Cargo workspace: a crate below another with its own is a workspace of
-    # its own, restored where it sits; one without is a member the root restores.
-    "cargo": {"marks": ("Cargo.toml",), "locks": ("Cargo.lock",), "default": True, "needs": ["rust"],
-              "error": "^error|^Caused by|^  ", "hosts": (),
-
-              "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi"},
+    "go": go.RESTORE,
+    "dotnet": dotnet.RESTORE,
+    "cargo": rust.RESTORE,
 }
 
 

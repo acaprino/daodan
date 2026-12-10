@@ -55,12 +55,7 @@ ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
-RUST_STD = ("https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-            "109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958", "rust-std.tar.xz")  # of `preparation.RUST`
-STD_SETUP = (f"{{ mkdir -p {preparation.T}/x && tar -xJf {preparation.IN}/rust-std.tar.xz -C {preparation.T}/x"
-             f" && cp -R {preparation.T}/x/rust-std-*/rust-std-*/. {preparation.T}/rust/ && rm -rf {preparation.T}/x"
-             f" ; }} >&2 || echo 'DAODAN-MISSING rust-std@{preparation.NEEDS['rust']['version']}' >&2")
-RUSTUP_FILES = ("rust-toolchain", "rust-toolchain.toml")  # rustup reads the first where both are
+from daodan.core.preparation.rust import RUSTUP_FILES, RUST_STD, STD_SETUP, toolchain_at as _toolchain
 TEST = re.compile(r"#\[[\w:]*test\b")
 MEMORY = 6 * 2**30
 LIMIT = 3600  # the seconds one root's build and tests under Callgrind may take
@@ -73,16 +68,6 @@ external = callgrind.external
 
 def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
-def _toolchain(stated: list[dict], root: str) -> list[dict]:
-    """The Rust a rustup file names for `root`: the nearest folder's, `rust-toolchain` before its `.toml`."""
-    found = [item for item in stated if item.get("tool") == "rust"
-             and posixpath.basename(item.get("declared_in") or "") in RUSTUP_FILES
-             and _inside(root, posixpath.dirname(item["declared_in"]) or ".")]
-    found.sort(key=lambda item: (-item["declared_in"].count("/"),
-                                 RUSTUP_FILES.index(posixpath.basename(item["declared_in"]))))
-    return found[:1]
 
 
 def _folder(root: str | None) -> str:

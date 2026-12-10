@@ -1,0 +1,48 @@
+"""mise in a container run: its pin, hierarchical `.tool-versions` / `mise.toml` resolution, and offline task env."""
+from __future__ import annotations
+
+from collections.abc import Sequence
+import posixpath
+
+from daodan.core.premap import command_nodes
+
+from .base import IN, T, runs
+
+VERSION = "2026.11.8"
+BINARY = (
+    f"https://github.com/jdx/mise/releases/download/v{VERSION}/mise-v{VERSION}-linux-x64",
+    "32b6abe844efa43d37d7ac4ed21d2ec41e9479d66feb19b0db8d2c548cd6e36d",
+    "mise",
+)
+NEED = {"files": [BINARY], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": VERSION}
+TOOL_VERSIONS = ".tool-versions"
+ENV = f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false MISE_YES=1"
+
+
+def used(one: dict) -> bool:
+    return runs(one, "mise") or any(run and run.get("runner") == "mise" for run in (one, one.get("build")))
+
+
+def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
+    """Merge toolchains declared in `root` and ancestor folders across mise configs and `.tool-versions`."""
+    def above(item: dict) -> int | None:
+        path = str(item.get("declared_in") or "").partition("#")[0]
+        if command_nodes.named((*command_nodes.MISEFILES, TOOL_VERSIONS), path) is None:
+            return None
+        held = command_nodes.folder(path)
+        if held == ".":
+            return 0
+        return held.count("/") + 1 if root == held or root.startswith(held + "/") else None
+
+    found = [(depth, item) for item in stated if (depth := above(item)) is not None]
+    nearest: dict[str | None, int] = {}
+    for depth, item in found:
+        tool = item.get("tool")
+        nearest[tool] = max(nearest.get(tool, depth), depth)
+    return [item for depth, item in found if depth == nearest[item.get("tool")]]
+
+
+def toolchains(record: dict, one: dict) -> list[dict]:
+    if one.get("family") != "mise":
+        return []
+    return toolchains_at(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."))

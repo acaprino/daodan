@@ -6,7 +6,7 @@ import posixpath
 import shlex
 from pathlib import Path
 
-from .base import STATE, T, TAR, UNPACK_UV, UV, guarded
+from .base import STATE, T, TAR, UNPACK_UV, UV, failure_marker, guarded
 
 VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
 NEED = {"files": [UV], "setup": [
@@ -44,3 +44,14 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
             command = f"tox run --workdir {workdir(run['root'])} {shlex.join([*named, '--notest'])}"
             lines.append(guarded("tox", run["root"], command, scoped="verify" in one))
     return list(dict.fromkeys(lines))
+
+
+def module_lines(one: dict) -> list[str]:
+    """Point `tox` at the module's isolated work directory created during preparation."""
+    return [f"export TOX_WORK_DIR={workdir(one['root'])}"] if used(one) else []
+
+
+def checks(one: dict) -> list[str]:
+    """Require every tox environment prepared for `one` to have succeeded before running tests or startup."""
+    return [f"test ! -f {failure_marker('tox', root)}"
+            for root in dict.fromkeys(run["root"] for run in runs(one))]
