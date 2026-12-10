@@ -418,7 +418,7 @@ def jvm_prepared(root: str, tool: str, build: dict, chain: dict, *, providers: b
 def jvm_started(build: dict, line: str, *, number: int | None = None) -> str:
     """Wrap a JVM start command under `jvm.script` with proxy settings and Gradle daemon disabled."""
     version = "" if number is None else (
-        f"""v=$(java -version 2>&1 | awk -F '"' 'NR == 1 {{print $2}}')
+        f"""v=$(java -version 2>&1 | awk -F '"' '$1 ~ /version $/ && $2 {{print $2; exit}}')
 printf 'DAODAN-VERSION {number} java %s\\n' "$v"
 """
     )

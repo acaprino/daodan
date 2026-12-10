@@ -212,6 +212,8 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
     if name == "solid-hackernews":
         assert any(gap["kind"] == "test_script_placeholder" for gap in seen["gaps"])
+    else:
+        assert all(row["versions"].get("java") for row in seen["apps"]), seen
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
