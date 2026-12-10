@@ -239,13 +239,17 @@ def test_live_commands_recovers_a_documented_start_from_a_pinned_project(live_ll
     engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env,
                                        data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
     answer = commands.ensure(manifest, graph=graph, premap_record={}, environment=live_llm_env, engine=engine)
-    expected = json.loads((case / "commands.json").read_text())["commands"]
-    references = {(one["root"], tuple(one["argv"])) for one in expected if one["kind"] == "starts"}
+    expected = json.loads((case / "commands.json").read_text())
+    references = {(one["root"], tuple(one["argv"])) for one in expected["commands"] if one["kind"] == "starts"}
+    with commands._read(manifest, graph) as (checked, _found, _marks, _why):
+        labels, _ = commands.check({}, commands.label(expected), checked)
     starts = [one for one in (answer.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
     matches = [{"root": one["root"], "argv": one["argv"], "source": one.get("declared_in")} for one in starts
                if (one["root"], tuple(one["argv"])) in references]
     evidence = {"project": case.name, "commit": source["commit"], "state": answer["state"], "starts": len(starts),
-                "matched": matches, "gaps": sorted({gap["kind"] for gap in answer["gaps"]})}
+                "matched": matches, "reference_starts_accepted": sum(one["kind"] == "starts" for one in labels["commands"]),
+                "gaps": sorted({gap["kind"] for gap in answer["gaps"]}),
+                "rejections": [gap["detail"] for gap in answer["gaps"] if gap["kind"] == "box_commands_dropped"]}
     print("KIRI_DISCOVERY_CONTROL " + json.dumps(evidence), flush=True)
     assert answer["state"] == "ran" and matches, evidence
 
