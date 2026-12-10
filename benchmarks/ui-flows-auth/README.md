@@ -168,6 +168,26 @@ Con il pnpm scelto dal formato del lockfile ([`pnpm-version`](../pnpm-version/RE
 parte ed è esplorato: 17 pressioni, 15 `navigated`, 15 pagine. I progetti UI esplorati sono 3 su 5, ma qui le pagine
 sono quasi tutte file di `public/`, non schermate (causa non verificata): la misura non vale ancora.
 
+**Quarta misura** (10 dicembre 2026, gli otto progetti a `14fdbcd`, run `48665202675`; [`measure.json`](measure.json)
+è ora questa corsa intera). Prima corsa con ogni host permesso una volta.
+
+| Progetto | Pressioni | `navigated` | `handler_id` | Pagine | Che cosa lo ferma |
+| --- | --- | --- | --- | --- | --- |
+| `healthchecks` | 300 | 248 | 0 | 24 | |
+| `astro-paper` | 0 | | | 1 | `explore_page_failed`: `ERR_CONNECTION_REFUSED` su `:4321`; `call_tree_not_recorded` |
+| `solid-hackernews` | 0 | | | 0 | `app_not_started`: RollupError, la configurazione letta come modulo ES |
+| `spring-petclinic` | 0 | | | 0 | `explore_failed`: `TypeError: toolchains() takes 1 positional argument but 2 were given` (`preparation/base.py:386` chiama `preparation/jvm.py:509` con due argomenti) |
+| `sveltekit-realworld` | 0 | | | 0 | `not_ready`: `[500] GET /`, `fetch failed`, dopo 90 s |
+| `full-stack-fastapi` | 0 | | | 0 | `start_runner_not_supported`: nessuna versione esatta di bun dichiarata |
+| `umami` | 0 | | | 0 | `memory_limit_reached` (4 GB) nella build; `pnpm: command not found` nel passo di CI |
+| `auth0-go` | 0 | | | 0 | `app_not_started`: `.env` mancante |
+
+**Verdetto: la misura non vale**, 1 progetto UI esplorato su 5. Rispetto alla seconda e terza misura
+`sveltekit-realworld`, `solid-hackernews` e `full-stack-fastapi` non sono più esplorati: `develop` è a metà del
+rifacimento della preparazione dell'avvio (`daodan/core/preparation/`), e questa corsa ne misura lo stato, non il grafo UI.
+Su corse diverse tre progetti UI hanno superato il 10% di `navigated` (`healthchecks` 83%, `sveltekit-realworld` 62%,
+`solid-hackernews` 88%); mai quattro esplorati nella stessa corsa, come la regola 1 chiede.
+
 **Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
 
 | Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |

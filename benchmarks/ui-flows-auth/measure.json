@@ -1,9 +1,9 @@
 {
- "daodan": "cd59197f034389b17283c8bef57663839bc3b0e7",
+ "daodan": "14fdbcd72a03fc7817d4da62d6a1ba88c56be1d0",
  "date": "2026-12-10",
  "projects": {
   "astro-paper": {
-   "sandbox": "sb-01M9EH7CDNRABGHTGTQY17QED5",
+   "sandbox": "sb-01M9H22RFSDR1RKG7ASEQKTECV",
    "repo": "https://github.com/satnaing/astro-paper",
    "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -54,16 +54,6 @@
     },
     {
      "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "telemetry.astro.build:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "fonts.google.com:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
      "kind": "explore_page_failed",
      "detail": "http://localhost:4321/ did not load: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4321/"
     },
@@ -80,30 +70,36 @@
    ],
    "asked": [
     {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
-    {
      "host": "telemetry.astro.build",
      "port": "443",
      "tool": "app",
-     "reply": "no"
+     "reply": "once"
     },
     {
      "host": "fonts.google.com",
      "port": "443",
      "tool": "app",
-     "reply": "no"
+     "reply": "once"
+    },
+    {
+     "host": "fonts.googleapis.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
     }
    ],
-   "seconds": 222.6,
+   "seconds": 232.9,
    "expected": [],
    "missing": []
   },
   "auth0-go": {
-   "sandbox": "sb-01M9EFJEYGKMYMJ2RKC6S8AMWZ",
+   "sandbox": "sb-01M9H2DVE549RC6NGGPDAQDKZT",
    "repo": "https://github.com/auth0-samples/auth0-golang-web-app",
    "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -143,8 +139,38 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "javascript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.1 (Inject Auth0 test credentials): it reads `${{ matrix.env_file }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.2 (Build and start app): it reads `${{ matrix.sample }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.3 (Wait for app to be available): it reads `${{ secrets.AUTH0_TEST_DOMAIN }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_not_run",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.5 (Install Playwright): it reads `${{ secrets.AUTH0_TEST_DOMAIN }}`, an expression of the CI (its secrets among them), which Daodan does not evaluate: it does not run before the tests"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ci_step_incomplete",
+     "detail": ".github/workflows/ci.yml#jobs.test.steps.6: the tests do not get AUTH0_TEST_CLIENT_ID, which the CI or the shell computes (${{ secrets.AUTH0_TEST_CLIENT_ID }}); the tests do not get AUTH0_TEST_CLIENT_SECRET, which the CI or the shell computes (${{ secrets.AUTH0_TEST_CLIENT_SECRET }}); the tests do n"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "tests_failed",
+     "detail": "npm test in tests exited with code 1: some tests failed, and a test that fails may stop before its calls: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/ ...  | npx playwright show-trace test-results/login-Log-in-using-Universal-Login-firefox-retry1/trace.zip |  | ───────────"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "ui_controls_partial",
+     "detail": "incomplete browser control observations: unfinished_document"
     },
     {
      "analyzer": "app",
@@ -154,21 +180,15 @@
     {
      "analyzer": "app",
      "kind": "app_not_started",
-     "detail": "go run . in 01-Login exited with code 1 before its port answered: 2026/12/09 22:46:09 Failed to load the env vars: open .env: no such file or directory | exit status 1"
+     "detail": "go run . in 01-Login exited with code 1 before readiness was confirmed: 2026/12/10 22:58:06 Failed to load the env vars: open .env: no such file or directory | exit status 1"
     },
     {
      "analyzer": "app",
      "kind": "app_not_started",
-     "detail": "go run . in 01-Login-Quickstart exited with code 1 before its port answered: 2026/12/09 22:46:10 Failed to initialize the authenticator: failed to initialize authentication client: parse \"https://{DOMAIN}\": invalid character \"{\" in host name | exit status 1"
+     "detail": "go run . in 01-Login-Quickstart exited with code 1 before readiness was confirmed: 2026/12/10 22:58:09 Failed to initialize the authenticator: failed to initialize authentication client: parse \"https://{DOMAIN}\": invalid character \"{\" in host name | exit status 1"
     }
    ],
    "asked": [
-    {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
     {
      "host": "github.com",
      "port": "443",
@@ -192,9 +212,15 @@
      "port": "443",
      "tool": "go",
      "reply": "once"
+    },
+    {
+     "host": "storage.googleapis.com",
+     "port": "443",
+     "tool": "go",
+     "reply": "once"
     }
    ],
-   "seconds": 203.2,
+   "seconds": 440.6,
    "expected": [
     "secret_not_given"
    ],
@@ -203,95 +229,28 @@
    ]
   },
   "full-stack-fastapi": {
-   "sandbox": "sb-01M9DZG3S2N3013GPDB1WDDHCQ",
+   "sandbox": "sb-01M9H29XJYQ4H3XMEWN04P8XAX",
    "repo": "https://github.com/fastapi/full-stack-fastapi-template",
    "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
-    "apps": 4,
-    "kept": 3
+    "apps": 1,
+    "kept": 0
    },
-   "apps": [
-    {
-     "root": "frontend",
-     "declared_in": "frontend/package.json#scripts.dev",
-     "presses": {
-      "pressed": 107,
-      "navigated": 4,
-      "handler_id": 21,
-      "both": 4,
-      "neither": 86
-     },
-     "screens": {
-      "reached": 3,
-      "with_login": 1
-     }
-    },
-    {
-     "root": "packages/react-email",
-     "declared_in": "packages/react-email/package.json#scripts.dev",
-     "presses": {
-      "pressed": 354,
-      "navigated": 158,
-      "handler_id": 0,
-      "both": 0,
-      "neither": 196
-     },
-     "screens": {
-      "reached": 25,
-      "with_login": 0
-     }
-    },
-    {
-     "root": ".",
-     "declared_in": "package.json#scripts.dev",
-     "presses": {
-      "pressed": 107,
-      "navigated": 4,
-      "handler_id": 0,
-      "both": 0,
-      "neither": 103
-     },
-     "screens": {
-      "reached": 3,
-      "with_login": 1
-     }
-    }
-   ],
+   "apps": [],
    "presses": {
-    "pressed": 107,
-    "navigated": 4,
-    "handler_id": 21,
-    "both": 4,
-    "neither": 86
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
    },
    "screens": {
-    "reached": 3,
-    "with_login": 1
+    "reached": 0,
+    "with_login": 0
    },
-   "login_pages": [
-    {
-     "url": "http://localhost:5173/login",
-     "login": {
-      "kind": "form",
-      "asks": [
-       "password"
-      ],
-      "marked": false
-     }
-    },
-    {
-     "url": "http://localhost:5173/login",
-     "login": {
-      "kind": "form",
-      "asks": [
-       "password"
-      ],
-      "marked": false
-     }
-    }
-   ],
+   "login_pages": [],
    "gaps": [
     {
      "analyzer": null,
@@ -375,142 +334,26 @@
     },
     {
      "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.3 (Setup tmate session): it uses mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113: Daodan runs no action but the checkout and a toolchain's setup: it does not run before the tests"
+     "kind": "start_runner_not_supported",
+     "detail": "package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
     },
     {
      "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.5: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
+     "kind": "start_runner_not_supported",
+     "detail": "frontend/package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
     },
     {
      "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.6: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
+     "kind": "start_runner_not_supported",
+     "detail": "packages/react-email/package.json#scripts.dev runs with bun: mise installs bun at the version the project states, and the pre-map states no exact bun version (a version file, `packageManager` or `engines`, as Renovate reads them): the app is not started"
     },
     {
      "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.7: the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan does not start (.github/wo"
-    },
-    {
-     "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.10: it runs `docker compose run --rm backend bash scripts/prestart.sh`, Docker Compose on the services it starts, which needs an engine beside the tests: it does not run before the tests"
-    },
-    {
-     "analyzer": "app",
-     "kind": "ci_step_not_run",
-     "detail": ".github/workflows/playwright.yml#jobs.test-playwright.steps.11 (Run Playwright tests): the job runs its tests in `docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=`, inside the container of its Compose service playwright, which Daodan do"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "cdn.jsdelivr.net:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "unpkg.com:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "react.email:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "claude.ai:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "chatgpt.com:443 was refused: the user blocked it or said no to it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "ci_step_failed",
-     "detail": ".github/workflows/test-backend.yml#jobs.test-backend.steps.5 (Migrate DB): it exited with code 127: bash: line 1: uv: command not found; the app ran after it"
-    },
-    {
-     "analyzer": "app",
-     "kind": "calls_unmapped",
-     "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
-    },
-    {
-     "analyzer": "app",
-     "kind": "explore_cap",
-     "detail": "the exploration stopped at its cap (revealed_per_press, revealed): 25 pages, 300 presses, 900 s, 30 controls revealed by one press; not looked at: 7 more after \"Open TanStack Router Devtools\", 7 more after \"Open TanStack Router Devtools\", 7 more after \"Open TanStack Router Devtools\""
-    },
-    {
-     "analyzer": "app",
-     "kind": "login_not_passed",
-     "kinds": [
-      "form"
-     ],
-     "pages": 1,
-     "of": 4,
-     "detail": "1 of the 4 pages reached show a login (1 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
-    },
-    {
-     "analyzer": "app",
-     "kind": "frontiers_not_observed",
-     "detail": "bun run dev in . was explored beside non-HTTP frontiers (adminer, db, dependabot, github.actions, mailpit, postgresql, traefik), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted "
-    },
-    {
-     "analyzer": "app",
-     "kind": "image_build_failed",
-     "detail": "backend/Dockerfile:58: image build failed: #18 ERROR: failed to calculate checksum of ref nt5ouklxzncnxq7rzj7cyzwor::kddo0azepcq37w82t3zag7ouj: \"/bun.lock\": not found | #19 ERROR: failed to calculate checksum of ref nt5ouklxzncnxq7rzj7cyzwor::kddo0azepcq37w82t3zag7ouj: \"/frontend/package.json\": not "
-    },
-    {
-     "analyzer": "app",
-     "kind": "calls_unmapped",
-     "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
-    },
-    {
-     "analyzer": "app",
-     "kind": "explore_cap",
-     "detail": "the exploration stopped at its cap (revealed_per_press, revealed): 25 pages, 300 presses, 900 s, 30 controls revealed by one press; not looked at: 7 more after \"Open TanStack Router Devtools\", 7 more after \"Open TanStack Router Devtools\", 7 more after \"Open TanStack Router Devtools\""
-    },
-    {
-     "analyzer": "app",
-     "kind": "login_not_passed",
-     "kinds": [
-      "form"
-     ],
-     "pages": 1,
-     "of": 4,
-     "detail": "1 of the 4 pages reached show a login (1 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
-    },
-    {
-     "analyzer": "app",
-     "kind": "frontiers_not_observed",
-     "detail": "bun run dev in frontend was explored beside non-HTTP frontiers (adminer, db, mailpit), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, cache,"
-    },
-    {
-     "analyzer": "app",
-     "kind": "calls_unmapped",
-     "detail": "9 scripts of the app ran with no source map: their functions are named by script, not by file"
-    },
-    {
-     "analyzer": "app",
-     "kind": "explore_cap",
-     "detail": "the exploration stopped at its cap (revealed, presses, pages): 25 pages, 300 presses, 900 s, 30 controls revealed by one press"
-    },
-    {
-     "analyzer": "app",
-     "kind": "frontiers_not_observed",
-     "detail": "bun run dev in packages/react-email was explored beside non-HTTP frontiers (adminer, db, mailpit), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): data"
+     "kind": "module_tests_need_image_runner",
+     "detail": "backend: the selected image cannot run the module's required tests before startup"
     }
    ],
    "asked": [
-    {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
     {
      "host": "github.com",
      "port": "443",
@@ -524,74 +367,22 @@
      "reply": "once"
     },
     {
-     "host": "registry-1.docker.io",
+     "host": "storage.googleapis.com",
      "port": "443",
-     "tool": "app",
+     "tool": "dynamic-record-javascript",
      "reply": "once"
-    },
-    {
-     "host": "ghcr.io",
-     "port": "443",
-     "tool": "app",
-     "reply": "once"
-    },
-    {
-     "host": "auth.docker.io",
-     "port": "443",
-     "tool": "app",
-     "reply": "once"
-    },
-    {
-     "host": "pkg-containers.githubusercontent.com",
-     "port": "443",
-     "tool": "app",
-     "reply": "once"
-    },
-    {
-     "host": "production.cloudfront.docker.com",
-     "port": "443",
-     "tool": "app",
-     "reply": "once"
-    },
-    {
-     "host": "cdn.jsdelivr.net",
-     "port": "443",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "unpkg.com",
-     "port": "443",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "react.email",
-     "port": "443",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "claude.ai",
-     "port": "443",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "chatgpt.com",
-     "port": "443",
-     "tool": "app",
-     "reply": "no"
     }
    ],
-   "seconds": 1183.2,
+   "seconds": 451.7,
    "expected": [
     "login_not_passed"
    ],
-   "missing": []
+   "missing": [
+    "login_not_passed"
+   ]
   },
   "healthchecks": {
-   "sandbox": "sb-01M9EFD7R9BH5A8VVM5PYET51N",
+   "sandbox": "sb-01M9H22RFPSBD8Z20BNMVJHM0Y",
    "repo": "https://github.com/healthchecks/healthchecks",
    "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -684,12 +475,6 @@
    ],
    "asked": [
     {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
-    {
      "host": "registry-1.docker.io",
      "port": "443",
      "tool": "app",
@@ -702,52 +487,36 @@
      "reply": "once"
     },
     {
-     "host": "production.cloudfront.docker.com",
+     "host": "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
      "port": "443",
      "tool": "app",
      "reply": "once"
     }
    ],
-   "seconds": 626.5,
+   "seconds": 588.5,
    "expected": [],
    "missing": []
   },
   "solid-hackernews": {
-   "sandbox": "sb-01M9FDZ6PJAYRWQ83GXX6TQB3B",
+   "sandbox": "sb-01M9H22RFN0KX0DWD91Y3WQD81",
    "repo": "https://github.com/solidjs/solid-hackernews",
    "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
     "apps": 1,
-    "kept": 1
+    "kept": 0
    },
-   "apps": [
-    {
-     "root": ".",
-     "declared_in": "package.json#scripts.start",
-     "presses": {
-      "pressed": 17,
-      "navigated": 15,
-      "handler_id": 0,
-      "both": 0,
-      "neither": 2
-     },
-     "screens": {
-      "reached": 15,
-      "with_login": 0
-     }
-    }
-   ],
+   "apps": [],
    "presses": {
-    "pressed": 17,
-    "navigated": 15,
+    "pressed": 0,
+    "navigated": 0,
     "handler_id": 0,
     "both": 0,
-    "neither": 2
+    "neither": 0
    },
    "screens": {
-    "reached": 15,
+    "reached": 0,
     "with_login": 0
    },
    "login_pages": [],
@@ -759,93 +528,35 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "tests_not_started",
-     "detail": "npm test in . exited with code 1 and recorded no call: Debugger listening on ws://127.0.0.1:44805/d59f18a3-4653-4ae0-8b6a-97253326f94c | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > solid-hackernews@0.0.0 test | > test"
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
     },
     {
      "analyzer": "app",
-     "kind": "explore_page_failed",
-     "detail": "http://localhost:3000/404/?/&/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/"
+     "kind": "test_script_placeholder",
+     "detail": "package.json: the test script calls POSIX test with no operands and runs no suite"
     },
     {
      "analyzer": "app",
-     "kind": "explore_page_failed",
-     "detail": "http://localhost:3000/404.html did not load: page.goto: Timeout 15000ms exceeded."
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/favicon.ico shows no control to press (title \"favicon.ico (256×256)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/index.css shows no control to press (title \"\"): no page error; it shows: - text: \"body{font-family:-apple-system,BlinkMacSystemFont,\\\"Segoe UI\\\",Roboto,Oxygen,Ubuntu,Cantarell,\\\"Fira Sans\\\",\\\"Droid Sans\\\",\\\"Helvetica Neue\\\",sans-serif;font-size:15px;background-color:#f2f3f5;mar"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/manifest.webmanifest shows no control to press (title \"\"): no page error; it shows: - text: \"{ \\\"name\\\": \\\"Solid Hackernews\\\", \\\"short_name\\\": \\\"Solid HN\\\", \\\"icons\\\": [ { \\\"src\\\": \\\"img/android-chrome-192x192.png\\\", \\\"sizes\\\": \\\"192x192\\\", \\\"type\\\": \\\"image/png\\\" }, { \\\"src\\\":"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/robots.txt shows no control to press (title \"\"): no page error; it shows: - text: \"User-agent: * Disallow:\""
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/sw.js shows no control to press (title \"\"): no page error; it shows: - text: \"self.addEventListener(\\\"fetch\\\",e=>{(e.request.url.includes(\\\"localhost\\\")||e.request.url.includes(\\\"solidjs\\\"))&&e.respondWith(caches.open(\\\"solid-hn\\\").then(t=>t.match(e.request).then(n=>n||fetch(e."
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/android-chrome-192x192.png shows no control to press (title \"android-chrome-192x192.png (192×192)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/android-chrome-512x512.png shows no control to press (title \"android-chrome-512x512.png (512×512)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/apple-touch-icon.png shows no control to press (title \"apple-touch-icon.png (180×180)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/favicon-16x16.png shows no control to press (title \"favicon-16x16.png (16×16)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/favicon-32x32.png shows no control to press (title \"favicon-32x32.png (32×32)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "page_without_controls",
-     "detail": "http://localhost:3000/img/mstile-150x150.png shows no control to press (title \"mstile-150x150.png (270×270)\"): no page error; it shows: - img"
-    },
-    {
-     "analyzer": "app",
-     "kind": "frontiers_not_observed",
-     "detail": "pnpm run start in . was explored beside non-HTTP frontiers (cloudflare, cloudflare.workers), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, "
+     "kind": "app_not_started",
+     "detail": "pnpm run start in . exited with code 0 before readiness was confirmed: [!] RollupError: Node tried to load your configuration as an ES module even though it is likely CommonJS. To resolve this, change the extension of your configuration to \".cjs\" or pass the \"--bundleConfigAsCjs\" flag. | at reloadCo"
     }
    ],
    "asked": [],
-   "seconds": 226.0,
+   "seconds": 128.7,
    "expected": [],
    "missing": []
   },
   "spring-petclinic": {
-   "sandbox": "sb-01M9EFD7R94Y73YP8FXQ7H7FA3",
+   "sandbox": "sb-01M9H22RFNP72P1PSEK13RTVZC",
    "repo": "https://github.com/spring-projects/spring-petclinic",
    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
-    "state": "ran",
-    "apps": 1,
+    "state": "failed",
+    "cause": "TypeError: toolchains() takes 1 positional argument but 2 were given",
+    "remedy": "explore again",
+    "apps": 0,
     "kept": 0
    },
    "apps": [],
@@ -874,17 +585,11 @@
     },
     {
      "analyzer": "app",
-     "kind": "port_not_declared",
-     "detail": "gradle :bootRun in . declares no port and printed no local address in 90 s, and Daodan scans no port: ] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used. | 2026-12-09T22:47:38.350Z  INFO 291 --- [  restartedMain] o.s.b.a.e.web.EndpointLinks"
+     "kind": "explore_failed",
+     "detail": "the app could not be explored: TypeError: toolchains() takes 1 positional argument but 2 were given"
     }
    ],
    "asked": [
-    {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
     {
      "host": "repository.apache.org",
      "port": "443",
@@ -904,70 +609,33 @@
      "reply": "once"
     }
    ],
-   "seconds": 536.5,
+   "seconds": 300.3,
    "expected": [],
    "missing": []
   },
   "sveltekit-realworld": {
-   "sandbox": "sb-01M9EH7CDQ5GD8WP07PV1R94PP",
+   "sandbox": "sb-01M9H26QM2N9DSWRN98B73V70B",
    "repo": "https://github.com/sveltejs/realworld",
    "commit": "ce36ca4f4c2484781514393de06d12502c4afd71",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
     "apps": 1,
-    "kept": 1
+    "kept": 0
    },
-   "apps": [
-    {
-     "root": ".",
-     "declared_in": "package.json#scripts.dev",
-     "presses": {
-      "pressed": 16,
-      "navigated": 10,
-      "handler_id": 0,
-      "both": 0,
-      "neither": 6
-     },
-     "screens": {
-      "reached": 3,
-      "with_login": 2
-     }
-    }
-   ],
+   "apps": [],
    "presses": {
-    "pressed": 16,
-    "navigated": 10,
+    "pressed": 0,
+    "navigated": 0,
     "handler_id": 0,
     "both": 0,
-    "neither": 6
+    "neither": 0
    },
    "screens": {
-    "reached": 3,
-    "with_login": 2
+    "reached": 0,
+    "with_login": 0
    },
-   "login_pages": [
-    {
-     "url": "http://localhost:5173/login",
-     "login": {
-      "kind": "form",
-      "asks": [
-       "password"
-      ],
-      "marked": false
-     }
-    },
-    {
-     "url": "http://localhost:5173/register",
-     "login": {
-      "kind": "form",
-      "asks": [
-       "password"
-      ],
-      "marked": false
-     }
-    }
-   ],
+   "login_pages": [],
    "gaps": [
     {
      "analyzer": null,
@@ -986,28 +654,8 @@
     },
     {
      "analyzer": "app",
-     "kind": "file_withheld",
-     "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
-    },
-    {
-     "analyzer": "app",
-     "kind": "approval_required",
-     "detail": "the step ran without hosts the user has not approved: code.ionicframework.com:80, fonts.googleapis.com:80, demo.productionready.io:80; answer in the app, then analyze again"
-    },
-    {
-     "analyzer": "app",
-     "kind": "calls_unmapped",
-     "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
-    },
-    {
-     "analyzer": "app",
-     "kind": "login_not_passed",
-     "kinds": [
-      "form"
-     ],
-     "pages": 2,
-     "of": 3,
-     "detail": "2 of the 3 pages reached show a login (2 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+     "kind": "not_ready",
+     "detail": "pnpm run dev in .: readiness check failed on port 5173 after 90 s:  | [500] GET / | TypeError: fetch failed | at node:internal/deps/undici/undici:14976:13 | at process.processTicksAndRejections (node:internal/process/task_queues:95:5) | at async send (src/lib/api.js:17:14) | at async Promise.all (in"
     }
    ],
    "asked": [
@@ -1034,34 +682,18 @@
      "port": "443",
      "tool": "npm",
      "reply": "once"
-    },
-    {
-     "host": "code.ionicframework.com",
-     "port": "80",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "fonts.googleapis.com",
-     "port": "80",
-     "tool": "app",
-     "reply": "no"
-    },
-    {
-     "host": "demo.productionready.io",
-     "port": "80",
-     "tool": "app",
-     "reply": "no"
     }
    ],
-   "seconds": 199.7,
+   "seconds": 231.7,
    "expected": [
     "login_not_passed"
    ],
-   "missing": []
+   "missing": [
+    "login_not_passed"
+   ]
   },
   "umami": {
-   "sandbox": "sb-01M9EH7CDQWBMJN9HBYCC75VNX",
+   "sandbox": "sb-01M9H2BZ5W95C7Y37TS1PS2MEG",
    "repo": "https://github.com/umami-software/umami",
    "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -1136,23 +768,13 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "restore_failed",
-     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
+     "kind": "tests_not_started",
+     "detail": "npm test in . exited with code 127 and recorded no call: Debugger listening on ws://127.0.0.1:41113/85e45a24-d2ae-41a8-88a1-0e3457ce89ed | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > umami@3.5.0 pretest | > pnpm generate:db:client |  | sh: 1: pnpm: not found"
     },
     {
      "analyzer": "dynamic-record-javascript",
      "kind": "tests_not_started",
-     "detail": "npm test in . exited with code 127 and recorded no call: Debugger listening on ws://127.0.0.1:34455/8320cf0f-c4e1-4f74-828c-c5ffae0dbce9 | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > umami@3.5.0 pretest | > pnpm generate:db:client |  | sh: 1: pnpm: not found"
-    },
-    {
-     "analyzer": "dynamic-record-javascript",
-     "kind": "restore_failed",
-     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
-    },
-    {
-     "analyzer": "dynamic-record-javascript",
-     "kind": "tests_not_started",
-     "detail": "npm run test:e2e in . exited with code 1 and recorded no call:  | > umami@3.5.0 test:e2e | > playwright test |  | Debugger listening on ws://127.0.0.1:46265/0bc596db-ca2d-4a7f-9e9d-d98d5dd7f2fb | For help, see: https://nodejs.org/learn/getting-started/debugging | [WebServer] /bin/sh: 1: pnpm: not fo"
+     "detail": "npm run test:e2e in . exited with code 1 and recorded no call:  | > umami@3.5.0 test:e2e | > playwright test |  | Debugger listening on ws://127.0.0.1:46819/63f8cc51-b601-4604-a225-60cf7e3d8c2d | For help, see: https://nodejs.org/learn/getting-started/debugging | [WebServer] /bin/sh: 1: pnpm: not fo"
     },
     {
      "analyzer": "dynamic-record-javascript",
@@ -1166,57 +788,51 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "browser_unavailable",
-     "detail": "Playwright could not prepare the configured browsers in the container; see prepare.log"
-    },
-    {
-     "analyzer": "dynamic-record-javascript",
-     "kind": "restore_failed",
-     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
-    },
-    {
-     "analyzer": "dynamic-record-javascript",
      "kind": "callee_unplaced",
      "detail": "3 observed calls reach a project function the recorder could not place in its source (the source map of the code that defines it leads to no function's head in the file as written): the end is said without its declaration"
     },
     {
      "analyzer": "app",
-     "kind": "restore_failed",
-     "detail": "Error: ERR_PNPM_UNSUPPORTED_ENGINE"
-    },
-    {
-     "analyzer": "app",
-     "kind": "host_denied",
-     "detail": "checkpoint.prisma.io:443 was refused: the user blocked it or said no to it"
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.3: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
     },
     {
      "analyzer": "app",
      "kind": "ci_step_failed",
-     "detail": ".github/workflows/ci.yml#jobs.build.steps.3: it exited with code 1: Error: ERR_PNPM_UNSUPPORTED_ENGINE | × Unsupported engine for /work: wanted: {\"pnpm\":\"12.3.4\"} (current: {\"node\":\"\",\"pnpm\":\"12.28.0\"}); the app ran after it"
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.4: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
     },
     {
      "analyzer": "app",
      "kind": "ci_step_failed",
-     "detail": ".github/workflows/ci.yml#jobs.build.steps.8: it exited with code 1: \"}) | [WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set \"verifyDepsBeforeRun: false\" to skip this install. | $ pnpm --filter \"./packages/**\" -r build | Error: ERR_PNP"
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.5: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
     },
     {
      "analyzer": "app",
-     "kind": "build_failed",
-     "detail": "pnpm run build in . exited with code 1: (Use `node --trace-warnings ...` to show where the warning was created) | Error: ERR_PNPM_UNSUPPORTED_ENGINE |  | × Unsupported engine for /work: wanted: {\"pnpm\":\"12.3.4\"} (current: {\"node\":\"\",\"pnpm\":\"12.28.0\"}) |  | [ELIFECYCLE] Command failed with exit code "
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.6: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.7: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/ci.yml#jobs.build.steps.8: it exited with code 1: Object.runMain (/daodan/state/tools/corepack/lib/node_modules/corepack/dist/lib/corepack.cjs:14838:7) { | [cause]: [TypeError: fetch failed] { | [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org | at GetAddrInfoReqWrap.onlook"
+    },
+    {
+     "analyzer": "app",
+     "kind": "memory_limit_reached",
+     "detail": ".: the kernel killed a process of the build at the container's memory limit (4 GB); see build-0.log"
     },
     {
      "analyzer": "app",
      "kind": "app_not_started",
-     "detail": "pnpm run start in packages/mcp exited with code 1 before its port answered:  wanted: {\"pnpm\":\"12.3.4\"} (current: {\"node\":\"\",\"pnpm\":\"12.28.0\"}) |  | [WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set \"verifyDepsBeforeRun: false\" to skip"
+     "detail": "pnpm run start in packages/mcp exited with code 1 before readiness was confirmed: $ node dist/cli.js | Missing credentials. Set UMAMI_API_TOKEN (self-hosted API key or login token) or UMAMI_API_KEY (Umami Cloud). | [ELIFECYCLE] Command failed with exit code 1."
     }
    ],
    "asked": [
-    {
-     "host": "storage.googleapis.com",
-     "port": "443",
-     "tool": "daodan-dockerfile",
-     "reply": "once"
-    },
     {
      "host": "github.com",
      "port": "443",
@@ -1248,19 +864,43 @@
      "reply": "once"
     },
     {
+     "host": "storage.googleapis.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
      "host": "checkpoint.prisma.io",
      "port": "443",
      "tool": "app",
-     "reply": "no"
+     "reply": "once"
     },
     {
      "host": "raw.githubusercontent.com",
      "port": "443",
      "tool": "app",
      "reply": "once"
+    },
+    {
+     "host": "telemetry.nextjs.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.googleapis.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
     }
    ],
-   "seconds": 562.1,
+   "seconds": 521.0,
    "expected": [
     "secret_not_given"
    ],
@@ -1272,16 +912,12 @@
  "decision": {
   "ui": {
    "explored": [
-    "healthchecks",
-    "solid-hackernews",
-    "sveltekit-realworld"
+    "healthchecks"
    ],
    "valid": false,
    "navigated_edges": {
     "projects": [
-     "healthchecks",
-     "solid-hackernews",
-     "sveltekit-realworld"
+     "healthchecks"
     ],
     "enters": false
    },
@@ -1292,21 +928,19 @@
   },
   "access": {
    "behind_login": {
-    "projects": [
+    "projects": [],
+    "session_reuse_enters": false
+   },
+   "causes_missed": {
+    "login_not_passed": [
      "full-stack-fastapi",
      "sveltekit-realworld"
     ],
-    "session_reuse_enters": true
-   },
-   "causes_missed": {
     "secret_not_given": [
      "auth0-go",
      "umami"
     ]
-   },
-   "causes_enter": [
-    "secret_not_given"
-   ]
+   }
   }
  }
 }
