@@ -5,6 +5,8 @@
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
+const http = require('node:http');
+const https = require('node:https');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -50,21 +52,39 @@ function canConnect(port) { // `localhost` may be IPv4 or IPv6: either answers
   return Promise.all([one('127.0.0.1'), one('::1')]).then(found => found.some(Boolean));
 }
 
+function httpReady(address) {
+  const parsed = new URL(address);
+  const client = parsed.protocol === 'https:' ? https : http;
+  const hosts = parsed.hostname === 'localhost' ? ['127.0.0.1', '::1'] : [parsed.hostname.replace(/^\[|\]$/g, '')];
+  return Promise.all(hosts.map(hostname => new Promise(resolve => {
+    const request = client.get({ hostname, port: parsed.port, path: parsed.pathname, timeout: 500 }, response => {
+      response.destroy();
+      resolve(response.statusCode < 500);
+    });
+    request.on('timeout', () => request.destroy());
+    request.on('error', () => resolve(false));
+  }))).then(results => results.some(Boolean));
+}
+
+function printedAddress(text) {
+  const found = PRINTED.exec(text.replace(COLOR, ''));
+  if (!found) return null;
+  try { return { url: new URL(found[0]), text: found[0] }; } catch (error) { return null; }
+}
+
 // `{state, address, port}`: ready; exited (before the port answered); not_ready (the port or the printed address
 // never answered); no_address (alive, no declared port, nothing printed).
-async function waitReady(app, declared, limit) {
+async function waitReady(app, declared, limit, requireHttp = false) {
   const deadline = Date.now() + limit * 1000;
   let printed = null;
   while (Date.now() < deadline) {
     if (app.ended) return { state: 'exited' };
-    if (declared) {
-      if (await canConnect(declared)) return { state: 'ready', address: `http://localhost:${declared}/`, port: declared };
-    } else {
-      printed = printed || PRINTED.exec(app.text.replace(COLOR, ''));
-      if (printed) {
-        const port = Number(new URL(printed[0]).port);
-        if (await canConnect(port)) return { state: 'ready', address: printed[0], port };
-      }
+    if (!declared || requireHttp) printed = printed || printedAddress(app.text);
+    const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
+    const port = declared || reportedPort;
+    if (port) {
+      const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
+      if (await (requireHttp ? httpReady(address) : canConnect(port))) return { state: 'ready', address, port };
     }
     await sleep(200);
   }
@@ -120,8 +140,13 @@ async function run([out, name, cwd, port, limit, command], between) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
+  const requireHttp = process.env.DAODAN_VERIFY_HTTP === '1';
+  if (requireHttp && !external && port !== '-' && await canConnect(Number(port))) {
+    fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify({ state: 'port_in_use', port: Number(port) }));
+    return;
+  }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = await waitReady(app, port === '-' ? null : Number(port), Number(limit));
+  const ready = await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {

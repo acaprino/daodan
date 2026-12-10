@@ -13,7 +13,7 @@ on:
         options: [suite, proof, measure, tests]
         required: true
       only:
-        description: "measure: the projects, separated by commas (empty: all of them, one VM each)"
+        description: "measure: comma-separated projects; tests: use kiri to also run module tests in a VM"
         type: string
         default: ""
       tests:
@@ -78,6 +78,10 @@ jobs:
           read -r -a files <<< "$TESTS"
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no test file named"; exit 1; }
           python tests/modal_pytest.py "${files[@]}" -q
+
+      - name: Selected modules on Kiri
+        if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
+        run: modal run tests/modal_kiri_pytest.py
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'

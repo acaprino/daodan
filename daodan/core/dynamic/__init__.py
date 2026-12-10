@@ -1460,10 +1460,13 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         pages = []
     if record.get("starts"):
         bus.emit("analyzer.started", f"{APP}: the app started and explored", step=STEP, analyzer=APP)
+    def report(message, **data):
+        bus.emit("log", message, step=STEP, analyzer=APP, **data)
+
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks, choices=choices)
+                               picked=picks, choices=choices, report=report)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,
@@ -1476,7 +1479,8 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
                    ("analyzer.unavailable", f"{APP} cannot run here")), step=STEP, analyzer=APP,
                  level="error" if seen["state"] == "failed" else "warning", cause=seen["cause"], remedy=seen["remedy"])
     elif seen["apps"]:
-        bus.emit("analyzer.finished", f"{APP}: {len(seen['apps'])} apps started, {seen['kept']} explored", step=STEP,
+        ready = sum(one.get("state") == "ready" for one in seen["apps"])
+        bus.emit("analyzer.finished", f"{APP}: {ready} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))
     return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if key in seen} | {
         "apps": len(seen["apps"]), "kept": seen["kept"]}

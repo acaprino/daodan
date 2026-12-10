@@ -38,6 +38,7 @@ from __future__ import annotations
 import collections
 import hashlib
 import re
+import shlex
 import shutil
 from pathlib import Path
 from typing import Callable
@@ -183,10 +184,15 @@ step() {
 trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
 JDK=17
-for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
-  [ -x "$java" ] && "$java" -version 2>&1 | grep -q "version \"\(1\.\)\?$DAODAN_JDK[.\"]" \
-    && JAVA_HOME=${java%/bin/java} && JDK=$DAODAN_JDK
-done
+if [ -n "${DAODAN_JAVA:-}" ]; then
+  JAVA_HOME=$(MISE_DATA_DIR=/daodan/state/tools/mise /daodan/state/in/mise where "java@$DAODAN_JAVA") || exit 70
+  JDK=$DAODAN_JDK
+else
+  for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
+    [ -x "$java" ] && "$java" -version 2>&1 | grep -q "version \"\(1\.\)\?$DAODAN_JDK[.\"]" \
+      && JAVA_HOME=${java%/bin/java} && JDK=$DAODAN_JDK
+  done
+fi
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 # The Android SDK the preparation installed (`preparation.android`), for the Android plugin in either phase.
@@ -342,12 +348,13 @@ def registries(project_dir: Path) -> tuple[str, ...]:
     return READ_ONLY + (PLUGIN_PORTAL if gradle else ())
 
 
-def script(phase: str, body: str, *, setup: str = "", jdk: int = JDK, root: str = "") -> str:
+def script(phase: str, body: str, *, setup: str = "", jdk: int = JDK, root: str = "", java: str = "") -> str:
     """The bash script of one phase: `setup` (the preparation's toolchains, before the head picks the JDK, `jdk`
     when one was installed), the shared head, which works in the build's folder `root` of the copy, the
     preparation's network setup, then `body`."""
     first = (f"# daodan {phase}\nPHASE_OUT={KEPT if phase == 'prepare' else OUT}\nDAODAN_JDK={jdk}\n"
-             + (f"DAODAN_ROOT={root}\n" if root else ""))
+             + (f"DAODAN_ROOT={shlex.quote(root)}\n" if root else "")
+             + (f"DAODAN_JAVA={shlex.quote(java)}\n" if java else ""))
     if phase == "prepare":
         return f"{first}{preparation.UNPACK_JDK}{setup}{HEAD}{PREPARE}{body}"
     carry = f'if [ -z "${{DAODAN_OUT:-}}" ] && [ -d {KEPT} ]; then cp -a {KEPT}/. "$OUT"/ || exit 70; fi\n'
