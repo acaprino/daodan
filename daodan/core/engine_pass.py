@@ -389,7 +389,7 @@ def adapter_fingerprint(indexer: str) -> str:
     if indexer == "kotlin":
         files.add(adapters / "KotlinAsk.kt")
     if indexer == "csharp":
-        files.update((adapters / "clang.py", adapters / "scip-dotnet.patch"))
+        files.add(adapters / "clang.py")
     if indexer in ("typescript", "css"):
         files.update((adapters / "typescript.py", adapters / "components.py", adapters / "components.cjs"))
     if indexer == "css":

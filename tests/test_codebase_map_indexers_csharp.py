@@ -11,7 +11,6 @@ segment, a type without its arity, `new X()` at the type, no enclosing range.
 """
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import os
@@ -69,18 +68,14 @@ def test_a_package_resource_of_any_culture_loads_without_icu():
     assert csharp.ENV["DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY"] == "false"
 
 
-def test_the_tool_is_its_source_at_the_release_s_commit_with_daodans_patch():
-    """scip-dotnet 0.2.16's source, pinned by sha256, and Daodan's patch: a name with type arguments and a method
-    group's one candidate are occurrences. The changed file says so (Apache-2.0, section 4), and so does the version."""
+def test_the_tool_is_the_source_of_the_owner_s_fork_at_a_pinned_commit_and_no_patch_is_in_daodan():
+    """scip-dotnet 0.2.16's source with the fix, from the owner's fork at a commit, pinned by sha256: a fix of an
+    official tool lives in a fork, never in a patch here (AGENTS.md). The version the index states names the commit."""
     url, sha256, name = csharp.SOURCE
-    assert url == f"https://codeload.github.com/sourcegraph/scip-dotnet/tar.gz/{csharp.COMMIT}"
+    assert url == f"https://codeload.github.com/acaprino/scip-dotnet/tar.gz/{csharp.COMMIT}"
     assert re.fullmatch(r"[0-9a-f]{40}", csharp.COMMIT) and re.fullmatch(r"[0-9a-f]{64}", sha256)
-    patch = csharp.PATCH.read_text(encoding="utf-8")
-    assert re.findall(r"^\+\+\+ b/(\S+)", patch, re.M) == ["ScipDotnet/ScipCSharpSyntaxWalker.cs"]
-    assert f"+// Changed in Daodan's build of scip-dotnet {csharp.VERSION}" in patch
-    assert "VisitGenericName(GenericNameSyntax node)" in patch and "CandidateSymbols.Length == 1" in patch
-    assert not re.search(r"^[ +-]?\s+$", patch, re.M)  # no line a tool may strip
-    assert csharp.BUILD == f"{csharp.VERSION}+daodan.{hashlib.sha256(csharp.PATCH.read_bytes()).hexdigest()[:12]}"
+    assert csharp.BUILD == f"{csharp.VERSION}+daodan.{csharp.COMMIT[:12]}"
+    assert not list(Path(csharp.__file__).parent.glob("*.patch"))
 
 
 def test_structure_is_the_pre_maps_solutions_projects_and_sdk():
@@ -255,7 +250,7 @@ class RunTest(unittest.TestCase):
             self.assertIn(left, self.index().get("gaps", []))
 
     def test_the_preparation_brings_the_pinned_sdk_and_the_tool_and_restores_the_projects(self):
-        """Without an SDK in the pre-map: the SDK the preparation carries; scip-dotnet's source with Daodan's patch,
+        """Without an SDK in the pre-map: the SDK the preparation carries; scip-dotnet's source from the fork,
         built by that SDK for the runtime of the SDK that answers in the checkout; then the project's own restore in
         the solution's folder and in the folder of the project no solution lists."""
         self.play_success()
@@ -263,8 +258,7 @@ class RunTest(unittest.TestCase):
         script = self.script("prepare")
         setup = preparation.setup(["dotnet"])["lines"][0]
         restore = preparation.restore("dotnet", [".", "tools/T"])
-        source = (f"tar -xzf {preparation.IN}/scip-dotnet.tar.gz -C {csharp.HOME}/src --strip-components=1"
-                  f" && git -C {csharp.HOME}/src apply {preparation.IN}/scip-dotnet.patch")
+        source = f"tar -xzf {preparation.IN}/scip-dotnet.tar.gz -C {csharp.HOME}/src --strip-components=1 || return"
         build = (f"{preparation.T}/dotnet/dotnet publish ScipDotnet/ScipDotnet.csproj -c Release -f $f"
                  f" -o {csharp.HOME}/tools/$f/any -p:UseAppHost=false -nologo")
         for line in (setup, source, "case ${v%%.*} in 8|9) f=net${v%%.*}.0;; *) f=net10.0;; esac", build, restore):
@@ -275,7 +269,7 @@ class RunTest(unittest.TestCase):
         self.assertNotIn(" index ", script)  # the indexer runs with no network, in the execution
         carried = self.arrived(1) / preparation.IN.lstrip("/")
         self.assertEqual((carried / "scip-dotnet.tar.gz").read_bytes(), TOOL)
-        self.assertEqual((carried / "scip-dotnet.patch").read_bytes(), csharp.PATCH.read_bytes())
+        self.assertNotIn("git ", script.split("step tool")[1].split("step restore")[0])  # no patch is applied
         self.assertEqual((carried / "dotnet.tar.gz").read_bytes(), SDK)
 
     def test_preparation_and_execution_reach_only_nuget_through_the_proxy(self):

@@ -49,7 +49,7 @@ SDK, motore di build MSBuild e package manager NuGet per C#, F# e VB.NET (`.sln`
 
 - [`daodan/core/build_units.py`](../../daodan/core/build_units.py), [`premap/project_files.py`](../../daodan/core/premap/project_files.py) e [`premap/dotnet.py`](../../daodan/core/premap/dotnet.py): lettori statici e modello `dotnet msbuild`.
 - [`daodan/core/preparation/`](../../daodan/core/preparation/) e [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `NEEDS["dotnet"]`, `RESTORES["dotnet"]`, `TOOLS["dotnet"]`.
-- [`daodan/core/indexers/csharp.py`](../../daodan/core/indexers/csharp.py) e [`scip-dotnet.patch`](../../daodan/core/indexers/scip-dotnet.patch): indicizzatore `scip-dotnet`.
+- [`daodan/core/indexers/csharp.py`](../../daodan/core/indexers/csharp.py): indicizzatore `scip-dotnet`, dal sorgente del fork `acaprino/scip-dotnet` (ramo `daodan-0.2.16`).
 - [`daodan/core/dynamic/dotnet.py`](../../daodan/core/dynamic/dotnet.py), [`dotnet_record/`](../../daodan/core/dynamic/dotnet_record/), [`dynamic/runner.py`](../../daodan/core/dynamic/runner.py): strumentazione Mono.Cecil e runner `family="dotnet"`.
 
 ## Limiti, sicurezza e gap noti
