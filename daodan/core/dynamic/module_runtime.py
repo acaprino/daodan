@@ -18,7 +18,10 @@ VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|bun|pnpm|yarn|java) ([A-Za
 
 def tests(record: dict, one: dict, project: Path | str | None = None) -> list[dict]:
     """The selected folder's declared suites. Keep the original cwd and argv where the pre-map has them."""
+    from daodan.core.dynamic import jvm
+
     root = posixpath.normpath(one["root"] or ".")
+    jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
     found = {}
     for test in record.get("tests") or ():
         if test.get("grade") == GRADES["assistant"] or posixpath.normpath(test.get("root") or ".") != root:
@@ -27,6 +30,10 @@ def tests(record: dict, one: dict, project: Path | str | None = None) -> list[di
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
         argv = test.get("argv")
+        # A project can publish the same test suite for two alternative JVM builds.
+        program = posixpath.basename((argv or [test.get("runner") or ""])[0])
+        if one.get("jvm") and program in jvm_tools and one["family"] != jvm_tools[program]:
+            continue
         script = path.partition("package.json#scripts.")[2]
         if not argv and script:
             argv = ["npm", "run", script]

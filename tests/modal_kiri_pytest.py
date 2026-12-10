@@ -12,6 +12,9 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True, ignore=["**/__pycache__/**"])
          .add_local_dir(REPO / "tests", "/repo/tests", copy=True,
                         ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"]))
+for example in ("solid-hackernews", "spring-petclinic"):
+    source = f"examples/{example}/source.json"
+    image = image.add_local_file(REPO / source, f"/repo/{source}", copy=True)
 app = modal.App("daodan-kiri-tests", image=image)
 
 
@@ -22,8 +25,8 @@ def main():
     try:
         process = box.exec(
             "env", "PYTHONPATH=/repo", "DAODAN_BUILD_TOOLS_SMOKE=1",
-            "python", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-            "tests/test_codebase_map_dynamic_app.py", "-k", "test_real_kiri_runs_the_selected_node",
+            "python", "-B", "-m", "pytest", "-q", "-s", "-p", "no:cacheprovider",
+            "tests/test_codebase_map_dynamic_app.py", "-k", "test_real_kiri_",
             workdir="/repo", timeout=3300, stderr=modal.StreamType.STDOUT,
         )
         for line in process.stdout:

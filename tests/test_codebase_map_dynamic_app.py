@@ -168,6 +168,32 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
 
 
+@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
+def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
+    from daodan.core import container_runner, premap, snapshot
+    from real_build_tools import checkout
+
+    source = json.loads((SCRIPTS.parents[1] / "examples" / name / "source.json").read_text(encoding="utf-8"))
+    project = tmp_path / "proj"
+    checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate)
+    if name == "spring-petclinic":
+        sources = (premap.jvm_files, premap.renovate, premap.maven)
+    record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    planned = app.plan(record, project=project, verify=True)
+    assert planned["apps"], planned["gaps"]
+    seen = app.observe(project, planned, tmp_path / "runs")
+    print("CATALOG_MODULE_RESULT", json.dumps({
+        "project": name, "commit": source["commit"], "state": seen["state"],
+        "apps": seen["apps"], "gaps": seen["gaps"],
+    }), flush=True)
+    assert seen["state"] == "ran" and all(row["state"] == "ready" for row in seen["apps"]), seen
+    assert all(test["state"] == "passed" for row in seen["apps"] for test in row["tests"]), seen
+
+
 # --- the plan --------------------------------------------------------------------------------------------------
 
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():

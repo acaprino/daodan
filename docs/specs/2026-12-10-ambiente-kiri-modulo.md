@@ -1,6 +1,6 @@
 # Ambiente Kiri per un modulo
 
-Daodan prepara e verifica ogni modulo scelto in **Analisi → Osservazione dinamica**. I comandi e i file del progetto vengono eseguiti nella copia di Kiri. Il registro **Attività** mostra il piano del modulo e le fasi man mano che procedono.
+Daodan prepara e verifica ogni modulo scelto in **Analisi → Esecuzione**. I comandi e i file del progetto vengono eseguiti nella copia di Kiri. Il registro **Attività** mostra il piano del modulo e le fasi man mano che procedono.
 
 ## Contratto
 
