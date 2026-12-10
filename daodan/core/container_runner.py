@@ -333,6 +333,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         if result["state"] == "gap":
             raise container.Gap(result["cause"], result["remedy"], result.get("gaps") or ())
         answers = result.get("results") or []
+        if result.get("memory"):  # the run's limit, on each answer: what the gap of a killed command says
+            answers = [{**answer, "memory": result["memory"]} for answer in answers]
         if result["state"] != "done":
             raise RuntimeError(f"the {tool} container run ended {result['state']}: {result.get('cause')}")
         if not answers or answers[0]["returncode"] != 0:

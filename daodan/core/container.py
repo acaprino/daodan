@@ -2607,8 +2607,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     """Commands as data, each `{tool, argv, cwd, env, phase}`, in one container run over a copy of `project`:
     those whose `phase` is "prepare" in the preparation, the others ("execute", the default) in execution; both
     phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
-    copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout`, `stderr` and the
-    run's `memory` limit,
+    copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
     hold each value's name before they run (`named`), so what they print is kept as printed (`blind`). With
     `values`, for Daodan's helper alone, which runs no code of the project (`daodan-dockerfile`), the true values
@@ -2659,8 +2658,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
         read = {name: (folder / str(number) / name).read_text(encoding="utf-8", errors="replace")
                 if (folder / str(number) / name).is_file() else "" for name in ("code", *STREAMS)}
         code = read.pop("code").strip()
-        results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read,
-                        "memory": result.get("memory")})  # the run's limit: what a killed command's gap says
+        results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read})
     gaps = result.get("gaps") or []
     if result.get("asked") and any(item["returncode"] != 0 for item in results) and not any(
             gap["kind"] == "approval_required" for gap in gaps):  # a command failed where the run asked for a host
