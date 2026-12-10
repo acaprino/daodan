@@ -209,7 +209,7 @@ else:
 
     if os.environ.get("KIRI_CORPUS_LLM") == "1":
         sys.path.insert(0, str(REPO / "tests"))
-        from modal_live_llm import app as command_reader, infer_commands
+        from modal_live_llm import READER_HARD_LIMIT, app as command_reader, infer_commands
         app.include(command_reader)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
@@ -254,7 +254,7 @@ else:
                     try:
                         task = infer_commands.spawn(source, result["given"])
                         try:
-                            model = task.get(timeout=LIMIT + 30)
+                            model = task.get(timeout=READER_HARD_LIMIT + 30)
                         except TimeoutError:
                             task.cancel()
                             raise

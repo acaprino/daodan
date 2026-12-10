@@ -104,7 +104,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             approved = row.get("selected_proposals") or []
             roots.update(one["root"] or "." for one in approved)
             failures = [g for g in model.get("gaps", ()) if g.get("kind") in
-                        ("box_engine_failed", "inference_failed", "box_answer_malformed", "box_prompt_withheld")]
+                        ("box_engine_failed", "inference_failed", "inference_budget_exhausted",
+                         "box_answer_malformed", "box_prompt_withheld")]
             coverage = model.get("state", "non_eseguito")
             calls = (model.get("gateway") or {}).get("calls")
             answers = ""

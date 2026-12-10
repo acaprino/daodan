@@ -74,6 +74,16 @@ def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts
     assert result["progetti_per_errore_llm"] == {error["detail"]: 2}
 
 
+def test_reader_budget_is_partial_when_some_answers_were_kept(tmp_path, runs):
+    first, _ = runs
+    gap = {"kind": "inference_budget_exhausted", "detail": "the command reader reached its time budget"}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery":
+                            {"state": "ran", "gaps": [gap], "output": {"commands": []}}}}, discovery=True)
+    result = SUMMARY(tmp_path, first, tmp_path / "report", partial=True)
+    assert result["rilevamento_llm"]["progetti_con_risposte_parziali"] == 1
+    assert result["progetti_per_errore_llm"] == {"inference_budget_exhausted": 1}
+
+
 def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
     plan = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/plan.py"))["plan"]
     assert plan(238, discovery=True, wide=True, bounded_reader=True) == (8, 30, 4)

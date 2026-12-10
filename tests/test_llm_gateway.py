@@ -260,6 +260,46 @@ def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected
         assert outcome["cause"] == "provider result: timeout"
 
 
+@pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
+def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkeypatch, cutoff):
+    import corpus_reader
+    from daodan.core.boxes import commands
+
+    (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
+    project = commands.project(tmp_path)
+    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    command = {"kind": "starts", "root": ".", "argv": ["demo"], "source": "project",
+               "declared_in": "README.md:1", "has": "run demo"}
+    answer = commands.label({"commands": [command, {**command, "argv": ["invented"], "has": "no such quote"}]})
+    monkeypatch.setattr(boxes, "_masked", lambda text: text)
+    now = 10 if cutoff == "before_first" else 0
+
+    class Engine:
+        NAME, endpoint, seconds = "remote", "test", 300
+
+        def run(self, task, say, cancelled):
+            nonlocal now
+            assert not cancelled()
+            if now == 1:
+                now = 10
+                assert cancelled()
+                return {"state": "cancelled", "cause": None}
+            now = 1 if cutoff == "during_call" else 10
+            return {"state": "done", "text": json.dumps(answer)}
+
+    result = corpus_reader.read(given, project, Engine(), "revision", deadline=10, clock=lambda: now)
+    gaps = {gap["kind"] for gap in result["gaps"]}
+    assert "inference_budget_exhausted" in gaps
+    calls = result["gateway"]["calls"]
+    if cutoff == "before_first":
+        assert result["state"] == "failed" and result["output"] is None and calls == []
+    else:
+        assert result["state"] == "ran"
+        assert [row["argv"] for row in result["output"]["commands"]] == [["demo"]]
+        assert "box_commands_dropped" in gaps and "box_engine_failed" not in gaps
+        assert [call["answered"] for call in calls] == ([True, False] if cutoff == "during_call" else [True])
+
+
 @pytest.mark.live_llm
 @pytest.mark.parametrize("project_name", ["streamlit-uber-pickups", "microblog"])
 def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project_name, live_llm_env, tmp_path):
