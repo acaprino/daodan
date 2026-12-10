@@ -283,7 +283,8 @@ else:
 
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
-                    "automatic_approvals": automatic_approvals(), "projects": rows}
+                    "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
+                    "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)

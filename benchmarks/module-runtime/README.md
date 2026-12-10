@@ -8,9 +8,9 @@ Con `approve_network=true`, quando Kiri apre una richiesta per un host pubblico,
 
 ## Esecuzione
 
-Il workflow **Modal** in modalità `corpus` esegue al massimo otto gruppi in parallelo. Ciascun gruppo contiene fino a trenta progetti per la prova nativa o sei per quella con il modello. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
+Il workflow **Modal** in modalità `corpus` esegue normalmente fino a otto gruppi in parallelo. Con `wide=true` rende subito disponibili tutti i gruppi, con un massimo di sei VM di progetto per gruppo, secondo la capacità di GitHub e Modal. `corpus_revision` permette di riprendere la misura a un commit preciso nella storia del ramo. Ciascun gruppo contiene fino a trenta progetti per la prova nativa o sei per quella con il modello. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
 
-Per scaricare il CSV durante il benchmark, avvia lo stesso workflow con `run=report` e `corpus_run` uguale all’ID della corsa. L’artefatto riporta i risultati dei gruppi già caricati e contrassegna gli altri progetti con `in_attesa`.
+Per scaricare il CSV durante il benchmark, avvia lo stesso workflow con `run=report` e `corpus_run` uguale all’ID della corsa. L’artefatto riporta i risultati dei gruppi già caricati e contrassegna gli altri progetti con `in_attesa`. Con `supplement_run` include anche i progetti misurati da una seconda corsa sullo stesso commit con la stessa politica di rete. Per i progetti misurati da entrambe, usa il risultato della prima corsa e li elenca nel JSON.
 
 Per ripetere una parte direttamente su Modal.
 

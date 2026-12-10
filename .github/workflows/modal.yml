@@ -24,6 +24,18 @@ on:
         description: "report only: GitHub Actions run ID of the corpus to download"
         type: string
         default: ""
+      wide:
+        description: "corpus: schedule all shards concurrently, up to six project VMs per shard"
+        type: boolean
+        default: false
+      corpus_revision:
+        description: "corpus: optional full commit SHA from the history of the dispatched revision"
+        type: string
+        default: ""
+      supplement_run:
+        description: "report: optional run ID with more projects measured at the same commit"
+        type: string
+        default: ""
       approve_network:
         description: "corpus: automatically answer public network requests for this isolated benchmark"
         type: boolean
@@ -116,15 +128,27 @@ jobs:
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
       count: ${{ steps.plan.outputs.count }}
+      revision: ${{ steps.revision.outputs.sha }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           sparse-checkout: examples
+          fetch-depth: ${{ inputs.corpus_revision && '0' || '1' }}
+      - id: revision
+        env:
+          REQUESTED: ${{ inputs.corpus_revision }}
+        run: |
+          revision="${REQUESTED:-$GITHUB_SHA}"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$revision" "$GITHUB_SHA"
+          git checkout --detach "$revision"
+          echo "sha=$revision" >> "$GITHUB_OUTPUT"
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
           DISCOVERY: ${{ inputs.discovery }}
+          WIDE: ${{ inputs.wide }}
         run: |
           python3 - <<'PYTHON'
           import json, math, os
@@ -133,7 +157,7 @@ jobs:
           projects = len(names) if names else sum(1 for _ in Path("examples").glob("*/source.json"))
           if not projects:
               raise SystemExit("no pinned examples in the checkout")
-          per_group = 6 if os.environ["DISCOVERY"] == "true" else 30
+          per_group = 6 if "true" in (os.environ["DISCOVERY"], os.environ["WIDE"]) else 30
           count = math.ceil(projects / per_group)
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print(f"shards={json.dumps(list(range(count)))}", file=out)
@@ -147,12 +171,13 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: ${{ inputs.wide && 256 || 8 }}
       matrix:
         shard: ${{ fromJSON(needs.corpus-plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ needs.corpus-plan.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         if: inputs.discovery
@@ -163,13 +188,14 @@ jobs:
           ONLY: ${{ inputs.only }}
           KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+          PARALLEL: ${{ inputs.wide && 6 || 3 }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.corpus-plan.outputs.count }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q modal
           "$RUNNER_TEMP/venv/bin/modal" run benchmarks/module-runtime/modal_corpus.py \
-            --out "kiri-corpus-$SHARD.json" --shard "$SHARD" --shards "$SHARDS" --only "$ONLY"
+            --out "kiri-corpus-$SHARD.json" --shard "$SHARD" --shards "$SHARDS" --only "$ONLY" --parallel "$PARALLEL"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -199,13 +225,23 @@ jobs:
           pattern: kiri-corpus-[0-9]*
           path: corpus-shards
           merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: inputs.run == 'report' && inputs.supplement_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.supplement_run }}
+          pattern: kiri-corpus-[0-9]*
+          path: supplemental-shards
+          merge-multiple: true
       - name: Check coverage and produce the matrix
         env:
           ONLY: ${{ inputs.only }}
           MODE: ${{ inputs.run }}
+          SUPPLEMENT_RUN: ${{ inputs.supplement_run }}
         run: |
           args=(--inputs corpus-shards --out corpus-report --only "$ONLY" --run-id "$CORPUS_RUN")
           if [ "$MODE" = report ]; then args+=(--partial); fi
+          if [[ "$MODE" == report && -n "$SUPPLEMENT_RUN" ]]; then args+=(--supplement supplemental-shards --supplement-run-id "$SUPPLEMENT_RUN"); fi
           python3 benchmarks/module-runtime/summarize.py "${args[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

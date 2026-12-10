@@ -39,22 +39,42 @@ def write_network_report(rows: dict, output: Path) -> None:
                 writer.writerow([name, *(_cell(value) for value in fields), ready])
 
 
-def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False) -> dict:
+def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False,
+            supplement: Path | None = None) -> dict:
     sources = {path.parent.name: json.loads(path.read_text(encoding="utf-8"))
                for path in sorted((root / "examples").glob("*/source.json"))}
     expected = set(only.split(",")) if only else set(sources)
     if extra := expected - sources.keys():
         raise ValueError(f"unknown examples: {', '.join(sorted(extra))}")
-    rows, revisions = {}, set()
-    for path in sorted(inputs.glob("kiri-corpus-*.json")):
-        shard = json.loads(path.read_text(encoding="utf-8"))
-        revisions.add(shard["daodan"])
-        for name, row in shard["projects"].items():
-            if name in rows or name not in expected or row["commit"] != sources[name]["commit"]:
-                raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched example {name}")
-            rows[name] = row
+    rows, revisions, policies = {}, set(), set()
+    modes = set()
+    overlaps = []
+    for folder in (inputs, supplement):
+        if folder is None:
+            continue
+        seen = set()
+        for path in sorted(folder.glob("kiri-corpus-*.json")):
+            shard = json.loads(path.read_text(encoding="utf-8"))
+            revisions.add(shard["daodan"])
+            policies.add(shard.get("automatic_approvals"))
+            if "discovery" in shard:
+                modes.add(shard["discovery"])
+            else:
+                modes.update(bool(row.get("discovery")) for row in shard["projects"].values() if row["state"] == "ran")
+            for name, row in shard["projects"].items():
+                if name in seen or name not in expected or row["commit"] != sources[name]["commit"]:
+                    raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched example {name}")
+                seen.add(name)
+                if name in rows:
+                    overlaps.append(name)
+                else:
+                    rows[name] = row
     if len(revisions) > 1:
         raise ValueError("the shards used different Daodan commits")
+    if len(modes) > 1:
+        raise ValueError("the shards used different command discovery modes")
+    if len(policies) > 1:
+        raise ValueError("the shards used different network approval policies")
 
     states, discovery = Counter(), Counter()
     missing_start_gaps, unready_gaps = Counter(), Counter()
@@ -119,6 +139,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps))])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
+            **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),
             "lacune_premappa_senza_avvio_nativo": dict(missing_start_gaps.most_common()),
             "lacune_con_avvio_selezionato_e_nessun_pronto": dict(unready_gaps.most_common()),
@@ -132,12 +153,17 @@ def main() -> None:
     parser.add_argument("--only", default="")
     parser.add_argument("--partial", action="store_true", help="publish an interim report while shards are running")
     parser.add_argument("--run-id")
+    parser.add_argument("--supplement", type=Path)
+    parser.add_argument("--supplement-run-id")
     args = parser.parse_args()
-    result = summary(Path(__file__).resolve().parents[2], args.inputs, args.out, args.only, partial=args.partial)
+    result = summary(Path(__file__).resolve().parents[2], args.inputs, args.out, args.only, partial=args.partial,
+                     supplement=args.supplement)
     if args.partial:
         result.update(generato_utc=datetime.now(timezone.utc).isoformat(), in_attesa=len(result["mancanti"]))
     if args.run_id:
         result["github_run_id"] = args.run_id
+    if args.supplement_run_id:
+        result["supplement_run_id"] = args.supplement_run_id
     text = json.dumps(result, indent=2, ensure_ascii=False)
     (args.out / "kiri-summary.json").write_text(text + "\n", encoding="utf-8")
     print(text)
