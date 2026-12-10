@@ -136,6 +136,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 phase = "discovery_input"
                 graph = modules.sync_with_premap(manifest, record)
                 return {"state": "prepared", "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                        "declared_toolchains": record.get("toolchains", []),
                         "given": commands.given(manifest, graph=graph, premap_record=record)}
             native = record
             picked, approved, model = None, [], {}
@@ -154,7 +155,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         return {
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
-            "starts": native.get("starts", []),
+            "starts": native.get("starts", []), "declared_toolchains": native.get("toolchains", []),
             **({"discovery": model, "selected_proposals": approved} if review else {}),
             "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
@@ -238,7 +239,7 @@ else:
             phase = entering("discovery" if combined else "native")
             result = _invoke(box, source, phase)
             if combined and result.get("state") == "prepared":
-                progress = {key: result[key] for key in ("starts", "premap_gaps")}
+                progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains")}
                 phase = entering("inference")
                 try:
                     task = infer_commands.spawn(source, result["given"])
