@@ -116,8 +116,10 @@ def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tm
 def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "units": []}
     for root, version in (("older", "3.11"), ("newer", "3.12")):
-        files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "",
-                      f"{root}/check.py": f"import sys\nassert sys.version.startswith('{version}.')\n",
+        files.update({f"{root}/.python-version": version, f"{root}/requirements.txt": "pip==24.3.1" if root == "newer" else "",
+                      f"{root}/check.py": "import subprocess, sys\n"
+                                         f"assert sys.version.startswith('{version}.')\n"
+                                         "subprocess.run([sys.executable, '-I', '-m', 'pip', '--version'], check=True)\n",
                       f"{root}/test_version.py": "import sys, unittest\nclass TestVersion(unittest.TestCase):\n"
                                                  "    def test_version(self):\n"
                                                  f"        self.assertTrue(sys.version.startswith('{version}.'))\n"})
@@ -135,6 +137,8 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
         assert row["state"] == "ready" and row["port_source"] == "process", seen
         assert len(row["tests"]) == 2 and all(test["state"] == "passed" for test in row["tests"]), row
         assert row["versions"]["python"].startswith(files[f"{row['root']}/.python-version"] + ".")
+        assert row["versions"]["pip"]
+    assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
 
 
 def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
@@ -214,8 +218,8 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     seen = app.observe(project, planned, tmp_path / "runs")
     assert seen["state"] == "ran", seen
     assert [(row["root"], row["state"], row["versions"]) for row in seen["apps"]] == [
-        ("current", "ready", {"node": "v22.14.0", "pnpm": "9.15.9"}),
-        ("legacy", "ready", {"node": "v20.19.0", "pnpm": "8.15.9"}),
+        ("current", "ready", {"node": "v22.14.0", "npm": "10.9.2", "pnpm": "9.15.9"}),
+        ("legacy", "ready", {"node": "v20.19.0", "npm": "10.8.2", "pnpm": "8.15.9"}),
     ], seen
     assert all(row["tests"][0]["state"] == "passed" for row in seen["apps"]), seen
     assert not any(gap["kind"] == "app_not_stopped" for gap in seen["gaps"]), seen

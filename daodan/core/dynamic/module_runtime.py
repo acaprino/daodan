@@ -13,7 +13,7 @@ from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900
 MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
-VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|bun|pnpm|yarn|java|python) ([A-Za-z0-9._+\-]{1,60})")
+VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|npm|bun|pnpm|yarn|java|python|pip) ([A-Za-z0-9._+\-]{1,60})")
 ENV_FAILED = re.compile(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$", re.MULTILINE)
 PREPARATION = {
     b"DAODAN-PREPARE toolchains": ("toolchains", "Installazione delle toolchain in Kiri"),

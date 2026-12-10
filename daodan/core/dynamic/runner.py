@@ -590,13 +590,15 @@ def build_scripts(
         if verify:
             wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
             tools = list(dict.fromkeys(
-                (["node", *(item["tool"] for item in scope.get("declared", ()))]
+                (["node", "npm", *(item["tool"] for item in scope.get("declared", ()))]
                  if _node_app(one) else [])
                 + ([scope["manager"]] if scope.get("manager") in (*COREPACK, *MISE) else [])
             ))
             if python := own.get("interpreters", {}).get(one["root"]):
                 execute.append(f"""v=$({python} -I -c 'import platform; print(platform.python_version())')"""
                                f' && printf "DAODAN-VERSION {number} python %s\\n" "$v"')
+                execute.append(f"""v=$({python} -I -c 'from importlib.metadata import version; print(version("pip"))' 2>/dev/null)"""
+                               f' && printf "DAODAN-VERSION {number} pip %s\\n" "$v"')
             for tool in tools:
                 execute.append(f'( cd {cwd} && v=$({node_env}{tool} --version 2>/dev/null)'
                                f' && printf "DAODAN-VERSION {number} {tool} %s\\n" "$v" )')
