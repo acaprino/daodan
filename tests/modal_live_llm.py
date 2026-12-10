@@ -9,6 +9,7 @@ offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import subprocess
@@ -108,8 +109,13 @@ def infer_commands(source: dict, given: dict) -> dict:
         def read_units(given, ask, project):
             def timed(system, schema, text):
                 started = monotonic()
+                request = {"profile": llm_gateway.BENCH_PROFILE, "project_commit": source["commit"],
+                           "call": len(calls) + 1}
+                print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "start"}), flush=True)
                 answer = ask(system, schema, text)
-                calls.append({"answered": answer is not None, "seconds": round(monotonic() - started, 2)})
+                outcome = {"answered": answer is not None, "seconds": round(monotonic() - started, 2)}
+                calls.append(outcome)
+                print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "end", **outcome}), flush=True)
                 return answer
 
             return commands.asked(given, timed, project, workers=1)
