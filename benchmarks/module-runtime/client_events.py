@@ -6,6 +6,7 @@ import subprocess
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 
 from modal import FunctionCall
 from modal.exception import OutputExpiredError
@@ -75,13 +76,15 @@ for app_id in clients:
             if call_id:
                 incomplete.add(call_id.group())
                 sources.setdefault(call_id.group(), []).append(
-                    [catalog[item["project_commit"]], int(item["call"]), round(float(item["seconds"]), 1)])
+                    [catalog[item["project_commit"]], int(item["call"]), round(float(item["seconds"]), 1),
+                     int(item.get("attempts", 1))])
             if item.get("seconds", 0) >= 300:
                 counts["no_usable_answer_after_300s"] += 1
             else:
                 counts["no_usable_answer_under_300s"] += 1
 print("KIRI_CLIENT_TOTALS " + json.dumps({"apps": len(clients), "revisions": len(revisions), **counts}))
 groups = Counter()
+failed_times = defaultdict(list)
 output_limits = []
 for call_id in sorted(incomplete):
     try:
@@ -127,6 +130,12 @@ for call_id in sorted(incomplete):
             else:
                 labels.add("other_engine_error")
     groups.update(labels or {"other"})
+    # Attribute timings only when the entire reader reported a single failure family.
+    families = labels - {"length_before_any_answer", "length_before_complete_json"}
+    if len(families) == 1:
+        family, = families
+        for _, _, seconds, attempts in sources[call_id]:
+            failed_times[f"{family}/{attempts}"].append(seconds)
     if "output_token_limit" in labels:
         output_limits.extend(sources[call_id])
 print("KIRI_INCOMPLETE_READERS " + json.dumps({"readers": len(incomplete), "gap_counts": dict(groups)}))
@@ -138,6 +147,9 @@ Path("kiri-llm-live.json").write_text(json.dumps({
     "risposte_utilizzabili": counts["answered"], "retry": counts["retry"],
     "risposte_utilizzabili_dopo_retry": counts["answered_after_retry"],
     "lettori_con_risposte_inutilizzabili": len(incomplete), "cause_per_lettore": dict(groups),
+    "secondi_chiamate_fallite_per_causa_unica_e_tentativi": {
+        cause: {"n": len(values), "min": min(values), "mediana": median(values), "max": max(values)}
+        for cause, values in sorted(failed_times.items())},
     "eventi_per_progetto": dict(sorted(by_project.items())),
     "nota": "Le risposte sono conteggiate dopo il controllo JSON. Gli avvii dei moduli sono nel report del corpus.",
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
