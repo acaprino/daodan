@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, client-events]
+        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -49,7 +49,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
+  group: modal-${{ inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -96,6 +96,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CORPUS_RUN: ${{ inputs.corpus_run }}
         run: python benchmarks/module-runtime/client_events.py
+
+      - name: Compare one masked commands request per selected project
+        if: inputs.run == 'compare-effort'
+        env:
+          ONLY: ${{ inputs.only }}
+          KIRI_CORPUS_LLM: "1"
+          KIRI_COMPARE_EFFORT: "1"
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+        run: modal run benchmarks/module-runtime/modal_corpus.py --only "$ONLY" --out "$RUNNER_TEMP/effort.json"
 
       - name: Every suite
         if: inputs.run == 'suite'

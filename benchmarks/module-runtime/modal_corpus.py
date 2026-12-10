@@ -205,7 +205,8 @@ else:
              .add_local_file(REPO / "tests" / "real_build_tools.py",
                              "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
-    app = modal.App("daodan-module-corpus", image=image)
+    app = modal.App("daodan-corpus-effort-comparison" if os.environ.get("KIRI_COMPARE_EFFORT") == "1"
+                    else "daodan-module-corpus", image=image)
 
     if os.environ.get("KIRI_CORPUS_LLM") == "1":
         sys.path.insert(0, str(REPO / "tests"))
@@ -277,8 +278,31 @@ else:
                 with contextlib.suppress(Exception):
                     box.terminate()
 
+    def compare(only: str):
+        boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
+        measurements = []
+        for sample in only.split(","):
+            name, marker, number = sample.rpartition(":")
+            if not marker or not name or not number.isdigit() or int(number) < 1:
+                raise ValueError("use project:call for each sample")
+            [(_, source)] = cases(REPO, name, 0, 1)
+            box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 60)
+            try:
+                prepared = _invoke(box, source, "discovery")
+                if prepared.get("state") != "prepared":
+                    raise RuntimeError(f"discovery failed for {name} at {prepared.get('phase')}")
+            finally:
+                box.terminate()
+            measured = infer_commands.remote(source, prepared["given"], int(number))
+            measurements.append({"project": name, **measured})
+            print("KIRI_EFFORT_COMPARISON " + json.dumps(measurements[-1]), flush=True)
+        return measurements
+
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
+        if os.environ.get("KIRI_COMPARE_EFFORT") == "1":
+            Path(out).write_text(json.dumps(compare(only)))
+            return
         selected = cases(REPO, only, shard, shards)
         target = Path(out)
         target.parent.mkdir(parents=True, exist_ok=True)

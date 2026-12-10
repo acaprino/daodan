@@ -86,7 +86,7 @@ app = modal.App("daodan-live-llm", image=image)
 # Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
 @app.function(cpu=2, memory=4096, timeout=1800, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
-def infer_commands(source: dict, given: dict) -> dict:
+def infer_commands(source: dict, given: dict, compare_call: int = 0) -> dict:
     from dataclasses import replace
     from time import monotonic
 
@@ -131,6 +131,47 @@ def infer_commands(source: dict, given: dict) -> dict:
             return commands.asked(given, timed, project, workers=1)
 
         with commands._read(manifest, {}) as (checked, _found, _marks, _why):
+            if compare_call:
+                from copy import copy
+
+                measures = []
+                index = 0
+
+                class Compared(Exception):
+                    pass
+
+                class Compare:
+                    DECODES = engine.DECODES
+                    NAME = engine.NAME
+
+                    def run(self, task, say, cancelled):
+                        nonlocal index
+                        index += 1
+                        if index != compare_call:
+                            return engine.run(task, say, cancelled)
+                        for effort in ("", "low"):
+                            candidate = copy(engine)
+                            candidate.effort = effort
+                            started = monotonic()
+                            outcome = candidate.run(task, say, cancelled)
+                            used = None
+                            if outcome["state"] == "done":
+                                try:
+                                    used, _ = boxes.well_formed(boxes.answer_of(outcome["text"]), task["schema"])
+                                except ValueError:
+                                    pass
+                            cause = (outcome.get("cause") or "").lower()
+                            label = ("usable" if used is not None else "output_limit" if "output limit" in cause
+                                     else "http_error" if "http" in cause else "unusable")
+                            measures.append({"effort": effort or "default", "outcome": label,
+                                             "seconds": round(monotonic() - started, 2)})
+                        raise Compared
+
+                try:
+                    boxes.run(replace(commands.BOX, asked=read_units), given, Compare(), checked)
+                except Compared:
+                    pass
+                return {"call": compare_call, "results": measures}
             result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, checked, say=on_event)
         result["gateway"] = {"profile": llm_gateway.BENCH_PROFILE, "timeout_seconds": engine.seconds, "calls": calls}
         return result
