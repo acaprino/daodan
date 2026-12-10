@@ -27,7 +27,7 @@ starts = [datetime.fromisoformat(step["started_at"].replace("Z", "+00:00"))
           for step in job["steps"] if step["name"] == "Run the shard in Modal" and step["started_at"]]
 if not starts:
     raise SystemExit("No group has started the Modal step")
-catalog = {json.loads(p.read_text())["commit"] for p in Path("examples").glob("*/source.json")}
+catalog = {json.loads(p.read_text())["commit"]: p.parent.name for p in Path("examples").glob("*/source.json")}
 clients = []
 for app in json.loads(modal("app", "list", "--json")):
     app = {k.lower().replace(" ", "_"): v for k, v in app.items()}
@@ -41,6 +41,7 @@ if len(clients) != len(starts):
 counts = Counter()
 revisions = set()
 incomplete = set()
+sources = {}
 for app_id in clients:
     if not re.fullmatch(r"ap-[a-zA-Z0-9]+", app_id):
         raise SystemExit("Unexpected app identifier")
@@ -68,12 +69,15 @@ for app_id in clients:
             call_id = re.search(r"\bfc-[a-zA-Z0-9]+\b", prefix)
             if call_id:
                 incomplete.add(call_id.group())
+                sources.setdefault(call_id.group(), []).append(
+                    [catalog[item["project_commit"]], int(item["call"]), round(float(item["seconds"]), 1)])
             if item.get("seconds", 0) >= 300:
                 counts["no_usable_answer_after_300s"] += 1
             else:
                 counts["no_usable_answer_under_300s"] += 1
 print("KIRI_CLIENT_TOTALS " + json.dumps({"apps": len(clients), "revisions": len(revisions), **counts}))
 groups = Counter()
+output_limits = []
 for call_id in sorted(incomplete):
     try:
         result = FunctionCall.from_id(call_id).get(timeout=0)
@@ -99,6 +103,10 @@ for call_id in sorted(incomplete):
                 labels.add("engine_context")
             elif "output limit" in detail or "--max-tokens" in detail:
                 labels.add("output_token_limit")
+                if "before writing" in detail:
+                    labels.add("length_before_any_answer")
+                elif "before finishing" in detail:
+                    labels.add("length_before_complete_json")
             elif "returned no text" in detail or "returned no answer" in detail:
                 labels.add("empty_provider_answer")
             elif "could not be read" in detail:
@@ -114,4 +122,7 @@ for call_id in sorted(incomplete):
             else:
                 labels.add("other_engine_error")
     groups.update(labels or {"other"})
+    if "output_token_limit" in labels:
+        output_limits.extend(sources[call_id])
 print("KIRI_INCOMPLETE_READERS " + json.dumps({"readers": len(incomplete), "gap_counts": dict(groups)}))
+print("KIRI_OUTPUT_LIMIT_EXAMPLES " + json.dumps(sorted(output_limits)[:12]))
