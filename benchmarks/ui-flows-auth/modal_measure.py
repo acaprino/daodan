@@ -51,19 +51,6 @@ CASES = {
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
 }
 
-# Network policy of the run, the one `benchmarks/project-model/engine_explore_driver.py` measured with (`TOOLCHAIN_HOSTS`,
-# copied because that driver cannot be imported without its side effects): what a tool other than the app asks is
-# allowed once; what the app asks is allowed only for an installation host, refused otherwise, so a remote API or
-# identity provider stays out of reach and is said as such.
-TOOLCHAIN_HOSTS = ("github.com", "api.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com",
-                   "codeload.github.com", "raw.githubusercontent.com", "nodejs.org", "mise.jdx.dev",
-                   "mise-versions.jdx.dev", "registry.npmjs.org", "registry.yarnpkg.com", "cdn.playwright.dev",
-                   "storage.googleapis.com")
-# The registries a project's Compose images come from: refused, the first run started `full-stack-fastapi` with no
-# backend, so no login could be passed and the access counts said nothing.
-IMAGE_HOSTS = ("ghcr.io", "pkg-containers.githubusercontent.com", "registry-1.docker.io", "auth.docker.io",
-               "production.cloudfront.docker.com")
-
 # README «Regola di decisione», proposal: change both places together.
 MIN_PRESSES = 10  # an app with fewer pressed controls is not explored enough to count
 UI_EXPLORED = 4  # explored UI projects the decision needs (the spec's «almeno 4»)
@@ -165,7 +152,7 @@ def inside(case: str) -> dict:
     if os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(DRIVER) or case not in CASES:
         raise SystemExit("the measure runs only inside the Modal VM Sandbox that modal_measure.py creates")
     from daodan.core import container, egress, observed_entries, pipeline, snapshot
-    from daodan.core.dynamic import APP, STEP
+    from daodan.core.dynamic import STEP
 
     started = time.monotonic()
     source = json.loads(Path(f"/repo/examples/{case}/source.json").read_text(encoding="utf-8"))
@@ -183,14 +170,12 @@ def inside(case: str) -> dict:
         while not stop.is_set():
             try:
                 rows = egress.pending(key)
-                allow = [row["host"] for row in rows if row.get("tool") != APP
-                         or any(row["host"] == host or row["host"].endswith("." + host) for host in TOOLCHAIN_HOSTS + IMAGE_HOSTS)]
-                deny = [row["host"] for row in rows if row["host"] not in allow]
-                for hosts, reply in ((allow, "once"), (deny, "no")):
-                    if hosts:
-                        egress.reply(key, list(dict.fromkeys(hosts)), reply)
+                # AGENTS.md, «Approvazioni di rete nei test Kiri»: each host Kiri asks for is allowed once, for this
+                # project's analysis only, and the decision is recorded; the benchmark preapproves no host.
+                if rows:
+                    egress.reply(key, list(dict.fromkeys(row["host"] for row in rows)), "once")
                 asked.extend({"host": row["host"], "port": row.get("port"), "tool": row.get("tool") or "",
-                              "reply": "once" if row["host"] in allow else "no"} for row in rows)
+                              "reply": "once"} for row in rows)
             except (OSError, ValueError) as error:  # a request answered meanwhile: asked again at the next turn
                 print("EGRESS", type(error).__name__, error, flush=True)
             stop.wait(0.3)

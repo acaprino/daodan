@@ -58,9 +58,10 @@ Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`
   falsi positivi.
 - **Lacune**: quelle di `run_and_observe`, con tipo e dettaglio; `expected` e `missing` confrontano i tipi con la causa
   attesa della tabella.
-- **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte da questa politica: ciò che chiede uno
-  strumento diverso dall'app è permesso una volta; ciò che chiede l'app è permesso solo per gli host di installazione
-  (gli stessi di `benchmarks/project-model`) e i registri delle immagini di Compose (`IMAGE_HOSTS`), e rifiutato altrimenti, così un'API o un IdP remoto resta fuori portata.
+- **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte come dice `AGENTS.md` («Approvazioni di rete
+  nei test Kiri»): ogni host che Kiri chiede è permesso una volta, per l'analisi di quel progetto, e la decisione è
+  registrata; il benchmark non preapprova nessun host. Fino alla terza misura rifiutava ciò che chiedeva l'app fuori da
+  due elenchi suoi, quindi un'API remota restava fuori portata: quelle righe non si confrontano con le nuove.
 - **Fissati**: `run_commands="preselected"`, `LIMITS` di `explore.cjs` invariati, una VM Sandbox di Modal per progetto
   (4 CPU, 16 GiB, al più 60 minuti), motore `container.find_engine()` (il Kiri di Daodan come root).
 
