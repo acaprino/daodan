@@ -45,10 +45,13 @@ Scrive [`results.json`](results.json).
 | `old_lockfile` | 3: `next-subscriptions`, `qwik-city-movies`, `solid-hackernews` (tutti `lockfileVersion` 6.0) |
 | `engines` | 1: `umami` (`12.3.4`) |
 
-- **A non entra:** un solo progetto. `umami` resta una lacuna: `ERR_PNPM_UNSUPPORTED_ENGINE` nomina la versione voluta.
+- **A non entra per questa misura:** un solo progetto. È entrata lo stesso il 10 dicembre 2026, con la specifica
+  [`ambiente-kiri-modulo`](../../docs/specs/2026-12-10-ambiente-kiri-modulo.md): una versione esatta in `engines.pnpm`
+  viene prima del formato del lockfile. Non misurato: che `umami` superi `ERR_PNPM_UNSUPPORTED_ENGINE`.
 - **B entra:** tre progetti. Dove i lockfile delle cartelle pnpm senza `packageManager` sono tutti di formato 6, il
   restore rende pnpm 8 il default di corepack (`corepack install -g pnpm@8`; `PNPM_LOCKS` in
-  `daodan/core/preparation/`). La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
+  `daodan/core/preparation/`). Il pnpm di una cartella lo decide una sola funzione, `node_runtime.pnpm`: per le
+  cartelle del runner, ognuna con il suo, e per il default degli altri ripristini. La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
   [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
 ## Misura su Modal (10 dicembre 2026, a `cd59197`)

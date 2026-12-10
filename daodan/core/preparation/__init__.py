@@ -866,12 +866,13 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     plan: dict[str, list[str]] = {}
     for manager, folders, _unlocked in found:
         plan[manager] = sorted(plan.get(manager, []) + folders)
-    # The pnpm folders that name no pnpm run corepack's default, the newest: where their lockfiles are all of one
-    # older format (`PNPM_LOCKS`), the pnpm that reads it becomes the default (`corepack install -g`, kept in HOME).
-    asked = {PNPM_LOCKS.get((pnpm_lock_version(read(posixpath.normpath(f"{folder}/pnpm-lock.yaml"))) or "")
-                            .partition(".")[0])
+    # The pnpm folders Corepack finds no declaration for run its default, the newest: where they all ask for one
+    # other pnpm (`node_runtime.pnpm`), that one becomes the default (`corepack install -g`, kept in HOME). The
+    # runner's folders each get their own instead (`runtime_roots`, below).
+    from . import node_runtime
+    asked = {(node_runtime.pnpm(folder, manifests, read) or {}).get("version")
              for manager, folders, unlocked in found if manager == "pnpm" and not unlocked
-             for folder in folders if folder not in named}
+             for folder in folders if not node_runtime.corepack_names(folder, manifests)}
     pnpm = asked.pop() if len(asked) == 1 else None
     default = (f"{COREPACK}; corepack install -g pnpm@{pnpm} >&2 || echo 'DAODAN-MISSING pnpm@{pnpm}' >&2; "
                if pnpm else "")
@@ -913,7 +914,6 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
         lines.append(restore("lerna", sorted(bootstrap)))
     runtime = {}
     if runtime_roots is not None:
-        from . import node_runtime
         environs = {manager: set(folders) for manager, folders in plan.items()}
         for manager, folders, _unlocked in generation:
             environs.setdefault(manager, set()).update(folders)

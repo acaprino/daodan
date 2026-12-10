@@ -329,8 +329,9 @@ chmod 755 "$prefix/bin/corepack"
 def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile():
     """solid-hackernews, qwik-city-movies, next-subscriptions (`benchmarks/pnpm-version`): no `packageManager`, a
     lockfile of format 6.0, which the newest pnpm, corepack's default, refuses (ERR_PNPM_BROKEN_LOCKFILE). pnpm 8
-    becomes corepack's default before the restore. A folder that names its pnpm, a lockfile the default reads, and
-    folders that would need two defaults change nothing."""
+    becomes corepack's default before the restore. A folder that names its pnpm, or under one that does, a lockfile
+    the default reads, and folders that would need two defaults change nothing. An exact `engines.pnpm` comes
+    before the lockfile's format: the one choice of `node_runtime.pnpm`, which the runner's folders take too."""
     default = "corepack install -g pnpm@8 >&2 || echo 'DAODAN-MISSING pnpm@8' >&2; "
 
     def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
@@ -342,8 +343,17 @@ def test_a_pnpm_folder_that_names_no_pnpm_runs_the_one_that_reads_its_lockfile()
     assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
     for others in (lines(["package.json", "pnpm-lock.yaml"], old=()),
                    lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
+                   lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}'),
                    lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])):
         assert all("corepack install -g" not in line for line in others)
+    texts = {"package.json": '{"packageManager": "pnpm@8.6.0"}', "web/package.json": "{}",
+             "pnpm-lock.yaml": "lockfileVersion: '6.0'\n", "web/pnpm-lock.yaml": "lockfileVersion: '6.0'\n"}
+    assert all("corepack install -g" not in line  # Corepack reads the manifest above
+               for line in preparation.node_prepare(["web/package.json", "web/pnpm-lock.yaml", "package.json"], texts.get)["lines"])
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": "12.3.4"}}')
+    assert "corepack install -g pnpm@12.3.4 >&2 || echo 'DAODAN-MISSING pnpm@12.3.4' >&2; " in line
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range picks none
+    assert default in line
     assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
     assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
     assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4

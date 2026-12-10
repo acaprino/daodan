@@ -26,16 +26,24 @@ def toolchains_at(stated, root: str) -> list[dict]:
     return [item for _, items in nearest.values() for item in items]
 
 
-def _pnpm(folder: str, manifests: dict, read) -> dict | None:
-    """Corepack reads a package manager declaration itself. For the other folders, prefer an installable
-    version from engines.pnpm, then the pnpm that reads the lockfile format, when known."""
-    parents = [root for root in sorted(manifests, key=len, reverse=True) if preparation._inside(folder, root)]
-    for root in parents:
-        manifest = manifests[root]
-        dev = manifest.get("devEngines")
-        if manifest.get("packageManager") or (isinstance(dev, dict) and dev.get("packageManager")):
-            return None
-    for root in parents:
+def _parents(folder: str, manifests: dict) -> list[str]:
+    return [root for root in sorted(manifests, key=len, reverse=True) if preparation._inside(folder, root)]
+
+
+def corepack_names(folder: str, manifests: dict) -> bool:
+    """Whether a manifest at `folder` or above names its package manager where Corepack reads it itself."""
+    return any(manifest.get("packageManager") or (isinstance(dev, dict) and dev.get("packageManager"))
+               for manifest in (manifests[root] for root in _parents(folder, manifests))
+               for dev in [manifest.get("devEngines")])
+
+
+def pnpm(folder: str, manifests: dict, read) -> dict | None:
+    """The pnpm of a folder Corepack finds no declaration for (`corepack_names`): an installable version from
+    engines.pnpm, then the pnpm that reads the lockfile format, when known. The one place that decides it, for the
+    runner's folders (`plan`) and for the default of the other restores (`preparation.node_prepare`)."""
+    if corepack_names(folder, manifests):
+        return None
+    for root in _parents(folder, manifests):
         engines = manifests[root].get("engines")
         version = engines.get("pnpm") if isinstance(engines, dict) else None
         if isinstance(version, str) and preparation.EXACT.fullmatch(version):
@@ -52,7 +60,7 @@ def _pnpm(folder: str, manifests: dict, read) -> dict | None:
 
 def plan(roots, restores: dict, manifests: dict, read, stated) -> dict:
     """Resolve the same per-directory environment for dependency restores, lifecycle scripts and app commands."""
-    pnpm = {folder: _pnpm(folder, manifests, read) for folder in restores.get("pnpm", ())}
+    pnpms = {folder: pnpm(folder, manifests, read) for folder in restores.get("pnpm", ())}
     owners = {folder: manager for manager, folders in restores.items() for folder in folders}
     scopes, chains = {}, {}
     for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
@@ -66,7 +74,7 @@ def plan(roots, restores: dict, manifests: dict, read, stated) -> dict:
             chains[versions] = (bin_dir, preparation.toolchains(valid, bin_dir=bin_dir))
         owner = max((folder for folder in owners if preparation._inside(root, folder)),
                     key=lambda folder: (folder != ".", len(folder)), default=None)
-        manager = pnpm.get(owner) if owners.get(owner) == "pnpm" else None
+        manager = pnpms.get(owner) if owners.get(owner) == "pnpm" else None
         scopes[root] = {
             "bin": chains[versions][0] if versions else "",
             "pnpm": manager,
