@@ -272,7 +272,10 @@ def test_live_gateway_probe_succeeds(live_llm_engine, tmp_path):
 
 
 @pytest.mark.live_llm
-def test_live_gateway_structured_or_plain_answer(live_llm_engine, live_llm_env):
+@pytest.mark.parametrize("profile", [llm_gateway.FAST_PROFILE, llm_gateway.BENCH_PROFILE])
+def test_live_gateway_structured_or_plain_answer(profile, live_llm_env):
+    engine = llm_gateway.remote_engine(profile, environment=live_llm_env,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
     caps = llm_gateway.mukade_capabilities(live_llm_env["DAODAN_MUKADE"])
     schema = {
         "type": "object",
@@ -286,7 +289,42 @@ def test_live_gateway_structured_or_plain_answer(live_llm_engine, live_llm_env):
         task["schema_name"] = "gateway_smoke"
     else:
         task["system"] = "Answer with one JSON object {\"status\": \"ok\"} and nothing else."
-    outcome = live_llm_engine.run(task)
+    outcome = engine.run(task)
     assert outcome["state"] == "done", outcome
     parsed = boxes.answer_of(outcome["text"])
     assert isinstance(parsed.get("status"), str) and parsed["status"].strip()
+
+@pytest.mark.live_llm
+def test_live_benchmark_gateway_returns_a_minimal_chat_completion(live_llm_env):
+    """Time one small HTTP generation from Modal independently of Mukade and the commands box."""
+    from http.client import HTTPSConnection
+    from time import monotonic
+    from urllib.parse import urlsplit
+
+    config = llm_gateway.profile_config(llm_gateway.BENCH_PROFILE)
+    base = urlsplit(config["base_url"])
+    assert base.scheme == "https"
+    payload = {"model": config["model"], "messages": [{"role": "user", "content": "Reply with OK."}],
+               "max_tokens": 128, "stream": False}
+    path = base.path.rstrip("/") + "/chat/completions"
+    connection = HTTPSConnection(base.hostname, base.port, timeout=120)
+    started = monotonic()
+    evidence = {"profile": llm_gateway.BENCH_PROFILE, "model": config["model"], "phase": "connect"}
+    try:
+        connection.connect()
+        evidence.update(connected_seconds=round(monotonic() - started, 3), phase="send")
+        connection.request("POST", path, body=json.dumps(payload).encode(),
+                           headers={"Content-Type": "application/json",
+                                    "Authorization": "Bearer " + live_llm_env[config["key_env"]]})
+        evidence["phase"] = "response_headers"
+        response = connection.getresponse()
+        evidence.update(status=response.status, headers_seconds=round(monotonic() - started, 3), phase="body")
+        assert response.status == 200, evidence
+        answer = json.loads(response.read(1024 * 1024))
+        choice = answer["choices"][0]
+        evidence.update(finish_reason=choice.get("finish_reason"), phase="completion")
+        assert (choice["message"].get("content") or "").strip(), evidence
+    finally:
+        connection.close()
+        evidence["elapsed_seconds"] = round(monotonic() - started, 3)
+        print("JANURA_HTTP_CONTROL " + json.dumps(evidence), flush=True)
