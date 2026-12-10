@@ -4,6 +4,8 @@ Ogni riga corrisponde a un `examples/*/source.json` e al suo commit. La prova cl
 
 La riga conserva le dichiarazioni rilevate, gli avvii tentati, gli esiti delle suite, le versioni effettive e le lacune. Un progetto che non dichiara un’app è comunque misurato. Un checkout fallito, un limite di tempo o un requisito indisponibile producono un esito con la fase e la causa. Le richieste ai registri delle immagini elencati dal benchmark si aggiungono alla politica di rete di Daodan.
 
+L’opzione `tool_downloads` concede, per la singola analisi nella VM di benchmark, accesso HTTPS a `github.com`, `codeload.github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` e `dotnetcli.azureedge.net`. È disattivata per impostazione predefinita. Il campo `tool_download_hosts` di ciascun artefatto registra gli host abilitati.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue al massimo otto gruppi in parallelo. Ciascun gruppo contiene fino a trenta progetti per la prova nativa o sei per quella con il modello. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.

@@ -17,6 +17,12 @@ DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
 MARKER = "DAODAN_CATALOG_VM"
 LIMIT = 1800
 IMAGE_HOSTS = ("production.cloudfront.docker.com", "ghcr.io", "registry-1.docker.io", "auth.docker.io")
+TOOL_HOSTS = ("github.com", "codeload.github.com", "objects.githubusercontent.com",
+              "release-assets.githubusercontent.com", "dotnetcli.azureedge.net")
+
+
+def tool_hosts() -> tuple[str, ...]:
+    return TOOL_HOSTS if os.environ.get("KIRI_TOOL_DOWNLOADS") == "1" else ()
 
 
 def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dict]]:
@@ -132,7 +138,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             phase = "snapshot"
             snapshot.read_project(project, manifest)
         with node_preparation.analysis(), egress.analysis(str(project)):
-            for host in IMAGE_HOSTS:
+            for host in (*IMAGE_HOSTS, *tool_hosts()):
                 egress.respond(host, str(project), "once")
             phase = "premap"
             record = premap.load_record(manifest) if mode == "resume" else premap.write(
@@ -230,7 +236,8 @@ else:
                     return boxes.run(commands.BOX, given, engine, checked)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
-        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
+        process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", f"KIRI_TOOL_DOWNLOADS={int(bool(tool_hosts()))}",
+                           "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
         if review is not None:
             process.stdin.write((json.dumps(review) + "\n").encode())
@@ -281,7 +288,7 @@ else:
         build = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
 
         def persist() -> None:
-            data = {"daodan": build, "shard": shard, "shards": shards, "projects": rows}
+            data = {"daodan": build, "shard": shard, "shards": shards, "tool_download_hosts": tool_hosts(), "projects": rows}
             tmp = target.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             tmp.replace(target)
