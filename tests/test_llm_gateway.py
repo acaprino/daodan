@@ -227,12 +227,12 @@ def test_live_commands_recovers_a_documented_start_from_a_pinned_project(live_ll
     """Isolate discovery from environment preparation when the native reader produced no start."""
     from daodan.core import modules, snapshot
     from daodan.core.boxes import commands
-    from real_build_tools import checkout
+    from real_build_tools import checkout_source
 
     case = Path(__file__).resolve().parents[1] / "examples" / "streamlit-uber-pickups"
     source = json.loads((case / "source.json").read_text())
     project = tmp_path / "source"
-    checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
+    checkout_source(project, source)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     graph = modules.sync_with_premap(manifest, {})

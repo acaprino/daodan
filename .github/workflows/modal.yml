@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}
+  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}
   cancel-in-progress: false
 
 defaults:

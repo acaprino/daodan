@@ -13,6 +13,7 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -78,6 +79,28 @@ if LOCAL:
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 
 app = modal.App("daodan-live-llm", image=image)
+
+
+# Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
+@app.function(cpu=2, memory=4096, timeout=900, max_containers=4,
+              secrets=[modal.Secret.from_name("daodan-llm")])
+def infer_commands(source: dict, given: dict) -> dict:
+    sys.path.insert(0, REMOTE)
+    sys.path.insert(0, f"{REMOTE}/tests")
+    import llm_gateway
+    from daodan.core import boxes, snapshot
+    from daodan.core.boxes import commands
+    from real_build_tools import checkout_source
+
+    with tempfile.TemporaryDirectory() as folder:
+        project = Path(folder) / "project"
+        checkout_source(project, source)
+        engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, mukade_path="/opt/mukade/mukade",
+                                           data_dir=Path(folder) / "mukade-config")
+        manifest = Path(folder) / "snapshot" / "manifest.sqlite"
+        snapshot.read_project(project, manifest)
+        with commands._read(manifest, {}) as (checked, _found, _marks, _why):
+            return boxes.run(commands.BOX, given, engine, checked)
 
 
 @app.function(

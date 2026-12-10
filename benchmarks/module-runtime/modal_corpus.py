@@ -4,13 +4,11 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-import re
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[2]
 DRIVER = "/repo/benchmarks/module-runtime/modal_corpus.py"
@@ -35,18 +33,6 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
         raise ValueError("shard must be between zero and shards - 1")
     selected = [(name, source) for name, source in entries.items() if name in names]
     return selected[shard::shards]
-
-
-def _checkout(project: Path, source: dict) -> None:
-    repo, commit = source["repo"], source["commit"]
-    url = urlsplit(repo)
-    if url.scheme != "https" or url.netloc != "github.com" or not re.fullmatch(r"[a-f0-9]{40}", commit):
-        raise ValueError("the catalog must name a GitHub repository and a full commit")
-    project.mkdir()
-    env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"}
-    for words in (("init", "-q"), ("fetch", "-q", "--depth=1", repo, commit),
-                  ("-c", "core.hooksPath=/dev/null", "checkout", "-q", "--detach", "FETCH_HEAD")):
-        subprocess.run(["git", *words], cwd=project, env=env, check=True, timeout=180, capture_output=True)
 
 
 def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path) -> list[dict]:
@@ -124,6 +110,7 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
 
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
+    from real_build_tools import checkout_source
     from daodan.core import container_runner, egress, node_preparation, premap, snapshot
     from daodan.core.dynamic import app, runner
 
@@ -134,7 +121,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     try:
         manifest = output / "snapshot" / "manifest.sqlite"
         if mode != "resume":
-            _checkout(project, source)
+            checkout_source(project, source)
             phase = "snapshot"
             snapshot.read_project(project, manifest)
         with node_preparation.analysis(), egress.analysis(str(project)):
@@ -148,7 +135,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 from daodan.core.boxes import commands
                 phase = "discovery_input"
                 graph = modules.sync_with_premap(manifest, record)
-                return {"state": "prepared", "given": commands.given(manifest, graph=graph, premap_record=record)}
+                return {"state": "prepared", "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                        "given": commands.given(manifest, graph=graph, premap_record=record)}
             native = record
             picked, approved, model = None, [], {}
             if review:
@@ -207,33 +195,15 @@ else:
                           "kmod", "util-linux", "xz-utils", "git")
              .pip_install_from_pyproject(str(REPO / "pyproject.toml"))
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True, ignore=["**/__pycache__/**"])
+             .add_local_file(REPO / "tests" / "real_build_tools.py",
+                             "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-module-corpus", image=image)
 
     if os.environ.get("KIRI_CORPUS_LLM") == "1":
         sys.path.insert(0, str(REPO / "tests"))
-        from modal_live_llm import image as inference_image
-
-        @app.function(image=inference_image.add_local_file(Path(__file__), DRIVER),
-                      serialized=True, timeout=900, max_containers=4,
-                      secrets=[modal.Secret.from_name("daodan-llm")])
-        def infer(source: dict, given: dict) -> dict:
-            # Only the trusted command reader receives the model credential. Application sandboxes have none.
-            import tempfile
-            sys.path.insert(0, "/repo")
-            sys.path.insert(0, "/repo/tests")
-            import llm_gateway
-            from daodan.core import boxes, snapshot
-            from daodan.core.boxes import commands
-            with tempfile.TemporaryDirectory() as folder:
-                project = Path(folder) / "project"
-                _checkout(project, source)
-                engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, mukade_path="/opt/mukade/mukade",
-                                                   data_dir=Path(folder) / "mukade-config")
-                manifest = Path(folder) / "snapshot" / "manifest.sqlite"
-                snapshot.read_project(project, manifest)
-                with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-                    return boxes.run(commands.BOX, given, engine, checked)
+        from modal_live_llm import app as command_reader, infer_commands
+        app.include(command_reader)
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", f"KIRI_TOOL_DOWNLOADS={int(bool(tool_hosts()))}",
@@ -253,26 +223,42 @@ else:
     def _case(boxes, source: dict, name: str) -> dict:
         box = None
         started = time.monotonic()
+        progress = {}
+        phase = "sandbox"
+
+        def entering(name_of_phase: str) -> str:
+            print("KIRI_PHASE " + json.dumps({"project": name, "phase": name_of_phase,
+                  "seconds": round(time.monotonic() - started, 1)}), flush=True)
+            return name_of_phase
+
         try:
             combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
             limit = LIMIT * 2 + 1200 if combined else LIMIT + 60
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
-            result = _invoke(box, source, "discovery" if combined else "native")
+            phase = entering("discovery" if combined else "native")
+            result = _invoke(box, source, phase)
             if combined and result.get("state") == "prepared":
+                progress = {key: result[key] for key in ("starts", "premap_gaps")}
+                phase = entering("inference")
                 try:
-                    model = infer.remote(source, result["given"])
+                    task = infer_commands.spawn(source, result["given"])
+                    try:
+                        model = task.get(timeout=900)
+                    except TimeoutError:
+                        task.cancel()
+                        raise
                 except Exception as error:
-                    model = {"state": "failed", "gaps": [{"kind": "inference_failed", "detail": str(error)[:400]}]}
+                    model = {"state": "failed", "gaps": [{"kind": "inference_failed",
+                             "detail": f"{type(error).__name__}: {error}"[:400]}]}
+                progress.update(discovery=model, selected_proposals=[])
                 catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
                 references = [{key: one.get(key) for key in ("kind", "root", "argv")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
-                result = _invoke(box, source, "resume", {"model": model, "references": references})
-                result.setdefault("discovery", model)
-                result.setdefault("selected_proposals", [])
-                result["seconds"] = round(time.monotonic() - started, 1)
-            return {**result, "sandbox": box.object_id}
+                phase = entering("resume")
+                result = _invoke(box, source, phase, {"model": model, "references": references})
+            return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
-            return {"state": "blocked", "phase": "sandbox", "cause": f"{type(error).__name__}: {error}"[:1000],
+            return {**progress, "state": "blocked", "phase": phase, "cause": f"{type(error).__name__}: {error}"[:1000],
                     "seconds": round(time.monotonic() - started, 1)}
         finally:
             if box is not None:
