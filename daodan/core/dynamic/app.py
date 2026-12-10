@@ -596,6 +596,9 @@ def _outcome(
 
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
+    # apt installs the browser's system libraries and the X server of a windowed app (`runner.windowed_prepare`), each
+    # from the archives and outside the volumes: a window with no exploration needs both as a browser does
+    installs = need_browser or bool(_piloted(run_plan))
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
 
     def browser_inputs() -> dict:
@@ -614,9 +617,9 @@ def _browser_run_options(run_plan: dict) -> dict:
             **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {}),
             **({"ELECTRON_GET_USE_PROXY": "1"} if _piloted(run_plan) else {}),
         },
-        "registries": javascript.ARCHIVES if need_browser else (),
+        "registries": javascript.ARCHIVES if installs else (),
         "extra_timeout": EXPLORE if need_browser else 0,
-        "keep_root": need_browser,
+        "keep_root": installs,
     }
 
 

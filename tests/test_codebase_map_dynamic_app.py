@@ -643,6 +643,19 @@ def test_an_electron_app_is_launched_by_its_pilot_on_a_screen_of_its_own_and_the
     assert not any("Xvfb" in script or "electron" in script for script in alone)
 
 
+def test_a_window_with_no_exploration_still_installs_its_x_server_from_the_archives(tmp_path):
+    """The preparation installs Xvfb with apt whenever an app has a pilot, but the archives were open and the
+    preparation kept only with a browser: on actual and electron-fiddle (Kiri corpus, run 48558041954), started with
+    no exploration, apt had 403 from the proxy and the window had no screen. A web app alone opens neither."""
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played, apps=[{**ELECTRON, "family": "node"}], explore=False)
+    assert played.given["keep_root"] is True and "xvfb" in played.given["prepare"][2]
+    assert set(app.javascript.ARCHIVES) <= set(played.given["registries"])
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played, explore=False)
+    assert played.given["keep_root"] is False and not set(app.javascript.ARCHIVES) & set(played.given["registries"])
+
+
 TAURI = {"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"], "port": None,
          "needs_build": False, "declared_in": "desk/package.json#scripts.tauri", "surface": "webview", "pilot": "tauri"}
 
