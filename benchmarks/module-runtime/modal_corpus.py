@@ -208,7 +208,7 @@ else:
         sys.path.insert(0, str(REPO / "tests"))
         from modal_live_llm import image as inference_image
 
-        @app.function(image=inference_image.env({"KIRI_CORPUS_LLM": "1", "DAODAN_SECRETLINT": "/opt/secretlint"}),
+        @app.function(image=inference_image.add_local_file(Path(__file__), DRIVER),
                       serialized=True, timeout=900, max_containers=4,
                       secrets=[modal.Secret.from_name("daodan-llm")])
         def infer(source: dict, given: dict) -> dict:
