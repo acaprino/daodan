@@ -1273,6 +1273,16 @@ def explorer(calls: list):
     return observe
 
 
+def test_preselected_pipeline_start_verifies_native_suites(tmp_path):
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "declared_in": "package.json#scripts.test"}]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    calls = []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", picked=selected)
+    assert calls[0]["apps"][0]["verify"][0]["argv"] == ["node", "--test"]
+
+
 def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_and_the_plan_stay(tmp_path):
     from daodan.core import observed_entries
     record = {"starts": [start(".", "dev")], "builds": []}

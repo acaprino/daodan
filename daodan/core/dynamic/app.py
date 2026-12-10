@@ -827,7 +827,7 @@ def explore(
         project=project,
         choices=choices,
         ui_record=ui_context.recorded(manifest),
-        verify=choices is not None,
+        verify=picked is not None or choices is not None,
     )
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
