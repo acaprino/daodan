@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report]
+        options: [suite, proof, measure, tests, corpus, report, client-events]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -86,6 +86,10 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/venv/bin/pip" install -q modal pytest -r daodan/core/requirements.txt
+
+      - name: Client event counts for the active Kiri corpus
+        if: inputs.run == 'client-events'
+        run: python benchmarks/module-runtime/client_events.py
 
       - name: Every suite
         if: inputs.run == 'suite'
