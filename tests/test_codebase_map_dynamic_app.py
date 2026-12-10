@@ -160,6 +160,11 @@ def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tm
               "tests": [{"root": ".", "runner": "python", "argv": ["python", name], "declared_in": name}
                         for name in ("eat.py", "fine.py")]}
     seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
+    marks = [line for log in (tmp_path / "runs").rglob("execute.log")
+             for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("DAODAN-")]
+    print("MEMORY_KILL_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
+                                            "marks": marks}), flush=True)
+    assert len(seen["apps"]) == 1, seen
     [row] = seen["apps"]
     assert sorted((test["path"], test["state"]) for test in row["tests"]) == [("eat.py", "failed"), ("fine.py", "passed")], seen
     [gap] = [gap for gap in seen["gaps"] if gap["path"] == "eat.py"]
