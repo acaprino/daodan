@@ -67,6 +67,9 @@ jobs:
   modal:
     if: inputs.run != 'corpus' && inputs.run != 'report'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,6 +92,9 @@ jobs:
 
       - name: Client event counts for the active Kiri corpus
         if: inputs.run == 'client-events'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORPUS_RUN: ${{ inputs.corpus_run }}
         run: python benchmarks/module-runtime/client_events.py
 
       - name: Every suite
