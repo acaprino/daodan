@@ -222,6 +222,42 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
     assert wrong_harness["ok"] is False and "remote" in (wrong_harness["error"] or "")
 
 
+@pytest.mark.parametrize(("results", "settings", "expected", "stop_waiting"), [
+    (["timeout", "ok"], {"retry_on_timeout": True}, "done", False),
+    (["deadline", "ok"], {"retry_on_timeout": True}, "done", False),
+    (["timeout", "timeout"], {"retry_on_timeout": True}, "failed", False),
+    (["invalid"], {"retry_on_timeout": True}, "failed", False),
+    (["timeout"], {}, "failed", False),
+    (["timeout"], {"retry_on_timeout": True, "mcp": {"command": "daodan", "args": ["mcp"]}}, "failed", False),
+    (["timeout"], {"retry_on_timeout": True}, "cancelled", True),
+])
+def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected, stop_waiting):
+    calls, notices = [], []
+    monkeypatch.setattr(engines, "mukade_executable", lambda _: "mukade")
+    monkeypatch.setattr(engines, "_wait_for_remote_retry", lambda delay, cancelled: not stop_waiting)
+
+    def invoke(argv, *, stdin_text, **kwargs):
+        result = results[len(calls)]
+        calls.append(stdin_text)
+        if result == "deadline":
+            return "timeout", None, None, ""
+        payload = {"schema": "mukade.ask/1", "ok": result == "ok"}
+        if result == "ok":
+            payload["text"] = "received"
+        else:
+            payload["error"] = {"kind": result, "message": f"provider result: {result}"}
+        return "done", int(result != "ok"), payload, ""
+
+    monkeypatch.setattr(engines, "_run_tool_json", invoke)
+    engine = engines.MukadeRemote(endpoint=llm_gateway.BENCH_PROFILE)
+    outcome = engine.run({"prompt": "same request", **settings}, lambda kind, **data: notices.append((kind, data)))
+    assert outcome["state"] == expected
+    assert calls == ["same request"] * len(results)
+    assert sum(kind == "retry" for kind, _ in notices) == int(len(results) == 2 or stop_waiting)
+    if results == ["timeout", "timeout"]:
+        assert outcome["cause"] == "provider result: timeout"
+
+
 @pytest.mark.live_llm
 @pytest.mark.parametrize("project_name", ["streamlit-uber-pickups", "microblog"])
 def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project_name, live_llm_env, tmp_path):

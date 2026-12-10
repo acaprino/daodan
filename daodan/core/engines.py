@@ -651,6 +651,16 @@ class MukadeHarness:
             return _ask_outcome(state, code, payload, stderr, self.seconds, say)
 
 
+def _wait_for_remote_retry(seconds: float, cancelled) -> bool:
+    deadline = time.monotonic() + seconds
+    while not cancelled():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return True
+        time.sleep(min(remaining, 0.2))
+    return False
+
+
 class MukadeRemote:
     """Ask any OpenAI-compatible or Anthropic HTTP endpoint (remote or local, including Ollama and `llama-server`)
     through Mukade CLI (`mukade ask remote --json`), either ad-hoc (`base_url` + `model`) or via a named Mukade
@@ -785,10 +795,24 @@ class MukadeRemote:
                 schema_path.write_text(json.dumps(task["schema"], ensure_ascii=False), encoding="utf-8")
                 argv += ["--schema", str(schema_path), "--schema-name", schema_name]
             try:
-                state, code, payload, stderr = _run_tool_json(
-                    argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
-                    cancelled=cancelled, mukade_dirs=True,
-                )
+                attempts = 2 if task.get("retry_on_timeout") is True and not has_mcp else 1
+                for attempt in range(1, attempts + 1):
+                    state, code, payload, stderr = _run_tool_json(
+                        argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
+                        cancelled=cancelled, mukade_dirs=True,
+                    )
+                    if attempt == attempts:
+                        break
+                    error = (payload or {}).get("error") if (payload or {}).get("schema") == "mukade.ask/1" else None
+                    remote_timeout = state == "done" and isinstance(error, dict) and error.get("kind") == "timeout"
+                    if state != "timeout" and not remote_timeout:
+                        break
+                    if cancelled():
+                        return _outcome("cancelled")
+                    delay = 2 + secrets.randbelow(4)
+                    say("retry", attempt=attempt + 1, cause="timeout", wait_seconds=delay)
+                    if not _wait_for_remote_retry(delay, cancelled):
+                        return _outcome("cancelled")
             except OSError as error:
                 return _outcome("failed", cause=f"mukade failed to start: {error}")
         return _ask_outcome(state, code, payload, stderr, self.seconds, say)

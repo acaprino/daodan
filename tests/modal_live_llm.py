@@ -105,6 +105,14 @@ def infer_commands(source: dict, given: dict) -> dict:
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         calls = []
+        retries = 0
+
+        def on_event(kind, **fields):
+            nonlocal retries
+            if kind == "retry":
+                retries += 1
+                print("KIRI_LLM_REQUEST " + json.dumps({"profile": llm_gateway.BENCH_PROFILE,
+                      "project_commit": source["commit"], "call": len(calls) + 1, "event": "retry", **fields}), flush=True)
 
         def read_units(given, ask, project):
             def timed(system, schema, text):
@@ -112,8 +120,10 @@ def infer_commands(source: dict, given: dict) -> dict:
                 request = {"profile": llm_gateway.BENCH_PROFILE, "project_commit": source["commit"],
                            "call": len(calls) + 1}
                 print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "start"}), flush=True)
+                before = retries
                 answer = ask(system, schema, text)
-                outcome = {"answered": answer is not None, "seconds": round(monotonic() - started, 2)}
+                outcome = {"answered": answer is not None, "seconds": round(monotonic() - started, 2),
+                           "attempts": 1 + retries - before}
                 calls.append(outcome)
                 print("KIRI_LLM_REQUEST " + json.dumps({**request, "event": "end", **outcome}), flush=True)
                 return answer
@@ -121,7 +131,7 @@ def infer_commands(source: dict, given: dict) -> dict:
             return commands.asked(given, timed, project, workers=1)
 
         with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-            result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, checked)
+            result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, checked, say=on_event)
         result["gateway"] = {"profile": llm_gateway.BENCH_PROFILE, "timeout_seconds": engine.seconds, "calls": calls}
         return result
 

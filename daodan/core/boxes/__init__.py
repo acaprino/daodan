@@ -165,7 +165,8 @@ def run(box: Box, given: dict, engine=None, project=None, *, say=lambda kind, **
             return None
         with tempfile.TemporaryDirectory(prefix="daodan-box-") as folder:
             outcome = engine.run(
-                {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder},
+                {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder,
+                 **({"retry_on_timeout": True} if box.name == "commands" else {})},
                 say, cancelled,
             )
         if outcome["state"] != "done":
