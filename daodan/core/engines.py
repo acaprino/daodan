@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import signal
 import sqlite3
@@ -651,6 +652,29 @@ class MukadeHarness:
             return _ask_outcome(state, code, payload, stderr, self.seconds, say)
 
 
+def _remote_retry_cause(state: str, payload: dict | None, transient: bool) -> str | None:
+    if state == "timeout":
+        return "timeout"
+    if state != "done" or not payload or payload.get("schema") != "mukade.ask/1" or payload.get("ok") is not False:
+        return None
+    error = payload.get("error")
+    if not isinstance(error, dict):
+        return None
+    if error.get("kind") == "timeout":
+        return "timeout"
+    if transient and error.get("kind") == "failed":
+        # Mukade ask/1 encodes HTTP and transport failures in the provider's fixed display strings.
+        message = error.get("message")
+        if isinstance(message, str):
+            status = re.fullmatch(r"the provider answered HTTP (408|409|429|5[0-9]{2})", message)
+            if status:
+                return f"http_{status[1]}"
+            if message in ("the provider could not be reached (connection failed)",
+                           "the provider could not be reached (request failed)"):
+                return "transport_error"
+    return None
+
+
 def _wait_for_remote_retry(seconds: float, cancelled) -> bool:
     deadline = time.monotonic() + seconds
     while not cancelled():
@@ -795,7 +819,8 @@ class MukadeRemote:
                 schema_path.write_text(json.dumps(task["schema"], ensure_ascii=False), encoding="utf-8")
                 argv += ["--schema", str(schema_path), "--schema-name", schema_name]
             try:
-                attempts = 2 if task.get("retry_on_timeout") is True and not task.get("mcp") else 1
+                transient = task.get("retry_on_transient") is True
+                attempts = 2 if (transient or task.get("retry_on_timeout") is True) and not task.get("mcp") else 1
                 for attempt in range(1, attempts + 1):
                     state, code, payload, stderr = _run_tool_json(
                         argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
@@ -803,14 +828,13 @@ class MukadeRemote:
                     )
                     if attempt == attempts:
                         break
-                    error = (payload or {}).get("error") if (payload or {}).get("schema") == "mukade.ask/1" else None
-                    remote_timeout = state == "done" and isinstance(error, dict) and error.get("kind") == "timeout"
-                    if state != "timeout" and not remote_timeout:
+                    cause = _remote_retry_cause(state, payload, transient)
+                    if cause is None:
                         break
                     if cancelled():
                         return _outcome("cancelled")
                     delay = 2 + secrets.randbelow(4)
-                    say("retry", attempt=attempt + 1, cause="timeout", wait_seconds=delay)
+                    say("retry", attempt=attempt + 1, cause=cause, wait_seconds=delay)
                     if not _wait_for_remote_retry(delay, cancelled):
                         return _outcome("cancelled")
             except OSError as error:

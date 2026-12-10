@@ -260,6 +260,41 @@ def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected
         assert outcome["cause"] == "provider result: timeout"
 
 
+@pytest.mark.parametrize(("messages", "settings", "retry"), [
+    (["the provider answered HTTP 502", None], {"retry_on_transient": True}, "http_502"),
+    (["the provider could not be reached (request failed)", None], {"retry_on_transient": True}, "transport_error"),
+    (["the provider could not be reached (connection failed)", "the provider answered HTTP 503"],
+     {"retry_on_transient": True}, "transport_error"),
+    (["the provider answered HTTP 429", None], {"retry_on_transient": True}, "http_429"),
+    (["the provider answered HTTP 403"], {"retry_on_transient": True}, None),
+    (["unexpected response: the provider answered HTTP 502"], {"retry_on_transient": True}, None),
+    (["the provider answered HTTP 502"], {"retry_on_timeout": True}, None),
+    (["the provider answered HTTP 502"], {"retry_on_transient": True, "mcp": {"command": "daodan"}}, None),
+])
+def test_remote_retry_uses_the_mukade_provider_error(monkeypatch, messages, settings, retry):
+    remaining = list(messages)
+    notices = []
+    monkeypatch.setattr(engines, "mukade_executable", lambda _: "mukade")
+    monkeypatch.setattr(engines, "_wait_for_remote_retry", lambda delay, cancelled: True)
+
+    def invoke(argv, **kwargs):
+        message = remaining.pop(0)
+        if message is None:
+            return "done", 0, {"schema": "mukade.ask/1", "ok": True, "text": "received"}, ""
+        error = {"kind": "failed", "message": message}
+        return "done", 1, {"schema": "mukade.ask/1", "ok": False, "error": error}, ""
+
+    monkeypatch.setattr(engines, "_run_tool_json", invoke)
+    engine = engines.MukadeRemote(endpoint=llm_gateway.BENCH_PROFILE)
+    outcome = engine.run({"prompt": "same request", **settings}, lambda kind, **data: notices.append((kind, data)))
+    assert not remaining
+    assert [data["cause"] for kind, data in notices if kind == "retry"] == ([retry] if retry else [])
+    if messages[-1] is None:
+        assert outcome["state"] == "done" and outcome["text"] == "received"
+    else:
+        assert outcome["state"] == "failed" and outcome["cause"] == messages[-1]
+
+
 @pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
 def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkeypatch, cutoff):
     import corpus_reader
