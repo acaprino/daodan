@@ -280,8 +280,11 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
     supplied = {"bundled": [tool for tool in bundled if tool not in wanted]} if bundled else {}
     if not wanted:
         return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
-    mise = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {IN}/mise"
-    lines = [f"chmod 755 {IN}/mise", f"mkdir -p {bin_dir}"] if bin_dir != f"{T}/bin" else [f"chmod 755 {IN}/mise"]
+    # Programs installed by mise can call mise by name again from their own launchers.
+    mise = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {T}/bin/mise"
+    lines = list(NEEDS["mise"]["setup"])
+    if bin_dir != f"{T}/bin":
+        lines.append(f"mkdir -p {bin_dir}")
     for tool, version in sorted(wanted.items()):  # each program behind `mise x`, which sets what it needs (rustup's)
         wrap = (f"for d in $({mise} bin-paths {tool}@{version}); do for b in \"$d\"/*; do n=${{b##*/}};"
                 f" printf '#!/bin/sh\\nexec env {mise} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"

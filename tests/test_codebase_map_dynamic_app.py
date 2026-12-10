@@ -213,6 +213,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
             f"{root}/verify.cjs": (
                 f"const assert = require('node:assert/strict'); assert.equal(process.version, 'v{node}');\n"
                 f"assert.ok(process.env.npm_config_user_agent.startsWith('pnpm/{pnpm} '));\n"
+                "require('node:child_process').execFileSync('mise', ['--version']);\n"
                 "require('node:fs').writeFileSync('verified', 'yes');\n"
             ),
             f"{root}/server.cjs": (
