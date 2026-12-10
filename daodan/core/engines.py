@@ -795,7 +795,7 @@ class MukadeRemote:
                 schema_path.write_text(json.dumps(task["schema"], ensure_ascii=False), encoding="utf-8")
                 argv += ["--schema", str(schema_path), "--schema-name", schema_name]
             try:
-                attempts = 2 if task.get("retry_on_timeout") is True and not has_mcp else 1
+                attempts = 2 if task.get("retry_on_timeout") is True and not task.get("mcp") else 1
                 for attempt in range(1, attempts + 1):
                     state, code, payload, stderr = _run_tool_json(
                         argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,

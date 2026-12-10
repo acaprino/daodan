@@ -229,6 +229,8 @@ def test_endpoint_profile_rejects_conflicting_adhoc_options():
     (["invalid"], {"retry_on_timeout": True}, "failed", False),
     (["timeout"], {}, "failed", False),
     (["timeout"], {"retry_on_timeout": True, "mcp": {"command": "daodan", "args": ["mcp"]}}, "failed", False),
+    (["timeout"], {"retry_on_timeout": True, "mcp": {"command": "daodan", "args": ["mcp"]},
+                   "tools": [{"name": "read"}]}, "failed", False),
     (["timeout"], {"retry_on_timeout": True}, "cancelled", True),
 ])
 def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected, stop_waiting):
