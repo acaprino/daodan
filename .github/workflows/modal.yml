@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, or the real Kiri corpus"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort, retry-sample, compare-free-slot]
+        options: [suite, proof, measure, tests, corpus, report, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -74,7 +74,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.run == 'retry-sample' && '5b84f1ab037ecdad7c84f4370c97aeb1f5ff6af3' || inputs.run == 'compare-free-slot' && 'e73ef8ba9f3eea658a5d8c4e783a278056366076' || github.sha }}
+          ref: >-
+            ${{ inputs.run == 'retry-sample' && '5b84f1ab037ecdad7c84f4370c97aeb1f5ff6af3'
+             || inputs.run == 'compare-free-slot' && 'e73ef8ba9f3eea658a5d8c4e783a278056366076'
+             || inputs.run == 'iced-free-slot' && '482325dea49a5eda33a07d1744b6bb3945894b02'
+             || github.sha }}
           persist-credentials: false
 
       - name: The secrets
@@ -99,7 +103,7 @@ jobs:
         run: python benchmarks/module-runtime/client_events.py
 
       - name: Check that the corpus has released the readers for the targeted runs
-        if: inputs.run == 'retry-sample' || inputs.run == 'compare-free-slot'
+        if: inputs.run == 'retry-sample' || inputs.run == 'compare-free-slot' || inputs.run == 'iced-free-slot'
         env:
           GH_TOKEN: ${{ github.token }}
           OTHER_READERS: ${{ inputs.run == 'retry-sample' && '3' || '2' }}
@@ -108,16 +112,22 @@ jobs:
           jq -e --argjson limit "$OTHER_READERS" '[.jobs[] | select(.name | test("^corpus \\([0-9]+\\)$"))] |
               length == 8 and all(.status == "in_progress" or .status == "completed") and
               ([.[] | select(.status == "in_progress")] | length <= $limit)' "$RUNNER_TEMP/corpus-jobs.json"
-      - name: Replay OpenFGA on the recorded retry fix with one free reader
-        if: inputs.run == 'retry-sample'
+      - name: Check that the OpenFGA reader has also finished before starting iced
+        if: inputs.run == 'iced-free-slot'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48620145957" --jq .status)" = completed
+      - name: Replay the project at its recorded fix with one free reader
+        if: inputs.run == 'retry-sample' || inputs.run == 'iced-free-slot'
         env:
           KIRI_CORPUS_LLM: "1"
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
-        run: modal run benchmarks/module-runtime/modal_corpus.py --only openfga --parallel 1 --out retry-sample.json
+          PROJECT: ${{ inputs.run == 'iced-free-slot' && 'iced-lib' || 'openfga' }}
+        run: modal run benchmarks/module-runtime/modal_corpus.py --only "$PROJECT" --parallel 1 --out retry-sample.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: inputs.run == 'retry-sample'
+        if: inputs.run == 'retry-sample' || inputs.run == 'iced-free-slot'
         with:
-          name: kiri-openfga-retry
+          name: ${{ inputs.run == 'iced-free-slot' && 'kiri-iced-recheck' || 'kiri-openfga-retry' }}
           path: retry-sample.json
           if-no-files-found: error
 
