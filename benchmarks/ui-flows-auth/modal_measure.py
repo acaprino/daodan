@@ -134,8 +134,8 @@ def decide(rows: dict) -> dict:
                "navigated_edges": {"projects": navigated, "enters": valid and len(navigated) >= UI_PROJECTS},
                "handler_edges": {"projects": handled, "enters": valid and len(handled) >= UI_PROJECTS}},
         "access": {"behind_login": {"projects": behind, "session_reuse_enters": len(behind) >= ACCESS_PROJECTS},
-                   "causes_missed": {kind: sorted(names) for kind, names in sorted(missed.items())},
-                   "causes_enter": sorted(kind for kind, names in missed.items() if len(names) >= ACCESS_PROJECTS)},
+                   # candidates only: whether the gap that stopped the app is that cause is read by hand (README, 5)
+                   "causes_missed": {kind: sorted(names) for kind, names in sorted(missed.items())}},
     }
 
 

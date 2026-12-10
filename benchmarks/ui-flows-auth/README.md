@@ -95,7 +95,9 @@ Gli stessi numeri sono costanti di `modal_measure.py`: si cambiano insieme. Un p
    raggiunte mostra un login. *Perché:* raccogliere una sessione costa una corsa di setup, e ripaga solo dove il login
    nasconde una parte grande dell'app in più di un progetto.
 5. Un tipo di lacuna nuovo (Fase B) entra solo se è la causa attesa e mancante in almeno 2 progetti d'accesso; gli altri
-   restano lacune con la causa. *Perché:* «più progetti» di `AGENTS.md`; con il corpus di sopra la regola prevede solo
+   restano lacune con la causa. La corsa elenca solo i candidati (`causes_missed`): un progetto conta quando la lacuna
+   che ha fermato la sua app, letta a mano, è quella causa, e non un ripristino o una build falliti (prima misura:
+   `umami` contava senza motivo). *Perché:* «più progetti» di `AGENTS.md`; con il corpus di sopra la regola prevede solo
    `secret_not_given`, e nessun rilevatore DB o API, finché un'altra misura non li chiede.
 6. Dopo le Fasi C ed E, sulla stessa corsa: le schermate senza login dopo sono più di quelle prima in
    `full-stack-fastapi`, e le richieste di credenziali sono 0 dove il setup Playwright o Compose dà l'accesso
