@@ -4,7 +4,7 @@ import { STEPS } from '../pipeline/data.ts';
 import { EVENT_LABEL, plural } from '../src/words.ts';
 import { complete, isOpenedFile, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
-import type { Links, Mapped, Memory } from './server.ts';
+import type { Links, Mapped, Memory, ModulePhase, RunEvent } from './server.ts';
 
 export type Message = { tone: 'info' | 'warning' | 'error'; title: string; message: string };
 
@@ -40,12 +40,50 @@ const KIND: Record<string, string> = {
 };
 export type LogItem = { title: string; detail: string; type: 'error' | 'gap' | ''; at?: string };
 
+// The phases of the modules' run in Kiri, in words: the core says each phase and its data, no sentence (`module_runtime.Progress`,
+// `runner.run_and_observe`).
+const PHASE: Record<string, string> = {
+  planning: 'Preparazione del piano di avvio in Kiri',
+  'node-restore': 'Installazione delle dipendenze Node in Kiri',
+  'node-generate': 'Esecuzione degli script di installazione delle dipendenze',
+  prepare: 'Preparazione di toolchain, dipendenze e prerequisiti in Kiri',
+  execute: 'Inizio delle verifiche dell’ambiente Kiri',
+  toolchains: 'Installazione delle toolchain in Kiri',
+  dependencies: 'Installazione delle dipendenze in Kiri',
+  jvm: 'Preparazione del JDK e delle dipendenze JVM in Kiri',
+  environment_failed: 'Preparazione dell’ambiente fallita',
+  build: 'Build del modulo in Kiri',
+  start: 'Avvio del modulo e verifica della disponibilità',
+};
+const TEST: Record<string, string> = { running: 'Test in corso', passed: 'Test riuscito', failed: 'Test fallito' };
+const listed = (label: string, items: readonly string[] | undefined) => items?.length ? `${label}: ${items.join(', ')}` : '';
+
+// A phase in words, its folder first; undefined for a phase with no words here, which keeps the event's own line.
+export function phaseWords(d: ModulePhase): string | undefined {
+  const parts: (string | undefined)[] =
+    d.phase === 'version' ? [`${d.tool} ${d.version}`]
+      : d.phase === 'test' ? [TEST[d.outcome ?? ''], d.path]
+        : d.phase === 'plan' ? [
+          listed('Tecnologie', d.technologies),
+          listed('Toolchain', d.toolchains?.map(one => `${one.tool} ${one.version ?? '?'} (${one.declared_in})`)),
+          d.dependency_manager ? `Dipendenze tramite ${d.dependency_manager}` : '',
+          listed('Servizi', d.services)]
+          : d.phase === 'result' ? [
+            d.state === 'ready' ? 'Modulo disponibile' : 'Avvio non riuscito',
+            Object.entries(d.versions ?? {}).map(([name, version]) => `${name} ${version}`).join(', ')]
+            : [PHASE[d.phase ?? '']];
+  return parts[0] ? [d.root, ...parts].filter(Boolean).join(' · ') : undefined;
+}
+
+const isModulePhase = (e: RunEvent) => e.step === 'run_and_observe' && e.analyzer === 'app' && !!e.data?.phase;
+const said = (e: RunEvent) => (isModulePhase(e) && phaseWords(e.data!)) || e.message;
+
 export function modulePhase(s: Pick<Snapshot, 'events' | 'server'>): string | undefined {
   const started = s.server?.run?.plan?.steps.find(step => step.id === 'run_and_observe')?.started_at;
   for (let index = s.events.length - 1; index >= 0; index--) {
     const event = s.events[index];
-    if (event.step === 'run_and_observe' && event.analyzer === 'app' && event.kind === 'log' && event.data?.phase
-        && (!started || (event.at && Date.parse(event.at) >= Date.parse(started)))) return event.message;
+    if (isModulePhase(event) && event.kind === 'log'
+        && (!started || (event.at && Date.parse(event.at) >= Date.parse(started)))) return said(event);
   }
 }
 
@@ -62,7 +100,7 @@ export function logItems(s: Pick<Snapshot, 'events'>): LogItem[] {
       detail: kind === 'gap' ? (gap?.detail || e.message) + (gap?.remedy ? ' Rimedio: ' + gap.remedy : '')
         : kind === 'analyzer.unavailable' ? e.data?.cause || e.message
           : kind === 'step.finished' && e.data?.outputs ? 'Scritti: ' + e.data.outputs.join(', ')
-            : kind === 'step.started' && e.data?.inputs ? 'Legge: ' + e.data.inputs.join(', ') : e.message,
+            : kind === 'step.started' && e.data?.inputs ? 'Legge: ' + e.data.inputs.join(', ') : said(e),
       type: e.level === 'error' ? 'error' : kind === 'gap' || e.level === 'warning' ? 'gap' : '', at: e.at,
     };
   });

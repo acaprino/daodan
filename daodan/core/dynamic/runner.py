@@ -1013,18 +1013,10 @@ def run_processes(
                     *([{"tool": "pnpm", **scope["pnpm"]}] if scope.get("pnpm") else []),
                     *([jdk] if jdk else []),
                 ]
-                summary = ", ".join(f"{item['tool']} {item.get('version', '?')} ({item['declared_in']})"
-                                    for item in requirements)
-                technologies = ", ".join(one.get("technologies") or [one.get("family", one["runner"])])
-                services = [service["name"] for service in beside_cfg.get("services", ())]
-                manager = scope.get("manager")
-                report(f"{root} · Tecnologie: {technologies}"
-                       + (f" · Toolchain: {summary}" if summary else "")
-                       + (f" · Dipendenze tramite {manager}" if manager else "")
-                       + (f" · Servizi: {', '.join(services)}" if services else ""),
-                       phase="plan", root=root, technologies=one.get("technologies") or [], toolchains=requirements,
-                       services=services, dependency_manager=manager,
-                       tests=[test["path"] for test in one.get("verify", ())])
+                report("plan", root=root,  # the data alone: the interface has the words (`module_runtime.Progress`)
+                       technologies=one.get("technologies") or [one.get("family", one["runner"])],
+                       toolchains=requirements, services=[service["name"] for service in beside_cfg.get("services", ())],
+                       dependency_manager=scope.get("manager"), tests=[test["path"] for test in one.get("verify", ())])
         make_scripts = script_builder or build_scripts
         prepare, execute = make_scripts(run_plan, restore_lines, others)
         tc = chains(run_plan)
@@ -1167,11 +1159,7 @@ def run_processes(
             if versions:
                 entry["versions"] = versions
             if report:
-                root = one["root"] or "."
-                label = "Modulo disponibile" if entry["state"] == "ready" else "Avvio non riuscito"
-                summary = ", ".join(f"{name} {version}" for name, version in versions.items())
-                report(f"{root} · {label}" + (f" · {summary}" if summary else ""),
-                       phase="result", root=root, state=entry["state"], versions=versions)
+                report("result", root=one["root"] or ".", state=entry["state"], versions=versions)
             run_outcomes[number] = (entry, own_gaps)
         apps_out: list[dict] = []
         for number in range(len(planned["apps"])):

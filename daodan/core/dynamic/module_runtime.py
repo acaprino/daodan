@@ -15,11 +15,10 @@ TEST_TIMEOUT = 900
 MARK = re.compile(rb"DAODAN-MODULE (\d{1,5}) (build|test|start) (\d{1,5}|-)(?: (\d{1,3}))?")
 VERSION = re.compile(r"DAODAN-VERSION (\d{1,5}) (node|npm|bun|pnpm|yarn|java|python|pip) ([A-Za-z0-9._+\-]{1,60})")
 ENV_FAILED = re.compile(r"^DAODAN-ENVIRONMENT (\d{1,5}) failed$", re.MULTILINE)
-PREPARATION = {
-    b"DAODAN-PREPARE toolchains": ("toolchains", "Installazione delle toolchain in Kiri"),
-    b"DAODAN-PREPARE dependencies": ("dependencies", "Installazione delle dipendenze in Kiri"),
-    b"DAODAN-PREPARE jvm": ("jvm", "Preparazione del JDK e delle dipendenze JVM in Kiri"),
-}
+PREPARATION = {b"DAODAN-PREPARE toolchains": "toolchains", b"DAODAN-PREPARE dependencies": "dependencies",
+               b"DAODAN-PREPARE jvm": "jvm"}  # a marker of the preparation -> the phase it opens
+PHASES = ("node-restore", "node-generate", "prepare", "execute")  # the container's phases a run reports as they open
+OUTCOMES = {None: "running", b"0": "passed"}  # a test's marker: no code while it runs, then its exit code
 
 
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
@@ -147,7 +146,8 @@ def versions(log: str, number: int) -> dict:
 
 
 class Progress:
-    """Translate only Daodan's bounded status markers. Raw container output stays in the run log."""
+    """Translate only Daodan's bounded status markers into `report(phase, **data)`: the phase and its data, no
+    sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log."""
 
     def __init__(self, apps: list[dict], report):
         self.apps = {one.get("_index", index): one for index, one in enumerate(apps)}
@@ -157,14 +157,8 @@ class Progress:
     def __call__(self, phase: str, chunk: bytes | None) -> None:
         if chunk is None:
             self.pending = b""
-            messages = {
-                "node-restore": "Installazione delle dipendenze Node in Kiri",
-                "node-generate": "Esecuzione degli script di installazione delle dipendenze",
-                "prepare": "Preparazione di toolchain, dipendenze e prerequisiti in Kiri",
-                "execute": "Inizio delle verifiche dell’ambiente Kiri",
-            }
-            if phase in messages:
-                self.report(messages[phase], phase=phase)
+            if phase in PHASES:
+                self.report(phase)
             return
         if phase not in ("prepare", "execute"):
             return
@@ -173,30 +167,26 @@ class Progress:
         for line in lines:
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
-                    self.report(operation[1], phase=operation[0])
+                    self.report(operation)
                 continue
             status = line.decode("ascii", errors="replace")
             if version := VERSION.fullmatch(status):
                 if one := self.apps.get(int(version[1])):
                     root = one["root"] or "."
-                    self.report(f"{root} · {version[2]} {version[3]}", phase="version", root=root,
-                                tool=version[2], version=version[3])
+                    self.report("version", root=root, tool=version[2], version=version[3])
                 continue
             if failed := ENV_FAILED.fullmatch(status):
                 if one := self.apps.get(int(failed[1])):
                     root = one["root"] or "."
-                    self.report(f"{root} · Preparazione dell’ambiente fallita", phase="environment_failed", root=root)
+                    self.report("environment_failed", root=root)
                 continue
             match = MARK.fullmatch(line)
             one = self.apps.get(int(match[1])) if match else None
             if not one:
                 continue
             root = one["root"] or "."
-            if match[2] == b"build":
-                self.report(f"{root} · Build del modulo in Kiri", phase="build", root=root)
-            elif match[2] == b"start":
-                self.report(f"{root} · Avvio del modulo e verifica della disponibilità", phase="start", root=root)
+            if match[2] in (b"build", b"start"):
+                self.report(match[2].decode("ascii"), root=root)
             elif match[3].isdigit() and (index := int(match[3])) < len(one.get("verify") or ()):
                 path = one["verify"][index]["path"]
-                label = "Test in corso" if match[4] is None else "Test riuscito" if match[4] == b"0" else "Test fallito"
-                self.report(f"{root} · {label} · {path}", phase="test", root=root, path=path)
+                self.report("test", root=root, path=path, outcome=OUTCOMES.get(match[4], "failed"))

@@ -146,7 +146,7 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
 
     events = []
     app_info = {"root": "api", "verify": [{"path": "api/package.json#scripts.test"}]}
-    progress = Progress([app_info], lambda message, **data: events.append((message, data)))
+    progress = Progress([app_info], lambda phase, **data: events.append((phase, data)))
     progress("prepare", None)
     progress("prepare", b"actual prepare log\nDAODAN-PREPARE dependencies\n")
     progress("execute", None)
@@ -154,10 +154,13 @@ def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_li
     progress("execute", b"st 0\nDAODAN-MODULE 99 test 0 0\nDAODAN-MODULE 0 test 0 0\nDAODAN-MODULE 0 start -\n")
     progress("execute", b"DAODAN-VERSION 0 python 3.11.9\nDAODAN-ENVIRONMENT 0 fai")
     progress("execute", b"led\n")
-    assert [data["phase"] for _, data in events] == [
+    assert [phase for phase, _ in events] == [
         "prepare", "dependencies", "execute", "test", "test", "start", "version", "environment_failed"]
-    assert events[-2][1] == {"phase": "version", "root": "api", "tool": "python", "version": "3.11.9"}
-    assert all("unrelated log" not in message for message, _ in events)
+    assert events[-2][1] == {"root": "api", "tool": "python", "version": "3.11.9"}
+    path = "api/package.json#scripts.test"  # a phase and its data, no sentence: the words are the interface's
+    assert [data for phase, data in events if phase == "test"] == [
+        {"root": "api", "path": path, "outcome": "running"}, {"root": "api", "path": path, "outcome": "passed"}]
+    assert [data for phase, data in events if phase in ("prepare", "start")] == [{}, {"root": "api"}]
 
 
 def test_java_start_uses_the_same_exact_jdk_as_preparation(tmp_path):

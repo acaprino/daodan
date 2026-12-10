@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { accessFeedback, preferredBranch, preparation, repositoryContext, repositorySlug } from '../app/repository.ts';
 import { askReason } from '../app/engine.ts';
-import { buildStatus, linksNote, logItems, mapNotice, modulePhase, passAlert, passWord, serviceLine } from '../app/notices.ts';
+import { buildStatus, linksNote, logItems, mapNotice, modulePhase, passAlert, passWord, phaseWords, serviceLine } from '../app/notices.ts';
 import { statusOf } from '../app/plan.ts';
 import type { RunEvent } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
@@ -18,10 +18,35 @@ test('execution shows the current Kiri phase and leaves out events from an earli
   const started_at = '2026-12-10T09:00:00Z';
   const plan = { steps: [{ id: 'run_and_observe', started_at }] };
   const phase = { kind: 'log', step: 'run_and_observe', analyzer: 'app', data: { phase: 'prepare' } };
-  const old = { ...phase, at: '2026-12-10T08:59:59Z', message: 'Preparazione terminata' };
-  const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'Installazione delle dipendenze in Kiri' };
+  const old = { ...phase, at: '2026-12-10T08:59:59Z', message: 'prepare' };
+  const current = { ...phase, at: '2026-12-10T09:00:04Z', message: 'dependencies', data: { phase: 'dependencies' } };
   assert.equal(modulePhase(run('running', [old], { plan })), undefined);
-  assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), current.message);
+  assert.equal(modulePhase(run('running', [old, current, { kind: 'progress' }], { plan })), 'Installazione delle dipendenze in Kiri');
+});
+
+test('a phase of the modules’ run is said in the App’s words from the data the core gives, and an unknown one keeps its line', () => {
+  const words = (data: object) => phaseWords(data as never);
+  assert.equal(words({ phase: 'prepare' }), 'Preparazione di toolchain, dipendenze e prerequisiti in Kiri');
+  assert.equal(words({ phase: 'build', root: 'api' }), 'api · Build del modulo in Kiri');
+  assert.equal(words({ phase: 'environment_failed', root: 'api' }), 'api · Preparazione dell’ambiente fallita');
+  assert.equal(words({ phase: 'version', root: 'api', tool: 'python', version: '3.11.9' }), 'api · python 3.11.9');
+  assert.deepEqual(['running', 'passed', 'failed'].map(outcome => words({ phase: 'test', root: 'web', path: 'web/package.json#scripts.test', outcome })), [
+    'web · Test in corso · web/package.json#scripts.test', 'web · Test riuscito · web/package.json#scripts.test',
+    'web · Test fallito · web/package.json#scripts.test']);
+  assert.equal(words({ phase: 'plan', root: '.', technologies: ['React', 'Vite'], services: ['db'], dependency_manager: 'pnpm',
+    toolchains: [{ tool: 'node', version: '22', declared_in: '.nvmrc' }, { tool: 'pnpm', declared_in: 'package.json' }] }),
+  '. · Tecnologie: React, Vite · Toolchain: node 22 (.nvmrc), pnpm ? (package.json) · Dipendenze tramite pnpm · Servizi: db');
+  assert.equal(words({ phase: 'plan', root: 'api', technologies: ['python'], toolchains: [], services: [], dependency_manager: null }), 'api · Tecnologie: python');
+  assert.equal(words({ phase: 'result', root: 'api', state: 'ready', versions: { node: '22.1.0', npm: '10.9.0' } }), 'api · Modulo disponibile · node 22.1.0, npm 10.9.0');
+  assert.equal(words({ phase: 'result', root: 'api', state: 'not_ready', versions: {} }), 'api · Avvio non riuscito');
+  assert.equal(words({ phase: 'altro', root: 'api' }), undefined);
+  const event = { kind: 'log', step: 'run_and_observe', analyzer: 'app', at: '2026-12-10T09:00:04Z' };
+  const details = logItems({ events: [
+    { ...event, kind: 'analyzer.started', message: 'app: the plan of the starts in Kiri', data: { phase: 'planning' } },
+    { ...event, message: 'start api', data: { phase: 'start', root: 'api' } },
+    { ...event, message: 'altro api', data: { phase: 'altro', root: 'api' } },
+    { ...event, analyzer: 'coverage.py', message: 'plan', data: { phase: 'plan' } }] }).map(item => item.detail);
+  assert.deepEqual(details, ['Preparazione del piano di avvio in Kiri', 'api · Avvio del modulo e verifica della disponibilità', 'altro api', 'plan']);
 });
 
 test('a GitHub address is read with or without its scheme, and nothing else is one', () => {

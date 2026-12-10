@@ -122,11 +122,18 @@ export type AppState = {
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
 };
 
+// A phase of the modules' run in Kiri (`run_and_observe`, the analyzer `app`) with what the core says of it: the data alone,
+// the words are `phaseWords`' (`notices.ts`).
+export type ModulePhase = {
+  phase?: string; root?: string; tool?: string; version?: string; path?: string; outcome?: string; state?: string;
+  technologies?: string[]; toolchains?: { tool: string; version?: string; declared_in: string }[]; services?: string[];
+  dependency_manager?: string | null; versions?: Record<string, string>;
+};
 // An event of the run's own journal (`run`), or of its pipeline.
 export type RunEvent = {
   run?: boolean; event?: string; timestamp?: string; message: string;
   kind?: string; step?: string; analyzer?: string; level?: string; at?: string;
-  data?: { cause?: string; gap?: { detail?: string; remedy?: string }; outputs?: string[]; inputs?: string[]; phase?: string };
+  data?: { cause?: string; gap?: { detail?: string; remedy?: string }; outputs?: string[]; inputs?: string[] } & ModulePhase;
 };
 export type Cursors = { after: number; pipeline_after: number; pulse_after: number };
 export type EventsFrame = {

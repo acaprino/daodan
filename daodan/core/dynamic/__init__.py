@@ -1459,9 +1459,13 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     except (OSError, KeyError, TypeError, ValueError):
         pages = []
     if record.get("starts"):
-        bus.emit("analyzer.started", "Preparazione del piano di avvio in Kiri", step=STEP, analyzer=APP)
-    def report(message, **data):
-        bus.emit("log", message, step=STEP, analyzer=APP, **data)
+        bus.emit("analyzer.started", f"{APP}: the plan of the starts in Kiri", step=STEP, analyzer=APP, phase="planning")
+
+    def report(phase, **data):
+        """A phase of the modules' run with its data (`module_runtime.Progress`, `runner.run_and_observe`): the
+        interface writes the words."""
+        bus.emit("log", " ".join((phase, *([data["root"]] if data.get("root") else ()))), step=STEP, analyzer=APP,
+                 phase=phase, **data)
 
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's

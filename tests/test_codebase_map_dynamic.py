@@ -545,6 +545,31 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
     assert call.kwargs["picked"] == [offered[1]]
 
 
+def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of_the_interface(tmp_path):
+    """The core is independent of the interface: the run of the modules says each phase and its data on the bus,
+    with a technical line as every other step's; the words a person reads are the App's (`viewer/app/notices.ts`)."""
+    from daodan.core import premap
+    from daodan.core.dynamic import app
+    _project, manifest = write_project(tmp_path, APP_FILES)
+    start = {"root": "web", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+             "declared_in": "web/package.json#scripts.dev", "port": None, "needs_build": False}
+    test = {"root": "web", "path": "web/package.json#scripts.test", "outcome": "passed"}
+
+    def explored(*_args, report, **_options):
+        report("prepare")
+        report("test", **test)
+        return {"state": "ran", "apps": [{}], "kept": 1, "gaps": []}
+
+    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+            mock.patch.object(app, "explore", explored):
+        _result, seen, _asked = step(manifest)
+    said = [(event["kind"], event["message"], event["data"]) for event in seen
+            if event.get("analyzer") == dynamic.APP and event["data"].get("phase")]
+    assert said == [("analyzer.started", "app: the plan of the starts in Kiri", {"phase": "planning"}),
+                    ("log", "prepare", {"phase": "prepare"}),
+                    ("log", "test web", {"phase": "test", **test})]
+
+
 def test_the_union_says_what_was_observed_and_what_stayed_unobserved(case):
     played, manifest, _sites = case
     static_store(manifest, {("tests/test_lib.py", 10, "build"): APPLY})
