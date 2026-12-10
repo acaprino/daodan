@@ -160,6 +160,11 @@ resta se almeno 2 dei 3 superano l'errore di scrittura. **Esito: 3 su 3** (run `
 - `.npmrc` escluso dalla copia (`file_withheld`) non impediva l'avvio di `sveltekit-realworld`.
 - La corsa stampa nel suo log, riga `EVIDENCE`, la fine del log di ogni avvio e build e i flag di ogni fase.
 
+**Terza misura** (10 dicembre 2026, `solid-hackernews` a `cd59197`, run `48496538301`; le altre righe restano).
+Con il pnpm scelto dal formato del lockfile ([`pnpm-version`](../pnpm-version/README.md)) il progetto si ripristina,
+parte ed è esplorato: 17 pressioni, 15 `navigated`, 15 pagine. I progetti UI esplorati sono 3 su 5, ma qui le pagine
+sono quasi tutte file di `public/`, non schermate (causa non verificata): la misura non vale ancora.
+
 **Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
 
 | Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |

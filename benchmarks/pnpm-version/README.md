@@ -50,4 +50,16 @@ Scrive [`results.json`](results.json).
   restore rende pnpm 8 il default di corepack (`corepack install -g pnpm@8`; `PNPM_LOCKS` in
   `daodan/core/preparation.py`). La tabella è scritta a mano, una riga: perché, e quando si toglie, è nel registro di
   [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
-- Da misurare su Modal: che i tre progetti si ripristinino con quel pnpm.
+
+## Misura su Modal (10 dicembre 2026, a `cd59197`)
+
+*Regola, scritta prima:* la tabella resta se il progetto misurato supera il restore con il pnpm che essa sceglie.
+
+- `solid-hackernews` (run `48496538301` di `modal.yml`, «measure»): prima `restore_failed`
+  (`ERR_PNPM_BROKEN_LOCKFILE`), `app_not_started` e 0 pressioni; ora nessuna delle due lacune, ogni fase esce con 0 e
+  l'app è esplorata (17 pressioni, 15 `navigated`). **La tabella resta.**
+- Che cosa ha esplorato: quasi solo file di `public/` (immagini, `index.css`, `sw.js`, `robots.txt`), non le schermate.
+  Lo script è `serve public -l 3000 -s & rollup -w -c`; la causa non è verificata (ipotesi: `serve` risponde prima che
+  rollup scriva la pagina, il filo «come Daodan capisce che l'app è partita»). Un progetto: resta una lacuna.
+- Non misurati: `next-subscriptions` e `qwik-city-movies`, che non sono fra i casi di `ui-flows-auth`.
+- Test: `tests/test_codebase_map_preparation.py`, 55 passati (run `48496534921`, «tests»).

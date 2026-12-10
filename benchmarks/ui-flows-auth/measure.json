@@ -1,6 +1,6 @@
 {
- "daodan": "cd3e0a08cc0b66ba02c9f3619a449407f4c314fa",
- "date": "2026-12-09",
+ "daodan": "cd59197f034389b17283c8bef57663839bc3b0e7",
+ "date": "2026-12-10",
  "projects": {
   "astro-paper": {
    "sandbox": "sb-01M9EH7CDNRABGHTGTQY17QED5",
@@ -713,25 +713,41 @@
    "missing": []
   },
   "solid-hackernews": {
-   "sandbox": "sb-01M9EFD7R9CMP6PKA8KNN60JTT",
+   "sandbox": "sb-01M9FDZ6PJAYRWQ83GXX6TQB3B",
    "repo": "https://github.com/solidjs/solid-hackernews",
    "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
     "state": "ran",
     "apps": 1,
-    "kept": 0
+    "kept": 1
    },
-   "apps": [],
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.start",
+     "presses": {
+      "pressed": 17,
+      "navigated": 15,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 2
+     },
+     "screens": {
+      "reached": 15,
+      "with_login": 0
+     }
+    }
+   ],
    "presses": {
-    "pressed": 0,
-    "navigated": 0,
+    "pressed": 17,
+    "navigated": 15,
     "handler_id": 0,
     "both": 0,
-    "neither": 0
+    "neither": 2
    },
    "screens": {
-    "reached": 0,
+    "reached": 15,
     "with_login": 0
    },
    "login_pages": [],
@@ -743,22 +759,82 @@
     },
     {
      "analyzer": "dynamic-record-javascript",
-     "kind": "no-static-graph",
-     "detail": "javascript: the store holds no static graph of it (its analyzer left none): an observed edge answers a reference of a graph that is there"
+     "kind": "tests_not_started",
+     "detail": "npm test in . exited with code 1 and recorded no call: Debugger listening on ws://127.0.0.1:44805/d59f18a3-4653-4ae0-8b6a-97253326f94c | For help, see: https://nodejs.org/learn/getting-started/debugging |  | > solid-hackernews@0.0.0 test | > test"
     },
     {
      "analyzer": "app",
-     "kind": "restore_failed",
-     "detail": "Error: ERR_PNPM_BROKEN_LOCKFILE"
+     "kind": "explore_page_failed",
+     "detail": "http://localhost:3000/404/?/&/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/~and~/"
     },
     {
      "analyzer": "app",
-     "kind": "app_not_started",
-     "detail": "pnpm run start in . exited with code 127 before its port answered:  | × The lockfile at \"/work/pnpm-lock.yaml\" is broken: The lockfileVersion of 6.0 is incompatible with this version of pnpm, which supports lockfileVersion 9.x (1:18) |  | [WARN] The install that runs before scripts failed, so your n"
+     "kind": "explore_page_failed",
+     "detail": "http://localhost:3000/404.html did not load: page.goto: Timeout 15000ms exceeded."
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/favicon.ico shows no control to press (title \"favicon.ico (256×256)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/index.css shows no control to press (title \"\"): no page error; it shows: - text: \"body{font-family:-apple-system,BlinkMacSystemFont,\\\"Segoe UI\\\",Roboto,Oxygen,Ubuntu,Cantarell,\\\"Fira Sans\\\",\\\"Droid Sans\\\",\\\"Helvetica Neue\\\",sans-serif;font-size:15px;background-color:#f2f3f5;mar"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/manifest.webmanifest shows no control to press (title \"\"): no page error; it shows: - text: \"{ \\\"name\\\": \\\"Solid Hackernews\\\", \\\"short_name\\\": \\\"Solid HN\\\", \\\"icons\\\": [ { \\\"src\\\": \\\"img/android-chrome-192x192.png\\\", \\\"sizes\\\": \\\"192x192\\\", \\\"type\\\": \\\"image/png\\\" }, { \\\"src\\\":"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/robots.txt shows no control to press (title \"\"): no page error; it shows: - text: \"User-agent: * Disallow:\""
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/sw.js shows no control to press (title \"\"): no page error; it shows: - text: \"self.addEventListener(\\\"fetch\\\",e=>{(e.request.url.includes(\\\"localhost\\\")||e.request.url.includes(\\\"solidjs\\\"))&&e.respondWith(caches.open(\\\"solid-hn\\\").then(t=>t.match(e.request).then(n=>n||fetch(e."
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/android-chrome-192x192.png shows no control to press (title \"android-chrome-192x192.png (192×192)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/android-chrome-512x512.png shows no control to press (title \"android-chrome-512x512.png (512×512)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/apple-touch-icon.png shows no control to press (title \"apple-touch-icon.png (180×180)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/favicon-16x16.png shows no control to press (title \"favicon-16x16.png (16×16)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/favicon-32x32.png shows no control to press (title \"favicon-32x32.png (32×32)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:3000/img/mstile-150x150.png shows no control to press (title \"mstile-150x150.png (270×270)\"): no page error; it shows: - img"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "pnpm run start in . was explored beside non-HTTP frontiers (cloudflare, cloudflare.workers), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, "
     }
    ],
    "asked": [],
-   "seconds": 107.6,
+   "seconds": 226.0,
    "expected": [],
    "missing": []
   },
@@ -1197,12 +1273,14 @@
   "ui": {
    "explored": [
     "healthchecks",
+    "solid-hackernews",
     "sveltekit-realworld"
    ],
    "valid": false,
    "navigated_edges": {
     "projects": [
      "healthchecks",
+     "solid-hackernews",
      "sveltekit-realworld"
     ],
     "enters": false
