@@ -1,0 +1,52 @@
+# Keep Git and host programs from running code the checkout names
+
+- **Status:** Accepted
+- **Date:** 2026-12-11 (recorded; the sources state no decision date)
+
+## Context
+
+Step 1 and the container copy run Git on the host, inside the analysed project. A work tree's configuration, and what
+it includes, can name programs Git runs: `core.fsmonitor` wherever Git reads the index, the hooks under
+`core.hooksPath` (`post-index-change` where a command writes the index), and the clean and smudge filters
+`.gitattributes` assigns to files, which `git status` runs on a changed file. On Windows, process creation and
+`shutil.which` search the working directory before `PATH`, and a server's working directory is the analysed project,
+so a bare `git`, `docker` or `uv` could start the project's own. Each would run project code on the host, which [A01]
+forbids. On 2026-12-09 the same rule was extended to the model engines' CLIs ([A07]).
+
+## Decision
+
+- Every Git command on the host starts with `tree_scope.GIT_OPTIONS` (`-c core.fsmonitor=false -c
+  core.hooksPath=/dev/null`). A setting on the command line wins over every configuration file, and Git passes it on to
+  the commands it starts, a submodule's included.
+- Daodan runs no Git command that reads a file's content through a filter. Before `git status`,
+  `source_files.git_info` asks `git check-attr filter`, which reads attributes and runs nothing; where a tracked file
+  declares a filter, or Git does not answer, `status` does not run and `dirty` is `None` with `dirty_unknown` saying
+  why (`FILTERED`, `UNASKED`). `status` asks no submodule and writes no index. The container copy reads Git's index
+  (`ls-files --stage`) and packs the files itself (`container.tracked`, `copy_perimeter`), never through a checkout.
+- Host programs resolve only from absolute `PATH` entries (`tree_scope.program`, and `engines._program` for the model
+  engines), never from a bare name or the working directory. Engine CLIs start by default in an empty temporary folder.
+- Each of these paths has a test on a project whose configuration, if run, leaves a mark.
+
+## Alternatives considered
+
+- `shutil.which` or a bare program name: both search the working directory first on Windows.
+
+## Consequences
+
+- A project whose tracked files declare a Git filter (Git LFS, for one) has no `dirty` flag; it is metadata, and
+  nothing in the diff depends on it.
+- A project with a `.git` needs a Git that answers for it: otherwise the copy is a gap (`container.work_tree_git`),
+  since without Git it would carry what Git ignores.
+- A program reachable only through a relative `PATH` entry is not found.
+
+## Evidence
+
+- [Step 01 · `list_files`](../architecture/steps/01-list-files.md), «Mechanics»
+- [`docs/known-limits.md`](../known-limits.md), «Chiusi perché toccavano il confine host»
+- [`tests/test_codebase_map_file_formats.py`](../../tests/test_codebase_map_file_formats.py) (a `.git/config` with
+  `core.fsmonitor`, a filter and `core.hooksPath` that would leave a mark),
+  [`tests/test_codebase_map_host_programs.py`](../../tests/test_codebase_map_host_programs.py) (planted binaries)
+
+## Related
+
+[A01], [A07], [A09] (generated files)

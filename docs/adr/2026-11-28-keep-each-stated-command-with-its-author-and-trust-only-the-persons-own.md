@@ -1,0 +1,51 @@
+# Keep each stated command with its source and author, and trust only the person's own
+
+- **Status:** Accepted
+- **Date:** 2026-11-28
+
+## Context
+
+What `run_and_observe` runs comes from several sources: the person, an assistant over MCP, the build tool's
+convention, the project's files, its CI, the configured `commands` task. A command that runs is project code in the
+container, so who stated it decides whether it may run without asking. The project file `.daodan` travels: a person
+can receive one from someone else, with that person's commands and choices in it.
+
+## Decision
+
+- **A command is never guessed.** It comes from a source and says which; with no source, the slot is a gap.
+- **Grades by source.** The person's own command stated in Daodan is `confermato`; the build tool's convention, the
+  project's files and the CI are `dichiarato`; the assistant's and the configured task's are `proposto`.
+- **Where stated commands live.** In the project file (`.daodan`, table `commands`), never in the analysed project,
+  each with `by` (`user` or `assistant`), `author` (`egress.person`) and `stated_at` (`daodan/core/commands.py`).
+  Without a project file (MCP or the command line on a folder of their own) they hold for the run (`commands.HELD`)
+  and are not saved.
+- **Another author's command is a proposal.** It is listed with its author and graded `proposto` (`commands._graded`):
+  never preselected (`dynamic.preselected`), never run from MCP or the command line, until the person confirms it
+  (`commands.confirm`), which makes it theirs and keeps `proposed_by`.
+- **Choices belong to their author.** What the person chose to run (`command_choice`) is kept with its author; another
+  author's choice counts as none (`commands.chosen`). A choice names a `proposto` command by its words too
+  (`dynamic._same`): if another command arrives in its place, the person chooses again.
+- **The assistant only proposes.** MCP sets commands as `assistant` (`codebase_map_set_command`) and never replaces
+  the user's (`commands.set`); the App sets, confirms and removes. The user's command comes first
+  (`dynamic.PRECEDENCE`: user, assistant, CI).
+
+## Alternatives considered
+
+None recorded.
+
+## Consequences
+
+- A person who opens a received `.daodan` confirms each of its commands once, and makes their own choice of what
+  runs.
+- MCP and the command line can run only `dichiarato` commands and the person's own.
+- Commands held without a project file are gone after the run.
+
+## Evidence
+
+- [Step 07 · `run_and_observe`](../architecture/steps/07-run-and-observe.md)
+- [`.daodan` format](../formato-daodan.md), tables `commands` and `command_choice`
+- [`tests/test_codebase_map_commands.py`](../../tests/test_codebase_map_commands.py)
+
+## Related
+
+[A04], [A22], [A38], [A48]
