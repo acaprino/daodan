@@ -1,5 +1,6 @@
-# Each shared library the loader finds by its name, a tab, the Ubuntu packages that ship it: those of the first
-# component of main, restricted, universe, multiverse that has it (more than one is a choice Daodan does not make).
+# Each shared library a package puts in the loader's search path, a tab, the Ubuntu packages that ship it: those
+# of the first component of main, restricted, universe, multiverse that has it (more than one is a choice Daodan does not
+# make). A library that reaches the path only through update-alternatives is in no index, so not here.
 # Sources: Contents-amd64.gz of noble, noble-updates, noble-security (https://archive.ubuntu.com/ubuntu);
 # the system search path of the loader of buildpack-deps:noble: /lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu /lib /usr/lib.
 # Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.
@@ -340,6 +341,8 @@ libClpSolver.so	coinor-libclp-dev
 libClpSolver.so.1	coinor-libclp1
 libClpSolver.so.1.14.9	coinor-libclp1
 libCoin.so	libcoin-dev
+libCoin.so.80c	libcoin80t64
+libCoin.so.80c.0.2	libcoin80t64
 libCoinMP.so	coinor-libcoinmp-dev
 libCoinMP.so.1	coinor-libcoinmp1v5
 libCoinMP.so.1.8.3	coinor-libcoinmp1v5
@@ -444,6 +447,7 @@ libEOAccess.so.0	libgnustep-dl2-0d
 libEOAccess.so.0.12.0	libgnustep-dl2-0d
 libEOControl.so	libgnustep-dl2-dev libsope-dev
 libEOControl.so.0.12.0	libgnustep-dl2-0d
+libEOControl.so.0d	libgnustep-dl2-0d
 libEOControl.so.4.9	libsope1
 libEOControl.so.4.9.74	libsope1
 libEOInterface.so	libgnustep-dl2-dev
@@ -998,6 +1002,7 @@ libKChart.so	libkchart-dev
 libKChart.so.2	libkchart2
 libKChart.so.2.8.0	libkchart2
 libKDb3.so	libkdb3-dev
+libKDb3.so.4abi1	libkdb3-4abi1
 libKDevCMakeCommon.so.512	kdevelop
 libKDevClangPrivate.so.512	kdevelop
 libKDevCompileAnalyzerCommon.so.512	kdevelop
@@ -1036,6 +1041,7 @@ libKDevPlatformVcs.so.5.12.230805	kdevelop512-libs
 libKDevPlatformVcs.so.512	kdevelop512-libs
 libKDevelopSessionsWatch.so	plasma-kdevelop
 libKEduVocDocument.so	libkeduvocdocument-dev
+libKEduVocDocument.so.5abi1	libkeduvocdocument5abi1
 libKF5Activities.so	libkf5activities-dev
 libKF5Activities.so.5	libkf5activities5
 libKF5Activities.so.5.115.0	libkf5activities5
@@ -1069,6 +1075,7 @@ libKF5Bookmarks.so	libkf5bookmarks-dev
 libKF5Bookmarks.so.5	libkf5bookmarks5
 libKF5Bookmarks.so.5.115.0	libkf5bookmarks5
 libKF5CalendarCore.so	libkf5calendarcore-dev
+libKF5CalendarCore.so.5abi2	libkf5calendarcore5abi2
 libKF5CalendarEvents.so	libkf5declarative-dev
 libKF5CalendarEvents.so.5	libkf5calendarevents5
 libKF5CalendarEvents.so.5.115.0	libkf5calendarevents5
@@ -1324,6 +1331,7 @@ libKF5Su.so	libkf5su-dev
 libKF5Su.so.5	libkf5su5
 libKF5Su.so.5.115.0	libkf5su5
 libKF5Syndication.so	libkf5syndication-dev
+libKF5Syndication.so.5abi1	libkf5syndication5abi1
 libKF5SyntaxHighlighting.so	libkf5syntaxhighlighting-dev
 libKF5SyntaxHighlighting.so.5	libkf5syntaxhighlighting5
 libKF5SyntaxHighlighting.so.5.115.0	libkf5syntaxhighlighting5
@@ -1367,6 +1375,7 @@ libKF5ThreadWeaver.so	libkf5threadweaver-dev
 libKF5ThreadWeaver.so.5	libkf5threadweaver5
 libKF5ThreadWeaver.so.5.115.0	libkf5threadweaver5
 libKF5Torrent.so	libktorrent-dev
+libKF5Torrent.so.6abi1	libkf5torrent6abi1
 libKF5UnitConversion.so	libkf5unitconversion-dev
 libKF5UnitConversion.so.5	libkf5unitconversion5
 libKF5UnitConversion.so.5.115.0	libkf5unitconversion5
@@ -1732,6 +1741,7 @@ libLfunction.so	liblfunction-dev
 libLfunction.so.1	liblfunction1t64
 libLfunction.so.1.0.1	liblfunction1t64
 libLimeSuite.so	liblimesuite-dev
+libLimeSuite.so.23.11-1	liblimesuite23.11-1
 libLimeSuite.so.23.11.0	liblimesuite23.11-1
 libLinearMath-float64.so	libbullet-dev
 libLinearMath-float64.so.3.24	libbullet3.24t64
@@ -1803,6 +1813,7 @@ libMesaOpenCL.so.1	mesa-opencl-icd
 libMesaOpenCL.so.1.0.0	mesa-opencl-icd
 libMetview.so	libmetview-dev
 libMetview.so.0.0.0	libmetview0d
+libMetview.so.0d	libmetview0d
 libModel-2.3.4.so	esys-particle
 libModel.so	esys-particle
 libMonoPosixHelper.so	mono-runtime-common
@@ -1813,13 +1824,22 @@ libMrm.so.4	libmrm4
 libMrm.so.4.0.4	libmrm4
 libMvFTimeUtil.so	libmetview-dev
 libMvFTimeUtil.so.0.0.0	libmetview0d
+libMvFTimeUtil.so.0d	libmetview0d
 libMvMacro.so	libmetview-dev
 libMvMacro.so.0.0.0	libmetview0d
+libMvMacro.so.0d	libmetview0d
 libMyGUI.OgrePlatform.so	libmygui-dev
+libMyGUI.OgrePlatform.so.0debian1	libmygui.ogreplatform0debian1t64
+libMyGUI.OgrePlatform.so.0debian1.0.0	libmygui.ogreplatform0debian1t64
 libMyGUI.OpenGL3Platform.so	libmygui-dev
+libMyGUI.OpenGL3Platform.so.0debian1	libmygui.opengl3platform0debian1t64
+libMyGUI.OpenGL3Platform.so.0debian1.0.0	libmygui.opengl3platform0debian1t64
 libMyGUI.OpenGLPlatform.so	libmygui-dev
+libMyGUI.OpenGLPlatform.so.0debian1	libmygui.openglplatform0debian1t64
+libMyGUI.OpenGLPlatform.so.0debian1.0.0	libmygui.openglplatform0debian1t64
 libMyGUIEngine.so	libmygui-dev
 libMyGUIEngine.so.3.4.2	libmyguiengine3debian1t64
+libMyGUIEngine.so.3debian1	libmyguiengine3debian1t64
 libNCrystal.so	libncrystal-dev
 libNCrystal.so.1	libncrystal1t64
 libNGExtensions.so	libsope-dev
@@ -3074,6 +3094,7 @@ libRKC16.so.1	libcanna1g
 libRKC16.so.1.2	libcanna1g
 libRSSKit.so	librsskit-dev
 libRSSKit.so.0.4	librsskit0d
+libRSSKit.so.0d	librsskit0d
 libRTIMULib.so	librtimulib-dev
 libRTIMULib.so.7	librtimulib7
 libRTIMULib.so.7.2.1	librtimulib7
@@ -3248,6 +3269,7 @@ libSNL.so.0	libsnl0t64
 libSNL.so.0.2	libsnl0t64
 libSOIL.so	libsoil-dev
 libSOIL.so.1	libsoil1
+libSOIL.so.1.07-20071110	libsoil1
 libSQLClient.so	libsqlclient-dev
 libSQLClient.so.1.9	libsqlclient1.9
 libSQLClient.so.1.9.0	libsqlclient1.9
@@ -4230,6 +4252,8 @@ libahp_xc.so.1.4.1	libahp-xc1t64
 libahven.so	libahven-dev
 libahven.so.31	libahven31
 libaio.so	libaio-dev
+libaio.so.1t64	libaio1t64
+libaio.so.1t64.0.2	libaio1t64
 libaircrack-ce-wpa-1.7.0.so	aircrack-ng
 libaircrack-ce-wpa-x86-avx-1.7.0.so	aircrack-ng
 libaircrack-ce-wpa-x86-avx.so	aircrack-ng
@@ -4455,6 +4479,7 @@ libapphb.so	libheartbeat2-dev
 libapphb.so.2	libheartbeat2t64
 libapphb.so.2.0.0	libheartbeat2t64
 libappimage.so	libappimage-dev
+libappimage.so.1.0abi1	libappimage1.0abi1t64
 libappindicator3.so	libayatana-appindicator3-dev
 libappindicator3.so.1	libayatana-appindicator3-1
 libappindicator3.so.1.0.0	libappindicator3-1
@@ -4676,6 +4701,7 @@ libast.so.2	libast2t64
 libast.so.2.0.1	libast2t64
 libastcenc.so	libastcenc-dev
 libastcenc.so.4.7.0	libastcenc5d
+libastcenc.so.5d	libastcenc5d
 libasteriskpj.so	asterisk
 libasteriskpj.so.2	asterisk
 libastro.so	libastro-dev
@@ -4903,6 +4929,7 @@ libb2.so	libb2-dev
 libb2.so.1	libb2-1
 libb2.so.1.0.4	libb2-1
 libb64.so	libb64-dev
+libb64.so.0d	libb64-0d
 libbabeltrace-ctf-metadata.so	libbabeltrace-dev
 libbabeltrace-ctf-metadata.so.1	libbabeltrace1
 libbabeltrace-ctf-metadata.so.1.0.0	libbabeltrace1
@@ -5127,10 +5154,13 @@ libblasr.so	libblasr-dev
 libblasr.so.5.3.5	libblasr5.3.5
 libblast.so	libncbi6-dev
 libblast.so.6	libncbi6t64
+libblast.so.6.1.20170106+dfsg2	libncbi6t64
 libblastapi.so	libncbi6-dev
 libblastapi.so.6	libncbi6t64
+libblastapi.so.6.1.20170106+dfsg2	libncbi6t64
 libblastcompadj.so	libncbi6-dev
 libblastcompadj.so.6	libncbi6t64
+libblastcompadj.so.6.1.20170106+dfsg2	libncbi6t64
 libblimps.so	libblimps3-dev
 libblimps.so.3	libblimps3
 libblimps.so.3.0.0	libblimps3
@@ -5441,6 +5471,8 @@ libbudgietheme.so	budgie-core-dev
 libbudgietheme.so.0	libbudgietheme0
 libbudgietheme.so.0.0.0	libbudgietheme0
 libbulletml.so	libbulletml-dev
+libbulletml.so.0d2	libbulletml0v5
+libbulletml.so.0d2.0	libbulletml0v5
 libburn.so	libburn-dev
 libburn.so.4	libburn4t64
 libburn.so.4.109.0	libburn4t64
@@ -5478,6 +5510,8 @@ libc++abi.so	libc++abi-14-dev libc++abi-15-dev libc++abi-16-dev libc++abi-17-dev
 libc++abi.so.1	libc++abi1-14t64 libc++abi1-15t64 libc++abi1-16t64 libc++abi1-17t64 libc++abi1-18 libc++abi1-19 libc++abi1-20
 libc++abi.so.1.0	libc++abi1-14t64 libc++abi1-15t64 libc++abi1-16t64 libc++abi1-17t64 libc++abi1-18 libc++abi1-19 libc++abi1-20
 libc-client.so	libc-client2007e-dev
+libc-client.so.2007e	libc-client2007e
+libc-client.so.2007e.0	libc-client2007e
 libc.so	libc6-dev
 libc.so.6	libc6
 libc_malloc_debug.so	libc6-dev
@@ -5709,6 +5743,7 @@ libcctbx_sgtbx_asu.so.0	libcctbx0
 libcctbx_sgtbx_asu.so.0.0.1	libcctbx0
 libcctz.so	libcctz-dev
 libcctz.so.2	libcctz2
+libcctz.so.2.3+dfsg1	libcctz2
 libcdaudio.so	libcdaudio-dev
 libcdaudio.so.1	libcdaudio1
 libcdaudio.so.1.0.0	libcdaudio1
@@ -6355,6 +6390,7 @@ libconfuse.so.2	libconfuse2
 libconfuse.so.2.1.0	libconfuse2
 libconnssl.so	libncbi6-dev
 libconnssl.so.6	libncbi6t64
+libconnssl.so.6.1.20170106+dfsg2	libncbi6t64
 libconsole_bridge.so	libconsole-bridge-dev
 libconsole_bridge.so.1.0	libconsole-bridge1.0
 libcontainer_mpd_plugin.so	libxrt1
@@ -6405,6 +6441,8 @@ libcoverart.so	libcoverart-dev
 libcoverart.so.1	libcoverart1
 libcoverart.so.1.0.0	libcoverart1
 libcoverartcc.so	libcoverart-dev
+libcoverartcc.so.1v5	libcoverartcc1v5
+libcoverartcc.so.1v5.0.0	libcoverartcc1v5
 libcowsql.so	libcowsql-dev
 libcowsql.so.0	libcowsql0
 libcowsql.so.0.0.1	libcowsql0
@@ -7321,8 +7359,10 @@ libdds.so	libdds-dev
 libdds.so.0	libdds0
 libddsc.so	cyclonedds-dev
 libddsc.so.0.10.4	libddsc0t64
+libddsc.so.0debian	libddsc0t64
 libddvlib.so	libvibrant6-dev
 libddvlib.so.6	libvibrant6t64
+libddvlib.so.6.1.20170106+dfsg2	libvibrant6t64
 libde265.so	libde265-dev
 libde265.so.0	libde265-0
 libde265.so.0.1.8	libde265-0
@@ -7489,6 +7529,7 @@ libdisplay-info.so.0.1.1	libdisplay-info1
 libdisplay-info.so.1	libdisplay-info1
 libdistorm3.so	libdistorm3-dev
 libdistorm3.so.3	libdistorm3-3
+libdistorm3.so.3.5.2b	libdistorm3-3
 libdistributed.so	libopenfoam
 libdistributionModels.so	libopenfoam
 libdivsufsort.so	libdivsufsort-dev
@@ -7504,6 +7545,8 @@ libdjvulibre.so	libdjvulibre-dev
 libdjvulibre.so.21	libdjvulibre21
 libdjvulibre.so.21.7.0	libdjvulibre21
 libdkim.so	libdkim-dev
+libdkim.so.1d	libdkim1d
+libdkim.so.1d.1	libdkim1d
 libdkimverifyconfigure.so.5	kdepim-addons
 libdkimverifyconfigure.so.5.24.5	kdepim-addons
 libdl.so.2	libc6
@@ -7612,8 +7655,11 @@ libdocopt.so.0	libdocopt0
 libdocopt.so.0.6.3	libdocopt0
 libdogleg.so	libdogleg-dev
 libdogleg.so.2	libdogleg2
+libdogleg.so.2.0.16-4build1	libdogleg2
 libdolfin.so	libdolfin-dev
+libdolfin.so.2019.2gcc13	libdolfin2019.2gcc13t64
 libdolfin64.so	libdolfin64-dev
+libdolfin64.so.2019.2gcc13	libdolfin64-2019.2gcc13t64
 libdolphinprivate.so.5	dolphin
 libdolphinprivate.so.5.0.0	dolphin
 libdolphinvcs.so	libdolphinvcs-dev
@@ -7874,15 +7920,25 @@ libecholib.so	libecholib-dev
 libecholib.so.1.3	libecholib1.3t64
 libecholib.so.1.3.3	libecholib1.3t64
 libeckit.so	libeckit-dev
+libeckit.so.0d	libeckit0d
 libeckit_cmd.so	libeckit-dev
+libeckit_cmd.so.0d	libeckit0d
 libeckit_distributed.so	libeckit-dev
+libeckit_distributed.so.0d	libeckit0d
 libeckit_geometry.so	libeckit-dev
+libeckit_geometry.so.0d	libeckit0d
 libeckit_linalg.so	libeckit-dev
+libeckit_linalg.so.0d	libeckit0d
 libeckit_maths.so	libeckit-dev
+libeckit_maths.so.0d	libeckit0d
 libeckit_mpi.so	libeckit-dev
+libeckit_mpi.so.0d	libeckit0d
 libeckit_option.so	libeckit-dev
+libeckit_option.so.0d	libeckit0d
 libeckit_sql.so	libeckit-dev
+libeckit_sql.so.0d	libeckit0d
 libeckit_web.so	libeckit-dev
+libeckit_web.so.0d	libeckit0d
 libecl.so	libecl-dev
 libecl.so.21	libecl21.2t64
 libecl.so.21.2	libecl21.2t64
@@ -8097,7 +8153,9 @@ libemile.so.1.27.0	libemile1
 libemos.R32.D64.I32.so	libemos-dev
 libemos.R64.D64.I32.so	libemos-dev
 libemos.so	libemos-dev
+libemos.so.0d	libemos0d
 libemosR64.so	libemos-dev
+libemosR64.so.0d	libemos0d
 libemotion.so	libefl-all-dev
 libemotion.so.1	libemotion1
 libemotion.so.1.27.0	libemotion1
@@ -8461,6 +8519,7 @@ libfcitx-utils.so	fcitx-libs-dev
 libfcitx-utils.so.0	libfcitx-utils0
 libfcitx-utils.so.0.1	libfcitx-utils0
 libfckit-gfortran.so	libfckit-dev
+libfckit-gfortran.so.0d	libfckit0d
 libfcl.so	libfcl-dev
 libfcl.so.0.7	libfcl0.7
 libfcl.so.0.7.0	libfcl0.7
@@ -8471,6 +8530,7 @@ libfcml.so	libfcml-dev
 libfcml.so.0	libfcml0t64
 libfcml.so.0.0.0	libfcml0t64
 libfdb5.so	libfdb5-dev
+libfdb5.so.0d	libfdb5-0d
 libfdcore.so	libfreediameter-dev
 libfdcore.so.1.2.1	libfdcore6
 libfdcore.so.6	libfdcore6
@@ -8571,6 +8631,7 @@ libfgetdata.so	libgetdata-dev
 libfgetdata.so.6	libfgetdata6
 libfgetdata.so.6.1.0	libfgetdata6
 libfiat.so	libfiat-dev
+libfiat.so.0d	libfiat-0
 libfido2.so	libfido2-dev
 libfido2.so.1	libfido2-1
 libfido2.so.1.14.0	libfido2-1
@@ -8754,6 +8815,7 @@ libfmt.so	libfmt-dev
 libfmt.so.9	libfmt9
 libfmt.so.9.1.0	libfmt9
 libfodc-gfortran.so	libodc-dev
+libfodc-gfortran.so.0d	libodc-0d
 libfolderarchivesettings.so.5	kdepim-runtime
 libfolderarchivesettings.so.5.24.5	kdepim-runtime
 libfolderconfiguresettings.so.5	kdepim-addons
@@ -11727,7 +11789,9 @@ libindidriver.so	libindi-dev
 libindidriver.so.1	libindidriver1
 libindidriver.so.1.9.9	libindidriver1
 libindigo-renderer.so	libindigo-dev
+libindigo-renderer.so.0d	libindigo0d
 libindigo.so	libindigo-dev
+libindigo.so.0d	libindigo0d
 libindilx200.so	libindi-dev
 libindilx200.so.1	libindilx200-1
 libindilx200.so.1.9.9	libindilx200-1
@@ -12999,6 +13063,7 @@ libleptongui.so.5.0.0	lepton-eda
 libleptonica.so	libleptonica-dev
 libleveldb.so	libleveldb-dev
 libleveldb.so.1.23.0	libleveldb1d
+libleveldb.so.1d	libleveldb1d
 liblfortran_runtime.so	liblfortran-dev
 liblfortran_runtime.so.0	liblfortran-runtime0
 liblfortran_runtime.so.0.30.0	liblfortran-runtime0
@@ -14226,6 +14291,7 @@ liblua5.4.so	liblua5.4-dev
 liblua5.4.so.0	liblua5.4-0
 liblua5.4.so.0.0.0	liblua5.4-0
 libluabind.so	libluabind-dev
+libluabind.so.0.9.1d1	libluabind0.9.1d1
 libluajit-5.1.so	libluajit-5.1-dev libluajit2-5.1-dev
 libluajit-5.1.so.2	libluajit-5.1-2 libluajit2-5.1-2
 libluajit-5.1.so.2.1.0	libluajit2-5.1-2
@@ -14441,6 +14507,7 @@ libmarkdown.so.2	libmarkdown2
 libmarkdown.so.2.2.7	libmarkdown2
 libmarsclient.so	libmetview-dev
 libmarsclient.so.0.0.0	libmetview0d
+libmarsclient.so.0d	libmetview0d
 libmartchus-c++utilities.so	libmartchus-c++utilities-dev
 libmartchus-c++utilities.so.5	libmartchus-c++utilities5t64
 libmartchus-c++utilities.so.5.24.5	libmartchus-c++utilities5t64
@@ -14684,6 +14751,7 @@ libmeschach.so.1.2	libmeschach1.2
 libmeshTools.so	libopenfoam
 libmeshoptimizer.so	libmeshoptimizer-dev
 libmeshoptimizer.so.0.20	libmeshoptimizer2d
+libmeshoptimizer.so.2d	libmeshoptimizer2d
 libmessaging-menu.so	libmessaging-menu-dev
 libmessaging-menu.so.0	libmessaging-menu0
 libmessaging-menu.so.0.0.0	libmessaging-menu0
@@ -14698,6 +14766,7 @@ libmetis.so.5	libmetis5
 libmetis.so.5.1.0	libmetis5
 libmetisDecomp.so	libopenfoam
 libmetkit.so	libmetkit-dev
+libmetkit.so.0d	libmetkit0d
 libmetrohash.so	libmetrohash-dev
 libmetrohash.so.1	libmetrohash1
 libmetrohash.so.1.0	libmetrohash1
@@ -14843,6 +14912,7 @@ libmir-core.so.1	libmir-core1
 libmir-core.so.1.1.1	libmir-core1
 libmir.so	libmetview-dev
 libmir.so.0.0.0	libmetview0d
+libmir.so.0d	libmetview0d
 libmiral.so	libmiral-dev
 libmiral.so.5	libmiral5t64
 libmircommon.so	libmircommon-dev
@@ -15337,6 +15407,8 @@ libmusicbrainz5.so	libmusicbrainz5-dev
 libmusicbrainz5.so.2	libmusicbrainz5-2
 libmusicbrainz5.so.2.0.0	libmusicbrainz5-2
 libmusicbrainz5cc.so	libmusicbrainz5-dev
+libmusicbrainz5cc.so.2v5	libmusicbrainz5cc2v5
+libmusicbrainz5cc.so.2v5.0.0	libmusicbrainz5cc2v5
 libmustache-d.so	libmustache-d-dev
 libmustache-d.so.0	libmustache-d0
 libmustache-d.so.0.1.4	libmustache-d0
@@ -15509,32 +15581,43 @@ libncbi-wvdb.so.3	libncbi-wvdb3
 libncbi-wvdb.so.3.0.2	libncbi-wvdb3
 libncbi.so	libncbi6-dev
 libncbi.so.6	libncbi6t64
+libncbi.so.6.1.20170106+dfsg2	libncbi6t64
 libncbiCacc.so	libncbi6-dev
 libncbiCacc.so.6	libncbi6t64
 libncbiNacc.so	libncbi6-dev
 libncbiNacc.so.6	libncbi6t64
+libncbiNacc.so.6.1.20170106+dfsg2	libncbi6t64
 libncbiacc.so	libncbi6-dev
 libncbiacc.so.6	libncbi6t64
 libncbicdr.so	libncbi6-dev
 libncbicdr.so.6	libncbi6t64
+libncbicdr.so.6.1.20170106+dfsg2	libncbi6t64
 libncbicn3d.so	libvibrant6-dev
 libncbicn3d.so.6	libvibrant6t64
 libncbicn3dOGL.so	libvibrant6-dev
 libncbicn3dOGL.so.6	libvibrant6t64
+libncbicn3dOGL.so.6.1.20170106+dfsg2	libvibrant6t64
 libncbidesk.so	libvibrant6-dev
 libncbidesk.so.6	libvibrant6t64
+libncbidesk.so.6.1.20170106+dfsg2	libvibrant6t64
 libncbiid1.so	libncbi6-dev
 libncbiid1.so.6	libncbi6t64
+libncbiid1.so.6.1.20170106+dfsg2	libncbi6t64
 libncbimla.so	libncbi6-dev
 libncbimla.so.6	libncbi6t64
+libncbimla.so.6.1.20170106+dfsg2	libncbi6t64
 libncbimmdb.so	libncbi6-dev
 libncbimmdb.so.6	libncbi6t64
+libncbimmdb.so.6.1.20170106+dfsg2	libncbi6t64
 libncbiobj.so	libncbi6-dev
 libncbiobj.so.6	libncbi6t64
+libncbiobj.so.6.1.20170106+dfsg2	libncbi6t64
 libncbitool.so	libncbi6-dev
 libncbitool.so.6	libncbi6t64
+libncbitool.so.6.1.20170106+dfsg2	libncbi6t64
 libncbitxc2.so	libncbi6-dev
 libncbitxc2.so.6	libncbi6t64
+libncbitxc2.so.6.1.20170106+dfsg2	libncbi6t64
 libnccl.so	libnccl-dev
 libnccl.so.2	libnccl2
 libnccl.so.2.18.3	libnccl2
@@ -15604,6 +15687,7 @@ libnetapi.so.1	samba-libs
 libnetapi.so.1.0.0	samba-libs
 libnetblast.so	libncbi6-dev
 libnetblast.so.6	libncbi6t64
+libnetblast.so.6.1.20170106+dfsg2	libncbi6t64
 libnetcdf.so	libnetcdf-dev
 libnetcdf.so.19	libnetcdf19t64
 libnetcdf_c++4.so	libnetcdf-c++4-dev
@@ -15621,6 +15705,7 @@ libnetclasses.so.0	libnetclasses0
 libnetclasses.so.0.0.1	libnetclasses0
 libnetcli.so	libncbi6-dev
 libnetcli.so.6	libncbi6t64
+libnetcli.so.6.1.20170106+dfsg2	libncbi6t64
 libnetconf2.so	libnetconf2-dev
 libnetconf2.so.2	libnetconf2-2t64
 libnetconf2.so.2.1.20	libnetconf2-2t64
@@ -16520,9 +16605,13 @@ libodbcinst.so	unixodbc-dev
 libodbcinst.so.2	libodbcinst2
 libodbcinst.so.2.0.0	libodbcinst2
 libodc_fortran.so	libodc-dev
+libodc_fortran.so.0d	libodc-0d
 libodccore.so	libodc-dev
+libodccore.so.0d	libodc-0d
 libodctest.so	libodc-dev
+libodctest.so.0d	libodc-0d
 libodctools.so	libodc-dev
+libodctools.so.0d	libodc-0d
 libode.so	libode-dev
 libode.so.8	libode8t64
 libode.so.8.0.2	libode8t64
@@ -17616,7 +17705,9 @@ libpari-gmp-tls.so.2.15.4	libpari-gmp-tls8t64
 libpari-gmp-tls.so.8	libpari-gmp-tls8t64
 libpari.so	libpari-dev
 libparkind_dp.so	libfiat-dev
+libparkind_dp.so.0d	libfiat-0
 libparkind_sp.so	libfiat-dev
+libparkind_sp.so.0d	libfiat-0
 libparlatype.so	libparlatype-dev
 libparlatype.so.5	libparlatype5t64
 libparlatype.so.5.1.0	libparlatype5t64
@@ -17857,9 +17948,13 @@ libpersalysview.so	libpersalys-dev
 libpersalysview.so.0	libpersalys0
 libpersalysview.so.0.0.0	libpersalys0
 libpetsc64_complex.so.3.19.6	libpetsc64-complex3.19t64
+libpetsc64_complex.so.3.19t64	libpetsc64-complex3.19t64
 libpetsc64_real.so.3.19.6	libpetsc64-real3.19t64
+libpetsc64_real.so.3.19t64	libpetsc64-real3.19t64
 libpetsc_complex.so.3.19.6	libpetsc-complex3.19t64
+libpetsc_complex.so.3.19t64	libpetsc-complex3.19t64
 libpetsc_real.so.3.19.6	libpetsc-real3.19t64
+libpetsc_real.so.3.19t64	libpetsc-real3.19t64
 libpff.so	libpff-dev
 libpff.so.1	libpff1t64
 libpff.so.1.0.0	libpff1t64
@@ -18200,6 +18295,7 @@ libpmix.so	libpmix-dev
 libpmix.so.2	libpmix2t64
 libpmix.so.2.13.1	libpmix2t64
 libpnetcdf.so	libpnetcdf-dev
+libpnetcdf.so.0d	libpnetcdf0d
 libpng.so	libpng-dev
 libpng16.so	libpng-dev
 libpng16.so.16	libpng16-16t64
@@ -18326,6 +18422,7 @@ libporttime.so	libportmidi-dev
 libporttime.so.0	libportmidi0
 libporttime.so.0.0.0	libportmidi0
 libposixsignalmanager.so	libposixsignalmanager-dev
+libposixsignalmanager.so.0a	libposixsignalmanager0a
 libpostproc.so	libpostproc-dev
 libpostproc.so.57	libpostproc57
 libpostproc.so.57.3.100	libpostproc57
@@ -18498,7 +18595,9 @@ libpsm2.so	libpsm2-dev
 libpsm2.so.2	libpsm2-2
 libpsm2.so.2.2	libpsm2-2
 libpsm_infinipath.so	libpsm-infinipath1-dev
+libpsmile.MPI1.so.0d	liboasis3-0d
 libpsmile.so	liboasis3-dev
+libpsmile.so.0d	liboasis3-0d
 libpsocksxx.so	libpsocksxx-dev
 libpsocksxx.so.0	libpsocksxx0t64
 libpsocksxx.so.0.1.4	libpsocksxx0t64
@@ -19181,6 +19280,8 @@ librlog.so	librlog-dev
 librlog.so.5	librlog5t64
 librlog.so.5.0.0	librlog5t64
 librlottie.so	librlottie-dev
+librlottie.so.0-1	librlottie0-1
+librlottie.so.0.1.0-1	librlottie0-1
 librminimonitor_helper.so	coop-computing-tools
 librmonitor_helper.so	coop-computing-tools
 librnd-3rd.so	librnd4-dev
@@ -20144,6 +20245,7 @@ libscotchmetisv5-7.0.4.so	libscotch-7.0
 libscotchmetisv5-7.0.so	libscotch-7.0
 libscotchmetisv5.so	libscotch-dev
 libscrip.so	liboasis3-dev
+libscrip.so.0d	liboasis3-0d
 libscrypt-kdf.so	libscrypt-kdf-dev
 libscrypt-kdf.so.1	libscrypt-kdf1
 libscrypt-kdf.so.1.0.0	libscrypt-kdf1
@@ -21235,15 +21337,20 @@ libstdc++.so.5.0.7	libstdc++5
 libstdc++.so.6	libstdc++6
 libstdc++.so.6.0.33	libstdc++6
 libstdgpu_cuda.so	libstdgpu-cuda-dev
+libstdgpu_cuda.so.0d	libstdgpu-cuda0d
 libstdgpu_cuda.so.1.3.0.20220507	libstdgpu-cuda0d
 libstdgpu_hip.so	libstdgpu-hip-dev
+libstdgpu_hip.so.0d	libstdgpu-hip0d
 libstdgpu_hip.so.1.3.0.20220507	libstdgpu-hip0d
 libstdgpu_openmp.so	libstdgpu-openmp-dev
+libstdgpu_openmp.so.0d	libstdgpu-openmp0t64
 libstdgpu_openmp.so.1.3.0.20220507	libstdgpu-openmp0t64
 libstellarsolver.so	libstellarsolver-dev
 libstellarsolver.so.2	libstellarsolver2
 libstellarsolver.so.2.5	libstellarsolver2
 libstemmer.so	libstemmer-dev
+libstemmer.so.0d	libstemmer0d
+libstemmer.so.0d.0.0	libstemmer0d
 libstfl.so	libstfl-dev
 libstfl.so.0	libstfl0
 libstfl.so.0.22	libstfl0
@@ -21914,7 +22021,9 @@ libtermkey.so	libtermkey-dev
 libtermkey.so.1	libtermkey1
 libtermkey.so.1.14.2	libtermkey1
 libtermpaint.so	libtermpaint-dev
+libtermpaint.so.0a	libtermpaint0a
 libtermpaint_image.so	libtermpaint-dev
+libtermpaint_image.so.0a	libtermpaint0a
 libterraces.so	libterraces-dev
 libterraces.so.0	libterraces0
 libterraces.so.0.0	libterraces0
@@ -22023,6 +22132,8 @@ libticonv.so	libticonv-dev
 libticonv.so.9	libticonv9
 libticonv.so.9.0.4	libticonv9
 libtidy.so	libtidy-dev
+libtidy.so.5deb1	libtidy5deb1
+libtidy.so.5deb1.6.0	libtidy5deb1
 libtiff.so	libtiff-dev
 libtiff.so.6	libtiff6
 libtiff.so.6.0.1	libtiff6
@@ -22055,13 +22166,17 @@ libtins.so	libtins-dev
 libtins.so.4.5	libtins4.5
 libtinyexr.so	libtinyexr-dev
 libtinyexr.so.1.0.8	libtinyexr1d
+libtinyexr.so.1d	libtinyexr1d
 libtinyframe.so	libtinyframe-dev
 libtinyframe.so.0	libtinyframe0t64
 libtinyframe.so.0.0.1	libtinyframe0t64
 libtinygltf.so	libtinygltf-dev
 libtinygltf.so.2.8.20	libtinygltf5d
+libtinygltf.so.5d	libtinygltf5d
 libtinyobjloader.so	libtinyobjloader-dev
+libtinyobjloader.so.2rc10	libtinyobjloader2rc10
 libtinyobjloader_double.so	libtinyobjloader-dev
+libtinyobjloader_double.so.2rc10	libtinyobjloader2rc10
 libtinyxml.so	libtinyxml-dev
 libtinyxml.so.2.6.2	libtinyxml2.6.2v5
 libtinyxml2.so	libtinyxml2-dev
@@ -22180,11 +22295,14 @@ libtrampoline.so	libffcall-dev
 libtrampoline.so.1	libtrampoline1
 libtrampoline.so.1.0.3	libtrampoline1
 libtrans_dp.so	libectrans-dev
+libtrans_dp.so.0d	libectrans-0
 libtrans_sp.so	libectrans-dev
+libtrans_sp.so.0d	libectrans-0
 libtranscript.so	libtranscript-dev
 libtranscript.so.1	libtranscript1
 libtranscript.so.1.0.0	libtranscript1
 libtransi_dp.so	libectrans-dev
+libtransi_dp.so.0d	libectrans-0
 libtrantor.so	libtrantor-dev
 libtrantor.so.1	libtrantor1
 libtrantor.so.1.5.12	libtrantor1
@@ -22505,6 +22623,7 @@ libtty.so	libtty-dev
 libtty.so.1	libtty1t64
 libtty.so.1.0.0	libtty1t64
 libtuiwidgets.so	libtuiwidgets-dev
+libtuiwidgets.so.0a	libtuiwidgets0a
 libtumbler-1.so	libtumbler-1-dev
 libtumbler-1.so.0	libtumbler-1-0t64
 libtumbler-1.so.0.0.0	libtumbler-1-0t64
@@ -23140,12 +23259,15 @@ libvibes.so.0	libvibes0t64
 libvibes.so.0.0.1	libvibes0t64
 libvibgif.so	libncbi6-dev
 libvibgif.so.6	libncbi6t64
+libvibgif.so.6.1.20170106+dfsg2	libncbi6t64
 libvibnet.so	libvibrant6-dev
 libvibnet.so.6	libvibrant6t64
+libvibnet.so.6.1.20170106+dfsg2	libvibrant6t64
 libvibrant.so	libvibrant6-dev
 libvibrant.so.6	libvibrant6t64
 libvibrantOGL.so	libvibrant6-dev
 libvibrantOGL.so.6	libvibrant6t64
+libvibrantOGL.so.6.1.20170106+dfsg2	libvibrant6t64
 libvidstab.so	libvidstab-dev
 libvidstab.so.1.1	libvidstab1.1
 libvigraimpex.so	libvigraimpex-dev
@@ -24956,6 +25078,7 @@ libxdp_core.so.2	libxrt1
 libxdp_core.so.2.13.0	libxrt1
 libxeddsa.so	libxeddsa-dev
 libxeddsa.so.2	libxeddsa2t64
+libxeddsa.so.2.0.0+20221109.06a02c8	libxeddsa2t64
 libxencall.so	libxen-dev
 libxencall.so.1	libxencall1t64
 libxencall.so.1.3	libxencall1t64
@@ -25214,6 +25337,7 @@ libxpa.so.1.0	libxpa1
 libxpathselect.so	libxpathselect-dev
 libxpathselect.so.1.4	libxpathselect1.4v5
 libxplc.so.0.3.13	libxplc0.3.13t64
+libxplc.so.0.3.13-unstable	libxplc0.3.13t64
 libxqdbm.so	libxqdbm-dev
 libxqdbm.so.3	libxqdbm3t64
 libxqdbm.so.3.0.0	libxqdbm3t64
@@ -25549,6 +25673,7 @@ libzsolve.so.0	lib4ti2-0t64
 libzsolve.so.0.0.0	lib4ti2-0t64
 libzstd-jni.so	libzstd-jni1
 libzstd-jni.so.1	libzstd-jni1
+libzstd-jni.so.1.5.2-5	libzstd-jni1
 libzstd.so	libzstd-dev
 libzstd.so.1	libzstd1
 libzstd.so.1.5.5	libzstd1

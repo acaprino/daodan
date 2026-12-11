@@ -3,19 +3,23 @@ install those a module's environment needs and the image lacks.
 
 The table comes from official sources, read again at every build. The first is the Contents index of the Ubuntu
 archive (which package ships which file) for the release and architecture of `preparation.IMAGE`, with its three
-pockets, each checked against the digest its `Release` file gives. The second is the system search path of that image's
-loader (`ld.so --help`). The table keeps the libraries in that path. For each one it keeps the packages of the first
-component, in Ubuntu's order, that ships it; more than one is a choice Daodan does not make. A library package is named
-after its soname (Debian Policy 8.1), so the table holds on arm64 as well. `.github/workflows/libraries.yml` builds it
-every week and brings it to `develop`:
+pockets, each taken by the digest its `Release` file gives (`Acquire-By-Hash`). The second is the system search path of
+that image's loader (`ld.so --help`). The table keeps the libraries a package puts in that path. For each one it keeps
+the packages of the first component, in Ubuntu's order, that ships it; more than one is a choice Daodan does not make. A
+library package is named after its soname (Debian Policy 8.1), so the table holds on arm64 as well. A library that
+reaches the path only through a link `update-alternatives` makes when the package installs (`libblas.so.3`,
+`liblapack.so.3`) is in no index, so it is not in the table. `.github/workflows/libraries.yml` builds the table every
+week and brings it to `develop`:
 
     python -m daodan.core.preparation.libraries --out daodan/data/system-libraries.tsv
 
 In the container, after the restores, `ldd` lists what the shared objects of the project and of its environments need
 and the loader does not find. It is glibc's command, the one Qt's Linux deployment page names. The table names the
-packages of those libraries, and `apt-get` installs them. A library that is in no package, or in more than one, is a
-line of the log; the start then says whether the app needed it. ldd and apt-get take no shape, because they start no
-workers. The runner reports a preparation killed for memory through module_runtime, as for the other steps.
+packages of those libraries, and `apt-get` installs them. ldd runs once per file, so an object the loader cannot read
+(a truncated one) loses only itself. A library the table does not hold, or for which it holds more than one package, is
+a line of the log; the start then says whether the app needed it. ldd and apt-get take no shape, because they start no
+workers. The preparation has no memory reading: an `apt-get` killed for memory is the `libraries@ubuntu` gap, and a
+scan killed for memory installs less, so the start's error (`app_not_started`) names the library it lacked.
 
 Evaluated and not used:
 - `apt-file`: it reads the same index, but it would download it into every container (about 240 MB a run).
@@ -50,10 +54,11 @@ FACTS = 'dpkg --print-architecture; . /etc/os-release; echo "$VERSION_CODENAME";
 
 
 def library(name: str) -> bool:
-    """Whether a file's name is a shared library's: `libfoo.so`, or `libfoo.so.N` with numbers after it."""
+    """Whether a file's name is a shared library's: `libfoo.so`, or `libfoo.so.N` with parts that start with a number
+    (`libaio.so.1t64`, `libstemmer.so.0d`)."""
     stem, so, version = name.partition(".so")
     return bool(stem and so) and (not version or version[0] == "." and all(
-        part.isdigit() for part in version[1:].split(".")))
+        part[:1].isdigit() for part in version[1:].split(".")))
 
 
 def table(contents: Iterable[str], folders: Iterable[str]) -> list[str]:
@@ -98,11 +103,12 @@ def fetched(url: str) -> bytes:
 
 
 def contents(archive: str, suite: str, arch: str) -> Iterable[str]:
-    """The lines of `suite`'s Contents index for `arch`, checked against its `Release` file."""
-    name = f"Contents-{arch}.gz"
-    data = fetched(f"{archive}/dists/{suite}/{name}")
-    if hashlib.sha256(data).hexdigest() != digest(fetched(f"{archive}/dists/{suite}/Release").decode(), name):
-        raise ValueError(f"{suite}/{name} does not match its Release file")
+    """The lines of `suite`'s Contents index for `arch`, taken by the digest its `Release` file gives: the archive
+    republishes both files several times a day, and by its digest the index is always the one that `Release` names."""
+    sha256 = digest(fetched(f"{archive}/dists/{suite}/Release").decode(), f"Contents-{arch}.gz")
+    data = fetched(f"{archive}/dists/{suite}/by-hash/SHA256/{sha256}")
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError(f"{suite}/Contents-{arch}.gz does not match its Release file")
     with gzip.open(io.BytesIO(data), "rt", encoding="utf-8", errors="replace") as lines:
         yield from lines
 
@@ -121,8 +127,9 @@ def build(image: str, said: str | None = None) -> list[str]:
     suites = [f"{release}{pocket}" for pocket in POCKETS]
     rows = table((line for suite in suites for line in contents(archive, suite, arch)), folders)
     return [
-        "# Each shared library the loader finds by its name, a tab, the Ubuntu packages that ship it: those of the first",
-        f"# component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not make).",
+        "# Each shared library a package puts in the loader's search path, a tab, the Ubuntu packages that ship it: those",
+        f"# of the first component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not",
+        "# make). A library that reaches the path only through update-alternatives is in no index, so not here.",
         f"# Sources: Contents-{arch}.gz of {', '.join(suites)} ({archive});",
         f"# the system search path of the loader of {image.split('@')[0]}: {' '.join('/' + folder for folder in folders)}.",
         "# Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.",
@@ -137,12 +144,14 @@ def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
     where = " ".join(shlex.quote(folder) for folder in folders)
     return [
         # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields)
-        f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\) -exec ldd {{}} + 2>/dev/null"
+        f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\)"
+        " -exec sh -c 'for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
         "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
         " if (split($2, p, \" \") == 1) print $2;"
         " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
-        " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package\" > \"/dev/stderr\" }'"
+        " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
+        " > \"/dev/stderr\" }'"
         f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
         f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
         f" && {install} $(cat {PACKAGES}) ; }} >&2"

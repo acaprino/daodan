@@ -2,6 +2,8 @@
 preparation lines that install what the environment's shared objects need and the loader does not find."""
 from __future__ import annotations
 
+import gzip
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -38,10 +40,12 @@ libasound.so.2\tlibasound2t64
 libdbus-1.so.3\tlibdbus-1-3
 libtwice.so.1\tlibtwice1 libtwice1-alt
 """
-# What glibc's ldd writes for an object with libraries the loader does not find.
+# What glibc's ldd writes for an object with libraries the loader does not find. On an object the loader cannot read (a
+# truncated one: `ld.so --verify` dies) it stops, and the files after it in the same call are lost.
 LDD = """\
 #!/bin/sh
 for f in "$@"; do
+  case "$f" in *truncated*) echo "ldd: exited with unknown exit code (135)" >&2; exit 1;; esac
   printf '%s:\\n\\tlibdbus-1.so.3 => not found\\n\\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x7f)\\n' "$f"
   printf '\\tlibtwice.so.1 => not found\\n\\tlibmimerapi.so => not found\\n'
 done
@@ -61,6 +65,30 @@ def test_the_table_keeps_the_loader_s_folders_and_the_packages_of_the_first_comp
     ]
 
 
+def test_a_library_s_name_has_numbers_after_so_and_may_carry_a_suffix():
+    assert all(map(libraries.library, ("libz.so", "libz.so.1", "libstdc++.so.6.0.33", "libaio.so.1t64",
+                                       "libstemmer.so.0d", "libpython3.12.so.1.0")))
+    assert not any(map(libraries.library, (".libkcapi.so.1.hmac", "libfoo.sources", ".so.1", "libz.so.x")))
+
+
+def test_the_index_is_taken_by_the_digest_its_release_file_gives(monkeypatch):
+    index = gzip.compress(b"usr/lib/x86_64-linux-gnu/libdbus-1.so.3   libs/libdbus-1-3\n")
+    sha256 = hashlib.sha256(index).hexdigest()
+    archive = "https://archive.example/ubuntu"
+    served = {f"{archive}/dists/noble/Release": f"SHA256:\n {sha256} {len(index)} Contents-amd64.gz\n".encode(),
+              f"{archive}/dists/noble/by-hash/SHA256/{sha256}": index}
+    monkeypatch.setattr(libraries, "fetched", served.__getitem__)
+    assert list(libraries.contents(archive, "noble", "amd64")) == [
+        "usr/lib/x86_64-linux-gnu/libdbus-1.so.3   libs/libdbus-1-3\n"]
+    served[f"{archive}/dists/noble/by-hash/SHA256/{sha256}"] = gzip.compress(b"changed\n")
+    try:
+        list(libraries.contents(archive, "noble", "amd64"))
+    except ValueError as said:
+        assert "does not match" in str(said)
+    else:
+        raise AssertionError("an index that is not the one its Release names is taken")
+
+
 def test_the_release_file_gives_the_digest_of_each_index():
     release = ("Origin: Ubuntu\nSuite: noble\nSHA256:\n"
                " 0a1b 51301092 Contents-amd64.gz\n 2c3d 40000000 Contents-arm64.gz\n")
@@ -77,7 +105,7 @@ def scan(tmp_path: Path, install: str) -> subprocess.CompletedProcess:
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin" / "ldd").write_text(LDD, encoding="utf-8")
     (tmp_path / "bin" / "ldd").chmod(0o755)
-    (tmp_path / "env" / "pkg").mkdir(parents=True)
+    (tmp_path / "env" / "pkg").mkdir(parents=True, exist_ok=True)
     (tmp_path / "env" / "pkg" / "core.abi3.so").write_bytes(b"\x7fELF")
     (tmp_path / "table.tsv").write_text(TABLE, encoding="utf-8")
     script = "\n".join(libraries.lines([str(tmp_path / "env")], install, str(tmp_path / "table.tsv")))
@@ -89,8 +117,16 @@ def test_a_library_the_loader_does_not_find_is_installed_by_its_package(tmp_path
     said = scan(tmp_path, "echo INSTALLED").stderr
     assert "DAODAN-LIBRARIES install libdbus-1-3" in said and "INSTALLED libdbus-1-3\n" in said
     assert "DAODAN-LIBRARIES libtwice.so.1 is in more than one package: libtwice1 libtwice1-alt" in said
-    assert "DAODAN-LIBRARIES libmimerapi.so is in no package" in said
+    assert "DAODAN-LIBRARIES libmimerapi.so is in no package that puts it in the search path" in said
     assert "DAODAN-MISSING" not in said and preparation.missing(said) == []
+
+
+def test_an_object_the_loader_cannot_read_loses_only_itself(tmp_path):
+    (tmp_path / "env" / "pkg").mkdir(parents=True)
+    for name in ("good.so", *(f"truncated-{n}.so" for n in range(9))):  # find's order is the folder's
+        (tmp_path / "env" / "pkg" / name).write_bytes(b"\x7fELF")
+    said = scan(tmp_path, "echo INSTALLED").stderr
+    assert "INSTALLED libdbus-1-3" in said
 
 
 def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
@@ -105,7 +141,7 @@ def test_a_desktop_start_scans_its_environment_after_the_restores_and_gets_the_t
     lines = display.after_prepare([DESKTOP])
     assert "python3-tk" in lines[0] and "libxcb" not in lines[0]  # Qt's libraries come from the scan, not a list
     scan, lookup, install = lines[1:]
-    assert scan.startswith(f"find /work {preparation.VENVS} {preparation.HOME} ") and "-exec ldd {} +" in scan
+    assert scan.startswith(f"find /work {preparation.VENVS} {preparation.HOME} ") and "for f do ldd \"$f\"; done" in scan
     assert f" {preparation.IN}/{libraries.TABLE.name} " in lookup
     assert "-q install -y --no-install-recommends $(cat" in install
 
