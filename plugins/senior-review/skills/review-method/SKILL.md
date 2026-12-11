@@ -16,7 +16,7 @@ The first action of every review is loading `senior-review:review-preparation`
 (step 1), unless a prepared bundle exists. Whoever cannot follow this method says
 so in the first line of the reply and stops; it never reviews on its own.
 
-Before either shape, verify the [Codebase Map prerequisite](../../README.md#prerequisito):
+Before either shape, verify the [Codebase Map prerequisite](../../README.md#prerequisite):
 the entire project's map must already be complete.
 
 **Shape `light`:** read only `references/light.md` in this method. Branch uses
@@ -41,7 +41,7 @@ delivery keeps the identity as `role`. Where the host has not registered it, dec
 and the review incomplete; never substitute the host's generic worker or invent a role.
 Dispatch in waves: every worker of one step that depends on no other goes out in a
 single turn, and the coordinator waits for that wave's results without spending a
-turn per worker. The README section "Esecuzione" gives the reason and an example.
+turn per worker. The README section "Execution: one isolated worker, waves and mechanical blocks" gives the reason and an example.
 Bind scope, authorization, budget, report path and delivered/failed outcome for
 every brief. If no isolated binding exists, declare the missing independence.
 

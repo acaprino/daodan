@@ -15,7 +15,6 @@ The design choices are recorded in
 and
 [Run review jobs in waves on one isolated worker without a shell](../../docs/adr/2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md).
 
-<a id="prerequisito"></a>
 
 ## Prerequisite
 
@@ -71,7 +70,7 @@ The same command fixes the verification level and whether the critic runs.
 Each role covers one defect class (authorization, transaction integrity, temporal resilience, …), and
 `catalog.toml` composes roles into larger reviewers. The computed roster is `code-auditor` in `quick` and `standard`,
 and nine reviewers in `deep`; signals in the change add specialists at any rigor. The coordinator reads the mandates
-([reviewer catalogue](../../docs/plugins/senior-review-catalogo.md)) and replaces that roster with the reviewers
+([reviewer catalogue](../../docs/reference/plugins/senior-review-catalog.md)) and replaces that roster with the reviewers
 pertinent to the object. `daodan composition bind` turns the choice into jobs, each a list of focused role files:
 
 - **One job per chosen reviewer**, on the whole scope, plus one for each required specialist no chosen reviewer

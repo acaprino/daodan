@@ -4,7 +4,7 @@
 
 > Test diary of the context-building work. Raw evaluation files and private holdouts stay outside this repository.
 
-[Context-retrieval literature](context-retrieval-literature.md) · [Used by Codebase Map](../plugins/codebase-map.md) · [Index](README.md)
+[Context-retrieval literature](context-retrieval-literature.md) · [Used by Codebase Map](../reference/plugins/codebase-map.md) · [Index](README.md)
 
 > **This is the single canonical diary for local code-context experiments.**
 > It tracks benchmark configurations, results, costs, rejected approaches and the

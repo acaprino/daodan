@@ -4,7 +4,7 @@
 > keeps the learned facts and renders the report, and what is left to the plugin's operating texts.  
 > **What it is and how to use it:** [`plugins/senior-review/README.md`](../../../plugins/senior-review/README.md) ·
 > **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [AI touchpoints](ai-touchpoints.md) ·
-> [Secrets and masking](secrets-and-masking.md) · [Reviewer catalog](../../plugins/senior-review-catalogo.md)
+> [Secrets and masking](secrets-and-masking.md) · [Reviewer catalog](../../reference/plugins/senior-review-catalog.md)
 
 ## Responsibility
 
@@ -73,7 +73,7 @@ Glob, Grep and NotebookEdit. Bash is not matched.
 - `catalog.toml` lists the reviewer identities, 78 of them (`tests/test_senior_review_composition.py` holds the
   count). An identity with a table `[reviewers.compositions.<name>]` is a composition, a list of members; any other
   is the role file `roles/<name>.md` (`composition.load_catalog`). The
-  [reviewer catalog](../../plugins/senior-review-catalogo.md) describes them.
+  [reviewer catalog](../../reference/plugins/senior-review-catalog.md) describes them.
 - `reviewer-common.md` holds the conventions every reviewer follows: how to establish evidence, context economy and
   coverage, and how to deliver once.
 - `contracts/` holds the record contracts (`daodan/record/v1`): `review-brief`, `reviewer-binding`,

@@ -1,25 +1,69 @@
 # Codebase Map
 
-**Responsabilità:** spiegare che cosa fa il codice, dove lo fa e quali parti sono collegate, con riferimenti verificabili alle sorgenti.
+Codebase Map is the Claude Code plugin that gives an agent a map of a repository: what the code does, where it does it
+and which parts are connected, each statement with a reference to the source that can be checked.
 
-Funziona come prodotto autonomo. senior-review ne usa il contesto; la mappa non seleziona reviewer e non emette verdetti di correttezza.
+## What it is, and what it is not
 
-Il disegno distingue inventario e relazioni statiche, descrizioni semantiche con provenienza, ipotesi e informazioni mancanti. Aggiorna le informazioni interessate da una modifica e carica il codice necessario alla domanda corrente.
+- It stands alone: its manifest declares no dependency on another plugin.
+- It holds no code. The skill, the roles and the hook call the installed `daodan` command.
+- It selects no reviewer and gives no verdict of correctness. A review is the work of
+  [senior-review](../senior-review/README.md), which reads the map.
+- The source stays the authority: the map gives leads, and a statement is checked on the current source before it is
+  used.
 
-Le sorgenti rimangono l'autorità. L'analisi statica non prova il comportamento a runtime: il passo dinamico osserva, nel container, le chiamate che i test del progetto eseguono, e prova soltanto quelle. Gli embedding locali sono opzionali e disattivati (`skills/map/references/embeddings.md`): ricerca lessicale e grafo restano il percorso predefinito finché un esperimento non dimostra un vantaggio.
+## What it needs
 
-## Stato
+The `daodan` command on the `PATH`, installed apart from the plugin
+([getting started](../../docs/overview/getting-started.md)). `plugin.toml` and `.mcp.json` name it without a path:
+the MCP server `codebase-map` is `daodan mcp --project ${CLAUDE_PROJECT_DIR}`, started in the folder Claude Code is
+open in.
 
-Versione **1.0.1**. Il manifest non dichiara dipendenze da altri plugin.
+## Install and invoke
 
-Installazione: `claude plugin install codebase-map@daodan` (marketplace `acaprino/daodan`). Ingresso: la skill `/codebase-map:map <richiesta>`; il plugin non contiene codice: il server MCP `codebase-map` è il comando `daodan mcp` dell'applicazione installata a parte (`uv tool install git+https://github.com/acaprino/daodan`, `.mcp.json`). Prima mappa completa di questo repository: 7 novembre 2026, profondità lite. Nei testi `${CLAUDE_PLUGIN_ROOT}` indica la radice del plugin installato; in Bash la variabile non è impostata e il percorso si ricava dalla directory della skill.
+```
+claude plugin marketplace add acaprino/daodan
+claude plugin install codebase-map@daodan
+```
 
-- Grafo dei moduli: `daodan modules`, contratto in `skills/map/references/modules.md`. Unità di build lette dai manifest di 27 ecosistemi, moduli dichiarati dal progetto in `codebase-modules.json`, moduli proposti da un modello e verificati sullo snapshot; derivato accanto allo snapshot da `snapshot.py write` e interrogabile per nome.
-- Linguaggi supportati (16 canonici, 63 estensioni): Python, Java, JavaScript, TypeScript, SQL (con grafo semantico tabellare e `sqlglot`), PL/SQL, Rust, Go, Kotlin (`.kt`, `.kts`), C# (`.cs`), C e C++, Vue (`.vue`), Svelte (`.svelte`), CSS/SCSS/Sass/LESS/PostCSS e i blocchi `<style>` del markup, più ponte cross-linguaggio Tauri (`invoke` ↔ `#[tauri::command]`); strumenti e licenze in [Linguaggi](../../docs/plugins/codebase-map-linguaggi.md).
-- Risoluzione delle chiamate: risolutore lessicale più la pipeline che parte con ogni snapshot: un analyzer per tecnologia, il passo dinamico sui test del progetto nel container di Daodan e l'unione dei grafi ([Pipeline](../../docs/plugins/codebase-map.md#pipeline)); la copertura si legge per linguaggio ([Copertura](../../docs/plugins/codebase-map.md#copertura)).
-- Python richiesto: **>= 3.12**.
-- `tree-sitter`, `tree-sitter-language-pack` e `sqlglot` li installa il server MCP; uno snapshot da shell li usa se installati.
-- Mappa del sistema: `codebase_map_flows` con `brief`, `map`, `about` e `levels` propone e verifica nodi con un nome, flussi e livelli; formato in `daodan/references/system-map.md`, agente `system-mapper`.
-- Esploratore: `daodan visual export <run>` pubblica la vista di un run e `visual.py serve <export>` la apre su `127.0.0.1`, con viste Logica e Fisica, flussi e tipi di nodo; comandi in `skills/map/references/standalone.md`.
+The marketplace is named `daodan` and lists the plugin as `codebase-map`. The entry is the skill:
 
-[Pipeline contract](../../docs/specs/pipeline-contract.md) · [Piano](../../docs/plans/refactoring.md) · [Riferimento del plugin](../../docs/plugins/codebase-map.md)
+```
+/codebase-map:map <request>
+```
+
+Loading the skill starts no analysis: it first reads the map evidence a project already has.
+
+## What it contains
+
+| Part | Where | What it is |
+|---|---|---|
+| Skill `map` | `skills/map/` | The method: `SKILL.md` and the units of `references/`, each loaded by who needs it |
+| Entry modes | `references/entry-analyze.md`, `references/entry-team-analyze.md` | Analyze: one isolated analyst. Team: workers for each partition of a large repository |
+| Roles | `roles/` | Seven: `map-analyst`, three partition workers, `partition-synthesizer`, `semantic-interconnect-mapper`, `system-mapper` |
+| Contract | `contracts/context.toml` | The four records of bounded context that the plugin exports |
+| Policy | `policies/write-confinement.toml` | A writer of the map creates files only in its run folder and in the card store |
+| Hook | `hooks/hooks.json` | PostToolUse, after Edit, Write, NotebookEdit and Bash: `daodan mcp --hook` brings the working run to the current source |
+
+## What you get
+
+A run under `.daodan/map/` in the project: the snapshot of files and symbols, the derived stores beside it (calls,
+modules, lexical index) and, after an analysis, the phase reports from `01-structure.md` to `07-final-report.md`.
+The agent queries it through the tools of the MCP server (search, outline, graph, verified source, modules, flows,
+impact of an edit): see the [MCP tools reference](../../docs/reference/mcp-tools.md).
+
+## Limits
+
+- Static analysis does not prove behaviour at run time. Only the calls that the dynamic step observes in Daodan's
+  container are proven, and only those
+  ([step 7](../../docs/architecture/steps/07-run-and-observe.md)).
+- Local embeddings are optional and off: lexical search and the graph are the default path
+  ([ADR](../../docs/adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)).
+- The confinement of writes is held by the prompts and the contracts of the roles, not by a hook
+  ([ADR](../../docs/adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)).
+
+## Read next
+
+- [Plugin reference](../../docs/reference/plugins/codebase-map.md): runs, entry modes, roles, phases, contracts.
+- [Surfaces](../../docs/overview/surfaces.md): the plugin beside the App, the MCP server and the command line.
+- [How Daodan works](../../docs/overview/how-daodan-works.md): the pipeline that builds the map.

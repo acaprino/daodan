@@ -54,6 +54,6 @@ about 4,000 words (4,149 when measured).
 ## Evidence
 
 - [`docs/research/review-security-classes.md`](../research/review-security-classes.md)
-- [`docs/plugins/senior-review-catalogo.md`](../plugins/senior-review-catalogo.md)
+- [`docs/reference/plugins/senior-review-catalog.md`](../reference/plugins/senior-review-catalog.md)
 - [`daodan/review/catalog.toml`](../../daodan/review/catalog.toml)
 - [`docs/backlog.md`](../backlog.md)

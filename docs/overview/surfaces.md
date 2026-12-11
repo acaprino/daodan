@@ -113,7 +113,7 @@ also publishes one resource, `daodan://project/live`, with the latest events of 
 
 The plugins hold skills, roles and hooks, and no Daodan code: they call the installed `daodan` command.
 
-- **`codebase-map`** ([README](../../plugins/codebase-map/README.md), in Italian) declares the MCP server above,
+- **`codebase-map`** ([README](../../plugins/codebase-map/README.md)) declares the MCP server above,
   started in the folder Claude Code is open in, and the skill `/codebase-map:map`. Its PostToolUse hook,
   `daodan mcp --hook`, runs after Edit, Write, NotebookEdit and Bash. It brings the working run to the current
   source, except after an edit of a file outside the published run's perimeter. It does nothing when the project has
