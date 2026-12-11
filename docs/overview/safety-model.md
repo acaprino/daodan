@@ -186,7 +186,7 @@ scripts enter the container as SHA-256-verified files
 ([ADR](../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)).
 
 Not everything is hash-checked. Inside the container, the indexers and tools that `npm` or `uv pip` install
-(`scip-typescript`, `conan`, `poetry`, `tox`) are pinned by version only, `vcpkg` is cloned from its repository, and
+(`scip-typescript`, `conan`, `poetry`, `tox`) are pinned by version only, the `vcpkg` repository is cloned without a pin (its tool binary is hash-checked), and
 `passt` comes from the distribution's package manager. A project's service images are pulled by the name the project
 gives and pinned by digest after the pull.
 

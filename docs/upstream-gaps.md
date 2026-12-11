@@ -1,88 +1,145 @@
-# Strumenti ufficiali: buchi a monte e cosa ne fa Daodan
+# Official tools: upstream gaps and what Daodan does
 
-Due note del 16 novembre 2026 su occorrenze che un indicizzatore SCIP non scrive, con lo stato a monte del 9 dicembre e i [testi pronti per contribuire](#contributo). In una Daodan dichiara il buco, nell'altra costruisce l'indicizzatore dal fork del proprietario che porta la correzione. Dal 9 dicembre il registro ha anche una riga per Noir, lo scanner di rotte, che non è un indicizzatore SCIP ma è uno strumento ufficiale con un difetto misurato. Le versioni in uso sono in [`codebase-map-linguaggi.md`](plugins/codebase-map-linguaggi.md).
+Daodan takes each fact from the official tool of the analysed technology, at a pinned version and hash. This page is the
+register of the places where such a tool has a measured defect: Daodan either builds the tool from the owner's fork that
+carries the fix, or declares the gap, or sets a parameter for a range of versions. The versions in use are in
+[`codebase-map-linguaggi.md`](plugins/codebase-map-linguaggi.md).
 
-## Registro dei fork e dei buchi
+## Register of forks and gaps
 
-Una riga per ogni differenza fra lo strumento ufficiale e quello che Daodan usa. Si ricontrolla a ogni rilascio dello strumento e comunque una volta al mese; chi controlla aggiorna la data.
+One row for each difference between the official tool and what Daodan runs. Every row is checked again at each release
+of the tool and at least once a month; whoever checks updates the date.
 
-| Strumento | Che cosa manca | Che cosa fa Daodan | A monte | Ultimo controllo | Si toglie quando |
+| Tool | What is missing | What Daodan does | Upstream | Last checked | Removed when |
 | --- | --- | --- | --- | --- | --- |
-| Specfy stack-analyser | Le dipendenze dichiarate non coprono gli import delle librerie GUI Python, fra cui Tkinter della libreria standard | Il fork legge gli import dall’albero sintattico e indica file e riga. Verificato su IDLE, CustomTkinter e Fluent-M3U8 | [Release del fork 1.27.6-daodan.10](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.10) | 11 dicembre 2026 | Un rilascio a monte riconosce questi import anche senza manifest e ne indica la posizione |
-| [scip-clang v0.4.1](#scip-clang) | I simboli dichiarati in un blocco `extern "C"` | Buco dichiarato (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita, assente da v0.4.3 | Un rilascio contiene la #548 |
-| scip-clang v0.4.1 | Il genere dei simboli: `SymbolInformation.kind` è sempre 0 | Buco aggirato: il genere si legge dal suffisso del descrittore SCIP (`code_graph.node_kind`) e un tipo definito solo in file C è un valore (`classify` in `daodan/core/indexers/clang.py`, `T2.B.20`). Un `typedef` C++ usato in un cast resta chiamabile | Nessuna issue e nessuna PR (ricerche «kind SymbolInformation», «symbol kind», «UnspecifiedKind»); nostra issue non ancora aperta | 9 dicembre 2026: su `main` né `indexer/Indexer.cc` né `SymbolFormatter.cc` scrivono il `kind`; l'ultimo rilascio è v0.4.3 | Un rilascio scrive il `kind`: si legge quello |
-| [scip-dotnet 0.2.16](#scip-dotnet) | I nomi con argomenti di tipo | Fork del proprietario: ramo `daodan-0.2.16` di `acaprino/scip-dotnet`, commit `35d118a0e6d3` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo: aperta, nostro commento del 9 dicembre | 9 dicembre 2026: non unita, nessuna revisione; su `main` mancano `VisitGenericName` e `CandidateSymbols` | Un rilascio contiene la #138 e la #140 |
-| [scip-dotnet 0.2.16](#scip-dotnet) | I gruppi di metodi passati come `Delegate` | Lo stesso commit del fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) del proprietario, dal ramo `method-group-candidate` di `acaprino/scip-dotnet`, aperta il 9 dicembre | 9 dicembre 2026: aperta, nessuna revisione | Come sopra |
-| [Noir 1.5.0](#noir) | Il prefisso di un router di Express montato con `app.use("/api", apiRouter)`, quando le rotte le registra una funzione di un altro file che riceve il router come argomento: 312 rotte di `anything-llm` senza `/api` | Niente: la rotta resta con il percorso di Noir. Nessuna patch e nessuna lacuna nel prodotto (il perché è nella nota) | Nessuna issue nostra. Su `main`, dopo v1.5.0, correzioni vicine non rilasciate (fra le altre PR [#3587](https://github.com/owasp-noir/noir/pull/3587) e [#3612](https://github.com/owasp-noir/noir/pull/3612)): non provato se coprono questo caso | 9 dicembre 2026: v1.5.0 (2 novembre) è l'ultimo rilascio | Un rilascio di Noir dà il prefisso su `anything-llm`; se dopo quel rilascio manca ancora, si apre la issue a monte |
-| Renovate 44.239.1 | Il pnpm di un `pnpm-lock.yaml` senza `packageManager`: l'estrazione (`--dry-run=extract`) ricava dal formato del lockfile il vincolo di npm e di Yarn (`extractedConstraints`, `extract/post/locked-versions.ts`), quello di pnpm solo quando Renovate riscrive un lockfile (`getConstraintFromLockFile`, `extract/pnpm.ts`) | Tabella scritta a mano, una riga (`PNPM_LOCKS` in `daodan/core/preparation/`: formato 6 → pnpm 8, default di corepack per quel restore); misura in `benchmarks/pnpm-version` | Nessuna issue nostra, e le esistenti non sono state cercate: da proporre che l'estrazione riporti `extractedConstraints.pnpm` | 9 dicembre 2026: letto il sorgente al tag 44.239.1 | L'estrazione di un rilascio riporta il vincolo di pnpm dal lockfile: Daodan lo legge da lì e toglie `PNPM_LOCKS` |
-| Next.js < 16.5.0 | Il numero dei processi della build segue `os.cpus()`, le CPU della macchina, e non quelle date al passo (`experimental.cpus` in `dist/server/config-shared.js`): 19 processi in 10 GB per il sito di chakra-ui, chiusi dal kernel | Regola per versione dell'esperto Node (`VERSION_RULES` in `daodan/core/preparation/node.py`): per un modulo con `next` in quell'intervallo il passo imposta `CIRCLE_NODE_TOTAL` alle CPU date più una, la variabile che lo stesso file legge prima di `os.cpus()` | Corretto a monte: dalla 16.5.0 Next.js conta `os.availableParallelism()`. Nessuna issue nostra | 11 dicembre 2026: letti i pacchetti pubblicati 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 e 16.5.1 (`availableParallelism`) | Mai: l'intervallo è chiuso e vale per i progetti fermi a quelle versioni. Si ricontrolla che una major nuova non torni a `os.cpus()` |
+| Specfy stack-analyser | Declared dependencies do not cover the imports of Python GUI libraries, among them Tkinter of the standard library | Runs the owner's fork (`VERSION`, `URL`, `SHA256` in `daodan/core/stack_analyser.py`), which reads imports from the syntax tree and gives file and line. Checked on IDLE, CustomTkinter and Fluent-M3U8 | [Fork release 1.27.6-daodan.10](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.10) | 11 December 2026 | An upstream release recognizes these imports without a manifest and gives their position |
+| [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
+| scip-clang v0.4.1 | The kind of a symbol: `SymbolInformation.kind` is always 0 | Worked around: the kind is read from the suffix of the SCIP descriptor (`code_graph.node_kind`), and a type defined only in C files is a value (`classify` in `daodan/core/indexers/clang.py`). A C++ `typedef` used in a cast stays callable | No issue and no PR found (searches "kind SymbolInformation", "symbol kind", "UnspecifiedKind"); no issue of ours opened | 9 December 2026: on `main` neither `indexer/Indexer.cc` nor `SymbolFormatter.cc` writes the `kind`; the latest release is v0.4.3 | A release writes the `kind`: Daodan reads that |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Names with type arguments | The owner's fork: branch `daodan-0.2.16` of `acaprino/scip-dotnet`, commit `35d118a0e6d3` (`COMMIT` in `daodan/core/indexers/csharp.py`) | PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) by a third party, open, with a comment of ours | 9 December 2026: not merged, no review; `main` lacks `VisitGenericName` and `CandidateSymbols` | A release contains #138 and #140 |
+| [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 9 December 2026: open, no review | As above |
+| [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
+| Renovate 44.239.1 | The pnpm of a `pnpm-lock.yaml` without `packageManager`: the extraction (`--dry-run=extract`) derives the npm and Yarn constraints from the lockfile format (`extractedConstraints`, `extract/post/locked-versions.ts`), and the pnpm one only when Renovate rewrites a lockfile (`getConstraintFromLockFile`, `extract/pnpm.ts`) | A hand-written table of one row (`PNPM_LOCKS` in `daodan/core/preparation/node.py`: lockfile format 6 gives pnpm 8); measured in [`benchmarks/pnpm-version`](../benchmarks/pnpm-version/README.md) ([ADR](adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)) | No issue of ours, and existing ones were not searched; to propose: the extraction reports `extractedConstraints.pnpm` | 9 December 2026: source read at tag 44.239.1 | The extraction of a release reports the pnpm constraint from the lockfile: Daodan reads it there and removes `PNPM_LOCKS` |
+| Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 
-**Come si controlla.** Si legge lo stato delle PR e le note dell'ultimo rilascio. Per sapere se una correzione è nel codice senza fidarsi delle note: per scip-clang `LinkageSpecDecl` non è più nell'elenco dei casi non trattati di `indexer/SymbolFormatter.cc`; per scip-dotnet `ScipDotnet/ScipCSharpSyntaxWalker.cs` ha `VisitGenericName` e legge `CandidateSymbols`. Per Noir si rifà la corsa di `anything-llm` (sotto) con il rilascio nuovo e si contano le rotte che cominciano con `/api`.
+**How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
+is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
+in `indexer/SymbolFormatter.cc`; for scip-dotnet, `ScipDotnet/ScipCSharpSyntaxWalker.cs` has `VisitGenericName` and
+reads `CandidateSymbols`. For Noir, run the `anything-llm` measurement again with the new release and count the routes
+that start with `/api`.
 
-**Come si passa al rilascio ufficiale.** scip-clang: si porta la versione in `clang.py` al rilascio con la correzione e si toglie `EXTERN_C` con il suo test. scip-dotnet: si portano `VERSION`, `COMMIT` e l'indirizzo e l'hash di `SOURCE` in `csharp.py` al rilascio ufficiale (`sourcegraph/scip-dotnet`), e il ramo del fork si cancella; se il rilascio contiene una sola delle due correzioni, il fork riparte da quel rilascio con l'altra sola. In entrambi i casi la prova è la misura su Modal che sta in questa nota (tinyxml2, eShop): gli stessi numeri senza la correzione nostra.
+**How Daodan moves to the official release.** scip-clang: raise `VERSION` in `clang.py` to the release with the fix and
+remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the address and hash of `SOURCE` in
+`csharp.py` to the official release (`sourcegraph/scip-dotnet`) and delete the fork's branch; if the release holds only
+one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
+measurement on Modal named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix.
 
-## Regole per versione: come si mantengono
+## Version rules: how they are maintained
 
-Quando nasce un esperto o un launcher, o cambia lo strumento che lancia, prima di tutto si misura nel Kiri reale che cosa lo strumento vede: le CPU date al passo o quelle della macchina, la memoria del container o quella della macchina. La prova per Python e Node è `test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set` (`tests/test_codebase_map_dynamic_app.py`), e i numeri stanno in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md) («Che cosa vede ogni strumento»). Il risultato si scrive nel file dell'esperto; uno strumento che conta la macchina riceve il suo parametro con una regola per versione, o una riga del registro come buco.
+A specialist (a module of `daodan/core/preparation/`) or a launcher runs a tool inside a container. When one is created,
+or the tool it runs changes, the first step is to measure in the real container what the tool sees: the CPUs given to
+the step or those of the machine, the memory of the container or that of the machine. The test for Python and Node is
+`test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set` (`tests/test_codebase_map_dynamic_app.py`),
+and the numbers are in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md). The result is written in
+the specialist's file; a tool that counts the machine gets its parameter through a version rule, or a row of the
+register as a gap.
 
-Una regola per versione di un esperto (`VERSION_RULES` nello specialista, AGENTS.md «Regole per versione degli esperti») ha una riga nel registro sopra. Quando esce un rilascio dello strumento, e comunque una volta al mese:
+A version rule is a row of `VERSION_RULES` in the specialist: `(package, range, variable, value)`. A module whose
+package is in the range runs with the variable set. Each rule has a row in the register above. At each release of the
+tool, and at least once a month:
 
-1. Si leggono le note del rilascio e, nel pacchetto pubblicato, il file che la riga nomina: il comportamento è quello della riga o è cambiato?
-2. Se un rilascio lo corregge, l'intervallo della regola si chiude a quel rilascio (`<16.5.0`); se una versione nuova ci ricade, si aggiunge una riga con il suo intervallo.
-3. Se il parametro che la regola imposta cambia nome o significato in un intervallo, la riga si divide: mai un parametro che la versione non legge.
-4. Si rifà la misura che il benchmark della riga dichiara, su Modal, e si scrive il risultato lì.
-5. Si aggiorna la data di «Ultimo controllo». Una regola si toglie solo quando il registro lo dice.
+1. Read the release notes and, in the published package, the file the row names: is the behaviour still the row's?
+2. If a release fixes it, close the rule's range at that release (`<16.5.0`); if a new version falls back, add a row
+   with its own range.
+3. If the parameter the rule sets changes name or meaning within a range, split the row: never a parameter the version
+   does not read.
+4. Run again, on Modal, the measurement the row's benchmark declares, and write the result there.
+5. Update the "Last checked" date. A rule is removed only when the register says so.
 
 <a id="scip-clang"></a>
 
-## scip-clang: i nomi dichiarati in `extern "C"`
+## scip-clang: names declared in `extern "C"`
 
-**Verifica delle fonti:** 16 novembre 2026, scip-clang v0.4.1; occorrenze misurate su Modal (`tests/modal_pytest.py`).
+**Measurement:** 16 November 2026, scip-clang v0.4.1; occurrences measured on Modal (`tests/modal_pytest.py`).
 
-- In C++ scip-clang v0.4.1 non scrive occorrenze per ciò che è dichiarato in un blocco `extern "C"`: le funzioni della libreria C (`printf`, `fopen`, `strlen`: glibc le dichiara in `__BEGIN_DECLS`) e il C del progetto. `SymbolFormatter::getContextSymbol` non tratta `LinkageSpecDecl` ("Pending: LinkageSpecDecl") e restituisce `nullopt`. Su tinyxml2 sono 91 chiamate.
-- Upstream: issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), correzione nella PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) (aperta). Il cambiamento è di quattro righe: un `LinkageSpecDecl` è un contesto trasparente.
-- Daodan non compila una scip-clang con la patch, perché costerebbe troppo a ogni utente: l'LLVM 21.1.8 di Bazel pesa 2,02 GB e servono circa 20 GB di disco e da 40 a 70 minuti su 8 core. Il buco resta dichiarato (`daodan/core/indexers/clang.py`, `EXTERN_C`). Quando esce un rilascio con #548, va adottato quello.
-- Ricontrollato il 9 dicembre 2026. La issue #544 (10 settembre) è aperta e non ha commenti di persone; la PR #548 (12 ottobre, di un terzo, un commit) è aperta, senza revisioni né revisori. Su `main` al commit `f348afe` (7 dicembre) `getContextSymbol` elenca ancora `LinkageSpecDecl` fra i casi non trattati, e il ramo della PR si fonde in `main` senza conflitti (`git merge-tree`, nessuna build). L'ultimo rilascio è v0.4.3 (24 novembre), e le sue note non nominano la correzione. Niente da adottare. I manutentori uniscono altre PR in queste settimane (l'ultima il 7 dicembre).
+- In C++, scip-clang v0.4.1 writes no occurrence for what is declared in an `extern "C"` block: the functions of the C
+  library (`printf`, `fopen`, `strlen`: glibc declares them in `__BEGIN_DECLS`) and the project's own C.
+  `SymbolFormatter::getContextSymbol` does not handle `LinkageSpecDecl` ("Pending: LinkageSpecDecl") and returns
+  `nullopt`. On tinyxml2 these are 91 calls.
+- Upstream: issue [#544](https://github.com/sourcegraph/scip-clang/issues/544), fixed by PR
+  [#548](https://github.com/sourcegraph/scip-clang/pull/548) (open), a change of four lines: a `LinkageSpecDecl` is a
+  transparent context.
+- Daodan does not build a patched scip-clang, and the gap stays declared (`EXTERN_C` in
+  `daodan/core/indexers/clang.py`): see the
+  [ADR](adr/2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md).
+- Checked on 9 December 2026: the issue and the PR are open, the PR has no review, and its branch merges into `main`
+  without conflicts. On `main`, `getContextSymbol` lists `LinkageSpecDecl` among the unhandled cases. The latest
+  release is v0.4.3, and its notes do not name the fix.
 
 <a id="scip-dotnet"></a>
 
-## scip-dotnet: i nomi con argomenti di tipo e i gruppi di metodi
+## scip-dotnet: names with type arguments and method groups
 
-**Verifica delle fonti:** 16 novembre 2026. scip-dotnet 0.2.16 (tag `v0.2.16`, commit `fadd98aeb`) e il ramo `main`, dove `ScipCSharpSyntaxWalker.cs` è identico; Roslyn 5.3.0, quella di scip-dotnet 0.2.16. Le risposte di Roslyn e le occorrenze sono misurate su Modal (`tests/modal_pytest.py`), eShop al commit `913acea`. Nessuna issue di scip-dotnet tratta i due casi (ricerca del 16 novembre: "generic", "GenericName", "method group", "CandidateSymbols"). Il 9 dicembre 2026 la pagina dei rilasci di scip-dotnet su GitHub mostra come ultimo la v0.2.14, e nessuna nota di rilascio tocca i due casi; su `main` al commit `70ef63e` (30 novembre) la patch di Daodan si applica senza modifiche (`git apply --check`) e Roslyn è la 5.6.0, su cui i due casi non sono rimisurati.
+**Measurement:** 16 November 2026, scip-dotnet 0.2.16 (tag `v0.2.16`) with Roslyn 5.3.0; Roslyn's answers and the
+occurrences measured on Modal (`tests/modal_pytest.py`) on eShop at commit `913acea`.
 
-**A monte, dal 28 novembre:** la PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) di un terzo (aperta, un commit, nessuna revisione) aggiunge `VisitGenericName` e riporta un metodo costruito o ridotto alla sua definizione (`ReducedFrom`, `OriginalDefinition`). Copre il primo caso e un difetto che la patch di Daodan non tocca: `MethodDisambiguator` confronta il simbolo con i membri del suo tipo, un metodo costruito non ne eguaglia nessuno, e la chiamata riceve il simbolo del primo overload. Non legge i candidati: i gruppi di metodi passati come `Delegate` restano senza occorrenza.
+- `ScipCSharpSyntaxWalker` writes an occurrence for each `IdentifierNameSyntax` and reads only
+  `GetSymbolInfo(node).Symbol`. Two cases get no occurrence: names with type arguments (`GenericNameSyntax`:
+  `new List<Order>()`, `AddSingleton<A, B>()`), and method groups converted to `System.Delegate`
+  (`app.MapGet("/items", GetItems)`), where Roslyn gives no symbol and the method as the only candidate.
+- On eShop, the C# references that resolve go from 84.7% to 92.1% with the fix: of the 966 names with type arguments
+  without an occurrence 55 remain, and of the other 997 names 911 remain.
+- Daodan builds scip-dotnet from the source of the owner's fork: see [The fix in the fork](#the-fix-in-the-fork) and
+  the [ADR](adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md).
+- Upstream, PR [#138](https://github.com/sourcegraph/scip-dotnet/pull/138) adds `VisitGenericName` and brings a
+  constructed or reduced method back to its definition (`ReducedFrom`, `OriginalDefinition`). It covers the first case,
+  and a defect the fork does not touch: `MethodDisambiguator` compares the symbol with the members of its type, a
+  constructed method equals none, and the call receives the symbol of the first overload. It does not read the
+  candidates: method groups passed as `Delegate` stay without an occurrence, which PR
+  [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) covers.
+- Checked on 9 December 2026: no scip-dotnet issue treats the two cases, and no release note touches them. On `main`
+  the fork's change applies unmodified, and Roslyn is 5.6.0, on which the two cases are not measured.
 
-### In breve
+### The fix in the fork
 
-- `ScipCSharpSyntaxWalker` scrive un'occorrenza per ogni `IdentifierNameSyntax` e legge solo `GetSymbolInfo(node).Symbol`. Restano senza occorrenza i nomi con argomenti di tipo (`GenericNameSyntax`: `new List<Order>()`, `AddSingleton<A, B>()`) e i gruppi di metodi convertiti in `System.Delegate` (`app.MapGet("/items", GetItems)`), dove Roslyn non dà un simbolo ma il metodo come unico candidato.
-- Su eShop i riferimenti di C# con risposta passano dall'84,7% al 92,1%: dei 966 nomi con argomenti di tipo senza occorrenza ne restano 55, degli altri 997 ne restano 911.
-- Daodan costruisce scip-dotnet dal sorgente del fork del proprietario, che è il rilascio più la correzione (ramo `daodan-0.2.16` di `acaprino/scip-dotnet`, `daodan/core/indexers/csharp.py`), finché scip-dotnet non la integra. I testi per contribuire a monte sono [qui sotto](#contributo).
+The fix is one changed file (`ScipDotnet/ScipCSharpSyntaxWalker.cs`) holding both cases, at commit `35d118a0e6d3` of
+branch `daodan-0.2.16` of `acaprino/scip-dotnet`, on top of the commit of release 0.2.16. Upstream it corresponds to PR
+#138 plus PR #140. `csharp.py` takes the archive of that commit, pinned by sha256 (`COMMIT`, `SOURCE`); the branch stays
+as long as Daodan uses it.
 
 <a id="noir"></a>
 
-## Noir: il prefisso di montaggio di Express
+## Noir: the Express mount prefix
 
-**Misura:** 9 dicembre 2026, Noir 1.5.0 nel container di Daodan su Modal, `anything-llm` al commit `593c0943` (`benchmarks/route-sources/README.md`, dati in `results/express.json`; la corsa si rifà dal commit `c2b1c175`).
+**Measurement:** 9 December 2026, Noir 1.5.0 in Daodan's container on Modal, `anything-llm` at commit `593c0943`.
 
-- `server/index.js` crea `apiRouter`, lo monta con `app.use("/api", apiRouter)` e lo passa a una funzione per file (`systemEndpoints(apiRouter)`, e le altre). In `server/endpoints/system.js` la funzione è `function systemEndpoints(app)`, esportata per nome (`module.exports = { systemEndpoints }`), e registra le rotte sul parametro: `app.get("/ping", …)`.
-- Noir 1.5.0 trova queste rotte e Daodan le lega alla stessa funzione che dava il lettore degli alberi, ma il percorso è senza `/api` su 312 rotte. Non è misurato se questo impedisce di unire la rotta alla chiamata del client che usa il percorso vero.
-- Visto su un solo progetto. Su Hono (`documenso`) la stessa misura non dice quale dei due percorsi sia giusto per Noir.
-- A monte, letto il 9 dicembre: l'ultimo rilascio è v1.5.0 (2 novembre). Dopo quella data `main` ha più correzioni sui prefissi di Express, fra cui «carry a mount prefix through an aggregator factory that hands on the router» (PR #3587, issue #3575) e «mark unread router mount prefixes as unresolved» (PR #3612). La prima segue un router passato a una funzione; dal codice letto pare risolvere solo l'export predefinito, e qui l'export è per nome. Nessuna prova fatta con un Noir costruito da `main`.
-- Nessuna patch locale: Noir è un binario di Crystal scaricato dal rilascio, e una patch chiederebbe di compilarlo per ogni utente, a un costo non misurato; il caso è di un solo progetto («niente overfitting»). Nessuna lacuna nel prodotto: l'uscita di 1.5.0 non distingue un prefisso perso da un percorso senza prefisso. Con la PR #3612 un rilascio futuro potrebbe marcarlo, e allora Daodan lo legge.
+- `server/index.js` creates `apiRouter`, mounts it with `app.use("/api", apiRouter)` and passes it to one function per
+  file (`systemEndpoints(apiRouter)` and the others). In `server/endpoints/system.js` the function is
+  `function systemEndpoints(app)`, exported by name (`module.exports = { systemEndpoints }`), and registers the routes
+  on its parameter: `app.get("/ping", …)`.
+- Noir 1.5.0 finds these routes and Daodan binds each to its function, but the path lacks `/api` on 312 routes. It is
+  not measured whether this prevents joining the route to a client call that uses the served path.
+- Seen on one project. On Hono (`documenso`) the same measurement does not say which of the two paths is right.
+- Upstream `main` has unreleased fixes for Express prefixes after v1.5.0, among them "carry a mount prefix through an
+  aggregator factory that hands on the router" (PR #3587, issue #3575) and "mark unread router mount prefixes as
+  unresolved" (PR #3612). The first follows a router passed to a function; as read in the code it seems to resolve only
+  the default export, and here the export is by name. Not tested with a Noir built from `main`.
+- Why there is no patch and no gap: the
+  [ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md).
 
 <a id="contributo"></a>
 
-### Contribuire a monte
+## Upstream contributions
 
-Stato al 9 dicembre 2026: il proprietario ha pubblicato i commenti 1 e 3; la PR del punto 2 è pronta sul ramo `method-group-candidate` del fork `acaprino/scip-dotnet` e la apre il proprietario, perché la sessione che l'ha preparata non può scrivere sui repository di `sourcegraph`. Una PR con soli nomi generici duplicherebbe la #138: il contributo utile è sostenerla con la misura e proporre la parte che le manca.
+The texts of the contributions that support the rows above. A pull request with generic names alone would duplicate
+#138: the contribution supports it with the measurement and proposes the part it lacks.
 
-**1. Commento sulla PR [sourcegraph/scip-dotnet#138](https://github.com/sourcegraph/scip-dotnet/pull/138)**
+**1. Comment on PR [sourcegraph/scip-dotnet#138](https://github.com/sourcegraph/scip-dotnet/pull/138)**
 
 > We run scip-dotnet 0.2.16 with a local patch that adds the same `VisitGenericName`, so here is a measurement in support of this PR. On dotnet/eShop (commit 913acea), 966 names written with type arguments have no occurrence with 0.2.16 (`new List<Order>()`, `services.AddSingleton<IFoo, Foo>()`, `typeof(Handler<,>)`); with the override, plus a single-candidate fallback, 911 of them get one. With the whole patch, C# references that resolve go from 84.7% to 92.1% on that repository.
 >
 > One case this PR does not cover: a method group converted to `System.Delegate` (`app.MapGet("/items", GetItems)`) has no `SymbolInfo.Symbol`, only the method as its single candidate. I am opening a small separate PR for it; the same helper would serve `VisitGenericName` for a generic method group.
 
-**2. PR su `sourcegraph/scip-dotnet`: i gruppi di metodi**
+**2. PR [sourcegraph/scip-dotnet#140](https://github.com/sourcegraph/scip-dotnet/pull/140): method groups**
 
 Title: `Index method groups converted to System.Delegate`
 
@@ -145,12 +202,11 @@ Title: `Index method groups converted to System.Delegate`
  }
 ```
 
-Provato nella CI del fork, non su questa macchina. Gli output attesi di `Expressions.cs` sono rigenerati per net8.0, net9.0 e net10.0: il gruppo di metodi riceve il riferimento a `Main/Expressions#MethodGroupTarget().`. Il controllo del formato passa. Resta rosso un solo test, `Snapshot("snapshots/input/syntax")` su `Packages.cs` e `Packages.vb` (mancano i riferimenti a DiffPlex), e fallisce allo stesso modo sul `main` non modificato (`70ef63e`), su tre sistemi e tre framework: è un guasto già a monte, non della correzione.
+The expected outputs of `Expressions.cs` are regenerated for net8.0, net9.0 and net10.0: the method group receives the
+reference to `Main/Expressions#MethodGroupTarget().`. One snapshot test, `Snapshot("snapshots/input/syntax")` on
+`Packages.cs` and `Packages.vb` (the references to DiffPlex are missing), fails in the same way on the unmodified
+upstream `main`: it is not caused by the fix.
 
-**3. Commento sulla PR [sourcegraph/scip-clang#548](https://github.com/sourcegraph/scip-clang/pull/548)** (o sulla issue #544)
+**3. Comment on PR [sourcegraph/scip-clang#548](https://github.com/sourcegraph/scip-clang/pull/548)**
 
 > We hit #544 in a downstream tool that indexes C++ with scip-clang: on leethomason/tinyxml2, 91 call sites of functions declared inside `extern "C"` get no occurrence with v0.4.1 (the C library functions that glibc declares in `__BEGIN_DECLS`: `printf`, `fopen`, `strlen`). On `main` at f348afe (2026-12-07) `getContextSymbol` still lists `LinkageSpecDecl` among the unhandled contexts, and this branch still merges into `main` without conflicts. Is anything blocking a review?
-
-### La correzione nel fork
-
-La correzione con cui Daodan costruisce scip-dotnet sta nel fork del proprietario, non in una patch dentro Daodan (regola del proprietario, 10 dicembre 2026, `AGENTS.md`): ramo `daodan-0.2.16` di `acaprino/scip-dotnet`, commit `35d118a0e6d3` sopra il commit del rilascio 0.2.16 (`fadd98aeb`), un solo file cambiato (`ScipDotnet/ScipCSharpSyntaxWalker.cs`), i due casi insieme. A monte corrisponde alla PR #138 più la PR del punto 2. `csharp.py` prende l'archivio di quel commit, fissato per sha256 (`COMMIT`, `SOURCE`): il ramo resta finché Daodan lo usa.

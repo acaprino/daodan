@@ -1,215 +1,261 @@
 # Cross-cutting · AI touchpoints
 
-> **Role:** Complete inventory of every place a language model, embedding model, or MCP/plugin AI assistant enters Daodan's analysis, its provenance and guards, and where the code departs from the pipeline contract.  
-> **Contract:** [pipeline contract](../../specs/pipeline-contract.md) · **Decision:** [Call every model through Mukade CLI and discover harnesses with Vago CLI](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) · **Glossary:** [`glossary.md`](../../concepts/glossary.md) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Secrets & Masking](secrets-and-masking.md) · [Container & Egress](container-and-egress.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
+> **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
+> [code gathers, the model judges, a person confirms](../../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md),
+> [no edge from a model](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) ·
+> **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
+> [`daodan.ui`](../../../daodan/ui/README.md) · [Glossary](../../concepts/glossary.md)
 
 ## Responsibility
 
-A model runs inside the eight pipeline steps only where configured by the user (the UI model in Step 4 `find_modules` and the `commands` task in Step 7 `run_and_observe`); elsewhere model output enters as shipped registry data or through post-pipeline/interface workflows driven by the App's engine or an external assistant.
+This page is the single inventory of every place where a model is called or where a model's output enters the map.
+A **model** here is a language model (remote or local), the local embedding model, or an AI assistant that reaches
+Daodan over MCP or a plugin. Parsers, compilers, build tools and call-resolution analyzers are not models; "build
+model" and "evidence model" are data models.
 
-Commands proposed by a model stay `proposto` and run only when explicitly picked by a person, but several other model outputs reach the map, project file, or reports without model provenance: links from model rules (emitted `confirmed`), entry kinds in path cards and flows, system-map names (stored `accepted`), Meta-Code card purposes, registry types and categories, UI model targets and `uses` edges, proposed modules in `.daodan` (`dedotto`/`analysis`), learned review facts, and `covered` coverage cells.
+It also owns the engine adapters: the one code path through which Daodan itself calls a language model.
 
-Here **model** means a language model (local or remote), an embedding model, or an AI assistant connected via MCP or a plugin skill. Parsers, compilers, build tools, Noir, and SCIP are not models, nor is "model" in "build model" or "evidence model".
+## Contract
 
-## Shared transport and guard baseline
+- **Default off.** With no engine configured, Daodan sends no text to any model. `OPENAI_API_KEY` alone selects no
+  engine (`engines.setting`: `engine` stays `None`).
+- **One transport.** Every language-model call of Daodan's own code runs through the Mukade command line
+  (`engines.MukadeRemote`, `engines.MukadeHarness`, `daodan/ui/llama.py`). Only `app.py`, `ui_context.py` and
+  `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`.
+- **Masked input.** Every prompt Daodan's code sends, and every MCP result, passes Secretlint fail-closed. The
+  exceptions are listed in [Secretlint boundary](secrets-and-masking.md#secretlint-boundary).
+- **Checked output.** A model's answer is validated before it is stored: a JSON Schema, then a check against the
+  project. What fails is dropped with a gap.
+- **Proposals only.** A command from a model is `proposto` (proposed): `dynamic.preselected` never picks it, and it
+  runs only when a person does. A module proposal stays `proposed` and `inferred`.
+- **Limits.** One task lasts at most `engines.SECONDS = 900` s; `remote` makes at most `engines.TURNS = 24` tool
+  rounds; an engine probe lasts 120 s.
 
-Rules shared across model touchpoints (exceptions are noted on individual touchpoints):
+### Contract departures
 
-- **Default off:** with no engine configured (`engines.setting`, `delegated_tasks.engine_of`, `ui_runtime.configured`), Daodan sends no text to any model. `OPENAI_API_KEY` alone selects nothing. Once an App engine is configured, `App._follow` automatically runs `link()` and `map()` after every fresh pass; once a task engine is configured, the `commands` task runs on every analysis.
-- **Engine adapters (`daodan/core/engines.py`):** every LLM call in Daodan (App, delegated tasks `commands` and `runnable`, and Step 4 UI detection) runs exclusively through **Mukade CLI** (`MukadeRemote` for `remote` endpoints — OpenAI Chat/Responses, Anthropic, Ollama, vLLM, `llama-server` — and `MukadeHarness` for `claude_code`, `codex`, `opencode`, `pi`, `hermes`, `deepseek_harness`, `antigravity`), with **Vago CLI** discovering local installations and `mukade models` listing models. Daodan holds no adapter per vendor and no HTTP chat client, and `pyproject.toml` lists no LLM SDK ([ADR](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). Details in [Engine adapters](#engine-adapters).
-- **Outbound network:** model endpoints are outside Daodan's container egress proxy (`network_guard.validate_url(allow_http=True, allow_local=True)` accepts any `http(s)` host; a key reaches only the Mukade child's environment, named by `--key-env`). Where local harness CLIs or an external MCP host forward text is outside Daodan's control.
-- **Secret masking:** every prompt and tool answer sent by Daodan's own code (`llm_orchestrator.mask_prompt`, `App._tools`, `delegated_tasks._masked`, `ui_context._EngineUIModel`), every MCP result/error (`mcp_server._invoke`), persisted context packets (`context_packet.persist_packet`), and `source_reader` CLI output pass through Secretlint `14.0.1` fail-closed. Full rules, unmasked channels (`embedding_worker`, explorer routes, direct plugin reads), and open holes live in [Secrets & Masking](secrets-and-masking.md).
-- **Default limits:** `engines.TURNS = 24` tool rounds (`--max-tool-rounds`, `MukadeRemote` only), `engines.SECONDS = 900`; 120 s for `/api/app/probe`.
+Where the code departs from the [pipeline contract](../../specs/pipeline-contract.md), the concept pages or an ADR:
 
-## Touchpoint summary
+- **A model's output decides the status of an edge** in two cases, stated in
+  [Where model output decides an edge](#where-model-output-decides-an-edge). The second departs from the
+  [decision](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md) that a model
+  never writes an edge.
+- **Route union.** The contract takes [connection points](../../concepts/flows-and-links.md) from tools alone, and the
+  module docstring of `daodan/core/pipeline/__init__.py` says the routes are counted "with no rule of the model";
+  the code does [otherwise](#recorded-link-rules-in-the-route-union).
+- **Lost provenance.** `project_rows.from_envelope` writes every entity as `declared` or `analysis`, so `proposed` and
+  `ui` nodes become `analysis` in `.daodan`. `flow_paths._inventory` drops `source: modello` from a classified entry.
+  `registry_build.apply_additions` does not copy `by`, so a built registry entry does not say a model wrote its
+  type. System-map records, flow cards and Meta-Code cards have no author field.
+- **Scope of the `commands` task.** `commands.ASKED` is starts and tests only; `_module` gives no module edges; the
+  file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
+- **Preselection over MCP.** An assistant may pass `run_commands='preselected'`; "ask the person first" is only in the
+  tool's description.
+- **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
+  (`_runtime_engine`).
+- **Silent empty answer.** A UI model answer with no valid target and no `ui_model_error` gap is stored as `ran` with
+  no targets (`daodan.ui.detect`).
 
-| Touchpoint | Stage | Model | Produces | Marked as | On by default |
+## Mechanics
+
+### Engine adapters
+
+`daodan/core/engines.py` gives one call: `engine.run(task, say, cancelled)` returns `{state, text, session, cause}`,
+`state` one of `done`, `failed`, `cancelled`. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`,
+`schema`, `schema_name`. `engines.configured` builds the engine of a setting and refuses a setting that names none.
+
+- **Role boundary.** A *harness* is a local coding-agent command line (`MUKADE_HARNESSES`: `claude_code`, `codex`,
+  `opencode`, `pi`, `hermes`, `deepseek_harness`, `antigravity`). Vago lists the harness installations of the machine
+  (`vago list --json`, schema `vago.installations/1`); Daodan calls no other Vago command. Mukade lists models
+  (`mukade models --json`) and runs every prompt (`mukade ask --json`, schema `mukade.ask/1`). Daodan masks the text,
+  builds the command line, offers its own MCP server and keeps the setting and the key.
+- **Binary resolution** (`tool_executable`). In order: an absolute `DAODAN_VAGO` or `DAODAN_MUKADE` (a relative value
+  resolves nothing); an absolute `DAODAN_TOOLS_DIR`; `<python folder>/../tools` when Python runs isolated (`-I`); the
+  absolute entries of `PATH`. The working folder is never searched. A missing binary is a failure
+  (`mukade is not installed`), with no fallback.
+- **Process.** The prompt goes to Mukade on standard input and the answer is read whole at the end
+  (`_run_tool_json`). Each process starts in an empty temporary folder, with temporary `MUKADE_DATA_DIR` and
+  `MUKADE_INTENT_DIR` unless both are absolute already. A timeout or a cancellation ends the process tree
+  (`_stop_process`).
+- **`remote`** (`MukadeRemote`, `DECODES = True`). An HTTP endpoint given as `base_url`, `protocol` (`openai-chat`,
+  `openai-responses`, `anthropic`) and `model`, or a named Mukade endpoint profile (`endpoint`), which excludes
+  `base_url` and a key. It runs `mukade ask remote - --json --ephemeral --timeout`, with `--no-tools` when the task has
+  no MCP server, `--schema` for a task's JSON Schema and `--mcp <file> --max-tool-rounds` for an MCP server. The key
+  is set only in the child's environment (`DAODAN_MUKADE_API_KEY`) and named with `--key-env`. `base_url` may be any
+  `http(s)` host, local ones included (`network_guard.validate_url`): model endpoints are outside the container's
+  egress proxy. A task with no MCP server is retried once after a timeout when it sets `retry_on_timeout` or
+  `retry_on_transient`, and with the second also after a transport error or HTTP 408, 409, 429 or 5xx
+  (`_remote_retry_cause`); a second failure of that kind marks the outcome `unreachable`.
+- **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
+  with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
+  `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
+  folder, never the project. Without tools, `claude_code`, `opencode` and `pi` get `--no-tools` and `codex` a
+  read-only sandbox with its shell tools disabled; the other three fail every task. With Daodan's MCP server,
+  `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools, `codex` the server and
+  its enabled tools as configuration overrides; every other harness fails the task. A harness reads the answer's
+  schema in its instruction (`delegated_tasks.instruction`).
+- **Tool allowlist.** Daodan's MCP server is started with `-I` (or `-P` when the App is not isolated) and
+  `--allow-tools` naming only the task's tools (`_allowed`, `_mcp_entry`); the server registers no other tool
+  (`mcp_server.create_server`). `remote` refuses a tool list for a server that is not Daodan's.
+- **Settings.** A setting is `{engine, endpoint, base_url, model, protocol, effort, harness_exe, harness_root,
+  harness_target, api_key}`. Each part comes from the first source that has it: `DAODAN_ENGINE` and
+  `DAODAN_API_ENDPOINT`/`_BASE_URL`/`_MODEL`/`_PROTOCOL`/`_KEY`, the saved setting, `OPENAI_API_KEY` for the origin
+  `https://api.openai.com` alone (`general_key`), the defaults. `engines.kept` writes all but the key to
+  `settings.sqlite` in the App's work folder and the key to the system keyring (`daodan`/`openai-api-key`);
+  `engines.described` shows the key only as `set` or `missing`. `App.configure` forgets the stored key when the
+  origin of `base_url` changes. A delegated task reads its own setting from `DAODAN_TASK_<NAME>` or `DAODAN_TASK`
+  ([`delegated_tasks` README](../../../daodan/core/delegated_tasks/README.md#engines-and-settings)).
+- **Engine screen of the App** (`viewer/app/engine-form.tsx`, `engine.ts`). `GET /api/app/engine/harnesses` returns
+  Vago's installations, cached until `?refresh=1`; one is `selectable` when it is not bundled, has an executable, has
+  status `ok`, `shadowed` or `running`, and is a harness Mukade runs. `POST /api/app/engine/models` lists Mukade's
+  models for the draft setting, `POST /api/app/engine` saves it, and `POST /api/app/probe` tries it without keeping it:
+  `engines.probe` asks for a random word with no tools and reports `tools: false` for a harness other than
+  `claude_code` and `codex`.
+- **Desktop packaging.** The release workflow runs `.github/scripts/bundle-tools.mjs`. It takes the latest release of
+  `acaprino/vago` and `acaprino/mukade` (a pre-release or a draft stops the build), downloads the `*-windows-x64.zip`
+  asset, compares its SHA-256 with the digest GitHub gives, copies `vago.exe`, `mukade.exe` and their licences into
+  `tools/`, refuses `vago-ui.exe` and `mukade-ui.exe`, runs each copy's `--identity`, and writes
+  `tools/PROVENANCE.json`. `tests/test_daodan_desktop.py` checks the folder against that file. The window
+  (`apps/desktop/src-tauri/src/life.rs`) starts the server with `DAODAN_TOOLS_DIR`, `MUKADE_DATA_DIR` and
+  `MUKADE_INTENT_DIR` set.
+
+### Inventory
+
+For each touchpoint: where it is, what goes in, what comes out, how it is checked, and what happens with no engine.
+
+| Touchpoint | Where | Goes in | Comes out | Checked by | With no engine |
 |---|---|---|---|---|---|
-| [Registry types, names and sites](#registry-types-names-and-sites-written-by-a-model) | Shipped data (`recognize_stack`) | Unnamed, offline | `type`, `name`, `kind`, `site` of registry entries | `by: model` in additions only; `registry`, `inferred` in map | Yes (shipped) |
-| [Registry categories](#registry-categories-proposed-by-a-model) | Shipped data (`recognize_stack`, `find_modules`) | Unnamed, offline | `category` of 245 registry entries | `by: catalog`, indistinguishable from curated | Yes (shipped) |
-| [UI detection model](#ui-detection-model) | `find_modules` | Any Mukade engine (`DAODAN_UI_ENGINE`, `DAODAN_UI_MODEL_URL`, or managed `llama-server` via `mukade ask remote`) | `ui.json` targets, proposed starts, UI nodes, `no_ui` folders | Starts `proposto`; nodes `ui`, `inferred`; `contains`/`on` `inferred`; `uses` `confirmed` | No |
-| [Module proposals](#module-proposals) | MCP → `find_modules` | MCP client's model | Proposed modules in `modules.json` | `proposed`, `inferred`; `dedotto`, `analysis` in `.daodan` | No |
-| [Engine adapters](#engine-adapters) | Shared service | `MukadeRemote` (`remote`), `MukadeHarness` (`claude_code`, `codex`, …) | Answers to callers | Caller decides (`engine` adapter name in task records) | No |
-| [Command discovery task](#command-discovery-task) | `run_and_observe` | Configured engine | `commands-box.json` (task version 6): start/test commands | `by: assistant`, `proposto` | No |
-| [Commands an assistant sets](#commands-an-assistant-sets-over-mcp) | MCP → `run_and_observe` | Person's assistant | Command row in `.daodan` / `commands.HELD` | `stated_by: assistant`, `proposto` | Tool always available |
-| [Preselection asked by an assistant](#preselection-asked-by-an-assistant) | MCP → `run_and_observe` | Person's assistant | Choice to run `preselected` slots | Not recorded | No (`none`) |
-| [Recorded link rules in route union](#recorded-link-rules-in-the-route-union) | `assemble_graph` | Writer of `flow-rules.json` | Route counts, `routes-not-joined`, verdict | Not marked on counts/gap | When file exists |
-| [Link rules](#link-rules-written-by-a-model) | After pipeline (`flows.py`) | App engine or MCP assistant | `flow-rules.json`, store/route/action links | Origin `dedotto`, status `confirmed` | Auto with App engine |
-| [Entry-shape classifications](#entry-shape-classifications) | After pipeline (`flows.py`, `entries.py`) | App engine or MCP assistant | Entries, flows, path cards | `source: modello`, lost in cards/flows | Auto with App engine |
-| [Event-path decisions](#event-path-decisions) | After pipeline (`flow_paths.py`) | App engine or MCP assistant | Traced flows, dispositions (`entry-reviews.sqlite`) | No author | Auto with App engine |
-| [System map](#system-map) | After pipeline (`system_map.py`) | App engine, MCP assistant, `system-mapper` | `system-map.json` | Status recomputed on load; no author | Auto with App engine |
-| [Flow cards](#flow-cards) | After pipeline (`MapService.flows`) | MCP client or App engine (`remote`, `claude_code`, `codex`) | `flow-cards.json` | "your card"; no author | No |
-| [Meta-Code cards](#meta-code-cards) | After pipeline (`snapshot.py meta-upsert`) | Person's assistant (plugin) | `cards.sqlite`, symbol descriptions | Freshness only | No |
-| [Embedding ranking](#embedding-ranking) | After pipeline (`retrieval.py`) | EmbeddingGemma2 (local CPU ONNX) | Dense ranks and retrieval leads | Provenance `embedding` | No |
-| [Free questions in the App](#free-questions-in-the-app) | App | App engine | In-memory answer text (tools may write) | Question state | No |
-| [MCP read tools](#mcp-read-tools) | MCP | MCP client | Masked project text and persisted context packets | `masked_secrets` or `withheld` | No |
-| [Analysis runs of `codebase-map`](#analysis-runs-of-the-codebase-map-plugin) | `codebase-map` plugin | Person's assistant and sub-agents | Phase Markdown documents | Delivery status (`produced`/`inherited`/`skipped`) | No |
-| [Explorer requests and findings](#explorer-requests-and-findings) | Map page and MCP | Person's assistant | Findings in explorer panel | Panel only | No |
-| [Tasks outside the pipeline](#delegated-tasks-outside-the-pipeline) | CLI, `visual.py`, benchmarks | Configured engine | `runnable-box.json` (`runnable.VERSION`, read by `visual.py`), `module_commands` (v6) | Adapter name | No |
-| [Learned review facts](#senior-review-learned-facts) | `senior-review` plugin | Host assistant and workers | Ledger rows, learned facts declining later findings | `verdict_source` stored, not checked | No |
-| [Rigor and reviewer roster](#senior-review-rigor-and-roster) | `senior-review` plugin | Host assistant | Rigor, reviewer `selection` | `selection` only | No |
-| [Coverage account](#senior-review-coverage-account) | `senior-review` plugin | Isolated worker self-report | `COVERAGE.json` (`covered`/`open`) | Not marked as self-reported | No |
-| [Direct reads by workers](#direct-reads-by-review-and-map-workers) | `senior-review` & `codebase-map` | Host assistant and workers | Project text sent to host model | Not applicable | Guard only in review |
+| Registry records written by a model | shipped `daodan/data/registry-additions.json`, records `by: model` | nothing of the project | `type`, `name`, `kind`, `site` of registry entries (`registry_build.apply_additions`) | `registry_build.check` (shape only) | always present: shipped data |
+| Engine probe | `App.probe` → `engines.probe` | a fixed sentence with a random word, nothing of the project | `{engine, reachable, tools, detail}`, not kept | the word is in the answer | refused: no engine to try |
+| [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
+| Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
+| [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
+| `runnable` task | `daodan delegate runnable` only | masked module rows | `runnable-box.json`, read by `visual.py` | schema, then `runnable.check` | stub record, same gap |
+| Command set by an assistant | MCP `codebase_map_set_command` → `commands.set(…, "assistant")` | nothing sent by Daodan | a `proposto` command | `commands.entry` | tool stays available |
+| Preselection asked by an assistant | MCP `codebase_map_create_run`, `codebase_map_index` with `run_commands='preselected'` | nothing | the preselected commands run in the container | `dynamic.preselected` skips `proposto` | default `none` |
+| [Link rules](#link-rules-and-entry-shapes) | `App.link`, or MCP `codebase_map_flows(rules=…)` | masked prompt `LINKS`, masked tool results | `flow-rules.json` | `flows.validate_rules` | `no_engine`; nothing written |
+| [Recorded rules in the route union](#recorded-link-rules-in-the-route-union) | `assemble_graph` → `AssembleGraph.routes` | no model runs | route counts, gap `routes-not-joined` | `flows.load_rules` | applies when the file exists |
+| Entry-shape classification | `App.map` or MCP `codebase_map_flows(shape_answers=…)` | masked closed question | `ingresso` rules with `source: modello` | `flow_questions.answered`, `validate_rules` | not asked |
+| Event-path decisions | `App.map` or MCP `codebase_map_flows(trace_decision=…)` → `flow_paths.record` | masked numbered steps | flows in `system-map.json`, dispositions in `entry-reviews.sqlite` | `flow_paths._chain`, `_correct` | not asked |
+| System map | `App.map` or MCP `codebase_map_flows(map=…)` → `system_map` | masked brief (`system_brief.py`) | `system-map.json` (`daodan/system-map/v1`) | `system_map.validate`; refused records are reported | `no_engine`; nothing written |
+| Flow cards | MCP `codebase_map_flows(card=…)` | masked flow | `flow-cards.json` | `flows.check_card`: every line cites a step | nothing written |
+| Meta-Code cards | `daodan snapshot meta-upsert`, driven by the `codebase-map` plugin | what the assistant read | rows of `cards.sqlite` | `card_store.validate_card` (8 KiB a card) | nothing written |
+| [Embedding ranking](#embedding-ranking) | `retrieval.search` with an embedding result | query and documents, unmasked, local | dense ranks fused with BM25 | pinned model digests | lexical ranking only |
+| Free question in the App | `App.ask` | masked question, masked tool results | answer text in memory | none: it is not a fact | refused before anything starts |
+| MCP read tools | `daodan mcp`, `daodan://project/live` | nothing sent by Daodan | masked project text | `mcp_server._invoke` | not applicable: the client's model |
+| `codebase-map` analysis run | plugin skill and sub-agents | files the host assistant reads itself | phase documents under the run folder | delivery checks of `snapshot.py`; never the graph | not applicable |
+| Explorer requests and findings | map page, MCP `codebase_map_ui_requests`, `codebase_map_ui_done` | the person's request (at most 200 open) | findings shown in the page, no graph write | closed kinds and scopes, link check on result paths | not applicable |
+| <a id="senior-review-plugin"></a>`senior-review` | plugin skills with `review_guard`, `review_experience`, `review_roster`, `composition` | files the host assistant reads, flagged ones blocked | ledger rows, roster, `COVERAGE.json`, report | see [Review](review.md) | not applicable |
 
-## Touchpoints by stage
+Steps [01 · `list_files`](../steps/01-list-files.md), [02 · `read_code`](../steps/02-read-code.md),
+[03 · `recognize_stack`](../steps/03-recognize-stack.md), [05 · `find_entry_points`](../steps/05-find-entry-points.md)
+and [06 · `link_calls`](../steps/06-link-calls.md) call no model. Step 3 reads the shipped registry.
+`secret_mask` is rule-based. `comment_rewriter.py`, `rewrite_comments.py`, `doc_review.py`, `semantic_map.py` and the
+`review_*.py` modules import no engine: the assistant that drives them is the model.
 
-### Shipped data
+### UI detection model
 
-#### Registry types, names and sites written by a model
-- **Where & model:** Shipped offline JSON in `daodan/data/registry-additions.json` (`"by": "model"`, no model name/pin/date/prompt recorded). Read by [03 · `recognize_stack`](../steps/03-recognize-stack.md) (`stack_recognition.found`), [04 · `find_modules`](../steps/04-find-modules.md) (`technologies.ensure`), and `visual.py`; no project text leaves the machine.
-- **Produces & marks:** `registry_build.apply_additions` copies `type`, `name`, `kind`, and `site` into `service-registry.json` (`sync_additions` sorts `(id, by)`, so a `model` record overrides a `catalog` type). `registry_build.build` drops `by`, emitting `from: ['additions', ...]`; stack records say `source: "registry"` and `visual.py` emits provenance `registry`, status `inferred`.
-- **Guards & provenance:** `registry_build.check` validates schema, closed enums, and no `signs`/`wrong_signs`/`hosts` (recognition stays with `stack-analyser`), never checking correctness or reading `by`. Tested by `test_the_built_file_is_what_its_additions_make_of_it`.
-- **Contract gap:** the map model ([technologies as nodes](../../concepts/map-model.md)) gives model provenance to framework/library/tool types only; code also takes service types, names, kinds, and sites from `by: model` records and drops the mark in built registry and map.
+`ui_context.ensure` builds a context packet from the snapshot and runs `daodan.ui.detect`. An engine is used when one
+of three is set (`_runtime_engine`): `DAODAN_UI_ENGINE` (any engine setting as JSON), `DAODAN_UI_MODEL_URL` (a
+loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file the person supplies
+(`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256). With none, the record is a stub
+([decision](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
 
-#### Registry categories proposed by a model
-- **Where & model:** Shipped offline data: `daodan/data/REGISTRY-NOTICES.md` notes that a model proposed the `category` of 245 `project` entries (inputs and list of the 245 not recorded). Read by `stack_recognition.found`/`tools`, `premap._chosen`, `technologies.py`, `visual.py`, `app_view.py`, and `project_rows.py`.
-- **Produces & marks:** `registry_build.apply_additions` overwrites the rule-type category (`CATEGORY_OF_TYPE`), driving `support`, build-tool gating (`tools`), module splits, node species (`external:` vs `technology:`), and UI tiles. Stored with `by: catalog`, indistinguishable from hand-curated records; nodes carry `registry`/`inferred`.
-- **Contract gap:** attributes model-proposed categories to the catalogue, departing from the rule on [provenance and status](../../concepts/modules.md).
+- **In:** `compact_prompt(packet)`, masked by `llm_orchestrator.mask_prompt`; the task carries no tools.
+- **Out:** `ui.json` with `state` `ran` or `stub`. A target that ran gives proposed starts (`by: assistant`,
+  `proposto`, `proposed_by: daodan.ui`; `ui_context.proposed_starts`) and the nodes described
+  [below](#where-model-output-decides-an-edge).
+- **Standalone:** `daodan ui detect` calls `LlamaServerModel`, which runs `mukade ask remote --schema --no-tools`
+  itself, refuses a non-loopback endpoint unless `allow_remote`, and does not mask.
 
-### Step 4 · `find_modules`
+### Command discovery task
 
-#### UI detection model
-- **Where & model:** `FindModules.run` → `ui_context.ensure` → `ui.json` (`daodan/ui/v1`), read by [07 · `run_and_observe`](../steps/07-run-and-observe.md) (`dynamic.app`), `pipeline/plan.py`, and `visual._ui_nodes`; also standalone `daodan ui detect` ([`daodan/ui/README.md`](../../../daodan/ui/README.md)). Accepts `DAODAN_UI_ENGINE` (any Mukade engine JSON), loopback `DAODAN_UI_MODEL_URL` (Ollama / `llama-server`), or managed `llama-server` (`LLAMA_RELEASE = "b12924"`, CPU, user-supplied GGUF). Every inference call runs through **Mukade CLI** (`mukade ask remote --schema` or `MukadeHarness`); only `/health` uses HTTP directly. With none of the three configured the record is a stub with a declared gap ([ADR](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
-- **Receives & network:** `ui_context._EngineUIModel` passes `packet.compact_prompt` (≤ 20,000 chars) through **Secretlint fail-closed** (`llm_orchestrator.mask_prompt`) before invoking Mukade CLI in an empty temporary folder; `daodan/ui/llama.py` (`LlamaServerModel`) also invokes `mukade ask remote --schema` with `--key-env` (never passing keys in argv or direct HTTP chat requests).
-- **Produces & marks:** when `state == "ran"`, produces proposed starts (`by: assistant`, `proposto`, `proposed_by: daodan.ui`), target surfaces overriding registry (`dynamic.app.surfaces`), `ui_execution_deferred:<surface>` gaps, `dispositivo`/`applicazione`/`schermata` nodes (`provenance: ui`, `inferred`; mapped to `analysis` in `project_rows.from_envelope`), and `no_ui` filtering in `dynamic.app.plan` and `pipeline/plan.py`.
-- **Guards & gaps:** strict JSON Schema (`--schema`) + `validate.check_command` (shell safety & grounding) + SHA-256 binary/GGUF verification + `_sanitized_env` + Secretlint fail-closed. Known gaps: `visual._ui_nodes` emits the application's `uses` relation to its module as `confirmed`, while the application and device nodes and their `contains`/`on` relations are `inferred`; malformed/empty response without `ui_model_error` still writes `state == "ran"` with empty targets, silently dropping starts as `no_ui` with no gap.
+`RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
+fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
+`VERSION = 6`). Its input, calls, output and checks are specified in
+[`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
-#### Module proposals
-- **Where & model:** written via MCP `codebase_map_modules(proposals=...)` (`MapService.modules`) or `daodan modules propose`, stored in `proposals.json` (`daodan/module-proposals/v1`) and merged in `modules.ensure_structure` / `sync_with_premap` (`module_records.load_ledger`). Reachable by MCP clients and by the App engines that reach Daodan's MCP server (`remote`, `claude_code`, `codex`; `engines._allowed` lets `codebase_map_modules` through by name, `proposals` included; the other harnesses fail a task that carries Daodan's MCP tools).
-- **Receives & produces:** Daodan sends nothing itself; `modules.brief` provides module summaries and symbol names (masked over MCP/App, unmasked on CLI). Proposals become `provenance: proposed`, `status: inferred` (or `incomplete` with `member_missing`/`evidence_missing`), superseded by `codebase-modules.json` (`proposal_superseded`).
-- **Guards & gaps:** `module_records.validate_modules` (closed fields, 1–500 members, resolved against snapshot; never promoted to `confirmed`). Known gap: `project_rows.from_envelope` writes `proposed` as `analysis` and `dedotto`, losing model provenance in `.daodan`.
+- **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
+  numbered file text, masked by `delegated_tasks._masked`.
+- **Out:** `commands-box.json` (`daodan/box/v1`), `state` `ran`, `stub` or `failed`.
+- **Checked:** `delegated_tasks.well_formed` (JSON Schema, item by item), then `commands.check` against the project.
+- **Enters the plan** through `commands.merged`: `by: assistant`, grade `proposto`,
+  `proposed_by: daodan.box.commands`.
 
-### Shared service
+The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
+`runnable`, `description`). In `daodan/` only the command line asks it (`daodan delegate runnable <manifest>`, which
+calls `runnable.ensure`); no pipeline step does. `visual.py` overlays a record that ran and reports an unreadable or
+incompatible file as a gap. `module_commands.py` is a variant of command discovery that only
+`benchmarks/box-context` and tests call; it is not in `delegated_tasks.TASKS`.
 
-#### Engine adapters
-- **Where & model:** `daodan/core/engines.py`, `llm_orchestrator.py`, `app.py`, `delegated_tasks/__init__.py`, `ui_context.py`. Invoked by App (`App._engage`, `/api/app/probe`), delegated tasks (`delegated_tasks.run`, `daodan delegate`), and Step 4 UI detection (`ui_context.ensure`). Configured via App engine screen (`/api/app/engine`, saved to `settings.sqlite` + OS keyring `daodan/openai-api-key`), `DAODAN_ENGINE` / `DAODAN_API_*`, `DAODAN_TASK_<NAME>` / `DAODAN_TASK`, or `DAODAN_UI_ENGINE` / `DAODAN_UI_MODEL_URL`.
-- **Role boundary:** a *harness* is a local coding-agent command line (`MUKADE_HARNESSES`: `claude_code`, `codex`, `opencode`, `pi`, `hermes`, `deepseek_harness`, `antigravity`). **Vago CLI** lists the harness installations of the machine (`vago list --json`, schema `vago.installations/1`); Daodan only reads that list and calls no other Vago command. **Mukade CLI** lists the usable models (`mukade models ... --json`, `mukade.models/1`) and runs every prompt (`mukade ask ... --json`, `mukade.ask/1`), against a harness or an HTTP endpoint. Daodan masks the text, builds the command line, gives its own MCP server and keeps the setting and the key. Outside both tools: the local embedding model ([Embedding ranking](#embedding-ranking)) and assistants that call Daodan over MCP or a plugin. Reasons: [ADR](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md).
-- **Binary resolution (`engines.tool_executable`):** `vago` and `mukade` resolve, in order, from an absolute override (`DAODAN_VAGO`, `DAODAN_MUKADE`; a relative value resolves nothing), from the bundled tools folder (an absolute `DAODAN_TOOLS_DIR`, then `<python folder>/../tools` when Python runs isolated with `-I`), then from the absolute entries of `PATH`. The working folder and relative `PATH` entries are never searched. A missing binary is an explicit failure (`vago is not installed`, `mukade is not installed`), with no fallback.
-- **One contract:** `engine.run(task, say, cancelled)` returns `{state, text, session, cause}` with `state` one of `done`, `failed`, `cancelled`. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`, `schema`, `schema_name`. `engines.configured` builds the engine of a setting and refuses a setting that names none. The prompt goes to Mukade on standard input; the answer is read whole at the end of the call (`_run_tool_json`), nothing is streamed. Every Vago and Mukade process starts in an empty temporary folder and, unless `MUKADE_DATA_DIR` and `MUKADE_INTENT_DIR` are absolute paths already, with temporary ones. A timeout or a cancellation ends the process tree (`_stop_process`).
-- **`remote` (`MukadeRemote`, `DECODES = True`):** an HTTP endpoint given as `base_url`, `protocol` (`openai-chat`, `openai-responses`, `anthropic`) and `model`, or a named Mukade endpoint profile (`endpoint`), which excludes `base_url` and a key. Runs `mukade ask remote - --json --ephemeral --timeout`, with `--no-tools` when the task has no MCP server, `--schema`/`--schema-name` for a task's JSON Schema, and `--mcp <file>` with `--max-tool-rounds` for Daodan's MCP server. The key is set only in the child's environment as `DAODAN_MUKADE_API_KEY` and named with `--key-env`. A task that asks for it (`retry_on_transient`, `retry_on_timeout`) and has no MCP server is retried once.
-- **Local harness (`MukadeHarness`, `DECODES = False`):** runs `mukade ask <harness> - --json --timeout --cwd <folder>`, with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`, `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`) for an installation Vago found. `--cwd` is the `engine` folder of the App's work folder for an App task and a temporary folder for a delegated task, never the project. Without tools, `claude_code`, `opencode` and `pi` get `--no-tools` and `codex` a read-only sandbox with its shell tools disabled; `hermes`, `deepseek_harness` and `antigravity` fail every task (`does not support disabling native tools yet`). With Daodan's MCP server, `claude_code` gets a strict MCP configuration, the allowed tool names and no native tools, `codex` the server and its enabled tools as configuration overrides; every other harness fails the task. A harness is given a task's JSON Schema in the instruction (`delegated_tasks.instruction`).
-- **Tool allowlist:** Daodan's MCP server starts with `-I` (or `-P` when the App is not isolated) and `--allow-tools` naming only the task's tools (`engines._allowed`, `_mcp_entry`), which the server enforces (`mcp_server.py`); a Daodan MCP entry with no tool named is dropped. `remote` refuses a tool list for an MCP server that is not Daodan's.
-- **Settings:** a setting is `{engine, endpoint, base_url, model, protocol, effort, harness_exe, harness_root, harness_target, api_key}`; each part comes from the first source that has it: `DAODAN_ENGINE` and `DAODAN_API_ENDPOINT`/`_BASE_URL`/`_MODEL`/`_PROTOCOL`/`_KEY`, then the saved setting, then `OPENAI_API_KEY` for the origin `https://api.openai.com` alone, then the defaults (`engines.setting`, `general_key`). `engines.kept` writes all but the key to `settings.sqlite` in the work folder and the key to the OS keyring; `engines.described` shows the key only as `set` or `missing`. `App._chosen`/`App.configure` drop the stored key when the origin of `base_url` changes. A task setting is a JSON object with `engine` and the same fields, its key read from the variable `api_key_env` names (`delegated_tasks.engine_of`); `DAODAN_BOX_<NAME>` and `DAODAN_BOX` are read as `DAODAN_TASK_<NAME>` and `DAODAN_TASK`.
-- **Engine screen of the App (`viewer/app/engine-form.tsx`, `engine.ts`):** `GET /api/app/engine/harnesses` returns Vago's installations (cached until `?refresh=1`), each with `target`, `harness`, `name`, `kind`, `status`, `version`, `executable`, `home` and `selectable` (not bundled, has an executable, status `ok`, `shadowed` or `running`, a harness Mukade runs). `POST /api/app/engine/models` returns Mukade's models for the draft setting, `POST /api/app/engine` saves it and `POST /api/app/probe` tries it without keeping it. The form asks the engine first; for a harness the installation (among the selectable ones, or the system default), the model (from Mukade's list or typed) and the effort the model declares; for `remote` the protocol, the address, the model, the effort and the key. `engines.probe` asks for a random word without tools, with a 120 s limit, and reports `tools: false` for a harness other than `claude_code` and `codex`.
-- **Desktop packaging:** the `desktop` job of `.github/workflows/release.yml` runs `.github/scripts/bundle-tools.mjs`, which takes the latest release of `acaprino/vago` and `acaprino/mukade` (a pre-release or a draft stops the build), downloads its `*-windows-x64.zip`, compares its SHA-256 with the digest GitHub gives for the asset when there is one, and copies only `vago.exe`, `mukade.exe` and their licences into `tools/` of the portable zip. It runs `vago --identity`, `vago list claude_code --json`, `mukade --identity`, `mukade ask --help` and `mukade models --help` on the copies, refuses `vago-ui.exe` and `mukade-ui.exe`, and writes `tools/PROVENANCE.json` (repository, tag, version, publication time, asset and its SHA-256, binary and its SHA-256, licence). The version is the latest production release at build time, recorded there and not fixed in the repository. `tests/test_daodan_desktop.py` checks the staged folder against `PROVENANCE.json`. The window (`apps/desktop/src-tauri/src/life.rs`) starts the server with `DAODAN_TOOLS_DIR` set to the `tools` folder beside `Daodan.exe` and Mukade's data folders under its own data folder. The wheel carries neither tool.
+### Link rules and entry shapes
 
-### Step 7 · `run_and_observe`
+After a pass ends `fresh`, `App._follow` calls `App.link` and then `App.map`. `link` asks the engine only when the run
+has no recorded rules. The engine reads the project through six tools of Daodan's MCP server (`App._tools`:
+`codebase_map_modules`, `_stack`, `_search`, `_graph`, `_read`, `_flows`) and records rules with `codebase_map_flows`.
+`flows.validate_rules` enforces the closed rule format; a refusal goes back to the model
+(`llm_orchestrator.capture_refusals`). The limit of three correction rounds (`ROUNDS`) is stated in the prompt only.
+`App.map` asks one closed question per engine turn (`flow_questions.Review`): entry shapes, then event paths, then
+the system map. A shape answer is bound to the SHA-256 of the question it answers, and conflicting classifications
+of one shape are refused. Only `remote`, `claude_code` and `codex` can reach the MCP server.
 
-#### Command discovery task
-- **Where & model:** `RunAndObserve.run` calls `discover_commands` (`delegated_tasks/commands.py`, `NAME = "commands"`, `VERSION = 6`) before `dynamic.run` on every pass regardless of `run_commands`; also `daodan delegate commands`. Full input/output contract in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md#il-compito-commands).
-- Each unit supplies its identity, root, manifest, tools and up to 8 `ENTRY`, 20 `FOUND`, 20 `CALL` and 20 `GUI_IMPORT` entries. A `GUI_IMPORT` gives the technology ID, matched import, project-relative file and source line (`stack_recognition.imports`: the source signs of the technologies the registry puts on `desktop`, alone or among other surfaces). The file index includes the sources, in the import's language, of units with desktop toolkit evidence alongside manifests, CI files and documentation. The delegate can select files within the 24,000-character source budget per unit. Secretlint masks the prompt before each call.
-- Daodan stores the result in `commands-box.json` (`daodan/box/v1`, task version 6). Validated proposals enter the planner with `grade: proposto` and `proposed_by: daodan.box.commands`. A delegate explanation for a missing start is in `output.gaps`. Validation and engine failures are recorded in the top-level `gaps` array. A read-only call is retried once after a timeout, a transport error or HTTP 408, 409, 429 or 5xx (`engines._remote_retry_cause`); when the retry fails the same way, the provider is down (`unreachable`): `delegated_tasks.run` sends no further call of the task and keeps one `box_engine_failed` gap with the remedy to retry later.
-- **Guards & gaps:** `Draft202012Validator` schema check + `delegated_tasks.commands.check` (valid argv, root, port, `has`, a piece of the cited line copied as it is, within 3 lines of `declared_in`; `rests_on`/`why` for proposals) + `proposto` never preselected (`dynamic.preselected` / `dynamic.app.chosen` skip it; runs only under `run_commands=chosen` matching argv). Known gaps: `check` does not compare argv against `has`, and skips `has` when `declared_in` matches a pre-map place or `CALL` (`trusted`); once merged, declared vs. proposed commands both read as `proposto` and lose `source`; `ASKED` requests only starts/tests (not builds/prep/debug), `_module` omits module edges, and file-pick runs only when evidence exceeds 24,000 chars (see [Contract departures](#contract-departures)).
+### Recorded link rules in the route union
 
-#### Commands an assistant sets over MCP
-- **Where & model:** MCP `codebase_map_set_command` (`MapService.set_command`) writes to `.daodan` `commands` table (or in-process `commands.HELD` outside App checkout); read by `pipeline/plan.py` and [07 · `run_and_observe`](../steps/07-run-and-observe.md) via `commands.merged`. Not exposed to App engines (`App._tools` / `engines._allowed` expose 6 tools only).
-- **Produces, marks & guards:** inserts `stated_by: assistant`, grade `proposto`, `author = egress.person()` (local user label, not assistant name); refuses to overwrite a user's command (`commands.set`). Validated by `commands.entry` and `project_schema.sql` CHECK constraints. Runs only after human confirmation (`commands.confirm`) or explicit `App.run` tick matching argv (`dynamic._same`). This matches the assistant's row of the [pipeline contract](../../specs/pipeline-contract.md).
+`AssembleGraph.routes` loads `flow-rules.json` when the file exists (`flows.load_rules`) and passes its rules to
+`flows.cached_links` together with the tool routes. No model runs in the step. The rules change the counts `{offered,
+called, linked, observed}`, the gap `routes-not-joined` and `flow-links.json`, and nothing in those outputs says that
+rules took part.
 
-#### Preselection asked by an assistant
-- **Where & model:** MCP `codebase_map_create_run` and `codebase_map_index` accept `run_commands='preselected'` (default `'none'`; `'chosen'` belongs to the App).
-- **Produces & gaps:** runs `dynamic.preselected` (which excludes `proposto`) inside Daodan's container without recording who requested it in `state.json`. Known gap: the human-confirmation requirement ("ask the person first") exists only as prose in tool docstrings and `plugins/codebase-map/skills/map/references/mcp.md`, not in code (the [pipeline contract](../../specs/pipeline-contract.md) gives the request to the person).
+### Where model output decides an edge
 
-### Step 8 · `assemble_graph`
+1. **Link rules.** A model writes `flow-rules.json`; it never writes an edge. `flows.link_facts` applies the rules
+   deterministically and gives each resulting edge the origin `dedotto` (deduced). `visual._link_relations` then
+   emits a route link as `uncertain`, `observed` or `declared` when the edge says so, and as `confirmed` otherwise.
+   A link that exists only because of a model-written rule is therefore `confirmed` with origin `dedotto`, and no
+   person confirmed it.
+2. **UI `uses` edges.** When `ui.json` has `state: ran`, `visual._ui_nodes` creates, for each target that has a
+   surface, a kind and a technology, an `applicazione` node (provenance `ui`, status `inferred`) and a `dispositivo`
+   node for its surface, joined by `contains` and `on` relations with status `inferred`. When a module owns the
+   target's `root` (`_module_for_root`), it also emits `uses` from the application to that module with status
+   `confirmed`. The target and its root are the model's answer.
 
-#### Recorded link rules in the route union
-- **Where:** `AssembleGraph.routes` loads `flow-rules.json` (written earlier by a model via `MapService.flows`) and passes it to `flows.cached_links` whenever present, with no switch to exclude it. No model runs in Step 8.
-- **Produces, marks & gaps:** affects `{offered, called, linked, observed}`, `routes-not-joined`, `assembly` verdict (`ready` vs `partial`), and `flow-links.json`. Neither counts nor gaps indicate model rules participated; rule-deduced edges carry origin `dedotto`, identical to rule-free joins. Validated by `flows.load_rules` + `validate_rules(recorded=True)`. Known gaps: [connection points](../../concepts/flows-and-links.md) come from tools alone in the contract, and the docstring of `pipeline/__init__.py` says the routes are counted "with no rule of the model"; no test covers `AssembleGraph` with recorded `flow-rules.json`.
+### Embedding ranking
 
-### After the pipeline
+`embedding_worker.py` runs EmbeddingGemma 2 (`onnx/model_q4.onnx`, 768 dimensions) on the CPU in a subprocess started
+with `-I -B` and `HF_HUB_OFFLINE=1`, 300 s limit; the model, its data and its tokenizer are pinned by SHA-256
+([decision](../../adr/2026-10-26-use-embeddinggemma-2-q4-as-the-local-embedder.md)). `retrieval.search` fuses its
+ranks with BM25 by reciprocal rank fusion, weights 0.75 and 0.25, `k = 60` (`exact-rrf75-25-k60-v1`). It runs only
+when a caller passes an embedding result (`codebase_map_context(embedding_result=…)`,
+`daodan snapshot search --embedding-result`); the default is lexical
+([decision](../../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)).
+No text leaves the machine and no Secretlint pass runs.
 
-#### Link rules written by a model
-- **Where & model:** `MapService.flows(rules=...)` / `App.link` / `App.map` / MCP assistant (including `system-mapper`), writing `flow-rules.json` (`daodan/flow-rules/v1`: `scrive`, `legge`, `rotta`, `offre`, `attiva`, `ingresso`, plus shape rules). Applied by `flows.cached_links` (`flow-links.json`), read by `visual._flows`, `App._record`, `system_brief`, and Step 8.
-- **Receives & guards:** `llm_orchestrator.LINKS` (run ID, rule format, unit technologies, up to 3 unknown entry shapes) + 6 read/flows tools (all Secretlint-masked); `flows.validate_rules` enforces closed fields/types (`llm_orchestrator.capture_refusals` returns refusals to the model). `ROUNDS = 3` is prompt-only.
-- **Marks & gaps:** rule objects carry no author field (`_FIELDS` forbids it). A link a rule deduces carries origin `dedotto` (`flows.py`). `visual._link_relations` gives a route link the status `uncertain`, `observed` or `declared` when the edge says so and `confirmed` otherwise, and a store read `confirmed` unless the read or its write is uncertain: a link from a model-written rule is `confirmed` with origin `dedotto`, with no human confirmation. `project_rows.from_envelope` keeps the status as the grade and drops `origin` (`RELATION_ATTRS` lacks it), departing from the rules on [provenance and status](../../concepts/modules.md).
+## Gaps
 
-#### Entry-shape classifications
-- **Where & model:** `flows.link_facts` and `entries.py`, driven by `App.link` (`LINKS`), `App.map` (`flow_questions.Review`, one closed JSON question per turn with optional `discovery-budget.json`), or MCP `codebase_map_flows` (`shape_offset`, `shape_answers`, `rules`).
-- **Produces, marks & guards:** appends `{reader, shape, link: ingresso, entry, source: modello}` to `flow-rules.json`; `nessun ingresso` silently drops every occurrence with no gap. Registry rules (`source: registro`) take precedence; `shape_answers` binds to a SHA-256 question ID (`flow_questions.page`/`answered`); conflicting classifications are rejected. Known gap: `flow_paths._inventory` (path cards) and `visual._flows` (envelope flows) drop `source: modello`, losing model provenance.
+| Kind | Cause |
+|---|---|
+| `box_engine_unavailable`, `box_setting_invalid` | no engine is set for a delegated task (the record is a stub); its setting cannot be read |
+| `box_prompt_withheld` | Secretlint could not check the text; the call is not sent |
+| `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task is sent) |
+| `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
+| `box_commands_dropped` | `commands.check` did not find the command in the project |
+| `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
+| `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
+| `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
+| `ui_model_error` | the UI model call failed or its prompt could not be masked |
+| `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |
+| `routes-not-joined`, `routes-unavailable` | HTTP calls no single route answers; the links could not be computed |
 
-#### Event-path decisions
-- **Where & model:** `flow_paths.record` via `App.map` (`flow_questions.Review`), MCP `codebase_map_flows(trace_decision=...)`, or `flows.py paths --decision FILE`. Writes accepted chains into `system-map.json` (`system_map.record`) and `excluded`/`unresolved` dispositions into `entry-reviews.sqlite` (`flow_paths._save_review`).
-- **Guards & gaps:** `flow_paths._chain` verifies directed steps from handler to a certain store `scrive`; `_correct` verifies link and snapshot line quote; `system_map.validate` enforces closed `FLOW_TYPES`. Known gaps: `area` is checked against `[area]` built from the answer itself (any string passes); flow names, data labels, and 1–400 char disposition reasons are unverified; neither flow nor disposition records an author.
+Kinds are defined in the [gap-kind reference](../../reference/gap-kinds.md).
 
-#### System map
-- **Where & model:** `system_map.py` fed by deterministic `system_brief.py` via `MapService.flows` (`brief`, `map`, `about`), driven by `App.map`, MCP assistant, or plugin `system-mapper` role. Writes `system-map.json` (`daodan/system-map/v1`); not included in `daodan/visual@1` or `.daodan`.
-- **Guards & gaps:** `system_map.validate` (closed fields, 8 areas, unique names), arrow verification against proven links or `path:line` cites (`_check_arrow`), `refused_proposals` ledger, declared `codebase-system-map.json` IDs protected (`confirmed` only when declared there). Known gap: no author/provenance field; model names and groupings load as `accepted`, while the [map model](../../concepts/map-model.md) defines the system map as the things under the name a person gives them.
+## Handoffs
 
-#### Flow cards
-- **Where & model:** `MapService.flows(card=...)` over MCP (MCP clients, or App engines `remote`, `claude_code`, `codex` through Daodan's MCP server), writing `flow-cards.json` (`daodan/flow-cards/v1`). Returned under `flow["card"]` and injected by name into the `Cards` section of `system_brief.py` without a freshness filter.
-- **Guards & gaps:** `flows.check_card` validates keys, lengths (name ≤ 200, text ≤ 8,000), `CARD_TYPES`, one flow-edge `file:line` citation per line, and `confinement.reject_link_chain`. Prose is unverified, stored unmasked, and carries no author/provenance; stale cards stay returned with `fresh: false`.
-
-#### Meta-Code cards
-- **Where & model:** written only by `daodan snapshot meta-upsert` (`semantic_store.upsert_meta_cards`, `card_store.write_cards`), dispatched by `codebase-map` plugin `deepen.md` (`map-analyst`, `model: inherit`). Read by `visual._symbols`, `app_view.symbols`, `semantic_map.py`, `context_packet.py`, `edit-impact`, and `meta-query`.
-- **Produces, guards & gaps:** rows in `cards.sqlite` bound to symbol digests (`fresh`, `stale_body`, `stale_interface`, `stale_callee`, `orphan`), validated by `card_store.validate_card` (closed keys, ≤ 8 KiB, batches 1–500, atomic). Never promoted to confirmed facts or edges; `context_packet.py` and `semantic_map.py` skip stale cards. Known gaps: no author column; `visual._symbols` copies even stale card purposes as unmarked `description` (`responsibility` in `app_view`); `snapshot.cmd_edit_impact` prints unmasked source; plugin write confinement is prompt-level (`mechanical_wired = false`).
-
-#### Embedding ranking
-- **Where & model:** `retrieval.search` fuses dense ranks from `daodan embedding_worker` (local CPU ONNX `EmbeddingGemma2` `onnx/model_q4.onnx`, 768 dims, SHA-256 pinned in `embedding_worker.py`, `HF_HUB_OFFLINE=1`) via MCP `codebase_map_context(embedding_result=...)` or `daodan snapshot search --embedding-result` (never `codebase_map_search` or App).
-- **Produces, guards & gaps:** SQLite vector index + `daodan/embedding-result/v1` receipt fused with BM25 via weighted RRF (`0.75` dense / `0.25` BM25, `k = 60`, `exact-rrf75-25-k60-v1`), adding `candidate` leads (`scope_planner`, cap 60 in `context_packet._project`). Isolated subprocess (`-I -B`), 300 s limit, `validate_result` binds query/snapshot/receipt. Known gaps: no Secretlint pass on embedded text; runtime package versions and index provider profile are not checked against Gemma pins; tests use `LocalEncoder` only and no benchmark measures fusion; `scope_planner` merges BM25 and embedding into the same `retrieval lead` label.
-
-### Interfaces
-
-#### Free questions in the App
-- **Where & model:** `App.ask` / `App.answer` (`/api/app/ask`, `/api/app/answer`) using the configured App engine (`remote`, `claude_code`, `codex`; the other harnesses fail a task that carries Daodan's MCP tools).
-- **Behavior & guards:** sends `llm_orchestrator.SYSTEM` + Secretlint-masked question (`mask_prompt`) with 6 masked tools (`codebase_map_read` included). Answer text stays in memory (`App.asked`), never becomes a graph fact, though tool calls can still write validated flow rules, map updates, module proposals and flow cards. One question runs at a time. No test covers `mask_prompt` failure without Secretlint.
-
-#### MCP read tools
-- **Where & model:** `daodan mcp --project <dir>`, `.mcp.json`, and App engines (`App.mcp`). Exposes deterministic read-only tools (`codebase_map_read`, `_search`, `_outline`, `_edit_impact`, `_context`, `_artifact`, `_status`, etc.) and `daodan://project/live` (`mcp_server.py`, `mcp_service.py`).
-- **Guards & gaps:** `mcp_server._invoke` masks every result, error, and live resource fail-closed via `secret_mask.tool_result` (neutralizing `secretlint-disable`); `context_packet.persist_packet` and `source_reader.main` apply the same fail-closed gate. Remaining unchecked paths (`codebase_map_ui` live routes, `flows.Source.lines`, `code_graph.Index`, `codebase_map_ui_done`) are tracked in [Secrets & Masking](secrets-and-masking.md#secretlint-boundary-models-mcp-cli-and-plugins).
-
-#### Analysis runs of the `codebase-map` plugin
-- **Where & model:** `plugins/codebase-map/skills/map/SKILL.md` with host assistant and `model: inherit` sub-agents writing phase documents (`01-structure.md`–`07-final-report.md`, `08-interconnect-map.md`, `knowledge/`, `partitions/`) under `.daodan/map/runs/<run>/`, gated by `snapshot.prepare|check|publish` and MCP run tools.
-- **Guards & gaps:** `snapshot.check_delivery` validates presence, provenance headers, stale markers (`<!-- xray:stale`), sections, coverage, and unchanged source — never claim truth; documents never enter the graph or `.daodan`. Write confinement, worker isolation, and the never-run-project-code rule are prompt-only (`write-confinement.toml`, `mechanical_wired = false`); direct host reads bypass Secretlint.
-
-#### Explorer requests and findings
-- **Where & model:** map page (`codebase_map_ui` / App server on `127.0.0.1`) + MCP `codebase_map_ui_requests` / `codebase_map_ui_done`. Stores requests outside the snapshot (`<shared>/explorer/<sha256[:32]>.json`, cap 200 open) and renders returned findings in the `Sessione e review` panel (`viewer/src/session.tsx`) with no grade/author and no graph write.
-- **Guards & gaps:** closed kinds/scopes, `reject_link_chain` on result paths, Host/Origin/`X-Daodan-Token` checks (`visual.make_server`). Explorer HTTP responses bypass Secretlint; `MapService._ui_result` opens any project-relative JSON file named by the assistant.
-
-#### Delegated tasks outside the pipeline
-- **`runnable` (`daodan/core/delegated_tasks/runnable.py`, `runnable.VERSION`):** classifies every build unit onto the canonical `module_taxonomy.py` schema (`category`, `kind`, `surfaces`, `runnable`, `description`; see [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md#il-compito-runnable) and [04 · `find_modules`](../steps/04-find-modules.md#canonical-module-taxonomy-module_taxonomypy)). Invoked via `daodan delegate runnable` or `benchmarks/box-context`; reads `premap.command_nodes` via `module_commands._nodes`. Writes `runnable-box.json` beside the manifest, which `visual.py` reads when it builds the envelope (overlaying module classifications when `state == "ran"` and emitting a gap if an on-disk record is unreadable or version-mismatched). Orthogonal contradictions are flagged as `box_module_inconsistent` without overwriting the model's words; unanswered units stay in (`runnable.units`).
-- **`module_commands` (`daodan/core/delegated_tasks/module_commands.py`, `TASK` version 6):** benchmark/research variant (not in `delegated_tasks.TASKS`; its `TASK` shares the task name `commands` with the pipeline implementation at `commands.VERSION`; `benchmarks/box-context` uses `prepared`, `repeated` and `premap_id`, and its `_nodes` helper is reused by `runnable.py`). Reads documents and example environment files (an environment file that is no example is not read); what exceeds `CALL_CHARS = 60_000` characters of a call is cut or left out and told as a gap. Text is masked by Secretlint.
-
-### `senior-review` plugin
-
-#### Senior-review learned facts
-- **Where & model:** `plugins/senior-review/` skills (`code-review`, `team-review`, `pr-review`, light shape) + `daodan review_experience brief|record` (`review_experience.py`), driven by host coordinator and `isolated-worker` sub-agents (`model: inherit`).
-- **Produces, guards & gaps:** appends `daodan/review-outcome/v1` rows to `.daodan/review-experience/ledger.jsonl`; `evaluate` activates a learned fact automatically after `form_after` (default 3) distinct run/review forming rows on the same digests (causing future discovery jobs to decline matching findings as `DECLINED_BY_FACT`). Known gaps: `row_problem`/`evaluate` ignore `verdict_source`; `USER_DISMISSED`/`USER_CONFIRMED` have no writer and `REPORT.html` accept/reject never reaches the ledger; `review-experience/settings.json` is never read; `lens_check` trusts coordinator-written `work.json` and `has_counterexample` checks only `.+:\d+`; no test covers a `REAL` row ending a fact.
-
-#### Senior-review rigor and roster
-- **Where & model:** `daodan review_roster compute --rigor` and `daodan composition bind` (`review_roster.py`, `composition.py`), driven by the host coordinator before dispatching reviewers.
-- **Guards & gaps:** risk signals on a branch force `deep` regardless of `--rigor`; `apply_selection` validates selection structure and `review_roster.check` rejects unknown roles. Known gaps: without risk signals the model can pick `quick` (lowering verification to `critical`); at `deep`, `selection` is not checked against `DEEP_ROSTER`; the docstring of `review_roster.py` says the model never chooses its own rigor.
-
-#### Senior-review coverage account
-- **Where & model:** `daodan composition account` (`composition.py`), aggregating `isolated-worker` JSON self-reports (`read`, `partial`, `status`, `member_results`) into `COVERAGE.json` (`daodan/review-coverage/v1`).
-- **Guards & gaps:** binds results to prepared job and normalizes paths (`composition.relative`). Known gap: a cell becomes `covered` solely on the worker's self-report without consulting any Read trace (`plugins/senior-review/README.md` claims traceable readings), and nothing marks `covered` cells as self-reported.
-
-#### Direct reads by review and map workers
-- **Where & model:** host assistant and plugin workers (`senior-review` and `codebase-map`) reading project files directly via host Read/Grep/Glob/Bash tools.
-- **Guards & gaps:** `senior-review` registers a PreToolUse hook (`review_guard.evaluate`) active only with `.team-review/guard.json` or isolated-worker events, blocking flagged files rather than masking. Full gaps (Bash unmatched, Grep not re-scanned after write, non-Gap fail-open, no read guard in `codebase-map`) are tracked in [Secrets & Masking](secrets-and-masking.md#secretlint-boundary-models-mcp-cli-and-plugins).
-
-## Where no model enters
-
-- [01 · `list_files`](../steps/01-list-files.md): `file_inventory.py` writes path, size, hash, and language with zero model imports.
-- [02 · `read_code`](../steps/02-read-code.md): `snapshot.read_project` and `write_reading` invoke no model subcommands (`search --embedding-result`, `meta-upsert` run only post-pipeline).
-- [03 · `recognize_stack`](../steps/03-recognize-stack.md): runs pinned `stack-analyser` with zero model imports (reads offline-built registry data above).
-- [04 · `find_modules`](../steps/04-find-modules.md) (apart from `ui.json`, module proposals, and shipped registry categories): `premap/`, `module_derive.py`, `build_units.py`, `module_taxonomy.py`, `technologies.py`, and `modules.py` call no model ("model" in pre-map/plan means the build tools' model).
-- [05 · `find_entry_points`](../steps/05-find-entry-points.md): `entry_points/` imports no model; registry shape rules carry `source: registro`.
-- [06 · `link_calls`](../steps/06-link-calls.md): "engine" means SCIP/CSS call-resolution analyzers (`engine_tools.py`); "evidence model" is a data model.
-- [07 · `run_and_observe`](../steps/07-run-and-observe.md) (apart from `commands` task, `ui.json`, and assistant commands): observers, Playwright/WebKitGTK exploration, and `observed_entries.py` call no model (`login_wall.cjs` notes Mozilla Fathom was evaluated and rejected).
-- [08 · `assemble_graph`](../steps/08-assemble-graph.md) (apart from reading recorded `flow-rules.json` in `AssembleGraph.routes`): `AssembleGraph.run` aggregates deterministic module, edge, and step records.
-- **Post-pipeline readers & helpers:** `visual.py`, `flows.py`, `flow_paths.py`, `system_map.py`, `system_brief.py`, `system_levels.py`, `http_wrappers.py`, `semantic_map.py`, `scope_planner.py`, `context_packet.py`, `retrieval.py`, `comment_rewriter.py`, `rewrite_comments.py`, `doc_review.py`, `review_experience.py`, `review_roster.py`, and `composition.py` import neither `engines` nor `llm_orchestrator`.
-- **App, MCP, hooks & dependencies:** `engines.probe` sends only a random word; `App._record` writes revisions as `daodan`; only a person answers `egress.reply`; `visual.py` live actions and `--hook` start no model; `secret_mask` is rule-based; `pyproject.toml` lists no LLM SDK.
-
-## Contract departures
-
-Departures from the [pipeline contract](../../specs/pipeline-contract.md) and the concept pages across model and masking boundaries:
-
-- **Secretlint coverage of the shared services:** `snapshot.py edit-impact`, explorer live routes, `.daodan` export, and direct plugin worker reads bypass Secretlint (`review_guard` blocks files instead of masking).
-- **Model provenance ([provenance and status](../../concepts/modules.md)):** rule-derived links (`visual._link_relations`), model-chosen entry kinds in path cards and envelope flows (`flow_paths._inventory`, `visual._flows`), traced flows, system-map records, flow cards, and Meta-Code cards lose model provenance; `project_rows.from_envelope` writes `proposed` and `ui` as `analysis`; `registry_build.build` drops `by: model` and attributes model-proposed categories to `by: catalog`.
-- **No silent grade promotion:** `visual._link_relations` emits links from model-written rules as `confirmed`, and `visual._ui_nodes` emits the UI model's application-`uses`-module relation as `confirmed`.
-- **Tool-only route union ([connection points](../../concepts/flows-and-links.md)):** `AssembleGraph.routes` applies model-written `flow-rules.json` alongside tool routes.
-- **Scope of the `commands` task:** `delegated_tasks.commands.ASKED` asks only starts and tests (not builds/preparations/debug), `_module` omits module edges, and file-pick runs only above 24,000 characters.
-- **Human-only preselection:** an MCP assistant can pass `run_commands='preselected'` without a mechanical human gate.
-- **Human-named system map ([map model](../../concepts/map-model.md)):** `system_map.record` stores model-authored names as `accepted` with no provenance field.
-- **Registry model scope ([technologies as nodes](../../concepts/map-model.md)):** the contract gives model provenance to types only, while code also takes names, kinds, sites, and categories from model records.
-- **Engine-agnostic steps:** `ui_context.ensure` inside `find_modules` resolves its own engine (`_runtime_engine`: `DAODAN_UI_ENGINE`, `LlamaServerModel.from_env`, `ui_runtime`).
-- **No silent drops:** `dynamic.app.plan` drops `no_ui` starts with no gap, and `ui.json` targets override registry surfaces.
+- [04 · `find_modules`](../steps/04-find-modules.md) writes `ui.json` and merges module proposals;
+  [07 · `run_and_observe`](../steps/07-run-and-observe.md) reads `commands-box.json` and `ui.json` when it plans;
+  [08 · `assemble_graph`](../steps/08-assemble-graph.md) reads `flow-rules.json` for the route union.
+- [Views and project file](views-and-project-file.md) builds the envelope from `flow-links.json`, `ui.json` and
+  `runnable-box.json`, and writes `.daodan`.
+- [Review](review.md) owns the `senior-review` workflow; [Secrets and masking](secrets-and-masking.md) owns the
+  masking of every text named here.
+- [Configuration](../../reference/configuration.md) lists the environment variables; [MCP tools](../../reference/mcp-tools.md)
+  lists the tools an assistant calls.

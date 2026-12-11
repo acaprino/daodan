@@ -37,8 +37,8 @@ Since 2026-11-16 Daodan had applied the correction as a patch kept in its own re
 
 ## Evidence
 
-- [`docs/upstream-gaps.md`](../upstream-gaps.md#scip-dotnet), «scip-dotnet: i nomi con argomenti di tipo e i gruppi di
-  metodi»: Roslyn 5.3.0, eShop at commit `913acea`, measured on Modal.
+- [`docs/upstream-gaps.md`](../upstream-gaps.md#scip-dotnet), «scip-dotnet: names with type arguments and method
+  groups»: Roslyn 5.3.0, eShop at commit `913acea`, measured on Modal.
 - [`tests/test_codebase_map_indexers_csharp.py`](../../tests/test_codebase_map_indexers_csharp.py)
 
 ## Related

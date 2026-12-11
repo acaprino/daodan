@@ -1,23 +1,76 @@
 # `daodan.ui`
 
-Modulo autonomo per il riconoscimento delle interfacce utente e del relativo comando di avvio a partire dalla lista prodotta da `stack-analyser` e dal pacchetto di contesto pre-Step-7 (`ContextPacket`). Non importa nulla da `daodan.core`.
+Says which user interfaces a project has, the kind and surface of each, and the command that starts it. It reads the
+technologies `stack-analyser` recognised and, optionally, a context packet of modules and trimmed manifest snippets,
+and asks a model. Without a model it answers a stub with a declared gap
+([ADR](../../docs/adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
 
-## Contratto
+## Contract
 
-- **Ingresso (`detect(stack, *, context=None, root=None, model=None)`)**: accetta `stack.json` (`found`), il payload grezzo di `stack-analyser` (`evidence` / `childs`), una sequenza di voci tecnologiche oppure un `ContextPacket` (`daodan/ui-context/v1`: `stack`, `modules`, `edges`, `paths`, `files`).
-- **Uscita (`Detection`, schema `daodan/ui/v1`)**:
-  - `state`: `"stub"` senza `model`, o quando il modello fallisce (lacuna `ui_model_error`) e non dà nessun target valido; `"ran"` altrimenti;
-  - `stack`: la lista normalizzata di `StackEntry` ricevuta;
-  - `targets`: tupla di `UITarget` (`name` opzionale, `technology`, `kind` in `app`/`docs`/`workbench`, `surface`, `root`, `command` opzionale `StartCommand(argv, cwd, port)`);
-  - `gaps`: tupla di `Gap` (`kind`, `detail`, `remedy`).
+`detect(stack, *, context=None, root=None, model=None) -> Detection`
 
-## Stato attuale (black-box stub)
+- **Input** `stack`: the `found` list of `stack.json`, a raw `stack-analyser` component tree, a sequence of technology
+  entries, or a `ContextPacket` (schema `daodan/ui-context/v1`: `stack`, `modules`, `edges`, `paths`, `files`). A
+  packet may also be passed as `context`. `model` is any callable of the `Model` protocol returning
+  `(targets, gaps)`.
+- **Output** `Detection.to_dict()`:
 
-In attesa dell'addestramento del modello LLM piccolo dedicato, `detect` senza `model` esplicito opera come black-box stub deterministico: restituisce `state="stub"`, `targets=()` e la lacuna esplicita `ui_model_unavailable`.
+  | Field | Value |
+  | --- | --- |
+  | `schema` | `daodan/ui/v1` |
+  | `state` | `ran`, or `stub` |
+  | `stack` | the normalised entries: `id` and `signs` (`sign`, `value`, optional `path` and `line`) |
+  | `targets` | each `technology`, `kind` (`app`, `docs`, `workbench`), `surface` (`web`, `webview`, `desktop`, `tui`, `android`, `ios`, `windows`), `root`, `command` (`null`, or `argv`, `cwd` and optional `port`) and optional `name` |
+  | `gaps` | each `kind`, `detail` and optional `remedy` |
 
-## Comandi
+- **States**: `stub` when no `model` is given (no targets, gap `ui_model_unavailable`), and when the model reported
+  `ui_model_error` and no target is left. `ran` otherwise.
+- **Command check** (`validate.check_command`): every start command a model gives is checked before it is returned. A
+  shell wrapper, a shell operator, a control character, an absolute host executable, a `..` segment or a forbidden
+  executable rejects it; with a packet, so do a working folder, a `package.json` script or a local file the project
+  does not show. A rejected command becomes `null` on its target, with the gap `ui_command_rejected`.
+- **Gap kinds**: `ui_model_unavailable`, `ui_model_error`, `ui_model_malformed`, `ui_command_rejected`; `server.py`
+  names `ui_runtime_error` for its caller.
 
-```bash
+## Commands
+
+```sh
 daodan ui check
-daodan ui detect stack.json
+daodan ui detect <stack-or-context.json | -> [--root DIR] [--model-url URL] [--llama-bin FILE --gguf FILE]
+python -m daodan.ui check | detect ...
 ```
+
+`check` prints `ok (stub: small UI model not wired)` and exits 0, or prints the problems on standard error and exits 1.
+`detect` prints the `daodan/ui/v1` record and exits 0; an unreadable input, an input over 32 MiB, or `--llama-bin`
+without `--gguf` (and the reverse) exits 2 with the cause on standard error.
+
+## Models
+
+- `LlamaServerModel` (`llama.py`) asks an OpenAI-compatible server (`llama-server`, Ollama) through the Mukade command
+  (`mukade ask remote --json --schema`, protocol `openai-chat`, in an empty working folder); only `/health` is plain
+  HTTP. The endpoint must be loopback (`127.0.0.1`, `localhost`, `::1`) unless `allow_remote=True`, and carries no
+  credentials, query or fragment. `LlamaServerModel.from_env()` reads `DAODAN_UI_MODEL_URL` (unset: no model),
+  `DAODAN_UI_MODEL_NAME` (default `daodan-ui`) and `DAODAN_UI_MODEL_API_KEY`. `detect --model-url` takes the URL from
+  the command line.
+- `ManagedLlamaServer` (`server.py`) starts a prebuilt `llama-server` on `127.0.0.1` and an ephemeral port for the
+  length of a `with` block, without a shell and outside the project (`detect --llama-bin --gguf`). The module names
+  `DAODAN_UI_LLAMA_BIN`, `DAODAN_UI_LLAMA_URL`, `DAODAN_UI_LLAMA_SHA256`, `DAODAN_UI_GGUF_PATH`, `DAODAN_UI_GGUF_URL`
+  and `DAODAN_UI_GGUF_SHA256`; `daodan.core.ui_runtime` reads them to find or fetch the binary and the model file, and
+  refuses a download without its SHA-256.
+
+## What it never does
+
+It imports nothing from `daodan.core` and uses the standard library only. It runs no command it proposes and no file
+of the project. In the pipeline the packet is built and the record cached as `ui.json` by `daodan.core.ui_context`,
+not here; see [AI touchpoints](../../docs/architecture/services/ai-touchpoints.md).
+
+## Tests
+
+`tests/test_ui_module.py` holds the contract: no import of `daodan.core`, the stub, the accepted inputs, the command
+check, the loopback rule, verified downloads and the managed server. `tests/test_ui_pipeline_and_runner.py` covers the
+packet and `ui.json` in the pipeline.
+
+## Limits
+
+No model ships with Daodan: a person configures one. The packet's prompt is cut to `PROMPT_MAX_CHARS` (20,000)
+characters.

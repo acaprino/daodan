@@ -4,7 +4,7 @@
 
 ## stack-analyser (the fork Daodan runs)
 
-The ids, names, types and hosts of the entries made from a rule come from the catalogue of the release of [stack-analyser-daodan](https://github.com/acaprino/stack-analyser-daodan), a fork of [specfy/stack-analyser](https://github.com/specfy/stack-analyser) (release recorded in the `versions` field). The registry carries no detection rule: the fork recognizes.
+The ids, names, types and hosts of the entries made from a rule come from the catalogue of the release of [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of [specfy/stack-analyser](https://github.com/specfy/stack-analyser) (release recorded in the `versions` field). The registry carries no detection rule: the fork recognizes.
 
 ```
 The MIT License
@@ -40,13 +40,13 @@ The files in `marks/` named by an entry whose `from` has `simple-icons` are the 
 
 ## Daodan's tiles
 
-Since 18 November 2026 each file in `marks/` is a tile: Daodan's own frame (a white rounded panel, a grey border, a magenta accent) around the mark, which keeps the shape of its source (Simple Icons, Rune Icons Brands, or the owner's SVG for an official mark) and the brand colour its source records. A mark too light for white (under 3:1, or a Rune brand whose `tone` is `dark`) has the dark panel. Since 29 November 2026 `registry_build.py` makes the tile (`tile`). The frame is Daodan's; the mark inside remains the property of its owner, under the terms of its source above and below.
+Each file in `marks/` is a tile: Daodan's own frame (a white rounded panel, a grey border, a magenta accent) around the mark, which keeps the shape of its source (Simple Icons, Rune Icons Brands, or the owner's SVG for an official mark) and the brand colour its source records. A mark too light for white (under 3:1, or a Rune brand whose `tone` is `dark`) has the dark panel. `registry_build.py` makes the tile (`tile`). The frame is Daodan's; the mark inside remains the property of its owner, under the terms of its source above and below.
 
 ## Rune Icons Brands 0.1.0
 
 Sites and marks of the entries whose `from` has `rune-brands` come from [Rune Icons Brands](https://www.runeicons.com/brands) (npm `runeicons-brands` 0.1.0, <https://github.com/Runeicons/runeicons/tree/main/packages/runeicons-brands>): the brand's `site` where the entry has none and the site is a page (a site that names an image, the source of the logo, is left out), and its SVG, reduced to drawing by `clean_svg` and put in Daodan's tile, clipped to the mark's own box, where neither Simple Icons nor an official mark gives one. The mark of such an entry is Rune's when Simple Icons is not in its `from` and `registry-additions.json` gives it none.
 
-The package's notice: the Apache License 2.0 of Rune Icons covers only the package's code, not the logos. "Every logo is a trademark of its owner, included only so developers can identify the brand. Rune Icons is not affiliated with, sponsored by, or endorsed by any of them. Each logo keeps the license it was published under", which the package writes in the `license` field of the brand, with the owner's `guidelines` where it has them; the license of each file is the one the pinned package lists for its slug. The marks remain the property of their owners. The owner's decision of 29 November 2026: they are taken as they are, to be drawn again by Daodan, as the pictograms of the cloud services below were.
+The package's notice: the Apache License 2.0 of Rune Icons covers only the package's code, not the logos. "Every logo is a trademark of its owner, included only so developers can identify the brand. Rune Icons is not affiliated with, sponsored by, or endorsed by any of them. Each logo keeps the license it was published under", which the package writes in the `license` field of the brand, with the owner's `guidelines` where it has them; the license of each file is the one the pinned package lists for its slug. The marks remain the property of their owners. They are used as published until Daodan draws them again ([ADR](../../docs/adr/2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md)).
 
 ## Official marks
 
@@ -65,7 +65,7 @@ Marks of services that Simple Icons does not have, published by their owner and 
 
 ## Daodan's pictograms of the cloud services
 
-The marks of the services of AWS, Azure and Google Cloud (an entry of `registry-additions.json` whose `by` is `daodan`) are drawings of Daodan's, made on 18 November 2026: a pictogram drawn from nothing on Daodan's tile, in the colours the provider's own icon of that service has. No path of a provider's icon is in them, and none is the provider's icon or its logo; the names of the services remain their owners'. They take the place of the providers' icon packages, which Daodan fetched at first use until that day and never shipped: those packages' terms speak of diagrams and documentation, not of redistribution.
+The marks of the services of AWS, Azure and Google Cloud (an entry of `registry-additions.json` whose `by` is `daodan`) are drawings of Daodan's: a pictogram drawn from nothing on Daodan's tile, in the colours the provider's own icon of that service has. No path of a provider's icon is in them, and none is the provider's icon or its logo; the names of the services remain their owners'. The providers' icon packages are not shipped ([ADR](../../docs/adr/2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md)).
 
 - AWS, 47: `aws.amplifyhosting`, `aws.apigateway`, `aws.athena`, `aws.bedrock`, `aws.cloudfront`, `aws.cloudsearch`, `aws.cloudwatch`, `aws.codebuild`, `aws.codepipeline`, `aws.cognito`, `aws.comprehend`, `aws.documentdb`, `aws.dynamodb`, `aws.ebs`, `aws.ec2`, `aws.ecr`, `aws.ecs`, `aws.efs`, `aws.eks`, `aws.elasticache`, `aws.fargate`, `aws.glacier`, `aws.glue`, `aws.kafka`, `aws.kinesis`, `aws.kms`, `aws.lambda`, `aws.lightsail`, `aws.memorydb`, `aws.mq`, `aws.neptune`, `aws.opensearch`, `aws.polly`, `aws.rds`, `aws.redshift`, `aws.rekognition`, `aws.s3`, `aws.sagemaker`, `aws.secretsmanager`, `aws.ses`, `aws.sfn`, `aws.sns`, `aws.sqs`, `aws`, `aws.timestream`, `aws.transcribe`, `aws.translate`.
 - Azure, 14: `azure.aks`, `azure.ci`, `azure.cosmosdb`, `azure.functions`, `azure.maps`, `azure.mariadb`, `azure.mysql`, `azure.openai`, `azure.postgres`, `azure.redis`, `azure.sql`, `azure.staticwebapps`, `azure.storage`, `azure`.
@@ -73,7 +73,19 @@ The marks of the services of AWS, Azure and Google Cloud (an entry of `registry-
 
 ## Additions
 
-`registry-additions.json` holds the packages and entries the catalogs lack. Those marked `derive` were found on PyPI, crates.io and the Go proxy under the name of an npm package whose repository has the same owner. Records marked `corpus` add package identifiers verified against project manifests. The [project-model benchmark](../../benchmarks/project-model/README.md) documents the corpus and how to reproduce the comparison. Those marked `catalog` are curated: `category` says whether an entry is a framework, library, tool or service, `surface` what an app of a framework or toolkit that decides it runs on (`webview`, `desktop`, `android`, `windows`; an app none decides is `web`), and `wrong_signs` take away a sign a catalog gives wrongly. The entries of the toolkits the fork has no rule for (Wails, the desktop toolkits, Windows Forms and WPF) are named by these records alone, with `support` `none`. Those marked `model` were proposed by a model and kept only where the packages exist, have one owner and belong to no other entry, and the site answers. Those marked `official` give an entry its mark from the owner (see above). The `category` of 245 `project` entries that had signs and none (from `actixweb` to `zod`) was proposed by a model on 19 November 2026; the machine checks only that it is one of the four.
+`registry-additions.json` holds the entries and the fields the catalogs lack. Each record says where it comes from in
+`by`:
+
+- `catalog`: curated. `category` says whether an entry is a framework, library, tool or service; `surface` says what an
+  app of a framework or toolkit runs on (`web`, `webview`, `desktop`, `tui`, `android`, `ios`, `windows`, or a list of
+  them).
+- `corpus`: names and categories of technologies found in analysed projects.
+- `model`: names, types and sites proposed by a model.
+- `official`: the owner's mark of an entry (see «Official marks»).
+- `daodan`: a pictogram drawn by Daodan (see «Daodan's pictograms of the cloud services»).
+
+No record holds a detection sign: `registry_build.py` refuses `signs` and `wrong_signs`, because recognition is the
+fork's.
 
 ## Linguist (the catalogue of file formats)
 

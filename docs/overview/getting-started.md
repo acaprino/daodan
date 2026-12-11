@@ -191,7 +191,7 @@ A command a model proposes is stored as `proposto` (proposed). It runs only afte
 model on sends project text to it, with secrets masked by Secretlint
 ([Safety model](safety-model.md)). Every place a model enters, and the other settings of UI detection, are in
 [AI touchpoints](../architecture/services/ai-touchpoints.md). The delegated tasks are described in
-[`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md), in Italian.
+[`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md).
 
 ## Where to go next
 

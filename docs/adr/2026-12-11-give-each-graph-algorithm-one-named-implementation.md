@@ -16,7 +16,7 @@ unnamed loop hides which classic algorithm it is and what it guarantees.
   `reachable` (graph search), `breadth_first_search` (multi-source, with depth, parent and an optional limit),
   `strongly_connected_components` (Tarjan) and `pagerank` (power iteration; Personalized PageRank with `weights`).
 - A variant stays beside its data only for a named reason, with the algorithm's name in its comment, and is listed in
-  `docs/architecture/README.md` («Graph algorithms», «Kept beside their data, with the reason»): for example PageRank
+  `docs/architecture/algorithms.md` («Graph algorithms», «Kept beside their data, with the reason»): for example PageRank
   and cycles on SQLite tables so memory stays bounded (`store_graph_metrics`), or a breadth-first search that judges
   each edge (`flows._bfs_trace`, `flow_paths._bfs_steps`).
 - The same holds for syntax trees: the one walk is `descendants` in `daodan/core/languages/_treesitter.py`, and a

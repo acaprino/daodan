@@ -1,0 +1,242 @@
+# Cross-cutting · Review (`senior-review`)
+
+> **Role:** The code behind the `senior-review` plugin: what computes the roster, binds the jobs, guards the worker,
+> keeps the learned facts and renders the report, and what is left to the plugin's operating texts.  
+> **What it is and how to use it:** [`plugins/senior-review/README.md`](../../../plugins/senior-review/README.md) ·
+> **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [AI touchpoints](ai-touchpoints.md) ·
+> [Secrets and masking](secrets-and-masking.md) · [Reviewer catalog](../../plugins/senior-review-catalogo.md)
+
+## Responsibility
+
+Give a review session, which is a model following the plugin's skills, the parts it must not decide by itself: how
+much scrutiny a candidate gets and which reviewers it needs, how those reviewers become isolated jobs, what the
+isolated worker may read and write, which past verdicts it is told, and how the findings are shown. Each part is a
+command-line helper of `daodan/core/`, run as `daodan <module> ...` (`daodan/__main__.py`), that reads and writes
+JSON files. No helper calls a model. The phases of a review, as a person meets them, are in the plugin's
+[README](../../../plugins/senior-review/README.md#a-review-in-five-steps).
+
+## Contract
+
+**Reads.** A unified diff and its numstat; the map's packets of the candidate (`daodan/edit-impact/v2`,
+`daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`); the reviewer catalog, roles and
+contracts of `daodan/review/`; the run record `.daodan/runs/<run>/work.json`; reviewer results and final reports.
+
+**Writes.**
+
+| File | Schema | Writer |
+|---|---|---|
+| The roster | `daodan/review-roster/v1` | `review_roster compute` |
+| The prepared review, with its coverage cells and token estimate | `daodan/prepared-review/v1`, `daodan/review-coverage/v1`, `daodan/token-estimate/v1` | `composition bind` |
+| The reviewer catalog | `daodan/reviewer-catalog/v1` | `composition catalog` |
+| The coverage after delivery | `daodan/review-coverage/v1` | `composition account` |
+| The guard file `.team-review/guard.json` | `daodan/review-guard/v1` | `review_guard write`, `close` |
+| The ledger `.daodan/review-experience/ledger.jsonl` | `daodan/review-outcome/v1` | `review_experience record` |
+| The facts of one review | `daodan/review-facts/v1` | `review_experience brief` |
+| The report page | HTML | `review_html render` |
+
+**Guarantees.**
+
+- The rigor and the roster are computed from measured signals; the model passes the rigor it read in the request
+  and cannot lower a rigor that a risk signal raised (`review_roster.compute`).
+- A prepared review names role files by path and SHA-256 and never copies role text (`composition.bind`).
+- A coverage cell is `covered` only by a result bound to its job that lists the file as read
+  (`composition.account`).
+- While a guard file is active, or for the isolated worker, a read of a file Secretlint flags and a write outside
+  the allowed roots are refused before the tool runs (`review_guard.evaluate`).
+- A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
+
+Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md),
+[waves on one isolated worker without a shell](../../adr/2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md),
+[findings anchored to file and line](../../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
+[one adversarial verifier under a dynamic budget](../../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md),
+[attack classes as standalone roles](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
+
+### Contract departures
+
+None: the [pipeline contract](../../specs/pipeline-contract.md) covers the eight steps of the map, and the review
+runs after them on a finished map. What the code leaves to the operating texts is listed under
+[Verification panel and cost guard](#verification-panel-and-cost-guard-code-and-prompts).
+
+## Mechanics
+
+### Manifest and hook (`plugins/senior-review/`)
+
+`plugin.toml` declares the plugin's required capabilities (`repository.read`, `shell.execute`, `repository.write`,
+`contexts.isolate`, `roles.dispatch`; `execution.parallel` is optional), its one dependency (`codebase-map`), its
+skills and one role, `isolated-worker`. The role's own tools are Read, Write, Glob and Grep: it has no shell.
+
+`hooks/hooks.json` registers one PreToolUse hook, `daodan review_guard --hook`, on the tools Read, Write, Edit,
+Glob, Grep and NotebookEdit. Bash is not matched.
+
+### Catalog, roles and contracts (`daodan/review/`)
+
+- `catalog.toml` lists the reviewer identities, 78 of them (`tests/test_senior_review_composition.py` holds the
+  count). An identity with a table `[reviewers.compositions.<name>]` is a composition, a list of members; any other
+  is the role file `roles/<name>.md` (`composition.load_catalog`). The
+  [reviewer catalog](../../plugins/senior-review-catalogo.md) describes them.
+- `reviewer-common.md` holds the conventions every reviewer follows: how to establish evidence, context economy and
+  coverage, and how to deliver once.
+- `contracts/` holds the record contracts (`daodan/record/v1`): `review-brief`, `reviewer-binding`,
+  `reviewer-selection`, `evidenced-finding`, `reviewer-result`, `delivery-ledger` and `final-report`. The code reads
+  one of them: the `input_mode` values of `reviewer-binding` (`composition.input_modes`,
+  `review_experience.input_modes`). The others bind the texts that reviewers and the coordinator follow.
+
+### Roster (`review_roster.py`)
+
+`compute` takes a shape (`light` before a commit, `branch` before a merge), a kind (`changeset`, `plan`, `spec`,
+`doc`) and a review basis (`changeset`, `content` or `claims`). The rules a person sees are in the README
+([scope and rigor](../../../plugins/senior-review/README.md#step-1-scope-and-rigor-phases-0-and-0b)).
+
+- **Signals.** All mechanical: the numstat and the diff (changed files and lines, changed public interfaces,
+  touched symbols); the path of each file, classified as production, test, manifest, contract or document; content
+  patterns over the diff and the supplied texts (`SIGNAL_PATTERNS`) and path patterns (`SIGNAL_PATHS`); the map's
+  impact packet and stale-callers delta, used only when bound to the candidate's snapshots (`impact_signals`); the
+  technologies of the build units that hold the changed files. A missing or unbound map packet is a gap and changes
+  no rigor.
+- **Rigor.** `standard` without a request, one step more with `--deeper`. In a branch review of a changeset a
+  changed public interface, a path `SENSITIVE_PATH` matches, a changed manifest or contract file, or
+  `DEEP_CALLERS` (20) callers of a changed symbol force `deep`. A light review is never `deep`: it answers
+  `standard` with the advice to run a branch review.
+- **Roster.** `LIGHT_ROSTER` for a light review (`code-auditor` for a changeset, `premise-auditor` for a plan, a
+  spec or a doc); in a branch review `KIND_ROSTER` for a plan, a spec or a doc, `STANDARD_ROSTER` (`code-auditor`)
+  for a `quick` or `standard` changeset and `DEEP_ROSTER` for a `deep` one, each plus the signal roles.
+- **Signal roles** (`signal_roles`): a language reviewer (`LANGUAGE_ROLE`), a technology reviewer
+  (`TECHNOLOGY_ROLE`, left out for a library of `TECHNOLOGY_IMPORTS` that no changed file or one-hop neighbour
+  imports, `unused_technologies`) and one role per content signal (`SIGNAL_ROLE`).
+- **Obligations.** `required_specialists` lists what a roster must check, each with its evidence
+  (`specialist_obligations`); for a changeset they include the generalist's floor (`CODE_FLOOR`).
+
+The roster also carries `support` (`premise-auditor` and `isolated-worker`), `verification` (`critical` for `quick`,
+`critical-high` for `standard`, `all-above-floor` for `deep`), `critic` (true only for a `deep` branch review), the
+`signals`, the `grounding` and the `gaps`. `check` reports a dispatch that names a role outside roster, support and
+jobs, or the critic when the roster has none.
+
+### Jobs (`composition.py`)
+
+`bind` turns a roster and the session's bindings into jobs; what the jobs are is in the README
+([choose the reviewers](../../../plugins/senior-review/README.md#step-2-choose-the-reviewers-phase-1)).
+
+1. `apply_selection`: a branch review must state `selection`, the identities the session chose or `"automatic"`. A
+   stated list replaces the computed roster and drops the obligations whose only source was automatic.
+2. Plan: one job per roster identity, a composition expanded to its leaf roles (`leaf_roles`), then one job per
+   required specialist no job covers. A light review folds them into its single job and is refused with more than
+   one.
+3. `deduplicate_plan` gives each leaf role to one job per scope: a full-scope job before a stack-only one, then the
+   job with the fewest leaves, then roster order. A job left with no member is dropped.
+4. Each job takes its scope's `input_mode`, `permissions` (`read-only` by default) and output folder; it is
+   `bound`, or `unbound` when an identity is absent from the catalog or its role file is missing.
+5. `coverage_scope` (a branch review on content basis only) gives every file of the resolved perimeter one cell per
+   planned reviewer; `pack` and `coverage_groups` put each job's files into groups under a byte budget
+   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone.
+6. `stack_skip` and `reviewer_cells` mark `not-applicable` the files with no sign of a stack-only reviewer's stack;
+   a file named by an obligation's evidence keeps the check.
+7. `estimate_tokens` answers the token estimate, with no prices.
+
+`account` closes the cells after delivery: `covered`, or `open` with the reason (`delivery_problem`: no result, a
+result bound to another job, a failed result, incomplete member checks, a file not read or read in part). The
+arguments and exit codes of each command are in the [CLI reference](../../reference/cli.md#tools-the-plugins-call):
+`composition bind` exits 1 when a job is `unbound`, with the prepared review written all the same.
+
+### Guard (`review_guard.py`)
+
+`review_guard write` walks the target under Daodan's perimeter, scans its text files with Secretlint
+(`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
+`forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of every scanned
+file. `close` sets `active` to false.
+
+The hook (`--hook`) reads the tool event from standard input and calls `evaluate`. It exits 2 with the reason on
+standard error to refuse, 0 to allow. It acts when a guard file is found and active (`DAODAN_REVIEW_GUARD`, or
+`.team-review/guard.json` in the working folder, the project folder or a parent), or when the caller is the
+`isolated-worker`; otherwise it allows everything. A guard file that cannot be read refuses the tool.
+
+| Tool | Refused when |
+|---|---|
+| Read, Write, Edit, NotebookEdit | the path is a forbidden path or matches a forbidden glob |
+| Write, Edit, NotebookEdit | the target is the guard file; or it lies outside the writable roots (unless the policy says `allow_writes`) |
+| Read | the file is not known clean and a live Secretlint scan finds a secret, cannot run, or the file exceeds the scan limit |
+| Grep, Glob | the search path is forbidden |
+| Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; or the folder holds a forbidden file the `glob` or `type` does not exclude |
+
+The writable roots are the policy's `writable_roots`; for an isolated worker with no policy they are
+`.team-review/` and `.daodan/` under its working folder. A file is known clean when it lies in a writable root,
+when it is one of Daodan's own packaged review files, or when its size and modification time equal those recorded
+by the scan (`_is_verified_clean`). No file is refused for its name
+([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+
+### Learned facts (`review_experience.py`)
+
+The ledger is one append-only file of outcome rows in the project home, which must hold `.daodan/.daodan-root`; a
+linked worktree shares the ledger of its main checkout (`checkout_home`).
+
+- `record` derives the rows of one changeset review from the run record alone (`derive_rows`): for each finding the
+  bound verification level selects (`selected`) and whose verifier check gives a verdict (`disposition`), one row
+  per member, keyed by member, symbol, review basis, the symbol's three digests and the parser fingerprint.
+  A `FALSE_POSITIVE` or `PREMISE_REFUTED` verdict without a located `file:line` counterexample is recorded
+  `CONTESTED`. Rows are appended under an exclusive lock (`append_with_ended`).
+- `brief` computes the facts for a prepared review. A fact exists for a member and a symbol when at least
+  `form_after` reviews (3 by default, at least 2) say `FALSE_POSITIVE`, `PREMISE_REFUTED` or `USER_DISMISSED` at the
+  same key and no row there says `REAL` or `USER_CONFIRMED`. A symbol whose digests changed has no fact.
+
+### Report (`review_html.py`)
+
+`render` reads `retained_findings` of a final report, or `findings` of a reviewer result, with their gaps, and
+writes one standalone HTML page: an index by finding and by file, each finding ordered by severity, file and line,
+the coverage gaps, and a block the reader pastes back with the fixes accepted or rejected. It adds no finding and
+no judgement; an absent field is shown as `unknown`. With `--root` it shows the cited line and two lines around it,
+masked by Secretlint. A page built from reviewer results says that it precedes verification.
+
+### `doc_review.py`
+
+`daodan doc_review` is a separate tool for a project's Markdown documentation
+([CLI reference](../../reference/cli.md#tools-the-plugins-call)). No file of the `senior-review` plugin invokes it.
+
+### How the review uses the map
+
+The session reads the map through the MCP server of `codebase-map` ([MCP tools](../../reference/mcp-tools.md)), as
+the plugin's preparation texts direct. The code takes four of those answers as files: the impact packet, the
+stale-callers delta inside the context file, the technologies record (all `review_roster`) and the file inventory
+(`review_roster`, and `composition` for coverage and the stack filter). The isolated worker calls no map tool.
+
+### Verification panel and cost guard: code and prompts
+
+What the panel and the cost guard are is in the plugin's
+[README](../../../plugins/senior-review/README.md#cost-guard). This table says which part is code.
+
+| Part | Where it lives |
+|---|---|
+| The verification level of a rigor, and whether the critic runs | code: `review_roster.VERIFICATION`, `critic` |
+| Refusing a role or a critic the roster lacks | code: `review_roster check` |
+| The size of the verification cap in an estimate (25% of the discovery estimate) | code: `composition.VERIFICATION_CAP_RATIO` |
+| Which findings a level selects, the confidence floor, and the verdict a check gives | code, after the fact: `review_experience.selected`, `disposition` |
+| Dispatching the verifier and the critic, the order by severity, batching | prompts: `skills/review-quality-gates/references/verification-panel.md`, `skills/review-consolidation/references/team-review.md` |
+| The budget during a review and stopping at it; labelling what was not verified | prompts: the same texts |
+
+No code counts the tokens a review spends or stops a verifier: the cost guard is a rule the coordinator follows.
+
+## Gaps
+
+The review emits no gap kind of the pipeline. It reports its own, as text:
+
+| Gap | Cause | Where |
+|---|---|---|
+| No impact packet, or one not bound to the candidate | callers and digest changes unknown | roster `gaps` |
+| Technologies record of another snapshot | unit technologies unknown | roster `gaps` |
+| Unmatched content signals | applicability unknown; preparation must ground a skip | roster `gaps` |
+| Identity absent from the catalog, or role file missing | the job is `unbound` | prepared review `gaps` |
+| A file of the perimeter absent from the inventory | its cell stays open with no job | coverage cells |
+| A cell left `open` | the reason `account` gives | coverage |
+| Secretlint did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
+| No project home, no ledger, unreadable ledger lines | no facts offered | facts `gaps` |
+
+Limits of the guard: it does not match Bash, and a Grep reads the list of flagged files made at the review's start,
+so a file changed after it is not scanned again. The first is listed with the other
+[known secret holes](secrets-and-masking.md#known-secret-holes).
+
+## Handoffs
+
+- **The person:** the HTML report, and the final report it is built from
+  ([README](../../../plugins/senior-review/README.md)).
+- **The explorer:** a result file with `retained_findings` or `findings`, named when the host closes an explorer
+  request, is shown on the map's page ([Views and the project file](views-and-project-file.md)).
+- **The next review:** the ledger's facts, offered by `review_experience brief`.
+- **Models:** which texts reach which model is in [AI touchpoints](ai-touchpoints.md#inventory).

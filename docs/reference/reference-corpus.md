@@ -1,0 +1,150 @@
+# Reference corpus
+
+The reference corpus is a set of public repositories, each with the answer a correct analysis should give for it,
+written by reading the source at one commit. Daodan never writes a reference and no reference runs project code. The
+vocabulary of a case (unit, `unit_key`, classification, edge kinds, command kinds) is defined in
+[Modules, «The reference corpus»](../concepts/modules.md#the-reference-corpus); this page describes the files, the
+tools under `tests/references/` and the rules they enforce.
+
+## Layout of a case
+
+A case is one folder, `examples/<case>/`. A folder counts as a case when it holds `graph.json`
+(`real_references.cases`).
+
+| File | Holds | Schema or shape |
+| --- | --- | --- |
+| `source.json` | Where the project is: `repo`, `commit` (40 characters), `licence`, `why` (what the case proves) | exactly these four fields |
+| `system.json` | The system map with its flows: `case`, `root`, `commit`, `scope`, `made`, `nodes`, `flows`, `areas`, `packages`, `gaps` | the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`, `role` and `mode` on a node, `entries` and `effects` on a flow, and `has` on a proof and on an arrow |
+| `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
+| `commands.json` | What tests, starts, builds, prepares or debugs each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
+| `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
+| `<case>.daodan` | The project file of the case, generated from `source.json`, `system.json`, `graph.json` and `commands.json` | [Project file](../specs/project-file.md) |
+
+The JSON files are the source. `<case>.daodan` is generated and never edited by hand.
+
+## Tools
+
+All are under `tests/references/`. None runs code of a project.
+
+| File | Command | What it does |
+| --- | --- | --- |
+| `reference.py` | `python reference.py check EXPECTED.json PROJECT_ROOT` | Checks a system map against the project's files. With `commit` in the map, the files are read from that commit with `git ls-tree` and `git cat-file`. Exit code 1 when there is a problem |
+| `reference.py` | `python reference.py pin EXPECTED.json PROJECT_ROOT [REPOSITORY_FOLDER ...]` | Binds a map to the commit each repository is at, moves a citation whose text moved to the nearest line that holds it, and writes the file back |
+| `real_references.py` | `python tests/references/real_references.py` | Checks the shape of every `graph.json` and `commands.json`, with no checkout |
+| `real_references.py` | `python tests/references/real_references.py CASE CHECKOUT` | Also checks every path, line and symbol the case cites, in a checkout at the commit of `source.json` |
+| `real_references.py` | `python tests/references/real_references.py registry [OUT]` | Prints, or writes to `OUT`, the register of the commands of the corpus, from every `commands.json` |
+| `project_files.py` | `python tests/references/project_files.py [--strict] [--from-cache DIR] [CASE ...]` | Writes `<case>.daodan` with Daodan's own writer (`daodan/core/project_file.py`) |
+| `verify_corpus.py` | `python tests/references/verify_corpus.py (--all \| --cases C1,C2) [--layers 1,2,3,4] [--cache DIR] [--json OUT]` | The read-only verifier in four layers, below |
+| `case_pages.py` | `python tests/references/case_pages.py [--out DIR]` | Writes the index of the corpus, or one page per case |
+
+## Authoring a case
+
+1. Write `source.json`, `system.json`, `graph.json`, `commands.json` and `expected.json` by reading the source at the
+   commit. `reference.py pin` binds `system.json` to the commit of a checkout.
+2. Check the map with `reference.py check`, and the graph and the commands with
+   `real_references.py CASE CHECKOUT`.
+3. Generate `<case>.daodan` with `project_files.py`. It reads either a checkout, looked for as
+   `<case>-<first 8 characters of the commit>-git` or `<case>-<first 8 characters>` in a folder `daodan-cases` beside
+   the repository, or a cached file tree (`--from-cache DIR`, one `<case>.json` whose commit must be that of
+   `source.json`). With no case named it writes every case that has `commands.json`.
+4. Verify with `verify_corpus.py`.
+5. Update the index with `case_pages.py`.
+
+`project_files.py` records the source (`repository_uri`, `git_commit`, `git_committed_at`), the author `reference` and
+the analysis version `reference`, with a configuration that says the file is a draft reference. Nodes are written with
+the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node, and edges with the grade `dichiarato`
+(declared). Object ids are the same at every writing: a UUID from the case and the key.
+
+## Rules a case must satisfy
+
+### The system map (`reference.py`)
+
+- Every node has a unique name, a valid type and position, a `what` and at least one `proof`; only an internal node
+  has members, and it has at least one; an unseen node says where its files are.
+- An external service, and only one, has `family`, `role` and `mode`. Only an external node has a `registry` id, and
+  it is an id of the service registry; an id the registry does not hold is a note, not a problem.
+- The map has exactly one internal root node, unless it gives a `title`; `inside` and `on` name nodes of the map, and
+  `inside` never goes round in a circle.
+- Each area says whether it is present. A flow has a unique name, an area declared present, valid types, arrows and
+  at least one entry; every arrow joins two nodes of the flow, has `data`, `kind` and a `cite`; no node of a flow is
+  left untouched by its arrows. An entry's kind is one of `ENTRY_KINDS`.
+- A citation (a proof's `at`, an arrow's `cite`, an `evidence`) is `path` or `path:line`; `path::Symbol` is accepted
+  only as a member of a node, and the file must name the symbol. The file is in the project and the line is in the
+  file; a text given as `has` needs a line, is within 3 lines of it (`NEAR`), and the line is not empty. A file of
+  secrets is never cited: the code that reads it is. A template such as `.env.example` may be cited.
+- A package's `manifest` is a file.
+
+### The graph (`real_references.strict_shape`)
+
+- The schema, the case name and the exact set of fields.
+- Every module has a `description`, a `manifest` that is never null, and a classification that
+  `module_taxonomy.validate_module_classification` accepts; no two units share an identity
+  (`duplicate_unit_identities`).
+- A technology is written by its registry id, not by an alias of `TECH_ALIASES`.
+- Every edge has a kind of `MODULE_EDGE_KINDS`, ends that resolve to exactly one module each, and joins two different
+  modules.
+- An external with a `registry` id names an entry of the service registry that is not a framework or a library.
+- An entry point's `module` resolves to exactly one module.
+- In a checkout (`cited`): every place exists, a line is a non-empty line of its file, a symbol is written in its
+  file, and a route's `at` line holds its path or its `literal`.
+
+### The commands (`real_references.strict_commands_shape`)
+
+- The schema, the case name and the exact set of fields.
+- A command has a kind among `tests`, `starts`, `builds`, `prepares`, `debug`; a `source` among `ci`, `project`,
+  `convention` (grade `dichiarato`, declared) and `proposal` (grade `proposto`, proposed); an `argv`, empty only
+  beside a `launcher`; a `unit` that is a module of the graph, or null with `whole_system`; a `what`; and `in_daodan`
+  equal to `not measured`.
+- A declared command has `declared_in` and `has`. A proposal has `rests_on` and `why`, and no `declared_in`.
+- A test names its `runner`; its `scope`, where given, is `unit`, `integration` or `ui`.
+- An `interface` is a node of `system.json`. A `surface` is one of `registry_build.SURFACES`.
+- A unit or target written by a name that two modules share is refused: the `unit_key` is required. A workspace unit
+  owns no `starts` command.
+- A module that runs has a `starts` and a `tests` command, its own or one that names it among its `targets`, or a
+  gap of its own whose class says why for that kind (`LABELLED_GAPS`). An active module that does not run has a
+  command that builds, tests or starts it, or a gap of its own. A support unit needs no command.
+- An environment variable has one entry per name, with `secret`, `required`, `read_in`, `default_in`, `what`, and
+  its units among the modules; `used_for` and `set_in` take their values from `USED_FOR`, `SET_IN_WHERE` and
+  `SET_IN_HOW`. A variable a command needs is listed.
+- A login has a method of `LOGIN_METHODS`, an account source of `ACCOUNTS` whose variables are listed, `at`, `has`,
+  `what`, and a unit and interface that exist.
+- A gap has `what`, `why` and a class of `GAP_CLASSES` (`daodan/core/delegated_tasks/commands.py`).
+- In a checkout (`commands_cited`): every place exists, and the line a command or a login cites holds its `has`.
+
+### The four layers (`verify_corpus.py`)
+
+| Layer | Checks | Needs |
+| --- | --- | --- |
+| 1 | `<case>.daodan` opens, passes `project_file.check`, builds an envelope, carries the source metadata, and equals what `project_files.py` generates from the JSON files | the files |
+| 2 | Coherence across the files: the shape rules above, no reference dropped silently by the generator, stores and externals that agree, species that agree with the service registry, one root, and a navigable view | the files |
+| 3 | Completeness against the repository's tree: every `manifest` is a file, every `root` exists, a workspace manifest at the root is covered by a module or named in a gap, no alias left, the unit roots of `expected.json` equal to those of the graph | the file tree of the commit, from GitHub or from `--cache` |
+| 4 | Veracity against the commit: every cited path, line, `has`, symbol and route literal | the files of the commit, from GitHub |
+
+The default is layers 1, 2 and 3, so a default run reads the file tree from GitHub or from `--cache`. The exit code
+is 1 when any selected layer finds an error; `--json` writes the full report.
+
+## Generated pages
+
+`docs/real-cases/README.md` is written by `python tests/references/case_pages.py` and never edited by hand. It has one
+row per case: the case with a link to its folder, `repo`, the first 8 characters of `commit`, whether the case has
+`commands.json`, and `why`, all from `source.json`.
+
+With `--out DIR` the same tool writes into `DIR` one `<case>.md` per case and an index that links them. A page is the
+whole of `source.json`, `system.json`, `graph.json` and `commands.json` in 18 fixed sections; an empty section says
+`None.`. These pages are not tracked in the repository.
+
+## What runs where
+
+| Where | What | When |
+| --- | --- | --- |
+| Verify, job `linux` (`.github/verify.json`) | `pytest` on `tests/test_module_taxonomy.py` and the five test files of `tests/references/`: `test_reference.py`, `test_real_references.py`, `test_case_pages.py`, `test_project_files.py`, `test_verify_corpus.py` | every push to `develop`, every pull request into `develop`, and by hand (`.github/workflows/verify.yml`) |
+| Modal (`.github/workflows/modal.yml`, input `run: corpus`) | `benchmarks/module-runtime/modal_corpus.py` on shards of the cases of `examples/`, then `benchmarks/module-runtime/summarize.py`; the input `run: report` summarizes an earlier corpus run | by hand only |
+
+In Verify, `test_real_references.py` requires the five cases of its `COMPLETE` tuple to be there and checks every
+case of `examples/` on the files alone: `source.json` has its four
+fields and a 40-character commit, `system.json` names the same case and commit, `expected.json` is there, and the
+graph and the commands have no shape problem. The other tests exercise the tools on small projects they write
+themselves. Verify does not run `verify_corpus.py` on the corpus and reads nothing from GitHub: layers 3 and 4 are
+run by hand.
+
+See [Development](../development.md) for the checks of the repository as a whole.

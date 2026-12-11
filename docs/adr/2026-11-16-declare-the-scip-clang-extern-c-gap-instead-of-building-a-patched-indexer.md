@@ -33,7 +33,7 @@ is 2.02 GB, the build takes about 20 GB of disk and 40 to 70 minutes on 8 cores.
 
 ## Evidence
 
-- [`docs/upstream-gaps.md`](../upstream-gaps.md#scip-clang), «scip-clang: i nomi dichiarati in `extern "C"`»: measured
+- [`docs/upstream-gaps.md`](../upstream-gaps.md#scip-clang), «scip-clang: names declared in `extern "C"`»: measured
   on Modal on 2026-11-16; on 2026-12-09 the PR was still open and absent from v0.4.3.
 - [`tests/test_codebase_map_indexers_clang.py`](../../tests/test_codebase_map_indexers_clang.py)
 

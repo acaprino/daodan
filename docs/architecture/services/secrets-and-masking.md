@@ -1,81 +1,148 @@
 # Cross-cutting · Secrets and masking
 
-> **Role:** Single reference for secret and environment file classification, container placeholder rewriting, output masking, and the Secretlint boundary across models, MCP, CLI, and plugins.  
-> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container & Egress](container-and-egress.md) · [AI touchpoints](ai-touchpoints.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) ·
+> **Decisions:** [no file left out, Secretlint where a text leaves](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md),
+> [one rule for environment files](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md) ·
+> **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container and egress](container-and-egress.md) ·
+> [AI touchpoints](ai-touchpoints.md) · [Glossary](../../concepts/glossary.md)
 
 ## Responsibility
 
-Define one verifiable chain of custody for secrets across the entire analysis: leave no file of the project out for its name (owner's rule, 10 December 2026), strip real `.env` values before container execution and mask known values in kept container outputs, and run Secretlint fail-closed over every guarded text boundary leaving Daodan toward a model, MCP client, or persisted context artifact.
+Keep a secret of the analysed project from leaving Daodan in clear text. No file is left out of the snapshot, the
+map or the container copy for its name or its content; three mechanisms guard what leaves, and no other rule:
 
-## Source modules and catalogs
+- a name rule that says which files are environment files (`.env` and its relatives) and which of them are published
+  examples;
+- a container step that replaces the values of true environment files with placeholders before project code starts,
+  and masks those values in what a run keeps;
+- Secretlint, the one secret detector, run fail-closed on every guarded text that leaves for a model, an MCP client
+  or a persisted context artifact.
 
-| File | Role | Status |
+## Contract
+
+- **Reads:** file names, the tracked environment files inside a reader container, and each outgoing text.
+- **Writes:** no artifact of its own. It rewrites the container copy, a run's kept logs and outputs, and the outgoing
+  text. Values read from environment files live only in the run and are never recorded.
+- **Guarantees:**
+  - `daodan.secrets` opens no file and forbids none; it imports nothing from `daodan.core`.
+  - When Secretlint is missing, times out, fails or answers what cannot be read, `secret_mask.masked` raises `Gap` and
+    the caller sends or writes nothing.
+  - A masked tool result keeps its JSON shape and gains `masked_secrets: <n>`; one that masking would break becomes
+    `{status: withheld}` (`secret_mask.tool_result`).
+  - A run whose environment reader does not answer does not start (`container.dotenv_answer` raises `RuntimeError`).
+
+### Contract departures
+
+The [pipeline contract](../../specs/pipeline-contract.md#common-services) puts masking in front of every text that
+leaves. The channels marked unmasked or unchecked in [Secretlint boundary](#secretlint-boundary) do not pass through
+it. File texts are stored unscanned in `manifest.sqlite` and `retrieval.sqlite`: the scan before a text enters the
+graph, point 4 of the
+[decision](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md), is not
+built.
+
+## Mechanics
+
+### Environment files by name
+
+`daodan/secrets/__init__.py` classifies a bare file name (`classify`, `is_env_file`, `is_env_example`,
+`filter_env_paths`, `find_env_shell`). `ENV_PATTERNS` is the list in `daodan/secrets/data/secret-files.json` (`.env`,
+`.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`) plus the names and extensions of Linguist's `Dotenv` entry
+(`daodan.formats`), which adds `*.env`. A file is an example when the deciding segment of its name is `example`,
+`sample`, `template` or `dist`. The name decides that the snapshot records the file
+(`source_files.is_inventory_path`), what the container does with its values, and which example files are offered: one
+to copy before Compose reads it (`premap.compose.env_examples`) and those whose variables the dynamic step may export
+(`dynamic._example_files`).
+
+### Container environment protection and output masking
+
+1. **Copy.** `container.copy_perimeter` (`carried`) tars every file the perimeter walks and every file Git tracks,
+   whatever its name. What Git ignores stays out. The result names the environment files (`dotenv`) and the other
+   tracked files (`published`).
+2. **Reader.** `dotenv_values` runs the script `RESOLVE` in a container of Daodan's own (`PROXY_IMAGE`,
+   `--network none`, user `65532`, 64 MiB, 16 processes). It returns each file's variables as Compose reads them, the
+   placeholder text of each file, and the values that also stand in another tracked file. `dotenv_answer`,
+   `_named_answer` and `published` raise `RuntimeError` on a non-zero exit or malformed JSON.
+3. **Placeholders.** `_named_copy` writes `copy-named.tar`, where each non-example environment file carries
+   `./daodan-dotenv-<file hex>-<name hex>` in place of each value. Empty values, boolean words and numbers of up to
+   five digits (`UNMASKED`) stay as written. BuildKit image builds (`_build_image_once`) do the same.
+4. **Blind commands.** `run_commands` prepends the shell of `named()`, which rewrites every environment file found by
+   `secrets.find_env_shell` inside the container and exits on failure. With no service and no `dotenv_env` the reader
+   is not run, and what the commands print is kept as printed (only `secret_env` values are masked). Only
+   `run_commands(values=True)`, set for the helper `daodan-dockerfile`, keeps the real values, in
+   `/daodan/state/dotenv-values.json` inside its container.
+5. **Masks.** `secret()` selects what to hide: values of non-example files that no other tracked file holds, plus the
+   values a person typed (`secret_env`). `masker` replaces each, as an exact string, with `[<file>:<name>]`: values of
+   four characters or more anywhere, shorter ones only as whole words, `UNMASKED` values never. `mask_file` masks a
+   phase's log once the phase returns; `scrubbed` masks `.log`, `.txt` and `.json` outputs and printed streams and
+   deletes any other output whose bytes hold a value; `mask_row` masks the `cause` and `commit_failed` fields of a
+   row.
+6. **Values that travel in clear.** The variables `dotenv_env` selects (`exported`) and those of `secret_env` are
+   `-e` arguments of every phase behind the proxy (tool install, prepare, generate, CI steps, execute);
+   `secret_env` also enters the environment of a proxied service. A service image written with `${NAME}` is filled
+   from the tracked values (`filled`) and pulled by the engine (`pin`).
+
+### Secretlint boundary
+
+`secret_mask.py` runs Secretlint `14.0.1` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
+against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration with the recommended
+preset alone (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
+folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
+range with `*` and keeps line breaks. `tool_result` and `scan_texts` first neutralise `secretlint-disable` directives
+(`_neutralize_directives`), so project text cannot switch the scanner off.
+
+| Boundary | Guard | Where |
 |---|---|---|
-| [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name alone which files are environment files and which are published examples (`secret-files.json`, Linguist `Dotenv` via `daodan.formats`, `ENV_PATTERNS`, `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`, `find_env_shell`). Opens no file and forbids none | Standalone (zero imports from `daodan.core`) |
-| [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py), [`source_files.py`](../../../daodan/core/source_files.py) | Step 1 walk (`iter_walked`): every file of the perimeter, none left out for its name; `excluded` holds no `forbidden` entry | In `daodan/core/` |
-| [`daodan/core/source_reader.py`](../../../daodan/core/source_reader.py), [`store_graph.py`](../../../daodan/core/store_graph.py) | Enforces perimeter and symlink checks (`_no_links`), and Secretlint masking on `source_reader` CLI output (`source_reader.main`) | In `daodan/core/` |
-| [`daodan/core/container.py`](../../../daodan/core/container.py) | Copies every file of the perimeter (`copy_perimeter` / `carried`), rewrites `.env` files to placeholders (`dotenv_values`, `_named_copy`, fail-closed `named()`), and masks kept container logs/outputs (`masker`, `scrubbed`, `mask_row`) | In `daodan/core/` |
-| [`daodan/core/secret_mask.py`](../../../daodan/core/secret_mask.py), `daodan/data/secretlintrc.json` | Runs SHA-256-pinned Secretlint `14.0.1` (recommended preset, 120 s timeout, directive neutralization via `_neutralize_directives`) fail-closed over prompts, MCP results, persisted context packets, and CLI reads | In `daodan/core/` + data |
-| [`daodan/core/review_guard.py`](../../../daodan/core/review_guard.py), [`review_html.py`](../../../daodan/core/review_html.py) | PreToolUse read guard during `senior-review` sessions (`evaluate`, `scan_target`: the files Secretlint flags, none by name) and Secretlint masking of cited source lines in review HTML | In `daodan/core/` |
+| App prompts and follow-up prompts | masked, fail-closed | `llm_orchestrator.mask_prompt` in `App._engage` and `run_task` |
+| Delegated task calls | masked, else gap `box_prompt_withheld` | `delegated_tasks._masked` |
+| UI detection prompt in the pipeline | masked, else gap `ui_model_error` | `ui_context._EngineUIModel` |
+| MCP tool results, errors, `daodan://project/live` | masked, else `{status: withheld}` | `mcp_server._invoke` |
+| Persisted context packets | masked, else `ValueError` | `context_packet.persist_packet` |
+| `source_reader` command line | masked, else exit `1` with `{status: withheld}` | `source_reader.main` |
+| Reads during a `senior-review` session | flagged files are blocked, not masked | `review_guard.evaluate`, `scan_target` |
+| Source lines cited in the review page | masked, directives not neutralised | `review_html.source_lines` |
+| Standalone `daodan ui detect`; explorer HTTP routes | unmasked | `daodan/ui/llama.py`; `visual.live_routes` |
+| Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
+| `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
+| `pipeline-events.jsonl`, `container-runs.jsonl`, `.daodan` and its export | at most the container masks | on disk |
+| The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 
-## Host classification
+## Gaps
 
-1. **No file is left out for its name or content (owner's rule, 10 December 2026):** what is in the project is in the project. The walk, the snapshot, the stack tool's perimeter, the source reader, the boxes and the review guard treat `secrets.rs`, `credentials.json`, `*.pem`, `.npmrc`, `*.tfvars` and `.env` as any other file. Whether the snapshot records a file is its kind (`source_files.is_inventory_path`), never a secret-sounding name; an environment file is recorded by its name, as a file with no language.
-2. **Secretlint is the one detector:** a secret is masked where a text leaves for a model, an MCP client or a persisted context artifact (`secret_mask`, below). What its preset does not recognise (a password the project chose, such as `POSTGRES_PASSWORD=changethis`) passes unmasked.
-3. **Environment files by name (`secrets.is_env_file`, `is_env_example`):** `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`, `*.env` (the last from Linguist's `Dotenv` entry in `daodan/formats/data/linguist-catalog.json`); an example is one whose deciding name segment is `example`, `sample`, `template` or `dist`. The name decides that the snapshot records the file, what the container does with its values (below) and which file `compose.env_examples` copies, never whether the host reads it.
-4. **Texts are not scanned before the graph:** a file's text is read, hashed and indexed in full in `manifest.sqlite` and `retrieval.sqlite`; Secretlint runs where a text leaves. Running it before a text enters the graph is the owner's requirement of 10 December 2026, not built yet: its cost on a whole repository is not measured.
+| Kind | Cause |
+|---|---|
+| `mask_partial` | a short, boolean or numeric environment value that the masks leave or match only as a whole word (`container.partial`) |
+| `output_withheld` | a non-text output held a masked value and was deleted (`container.scrubbed`) |
+| `link_outside` | a tracked link or a path through a link leaves the project and stays out of the copy (`container.carried`) |
 
-## Container environment protection and output masking
+`box_prompt_withheld` and `ui_model_error`, raised when Secretlint cannot check a prompt, belong to
+[AI touchpoints](ai-touchpoints.md). Kinds are defined in the [gap-kind reference](../../reference/gap-kinds.md).
 
-1. **Copy perimeter (`container.copy_perimeter`, `carried`):** the copy leaves no file out for its name or content (owner's rule, 10 December 2026: what is in the project is in the copy; a secret is masked where a text leaves for a model, `secret_mask`). A module named `secrets.rs`, a test's `*.pem`, an `.npmrc` and every `.env` file the perimeter walks are in it; what Git ignores, or a pruned dot-folder holds untracked, is not. The `.env` files feed the reader below.
-2. **Placeholder rewrite (`dotenv_values`, `_named_copy`, `named()`):**
-   - A dedicated reader container (`PROXY_IMAGE`, `--network none`, uid `65532`, no capabilities, 64 MiB, 16 PIDs) parses tracked `.env` files via `RESOLVE`. `dotenv_answer`, `_named_answer`, and `published` fail closed (`RuntimeError`) on non-zero exit or malformed/wrong-type JSON before any project phase starts.
-   - For default runs (`real_env=False`) and BuildKit image builds (`_build_image_once`), `_named_copy` rewrites tracked non-example `.env` files in `copy-named.tar` to `./daodan-dotenv-<file_hex>-<name_hex>` placeholders before any project container starts. Empty values, boolean words, numbers of up to 5 digits (`UNMASKED`), comments, and published example files stay as written.
-   - Blind `run_commands` runs rewrite tracked `.env` files via fail-closed `named()` (`-exec sh -c` over `secrets.find_env_shell`, handling escaped and multiline quotes); blind outputs are not masked. Only `run_commands(..., values=True)` (`daodan-dockerfile`, which runs no project code) opts in with `real_env=True` and writes `/daodan/state/dotenv-values.json` inside a proxied container.
-3. **Output masking (`container.masker`, `scrubbed`, `mask_row`):** replaces known tracked `.env` values and user-typed `secret_env` values with `[<file>:<name>]` as exact strings across kept logs, text/JSON outputs, `cause`, and `commit_failed`. Artifacts (such as indexes) still containing raw secret bytes are discarded (`output_withheld`) rather than patched.
-   - Values shorter than 4 characters mask only as whole words; booleans and ≤ 5-digit numbers are never masked (`mask_partial` names those variables).
-   - **Not masked:** encoded or split forms, values also present in another tracked file, refused host names, the row's `command` field, `pinned` in `unstarted()`, gap rows from `container.declared`, and logs of interrupted runs.
-4. **Environment and service-image caveats:** explicit `dotenv_env` and user-typed `secret_env` reach every proxied phase as `-e` arguments (and remain visible on the host in argv/`inspect` while the container lives). Service images containing `${NAME}` are filled from tracked `.env` values (`container.filled`) and pulled by the engine outside the proxy (`container.pin`), exposing the value to that registry.
+### Known secret holes
 
-## Secretlint boundary (models, MCP, CLI, and plugins)
+Accepted limits, kept under
+[this decision](../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md).
+Isolation limits of the container are in [Container and egress](container-and-egress.md).
 
-Secretlint `14.0.1` (`secret_mask.VERSION`, SHA-256 verified on first use per process, `daodan/data/secretlintrc.json` recommended preset, 120 s timeout) runs fail-closed: when masking cannot run or would break JSON, nothing is sent or written.
-
-- **Preset scope:** masks only formats the recommended preset recognizes (verified on Modal only for RSA private keys and `ghp_` tokens in `tests/test_codebase_map_host_programs.py`; plain passwords like `DB_PASSWORD=hunter2`, custom tokens, and secrets truncated by a range/size cap can pass).
-- **Directive hardening:** `secret_mask.tool_result` and `review_guard` neutralize `secretlint-disable` directives before scanning (`_neutralize_directives`).
-
-| Boundary | Status | Mechanism / details |
-|---|---|---|
-| App prompts & OpenAI tool results | Masked (fail-closed) | `llm_orchestrator.mask_prompt`, `App._tools` → `secret_mask.tool_result` |
-| Black-box calls (`commands`, `runnable`, `module_commands`) | Masked (fail-closed) | `delegated_tasks._masked` → `secret_mask.tool_result` (`box_prompt_withheld` on failure) |
-| MCP server results, errors & `daodan://project/live` | Masked (fail-closed) | `mcp_server._invoke` → `secret_mask.tool_result` (`{status: withheld}` on failure; marks `masked_secrets: <n>`) |
-| Persisted context packets & `source_reader` CLI | Masked (fail-closed) | `context_packet.persist_packet` (raises `ValueError`), `source_reader.main` (exits `1` with `{status: withheld}`) |
-| `review_html` cited source lines | Masked (partial) | `review_html.source_lines` calls `secret_mask.masked` without `_neutralize_directives`; reviewer fields (`review_html.article`) are unmasked |
-| UI detection model (`ui_context._EngineUIModel`) | Masked (fail-closed); standalone `daodan ui detect` **unmasked** | `llm_orchestrator.mask_prompt` over `compact_prompt` of the `ui_context.build_packet` packet (keeps Dockerfile `ENV` lines and first `MAX_COMPOSE_CHARS` of Compose files; `ui_model_error` gap on failure); `daodan ui detect` (`daodan.ui.main` → `LlamaServerModel`) sends the packet unmasked through `mukade ask remote`, to a loopback endpoint unless `allow_remote` |
-| Local embedding encoder (`embedding_worker`) | **Unmasked** | Local CPU ONNX with `HF_HUB_OFFLINE=1`; no Secretlint pass |
-| Explorer HTTP routes (`visual.live_routes`) | **Unmasked** | Localhost URL + token returned by `codebase_map_ui`; responses bypass `secret_mask` |
-| CLI utility outputs | **Unmasked** | `daodan delegate <name> --prompt`/`--input`, `daodan snapshot edit-impact`, `daodan modules brief` |
-| Unchecked internal file readers | **Unchecked** | `flows.Source.lines` (hash check only), `code_graph.Index.line`/`tree` (no classifier/boundary check), `codebase_map_ui_done` (`MapService._ui_result` opens any project-relative JSON, `credentials.json` included) |
-| On-disk journals & `.daodan` export | **Unmasked** | `pipeline-events.jsonl`, `container-runs.jsonl` (at most known `.env` mask; `command` unmasked), `.daodan` & `project_file.copy` (ConfigMap values, argv tokens) |
-| External CLIs & assistant direct tools | **Outside Daodan** | `claude`/`codex` CLIs read own config; assistant's Read/Grep/Bash unguarded outside `senior-review` (`codebase-map` `.env` ban is prompt-only, `mechanical_wired = false`). During `senior-review`, `review_guard.evaluate` blocks flagged files instead of masking, never matches Bash, does not re-scan Grep targets changed after guard write, and fails open on non-Gap exceptions |
-
-## Known secret holes
-
-Container and egress isolation holes are tracked in [Container & Egress](container-and-egress.md#isolation-gaps-and-limits).
-
-| Hole | Severity | Where in code | Smallest fix |
+| Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
-| Content is never scanned at inventory: a secret in any file is indexed in full and guarded only by Secretlint's preset where a text leaves | high | `source_files.iter_walked`, `confinement.read_source`, `retrieval._documents` | Run Secretlint before a text enters the graph (owner's requirement, 10 December 2026), after measuring its cost on a whole repository |
-| `dotenv_env` and `secret_env` values still reach every proxied phase as `-e` | medium | `container.py` `run_once`, `exported` | Scope `dotenv_env`/`secret_env` to phases that declare them |
-| A password the project chose (`POSTGRES_PASSWORD=changethis` in `.env`, `.netrc`, `.pgpass`, `*.tfvars`, `application.yml`) is no known token format: Secretlint's preset does not mask it and it can reach a model | medium | `daodan/data/secretlintrc.json`, `delegated_tasks.commands._tracked` | A Secretlint rule for generic `key=value` passwords |
-| Example `.env` files are treated as public: values enter plans with `hidden: False` and stay out of container masks | medium | `secrets._is_env_example_lower`, `dynamic._example_files` | Run Secretlint on example values before planning; mask them in containers |
-| Service image filled with a tracked `.env` value is pulled outside the proxy, sending the value to that registry | medium | `container.py` `filled`, `pin` | Refuse such images with a gap or check the host with `egress.decide` |
-| Container output masks cover only exact strings; booleans, ≤ 5-digit numbers, encoded forms, refused hosts, `command`, and interrupted logs stay unmasked | medium | `container.py` `masker`, `mask_row`, `UNMASKED`; `egress.py` `collect` | Pass refused hosts and `pinned` through `hide`; mask logs in `finally` |
-| `.daodan` keeps ConfigMap values and argv tokens unmasked, and export copies it as is | medium | `profile_flows._resolve_by_config_keys`, `project_rows.from_envelope`, `project_file.copy` | Store `host_label(val)` in conditions; run Secretlint over free-text columns on export |
-| Standalone `daodan ui detect` sends the packet unmasked (the pipeline path masks it) | medium | `daodan/ui/__init__.py` `main`, `daodan/ui/llama.py` `LlamaServerModel.__call__` | Run `daodan ui detect` through `ui_context._EngineUIModel` (Secretlint fail-closed), since `daodan.ui` imports nothing from `daodan.core` |
-| Assistant's own tools are unguarded; `review_guard` fails open on non-Gap errors and ignores Bash; `review_html` skips `_neutralize_directives` and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `review_html.source_lines`, `review_html.article`, `plugins/codebase-map/hooks/hooks.json` | Catch all exceptions in the hook and exit 2; apply `secret_mask._neutralize_directives` in `review_html` |
-| `daodan-dockerfile` writes every tracked `.env` value to `/daodan/state/dotenv-values.json` in a proxied run | low | `container.py` `named`, `DOTENV_VALUES`; `container_runner.py` `TOOLS` | Run that helper with `--network none` |
-| Secret values are readable on the host while a run lives (`-e`, `--opt build-arg` argv, `inspect`); built image history is not verified | low | `container.py` `phase`, `_build_image_once` | Pass `--env-file` via a `0600` temp file |
-| `container.named` keeps ≤ 5-digit numbers, so `APP_PORT=8080` from a real `.env` reaches the status plan's `port` | low | `container.named`, `plan._alternatives` | Document that short numeric and boolean values stay unhidden |
-| Variable names of `.env` files are shown (values are not) | low | `dynamic.variables_of` | Documented behavior (names shown, values withheld) |
-| Classifier tests run only manually on Modal, not in `verify.json` | low | `.github/verify.json` | Add `tests/test_secrets_module.py` and `tests/test_codebase_map_secret_files.py` to `verify.json` |
+| File texts are indexed unscanned; a secret is guarded only where a text leaves | high | `source_files.iter_walked`, `retrieval._documents` | scan before a text enters the graph |
+| A password the project chose (`POSTGRES_PASSWORD=changethis`) is no format of the preset and passes | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
+| `dotenv_env` and `secret_env` reach every proxied phase as `-e`, visible in the host's process list while the container lives | medium | `container.exported`, `run_once` | scope them to the phases that declare them; pass a `0600` environment file |
+| Example environment files are public: their values enter plans (`hidden: False`) and no mask | medium | `secrets._is_env_example_lower`, `dynamic._example_files` | scan example values before planning |
+| A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
+| Masks match exact strings only: encoded or split forms, a row's `command` and a failed service's `pinned` image stay; the log of a phase stays unmasked when the run is interrupted before the phase returns | medium | `container.masker`, `mask_row`, `unstarted`, `hidden` in `run_once` | mask in `finally`; pass `pinned` through the mask |
+| `.daodan` stores node names and descriptions and a command's `argv` with no Secretlint pass, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
+| Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
+| The review guard does not match Bash and an uncaught error ends the hook without blocking; `review_html` skips directive neutralisation and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.source_lines`, `article` | catch every exception and exit `2`; call `_neutralize_directives` first |
+| `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
+| `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.named`, `DOTENV_VALUES` | run the helper with `--network none` |
+| Variable names of environment files are shown; values are not | low | `dynamic.variables_of` | none: intended |
+
+## Handoffs
+
+- [Container and egress](container-and-egress.md) runs the copy, the reader and the masks inside each run.
+- [AI touchpoints](ai-touchpoints.md) lists every model call and says which boundary above guards it.
+- [07 · `run_and_observe`](../steps/07-run-and-observe.md) plans environment variables with names shown and values
+  withheld (`dynamic.variables_of`).
+- [Safety model](../../overview/safety-model.md) gives the reader-level picture of the same chain;
+  [MCP tools](../../reference/mcp-tools.md) are the results `mcp_server._invoke` masks.

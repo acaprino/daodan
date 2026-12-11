@@ -44,7 +44,8 @@ Daodan's documentation is ordered by depth. Each level assumes the one before it
 
 ## L3 · Architecture
 
-The [architecture index](architecture/README.md) lists the pipeline, the algorithms and the tree walks.
+The [architecture index](architecture/README.md) opens with the pipeline diagram and lists where the code departs from
+the contract. Every step and service page has the same sections: responsibility, contract, mechanics, gaps, handoffs.
 
 | Steps | Services |
 |---|---|
@@ -52,9 +53,9 @@ The [architecture index](architecture/README.md) lists the pipeline, the algorit
 | [2 Read code](architecture/steps/02-read-code.md) | [Container and egress](architecture/services/container-and-egress.md) |
 | [3 Recognize stack](architecture/steps/03-recognize-stack.md) | [Secrets and masking](architecture/services/secrets-and-masking.md) |
 | [4 Find modules](architecture/steps/04-find-modules.md) | [AI touchpoints](architecture/services/ai-touchpoints.md) |
-| [5 Find entry points](architecture/steps/05-find-entry-points.md) | |
-| [6 Link calls](architecture/steps/06-link-calls.md) | |
-| [7 Run and observe](architecture/steps/07-run-and-observe.md) | |
+| [5 Find entry points](architecture/steps/05-find-entry-points.md) | [Views and project file](architecture/services/views-and-project-file.md) |
+| [6 Link calls](architecture/steps/06-link-calls.md) | [Review](architecture/services/review.md) |
+| [7 Run and observe](architecture/steps/07-run-and-observe.md) | [Algorithms and tree walks](architecture/algorithms.md) |
 | [8 Assemble graph](architecture/steps/08-assemble-graph.md) | |
 
 ## L4 · Reference
@@ -67,16 +68,22 @@ The [architecture index](architecture/README.md) lists the pipeline, the algorit
 | [Visual envelope](specs/visual-envelope.md) | The fields of `daodan/visual@1` |
 | [Module preparation and start](specs/module-preparation-and-start.md) | Preparing and starting a module in the container |
 | [Access and credentials](specs/proposed/access-and-credentials.md), [ZAP passive scan](specs/proposed/zap-passive-scan.md) | Proposals, not implemented |
+| [Command line](reference/cli.md) | Every subcommand of `daodan`, with options, defaults and exit codes |
+| [MCP tools](reference/mcp-tools.md) | The `codebase_map_*` tools, with parameters, defaults and answers |
+| [Configuration](reference/configuration.md) | Environment variables, the settings store, the keyring |
+| [Gap kinds](reference/gap-kinds.md) | Every gap identifier, by step, with its cause |
+| [Reference corpus](reference/reference-corpus.md) | The files of a case under `examples/` and how a case is verified |
 | [Codebase Map plugin](plugins/codebase-map.md), [languages](plugins/codebase-map-linguaggi.md) (Italian) | The plugin's contracts; analyzers per language |
 | [senior-review catalog](plugins/senior-review-catalogo.md) (Italian) | The reviewers and what composes them |
 | [Build tools](build-tools/README.md) (Italian) | One page per build tool: what Daodan reads and runs |
-| [Upstream gaps](upstream-gaps.md) (Italian) | Official tools with a measured defect, and what Daodan does |
+| [Upstream gaps](upstream-gaps.md) | Official tools with a measured defect, and what Daodan does |
 | [Real cases](real-cases/README.md) | The reference corpus, one row per case |
 | Module pages | [`formats`](../daodan/formats/README.md), [`secrets`](../daodan/secrets/README.md), [`ui`](../daodan/ui/README.md), [`delegated_tasks`](../daodan/core/delegated_tasks/README.md), [registry notices](../daodan/data/REGISTRY-NOTICES.md) |
 | Plugin pages | [`codebase-map`](../plugins/codebase-map/README.md), [`senior-review`](../plugins/senior-review/README.md) |
 
 ## Decisions, research, measures
 
+- [Development](development.md): how Daodan is checked, released and tested; nothing is built on a developer's machine.
 - [Decision records](adr/README.md): one decision each, with the options rejected and the evidence.
 - [Research notes](research/README.md): the literature and tool comparisons the algorithms rest on.
 - [`benchmarks/`](../benchmarks/): each folder states its question, method, decision rule and measured result.
