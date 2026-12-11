@@ -23,6 +23,14 @@
       "key_env": "DAODAN_API_KEY",
       "context_window": 131072,
       "max_output": 16384
+    },
+    "anthropic-sonnet": {
+      "protocol": "anthropic",
+      "base_url": "https://api.anthropic.com/v1/",
+      "model": "claude-sonnet-5-5",
+      "key_env": "ANTHROPIC_API_KEY",
+      "context_window": 200000,
+      "max_output": 16384
     }
   }
 }
