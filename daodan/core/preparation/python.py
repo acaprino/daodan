@@ -113,7 +113,7 @@ def used(one: dict) -> bool:
 
 
 def family(entry: dict, _record: dict) -> str | None:
-    return "python" if entry["runner"] in RESTORES else None
+    return "python" if entry["runner"] in (*RESTORES, "python", "python3") else None
 
 
 def fallback_family(entry: dict, record: dict) -> str | None:

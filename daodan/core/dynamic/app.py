@@ -79,7 +79,7 @@ BROWSER = (
 BROWSERS = f"{T}/ms-playwright"
 SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 EXPLORE = 900
-ACTIVE = ("web", "webview")
+ACTIVE = ("web", "webview", "desktop")
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`T3.B.18`–`T3.B.19`)
@@ -370,7 +370,7 @@ def plan(
         on = None if is_no_ui else surface(entry, held)
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [
-            (one, why) for one in (entry, build) if one
+            (one, why) for one in ({**entry, "surface": on}, build) if one
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
         if not is_no_ui and on not in ACTIVE:
@@ -458,12 +458,12 @@ def plan(
 
 def _app_explore(planned: dict, one: dict) -> bool:
     """Whether `one` runs under Playwright/Chromium exploration (defaults to `planned['explore']`)."""
-    return bool(planned.get("explore")) and bool(one.get("explore", True))
+    return bool(planned.get("explore")) and one.get("surface") != "desktop" and bool(one.get("explore", True))
 
 
 def _needs_browser(planned: dict) -> bool:
     """Whether any planned process requires Playwright/Chromium installation and drivers."""
-    return bool(planned.get("explore")) and any(one.get("explore", True) for one in planned.get("apps") or ())
+    return any(_app_explore(planned, one) for one in planned.get("apps") or ())
 
 
 def _recorded(one: dict) -> str | None:
@@ -575,7 +575,7 @@ def _outcome(
     """One app's entry and its gaps, from the build mark, `app-<n>.json`, and optional `explore-<n>.json`."""
     return runner.outcome(
         one, number, built, ended, back,
-        extra_outcome=_explore_extra_outcome if explore else None,
+        extra_outcome=_explore_extra_outcome if explore and one.get("surface") != "desktop" else None,
     )
 
 
@@ -812,7 +812,7 @@ def explore(
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), *prep_files,
-                 *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
+                 *DRIVERS, runner.WINDOW_PROBE, javascript.RECORDER, python_tests.RECORDER):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
     if planned["beside"].get("user_vars"):

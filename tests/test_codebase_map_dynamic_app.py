@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import signal
 import socket
@@ -830,6 +831,64 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
     from daodan.core import registry_build
     assert set(app.ACTIVE) < set(registry_build.SURFACES)
     assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the pinned release in Modal")
+@pytest.mark.parametrize(("script", "title"), [
+    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\nroot.mainloop()\n", "Daodan Tk test"),
+    ("from PyQt5.QtWidgets import QApplication, QWidget\napp = QApplication([])\nwindow = QWidget()\n"
+     "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
+])
+def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path, monkeypatch, script, title):
+    from daodan.core import premap, snapshot, stack_analyser, stack_recognition
+
+    project = write(tmp_path / "project", {"main.py": script})
+    manifest = tmp_path / "scan" / "manifest.sqlite"
+    monkeypatch.setattr(stack_analyser, "cli", lambda: Path(os.environ["DAODAN_STACK_ANALYSER"]))
+    monkeypatch.setattr(stack_analyser, "node", lambda _project: Path(shutil.which("node")))
+    snapshot.read_project(project, manifest)
+    stack_recognition.ensure(manifest)
+    record = premap.write(manifest, sources=(premap.python_build,))
+    [choice] = dynamic.offered(None, record)
+    assert choice["grade"] == "proposto" and not dynamic.preselected([choice])
+    planned = app.plan(record, picked=[choice], explore=True)
+    [one] = planned["apps"]
+    assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
+    prepare, execute = app.scripts(planned, [])
+    assert "python3-tk" in prepare and " --x11" in execute and "playwright" not in prepare
+    out = tmp_path / "out"
+    subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
+                    str(project), "-", "10", "/usr/bin/python3 main.py", "--x11"], check=True, timeout=30)
+    result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
+    assert not gaps and result["state"] == "ready" and result["port"] is None, (result, gaps)
+    assert result["window"]["title"] == title and result["stopped"] == "term"
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")
+@pytest.mark.parametrize(("script", "detail"), [
+    ("import sys\nsys.exit(7)\n", "exited with code 7"),
+    ("import tkinter as tk\nr = tk.Tk()\nr.withdraw()\nr.mainloop()\n", "no visible window"),
+])
+def test_native_start_requires_a_visible_window(tmp_path, script, detail):
+    project = write(tmp_path / "project", {"main.py": script})
+    out = tmp_path / "out"
+    subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
+                    str(project), "-", "2", "/usr/bin/python3 main.py", "--x11"], check=True, timeout=20)
+    result, [gap] = app._outcome(start(".", "run", runner="python"), 0, None, "0", out)
+    assert result["state"] == "not_started" and detail in gap["detail"], gap
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
+    project = write(tmp_path / "project", {"main.py": "import tkinter as tk\nr = tk.Tk()\n"
+                           "r.title('Kiri Tk test')\nr.mainloop()\n"})
+    entry = {**start(".", "run", runner="python"), "argv": ["python", "main.py"],
+             "surface": "desktop", "declared_in": "main.py#L2"}
+    planned = app.plan({"starts": [entry]}, project=project, explore=True, verify=True)
+    seen = app.observe(project, planned, tmp_path / "runs")
+    [row] = seen["apps"]
+    assert row["state"] == "ready" and row["window"]["title"] == "Kiri Tk test", seen
+    assert row["port"] is None and row["stopped"] == "term"
 
 
 def test_tauri_mobile_targets_emit_deferred_gaps_while_desktop_webview_still_runs():

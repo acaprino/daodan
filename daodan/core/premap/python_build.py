@@ -13,6 +13,7 @@ and URL sources of either. Each script of `[project.scripts]` (PEP 621, read wit
 `[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
+A main.py that calls an imported desktop toolkit also gives a source-backed start proposal.
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
+from daodan.core.commands import GRADES
+from daodan.core.premap import python_gui
 from daodan.core.premap.origins import origin, requirement
 
 NAME, VERSION, RANK = "python-build", "daodan/premap/v4", "reader"
@@ -152,5 +155,19 @@ def run(context):
               **({"config": configs[root]} if configs[root] else {}),
               **({"registries": sorted(registries[root])} if registries[root] else {})}
              for root, found in sorted(roots.items()) if found or registries[root] or configs[root]]
+    desktop_roots = {start["root"] for start in starts if start.get("surface") == "desktop"}
+    for path, modules in context.desktop_imports.items():
+        root = PurePosixPath(path).parent.as_posix()
+        if root in desktop_roots:
+            continue
+        try:
+            line = python_gui.launch_line(inventory.text(path), modules)
+        except (ValueError, SyntaxError, RecursionError) as error:
+            gaps.append({"kind": "model_failed", "path": path, "detail": str(error)})
+            continue
+        if line is not None:
+            starts.append({"root": root, "mode": "run", "runner": "python", "argv": ["python", "main.py"],
+                           "surface": "desktop", "declared_in": f"{path}#L{line}", "port": None, "needs_build": False,
+                           "grade": GRADES["assistant"], "proposed_by": NAME})
     starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
-    return {"facts": {"units": units, **({"starts": starts} if starts else {})}, "gaps": gaps} if units or gaps else None
+    return {"facts": {"units": units, **({"starts": starts} if starts else {})}, "gaps": gaps} if units or starts or gaps else None

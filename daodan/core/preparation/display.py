@@ -1,4 +1,6 @@
-"""Virtual X11 display (`Xvfb`) and desktop toolkit packages for piloted GUI apps (Electron, Tauri)."""
+"""Virtual X11 displays for native apps and webview pilots. Xvfb uses one fixed-size framebuffer and shares
+the container's CPU affinity and memory limit. The runner reports cgroup OOM kills through module_runtime.
+"""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -9,6 +11,7 @@ from .base import OUT, folder
 NEED = None
 ENV = None
 ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
+PRIVATE_SCREEN = "xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp'"
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -22,7 +25,7 @@ SCREEN = {
 
 
 def used(one: dict) -> bool:
-    return one.get("pilot") in SCREEN["packages"]
+    return one.get("surface") == "desktop" or one.get("pilot") in SCREEN["packages"]
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> dict:
@@ -42,6 +45,10 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
     pkgs = " ".join(dict.fromkeys([
         "xvfb",
+        *(("xauth", "python3-xlib") if any(one.get("surface") == "desktop" for one in piloted) else ()),
+        *(("python3-tk", "python-is-python3", "libgl1", "libegl1", "libxkbcommon-x11-0", "libxcb-cursor0",
+           "libxcb-icccm4", "libxcb-keysyms1", "libxcb-shape0", "libxcb-xinerama0")
+          if any(one.get("surface") == "desktop" and one.get("family") == "python" for one in piloted) else ()),
         *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
     ]))
     lines = [
@@ -59,7 +66,7 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
 
 def execute_lines(apps: Sequence[dict]) -> list[str]:
     """Launch `Xvfb` on `:99` and wait for its X11 socket before starting piloted GUI apps."""
-    if not any(used(one) for one in apps):
+    if not any(one.get("pilot") in SCREEN["packages"] for one in apps):
         return []
     display = SCREEN["display"]
     return [

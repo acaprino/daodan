@@ -29,6 +29,7 @@ from daodan.core.preparation.base import OUT, folder
 from daodan.core.dynamic import javascript, module_runtime
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
+WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
@@ -88,6 +89,8 @@ def unprepared(entry: dict, toolchains: list[dict], kind: str | None) -> str | N
     """Return why `entry`'s runner has no container preparation, or None when supported."""
     if kind not in FAMILIES:
         return "the exploration has no preparation for it"
+    if kind == "image" and entry.get("surface") == "desktop":
+        return "the sibling image has no shared X11 display"
     for technology in preparation.TECHNOLOGIES.values():
         if (why := preparation.base.unprepared_reason(technology, entry, toolchains)) is not None:
             return why
@@ -354,8 +357,12 @@ def build_scripts(
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
         http_probe = "DAODAN_VERIFY_HTTP=1 " if verify and one.get("surface") == "web" else ""
+        desktop = one.get("surface") == "desktop"
+        screen = preparation.display.PRIVATE_SCREEN + " " if desktop else ""
+        if desktop:
+            more = " --x11"
         line = (
-            f"{node_env}{path_prefix}{app_env}{http_probe}timeout -k 30 {extra_timeout + ready + 60} {T}/node/bin/node"
+            f"{node_env}{path_prefix}{app_env}{http_probe}timeout -k 30 {extra_timeout + ready + 60} {screen}{T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
         )
@@ -446,7 +453,10 @@ def outcome(
         )
     state, log_tail = found.get("state"), found.get("tail") or ""
     if state == "not_launched":
-        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {log_tail}")
+        detail = " | ".join(filter(None, (found.get("detail"), log_tail)))
+        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}")
+    if state == "display_failed":
+        return {**entry, "state": "not_started"}, gap("display_failed", f"{command}: {found.get('detail')}")
     if state == "port_in_use":
         return {**entry, "state": "not_started"}, gap("app_port_in_use", f"{command}: port {found['port']} already answers")
     if state == "exited":
@@ -476,6 +486,8 @@ def outcome(
     )
     if found.get("port_source"):
         entry["port_source"] = found["port_source"]
+    if found.get("window"):
+        entry["window"] = found["window"]
     gaps: list[dict] = []
     left = found.get("left") or []
     if left:
@@ -805,6 +817,8 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
+                **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
+                   if any(one.get("surface") == "desktop" for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
                 **{
                     path: file for root, tool in others["builds"]

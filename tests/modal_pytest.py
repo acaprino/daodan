@@ -98,9 +98,9 @@ FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.r
 # again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
 # folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
 # serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.9/"
-                  "stack-analyzer-daodan-1.27.6-daodan.9.tgz",
-                  "758642d6fd39ed9e1ad51e0143d19d62a707d5c543e215e615f8fe7e875a519d", "/opt/stack-analyser")
+STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.10/"
+                  "stack-analyzer-daodan-1.27.6-daodan.10.tgz",
+                  "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d", "/opt/stack-analyser")
 FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                         "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
                         % STACK_ANALYSER)
@@ -108,7 +108,8 @@ FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urll
 # its package wants the manual folder the slim image leaves out.
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
-         .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless")
+         .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
+                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/node /usr/local/bin/node",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/npm /usr/local/bin/npm",

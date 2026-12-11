@@ -9,7 +9,7 @@ const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
 
 const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
 const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher is already shutting down
@@ -18,6 +18,27 @@ const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher
 const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// The driver and the app share a fresh X server, so a mapped top-level window belongs to this run.
+// The probe uses the system interpreter in isolated mode, independently of the project's venv.
+function waitWindow(app, limit) {
+  if (app.ended) return Promise.resolve({ state: 'exited' });
+  return new Promise(resolve => {
+    const exited = () => { probe.kill(); resolve({ state: 'exited' }); };
+    const probe = execFile('/usr/bin/python3', ['-I', path.join(__dirname, 'window_probe.py'), String(limit)],
+      { timeout: (limit + 2) * 1000 }, (error, stdout, stderr) => {
+        app.child.off('exit', exited);
+        app.child.off('error', exited);
+        if (app.ended) return resolve({ state: 'exited' });
+        if (error?.code === 2) return resolve({ state: 'not_launched', detail: `no visible window in ${limit} s` });
+        if (error) return resolve({ state: 'display_failed', detail: failureDetail(stderr || error.message) });
+        try { resolve({ state: 'ready', window: JSON.parse(stdout) }); }
+        catch (err) { resolve({ state: 'display_failed', detail: err.message }); }
+      });
+    app.child.once('exit', exited);
+    app.child.once('error', exited);
+  });
+}
 
 function appEnv() {
   try {
@@ -183,7 +204,7 @@ function failureDetail(text) {
 // The whole run: start, wait, `between(ready, out, name)` (the exploration, which writes its own files) while the app
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same.
-async function run([out, name, cwd, port, limit, command], between) {
+async function run([out, name, cwd, port, limit, command, probe], between) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
@@ -193,7 +214,8 @@ async function run([out, name, cwd, port, limit, command], between) {
     return;
   }
   const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
-  const ready = await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+  const ready = probe === '--x11' ? await waitWindow(app, Number(limit))
+    : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
