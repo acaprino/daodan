@@ -109,8 +109,26 @@ def test_failed_module_check_prevents_a_reported_start_and_describes_the_test(tm
     [one] = seen["apps"]
     assert one["state"] == "not_started"
     assert [test["state"] for test in one["tests"]] == ["failed", "passed"]
-    [gap] = seen["gaps"]
+    held, gap = seen["gaps"]
     assert gap["kind"] == "module_test_failed" and gap["path"] == "package.json#scripts.test"
+    # the start says why it did not run, on its own place
+    assert held == {"kind": "app_not_started", "path": "package.json#scripts.start",
+                    "detail": "npm run start in . was not started: its required test package.json#scripts.test "
+                              "exited with code 1"}
+
+
+def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test_and_on_the_start(tmp_path):
+    from daodan.core.dynamic import module_runtime
+    log = f"DAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 {module_runtime.TIMED_OUT}\n"
+    played = Played({}, {"execute.log": log})
+    checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]}]
+    seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
+    held, gap = seen["gaps"]
+    assert gap["kind"] == "module_test_failed" and gap["remedy"].startswith("choose a test command that ends")
+    assert f"did not end within {module_runtime.TEST_TIMEOUT} s" in gap["detail"]
+    assert held["kind"] == "app_not_started" and held["detail"].endswith(
+        f"package.json#scripts.test did not end within {module_runtime.TEST_TIMEOUT} s")
+    assert seen["apps"][0]["state"] == "not_started"
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
@@ -1204,7 +1222,9 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     checked = [{"path": "package.json#scripts.test", "argv": ["npm", "test"]},
                {"path": "package.json#scripts.check", "argv": ["npm", "run", "check"]}]
     seen = observe(tmp_path, played, apps=[{**start(".", "start"), "verify": checked}])
-    memory, failed = seen["gaps"]
+    held, memory, failed = seen["gaps"]
+    assert held["kind"] == "app_not_started" and held["detail"].endswith(
+        "tests package.json#scripts.test was killed at the memory limit; package.json#scripts.check exited with code 1")
     assert memory == {"kind": "memory_limit_reached", "path": "package.json#scripts.test",
                       "detail": ".: the kernel killed a process of the test at the container's memory limit (16 GB); "
                                 "see verify-0-0.log",

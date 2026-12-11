@@ -922,17 +922,31 @@ def run_processes(
                                        "see prepare.log and node-restore.log"}]
             elif failed:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
-                own_gaps = [
-                    {"kind": "module_test_unresolved", "path": test["path"],
-                     "detail": f"{one['root']}: Daodan could not resolve the declared test command"}
-                    if not one["verify"][index].get("argv") else
-                    memory_gap(one, "test", test["path"], limit, f"verify-{number}-{index}.log", cpus_seen)
-                    if (number, "test", index) in killed else
-                    {"kind": "module_test_failed", "path": test["path"],
-                     "detail": f"{one['root']}: the test exited with code {test['exit']}; "
-                               f"see verify-{number}-{index}.log"}
-                    for index, test in enumerate(checked) if test["state"] == "failed"
-                ]
+                own_gaps, held = [], []  # each failed test's gap, and what the start says of it
+                for index, test in enumerate(checked):
+                    if test["state"] != "failed":
+                        continue
+                    log = f"verify-{number}-{index}.log"
+                    if not one["verify"][index].get("argv"):
+                        said = "has no command Daodan could resolve"
+                        own_gaps.append({"kind": "module_test_unresolved", "path": test["path"],
+                                         "detail": f"{one['root']}: Daodan could not resolve the declared test command"})
+                    elif (number, "test", index) in killed:
+                        said = "was killed at the memory limit"
+                        own_gaps.append(memory_gap(one, "test", test["path"], limit, log, cpus_seen))
+                    elif test["exit"] == module_runtime.TIMED_OUT:
+                        said = f"did not end within {module_runtime.TEST_TIMEOUT} s"
+                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test {said}; see {log}",
+                                         "remedy": "choose a test command that ends (not a watch mode)"})
+                    else:
+                        said = f"exited with code {test['exit']}"
+                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test {said}; see {log}"})
+                    held.append(f"{test['path']} {said}")
+                own_gaps.insert(0, {"kind": "app_not_started", "path": one["declared_in"],
+                                    "detail": f"{command_text(one)} in {one['root']} was not started: its required "
+                                              f"test{'s' if len(held) > 1 else ''} {'; '.join(held)}"})
             elif svc_row and svc_row.get("outcome") != "ready":
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
                 own_gaps = [{
