@@ -1,5 +1,4 @@
 """Discover start scripts from project evidence and the configured command-discovery tool."""
-from daodan.core.script_discovery import python_gui
 
 
 def assist(manifest):
@@ -12,11 +11,10 @@ def assist(manifest):
 
 
 def proposed(manifest, record, *, ui_record=None):
-    """The starts and tests available to the planner, including native and delegated proposals."""
+    """The starts and tests available to the planner, including proposals from the configured tools."""
     from daodan.core import ui_context
     from daodan.core.delegated_tasks import commands
 
-    record, _ = python_gui.inputs(manifest, record)
     if ui_record is None:
         ui_record = ui_context.recorded(manifest)
     record = ui_context.merge_proposed_starts(record, ui_record)

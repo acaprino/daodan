@@ -10,8 +10,9 @@ folder where another has the same name), its folder, manifest and tools; `entrie
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
-the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`),
-`evidence_partial` saying why where Git does not list them.
+the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`). In units with Python desktop
+imports, `gui_imports` locates each import and the index includes the unit's Python sources. `evidence_partial`
+explains a missing Git listing.
 
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
 unit's header (`header`: its module line, its entries and what the pre-map found): where its files fit in `READ`
@@ -43,6 +44,7 @@ import posixpath
 import stat
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 
 from daodan.core import delegated_tasks
@@ -259,7 +261,7 @@ def _tracked(inventory) -> tuple[dict, str | None]:
     return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
 
 
-def _evidence(inventory, graph: dict, *, include_source=False, source_paths=()) -> tuple[dict, dict, str | None]:
+def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -> tuple[dict, dict, str | None]:
     """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
     in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
@@ -267,21 +269,28 @@ def _evidence(inventory, graph: dict, *, include_source=False, source_paths=()) 
     from daodan.core import modules
     names = _units(graph)
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
+
+    def owner(rel):
+        owners = modules.owners_of(graph, rel) if graph.get("modules") else []
+        return next((one for one in owners if rel in manifests[one]), owners[0] if owners else "")
+
+    # A launcher may live in a different Python file from the toolkit import. Let the delegate
+    # choose among the sources of that unit with the usual file index and read budget.
+    gui_units = {owner(rel) for rel in gui_imports if rel in inventory.headers}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if include_source or rel in source_paths or header.get("language") is None}
+             if include_source or header.get("language") is None
+             or (gui_units and rel.endswith((".py", ".pyw")) and owner(rel) in gui_units)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
-        owners = modules.owners_of(graph, rel) if size and graph.get("modules") else []
         if size:
-            owner = next((candidate for candidate in owners if rel in manifests[candidate]), owners[0] if owners else "")
-            found.setdefault(names.get(owner, ""), {})[rel] = size
+            found.setdefault(names.get(owner(rel), ""), {})[rel] = size
     return found, marks, why
 
 
 @contextlib.contextmanager
-def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, source_paths=()):
+def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_imports=None):
     """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
     stands, a link never followed), with `_evidence`."""
     from daodan.core import confinement, source_files
@@ -289,7 +298,9 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, sour
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
-        found, marks, why = _evidence(inventory, graph, include_source=include_source, source_paths=source_paths)
+        if gui_imports is None:
+            gui_imports = python_gui.imports(manifest, _premap(manifest))
+        found, marks, why = _evidence(inventory, graph, include_source=include_source, gui_imports=gui_imports)
         outside = marks.keys() - inventory.headers.keys()
 
         def text(rel: str) -> str | None:
@@ -342,20 +353,20 @@ def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, call
     manifest = Path(manifest)
     graph = _graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else _premap(manifest)
-    record, gui_files = python_gui.inputs(manifest, record)
+    gui_imports = python_gui.imports(manifest, record)
     if evidence is None or calls is None and record.get("command_files"):
-        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (project, found, _marks, why):
+        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (project, found, _marks, why):
             if evidence is None:
                 evidence = found, why
             if calls is None:
                 calls = _calls(record, project, evidence[0])
-    return _input(manifest, graph, record, evidence, calls)
+    return _input(manifest, graph, record, evidence, calls, gui_imports)
 
 
-def _input(manifest, graph, record, evidence, calls):
+def _input(manifest, graph, record, evidence, calls, gui_imports):
     return {"schema": INPUT, "modules": _modules(graph), "entries": entries(manifest, graph),
             "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1],
-            **({"calls": calls} if calls else {})}
+            **({"calls": calls} if calls else {}), **({"gui_imports": gui_imports} if gui_imports else {})}
 
 
 def header(given: dict, name: str) -> str:
@@ -374,6 +385,14 @@ def header(given: dict, name: str) -> str:
               for kind, found in (given.get("found") or {}).items() for entry in found
               if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
     lines += [f"CALL: {_call_text(call)}" for call in (given.get("calls") or {}).get(name, ())]
+    gui = given.get("gui_imports") or {}
+    imports = ({"path": rel, **sign} for rel in (given.get("evidence") or {}).get(name, ())
+               for sign in gui.get(rel, ()))
+    hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in islice(imports, HEAD_ITEMS)]
+    if hints:
+        lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
+                     "to identify the actual launcher. If no start is supported, report a gap.")
+        lines.extend(hints)
     return "\n".join(lines)
 
 
@@ -617,13 +636,15 @@ def recorded(manifest: Path) -> dict:
     return delegated_tasks.recorded(path(manifest), TASK)
 
 
-def _sources(manifest: Path, graph, premap_record, marks: dict, calls=()) -> str:
+def _sources(manifest: Path, graph, premap_record, marks: dict, calls=(), gui_imports=None) -> str:
     """The digest of what the task reads: the modules, the entries, what the pre-map found and the mark of each file of
     the evidence."""
     found = declared(premap_record if premap_record is not None else _premap(manifest))
     value = [_modules(graph), entries(manifest, graph), found, marks]
     if calls:
         value.append(calls)
+    if gui_imports:
+        value.append({"gui_imports": gui_imports})
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -635,9 +656,9 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     try:
-        record, gui_files = python_gui.inputs(manifest, record)
-        with _read(manifest, graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (project, found, marks, _why):
-            sources = _sources(manifest, graph, record, marks, _calls(record, project, found))
+        gui_imports = python_gui.imports(manifest, record)
+        with _read(manifest, graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (project, found, marks, _why):
+            sources = _sources(manifest, graph, record, marks, _calls(record, project, found), gui_imports)
     except (OSError, ValueError):
         return "stale"
     return delegated_tasks.state(TASK, path(manifest), sources, environment)
@@ -649,12 +670,12 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.env
     manifest = Path(manifest).resolve()
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
-    record, gui_files = python_gui.inputs(manifest, record)
-    with _read(manifest, graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (checked, found, marks, why):
+    gui_imports = python_gui.imports(manifest, record)
+    with _read(manifest, graph, bind=bool(record.get("command_files")), gui_imports=gui_imports) as (checked, found, marks, why):
         calls = _calls(record, checked, found)
-        sources = _sources(manifest, graph, record, marks, calls)
+        sources = _sources(manifest, graph, record, marks, calls, gui_imports)
         return delegated_tasks.ensure(TASK, path(manifest), sources,
-                            lambda: _input(manifest, graph, record, (found, why), calls),
+                            lambda: _input(manifest, graph, record, (found, why), calls, gui_imports),
                             checked, environment=environment, engine=engine)
 
 

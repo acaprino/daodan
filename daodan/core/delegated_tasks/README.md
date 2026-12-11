@@ -49,12 +49,13 @@ moduli (il grafo statico) e trova da solo ciò che può: la pre-mappa legge la c
 suo lettore ufficiale e dà avvii e test. Il modello conferma quei comandi per ogni modulo, li corregge, o costruisce
 dai file del modulo quelli che mancano.
 
-Per le GUI Python, il passo di identificazione degli script (`daodan.core.script_discovery`) combina
-gli import rilevati da Stack Analyser con le chiamate nel codice. Se all’avvio di uno script si raggiunge una chiamata al toolkit desktop,
-propone il comando per quel file, per esempio `python main.py`, anche con il modello spento. Un avvio esplicito
-in `[project.gui-scripts]` arriva dalla pre-mappa. Quando è configurato, `commands` riceve sia
-i comandi già individuati sia i file Python che importano il toolkit. Può così trovare un altro
-launcher e citarne la fonte. La persona sceglie quali proposte passare al runner.
+Per le GUI desktop Python, il delegate di `commands` riceve in `gui_imports` la tecnologia
+riconosciuta da Stack Analyser e, per ogni import, il modulo Python, il file e la riga.
+L’indice delle evidenze comprende anche i sorgenti Python dell’unità interessata. Il delegate
+può confrontarli con i punti d’ingresso, i comandi dichiarati e la documentazione per stabilire
+se esiste un avvio, in quale cartella e con quali argomenti. Se gli indizi sono insufficienti,
+può indicare il motivo in `gaps`. Un avvio esplicito in `[project.gui-scripts]` è disponibile
+anche senza un delegate. Le proposte del delegate passano alla scelta dell’utente.
 
 - **Ingresso** (`daodan/box/commands-input/v3`), nulla del progetto eseguito: `modules`, i moduli del grafo a cui un
   file può appartenere, ognuno un'unità (`unit_key`: il nome e, se un altro modulo ha lo stesso nome o la stessa

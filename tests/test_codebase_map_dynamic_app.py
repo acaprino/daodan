@@ -840,7 +840,9 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
      "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
 ])
 def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path, monkeypatch, script, title):
-    from daodan.core import premap, script_discovery, snapshot, stack_analyser, stack_recognition
+    from daodan.core import delegated_tasks, premap, script_discovery, snapshot, stack_analyser, stack_recognition
+    from daodan.core.delegated_tasks import commands
+    from test_boxes import Said, answer, command
 
     project = write(tmp_path / "project", {"main.py": script})
     manifest = tmp_path / "scan" / "manifest.sqlite"
@@ -849,6 +851,12 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     snapshot.read_project(project, manifest)
     stack_recognition.ensure(manifest)
     record = premap.write(manifest, sources=(premap.python_build,))
+    launch = command(argv=["python", "main.py"], runner="python", surface="desktop", port=None, source="proposal",
+                     declared_in=None, has=None, rests_on=["main.py:2"], why="The script creates a GUI at startup.")
+    delegate = Said(json.dumps(answer(launch)))
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    assert commands.ensure(manifest, premap_record=record, engine=delegate, environment={})["state"] == "ran"
+    assert any('GUI_IMPORT: {"path":"main.py"' in call["prompt"] for call in delegate.tasks)
     record = script_discovery.proposed(manifest, record)
     [choice] = dynamic.offered(None, record)
     assert choice["grade"] == "proposto" and not dynamic.preselected([choice])
@@ -859,7 +867,7 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert "python3-tk" in prepare and " --x11" in execute and "playwright" not in prepare
     out = tmp_path / "out"
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "10", "/usr/bin/python3 main.py", "--x11"], check=True, timeout=30)
+                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]]), "--x11"], check=True, timeout=30)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     assert not gaps and result["state"] == "ready" and result["port"] is None, (result, gaps)
     assert result["window"]["title"] == title and result["stopped"] == "term"
