@@ -91,24 +91,33 @@ def _logs(folder: Path) -> dict:
 
 def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     """Use the ordinary app selector. The pinned references stand in for a person's selection only
-    when a missing start's folder and complete argv exactly match a command the model identified."""
+    when a missing start's folder and complete argv exactly match a command the model identified, or
+    when the model gives the folder's preselected start, word for word, the surface the reference states
+    and the declared one lacks."""
     from daodan.core import dynamic
     from daodan.core.delegated_tasks import commands
 
     record = commands.merged(native, answer)
     offered = dynamic.offered(None, record)
     choices = dynamic.preselected(offered)
-    occupied = {choice["root"] for choice in choices}
-    expected = {(one["root"] or ".", tuple(one["argv"])) for one in references
+    held = {choice["root"]: choice for choice in choices}
+    expected = {(one["root"] or ".", tuple(one["argv"]), one.get("surface")) for one in references
                 if one.get("kind") == "starts" and one.get("argv")}
     approved = []
     for option in offered:
-        if option.get("proposed_by") != commands.PROPOSED_BY or option["root"] in occupied:
+        words = option["root"], tuple(option["argv"] or ())
+        if option.get("proposed_by") != commands.PROPOSED_BY:
             continue
-        if (option["root"], tuple(option["argv"] or ())) in expected:
+        first = held.get(option["root"])
+        if first is None:
+            take = any(words == one[:2] for one in expected)
+        else:
+            take = (first not in approved and words[1] == tuple(first["argv"] or ()) and not first.get("surface")
+                    and option.get("surface") and (*words, option["surface"]) in expected)
+        if take:
             approved.append(option)
-            occupied.add(option["root"])
-    return record, choices + approved, approved
+            held[option["root"]] = option
+    return record, list(held.values()), approved
 
 
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
