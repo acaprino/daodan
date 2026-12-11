@@ -151,7 +151,12 @@ def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tm
     project = write(tmp_path / "proj", {
         ".python-version": "3.12", "requirements.txt": "",
         "eat.py": "held = []\nwhile True:\n    held.append(b'x' * 2**26)\n",
-        "fine.py": "import os\nassert len(os.sched_getaffinity(0)) <= 4, os.sched_getaffinity(0)\n"})
+        # the CPUs a step is given, as each way of counting sees them: the affinity (Python, Node's
+        # `availableParallelism`) follows the pin, the machine's count (`os.cpu_count`, Node's `os.cpus`) does not
+        "fine.py": "import os, subprocess\nown = len(os.sched_getaffinity(0))\nassert own <= 4, own\n"
+                   f"node = subprocess.run(['{preparation.T}/node/bin/node', '-p', "
+                   "'os.availableParallelism() + \" \" + os.cpus().length'], capture_output=True, text=True)\n"
+                   "print('COUNTS', own, os.cpu_count(), node.stdout.strip() or node.stderr.strip()[-200:])\n"})
     commands.set_memory_gb(str(project.resolve()), 2)  # in the VM's own cache: Kiri takes no shared folder under /tmp
     record = {"units": [{"root": ".", "kind": "python-project", "name": "proj"}],
               "starts": [{**start(".", "start", runner="python"),
@@ -161,13 +166,20 @@ def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tm
     seen = app.observe(project, app.plan(record, project=project, verify=True), tmp_path / "runs")
     marks = [line for log in (tmp_path / "runs").rglob("execute.log")
              for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("DAODAN-")]
+    counts = [line for log in (tmp_path / "runs").rglob("verify-*.log")
+              for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("COUNTS")]
     print("MEMORY_KILL_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
-                                            "marks": marks}), flush=True)
+                                            "marks": marks, "counts": counts}), flush=True)
     assert len(seen["apps"]) == 1, seen
     [row] = seen["apps"]
     assert sorted((test["path"], test["state"]) for test in row["tests"]) == [("eat.py", "failed"), ("fine.py", "passed")], seen
     [gap] = [gap for gap in seen["gaps"] if gap["path"] == "eat.py"]
     assert gap["kind"] == "memory_limit_reached" and "(2 GB)" in gap["detail"], seen
+    [given, machine] = [int(word) for line in marks if line.startswith("DAODAN-CPUS") for word in line.split()[1:]]
+    assert given <= 4 and given <= machine, marks
+    assert ("CPUs this machine shows" in gap["detail"]) == (machine > given), seen
+    [own, python_machine, node_own, node_machine] = [int(word) for word in counts[0].split()[1:]]
+    assert (own, node_own) == (given, given) and node_machine >= given and python_machine >= given, counts
 
 
 def test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line():
@@ -1099,11 +1111,19 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):
+    from daodan.core.dynamic import module_runtime
     built = Played({"build-0.log": "Killed\n"},
-                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-MEMORY 0 build - 1\nDAODAN-APP 0 build 137 7\n"})
+                   {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-CPUS 4 20\nDAODAN-MEMORY 0 build - 1\n"
+                                   "DAODAN-APP 0 build 137 7\n"})
     seen = observe(tmp_path / "built", built, [{**start(".", "start", needs_build=True), "build": build(".")}])
     [gap] = seen["gaps"]
     assert gap["kind"] == "memory_limit_reached" and "of the build" in gap["detail"] and "build-0.log" in gap["detail"]
+    # the machine shows more CPUs than the step was given (chakra-ui's site: Next.js 16.4.6 counted the machine's)
+    assert gap["detail"].endswith("; the step had 4 of the 20 CPUs this machine shows, and a tool that counts the "
+                                  "machine's starts more workers than this memory holds")
+    assert module_runtime.CPUS_LINE in built.given["command"][2]
+    assert module_runtime.cpus_seen("x\nDAODAN-CPUS 4 20\nDAODAN-CPUS 2 8\n") == (4, 20)
+    assert [module_runtime.cpus_seen(log) for log in ("", "DAODAN-CPUS 4\n", "DAODAN-CPUS x 20\n", "DAODAN-CPUS 0 20\n")] == [None] * 4
     started = Played({"app-0.json": result(state="exited", exit=None, signal="SIGKILL")},
                      {"execute.log": "DAODAN-MEMORY - begin - 0\nDAODAN-APP 0 exit 0 9\nDAODAN-MEMORY 0 start - 1\n"})
     seen = observe(tmp_path / "started", started)

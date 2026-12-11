@@ -307,6 +307,7 @@ def build_scripts(
         # not fit in the container's memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on
         # the twenty CPUs it saw).
         javascript.pinned(f'"${{{CPUS_ENV}:-{container.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
+        module_runtime.CPUS_LINE,
     ]
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
@@ -378,13 +379,17 @@ def build_scripts(
 _node_app = preparation.is_node_app
 
 
-def memory_gap(one: dict, step: str, path: str, limit: int, log: str) -> dict:
+def memory_gap(one: dict, step: str, path: str, limit: int, log: str, cpus: tuple[int, int] | None = None) -> dict:
     """The gap of a step of `one` during which the kernel killed a process at the container's memory limit
-    (`module_runtime.memory_kills`): the cause in place of the step's exit code, with what raises the limit."""
+    (`module_runtime.memory_kills`): the cause in place of the step's exit code, with what raises the limit. Where
+    the machine shows more CPUs than the step was given (`module_runtime.cpus_seen`), both numbers: a tool that
+    counts the machine's starts more workers than the limit holds."""
     root = one["root"] or "."
+    more = (f"; the step had {cpus[0]} of the {cpus[1]} CPUs this machine shows, and a tool that counts the "
+            "machine's starts more workers than this memory holds") if cpus and cpus[1] > cpus[0] else ""
     return {"kind": "memory_limit_reached", "path": path,
             "detail": f"{root}: the kernel killed a process of the {step} at the container's memory limit "
-                      f"({limit / 2**30:g} GB); see {log}",
+                      f"({limit / 2**30:g} GB); see {log}{more}",
             "remedy": "give the project's containers more memory, or free some on this machine, then run the "
                       "commands again"}
 
@@ -878,7 +883,7 @@ def run_processes(
         execute_log = read_text(out_dir / "execute.log")
         failed_environments = module_runtime.failed_environments(execute_log)
         exec_marks = marks(execute_log)
-        killed = module_runtime.memory_kills(execute_log)
+        killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
@@ -904,7 +909,7 @@ def run_processes(
                     {"kind": "module_test_unresolved", "path": test["path"],
                      "detail": f"{one['root']}: Daodan could not resolve the declared test command"}
                     if not one["verify"][index].get("argv") else
-                    memory_gap(one, "test", test["path"], limit, f"verify-{number}-{index}.log")
+                    memory_gap(one, "test", test["path"], limit, f"verify-{number}-{index}.log", cpus_seen)
                     if (number, "test", index) in killed else
                     {"kind": "module_test_failed", "path": test["path"],
                      "detail": f"{one['root']}: the test exited with code {test['exit']}; "
@@ -926,7 +931,7 @@ def run_processes(
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
                 if entry["state"] == "not_started" and (number, step, None) in killed:
                     log = f"build-{number}.log" if step == "build" else f"driver-{number}.log"
-                    own_gaps = [memory_gap(one, step, one["declared_in"], limit, log)]
+                    own_gaps = [memory_gap(one, step, one["declared_in"], limit, log, cpus_seen)]
             if "verify" in one:
                 entry["tests"] = checked
                 if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
