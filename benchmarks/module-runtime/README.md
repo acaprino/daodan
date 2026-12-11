@@ -69,6 +69,22 @@ Risultato (corse `48807078262` a `834a60a8` e `48810429330` a `90861107`, con la
 
 Per la regola: `libdbus-1` manca a un solo progetto e resta una lacuna con la causa (la dice `app_not_started`), finché un secondo progetto Qt non la mostra. Una sola app è pronta, con la sua finestra: la conferma della finestra non entra. La lista resta: `python3-tk` è confermato da `ctk-theme-builder`; le librerie di Qt non sono state raggiunte, perché `fluent-m3u8` si ferma prima.
 
+## La citazione dei comandi del modello
+
+Parametro: come `SYSTEM` di `daodan/core/delegated_tasks/commands.py` dice il campo `has`, il pezzo della riga citata che il controllo cerca in quella riga. Prima, versione 5 del task («has the text of that line that holds it»). Nella corsa completa a `117b77a4` il controllo scarta 307 comandi in 91 progetti. Fra questi:
+
+- 255 hanno in `has` altro che un pezzo della riga: un'etichetta o un testo che la riga non ha (99), una spiegazione (60), niente (52), il percorso (34), il comando su una riga che non lo scrive (10);
+- 43 non hanno parole.
+
+I comandi scartati sono 213 test, per lo più comandi dello strumento (`cargo test` citando `Cargo.toml`), e 94 avvii. Il controllo resta com'è. Da provare: la versione 6, che dice `has` un pezzo della riga copiato carattere per carattere (per un comando dello strumento la riga del manifesto, come `[package]`), il motivo in `why` su ogni comando, e una lacuna al posto di un comando senza parole.
+
+Regola, scritta prima della misura. Il campione sono i quattordici progetti con più scarti nelle quattro parti della corsa che il gateway ha servito senza interruzioni: lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode, clash-verge-rev, czkawka, actual, auth0-go, paperless-ngx, quarkus-super-heroes, jasontaylor-cleanarchitecture. Si confrontano due colonne del CSV, `citazioni_scartate` e `comandi_llm`, contro la corsa completa. La versione 6 resta se:
+
+- gli scarti `does not hold` del campione scendono almeno alla metà (da 89);
+- i comandi tenuti non scendono di più del 5% (da 113).
+
+I progetti in cui il gateway non risponde si tolgono da entrambe le parti del confronto. Altrimenti si torna alla versione 5.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
@@ -96,6 +112,8 @@ Nel log, le righe `KIRI_PHASE` distinguono la scoperta, l’attesa del lettore d
 
 Il report conserva lo stato della box e indica in `completezza_llm` le risposte parziali anche quando la box ha proseguito. `errori_llm` riporta i timeout del client o del lavoro Modal. Il JSON conserva il profilo e i tempi delle chiamate. Nel CSV, `chiamate_llm` conta le richieste logiche di scoperta e `risposte_llm` quelle per cui Daodan ha ottenuto una risposta JSON utilizzabile dopo il controllo dello schema. La verifica delle citazioni e la selezione degli avvii avvengono successivamente.
 
-La scoperta dei comandi può ripetere una richiesta di sola lettura dopo un timeout, un errore di trasporto o una risposta HTTP 408, 409, 429 o 5xx. Attende 2–5 secondi e fa al massimo due tentativi complessivi, anche se la causa cambia. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry.
+La scoperta dei comandi può ripetere una richiesta di sola lettura dopo un timeout, un errore di trasporto o una risposta HTTP 408, 409, 429 o 5xx. Attende 2–5 secondi e fa al massimo due tentativi complessivi, anche se la causa cambia. Il log `KIRI_LLM_REQUEST` registra il retry e il JSON conserva il numero di tentativi per chiamata. Il CSV riporta quanti retry sono stati eseguiti e quante risposte sono arrivate dopo un retry. Se anche il secondo tentativo fallisce per una di quelle cause, il gateway è giù: la scoperta non manda altre chiamate. Il log registra l’evento `unreachable`, il JSON la causa in `gateway.unreachable`, il CSV in `gateway_irraggiungibile`. Il riepilogo conta questi progetti in `progetti_gateway_irraggiungibile`, separati dagli errori del modello. Nella corsa completa a `117b77a4` il gateway non ha risposto in 77 progetti, tutti nelle quattro parti più tarde. Sui suoi dati, fermarsi dopo la prima chiamata fallita due volte avrebbe tolto 11.811 secondi di chiamate in 42 progetti, senza perdere una risposta.
+
+Il CSV riporta anche, per progetto, i comandi del modello tenuti (`comandi_llm`) e quelli scartati perché la riga citata non contiene `has` (`citazioni_scartate`).
 
 Nel riepilogo JSON, `progetti_con_chiamate_misurate` indica quanti progetti contribuiscono ai totali `chiamate_llm` e `risposte_llm`. In `progetti_per_errore_llm` ogni causa conta una volta per progetto. Uno stesso progetto può aver incontrato più cause.

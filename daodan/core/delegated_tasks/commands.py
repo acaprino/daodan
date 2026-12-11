@@ -49,7 +49,7 @@ from pathlib import Path
 
 from daodan.core import delegated_tasks
 
-NAME, VERSION = "commands", 5
+NAME, VERSION = "commands", 6
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -109,15 +109,16 @@ SYSTEM = (
     "and port the TCP port it listens on where the files say it. tests: one command that runs the unit's tests, "
     "runner its test tool.\n"
     "- A command these lines write has source ci or project, declared_in that path and the number of the line that "
-    "writes it (or a FOUND place copied as it is), and has the text of that line that holds it. Copy a CALL's argv, "
-    "root and declared_in exactly when using it. A tool's own command "
-    "(source convention, as `cargo test` where a Cargo.toml is) cites the manifest line that makes it apply. Only "
-    "where the text ends with LAST (after SO FAR, what the unit's earlier calls gave) and nothing shows one: source "
-    "proposal, declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a "
-    "script, a file, a flag or a port.\n"
+    "writes it (or a FOUND place copied as it is). A tool's own command (source convention, as `cargo test` where a "
+    "Cargo.toml is) has declared_in the manifest line that makes it apply. has is a piece of that line copied "
+    "character for character as the file shows it after the line's number (for a manifest, as `[package]`): never a "
+    "label, a field, a place or a reason; why, on any command, says the reason in one sentence. Copy a CALL's argv, "
+    "root and declared_in exactly when using it. Only where the text ends with LAST (after SO FAR, what the unit's "
+    "earlier calls gave) and nothing shows one: source proposal, declared_in null, rests_on the path:line places it "
+    "is built from. Never invent a script, a file, a flag or a port.\n"
     "- argv is the command's words, no shell operators; root the folder it runs in.\n"
     "- A unit that does not start (a library, a plugin of a tool, or a support unit: workspace, config, tooling, test, "
-    "benchmark, example, docs) or has no tests: a gap with kind and why. Root scripts of a workspace that orchestrate "
+    "benchmark, example, docs) or has no tests: a gap with kind and why, never a command without argv. Root scripts of a workspace that orchestrate "
     "other modules belong to the whole system (or target the started modules), never as a start of the workspace itself. "
     "Nothing else: no build, install, lint or release, no second place of the same command, no other environment of the "
     "same interface.")

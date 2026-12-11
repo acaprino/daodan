@@ -88,7 +88,7 @@ Se il README indica `python launcher.py` e quel file avvia il viewer, il delegat
   in `SO FAR`. Il delegate può proporre un comando in questa chiamata. Le risposte si uniscono, un
   comando una volta sola, ognuno con la sua unità. Le misure sono in `benchmarks/box-context`.
 - **Uscita**: `commands`, solo avvii e test, ognuno `confirmed`, `corrected` o `added`, dichiarato con la riga che
-  lo contiene (`declared_in`, `has`) o proposto con i punti su cui si basa (`rests_on`, `why`), con i campi che il
+  lo contiene (`declared_in`, e in `has` un pezzo di quella riga copiato com’è) o proposto con i punti su cui si basa (`rests_on`, `why`), con i campi che il
   passo dinamico legge (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, un modulo che non si avvia o non ha
   test, e perché. Gli script di orchestrazione di un `workspace` vanno sul sistema intero (`whole_system`) o sui moduli
   avviati (`targets`), mai come avvio proprio del workspace. Un riferimento del corpus (`examples/*/commands.json`) è

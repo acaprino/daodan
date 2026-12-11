@@ -138,9 +138,12 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
             "box_engine_unavailable", f"no engine answers the task {task.name}",
             f"set {ENV}{task.name.upper()} or {ENV_EVERY}: an engine's JSON setting")])
     failed: list[dict] = []  # a call's gaps: calls may run side by side, and a list takes each whole
+    down: list[bool] = []  # the provider failed a call twice (`unreachable`): no further call is sent
 
     def ask(system: str, schema: dict, text: str) -> dict | None:
         from daodan.core import secret_mask
+        if down:
+            return None
         masked = None if cancelled() else _masked(text)
         if masked is None:
             failed.append(gap("box_engine_failed", "the run was cancelled") if cancelled() else
@@ -153,7 +156,14 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
                 say, cancelled,
             )
         if outcome["state"] != "done":
-            failed.append(gap("box_engine_failed", outcome["cause"] or f"the engine was {outcome['state']}"))
+            cause = outcome["cause"] or f"the engine was {outcome['state']}"
+            if outcome.get("unreachable"):
+                down.append(True)
+                say("unreachable", cause=cause)
+                failed.append(gap("box_engine_failed", f"{cause}, twice: no further call of the task was sent"[:GAP_TEXT],
+                                  "retry later: the next run asks the task again"))
+            else:
+                failed.append(gap("box_engine_failed", cause))
             return None
         try:
             answer = answer_of(outcome["text"])

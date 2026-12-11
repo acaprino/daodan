@@ -92,6 +92,28 @@ def test_reader_budget_is_partial_when_some_answers_were_kept(tmp_path, runs):
     assert result["progetti_per_errore_llm"] == {"inference_budget_exhausted": 1}
 
 
+def test_the_report_counts_kept_commands_uncited_ones_and_an_unreachable_gateway_apart(tmp_path, runs):
+    first, _ = runs
+    command = {"kind": "tests", "root": ".", "argv": ["cargo", "test"]}
+    uncited = {"kind": "box_commands_dropped", "detail": "commands[1] (tests cargo test): 'Cargo.toml' does not hold 'line 1'"}
+    no_argv = {"kind": "box_commands_dropped", "detail": "commands[2] (starts ): no argv"}
+    down = {"kind": "box_engine_failed", "detail": "the provider could not be reached (connection failed), twice"}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "discovery":
+                            {"state": "ran", "output": {"commands": [command]}, "gaps": [uncited, no_argv]}},
+                  "beta": {"commit": "beta", "state": "ran", "discovery":
+                           {"state": "failed", "output": None, "gaps": [down],
+                            "gateway": {"calls": [{"answered": False, "attempts": 2}],
+                                        "unreachable": "the provider could not be reached (connection failed)"}}}})
+    result = SUMMARY(tmp_path, first, tmp_path / "report")
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8") as stream:
+        alpha, beta = csv.DictReader(stream)
+    assert (alpha["comandi_llm"], alpha["citazioni_scartate"], alpha["gateway_irraggiungibile"]) == ("1", "1", "")
+    assert (beta["comandi_llm"], beta["citazioni_scartate"]) == ("0", "0")
+    assert beta["gateway_irraggiungibile"].startswith("the provider could not be reached")
+    measured = result["rilevamento_llm"]
+    assert (measured["comandi_llm"], measured["citazioni_scartate"], measured["progetti_gateway_irraggiungibile"]) == (1, 1, 1)
+
+
 def test_wide_kiri_workers_are_independent_of_the_model_request_limit():
     plan = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/plan.py"))["plan"]
     assert plan(238, discovery=True, wide=True, bounded_reader=True) == (8, 30, 4)

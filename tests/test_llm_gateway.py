@@ -258,6 +258,8 @@ def test_read_only_remote_timeout_retry(monkeypatch, results, settings, expected
     assert sum(kind == "retry" for kind, _ in notices) == int(len(results) == 2)
     if results == ["timeout", "timeout"]:
         assert outcome["cause"] == "provider result: timeout"
+    # both attempts ended on a cause a retry is for: the provider is down, not the call
+    assert outcome.get("unreachable", False) is (results == ["timeout", "timeout"])
 
 
 @pytest.mark.parametrize(("messages", "settings", "retry"), [
@@ -293,6 +295,7 @@ def test_remote_retry_uses_the_mukade_provider_error(monkeypatch, messages, sett
         assert outcome["state"] == "done" and outcome["text"] == "received"
     else:
         assert outcome["state"] == "failed" and outcome["cause"] == messages[-1]
+    assert outcome.get("unreachable", False) is (len(messages) == 2 and messages[-1] is not None)
 
 
 @pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
@@ -338,6 +341,37 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
         assert calls[0]["attempts"] == 2 and calls[0]["retry_causes"] == ["http_502"]
         if cutoff == "during_call":
             assert calls[1]["attempts"] == 1 and calls[1]["retry_causes"] == []
+
+
+def test_a_provider_that_failed_a_call_twice_is_sent_no_further_call_of_the_task(tmp_path, monkeypatch):
+    import corpus_reader
+    from daodan.core.delegated_tasks import commands
+
+    (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
+    project = commands.project(tmp_path)
+    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    sent = []
+
+    class Engine:
+        NAME, endpoint, seconds = "remote", "test", 300
+
+        def run(self, task, say, cancelled):
+            sent.append(task["prompt"])
+            return {"state": "failed", "cause": "the provider could not be reached (connection failed)",
+                    "unreachable": True}
+
+    result = corpus_reader.read(given, project, Engine(), "revision", deadline=10, clock=lambda: 0)
+    assert len(sent) == 1 and result["state"] == "failed" and result["output"] is None
+    assert [call["answered"] for call in result["gateway"]["calls"]] == [False]
+    (failed,) = [gap for gap in result["gaps"] if gap["kind"] == "box_engine_failed"]
+    assert failed["detail"].startswith("the provider could not be reached (connection failed), twice")
+    assert failed["remedy"].startswith("retry later")
+    # the task alone sends no further call either, past those its workers had already sent side by side
+    sent.clear()
+    many = {"evidence": {f"unit{index}": {"README.md": 9} for index in range(commands.WORKERS + 3)}}
+    assert delegated_tasks.run(commands.TASK, many, Engine(), project)["state"] == "failed"
+    assert 1 <= len(sent) <= commands.WORKERS
 
 
 @pytest.mark.live_llm

@@ -11,6 +11,7 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
     calls = []
     retry_causes = []
     expired = False
+    down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
 
     def exhausted():
         nonlocal expired
@@ -26,10 +27,13 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
         if kind == "retry":
             retry_causes.append(fields["cause"])
             emit("retry", len(calls) + 1, **fields)
+        elif kind == "unreachable":
+            down.append(fields["cause"])
+            emit("unreachable", len(calls) + 1, **fields)
 
     def read_units(given, ask, project):
         def timed(system, schema, text):
-            if exhausted():
+            if exhausted() or down:
                 return None
             started, before = clock(), len(retry_causes)
             number = len(calls) + 1
@@ -42,7 +46,7 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
             emit("end", number, **outcome)
             return answer
 
-        return commands.asked(given, timed, project, workers=1, stopped=exhausted)
+        return commands.asked(given, timed, project, workers=1, stopped=lambda: exhausted() or bool(down))
 
     result = delegated_tasks.run(replace(commands.TASK, asked=read_units), given, engine, project,
                        say=on_event, cancelled=exhausted)
@@ -53,5 +57,6 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
         result["gaps"].append(delegated_tasks.gap("inference_budget_exhausted", "the command reader reached its time budget"))
         if not any(call["answered"] for call in calls):
             result.update(state="failed", output=None)
-    result["gateway"] = {"profile": engine.endpoint, "timeout_seconds": engine.seconds, "calls": calls}
+    result["gateway"] = {"profile": engine.endpoint, "timeout_seconds": engine.seconds, "calls": calls,
+                         **({"unreachable": down[0]} if down else {})}
     return result

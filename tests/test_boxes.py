@@ -111,8 +111,8 @@ def test_existing_settings_and_snapshot_survive_the_rename(tmp_path):
     assert delegated_tasks.raw_setting("runnable", {"DAODAN_BOX": "old", "DAODAN_TASK": raw}) == raw
 
     path = tmp_path / "commands-box.json"
-    key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", 5, "sources", raw]).encode()).hexdigest()
-    saved = {"schema": "daodan/box/v1", "box": "commands", "version": 5, "state": "ran",
+    key = hashlib.sha256(json.dumps(["daodan/box/v1", "commands", box.VERSION, "sources", raw]).encode()).hexdigest()
+    saved = {"schema": "daodan/box/v1", "box": "commands", "version": box.VERSION, "state": "ran",
              "engine": "codex", "digest": key, "output": answer(), "gaps": []}
     path.write_text(json.dumps(saved), encoding="utf-8")
     assert delegated_tasks.state(box.TASK, path, "sources", new) == "fresh"
@@ -486,9 +486,9 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     assert offered["starts"][0]["grade"] == "proposto"
 
 
-def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(tmp_path):
+def test_commands_units_and_header_disambiguate_ecosystems_and_reject_an_older_version_s_cache(tmp_path):
     """Same-root cross-ecosystem modules (`ecosystems` from `module_derive`) get distinct unit_keys in `_units`,
-    `header()` matches them cleanly, and `commands.VERSION == 5` invalidates/drops v4 records."""
+    `header()` matches them cleanly, and a record of an older `commands.VERSION` is dropped."""
     graph = {"modules": [
         {"id": "m-php", "name": "demo", "provenance": "build", "paths": ["."], "manifests": ["composer.json"],
          "ecosystems": ["composer"], "toolchains": [{"tool": "php"}]},
@@ -505,10 +505,9 @@ def test_commands_units_and_header_disambiguate_ecosystems_and_reject_v4_cache(t
     assert hdr.startswith("UNIT: demo@.@composer\nroot=.")
     assert "UNIT: the whole system" not in hdr
 
-    assert box.VERSION == 5
     manifest = tmp_path / "manifest.sqlite"
     manifest.write_bytes(b"")
-    old = {"schema": delegated_tasks.SCHEMA, "box": box.NAME, "version": 4, "state": "ran",
+    old = {"schema": delegated_tasks.SCHEMA, "box": box.NAME, "version": box.VERSION - 1, "state": "ran",
            "output": {"commands": [], "gaps": []}, "gaps": [], "digest": "stale"}
     box.path(manifest).write_text(json.dumps(old), encoding="utf-8")
     assert box.recorded(manifest)["state"] == "missing"

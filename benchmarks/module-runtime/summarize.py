@@ -89,13 +89,14 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                          "comandi_test", "test_passati", "toolchain", "lacune", "causa", "secondi",
                          "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa",
                          "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm",
-                         "retry_llm", "risposte_dopo_retry"])
+                         "retry_llm", "risposte_dopo_retry", "comandi_llm", "citazioni_scartate",
+                         "gateway_irraggiungibile"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
                 pending = "in_attesa" if partial else "senza_esito"
                 states[pending] += 1
-                writer.writerow([name, source["commit"], pending] + [""] * 20)
+                writer.writerow([name, source["commit"], pending] + [""] * 23)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
@@ -111,6 +112,11 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                          "box_answer_malformed", "box_prompt_withheld")]
             coverage = model.get("state", "non_eseguito")
             calls = (model.get("gateway") or {}).get("calls")
+            unreachable = (model.get("gateway") or {}).get("unreachable") or ""
+            kept = len((model.get("output") or {}).get("commands") or ()) if model else ""
+            # the check's own words for a citation the cited line does not hold (`commands._Grounds.command`)
+            uncited = sum(" does not hold " in (gap.get("detail") or "") for gap in model.get("gaps", ())
+                          if gap.get("kind") == "box_commands_dropped") if model else ""
             answers = ""
             if calls is not None:
                 answers = sum(c["answered"] for c in calls)
@@ -133,8 +139,12 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             errors = sorted({str(g.get("detail") or g["kind"]) if g["kind"] in ("box_engine_failed", "inference_failed")
                              else g["kind"] for g in failures})
             discovery_errors.update(errors)
+            if unreachable:
+                discovery["progetti_gateway_irraggiungibile"] += 1
             if model:
                 discovery[model["state"]] += 1
+                discovery["comandi_llm"] += kept
+                discovery["citazioni_scartate"] += uncited
                 if not starts and model_starts:
                     discovery["progetti_con_avvio_solo_llm"] += 1
                 if approved:
@@ -171,7 +181,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
-                             answers, retries, recovered])
+                             answers, retries, recovered, kept, uncited, _cell(unreachable)])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
