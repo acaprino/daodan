@@ -215,11 +215,13 @@ packaged = preparation.packaged
 
 
 def restored(project: Path, planned: dict) -> dict:
-    """Aggregate tool setups, dependency restores, hosts, paths, and JVM build scripts across `TECHNOLOGIES`."""
+    """Aggregate tool setups, dependency restores, hosts, paths, Daodan's own input files, and JVM build scripts across
+    `TECHNOLOGIES`."""
     stated = preparation.mised_tools(planned.get("toolchains") or ())
     needs: set[str] = set()
     extra_setup: list[str] = []
     extra_files: list[tuple] = []
+    extra_inputs: dict[str, Path] = {}
     lines: list[str] = []
     extra_hosts: list[str] = []
     paths: dict[str, str] = {}
@@ -238,6 +240,7 @@ def restored(project: Path, planned: dict) -> dict:
         needs.update(part.get("needs", ()))
         extra_setup.extend(part.get("setup", ()))
         extra_files.extend(part.get("files", ()))
+        extra_inputs.update(part.get("inputs") or {})
         lines.extend(part.get("lines", ()))
         extra_hosts.extend(part.get("hosts", ()))
         paths.update(part.get("paths") or {})
@@ -253,6 +256,7 @@ def restored(project: Path, planned: dict) -> dict:
     return {
         "setup": [*tools["lines"], *extra_setup],
         "files": [*tools["files"], *extra_files],
+        "inputs": extra_inputs,
         "lines": lines,
         "hosts": (*tools["hosts"], *extra_hosts),
         "paths": paths,
@@ -823,6 +827,7 @@ def run_processes(
                 **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
+                **{f"{IN}/{name}": file for name, file in (others.get("inputs") or {}).items()},
                 **{
                     path: file for root, tool in others["builds"]
                     for path, file in preparation.jvm_builders(project / root, tool).items()

@@ -10,7 +10,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from .base import OUT, folder
+from . import libraries
+from .base import HOME, IN, OUT, folder
+from .python import VENVS
 
 NEED = None
 ENV = None
@@ -20,15 +22,14 @@ PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
 # What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
 # probe's (`dynamic/window_probe.py`, run by the system interpreter).
 WINDOW = ("xauth", "python3-xlib")
-# The system packages of a family's desktop toolkits, as `SCREEN["packages"]` has a pilot's. Python: Tk for the
-# system interpreter and its `python` name (a script with no environment of its own runs with it), then the libraries
-# Qt's `xcb` platform plugin loads, which the PyQt and PySide wheels do not carry (Qt's page «Qt for X11
-# Requirements»). Measured only on the one-file Tkinter and PyQt scripts of
-# `tests/test_codebase_map_dynamic_app.py`: no real project yet (`benchmarks/module-runtime`).
-DESKTOP = {
-    "python": ("python3-tk", "python-is-python3", "libgl1", "libegl1", "libxkbcommon-x11-0", "libxcb-cursor0",
-               "libxcb-icccm4", "libxcb-keysyms1", "libxcb-shape0", "libxcb-xinerama0"),
-}
+# The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
+# of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
+# (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
+# from the scan (`benchmarks/module-runtime`, «Le librerie di sistema»).
+DESKTOP = {"python": ("python3-tk", "python-is-python3")}
+# Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
+# `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
+SCANNED = ("/work", VENVS, HOME)
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -60,16 +61,19 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> dict:
-    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and set Electron's proxy flag."""
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
+    desktop start the table of `libraries`."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:
         return {}
     env = {"ELECTRON_GET_USE_PROXY": "1"} if any(one.get("pilot") == "electron" for one in piloted) else {}
-    return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {})}
+    table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
+    return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {}), **({"inputs": table} if table else {})}
 
 
 def after_prepare(apps: Sequence[dict]) -> list[str]:
-    """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish."""
+    """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
+    start, the libraries its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
@@ -90,7 +94,8 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
         f"( cd {folder(one['root'])} && node \"$({find})\" ) >&2"
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
-    ]
+    ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
+                         f"{IN}/{libraries.TABLE.name}") if any(desktop(one) for one in piloted) else [])
 
 
 def execute_lines(apps: Sequence[dict]) -> list[str]:
