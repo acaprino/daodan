@@ -233,6 +233,34 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
     return [*([NX_ENV] if "nx" in tools else []), *([TURBO_ENV] if "turbo" in tools else [])]
 
 
+# The version rules of the tools the Node specialist knows (the owner's rule, 11 December 2026, AGENTS.md «Regole per
+# versione degli esperti»): `(package, range, variable, value)`. A module whose `package`, as Node resolves it from
+# the module's folder, is in `range`, as npm's own semver judges it, runs with `variable` set to the shell word
+# `value`. Each row has its line in the register (`docs/upstream-gaps.md`), with the release that makes it useless.
+VERSION_RULES = (
+    # Next.js before 16.5.0 sizes its build's workers by `os.cpus()`, the machine's CPUs, not those the step is given
+    # (19 workers at 10 GB for chakra-ui's site, killed: `benchmarks/module-runtime`). Its `config-shared.js` reads
+    # CIRCLE_NODE_TOTAL before `os.cpus()` and takes one off: the CPUs given, plus one. From 16.5.0 it counts
+    # `os.availableParallelism()`, which follows the pin.
+    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))"),
+)
+
+
+def module_lines(one: dict) -> list[str]:
+    """The lines that set, before `one`'s build, tests and start, what `VERSION_RULES` gives the versions it has."""
+    if not is_node_app(one):
+        return []
+    node, cwd = f"{T}/node/bin/node", folder(one["root"])
+    judge = shlex.quote(f"process.exit(require('{T}/node/lib/node_modules/npm/node_modules/semver')"
+                        ".satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+    lines = []
+    for package, versions, variable, value in VERSION_RULES:
+        found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
+        lines += [f"unset {variable}; v=$(cd {cwd} && {node} -p {found} 2>/dev/null)",
+                  f'if [ -n "$v" ] && {node} -e {judge} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
+    return lines
+
+
 def checks(one: dict, own: dict | None = None) -> list[str]:
     """Verify Node/Bun runtime scopes and package restore markers for `one`."""
     if not is_node_app(one):

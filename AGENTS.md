@@ -16,6 +16,13 @@ Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un dif
 - Chi aggiunge un fork o un buco aggiunge la riga e propone la correzione a monte, dal ramo del fork, così la differenza ha una scadenza.
 - Chi aggiorna la versione di uno strumento, e comunque una volta al mese, ricontrolla le righe e aggiorna la data. Quando un rilascio contiene la correzione si torna al rilascio ufficiale e si toglie il fork o il buco, come dice il registro.
 
+## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
+
+«Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.
+
+- Una riga entra solo con tutte e quattro: la versione letta dallo strumento ufficiale (la risoluzione dei moduli di Node, il semver di npm), mai dedotta a mano; un parametro che lo strumento stesso legge, documentato o letto nel suo sorgente pubblicato, con il file scritto accanto; il comportamento misurato su un progetto reale, con il log nel benchmark; un test.
+- Ogni riga ha la sua riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md), che porta anche il protocollo («Regole per versione: come si mantengono»): chi aggiorna uno strumento, e comunque una volta al mese, lo segue e aggiorna la data.
+
 ## Principi di lavoro
 
 - **Minimalismo, semplicità e token saving sono il mantra del progetto.**

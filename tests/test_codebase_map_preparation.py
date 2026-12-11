@@ -1444,3 +1444,40 @@ if __name__ == "__main__":  # recording a manager's answer, in Modal's container
     stored = {"versions": {"uv": version}, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
               "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
     (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
+
+
+# --- the version rules of an expert (AGENTS.md «Regole per versione degli esperti») ---------------------------------
+
+def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in_their_range(tmp_path):
+    """`node.VERSION_RULES`: Node resolves the package from the module's folder, npm's own semver judges its version,
+    and the step's variable is set for a version in the range alone (Next.js before 16.5.0 sizes its workers by the
+    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), unset for any other and where the package is not
+    there. The lines run here on this machine's Node over package.json files this test writes: no project code."""
+    import subprocess
+    from daodan.core.preparation import node
+    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))") in node.VERSION_RULES
+    assert node.module_lines({"root": ".", "family": "python"}) == []
+    lines = node.module_lines({"root": "apps/www", "family": "node"})
+    assert len(lines) == 2 * len(node.VERSION_RULES) and "cd /work/apps/www" in lines[0], lines
+    programs = shutil.which("node"), shutil.which("npm")
+    if not all(programs) or os.name == "nt":
+        pytest.skip("the lines need Node, npm and a POSIX shell on this machine")
+    semver = Path(programs[1]).resolve().parents[1] / "node_modules/semver"
+    if not (semver / "package.json").is_file():
+        pytest.skip("this machine's npm does not carry its semver where the container's does")
+    for name, version in (("old", "16.4.6"), ("new", "16.5.0"), ("none", None)):
+        (tmp_path / name / "node_modules/next").mkdir(parents=True)
+        if version:
+            (tmp_path / name / "node_modules/next/package.json").write_text(json.dumps({"version": version}), "utf-8")
+    seen = {}
+    for name in ("old", "new", "none"):
+        script = "\n".join(node.module_lines({"root": name, "family": "node"}))
+        for told, here in ((f"{preparation.T}/node/bin/node", programs[0]),
+                           (f"{preparation.T}/node/lib/node_modules/npm/node_modules/semver", str(semver)),
+                           ("/work/", f"{tmp_path}/")):
+            script = script.replace(told, here)
+        done = subprocess.run(["bash", "-c", f'export CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
+                              capture_output=True, text=True, timeout=60)
+        seen[name] = done.stdout.strip()
+    given = len(os.sched_getaffinity(0))
+    assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen
