@@ -190,7 +190,7 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
     path = tmp_path / "project.daodan"
     project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
                         rows=project_rows.assign(rows, {}))
-    with closing(project_file.open_project(path)) as db:
+    with closing(project_file.open_project(path, write=True)) as db:
         before = {key: _id(db, key) for key in presses}
         again = _presses()  # the same presses in the other order: each keeps its own id, not the other's
         again["relations"][-2:] = reversed(again["relations"][-2:])
