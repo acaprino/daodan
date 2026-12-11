@@ -59,6 +59,16 @@ Regola, scritta prima della misura. Ogni progetto ha un esito fra tre: pronta co
 - La conferma della finestra (una seconda lettura dopo un secondo, senza le finestre che il gestore non governa) entra solo se due progetti risultano pronti con una finestra che non è la loro: uno splash o un dialogo d'errore, dal titolo e dal log.
 - La lista resta com'è se nessun progetto la contraddice.
 
+Risultato (corse `48807078262` a `834a60a8` e `48810429330` a `90861107`, con la scoperta):
+
+| Progetto | Esito | Causa |
+|---|---|---|
+| `ctk-theme-builder` | pronta, finestra «CTk Theme Builder»; `pytest` passa | Il modello conferma lo script dichiarato su `desktop`. Sulla superficie `web` (corsa `48808952550`) `python3-tk` non c'è e i test finiscono con `No module named 'tkinter'`: l'ambiente di Poetry usa l'interprete di sistema. |
+| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello non dà l'avvio, o lo dà con una citazione che il controllo scarta: nessun avvio. |
+| `pyfa` | altra causa, del progetto | `uv` sceglie Python 3.14, per cui wxPython 4.3.1 non ha un pacchetto pronto: la sua build dal sorgente fallisce (`restore_failed`). |
+
+Per la regola: `libdbus-1` manca a un solo progetto e resta una lacuna con la causa (la dice `app_not_started`), finché un secondo progetto Qt non la mostra. Una sola app è pronta, con la sua finestra: la conferma della finestra non entra. La lista resta: `python3-tk` è confermato da `ctk-theme-builder`; le librerie di Qt non sono state raggiunte, perché `fluent-m3u8` si ferma prima.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
