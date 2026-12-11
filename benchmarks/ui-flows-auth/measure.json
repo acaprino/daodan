@@ -1,9 +1,9 @@
 {
- "daodan": "14fdbcd72a03fc7817d4da62d6a1ba88c56be1d0",
- "date": "2026-12-10",
+ "daodan": "8c57f8adc174a4c89f6be8edfe809f8897295f47",
+ "date": "2026-12-11",
  "projects": {
   "astro-paper": {
-   "sandbox": "sb-01M9H22RFSDR1RKG7ASEQKTECV",
+   "sandbox": "sb-01M9HXK5Y9XDH0B8MMT1BRJZCW",
    "repo": "https://github.com/satnaing/astro-paper",
    "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -94,7 +94,7 @@
      "reply": "once"
     }
    ],
-   "seconds": 232.9,
+   "seconds": 240.4,
    "expected": [],
    "missing": []
   },
@@ -227,6 +227,240 @@
    "missing": [
     "secret_not_given"
    ]
+  },
+  "convertx": {
+   "sandbox": "sb-01M9HXY8B2EZQ3B0E5C89185YY",
+   "repo": "https://github.com/C4illin/ConvertX",
+   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.dev",
+     "presses": {
+      "pressed": 1,
+      "navigated": 1,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 0
+     },
+     "screens": {
+      "reached": 1,
+      "with_login": 1
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 1,
+    "navigated": 1,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 1,
+    "with_login": 1
+   },
+   "login_pages": [
+    {
+     "url": "http://localhost:3000/setup",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "lifecycle_scripts_not_run",
+     "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "processes_killed",
+     "detail": "npm test in .: 1 process of the run ended with no exit handler (a SIGKILL, as Playwright stops its webServer, or a crash): what each ran after its last write is not recorded"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "not_observed",
+     "detail": "npm test in .: 1 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): public/results.ts"
+    },
+    {
+     "analyzer": "app",
+     "kind": "lifecycle_scripts_not_run",
+     "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+    },
+    {
+     "analyzer": "app",
+     "kind": "ci_step_failed",
+     "detail": ".github/workflows/run-bun-test.yml#jobs.test.steps.2 (Install dependencies): it exited with code 127: bash: line 1: bun: command not found; the app ran after it"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 1,
+     "of": 2,
+     "detail": "1 of the 2 pages reached show a login (0 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so nothing beyond the login is explored"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "bun run dev in . was explored beside non-HTTP frontiers (github.actions), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, cache, queue and se"
+    }
+   ],
+   "asked": [
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "release-assets.githubusercontent.com",
+     "port": "443",
+     "tool": "dynamic-record-javascript",
+     "reply": "once"
+    },
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "stages",
+     "reply": "once"
+    }
+   ],
+   "seconds": 701.3,
+   "expected": [],
+   "missing": []
+  },
+  "flower": {
+   "sandbox": "sb-01M9HY0PRWR2JYCNFZZ5A4D12J",
+   "repo": "https://github.com/mher/flower",
+   "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "docker-compose.yml#services.flower",
+     "presses": {
+      "pressed": 45,
+      "navigated": 12,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 33
+     },
+     "screens": {
+      "reached": 4,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 45,
+    "navigated": 12,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 33
+   },
+   "screens": {
+    "reached": 4,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "no_test_command",
+     "detail": "no file of the project declares how its Python tests run (a pytest configuration, a conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini or a makefile): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "9 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "image:flower in . was explored beside non-HTTP frontiers (dependabot, github.actions, grafana, prometheus, redis), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call "
+    }
+   ],
+   "asked": [
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "cdn.alpinelinux.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 353.1,
+   "expected": [],
+   "missing": []
   },
   "full-stack-fastapi": {
    "sandbox": "sb-01M9H29XJYQ4H3XMEWN04P8XAX",
@@ -382,7 +616,7 @@
    ]
   },
   "healthchecks": {
-   "sandbox": "sb-01M9H22RFPSBD8Z20BNMVJHM0Y",
+   "sandbox": "sb-01M9HXK5YEX9A0TV1F13D3V4A5",
    "repo": "https://github.com/healthchecks/healthchecks",
    "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -487,18 +721,281 @@
      "reply": "once"
     },
     {
-     "host": "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
+     "host": "production.cloudfront.docker.com",
      "port": "443",
      "tool": "app",
      "reply": "once"
     }
    ],
-   "seconds": 588.5,
+   "seconds": 512.9,
+   "expected": [],
+   "missing": []
+  },
+  "qwik-city-movies": {
+   "sandbox": "sb-01M9HXTJGF7MSJ8XJXERDMTHRA",
+   "repo": "https://github.com/wmalarski/qwik-city-movies",
+   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "package.json#scripts.start",
+     "presses": {
+      "pressed": 18,
+      "navigated": 7,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 11
+     },
+     "screens": {
+      "reached": 5,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 18,
+    "navigated": 7,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 11
+   },
+   "screens": {
+    "reached": 5,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/tv/ shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48 | Stack Trace "
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/movie/ shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48 | Stack Tra"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:5173/search/?query=test shows no control to press (title \"Error\"): no page error; it shows: - text: \"Unauthorized File /work/src/services/tmdb.ts:46:11 Frame 44 | // eslint-disable-next-line no-console 45 | console.error(url); 46 | throw new Error(response.statusText); | ^ 47 | } 48"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "4 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "pnpm run start in . was explored beside non-HTTP frontiers (cloudflare, cloudflare.workers), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, "
+    }
+   ],
+   "asked": [
+    {
+     "host": "api.themoviedb.org",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 304.9,
+   "expected": [],
+   "missing": []
+  },
+  "saaskit-deno": {
+   "sandbox": "sb-01M9HY2VXFRP8ATTP8FTTMS4DJ",
+   "repo": "https://github.com/denoland/saaskit",
+   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 1,
+    "kept": 1
+   },
+   "apps": [
+    {
+     "root": ".",
+     "declared_in": "docker-compose.yml#services.web",
+     "presses": {
+      "pressed": 42,
+      "navigated": 25,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 17
+     },
+     "screens": {
+      "reached": 7,
+      "with_login": 0
+     }
+    }
+   ],
+   "presses": {
+    "pressed": 42,
+    "navigated": 25,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 17
+   },
+   "screens": {
+    "reached": 7,
+    "with_login": 0
+   },
+   "login_pages": [
+    {
+     "url": "http://localhost:8000/dashboard",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    },
+    {
+     "url": "http://localhost:8000/signin",
+     "login": {
+      "kind": "form",
+      "asks": [
+       "password"
+      ],
+      "marked": true
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "analyzer": null,
+     "kind": "no-observer",
+     "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+     "analyzer": "dynamic-record-javascript",
+     "kind": "no_test_command",
+     "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+     "analyzer": "app",
+     "kind": "page_without_controls",
+     "detail": "http://localhost:8000/feed shows no control to press (title \"\"): no page error; it shows: - text: <?xml version=\"1.0\" encoding=\"utf-8\"?> <feed xmlns=\"http://www.w3.org/2005/Atom\"> <id>http://localhost:8000/blog</id> <title>Deno</title> <updated>2026-12-11T06:58:48.827Z</updated> <generator>Feed (htt"
+    },
+    {
+     "analyzer": "app",
+     "kind": "calls_unmapped",
+     "detail": "11 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+     "analyzer": "app",
+     "kind": "login_not_passed",
+     "kinds": [
+      "form"
+     ],
+     "pages": 2,
+     "of": 9,
+     "detail": "2 of the 9 pages reached show a login (0 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+    },
+    {
+     "analyzer": "app",
+     "kind": "frontiers_not_observed",
+     "detail": "image:web in . was explored beside non-HTTP frontiers (codecov, denodeploy, dependabot, github.actions), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders)"
+    }
+   ],
+   "asked": [
+    {
+     "host": "registry-1.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "auth.docker.io",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "production.cloudfront.docker.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "deno.land",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "esm.sh",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "raw.githubusercontent.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "dl.deno.land",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "api.stripe.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "github.githubassets.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "collector.github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    },
+    {
+     "host": "api.github.com",
+     "port": "443",
+     "tool": "app",
+     "reply": "once"
+    }
+   ],
+   "seconds": 298.7,
    "expected": [],
    "missing": []
   },
   "solid-hackernews": {
-   "sandbox": "sb-01M9H22RFN0KX0DWD91Y3WQD81",
+   "sandbox": "sb-01M9HXK5Y90B5FVN59TT0KT5EA",
    "repo": "https://github.com/solidjs/solid-hackernews",
    "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -543,20 +1040,18 @@
     }
    ],
    "asked": [],
-   "seconds": 128.7,
+   "seconds": 130.1,
    "expected": [],
    "missing": []
   },
   "spring-petclinic": {
-   "sandbox": "sb-01M9H22RFNP72P1PSEK13RTVZC",
+   "sandbox": "sb-01M9HXK5YCCMJQVCMTJZKM1MVN",
    "repo": "https://github.com/spring-projects/spring-petclinic",
    "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
    "app": {
-    "state": "failed",
-    "cause": "TypeError: toolchains() takes 1 positional argument but 2 were given",
-    "remedy": "explore again",
-    "apps": 0,
+    "state": "ran",
+    "apps": 1,
     "kept": 0
    },
    "apps": [],
@@ -585,8 +1080,8 @@
     },
     {
      "analyzer": "app",
-     "kind": "explore_failed",
-     "detail": "the app could not be explored: TypeError: toolchains() takes 1 positional argument but 2 were given"
+     "kind": "port_not_declared",
+     "detail": "gradle :bootRun in .: no local address could be established in 90 s: ] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used. | 2026-12-11T06:51:31.972Z  INFO 691 --- [  restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 13 endpo"
     }
    ],
    "asked": [
@@ -609,12 +1104,52 @@
      "reply": "once"
     }
    ],
-   "seconds": 300.3,
+   "seconds": 442.1,
+   "expected": [],
+   "missing": []
+  },
+  "streamlit-llm-examples": {
+   "sandbox": "sb-01M9HY3XXVF88JP2V3557N7SX7",
+   "repo": "https://github.com/streamlit/llm-examples",
+   "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+   "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+   "app": {
+    "state": "ran",
+    "apps": 0,
+    "kept": 0
+   },
+   "apps": [],
+   "presses": {
+    "pressed": 0,
+    "navigated": 0,
+    "handler_id": 0,
+    "both": 0,
+    "neither": 0
+   },
+   "screens": {
+    "reached": 0,
+    "with_login": 0
+   },
+   "login_pages": [],
+   "gaps": [
+    {
+     "analyzer": "dynamic-record-python",
+     "kind": "tests_not_started",
+     "detail": "python -m pytest --continue-on-collection-errors in .: the run ended before the tests' exit (done)"
+    },
+    {
+     "analyzer": "app",
+     "kind": "no_start_command",
+     "detail": "Daodan found no start command. Module environment preparation has not begun."
+    }
+   ],
+   "asked": [],
+   "seconds": 64.0,
    "expected": [],
    "missing": []
   },
   "sveltekit-realworld": {
-   "sandbox": "sb-01M9H26QM2N9DSWRN98B73V70B",
+   "sandbox": "sb-01M9HXQ68X5ME780PYD8SGKR02",
    "repo": "https://github.com/sveltejs/realworld",
    "commit": "ce36ca4f4c2484781514393de06d12502c4afd71",
    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
@@ -684,7 +1219,7 @@
      "reply": "once"
     }
    ],
-   "seconds": 231.7,
+   "seconds": 230.1,
    "expected": [
     "login_not_passed"
    ],
@@ -912,14 +1447,20 @@
  "decision": {
   "ui": {
    "explored": [
-    "healthchecks"
+    "flower",
+    "healthchecks",
+    "qwik-city-movies",
+    "saaskit-deno"
    ],
-   "valid": false,
+   "valid": true,
    "navigated_edges": {
     "projects": [
-     "healthchecks"
+     "flower",
+     "healthchecks",
+     "qwik-city-movies",
+     "saaskit-deno"
     ],
-    "enters": false
+    "enters": true
    },
    "handler_edges": {
     "projects": [],

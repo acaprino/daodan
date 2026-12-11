@@ -200,6 +200,30 @@ rifacimento della preparazione dell'avvio (`daodan/core/preparation/`), e questa
 Su corse diverse tre progetti UI hanno superato il 10% di `navigated` (`healthchecks` 83%, `sveltekit-realworld` 62%,
 `solid-hackernews` 88%); mai quattro esplorati nella stessa corsa, come la regola 1 chiede.
 
+**Quinta misura** (11 dicembre 2026, i dieci progetti UI a `8c57f8a`, run `48730594377`; in [`measure.json`](measure.json)
+le righe dei tre progetti d'accesso restano della quarta).
+
+| Progetto | Pressioni | `navigated` | `handler_id` | Nessuno | Pagine | Con login | Che cosa lo ferma |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `healthchecks` | 300 | 248 (83%) | 0 | 52 | 24 | 1 | |
+| `saaskit-deno` | 42 | 25 (60%) | 0 | 17 | 7 | 0 | |
+| `qwik-city-movies` | 18 | 7 (39%) | 0 | 11 | 5 | 0 | le pagine che chiedono TMDb mostrano «Unauthorized» |
+| `flower` | 45 | 12 (27%) | 0 | 33 | 4 | 0 | |
+| `convertx` | 1 | 1 | 0 | 0 | 1 | 1 | il login: tutto il resto è dietro (`login_not_passed`) |
+| `astro-paper` | 0 | | | | 1 | | `explore_page_failed`, come nella quarta |
+| `solid-hackernews` | 0 | | | | 0 | | `app_not_started`: RollupError |
+| `spring-petclinic` | 0 | | | | 0 | | `port_not_declared`: nessun indirizzo in 90 s |
+| `sveltekit-realworld` | 0 | | | | 0 | | `not_ready`: `[500] GET /` |
+| `streamlit-llm-examples` | 0 | | | | 0 | | `no_start_command`: la pipeline non trova l'avvio che il catalogo aveva |
+
+**Verdetto: la misura vale** (4 progetti UI esplorati, di quattro stack: Django, Deno Fresh, Qwik, Tornado).
+
+- **L'arco `schermata --attiva--> schermata` entra**: 4 esplorati su 4 superano il 10% (dal 27% all'83%).
+- **L'arco `schermata --attiva--> simbolo` non entra**: nessun progetto UI ha una pressione con `handler_id`. Tutti e
+  quattro hanno `calls_unmapped` (script senza source map): resta una lacuna con questa causa.
+- Accessi: non decisi da questa corsa, che non ha rimisurato i progetti d'accesso. `convertx` è il caso più netto di
+  app chiusa dal login: una pagina, una pressione.
+
 **Prova del runner** (9 dicembre 2026, due progetti, `daodan-kiri@0.3.2`; non entra nella regola):
 
 | Progetto | Pressioni | `navigated` | `handler_id` | Entrambi | Nessuno | Pagine | Con login |
