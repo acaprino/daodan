@@ -1,6 +1,6 @@
 # Portable Mukade config for Daodan tests, trials and benchmarks
 
-Committed Mukade `MUKADE_DATA_DIR` containing the named endpoints for the internal LiteLLM gateway (`https://llm.janura.com/v1/`). No API key and no executable are committed here: runtime files (`cache/`, `tmp/`, `registry/`, `intent-prompts/`) and the on-demand binary (`bin/`) are ignored by `.mukade/.gitignore`.
+Committed source of the Mukade profiles (`endpoints.json`): the named endpoints for the internal LiteLLM gateway (`https://llm.janura.com/v1/`). It is not itself a `MUKADE_DATA_DIR`: Mukade refuses one inside a git repository, so `tests/llm_gateway.py` stages `endpoints.json` into an external `MUKADE_DATA_DIR` outside the repository. No API key and no executable are committed here: everything but `endpoints.json`, this README and `.gitignore`, the on-demand binary (`bin/`) included, is ignored by `.mukade/.gitignore`.
 
 Daodan itself stays **default-off** for external users: nothing in `daodan/` hardcodes this folder or gateway.
 

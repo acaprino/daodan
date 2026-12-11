@@ -5,7 +5,7 @@
 
 ## Responsibility
 
-Walk the target repository once on the host, enforce the project perimeter and secret quarantine, classify each file's language and exclusion reason, and write an inventory-only SQLite store. Downstream modules read this inventory instead of walking the filesystem or guessing languages again.
+Walk the target repository once on the host, enforce the project perimeter (no file is left out for a name that speaks of secrets: an environment file is recorded, by its name, like any other file), classify each file's language and exclusion reason, and write an inventory-only SQLite store. Downstream modules read this inventory instead of walking the filesystem or guessing languages again.
 
 ## Contract
 
@@ -45,7 +45,7 @@ Walk the target repository once on the host, enforce the project perimeter and s
 
    `file_inventory.excluded` combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`).
 6. `unread` counts, by Linguist name and type, two groups of walked files no language reader reads:
-   - files of a kind the snapshot does not record (`git grep -I` opens them to tell binary files, `source_files.git_binary`; Daodan itself reads only the first 2 MiB of one whose name speaks of secrets, `SECRET_NAME_GLOBS`);
+   - files of a kind the snapshot does not record (Daodan itself does not read them: only `git grep -I` opens them to tell binary files, `source_files.git_binary`);
    - inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed).
 
    A file of a recorded kind that is left out as a gap is listed in `gaps` and is not counted in `unread`.

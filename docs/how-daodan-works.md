@@ -1,6 +1,6 @@
 # How Daodan analyzes a codebase
 
-Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot write`): eight separate modules run in sequence to turn raw files into a verifiable code graph (`.daodan`).
+Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot write`): eight separate modules run in sequence to turn raw files into a verifiable code graph, written in the run snapshot (`manifest.sqlite` and the step records beside it, such as `modules.json` and `engine-report.json`). The App keeps the result and its history in the `.daodan` project file.
 
 - Interactive simulator: [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) · Tool & version tree: [`docs/pipeline/`](pipeline/index.html)
 - Architecture technical index: [`docs/architecture/README.md`](architecture/README.md) · Build-tool cards: [`docs/build-tools/README.md`](build-tools/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
@@ -56,7 +56,7 @@ flowchart TD
     direction LR
     S8("`**8 · assemble_graph**
     Rollup · HTTP · gaps`")
-    Out[("Code graph · .daodan")]
+    Out[("Code graph · run snapshot")]
     S8 --> Out
   end
 
@@ -355,7 +355,7 @@ Steps 4–7 copy perimeter files, as a tar, into a disposable container ([Contai
 
 The proxy opens port 443 to the registries of `package-managers.json` and to hosts a person approved in the App's Requests drawer; under MCP or CLI an unapproved host is refused. It does not inspect traffic inside an open tunnel. Untracked `.env` files never enter the container; tracked non-example `.env` files are read inside a `--network none` container to mask kept outputs and rewritten to placeholders in `/work` (`_named_copy`) before project code starts ([Secrets & Masking](architecture/services/secrets-and-masking.md)). Secretlint masks the prompts Daodan sends to a model engine, for the formats it recognises ([AI touchpoints](architecture/services/ai-touchpoints.md)).
 
-After `graph.ready` ([08 · `assemble_graph`](architecture/steps/08-assemble-graph.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools, the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
+After `graph.ready` ([08 · `assemble_graph`](architecture/steps/08-assemble-graph.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (up to 28 `codebase_map_*` tools, the `@expose` functions of `mcp_server.py`; `--allow-tools` narrows them), and `senior-review` query the finished graph directly.
 
 ---
 

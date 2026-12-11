@@ -79,7 +79,7 @@ redacted Redis keys, shadowed `python_record.py` via its `sitecustomize.py`, pol
 via monkey-patching, and weighed 70.9 MiB on Node. When an explored app runs beside configured or declared non-HTTP
 services, `app.observe` emits the explicit gap `frontiers_not_observed` instead of staying silent.
 
-See docs/specs/2026-11-12-passo-dinamico.md, sections 5 and 7.
+See docs/architecture/steps/07-run-and-observe.md, sections "Mechanics" and "Explicit gaps and edge cases".
 """
 from __future__ import annotations
 
