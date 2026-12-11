@@ -183,7 +183,7 @@ def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
 
 def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
-    out = dockerfile.read(context("dispatch/Dockerfile"), [command("dispatch/Dockerfile")],
+    out = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")],
                           [{"returncode": 0, "stdout": answer, "stderr": ""}])
     [build] = out["facts"]["docker_builds"]
     assert build == {"dockerfile": "dispatch/Dockerfile", "context": "dispatch", "args": {},
@@ -205,6 +205,20 @@ def test_a_build_argument_without_a_value_stays_unset_and_a_given_one_is_expande
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": "1.28.0"}]
     [arg] = [c for c in unset[1]["commands"] if c["kind"] == "ARG"]
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": None}] and arg["line"] == 26
+
+
+def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_it_copies():
+    """robot-shop's dispatch copies `*.go`: with them in its folder it is a start; without them `docker build` of
+    the folder would stop at the COPY, so it is a gap naming the line and the source, and the fact stays."""
+    answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
+    run = [{"returncode": 0, "stdout": answer, "stderr": ""}]
+    held = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")], run)
+    assert [start["declared_in"] for start in held["facts"]["starts"]] == ["dispatch/Dockerfile"]
+    lacking = dockerfile.read(context("dispatch/Dockerfile", "main.go"), [command("dispatch/Dockerfile")], run)
+    assert "starts" not in lacking["facts"] and lacking["facts"]["docker_builds"][0]["context"] == "dispatch"
+    [gap] = lacking["gaps"]
+    assert gap["kind"] == "image_build_unstated" and gap["path"] == "dispatch/Dockerfile"
+    assert "line 5 copies *.go, which dispatch does not hold" in gap["detail"]
 
 
 def test_a_dockerfile_buildkit_does_not_read_is_a_gap_naming_it():
@@ -309,11 +323,8 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
         "declared_in": "api/Dockerfile", "port": 8080, "needs_build": False,
         "image": {"dockerfile": "api/Dockerfile", "context": "api", "args": {}},
     }]
-    currency_out = dockerfile.read(context("src/currency/Dockerfile"), [command("src/currency/Dockerfile")],
-                                   [{"returncode": 0,
-                                     "stdout": (FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"),
-                                     "stderr": ""}])
-    assert currency_out["facts"]["starts"][0]["port"] == 7001
+    currency = json.loads((FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"))["stages"]
+    assert dockerfile._exposed_port(currency) == 7001
 
     # 2. Unstarted Compose file (no CI step in `stated`)
     ctx = context("docker-compose.yml", "Dockerfile")

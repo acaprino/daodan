@@ -110,6 +110,20 @@ I progetti in cui il gateway non risponde si tolgono da entrambe le parti del co
 
 Risultato (corsa `48853784847` a `a25c5513`, con `openrouter-sonnet`: il gateway Janura era giù). Sul campione gli scarti `does not hold` sono 1 (da 89) e i comandi tenuti 219 (da 113); il modello risponde in tutti i 14 progetti (372 chiamate, nessun retry). I numeri passano la regola, ma la base è stata misurata con `janura-bench` e qui cambiano insieme il prompt e il modello: la versione 6 resta in via provvisoria, e la regola si chiude con una corsa dello stesso campione con `janura-bench`.
 
+## Le immagini che nessuno costruisce
+
+Parametro: l'avvio di un Dockerfile che nessun file del progetto costruisce (né un servizio di Compose né un passo della CI). Prima: Daodan lo costruisce come `docker build -f <file> <sua cartella>`, senza argomenti. Nella corsa completa a `117b77a4` 40 di queste build in 25 progetti falliscono perché un `COPY` nomina un file che la cartella non ha («failed to calculate checksum … not found», `"/.jar"`): il progetto le costruisce con un altro contesto o con argomenti che Daodan non legge (`priorities.md`, P1 n. 1). Da provare: prima della build, il Dockerfile letto da BuildKit (`premap/dockerfile.py`) e i file della cartella; un `COPY` o un `ADD` del contesto con una sorgente che la cartella non ha, o che ne esce, rende l'avvio una lacuna `image_build_unstated` con la riga e la sorgente, e la build non parte.
+
+Regola, scritta prima della misura, su una corsa a `develop` dei 25 progetti (`actual`, `anything-llm`, `beekeeper-studio`, `epic-stack`, `fastapi-forge`, `gin-vue-admin`, `glances`, `gotify`, `huginn`, `kuvasz`, `lapce`, `linkding`, `litestar-fullstack`, `mall`, `mediamtx`, `memos`, `opengym`, `otel-demo`, `petclinic-microservices`, `pocket-id`, `teslamate`, `tilt-example-microservices`, `uptime-kuma`, `vaultwarden`, `wger`) contro la stessa corsa senza il controllo. Il controllo resta se:
+
+- le build fallite per una sorgente del `COPY` assente scendono a zero, e ognuna diventa una lacuna `image_build_unstated`;
+- nessuna immagine pronta nella corsa senza il controllo diventa una lacuna;
+- i secondi di avvio delle immagini scendono.
+
+Altrimenti si toglie, e l'avvio torna una build che fallisce.
+
+Risultato: da misurare.
+
 ## Esecuzione
 
 Il workflow **Modal** in modalità `corpus` esegue build, test e avvii in VM separate. Con `wide=true` e la scoperta LLM, fino a quattro gruppi di trenta progetti possono preparare e verificare le app in parallelo. Ogni gruppo invia a Janura una sola richiesta alla volta. Il limite complessivo è quattro richieste simultanee per corsa. La modalità nativa può usare tutti i gruppi disponibili. `corpus_revision` seleziona un commit nella storia del ramo. Le revisioni precedenti al limite per Janura eseguono la scoperta su un progetto alla volta, con le quattro chiamate interne del lettore originale. Con `only` prova i progetti elencati. `endpoint` sceglie il profilo di `.mukade/endpoints.json` del lettore dei comandi: `janura-bench` (predefinito) o `openrouter-sonnet` (Sonnet attraverso OpenRouter), che chiede `OPENROUTER_API_KEY` nel secret Modal `daodan-llm`; il JSON lo registra in `endpoint`. Un risultato con un altro modello non si confronta con una base misurata con `janura-bench`. I file `kiri-corpus-*.json` sono salvati come artefatti. Il lavoro `corpus-summary` verifica i commit e unisce i risultati in `kiri-corpus.csv`. Ogni riga del riepilogo è pubblicata man mano che termina, con prefisso `KIRI_CASE`.
