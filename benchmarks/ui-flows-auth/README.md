@@ -67,6 +67,9 @@ Per progetto, da `observed-controls.json` e dagli eventi di `run_and_observe` (`
 - **Schermate raggiunte prima** (`screens`): pagine raggiunte come se stesse (non `redirected`, non `left_the_app`) e,
   fra queste, quelle che mostrano un login (`login` di `login_wall.cjs`); `login_pages` le elenca, per leggere a mano i
   falsi positivi.
+- **Mappa** (`map`, dall'11 dicembre): le schermate dell'involucro (`visual.build_envelope`), gli archi `attiva` fra
+  due schermate, le coppie di schermate che uniscono e gli archi `triggers`; `names` elenca le schermate, per leggere a
+  mano quante sono la stessa rotta con un parametro diverso.
 - **Lacune**: quelle di `run_and_observe`, con tipo e dettaglio; `expected` e `missing` confrontano i tipi con la causa
   attesa della tabella.
 - **Richieste alla persona**: oggi solo le domande di rete (`asked`), risposte come dice `AGENTS.md` («Approvazioni di rete

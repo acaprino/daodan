@@ -158,6 +158,26 @@ def evidence(folder: Path) -> dict:
     return {"phases": phases, "logs": logs}
 
 
+def mapped(run: Path) -> dict:
+    """What the exploration left in the map (`visual.build_envelope`): the screens, the `attiva` relations between
+    two of them, the pairs of screens those join and the `triggers` relations; or why the envelope was not built."""
+    from daodan.core import snapshot_store, visual
+    try:
+        (run / "state.json").write_text(json.dumps({"snapshot": {
+            "format": "sqlite", "storage_version": snapshot_store.STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}),
+            encoding="utf-8")
+        envelope = visual.build_envelope(run, symbols=False)
+    except Exception as error:  # noqa: BLE001 - the counts of the presses stand without the map's
+        return {"error": f"{type(error).__name__}: {error}"[:400]}
+    screens = {item["ref"] for item in envelope["entities"] if item["type"] == "schermata"}
+    moves = [item for item in envelope["relations"]
+             if item["kind"] == "attiva" and item["source"] in screens and item["target"] in screens]
+    return {"screens": len(screens), "attiva": len(moves),
+            "pairs": len({(item["source"], item["target"]) for item in moves}),
+            "triggers": sum(1 for item in envelope["relations"] if item["kind"] == "triggers"),
+            "names": sorted(item["name"] for item in envelope["entities"] if item["type"] == "schermata")[:60]}
+
+
 def inside(case: str) -> dict:
     """One project, in the sandbox only: the pipeline with the app's exploration, then its counts."""
     if os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(DRIVER) or case not in CASES:
@@ -169,7 +189,8 @@ def inside(case: str) -> dict:
     source = json.loads(Path(f"/repo/examples/{case}/source.json").read_text(encoding="utf-8"))
     commit = CASES[case].get("commit") or source["commit"]
     project = _fetched(source, commit)
-    manifest = WORK / "out" / "manifest.sqlite"
+    # the layout of a run of the app (`snapshot_store.resolve_run_snapshot`), so the envelope can be built on it
+    manifest = WORK / "runs" / "measure" / "snapshot" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     engine = container.find_engine().name
     snapshot.read_project(project, manifest)
@@ -203,6 +224,7 @@ def inside(case: str) -> dict:
     file = manifest.with_name(observed_entries.FILE)
     observed = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {"apps": []}
     apps = per_app(observed, CASES[case].get("app"))
+    graph = mapped(manifest.parent.parent)
     gaps = [{"analyzer": event.get("analyzer"), "kind": event["data"]["gap"].get("kind"),
              **{k: event["data"]["gap"][k] for k in ("kinds", "pages", "of") if k in event["data"]["gap"]},
              "detail": str(event["data"]["gap"].get("detail") or event.get("message") or "")[:300]}
@@ -213,7 +235,7 @@ def inside(case: str) -> dict:
             "presses": apps[0]["presses"] if apps else presses({}), "screens": apps[0]["screens"] if apps else screens({}),
             "login_pages": [{"url": page["url"].split("?")[0], "login": page["login"]}  # read by hand: false positives
                             for one in observed.get("apps") or () for page in one.get("pages") or () if page.get("login")],
-            "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1),
+            "map": graph, "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1),
             "evidence": evidence(manifest.parent)}
 
 
