@@ -81,7 +81,16 @@ Regola, scritta prima della misura, sui quattro progetti desktop Python del cata
 
 La scoperta scarta l'avvio di `fluent-m3u8` in due corse su tre (sezione precedente): conta la corsa in cui l'avvio parte.
 
-Risultato: da misurare.
+Risultato (corsa `48852140626` a `a25c5513`, scoperta con `openrouter-sonnet`; la corsa `48835746333` a `4b4a6c7d` con `janura-bench` non decide, il gateway non risponde in tre progetti su quattro):
+
+| Progetto | Esito | Secondi (prima: `48807078262` / `48810429330`) |
+|---|---|---|
+| `fluent-m3u8` | pronta | 157 (161 / 74) |
+| `ctk-theme-builder` | pronta | 132 (185 / 164) |
+| `normcap` | `app_not_started`, `module_test_failed`; la causa sta nel JSON della corsa | 349 (non misurato) |
+| `pyfa` | `restore_failed`, come prima | 227 (349 / 238) |
+
+`fluent-m3u8` non si ferma più su `libdbus-1.so.3` e `ctk-theme-builder` resta pronta; nessuna durata sale di tre minuti. La prima condizione resta da chiudere su `normcap`, che non era nelle corse di prima: si legge la sua lacuna nel JSON della corsa prima di decidere. Il modello non è quello della base: la regola delle librerie non dipende dal modello, che qui sceglie solo l'avvio.
 
 ## La citazione dei comandi del modello
 
