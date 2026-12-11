@@ -280,7 +280,7 @@ else:
                                  "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
                 catalog = json.loads((REPO / "examples" / name / "commands.json").read_text())
-                references = [{key: one.get(key) for key in ("kind", "root", "argv")}
+                references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
                 result = _invoke(box, source, phase, {"model": model, "references": references})
