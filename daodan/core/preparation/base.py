@@ -6,6 +6,7 @@ A technology module registered in `TECHNOLOGIES` owns how that technology is con
 - `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
 - `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
   per-module verification predicates, and offline runtime flags.
+- `command_prefix(one)`: the words before a command of a module (its start, a test), such as a display of its own.
 - `VERSION_RULES` and what `module_lines(one)` sets from them: how the tool is sized in the container where a range of
   its versions counts the machine's CPUs or memory and not those the step is given (AGENTS.md «Regole per versione
   degli esperti»; the register is `docs/upstream-gaps.md`).
@@ -339,6 +340,12 @@ def module_lines(technology: object, one: dict) -> list[str]:
     """Per-module `execute` setup lines emitted before `one` runs when `technology.used(one)` holds."""
     lines_fn = getattr(technology, "module_lines", None)
     return list(lines_fn(one)) if lines_fn is not None and technology.used(one) else []
+
+
+def command_prefix(technologies: Iterable[object], one: dict) -> str:
+    """The words the specialists put before a command of `one` (its start's driver, a test): empty where none does."""
+    return "".join(prefix_fn(one) for technology in technologies
+                   if (prefix_fn := getattr(technology, "command_prefix", None)) is not None)
 
 
 def verify_checks(technology: object, one: dict, name: str = "", own: dict | None = None) -> list[str]:

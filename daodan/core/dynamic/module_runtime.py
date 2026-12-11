@@ -174,7 +174,8 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None, path
         )) is not None:
             argv = rewritten
         command = shlex.join(argv) if argv else "exit 127"
-        line = f"timeout -k 30 {TEST_TIMEOUT} {preparation.display.screen(one)}sh -c {shlex.quote(command)}"
+        screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
+        line = f"timeout -k 30 {TEST_TIMEOUT} {screen}sh -c {shlex.quote(command)}"
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")

@@ -85,6 +85,12 @@ def family(entry: dict, record: dict) -> str | None:
     return None
 
 
+def by_window(one: dict) -> bool:
+    """Whether `one` is ready when it shows a window, not when a port answers (`waitWindow` in `app.cjs`, with
+    `WINDOW_PROBE`): an app on the desktop surface."""
+    return one.get("surface") == "desktop"
+
+
 def unprepared(entry: dict, toolchains: list[dict], kind: str | None) -> str | None:
     """Return why `entry`'s runner has no container preparation, or None when supported."""
     if kind not in FAMILIES:
@@ -355,8 +361,8 @@ def build_scripts(
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
         http_probe = "DAODAN_VERIFY_HTTP=1 " if verify and one.get("surface") == "web" else ""
-        window_probe = "DAODAN_READY_WINDOW=1 " if preparation.display.desktop(one) else ""
-        screen = preparation.display.screen(one)
+        window_probe = "DAODAN_READY_WINDOW=1 " if by_window(one) else ""
+        screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
             f"{node_env}{path_prefix}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
             f" {screen}{T}/node/bin/node"
@@ -815,7 +821,7 @@ def run_processes(
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
                 **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
-                   if any(preparation.display.desktop(one) for one in run_plan["apps"]) else {}),
+                   if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
                 **{
                     path: file for root, tool in others["builds"]

@@ -2,7 +2,7 @@
 the container's CPU affinity and memory limit. The runner reports cgroup OOM kills through module_runtime.
 
 Two screens, an open choice: a pilot's app uses the one shared `Xvfb` of `execute_lines`, a desktop start and its
-module's tests a fresh one each (`screen`), so every window on it is theirs. One mechanism for both waits for a
+module's tests a fresh one each (`command_prefix`), so every window on it is theirs. One mechanism for both waits for a
 measure of Electron and Tauri on the private one.
 """
 from __future__ import annotations
@@ -42,11 +42,11 @@ SCREEN = {
 
 
 def desktop(one: dict) -> bool:
-    """Whether `one` opens a native window: it starts on a screen of its own and is ready when a window shows."""
+    """Whether `one` opens a native window: it starts on a screen of its own."""
     return one.get("surface") == "desktop"
 
 
-def screen(one: dict) -> str:
+def command_prefix(one: dict) -> str:
     """The words before a command of `one` that give it a fresh X server, for a desktop app; nothing for the others."""
     return f"{PRIVATE_SCREEN} " if desktop(one) else ""
 
