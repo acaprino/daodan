@@ -21,8 +21,9 @@ are defined in the [glossary](docs/concepts/glossary.md).
 
 - **The map.** Files, symbols, modules, entry points (routes, UI controls, scheduled work) and calls, the links between
   modules and from HTTP calls to routes, and a *gap* with its cause for each thing that could not be established. A
-  model never adds an edge: every edge comes from analysis, a declaration or an observed run, and says which
-  ([ADR](docs/adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)). On request, Daodan
+  model writes no edge directly: every edge comes from analysis, a declaration or an observed run, and says which
+  ([ADR](docs/adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md); the two cases where
+  model output decides an edge are in the [safety model](docs/overview/safety-model.md)). On request, Daodan
   also runs the project's tests and apps in its container and records the calls they make.
 - **Queries over MCP.** A coding agent asks the map instead of reading the tree, through up to 28 `codebase_map_*`
   tools: search, outline, hash-verified reads, modules, flows, edit impact and more.

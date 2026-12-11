@@ -56,7 +56,7 @@ in the repository.
 
 ## Evidence
 
-- [`plugins/senior-review/README.md`](../../plugins/senior-review/README.md), «Freno ai costi dinamico»
+- [`plugins/senior-review/README.md`](../../plugins/senior-review/README.md), «Cost guard»
 - [`verification-panel.md`](../../plugins/senior-review/skills/review-quality-gates/references/verification-panel.md)
 - [`tests/test_senior_review_worker.py`](../../tests/test_senior_review_worker.py)
   (`test_single_verifier_and_dynamic_cost_guard_contracts`)

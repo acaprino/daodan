@@ -67,7 +67,7 @@ configured. The model reads the project only through Daodan's operations.
 needs a finished map of the whole project. It composes reviewers for the object under review and anchors each finding
 to a file and line. One fresh adversarial verifier checks each eligible finding, within a cost guard. The report
 separates verified, contested and unverified findings and lists coverage gaps
-([senior-review](../../plugins/senior-review/README.md), in Italian).
+([senior-review](../../plugins/senior-review/README.md)).
 
 ## An example
 
@@ -86,7 +86,7 @@ source and the step that established it:
 | The project uses PostgreSQL | stack-analyser, from `docker-compose.yml` | 3 |
 | `pytest` in `api/` and `pnpm run dev` in `web/` can run | The build tools; offered by step 7, not run until asked | 4, 7 |
 
-The map does not yet say that `create_order` writes to the database. That link needs a link rule. A model writes the
+The map does not say that `create_order` writes to the database. That link needs a link rule. A model writes the
 rule (the App's engine, or a coding agent over MCP), and Daodan applies it to the snapshot. Without the rule there is
 no link.
 
@@ -107,8 +107,9 @@ services that call each other over HTTP with a signed token, two databases and a
   steps that need it end in gaps ([Getting started](getting-started.md#platforms)).
 - **Not a model's guess at the architecture.** Facts come from tools. A model is used only when you configure one, and
   it writes link rules, names, descriptions and proposed commands. Daodan checks each of these before it stores them.
-  A model never writes an edge
-  ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)). A command a model
+  A model writes no edge directly
+  ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md); the two cases where
+  its output decides an edge are in the [safety model](safety-model.md)). A command a model
   proposes runs only after a person confirms it
   ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
 - **Not a proof of runtime behavior.** Static analysis does not prove what runs. Observed calls exist only where the

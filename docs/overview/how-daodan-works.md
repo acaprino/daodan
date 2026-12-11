@@ -17,11 +17,11 @@ An analysis is eight steps, always in this order ([ADR](../adr/2026-11-25-run-th
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
 again. Between steps 3 and 4 a plan picks the adapters that steps 4–7 run for this project.
 
-Steps 1–3 and 8 run on the host and execute nothing of the project. Steps 4–7 split their work. On the host, Daodan's code reads
-files, plans and reads results. In Daodan's container run the tools those steps start: the project's build tools,
-OWASP Noir, the compilers' indexers, the project's tests and its app. Everything that can execute the project's code
-is on the container side. The container is a disposable Linux container on Daodan's own engine, Kiri, and its only
-way out to the network is Daodan's egress proxy.
+Steps 1–3 and 8 run on the host and execute nothing of the project. Steps 4–7 split their work. On the host, Daodan's
+code reads files, plans and reads results. In Daodan's container run the tools those steps start: the project's build
+tools, OWASP Noir, the compilers' indexers, the project's tests and its app. Everything that can execute the project's
+code is on the container side. The container is a disposable Linux container on Daodan's own engine, Kiri, and its
+only way out to the network is Daodan's egress proxy.
 
 ```mermaid
 flowchart TD
@@ -85,7 +85,7 @@ steps 1 and 2 (`file_inventory.write`, then `snapshot.write_reading`) and publis
 the other six on it: the classes of `pipeline.STEPS`, from `RecognizeStack` to `AssembleGraph`. Each class declares
 its `INPUTS`, its `OUTPUTS`, `WITHOUT` (whether the run goes on when it fails) and `EXECUTES` (`no`, or `container`).
 The run's events (`step.started`, `step.skipped`, `gap`, `graph.ready`, …) go to the journal `pipeline-events.jsonl`
-beside the snapshot.
+beside the snapshot ([Pipeline orchestration](../architecture/services/pipeline-orchestration.md)).
 
 ---
 

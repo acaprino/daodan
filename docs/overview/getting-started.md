@@ -8,12 +8,12 @@ surface, where the results are stored and how to turn on a model. What Daodan is
 | For | You need |
 |---|---|
 | The Windows window | Windows x64, WSL 2 (see [Platforms](#platforms)) and Git on the `PATH`. The zip carries its own Python. |
-| The Python package, on any system | Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and Git on the `PATH` |
+| The Python package, on any system | Python 3.12 or later and [uv](https://docs.astral.sh/uv/); for the App, Git on the `PATH` |
 | Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, the stack-analyser fork, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
 | Call resolution (step 6) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
 
-The App clones with Git. For a local folder, Daodan asks Git what the project ignores, with the repository's hooks
-turned off.
+The App clones with Git. For a local folder, Daodan asks Git, where it is installed, what the project ignores, with
+the repository's hooks turned off.
 
 ## Platforms
 
@@ -63,7 +63,8 @@ This installs the `daodan` command (`pyproject.toml`, `[project.scripts]`). The 
 | `daodan mcp --project DIR` | The MCP server over stdio, bound to one folder |
 | `daodan mcp --hook` | The refresh after an edit, as the Codebase Map plugin's hook runs it |
 | `daodan snapshot …` | The analysis from the command line |
-| `daodan formats`, `secrets`, `ui`, `delegate` | One standalone module |
+| `daodan formats`, `daodan secrets`, `daodan ui` | One standalone module each |
+| `daodan delegate` | One delegated task |
 
 [Surfaces](surfaces.md) describes each one. The package carries no Mukade or Vago: install them only to use a model
 ([Turn on a model](#turn-on-a-model)).
@@ -143,7 +144,7 @@ Choose an `OUT` folder outside the project. Where each record of `OUT` comes fro
 
 | Surface | Where |
 |---|---|
-| The App and the window | The work folder, by default `.daodan/app` in your home folder (`daodan app --work DIR` names another). Under it, `repositories/<owner>/<name>/` holds one folder per commit, with the checkout in `source/` and the analysis beside it in `.daodan/map/runs/app-<commit>/`. The same folder holds `project.daodan`, the project file that keeps the graph, your edits, network answers and commands for every commit ([ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)). The engine setting is `settings.sqlite` in the work folder. |
+| The App and the window | The work folder, by default `.daodan/app` in your home folder (`daodan app --work DIR` names another). Under it, `repositories/<owner>/<name>/` holds one folder per commit, with the checkout in `source/` and the analysis beside it in `.daodan/map/runs/app-<first 12 characters of the commit>/`. The same folder holds `project.daodan`, the project file that keeps the graph, your edits, network answers and commands for every commit ([ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)). The engine setting is `settings.sqlite` in the work folder. |
 | The MCP server and the hook | `.daodan/map/runs/<run-id>/` in the project folder (`--store` names another folder that starts with a dot). Daodan writes a `.gitignore` there so that Git does not track it, and refuses a store the project's repository tracks. |
 | The command line | Beside the `--out` file. |
 | Shared by every project | The shared folder: `%LOCALAPPDATA%\Daodan` on Windows, `$XDG_CACHE_HOME/daodan` (by default `~/.cache/daodan`) elsewhere. `DAODAN_SHARED_DIR` names another, as an absolute path. It holds the pinned tools, the container engine and, on Windows, its WSL distribution. |
@@ -174,11 +175,12 @@ Three settings turn models on, each for its own work:
 
 | Work | Setting | Kept |
 |---|---|---|
-| The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
+| The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. `DAODAN_ENGINE` and the `DAODAN_API_*` variables, where set, take precedence over the saved setting. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
 | The `commands` task of step 7, which checks and proposes test and start commands | `DAODAN_TASK_COMMANDS`, or `DAODAN_TASK` for every delegated task | The environment of the process that starts the analysis |
 | UI detection in step 4 (`ui.json`) | `DAODAN_UI_ENGINE` | The same |
 
-The two variables hold a JSON object. The key is never in it: `api_key_env` names the variable that holds the key.
+Each of these variables holds a JSON object. The key is never in it: `api_key_env` names the variable that holds
+the key.
 
 ```text
 DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "<model>", "api_key_env": "OPENAI_API_KEY"}'
