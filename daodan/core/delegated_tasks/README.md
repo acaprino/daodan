@@ -49,13 +49,22 @@ moduli (il grafo statico) e trova da solo ciò che può: la pre-mappa legge la c
 suo lettore ufficiale e dà avvii e test. Il modello conferma quei comandi per ogni modulo, li corregge, o costruisce
 dai file del modulo quelli che mancano.
 
-Per le GUI desktop Python, il delegate di `commands` riceve in `gui_imports` la tecnologia
-riconosciuta da Stack Analyser e, per ogni import, il modulo Python, il file e la riga.
+Per le GUI desktop Python, `gui_imports` riporta gli import selezionati dal registro desktop
+di Daodan. Ogni voce indica la tecnologia riconosciuta da Stack Analyser, il modulo Python,
+il file e la riga.
 L’indice delle evidenze comprende anche i sorgenti Python dell’unità interessata. Il delegate
 può confrontarli con i punti d’ingresso, i comandi dichiarati e la documentazione per stabilire
 se esiste un avvio, in quale cartella e con quali argomenti. Se gli indizi sono insufficienti,
 può indicare il motivo in `gaps`. Un avvio esplicito in `[project.gui-scripts]` è disponibile
 anche senza un delegate. Le proposte del delegate passano alla scelta dell’utente.
+
+Per vedere che cosa riceve il delegate, eseguire `daodan delegate commands manifest.sqlite --input` sul manifest dell’analisi. Per esempio, un import in `viewer.py` può comparire così nell’ingresso JSON.
+
+```json
+{"gui_imports":{"viewer.py":[{"tech":"tkinter","import":"tkinter","line":1}]}}
+```
+
+Se il README indica `python launcher.py` e quel file avvia il viewer, il delegate può proporre `argv = ["python", "launcher.py"]` con `surface = "desktop"` e citare il README. Se restituisce un motivo per cui manca un avvio, lo si trova in `output.gaps` nel record `commands-box.json`.
 
 - **Ingresso** (`daodan/box/commands-input/v3`), nulla del progetto eseguito: `modules`, i moduli del grafo a cui un
   file può appartenere, ognuno un'unità (`unit_key`: il nome e, se un altro modulo ha lo stesso nome o la stessa
@@ -63,15 +72,16 @@ anche senza un delegate. Le proposte del delegate passano alla scelta dell’ute
   script, servizi: una riga ciascuno, nessuna rotta, al più 8 per modulo e il conto degli altri); `found`, gli avvii e
   i test della pre-mappa come parole; `calls`, le invocazioni rilevate dal tool con cartella e fonte;
   `evidence`, l'indice dei file che possono scrivere un comando, per unità (o il
-  sistema intero per ciò che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun
-  analizzatore di codice legge: quelli dello snapshot senza linguaggio e i file di testo che Git traccia e lo
-  snapshot non registra (uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza
-  Git questi ultimi mancano, e lo dice il gap `box_evidence_partial`.
-- **Chiamate**, un'unità per volta e quattro unità insieme, ognuna di al più 24.000 caratteri, con l'intestazione
-  dell'unità (la sua riga, i suoi processi, ciò che la pre-mappa ha trovato): se i suoi file stanno in 24.000
-  caratteri si leggono tutti; altrimenti una chiamata `pick` sull'indice sceglie quali. Poi le chiamate `read`, ogni
-  riga dopo il suo numero, quanti file ne entrano in una chiamata. L'ultima chiamata di un'unità lo dice (`LAST`) e
-  porta ciò che le precedenti hanno dato (`SO FAR`): solo lì il modello può proporre. Le risposte si uniscono, un
+  sistema intero per ciò che nessun modulo contiene): percorso e dimensione, nessun testo. Comprende i file dello
+  snapshot senza linguaggio, i file di testo tracciati da Git ma assenti dallo snapshot (per esempio un file in
+  `.vscode/`) e, nelle unità con indizi GUI desktop Python, i sorgenti `.py` e `.pyw`.
+  Se Git non può elencare i file esterni allo snapshot, il record lo segnala con `box_evidence_partial`.
+- **Chiamate**, fino a quattro unità in parallelo. L’intestazione riporta il modulo, i punti d’ingresso, i comandi
+  già individuati e fino a 20 occorrenze `GUI_IMPORT` dell’unità. Il budget di lettura è di 24.000 caratteri per unità.
+  Quando i file rientrano nel budget il delegate li riceve tutti. Altrimenti usa `pick` sull’indice
+  per selezionare quelli da leggere. Le chiamate di lettura riportano il numero di ogni riga.
+  L’ultima chiamata di ogni unità è contrassegnata da `LAST` e include i comandi già trovati
+  in `SO FAR`. Il delegate può proporre un comando in questa chiamata. Le risposte si uniscono, un
   comando una volta sola, ognuno con la sua unità. Le misure sono in `benchmarks/box-context`.
 - **Uscita**: `commands`, solo avvii e test, ognuno `confirmed`, `corrected` o `added`, dichiarato con la riga che
   lo contiene (`declared_in`, `has`) o proposto con i punti su cui si basa (`rests_on`, `why`), con i campi che il

@@ -315,7 +315,9 @@ The static call graph is complete, while dynamic dispatch holes and runtime-wire
 | **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
 | **7.4 · Run observed tests** | Container | Runs picked test commands under language call recorders and stores observed calls in `engine-edges.sqlite`. |
 | **7.5 · Run CI Dockerfile tests** | Container | Builds test stages named by CI steps (`--target`) via BuildKit and saves results to `stages.json`. |
-| **7.6 · Explore live UI** | Container | Starts picked web or webview apps, clicks each UI control once (within the fixed `LIMITS` of pages, presses and time) via Playwright/WebKitGTK, flags login walls, and saves `observed-controls.json`. |
+| **7.6 · Explore live UI** | Container | For web and webview apps, exercises controls with Playwright or WebKitGTK and saves `observed-controls.json`. For a supported Python desktop start, launches the selected command on a private X11 display and records when a top-level window becomes visible. |
+
+For a Python desktop project, a launcher declared in `[project.gui-scripts]` is available with the delegate disabled. If the project only supplies source code, Stack Analyser can still record where a toolkit is imported. With `commands` configured, the delegate can use that evidence together with entry points, source files and documentation to propose the working directory and command. The user selects the proposal before execution. [Delegated command discovery](../daodan/core/delegated_tasks/README.md#il-compito-commands)
 
 In `shop/`:
 - Default (`none`): writes `pytest` (`api/`) and `pnpm run dev` (`web/`) to `offered.json` and skips execution.
