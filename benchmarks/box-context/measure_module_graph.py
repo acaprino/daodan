@@ -11,7 +11,7 @@ import statistics
 from pathlib import Path
 
 import cases
-from daodan.core.boxes import module_commands
+from daodan.core.delegated_tasks import module_commands
 
 
 def main():

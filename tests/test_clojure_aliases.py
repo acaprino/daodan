@@ -19,7 +19,7 @@ import re
 import pytest
 
 from daodan.core import container, container_runner, egress, modules, premap, preparation, snapshot, stack_analyser, stack_recognition
-from daodan.core.boxes import commands as command_box, runnable
+from daodan.core.delegated_tasks import commands as command_box, runnable
 from daodan.core.premap import clojure
 from real_build_tools import checkout, report
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from daodan.core import premap, snapshot
-from daodan.core.boxes import commands, module_commands
+from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.snapshot_store import open_snapshot
 
 

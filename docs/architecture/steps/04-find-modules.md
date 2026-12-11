@@ -113,8 +113,8 @@ Ten corpus-verified boundary rules:
 - **Composition & lifecycle:** `embeds`, `launches`, `tests`, `config`, `docs`
 
 Guidelines for black boxes and prompts:
-- **`runnable` box (`daodan/core/boxes/runnable.py`):** sends only certain facts and asks the model for `{unit, category, kind, surfaces, runnable, description}`; `runnable.check()` preserves the model's verdict and flags orthogonal contradictions as `box_module_inconsistent` via `validate_module_classification()` without overwriting or guessing.
-- **`commands` box (`daodan/core/boxes/commands.py`):** workspace-root orchestration commands register under `whole_system` (or `targets`), never as `starts` of the `workspace`; non-unique module names always use `unit_key`.
+- **`runnable` box (`daodan/core/delegated_tasks/runnable.py`):** sends only certain facts and asks the model for `{unit, category, kind, surfaces, runnable, description}`; `runnable.check()` preserves the model's verdict and flags orthogonal contradictions as `box_module_inconsistent` via `validate_module_classification()` without overwriting or guessing.
+- **`commands` box (`daodan/core/delegated_tasks/commands.py`):** workspace-root orchestration commands register under `whole_system` (or `targets`), never as `starts` of the `workspace`; non-unique module names always use `unit_key`.
 - **Host isolation:** no prompt, verification script, or regeneration tool executes analyzed project code on the host.
 
 ## Explicit gaps and edge cases

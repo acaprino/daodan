@@ -1,4 +1,4 @@
-"""The engines the app, the black boxes (`boxes`), and Step 4 UI detection give a task of reasoning to:
+"""The engines the app, the delegated tasks (`delegated_tasks`), and Step 4 UI detection give a task of reasoning to:
 one contract backed strictly by Vago CLI (local harness discovery) and Mukade CLI (model listing and execution).
 
     engine.run(task, say, cancelled) -> {"state": "done" | "failed" | "cancelled", "text", "session", "cause"}

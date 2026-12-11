@@ -4,7 +4,7 @@
     python benchmarks/box-context/score.py --self-check
 
 Run A, the reference: the starts and tests of the pre-map record, which the dynamic step reads when no model has
-answered (`dynamic._proposed`). Nothing of a project runs and no model is asked: the records are those `cases.py` left
+answered (`script_discovery.proposed`). Nothing of a project runs and no model is asked: the records are those `cases.py` left
 in `<work>/<case>/out`, and the files of `<work>/<case>/project` are read to find the line of a manifest's member.
 `--check` reads no command: it tells every entry of `needed/<case>.json` that names a unit the graph does not have, a
 `root` that is no folder, or a place that is no line of the project. `--self-check` asserts the rules on made-up
@@ -187,7 +187,7 @@ def brings_part(command: dict, need: dict, field: str) -> bool:
 def premap_commands(record: dict, project: Path) -> list[dict]:
     """The invocable starts and tests of a pre-map record as `scored` reads them; a start the record says needs a build
     brings the record's builds, and an image plan with no argv stays out without shifting later pre-map ids."""
-    from daodan.core.boxes.module_commands import premap_id
+    from daodan.core.delegated_tasks.module_commands import premap_id
     from daodan.core.commands import GRADES
     from daodan.core.dynamic import rank
 
@@ -386,8 +386,8 @@ if __name__ == "__main__":
         parser.error("the work folder of cases.py is needed")
     if asked.against and not asked.answers:
         parser.error("--against needs --answers")
-    from daodan.core.boxes import commands as box
-    from daodan.core.boxes import runnable
+    from daodan.core.delegated_tasks import commands as box
+    from daodan.core.delegated_tasks import runnable
     rows, bad, run = [], 0, None
     for case in asked.names or cases.CASES:
         manifest = cases.manifest(case, asked.work)

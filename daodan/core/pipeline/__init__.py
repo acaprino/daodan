@@ -27,8 +27,8 @@ its input; the six others are its steps (`STEPS`):
    It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
    (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
-7. `run_and_observe`: first the black box `commands` reads the static graph (its modules, edges and entry points) and
-   checks or proposes start and test commands (`boxes.commands`, a stub with no engine set); then one
+7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
+   checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
@@ -279,23 +279,19 @@ class RunAndObserve:
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
-        RunAndObserve.commands_box(context)
+        RunAndObserve.discover_commands(context)
         return dynamic.run(context.manifest, context.bus, context.run_commands)
 
     @staticmethod
-    def commands_box(context: Context) -> None:
-        """The black box `commands` (`commands-box.json`) on the static graph, before anything of the project runs: the
-        modules with their edges (`modules.ensure_graph`, as `assemble_graph` reads them) and their entry points. A stub
-        until an engine is set for it, and silent as one; a box that fails stops nothing."""
-        from daodan.core import modules
-        from daodan.core.boxes import commands as box_commands
+    def discover_commands(context: Context) -> None:
+        """Ask the configured tool for additional commands before dynamic observation."""
+        from daodan.core import script_discovery
         try:
-            modules.ensure_graph(context.manifest)  # `imports`, `calls` and `uses` among the modules: `find_modules` writes none
-            box = box_commands.ensure(context.manifest)
-            for gap in box["gaps"] if box["state"] != "stub" else ():
+            result = script_discovery.assist(context.manifest)
+            for gap in result["gaps"] if result["state"] != "stub" else ():
                 context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
         except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
-            context.bus.emit("log", f"the commands box: {error}", step=RunAndObserve.NAME, level="warning",
+            context.bus.emit("log", f"command discovery failed: {error}", step=RunAndObserve.NAME, level="warning",
                              cause=f"{type(error).__name__}: {error}")
 
 

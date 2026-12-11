@@ -356,7 +356,7 @@ class _EngineUIModel:
         context: ui.ContextPacket | None = None,
         root: Path | None = None,
     ) -> tuple[tuple[ui.UITarget, ...], tuple[ui.Gap, ...]]:
-        from daodan.core import boxes, llm_orchestrator
+        from daodan.core import delegated_tasks, llm_orchestrator
         from daodan.ui import llama as ui_llama
 
         active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
@@ -372,7 +372,7 @@ class _EngineUIModel:
         decodes = bool(getattr(self.engine, "DECODES", False))
         system = ui_llama.SYSTEM_PROMPT
         if not decodes:
-            system = f"{system}\n\n{boxes.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
+            system = f"{system}\n\n{delegated_tasks.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
         task: dict[str, object] = {
             "prompt": masked,
             "system": system,
@@ -389,7 +389,7 @@ class _EngineUIModel:
         text = outcome.get("text") or ""
         if isinstance(text, str) and text.strip():
             try:
-                text = json.dumps(boxes.answer_of(text), ensure_ascii=False)
+                text = json.dumps(delegated_tasks.answer_of(text), ensure_ascii=False)
             except ValueError:
                 pass
         return ui_llama.parse_content(
@@ -402,14 +402,14 @@ class _EngineUIModel:
 
 def _runtime_engine() -> object | None:
     """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, or ui_runtime."""
-    from daodan.core import boxes, engines, ui_runtime
+    from daodan.core import delegated_tasks, engines, ui_runtime
 
     raw_engine = os.environ.get(ENV_ENGINE, "").strip()
     if raw_engine:
         chosen = json.loads(raw_engine)
         if not isinstance(chosen, dict) or not isinstance(chosen.get("engine"), str):
             raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
-        return boxes.engine_of(chosen)
+        return delegated_tasks.engine_of(chosen)
 
     env_model = ui.LlamaServerModel.from_env()
     if env_model is not None:

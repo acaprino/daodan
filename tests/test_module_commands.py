@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import boxes, mcp_service  # noqa: E402
-from daodan.core.boxes import commands, module_commands, module_graph  # noqa: E402
+from daodan.core import delegated_tasks, mcp_service  # noqa: E402
+from daodan.core.delegated_tasks import commands, module_commands, module_graph  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
 from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
@@ -152,7 +152,7 @@ def test_a_node_gives_a_command_its_folder_words_and_place_and_one_call_asks_a_u
                   build=_part(node="Makefile:build", root="nowhere", has="invented"))
     engine = Said(json.dumps(answer(start, _said(node="justfile:run", args=["web"]),
                                     _said(kind="tests", node="tests:0"), _said(node="Makefile:deploy", surface="tui"))))
-    record = boxes.run(module_commands.BOX, given, engine, project)
+    record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
     made, run, tests = record["output"]["commands"]
@@ -230,7 +230,7 @@ def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read
             return answer(cited, read=[{"path": "GUIDE.md", "from": None, "to": None}])
         return answer(first, read=asks if prompt.startswith("UNIT: web") else ())
     engine = Asking(say)
-    record = boxes.run(module_commands.BOX, given, engine, project)
+    record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     web, api = (sorted(prompt for prompt in engine.prompts if prompt.startswith(f"UNIT: {unit}")) for unit in ("web", "api"))
     assert api == ["UNIT: api"]  # nothing asked to read: one call
     last = 10 + module_commands.SOURCE_LINES - 1

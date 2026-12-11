@@ -185,10 +185,10 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     entity, relation = _collector(entities, relations)
 
     # Modules: components, features, external modules and build units, with their own states.
-    from daodan.core.boxes import runnable as runnable_box
-    runnable_rec = runnable_box.recorded(manifest)
-    if runnable_rec.get("state") == "missing" and runnable_box.path(manifest).exists():
-        gaps.append({"refs": [], "reason": f"{runnable_box.FILE}: unreadable or incompatible version"})
+    from daodan.core.delegated_tasks import runnable as runnable_task
+    runnable_rec = runnable_task.recorded(manifest)
+    if runnable_rec.get("state") == "missing" and runnable_task.path(manifest).exists():
+        gaps.append({"refs": [], "reason": f"{runnable_task.FILE}: unreadable or incompatible version"})
     classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
                    if isinstance(one, dict) and one.get("id")}
                   if runnable_rec.get("state") == "ran" else {})
@@ -386,7 +386,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.boxes import runnable as runnable_box
+    from daodan.core.delegated_tasks import runnable as runnable_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -400,7 +400,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     stamp = [flows._links_key([], inputs, languages)]
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
-            runnable_box.path(manifest), card_store.default_cards_path(manifest)]
+            runnable_task.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:

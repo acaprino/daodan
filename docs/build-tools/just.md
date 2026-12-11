@@ -37,7 +37,7 @@ Command runner moderno basato su `justfile`: Daodan lo interroga nel container p
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py): famiglia `just` (`TASK_RUNNERS`).
 - [`daodan/core/premap/command_nodes.py`](../../daodan/core/premap/command_nodes.py): lettore statico `_just` (tree-sitter) per ricette e numeri di riga, `just_imports` per i file che un justfile importa.
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["just"]` (estrae il binario in `/daodan/state/tools/bin/just`).
-- [`daodan/core/boxes/module_commands.py`](../../daodan/core/boxes/module_commands.py), [`commands.py`](../../daodan/core/boxes/commands.py), [`runnable.py`](../../daodan/core/boxes/runnable.py): consumo dei nodi `just`.
+- [`daodan/core/delegated_tasks/module_commands.py`](../../daodan/core/delegated_tasks/module_commands.py), [`commands.py`](../../daodan/core/delegated_tasks/commands.py), [`runnable.py`](../../daodan/core/delegated_tasks/runnable.py): consumo dei nodi `just`.
 
 ## Limiti, sicurezza e gap noti
 

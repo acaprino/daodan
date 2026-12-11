@@ -3,8 +3,8 @@ import json
 from dataclasses import replace
 from time import monotonic
 
-from daodan.core import boxes
-from daodan.core.boxes import commands
+from daodan.core import delegated_tasks
+from daodan.core.delegated_tasks import commands
 
 
 def read(given, project, engine, commit, *, deadline, clock=monotonic):
@@ -44,13 +44,13 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
 
         return commands.asked(given, timed, project, workers=1, stopped=exhausted)
 
-    result = boxes.run(replace(commands.BOX, asked=read_units), given, engine, project,
+    result = delegated_tasks.run(replace(commands.TASK, asked=read_units), given, engine, project,
                        say=on_event, cancelled=exhausted)
     if expired:
         # This reader's only cancellation source is its own deadline.
         result["gaps"] = [gap for gap in result["gaps"] if not (
             gap["kind"] == "box_engine_failed" and gap.get("detail") in ("the engine was cancelled", "the run was cancelled"))]
-        result["gaps"].append(boxes.gap("inference_budget_exhausted", "the command reader reached its time budget"))
+        result["gaps"].append(delegated_tasks.gap("inference_budget_exhausted", "the command reader reached its time budget"))
         if not any(call["answered"] for call in calls):
             result.update(state="failed", output=None)
     result["gateway"] = {"profile": engine.endpoint, "timeout_seconds": engine.seconds, "calls": calls}

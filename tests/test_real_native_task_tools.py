@@ -13,7 +13,7 @@ from threading import Event, Thread
 import pytest
 
 from daodan.core import container, container_runner, dynamic, egress, modules, premap, preparation, snapshot
-from daodan.core.boxes import commands, module_commands
+from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.dynamic import app, runner as app_runner
 from daodan.core.premap import task_commands
 from daodan.core.snapshot_store import open_snapshot

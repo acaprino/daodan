@@ -93,6 +93,8 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
+from daodan.core import script_discovery
+
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
 STAGES = "stages"  # the stages the CI builds by name (`runner.stage_tests`): its record is `RUNS/STAGES/STAGES.json`
@@ -332,15 +334,6 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
                    and test.get("declared_in") == one["declared_in"] and one != kept.get(slot(one))
                    for one in alternatives)
     return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
-
-
-def _proposed(manifest: Path, record: dict) -> dict:
-    """`record` (the pre-map with the user's and the assistant's commands) with the proposals of the models after
-    its own: `ui.json`'s starts, then the commands box's starts, tests and builds, all `proposto`."""
-    from daodan.core import ui_context
-    from daodan.core.boxes import commands as box_commands
-    record = ui_context.merge_proposed_starts(record, ui_context.recorded(manifest))
-    return box_commands.merged(record, box_commands.recorded(manifest))
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
@@ -1192,7 +1185,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+                record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
                 # the user's and the assistant's first, then validated ui.json and commands-box proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
@@ -1367,7 +1360,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+            record = script_discovery.proposed(manifest, commands.merged(premap.ensure(manifest), project))
         found[APP] = offered(None, record)
         found[STAGES] = stage_alternatives(record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)

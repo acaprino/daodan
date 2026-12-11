@@ -1,6 +1,6 @@
 # Contesto per le black box: che cosa mandare al modello
 
-Misura come Daodan costruisce il contesto di una black box (`daodan/core/boxes`) senza saturare il modello. Le misure
+Misura come Daodan costruisce il contesto di una black box (`daodan/core/delegated_tasks`) senza saturare il modello. Le misure
 1 e 2 hanno confrontato il prompt unico di allora con un giro a indice, in cui il modello sceglie che cosa leggere e
 Daodan gli dà solo quello, un'unità per volta: il giro a indice è poi entrato nel nucleo, e la misura 4 è sulla
 scatola `commands` com'è oggi. La misura 3 divide un grafo troppo grande per una chiamata. Vale per il box `commands`
@@ -178,7 +178,7 @@ visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo 
 
 ## 4. La scatola del nucleo e le varianti (`ask.py`, `measure_context.py`, `split_graph.py`)
 
-Il giro a indice è ora la scatola `commands` del nucleo (`daodan/core/boxes/commands.py`, versione 2): chiamate da
+Il giro a indice è ora la scatola `commands` del nucleo (`daodan/core/delegated_tasks/commands.py`, versione 2): chiamate da
 24.000 caratteri, al più 24.000 caratteri di file per unità, quattro unità insieme. Rispetto alla misura 2 cambiano
 tre cose, tutte insieme perché sono la scatola com'è: l'indice contiene anche i file di testo che Git traccia e lo
 snapshot non registra; l'ultima chiamata di un'unità può proporre un comando dove il progetto non ne scrive; le
@@ -684,7 +684,7 @@ go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel
 
 ### La scatola v6: una chiamata per modulo, la risposta nomina un nodo (5 dicembre 2026)
 
-`daodan/core/boxes/module_commands.py`, versione 6; la v4 resta quella della pipeline fino alla corsa con i modelli.
+`daodan/core/delegated_tasks/module_commands.py`, versione 6; la v4 resta quella della pipeline fino alla corsa con i modelli.
 
 - **Una chiamata per modulo**, sul testo che Daodan costruisce (`prepared`, `module_graph.text`): nessuna scelta di
   file, nessun pezzo, nessun `LAST`. Una seconda solo se la risposta chiede di leggere (sotto).

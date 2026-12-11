@@ -123,7 +123,7 @@ def profile_config(profile: str = DEFAULT_PROFILE, path: Path = ENDPOINTS_FILE) 
 
 
 def box_setting(profile: str = BENCH_PROFILE, *, model: str = "") -> dict[str, str]:
-    """Build a `DAODAN_BOX_*` / `DAODAN_UI_ENGINE` JSON setting targeting a portable Mukade endpoint."""
+    """Build a `DAODAN_TASK_*` / `DAODAN_UI_ENGINE` JSON setting targeting a portable Mukade endpoint."""
     profile_config(profile)
     setting: dict[str, str] = {"engine": "remote", "endpoint": profile}
     if model:

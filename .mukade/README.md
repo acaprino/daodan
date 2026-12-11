@@ -39,6 +39,6 @@ Change `model` in `janura-fast` or `janura-bench` when separate models are added
    New-Item -ItemType Directory -Force $env:MUKADE_DATA_DIR | Out-Null
    Copy-Item .mukade\endpoints.json (Join-Path $env:MUKADE_DATA_DIR endpoints.json)
    $env:DAODAN_MUKADE = (Resolve-Path .mukade\bin\mukade.exe).Path
-   $env:DAODAN_BOX = '{"engine":"remote","endpoint":"janura-bench"}'
+   $env:DAODAN_TASK = '{"engine":"remote","endpoint":"janura-bench"}'
    $env:DAODAN_UI_ENGINE = '{"engine":"remote","endpoint":"janura-fast"}'
    ```

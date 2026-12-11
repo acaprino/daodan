@@ -27,7 +27,7 @@ import score  # noqa: E402
 
 
 def given(work: Path) -> dict:
-    from daodan.core.boxes import commands, runnable
+    from daodan.core.delegated_tasks import commands, runnable
     found = {}
     for case in cases.CASES:
         manifest = cases.analysed(case, work)
@@ -74,8 +74,8 @@ def _types(case: str, said: list[dict], rows: list[dict]) -> tuple[int, int]:
 
 
 def ask(inputs: dict, model: str, runs: int, *, engine_name: str = "remote", endpoint: str = "janura-bench") -> dict:
-    from daodan.core import boxes
-    from daodan.core.boxes import runnable
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import runnable
     import ask as asking
     label = asking.model_label(model, engine=engine_name, endpoint=endpoint)
     rows, totals = [], {"relevant": 0, "relevant_passed": 0, "irrelevant": 0, "irrelevant_passed": 0,
@@ -83,7 +83,7 @@ def ask(inputs: dict, model: str, runs: int, *, engine_name: str = "remote", end
     for run in range(runs):
         for case in [case for case in cases.CASES if case in inputs]:
             modules, engine = inputs[case], asking.engine_of(model, engine=engine_name, endpoint=endpoint)
-            record = boxes.run(runnable.BOX, modules, engine)
+            record = delegated_tasks.run(runnable.TASK, modules, engine)
             passed = runnable.units(modules, record)
             truth = json.loads((score.NEEDED / f"{case}.json").read_text(encoding="utf-8"))
             roots = {row["unit"]: row["root"] for row in modules["modules"]}

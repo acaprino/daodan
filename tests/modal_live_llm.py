@@ -97,7 +97,7 @@ def infer_commands(source: dict, given: dict) -> dict:
     import corpus_reader
     import llm_gateway
     from daodan.core import snapshot
-    from daodan.core.boxes import commands
+    from daodan.core.delegated_tasks import commands
     from real_build_tools import checkout_source
 
     with tempfile.TemporaryDirectory() as folder:

@@ -180,9 +180,9 @@ def test_usages_are_searched_by_a_tool_of_the_path_or_by_python_never_by_the_pro
 
 def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp_cwd(tmp_path, monkeypatch):
     """`claude`, `codex`, `command` and stdio `mcp` engines resolve bare names from absolute PATH entries only
-    (`tree_scope.program`), never from the project's working directory or relative PATH entries, and `boxes.run`
+    (`tree_scope.program`), never from the project's working directory or relative PATH entries, and `delegated_tasks.run`
     passes an empty temporary `cwd` outside the project."""
-    from daodan.core import boxes, engines, secret_mask
+    from daodan.core import delegated_tasks, engines, secret_mask
     project, tools = tmp_path / "project", tmp_path / "tools"
     project.mkdir()
     tools.mkdir()
@@ -219,14 +219,14 @@ def test_model_engines_resolve_only_from_absolute_path_and_boxes_pass_empty_temp
             return {"state": "done", "text": json.dumps({"ok": True}), "session": None, "cause": None}
 
     schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
-    box = boxes.Box(
+    box = delegated_tasks.Task(
         name="probe",
         version=1,
         schema=schema,
         asked=lambda _given, ask, _project: ask("sys", schema, "hello"),
         check=lambda _given, output, _project: (output, []),
     )
-    record = boxes.run(box, {}, CapturingEngine(), project)
+    record = delegated_tasks.run(box, {}, CapturingEngine(), project)
     assert record["state"] == "ran" and len(seen) == 1
     box_cwd, listed = seen[0]
     assert listed == [] and box_cwd != project.resolve() and not box_cwd.is_relative_to(project.resolve())
@@ -464,10 +464,10 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert engines.probe(engines.MukadeHarness("opencode", environment=env), tmp_path)["tools"] is False
     assert engines.probe(engines.MukadeRemote("https://api.example/v1", "m", environment={"PATH": ""}), tmp_path)["reachable"] is False
 
-    # boxes.engine_of routes canonical remote and harness settings cleanly
-    from daodan.core import boxes
-    assert isinstance(boxes.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
-    assert isinstance(boxes.engine_of({"engine": "claude_code"}, env), engines.MukadeHarness)
+    # delegated_tasks.engine_of routes canonical remote and harness settings cleanly
+    from daodan.core import delegated_tasks
+    assert isinstance(delegated_tasks.engine_of({"engine": "remote", "base_url": "https://api.example/v1", "model": "m"}, env), engines.MukadeRemote)
+    assert isinstance(delegated_tasks.engine_of({"engine": "claude_code"}, env), engines.MukadeHarness)
 
     # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
     app = launcher.App(tmp_path / "work", environment=env)

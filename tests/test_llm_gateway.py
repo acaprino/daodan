@@ -15,7 +15,7 @@ import pytest
 
 import llm_gateway
 from daodan.core import app as app_mod
-from daodan.core import boxes, engines, ui_context
+from daodan.core import delegated_tasks, engines, ui_context
 
 
 def _make_fake_mukade(folder: Path, log_path: Path, *, answer_text: str = "pong") -> Path:
@@ -95,8 +95,8 @@ def test_portable_mukade_gitignore_tracks_config_and_ignores_runtime_files():
 def test_product_stays_default_off_despite_portable_config():
     assert engines.setting({})["engine"] is None
     assert engines.setting({})["endpoint"] == ""
-    assert boxes.setting("commands", {}) is None
-    assert boxes.setting("runnable", {}) is None
+    assert delegated_tasks.setting("commands", {}) is None
+    assert delegated_tasks.setting("runnable", {}) is None
 
 
 def test_default_mukade_env_stages_endpoints_outside_repo():
@@ -177,7 +177,7 @@ def test_boxes_setting_app_and_ui_context_accept_portable_endpoint(tmp_path, mon
         data_dir=staged,
     )
 
-    box_engine = boxes.engine_of(llm_gateway.box_setting(llm_gateway.BENCH_PROFILE), env)
+    box_engine = delegated_tasks.engine_of(llm_gateway.box_setting(llm_gateway.BENCH_PROFILE), env)
     assert isinstance(box_engine, engines.MukadeRemote)
     assert box_engine.endpoint == llm_gateway.BENCH_PROFILE
     assert box_engine.base_url == ""
@@ -298,7 +298,7 @@ def test_remote_retry_uses_the_mukade_provider_error(monkeypatch, messages, sett
 @pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
 def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkeypatch, cutoff):
     import corpus_reader
-    from daodan.core.boxes import commands
+    from daodan.core.delegated_tasks import commands
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
     project = commands.project(tmp_path)
@@ -306,7 +306,7 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
     command = {"kind": "starts", "root": ".", "argv": ["demo"], "source": "project",
                "declared_in": "README.md:1", "has": "run demo"}
     answer = commands.label({"commands": [command, {**command, "argv": ["invented"], "has": "no such quote"}]})
-    monkeypatch.setattr(boxes, "_masked", lambda text: text)
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
     now = 10 if cutoff == "before_first" else 0
 
     class Engine:
@@ -345,7 +345,7 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
 def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project_name, live_llm_env, tmp_path):
     """Isolate discovery from environment preparation when the native reader produced no start."""
     from daodan.core import modules, snapshot
-    from daodan.core.boxes import commands
+    from daodan.core.delegated_tasks import commands
     from real_build_tools import checkout_source
 
     case = Path(__file__).resolve().parents[1] / "examples" / project_name
@@ -409,7 +409,7 @@ def test_live_gateway_structured_or_plain_answer(profile, live_llm_env):
         task["system"] = "Answer with one JSON object {\"status\": \"ok\"} and nothing else."
     outcome = engine.run(task)
     assert outcome["state"] == "done", outcome
-    parsed = boxes.answer_of(outcome["text"])
+    parsed = delegated_tasks.answer_of(outcome["text"])
     assert isinstance(parsed.get("status"), str) and parsed["status"].strip()
 
 @pytest.mark.live_llm

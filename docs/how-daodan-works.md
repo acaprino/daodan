@@ -302,7 +302,7 @@ In `shop/`:
 The static call graph is complete, while dynamic dispatch holes and runtime-wired UI buttons remain unproven. Running declared tests and pressing live app controls inside a container records what executes at runtime.
 
 - **Input:** Step 2 snapshot, Step 4 `premap.json`, Step 6 `engine-edges.sqlite`, and the `run_commands` setting (`none` by default, `preselected`, or `chosen`).
-- **Module:** [07 · `run_and_observe`](architecture/steps/07-run-and-observe.md) (`daodan/core/dynamic/`, `daodan/core/boxes/`, `commands.py`). Always runs project code inside the container.
+- **Module:** [07 · `run_and_observe`](architecture/steps/07-run-and-observe.md) (`daodan/core/dynamic/`, `daodan/core/delegated_tasks/`, `commands.py`). Always runs project code inside the container.
 - **Output:** `commands-box.json` and `dynamic-runs/offered.json` (always); observed edges in `engine-edges.sqlite`, `dynamic-runs/stages/stages.json`, and `observed-controls.json` (when enabled).
 - **On failure (or when off):** Ends as `step.skipped` or logs the gap; the static graph stays intact.
 
@@ -310,7 +310,7 @@ The static call graph is complete, while dynamic dispatch holes and runtime-wire
 
 | Substep | Where | What it does |
 |---|---|---|
-| **7.1 · Propose missing commands** | Host | Runs the `commands` box (`commands-box.json`) to confirm, correct, or add start and test commands (a stub record when no engine is set). |
+| **7.1 · Propose missing commands** | Host | Runs the `commands` task (`commands-box.json`) to confirm, correct, or add start and test commands (a stub record when no engine is set). |
 | **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) when `run_commands="none"`, or `"chosen"` with no saved choice. |
 | **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
 | **7.4 · Run observed tests** | Container | Runs picked test commands under language call recorders and stores observed calls in `engine-edges.sqlite`. |
@@ -336,7 +336,7 @@ The snapshot, modules, routes, compiler edges, and optional runtime edges are al
 
 | Substep | Where | What it does |
 |---|---|---|
-| **8.1 · Roll up module edges** | Host | Completes `modules.json` with module-to-module `imports`, `calls` and `uses` edges (`modules.ensure_graph`): `imports` from the resolved imports, `calls` from the lexical resolver overridden by the engine edge store. Step 7's `commands` box and any reader of the links make the same call before the step does. |
+| **8.1 · Roll up module edges** | Host | Completes `modules.json` with module-to-module `imports`, `calls` and `uses` edges (`modules.ensure_graph`): `imports` from the resolved imports, `calls` from the lexical resolver overridden by the engine edge store. Step 7's `commands` task and any reader of the links make the same call before the step does. |
 | **8.2 · Audit coverage gaps** | Host | Records per-language gaps for missing graphs (`no-graph`), unindexed files (`files-missing`), tests that did not run to their end (`tests-not-run`), files no test executed (`files-not-executed`), unobserved languages (`not-observed`), and static-vs-runtime conflicts (`observed-conflict`). |
 | **8.3 · Mark seams & unserved languages** | Host | Flags languages without an indexer (`no-analyzer`) and cross-language boundaries (`not-joined`, such as Java/Kotlin or Python/C). |
 | **8.4 · Join HTTP calls to routes** | Host | Matches HTTP client calls (and proven wrappers) to Step 5 routes by method and path, flagging unmatched calls as `routes-not-joined`. |

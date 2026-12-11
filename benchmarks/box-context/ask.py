@@ -4,10 +4,10 @@
                                          [--engine remote|claude_code] [--jobs N] [--out results/x.json]
                                          [--rescore] [case ...]
 
-The box is the pipeline's (`boxes.commands`, its calls and its sizes), on the static records of `cases.analysed`. By
+The box is the pipeline's (`delegated_tasks.commands`, its calls and its sizes), on the static records of `cases.analysed`. By
 default the engine targets the repo's portable Mukade endpoint (`janura-bench` in `.mukade/endpoints.json`, key in
 `DAODAN_API_KEY`); `--engine claude_code --model sonnet` switches to a local harness. Every call runs in an empty
-folder, masked by Secretlint first (`boxes.run`). What is counted is engine-neutral: the calls, the characters sent
+folder, masked by Secretlint first (`delegated_tasks.run`). What is counted is engine-neutral: the calls, the characters sent
 (the instruction with its schema, and the text) and received.
 
 A label command the project writes is `placed` when a command of the answer cites its file within `NEAR` lines of its
@@ -44,7 +44,7 @@ import cases  # noqa: E402
 import llm_gateway  # noqa: E402
 from measure_context import place, squeezed  # noqa: E402
 
-NEAR = 3  # the lines around a cited line that count as it, as the box's check has it (`boxes.commands.NEAR`)
+NEAR = 3  # the lines around a cited line that count as it, as the box's check has it (`delegated_tasks.commands.NEAR`)
 RUNS_IN = "a Linux container of Daodan, the toolchains on PATH"
 
 class Counted:
@@ -76,12 +76,12 @@ class Counted:
 
 
 def engine_of(model: str, *, engine: str = "remote", endpoint: str = llm_gateway.BENCH_PROFILE) -> Counted:
-    from daodan.core import boxes
+    from daodan.core import delegated_tasks
     if engine == "remote" and endpoint:
         env = llm_gateway.mukade_env()
-        return Counted(boxes.engine_of(llm_gateway.box_setting(endpoint, model=model), env))
+        return Counted(delegated_tasks.engine_of(llm_gateway.box_setting(endpoint, model=model), env))
     setting = {"engine": engine, **({"model": model} if model else {})}
-    return Counted(boxes.engine_of(setting, os.environ))
+    return Counted(delegated_tasks.engine_of(setting, os.environ))
 
 
 def model_label(model: str, *, engine: str = "remote", endpoint: str = llm_gateway.BENCH_PROFILE) -> str:
@@ -94,7 +94,7 @@ def model_label(model: str, *, engine: str = "remote", endpoint: str = llm_gatew
 
 def toolchains(graph: dict) -> dict:
     """The tools each unit of the graph declares (`commands.unit`): `tool` or `tool@version`."""
-    from daodan.core.boxes import commands as box
+    from daodan.core.delegated_tasks import commands as box
     units, found = box._units(graph), {}
     for module in graph.get("modules") or ():
         found.setdefault(units.get(module["id"], module["name"]), set()).update(
@@ -132,8 +132,8 @@ def kept_at(case: str, work: Path, model: str, variant: str) -> Path:
 
 def run(case: str, work: Path, model: str, variant: str, *, engine_name: str = "remote",
         endpoint: str = llm_gateway.BENCH_PROFILE) -> dict:
-    from daodan.core import boxes
-    from daodan.core.boxes import commands as box
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import commands as box
     manifest = cases.analysed(case, work)
     label = model_label(model, engine=engine_name, endpoint=endpoint)
     graph, engine, began = box._graph(manifest), engine_of(model, engine=engine_name, endpoint=endpoint), time.time()
@@ -143,7 +143,7 @@ def run(case: str, work: Path, model: str, variant: str, *, engine_name: str = "
         if "toolchains" in variant:
             given["modules"] = [{**module, "toolchains": tools.get(box.unit(module, given["modules"]), []), "runs_in": RUNS_IN}
                                 for module in given["modules"]]
-        record = boxes.run(box.BOX, given, engine, project)
+        record = delegated_tasks.run(box.TASK, given, engine, project)
     kinds: dict = {}
     for gap in record["gaps"]:
         kinds[gap["kind"]] = kinds.get(gap["kind"], 0) + 1
@@ -166,8 +166,8 @@ def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str
                endpoint: str = llm_gateway.BENCH_PROFILE) -> dict:
     """Keep the original box baseline, or ask the module box on all (B, and G: the box at v6) or the selected units
     (C)."""
-    from daodan.core import boxes
-    from daodan.core.boxes import commands, module_commands, runnable
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import commands, module_commands, runnable
 
     manifest = cases.manifest(case, work)
     if not manifest.is_file():
@@ -179,7 +179,7 @@ def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str
     engine, selection_record = engine_of(model, engine=engine_name, endpoint=endpoint), None
     modules = runnable.given(manifest, graph=graph, premap_record=premap)
     if mode == "C":
-        selection_record = boxes.run(runnable.BOX, modules, engine)
+        selection_record = delegated_tasks.run(runnable.TASK, modules, engine)
     selection_calls = engine.calls
     selection_sent = engine.instruction + engine.context
     selection_received = engine.received
@@ -190,10 +190,10 @@ def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str
     if mode == "base":
         with commands._read(manifest, graph) as (project, found, _marks, why):
             given = commands.given(manifest, graph=graph, premap_record=premap, evidence=(found, why))
-            record = boxes.run(commands.BOX, given, engine, project)
+            record = delegated_tasks.run(commands.TASK, given, engine, project)
     else:
         with module_commands.prepared(manifest, graph=graph, premap_record=premap, units=passed) as (given, project):
-            record = boxes.run(module_commands.BOX, given, engine, project)
+            record = delegated_tasks.run(module_commands.TASK, given, engine, project)
             repeated = module_commands.repeated(given) + engine.resent
     cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "repeated": repeated,
             "received": engine.received,
@@ -229,7 +229,7 @@ if __name__ == "__main__":
         scratch = work / ".box-engine"
         scratch.mkdir(exist_ok=True)
         tempfile.tempdir = str(scratch)
-    from daodan.core.boxes import commands as box
+    from daodan.core.delegated_tasks import commands as box
     if said.read:
         box.READ, said.variant = said.read, f"{said.variant}-{said.read}"  # kept apart from the box's own
     chosen_model = said.model or ("" if said.engine == "remote" else "sonnet")

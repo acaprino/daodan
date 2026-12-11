@@ -33,7 +33,7 @@ Questo modulo espande l'osservazione dinamica di Daodan (`run_and_observe`, pipe
 | **Lato statico (Step 4–6)** | Step 4 (`find_modules`: `premap`, `ui.json`, servizi/CI); Step 5 (`find_entry_points`: rotte/pagine/controlli da tool ufficiali e tree-sitter); Step 6 (`link_calls`) | Aggiunta in Step 4 del parser CI `@actions/expressions` (`secret_not_given`) e DSN/servizi autenticati; in Step 5 degli schemi auth dichiarati (OpenAPI `securitySchemes`, gRPC) |
 | **Accessi web / GUI** | `daodan/core/dynamic/login_wall.cjs` (`T3.B.38`): HTTP `401` documento, `type=password` + `autocomplete`, redirect OAuth/SAML, lacuna `login_not_passed` | Raccolta sessione dai test Playwright (`storageState` + `sessionStorage`), ri-raccolta su logout/scadenza, finestra credenziali nell'App, lettori per superfici future (`android`, `desktop`, `windows`), giudice unificato `[nuovo]` `daodan/core/dynamic/auth_judge.py` |
 | **Accessi API, backend e DB** | Nota testuale `computed` in `dynamic.services` / `dynamic.ci_steps`; `refused` (401/403) solo sui fetch della pagina | Riconoscimento programmatico unificato su chiamate HTTP/gRPC (`WWW-Authenticate`, `Authorization`, gRPC `16`/`7`, mTLS), log strutturati DB (`jsonlog` Postgres, JSON MongoDB) + lettore mirato sui soli codici di protocollo standard dove manca uscita JSON ufficiale, DSN RFC 3986 e host del registro servizi osservati dal proxy `egress` |
-| **Script di preparazione, build e avvio** | `premap` (tool ufficiali) + interfaccia IA `commands` (`daodan/core/boxes/commands.py`, `ASKED = ("starts", "tests")`, `KINDS` include anche `builds`, `prepares`, `debug`) + `commands.py` (conferma utente) | Estensione di `ASKED` a `("prepares", "builds", "starts", "tests")` (`debug` resta escluso da `ASKED`), associando `prepares` come pre-passo della build/avvio confermata senza toccare la tabella `commands` di `project_schema.sql` |
+| **Script di preparazione, build e avvio** | `premap` (tool ufficiali) + interfaccia IA `commands` (`daodan/core/delegated_tasks/commands.py`, `ASKED = ("starts", "tests")`, `KINDS` include anche `builds`, `prepares`, `debug`) + `commands.py` (conferma utente) | Estensione di `ASKED` a `("prepares", "builds", "starts", "tests")` (`debug` resta escluso da `ASKED`), associando `prepares` come pre-passo della build/avvio confermata senza toccare la tabella `commands` di `project_schema.sql` |
 | **Esplorazione UI/UX (`explore`)** | `pipeline/plan.py:191` espone già `observe` ed `explore` dentro `run_and_observe`; `explore.cjs` (Chromium, `_electron`, Tauri `webkit.cjs`) registra già `navigated`, `handler_id` e `revealed` in `observed-controls.json` | Condivisione del pod servizi Compose/CI fra `observe` ed `explore`, stato `awaiting_credential` su ciascuna azione; Passata 1 emette archi `attiva` (`observed`) lasciando i controlli senza effetto in `observed-controls.json` + Passata 2 opzionale via canale IA spider live |
 | **Modello nodi, archi e flussi UI/UX** | 24 specie chiuse in `node_model.py` / `project_schema.sql`; `visual.py:781` emette `triggers` (solo se `ui.json == "ran"`) e `uses`; `app_view.py:935` tratta `attiva` e `triggers` come equivalenti; `project_rows.py:149` scrive il tipo del passo in `steps.label` (nel corpus `label` è testo libero); `system_map.ARROW_KINDS` chiude i 7 tipi delle frecce di flusso (`chiama`, `attiva`, `scrive`, `legge`, `usa`, `trasferisce`, `stessa informazione`) e `system_map.py:177` rifiuta gli altri; `step_edges` indicizzato da `steps_using_edge` | Nessuna 25ª specie, nessuna nuova colonna in `edges` né in `steps`: un solo verbo `attiva` (al posto di `triggers`), `uses` (involucro) e `usa` (frecce della mappa di sistema) invariati; `EDGE_FAMILY` completa su tutti i tipi esistenti + canale `ui` derivato; verbo del passo ricavato dal tipo del suo arco (10 verbi: i tipi di `ARROW_KINDS` tranne `stessa informazione`, più `invia`, `riceve`, `ascolta`, `trasforma`), `steps.label` testo, rami/loop su `step_transitions`; validazione in `llm_orchestrator` / `codebase_map_flows` citando il `ref` della corsa |
 
@@ -208,7 +208,7 @@ Le 4 scelte di politica ereditate dalla proposta del 2026-11-29 restano aperte e
 ```
 
 **Invariante sui canali IA:** Daodan usa un solo contratto di trasporto verso qualsiasi modello ([`daodan/core/engines.py`](../../daodan/core/engines.py) tramite Mukade CLI, [`2026-12-09-motori-vago-mukade.md`](2026-12-09-motori-vago-mukade.md)) con mascheramento Secretlint fail-closed prima di ogni invio. Non si introduce alcun nuovo sottosistema «box» per compiti offline:
-- **Canale script (`commands`):** interfaccia I/O puntuale a schema chiuso (estensione del modulo esistente `daodan/core/boxes/commands.py`).
+- **Canale script (`commands`):** interfaccia I/O puntuale a schema chiuso (estensione del modulo esistente `daodan/core/delegated_tasks/commands.py`).
 - **Canale spider live (`ui_spider`):** interfaccia I/O puntuale a schema chiuso richiamata dal driver durante l'azione `explore` a container acceso.
 - **Validazione flussi UI/UX e accessi:** usa il canale di orchestrazione già presente in [`daodan/core/llm_orchestrator.py`](../../daodan/core/llm_orchestrator.py) + `codebase_map_flows`.
 
@@ -219,7 +219,7 @@ Le 4 scelte di politica ereditate dalla proposta del 2026-11-29 restano aperte e
 Un'app non può essere esplorata nell'azione `explore` se prima non si sa come prepararla, compilarla e avviarla nel container. La catena a tre livelli è già parzialmente presente e viene completata così:
 
 1.  **Livello 1 — Strumenti ufficiali (`find_modules` / `premap`):** estraggono `builds`, `starts`, `tests`, `services` e `ci_steps` dai manifest e dagli strumenti nativi (`npm query`, `cargo`, `go`, `gradle`, `maven`, `dotnet`, `make`, `just`, `mise`, `task`, `docker compose config`, BuildKit, Renovate).
-2.  **Livello 2 — Canale IA `commands` ([`daodan/core/boxes/commands.py`](../../daodan/core/boxes/commands.py)):**
+2.  **Livello 2 — Canale IA `commands` ([`daodan/core/delegated_tasks/commands.py`](../../daodan/core/delegated_tasks/commands.py)):**
     - Estendere `ASKED` da `("starts", "tests")` a `("prepares", "builds", "starts", "tests")`. `KINDS` include anche `debug`, che resta fuori da `ASKED` perché `run_and_observe` non avvia sessioni di debug.
     - **Scelta unica per `prepares` (zero modifiche alla tabella `commands` di `project_schema.sql:211`):** la tabella `commands` mantiene `CHECK (kind IN ('tests','starts','builds'))`; un comando `prepares` prodotto dal canale IA viene allegato come pre-comando del relativo `build` o `start` nella proposta e confermato insieme ad esso (o eseguito come `prepare` della cartella prima della build/avvio confermata).
     - Ogni comando prodotto dal canale IA entra sempre con grado `proposto` e citazione verificata (`declared_in` + `has` entro `NEAR = 3` righe, oppure `rests_on` + `why`), mai preselezionato.
@@ -449,7 +449,7 @@ Questa sezione raccoglie le scelte architetturali scartate durante la progettazi
 
 #### Alternativa D: Nuovi «box» dedicati per la validazione offline dei flussi UI/UX e degli accessi (`ui_flows` / `auth_review` / `ui_analysis`)
 
-*   **Pro:** configurazione separata per singolo compito di classificazione/validazione tramite `DAODAN_BOX_*`.
+*   **Pro:** configurazione separata per singolo compito di classificazione/validazione tramite `DAODAN_TASK_*`.
 *   **Contro:** duplica il meccanismo di orchestrazione e verifica già presente in `llm_orchestrator.py` + `codebase_map_flows`, introduce ulteriori record su disco e tratta un «box» (che è solo un'interfaccia I/O verso una generica IA) come un sottosistema di analisi separato.
 *   **Motivo del rifiuto:** Rifiutata dall'autore: i canali a schema chiuso servono solo come interfaccia I/O puntuale verso una generica IA (`commands` per gli script e il canale live dello spider in `explore`); la validazione dei flussi UI/UX e degli accessi ambigui entra nel canale di orchestrazione già esistente (`llm_orchestrator.py` + `codebase_map_flows`).
 
@@ -532,7 +532,7 @@ Questa sezione raccoglie le scelte architetturali scartate durante la progettazi
 *   **Piloti nativi delle superfici differite (`T4.A`):** Android (`uiautomator dump` + autofill hints AndroidX in emulatore), Desktop Linux (AT-SPI su `Xvfb`) e Windows (UI Automation), che si innesteranno direttamente sul contratto `AuthRecord` + `observed-controls.json` senza cambiare `auth_judge.py`, `visual.py` né `ui_spider.py`.
 *   **Raccolta sessioni per altri runner e2e:** estendere la raccolta sessioni oltre Playwright a Cypress e Selenium (oggi lacuna `session_not_harvested`).
 *   **Corrispondenza automatica (`identity_match`) su controlli rinominati:** se la misura sul corpus mostra frequenti rinomine di etichette accessibili tra revisioni con edit manuali sugli archi `attiva`, aggiungere una proposta `identity_match` in `project_rows.py` per riconciliare gli archi paralleli rinominati.
-*   **Consolidamento del nome storico `daodan/core/boxes/`:** refactor separato per rinominare il package in un nome coerente con «canali IA».
+*   **Consolidamento del nome storico `daodan/core/boxes/`:** il refactor separato ha introdotto `daodan/core/delegated_tasks/`.
 
 --------------------------------------------------------------------------------
 
@@ -588,7 +588,7 @@ Questa sezione raccoglie le scelte architetturali scartate durante la progettazi
 
 #### Fase C — Canale `commands` (`prepares`/`builds`), sessioni Playwright e spider IA live (`explore`)
 
-#### 11. `daodan/core/boxes/commands.py` (Modifica)
+#### 11. `daodan/core/delegated_tasks/commands.py` (Modifica)
 *   **Type / Scope:** Generic AI channel for execution scripts (Python).
 *   **Proposed Changes:** Aggiorna `ASKED` da `("starts", "tests")` a `("prepares", "builds", "starts", "tests")` (lasciando `debug` fuori da `ASKED`) e aggiorna `_schema()`, `SYSTEM` e `check()` per associare un comando `prepares` come pre-passo della build o dell'avvio corrispondente, mantenendo il grado `proposto` e nessuna modifica alla tabella `commands` di `project_schema.sql`.
 
@@ -680,7 +680,7 @@ Questa sezione raccoglie le scelte architetturali scartate durante la progettazi
 
 #### 32. `tests/test_codebase_map_dynamic_explore.py`, `tests/test_codebase_map_dynamic_app.py`, `tests/test_codebase_map_dynamic_services.py`, `tests/test_boxes.py` (Modifica)
 *   **Type / Scope:** Container integration tests (Modal).
-*   **Proposed Changes:** Aggiunge fixture reali nel container per: raccolta sessione Playwright (`setup` + `storageState` + `sessionStorage`) e ri-raccolta su `ended_session`; login con credenziale iniettata + `login_rejected`; `login_not_tested`; errore auth Postgres (`jsonlog` `28P01`) e Redis (`WRONGPASS`) nel pod; `@actions/expressions` su workflow di prova (`secrets.X` vs `matrix.Y`/`github.sha`); `prepares`/`builds` in `boxes/commands.py`.
+*   **Proposed Changes:** Aggiunge fixture reali nel container per: raccolta sessione Playwright (`setup` + `storageState` + `sessionStorage`) e ri-raccolta su `ended_session`; login con credenziale iniettata + `login_rejected`; `login_not_tested`; errore auth Postgres (`jsonlog` `28P01`) e Redis (`WRONGPASS`) nel pod; `@actions/expressions` su workflow di prova (`secrets.X` vs `matrix.Y`/`github.sha`); `prepares`/`builds` in `delegated_tasks/commands.py`.
 
 #### 33. `tests/test_codebase_map_visual.py`, `tests/test_codebase_map_project_rows.py`, `tests/test_codebase_map_flows.py`, `tests/test_codebase_map_project_file.py` (Modifica)
 *   **Type / Scope:** Core graph, projection & validation tests (Modal).

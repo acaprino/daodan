@@ -47,14 +47,14 @@ Secretlint `14.0.1` (`secret_mask.VERSION`, SHA-256 verified on first use per pr
 | Boundary | Status | Mechanism / details |
 |---|---|---|
 | App prompts & OpenAI tool results | Masked (fail-closed) | `llm_orchestrator.mask_prompt`, `App._tools` → `secret_mask.tool_result` |
-| Black-box calls (`commands`, `runnable`, `module_commands`) | Masked (fail-closed) | `boxes._masked` → `secret_mask.tool_result` (`box_prompt_withheld` on failure) |
+| Black-box calls (`commands`, `runnable`, `module_commands`) | Masked (fail-closed) | `delegated_tasks._masked` → `secret_mask.tool_result` (`box_prompt_withheld` on failure) |
 | MCP server results, errors & `daodan://project/live` | Masked (fail-closed) | `mcp_server._invoke` → `secret_mask.tool_result` (`{status: withheld}` on failure; marks `masked_secrets: <n>`) |
 | Persisted context packets & `source_reader` CLI | Masked (fail-closed) | `context_packet.persist_packet` (raises `ValueError`), `source_reader.main` (exits `1` with `{status: withheld}`) |
 | `review_html` cited source lines | Masked (partial) | `review_html.source_lines` calls `secret_mask.masked` without `_neutralize_directives`; reviewer fields (`review_html.article`) are unmasked |
 | UI detection model (`ui_context.build_packet`) | **Unmasked** | Name-filtered only; keeps Dockerfile `ENV` lines and first 1,600 chars of Compose files; `urllib` honours `http_proxy` and keeps API key across redirects |
 | Local embedding encoder (`embedding_worker`) | **Unmasked** | Local CPU ONNX with `HF_HUB_OFFLINE=1`; no Secretlint pass |
 | Explorer HTTP routes (`visual.live_routes`) | **Unmasked** | Localhost URL + token returned by `codebase_map_ui`; responses bypass `secret_mask` |
-| CLI utility outputs | **Unmasked** | `daodan box <name> --prompt`/`--input`, `daodan snapshot edit-impact`, `daodan modules brief` |
+| CLI utility outputs | **Unmasked** | `daodan delegate <name> --prompt`/`--input`, `daodan snapshot edit-impact`, `daodan modules brief` |
 | Unchecked internal file readers | **Unchecked** | `flows.Source.lines` (hash check only), `code_graph.Index.line`/`tree` (no classifier/boundary check), `codebase_map_ui_done` (`MapService._ui_result` opens any project-relative JSON, `credentials.json` included) |
 | On-disk journals & `.daodan` export | **Unmasked** | `pipeline-events.jsonl`, `container-runs.jsonl` (at most known `.env` mask; `command` unmasked), `.daodan` & `project_file.copy` (ConfigMap values, argv tokens) |
 | External CLIs & assistant direct tools | **Outside Daodan** | `claude`/`codex` CLIs read own config; assistant's Read/Grep/Bash unguarded outside `senior-review` (`codebase-map` `.env` ban is prompt-only, `mechanical_wired = false`). During `senior-review`, `review_guard.evaluate` blocks flagged files instead of masking, never matches Bash, does not re-scan Grep targets changed after guard write, and fails open on non-Gap exceptions |

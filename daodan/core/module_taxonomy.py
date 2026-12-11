@@ -1,6 +1,6 @@
 """Canonical definition of modules, non-modules (support units), types, surfaces, edge kinds, and unit identity.
 
-Single source of truth for `daodan/core/boxes/runnable.py`, `commands.py`, `visual.py`, `project_rows.py`,
+Single source of truth for `daodan/core/delegated_tasks/runnable.py`, `commands.py`, `visual.py`, `project_rows.py`,
 `app_view.py`, and `tests/references/`. See `docs/architecture/steps/04-find-modules.md`.
 
 Standard library only (plus `SURFACES` from `registry_build`); zero regular expressions.
