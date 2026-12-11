@@ -1,0 +1,104 @@
+# tox
+
+tox runs a Python project's tests and tasks in named environments (`tox.toml`, `tox.ini`, `[tool.tox]` in
+`pyproject.toml`, `[tox:tox]` in `setup.cfg`). Family: [Python](families/python.md). It is a runner, not a manager:
+it has no entry in `RESTORES` and makes its own environments.
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | Static read of `tox.ini` (command nodes), model in the container, its own restore (`--notest`), index through the family (step 6), tests and starts (step 7) |
+| Official site | [tox.wiki](https://tox.wiki/) |
+| Pinned version | `4.67.21`: `VERSION` in `daodan/core/preparation/tox.py`, installed from PyPI by uv (`NEED`) |
+| Trigger files | `tox.toml`, `tox.ini`, a `pyproject.toml` with `[tool.tox]`, a `setup.cfg` with `[tox:tox]`; in one folder the first of these wins |
+| `build-tools.json` gate | `tox` among the sources of `"python"`; no key of its own |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `tox` source is enabled with `python` |
+| 4 `find_modules` | Container | tox prints its environments and their resolved configuration, with every factor and `{...}` substitution expanded by tox | `command_files`: one `tox run -e <env>` node per environment that has commands. `tests`: one `tox` entry per folder |
+| 4 `find_modules` | Host | `command_nodes._tox` gives the declaration lines of a `tox.ini`; `python_tests` reads a `tox.ini` for a pytest or unittest command and its `deps` | Lines of the nodes; `tests` entries of the runners pytest and unittest |
+| 6 `link_calls` | Container | As the [family](families/python.md#the-index-step-6); tox is not run | |
+| 7 `run_and_observe` | Container | The environment is made in the preparation, the tests run in the execution under the family's recorder | Observed call sites, the run's log and outcome |
+
+The `tests` entry of a folder names one environment: among those whose commands run pytest or unittest, one for
+Python 3.13 first, then 3.12, then one named `py3`, `py`, `test`, `tests` or `unit`, then one for a later Python
+(the lowest first), then any other. An environment for a Python below 3.12 is never chosen.
+
+When a folder has both a tox entry and a pytest or unittest entry, the observer runs one of them: the direct entry
+when its `deps` hold no tox substitution or factor condition, unless the person chose tox; the tox entry otherwise.
+
+## Commands Daodan runs
+
+Installing tox in the container (`NEED`):
+
+```sh
+UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 /daodan/state/tools/tox \
+  && uv pip install -q --python /daodan/state/tools/tox tox==4.67.21 \
+  && ln -sf /daodan/state/tools/tox/bin/tox /daodan/state/tools/bin/tox
+```
+
+Step 4, with `NO_COLOR=1` and `TOX_WORK_DIR=/tmp/daodan-tox-work`:
+
+```sh
+tox list --no-desc
+tox config -e ALL -k commands deps extras dependency_groups description package skip_install base_python
+```
+
+Step 7, tests under the recorder (`daodan/core/dynamic/python.py`):
+
+```sh
+# preparation; `-e <env>` only when the entry's command names an environment
+tox run --workdir /daodan/state/tox-work-<n> [-e <env>] --notest
+# execution
+env PYTHONPATH=/daodan/site DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
+  timeout -s INT -k 30 3600 tox run --workdir /daodan/state/tox-work-<n> --skip-pkg-install \
+  -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT [-e <env>]
+```
+
+Step 7, a module's start, build or verified test that calls tox (`daodan/core/preparation/tox.py`):
+
+```sh
+# preparation, once per folder and named environment
+tox run --workdir /daodan/state/tox-work/<sha256 of the folder> [-e <env>] --notest
+# execution
+export TOX_SKIP_PKG_INSTALL=1
+export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
+```
+
+## Code
+
+- [`daodan/core/premap/tox.py`](../../../daodan/core/premap/tox.py): the step 4 source `tox`.
+- [`daodan/core/premap/python_tests.py`](../../../daodan/core/premap/python_tests.py) and `_tox` in
+  [`command_nodes.py`](../../../daodan/core/premap/command_nodes.py): the static readers of `tox.ini`.
+- [`daodan/core/preparation/tox.py`](../../../daodan/core/preparation/tox.py): `VERSION`, `NEED`, `ENV`, `WORK`,
+  `restores`, `module_lines`, `checks`.
+- [`daodan/core/dynamic/python.py`](../../../daodan/core/dynamic/python.py): the choice between tox and a direct
+  runner (`plan`, `TOX_ONLY`), and the `toxrun` function of the execution.
+- [`daodan/core/test_runners.py`](../../../daodan/core/test_runners.py): `tox` among `PYTHON_RUNNERS`.
+- [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["tox"]`.
+
+## Limits and known gaps
+
+- The recorder needs Python 3.12 or later. An environment for an older Python has its command node and no test run.
+  In the execution the interpreter is the first one found in the tox work folder, else the image's; one without
+  `sys.monitoring` is a `python_too_old` gap.
+- `tox config` that fails, or prints what is not INI, is a `model_failed` gap.
+- A `--notest` that fails under the recorder is a `test_dependencies_not_installed` gap; for a module it leaves a
+  failure marker that fails the module's check, with a `restore_failed` gap.
+- Declaration lines exist only for `tox.ini`: the nodes of the other three formats have no line, and their listing is
+  marked `partial`.
+- A `deps` line with a tox substitution or a factor condition is not installed for a direct pytest or unittest run:
+  `test_dependencies_not_installed`.
+
+## Tests
+
+- [`tests/test_codebase_map_premap_tox.py`](../../../tests/test_codebase_map_premap_tox.py)
+- [`tests/test_codebase_map_premap_python_tests.py`](../../../tests/test_codebase_map_premap_python_tests.py)
+- [`tests/test_codebase_map_dynamic_python.py`](../../../tests/test_codebase_map_dynamic_python.py)
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md), with the result in
+  [`results/tox-real.json`](../../../benchmarks/tool-coverage/results/tox-real.json).

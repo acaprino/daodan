@@ -33,7 +33,7 @@ None recorded.
 
 ## Evidence
 
-- [Meson](../build-tools/meson.md)
+- [Meson](../reference/build-tools/meson.md)
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 2
 - [`tests/test_codebase_map_premap_meson.py`](../../tests/test_codebase_map_premap_meson.py)
 

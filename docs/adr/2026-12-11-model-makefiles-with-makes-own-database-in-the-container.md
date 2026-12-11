@@ -34,7 +34,7 @@ these are project code.
 
 ## Evidence
 
-- [GNU Make](../build-tools/make.md)
+- [GNU Make](../reference/build-tools/make.md)
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 1
 - [`tests/test_codebase_map_premap_make.py`](../../tests/test_codebase_map_premap_make.py),
   [`tests/test_command_nodes.py`](../../tests/test_command_nodes.py)

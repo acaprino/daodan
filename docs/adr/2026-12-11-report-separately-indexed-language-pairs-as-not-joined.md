@@ -34,8 +34,7 @@ None recorded.
 - [Step 08 · `assemble_graph`](../architecture/steps/08-assemble-graph.md), `not-joined`
 - [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md)
 - [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) (`AssembleGraph.APART`)
-- [`docs/build-tools/go.md`](../build-tools/go.md) and [`docs/build-tools/maven.md`](../build-tools/maven.md), cgo and
-  Java with Kotlin
+- [`docs/reference/build-tools/go.md`](../reference/build-tools/go.md), cgo
 
 ## Related
 

@@ -1,0 +1,303 @@
+# Node.js family
+
+> **Level:** L4 reference. **Read first:** [Build tools](../README.md), [How Daodan works](../../../overview/how-daodan-works.md).
+
+This page states once what the Node.js tools share: [npm](../npm.md), [pnpm](../pnpm.md), [Yarn](../yarn.md),
+[Bun](../bun.md), [TypeScript (`tsc`)](../tsc.md) and [Angular CLI](../angular-cli.md). Each card holds only its
+tool's differences. The task runners of a JavaScript monorepo (Nx, Turborepo, Lerna) have their own page:
+[JavaScript monorepos](js-monorepos.md).
+
+Every command of the project named here runs in Daodan's container, never on the host
+([Container and egress](../../../architecture/services/container-and-egress.md)). Gap identifiers are explained in
+[Gap kinds](../../gap-kinds.md).
+
+## Recognition (step 3)
+
+[Step 3](../../../architecture/steps/03-recognize-stack.md) names the build tools of the project. The file
+`daodan/data/build-tools.json` maps each name to the step 4 sources that model it:
+
+| Stack name | Step 4 sources it enables |
+|---|---|
+| `nodejs`, `npm`, `pnpm`, `yarn`, `bunsh` | `npm`, `npm-files`, `npm-tests`, `npm-start` |
+| `typescript` | `tsc` |
+
+A source this file names runs only when the stack found one of its tools. A source it does not name is offered on
+every project: `angular-workspace` (which asks for a command only where a workspace file is), `renovate` and the
+static module graph are such sources (`daodan/core/premap/__init__.py`, `BUILD_TOOLS` and `_chosen`).
+
+## Model (step 4)
+
+[Step 4](../../../architecture/steps/04-find-modules.md) builds the model from these sources. "Host" means the
+source reads files and runs nothing of the project.
+
+| Source | Where | What it states |
+|---|---|---|
+| module graph (`daodan/core/build_units.py`) | host | a unit per `package.json` (`npm-package`), `pnpm-workspace.yaml` (`pnpm-workspace`), `lerna.json` (`lerna-workspace`) and `angular.json` (`angular-workspace`, `angular-project`) |
+| `npm` (`premap/npm.py`) | container | npm's own model: units, the workspace, edges between units, entry files, confirmed script nodes ([npm](../npm.md)) |
+| `npm-files` (`premap/npm_lock.py`) | host | install scripts that are not run (`not_executed`) and the registries each unit's install reaches |
+| `npm-tests` (`premap/npm_tests.py`) | host | the `tests` entries: the `test` script and the runner it names |
+| `npm-start` (`premap/npm_start.py`) | host | the `starts` and `builds` entries of the `dev`, `start` and `build` scripts, Electron and Tauri apps |
+| `tsc` (`premap/tsc.py`) | container | each `tsconfig*.json` as TypeScript resolves it ([tsc](../tsc.md)) |
+| `angular-workspace` (`premap/angular_workspace.py`) | container | the projects and targets of an Angular workspace ([Angular CLI](../angular-cli.md)) |
+| `renovate` (`premap/renovate.py`) | container | the stated toolchains (Node, Bun, `packageManager`), catalogs, and the `yarn.lock` check ([Yarn](../yarn.md)) |
+
+**Runner of a script.** `npm_start.runner` gives each package the manager that runs its scripts: the one of the
+nearest lockfile in the folder or above it (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`,
+`package-lock.json`, `npm-shrinkwrap.json`), else the one the nearest `packageManager` field names, else npm. The
+command is `<runner> run <script>`.
+
+**Scripts are read from their syntax tree.** `npm-start` reads each script with tree-sitter bash
+(`premap/shell.py`). It takes a port only from a literal (`--port N`, `--port=N`, `-p N`, `PORT=N`). It sets
+`needs_build` for `next start`, `nuxt start`, `vite preview`, `astro preview`, and for `node` run on a file the
+snapshot does not hold. Gaps: `no_start_command`, `build_command_missing`, `shell_grammar_unavailable`.
+
+**Test scripts.** `npm-tests` recognises Jest, Vitest, Mocha, `node --test`, `bun test`, Turborepo, Lerna and
+Playwright in the `test` script, and follows a script that runs another script of the package up to three levels.
+A runner that only the package's other scripts start is one more entry, from the script that does not watch; where
+every such script watches, none is proposed. Gaps: `tests_not_declared`, `test_script_placeholder`.
+
+## Node choice and pin
+
+Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24.22.3"`, downloaded from
+`nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
+this Node ships.
+
+The project's Node or Bun is installed by mise when the pre-map states an exact version
+([ADR](../../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)):
+
+- `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
+  wins over a Dockerfile.
+- `plan_runtime` builds, for step 7's builds, tests and starts, one scope per folder: the `bin` directory of the
+  exact versions it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of versions), the manager
+  that restores it, the pnpm version, and the declarations to verify.
+- `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
+  installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
+  `process.release.lts`. Two exact versions of one tool for one folder fail the check. A failed check is the
+  `module_environment_failed` gap.
+- A version mise cannot install is a `toolchain_unavailable` gap.
+
+scip-typescript always runs on Daodan's Node, whatever Node the project states.
+
+## Corepack
+
+pnpm and Yarn run through Corepack (`COREPACK_MANAGERS`). The preparation installs it once
+(`COREPACK_INSTALL`) and sets `COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1` (`COREPACK`):
+
+```sh
+npm install -g --prefix /daodan/state/tools/corepack --engine-strict --no-audit --no-fund --loglevel=error "corepack@>=0.31.0 <=0.36.0"
+```
+
+Corepack reads the manager's version from `packageManager` (or `devEngines.packageManager`) of the folder or a
+folder above it. For step 7, `corepack_prepare` puts the managers on the path and probes each in its folder:
+
+```sh
+corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
+( cd /work/<root> && <manager> --version )
+```
+
+How a folder's pnpm version is chosen when Corepack finds no declaration, and the `PNPM_LOCKS` table, are on the
+[pnpm](../pnpm.md) card.
+
+## Restore, then lifecycle scripts
+
+Dependencies are restored in the preparation, without the packages' lifecycle scripts; the scripts run afterwards
+in a phase of their own, with the manager's own `rebuild`
+([ADR: install without lifecycle scripts](../../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md),
+[ADR: restore in the preparation](../../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+The commands are the `RESTORES` table of `preparation/node.py`; each card quotes its row.
+
+**Where a restore runs** (`node_prepare`):
+
+1. A restore root is a folder with a `package.json` that has no other such folder above it, or that has a
+   lockfile of its own, unless a workspace root above it names it.
+2. The manager is the one of the folder's lockfile. Without a lockfile it is the one `packageManager` names, run
+   unlocked, else npm.
+3. A folder with a local dependency that leaves the copy (`file:`, `link:`, `portal:`, a path) is not restored:
+   `local_dependency_refused`. Daodan reads these from `package.json`, `package-lock.json` and `pnpm-lock.yaml`
+   (`local_entries`), and from `yarn.lock` in the container ([Yarn](../yarn.md)).
+4. A folder with declared dependencies that no restore and no workspace covers is a `restore_failed` gap
+   ("no workspace above names this folder").
+
+**Lifecycle scripts.** `rebuild_line` runs the manager's `rebuild` in each restored folder under
+`timeout 600` (`base.LIMIT`). `SCRIPTS_PROXY` gives the scripts the run's proxy: `NODE_USE_ENV_PROXY=1`,
+`npm_config_https_proxy`, `npm_config_proxy`, and Yarn's `YARN_HTTPS_PROXY` / `YARN_HTTP_PROXY`.
+
+**Network.** The preparation reaches `registry.npmjs.org` and `registry.yarnpkg.com` (`NODE_REGISTRIES`), the hosts
+a manager's row names, and mise's hosts for a stated toolchain.
+
+**Gaps of the restore.**
+
+| Gap | Cause |
+|---|---|
+| `restore_failed` | the install command ended with an error (the log's error lines are the detail), or no restore covers the folder |
+| `generation_failed` | a lifecycle script failed or outlasted its limit |
+| `toolchain_unavailable` | Node, Corepack, a manager's version or a tool could not be installed |
+| `local_dependency_refused` | a local dependency outside the copy |
+| `lifecycle_scripts_not_run` | Bun only ([Bun](../bun.md)) |
+| `host_unreachable` | steps 6 and 7: the failed restore's detail names a host the project declares |
+
+## Shared seed volumes
+
+Within one analysis the Node restore runs once and every consumer copies it (`daodan/core/node_preparation.py`):
+
+- The pipeline opens the session (`node_preparation.analysis`, from `daodan/core/pipeline/__init__.py`).
+- `options` turns a planned restore into a `node_restore` request: Node's install, the restore script, the
+  lifecycle script, the inputs and the hosts.
+- `clone` keys the request by a SHA-256 of the project path, the digest of the copied checkout, the engine, the
+  image, the request and the visibility. The first consumer with that key runs `_seed` under a lock.
+- `_seed` creates two engine volumes, `daodan-work-<token>` and `daodan-state-<token>`, behind its own proxy, and
+  runs the phases `own`, `tools`, `node-restore` and, when the restore succeeded, `node-generate`. The last three
+  write `node-restore.log`. The seed is marked ready only when the phases left no gap.
+- Each consumer then runs the phase `clone-node` with no network: it mounts the two volumes read-only and copies the
+  checkout and the state (all but `tools` and `in`) into its own volumes. Each consumer installs its own tools at
+  their pinned versions.
+- The session's end removes the volumes.
+
+The restore is not shared, and runs in the consumer's own preparation, when there is nothing to restore, outside an
+analysis session, when a Bun restore is planned, or when the run has CI variables, or CI services with steps,
+beside it.
+
+Consumers are the step 4 tools with `"restores": "node"` in `container_runner.TOOLS` (`tsc`, `angular-workspace`,
+`nx`, `lerna`, `turbo`), the step 5 extractors (`next`, `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`),
+the scip-typescript index, the JavaScript recorder, and step 7's builds and starts.
+
+## Workspaces
+
+- npm and Yarn: the `workspaces` field of `package.json` (a list, or its `packages` list). pnpm: the `packages`
+  list of `pnpm-workspace.yaml` (`_workspaces`). A pattern starting with `!` excludes.
+- A member a root names is installed by the root's restore; it is not a restore root of its own.
+- The `npm` source states a `workspace` fact only from a lockfile ([npm](../npm.md)).
+- For the index, each member of a workspace whose tool is `npm`, `pnpm`, `yarn`, `lerna` or `nx`, and each unit
+  another depends on, is mapped by its package name to its folder in the generated `paths`.
+- Lerna's bootstrap and the Nx and Turborepo environments are on [JavaScript monorepos](js-monorepos.md).
+
+## Index (step 6): scip-typescript
+
+[Step 6](../../../architecture/steps/06-link-calls.md) indexes JavaScript, TypeScript, Vue and Svelte with
+`@sourcegraph/scip-typescript`, pinned as `VERSION = "0.6.2"` in `daodan/core/indexers/typescript.py`
+(`NEEDS_CONTAINER = True`; unit kinds `npm-package` and `nx-project`).
+
+Preparation (limit 3600 s), in order: Daodan's Node; the indexer; the stated Node; the project's restore and
+lifecycle scripts; the framework generators; the missing type packages; the Vue tool.
+
+```sh
+npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no-fund --loglevel=error @sourcegraph/scip-typescript@0.6.2
+python3 /daodan/state/scip-typescript/typescript_types.py /work <node major> /daodan/state/types <roots...>
+```
+
+Execution (limit 3 hours), behind the run's proxy:
+
+```sh
+NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node <scip-typescript> index --cwd /work --output /daodan/out/index.scip --no-progress-bar
+NODE_OPTIONS=--max-old-space-size=<heap> /daodan/state/tools/node/bin/node /daodan/state/scip-typescript/typescript_unbound.js /work <scip-typescript> > /daodan/out/unbound.jsonl
+```
+
+- One program holds every JS/TS file of the project. A generated `tsconfig.json` replaces the project's root one,
+  which is renamed `tsconfig.project.json` and extended.
+- A Yarn Plug'n'Play folder is laid out in `node_modules` for the index only ([Yarn](../yarn.md)).
+- Vue components go through `@vue/language-core`: the project's own, else Daodan's pin
+  `@vue/language-core@3.3.14` (`components.PIN`). Svelte components are turned by scip-typescript itself.
+- Outputs: `scip-typescript-0.scip` and, beside it, the checker's pass `.unbound.jsonl`.
+- Gaps of its own: `alias_ambiguous`, `config_not_generated`, `build_edited`, plus the restore's.
+
+Details of the generated tsconfig, type packages and generators are on the [tsc](../tsc.md) card. Versions in use
+are owned by [Languages and tools](../../languages.md).
+
+## Tests and apps (step 7)
+
+[Step 7](../../../architecture/steps/07-run-and-observe.md) runs the project's own commands
+([ADR: exact recorders](../../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
+
+**The JavaScript recorder** (`daodan/core/dynamic/javascript.py`, observer `dynamic-record-javascript`):
+
+- Daodan's script `javascript_record.js` is preloaded through `NODE_OPTIONS`, so it starts before any project code
+  in every process and thread. It prints code with `@babel/core@7.29.7` (`BABEL`), installed from npm without
+  install scripts.
+- It runs the `tests` entries whose runner is one of `jest`, `mocha`, `node:test`, `npm`, `vitest`, `turbo`,
+  `lerna`, `playwright`, `bun` (`test_runners.JAVASCRIPT_RUNNERS`). Each run is the package's script, started with
+  npm whatever the package's manager:
+
+```sh
+NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" taskset -c "$cpus" timeout -k 30 3600 npm run "$3"
+```
+
+- The execution exports `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false
+  NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true`, with `CI=true`.
+- `DYN_TEST_INSPECTOR=1` makes the recorder open Node's inspector on a loopback port in each test process; it is
+  `0` where CI services run beside the tests.
+- Gaps: `no_test_command`, `runner_not_observed`, `tests_not_started`, `tests_failed`, `tests_timeout`,
+  `tests_killed`, `no_tests`, `nothing_recorded`, `not_observed`, `processes_killed`, `callee_unplaced`,
+  `services_unreachable`.
+
+**Builds and starts** (`daodan/core/dynamic/runner.py`, `app.py`): a Node module restores through the same
+`node_prepare`, keeping the project's own linker. A build runs under `timeout -k 30 900`; a start has 90 s to become
+ready. A start on Node that is not run by Bun and has no pilot (Electron, Tauri) is wrapped by the same recorder
+(`app._recorded`). A runner with no
+preparation is the `start_runner_not_supported` gap.
+
+## CPU and memory in the container
+
+Sizes follow one rule: a container of the project's commands has the shape of a CI runner, or less where the host
+has less memory free
+([ADR](../../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+`container.shape` gives 4 CPUs and 16 GB, or as many CPUs as the free memory carries at 2.5 GB each.
+
+| Where | CPUs | Memory | Parameter that receives the shape |
+|---|---|---|---|
+| Tests under the recorder | the shape's, pinned with `taskset -c` | the shape's, exact | `cpus` of `javascript.scripts`; `memory` with `memory_exact` |
+| Builds, module tests, starts | the shape's, or 4 with the memory the person set | the shape's, or the person's setting | the variable `DAODAN_CPUS` (`runner.CPUS_ENV`), applied with `taskset -cp`; `memory` with `memory_exact` |
+| scip-typescript | not pinned | at least 3 GB (`MIN_FREE`), more where the host gives it | none for the shape; Node's heap is `--max-old-space-size`, four fifths of the analyzer's `memory` argument (3 GB by default), in MB |
+| Step 4 and 5 tools | not pinned | at least the tool's `memory` in `container_runner.TOOLS` (3 GB for the tools that restore, 2 GB for `npm`) | none: these commands read a model and are given no shape |
+| Restore and `rebuild` | the consumer's | the consumer's limit | none |
+
+Node counts its parallelism by the CPU affinity, so a pinned process starts as many workers as the step is given.
+A tool that counts the machine's CPUs instead needs a version rule.
+
+**Version rules.** `VERSION_RULES` in `preparation/node.py` holds rows `(package, range, variable, value)`. Before
+a module's build, tests and start, `module_lines` resolves the package's version from the module's folder, judges
+the range with npm's `semver`, and exports the variable when it matches. The one row:
+
+| Package | Range | Variable | Value |
+|---|---|---|---|
+| `next` | `<16.5.0` | `CIRCLE_NODE_TOTAL` | `$(( $(nproc) + 1 ))` |
+
+The register that owns the rows, and how they are maintained, is
+[Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
+
+**How a process killed for memory reaches the person.**
+
+| Where | What Daodan reads | What the person sees |
+|---|---|---|
+| Tests under the recorder | the run's exit code 137 before its time limit (`dynamic.stopped`) | `tests_killed`, with the log's tail; what ran until then is observed. A process that ended with no exit handler is `processes_killed` |
+| Builds, module tests, starts | the kernel's `oom_kill` count in `/sys/fs/cgroup/memory.events`, printed before and after each step (`module_runtime`) | `memory_limit_reached`, with the limit in GB, the CPUs the step had against those the machine shows, and the remedy |
+| scip-typescript | the run's exit code, the log's words for an exhausted memory (`engine_pass.MEMORY_EXHAUSTED`) and `memory.peak`, printed as `DAODAN_PEAK` | the languages are `failed` with "scip-typescript wrote no index (exit code …)"; the stage says the engine ran out of memory, with the remedy, and no heavier analyzer starts ([ADR](../../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)); the run's record holds `peak_mb` |
+| Step 4 tools | the command's exit code and output; the answer carries the run's `memory` limit | `model_failed` on the file or folder the command read |
+| Restore and `rebuild` | the command's failure | `restore_failed` or `generation_failed`, with the log's tail |
+
+Before any run starts, a host with less free memory than the container's least is a gap that says the memory that
+is free, with the remedy to close programs.
+
+## Code
+
+- `daodan/core/preparation/node.py`: the pins, `RESTORES`, Corepack, scopes, `VERSION_RULES`, `node_prepare`.
+- `daodan/core/preparation/node_runtime.py`: the names step 7 uses for the scope helpers of `node.py`.
+- `daodan/core/preparation/base.py`, `__init__.py`: restore and rebuild lines, `toolchains` (mise), gap parsers.
+- `daodan/core/node_preparation.py`: the shared seed volumes.
+- `daodan/core/premap/npm.py`, `npm_lock.py`, `npm_start.py`, `npm_tests.py`, `tsc.py`, `angular_workspace.py`,
+  `renovate.py`, and `daodan/core/build_units.py`: the model.
+- `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 5 tool.
+- `daodan/core/indexers/typescript.py`, `components.py`: the index.
+- `daodan/core/dynamic/javascript.py`, `runner.py`, `app.py`, `module_runtime.py`: tests, builds and starts.
+
+## Tests
+
+- `tests/test_codebase_map_preparation.py`: restores, Corepack, pnpm versions, version rules.
+- `tests/test_codebase_map_local_deps.py`: local dependencies outside the copy.
+- `tests/test_codebase_map_shared_node.py`: the shared seed volumes.
+- `tests/test_codebase_map_indexers_ts_py.py`, `tests/test_codebase_map_components.py`: the index.
+- `tests/test_codebase_map_dynamic_javascript.py`: the recorder's plan, scripts and outcomes.
+- `tests/test_codebase_map_dynamic_app.py`: builds, starts and the `memory_limit_reached` gap.
+- `tests/test_real_package_build_tools.py`, `tests/test_real_extra_build_tools.py`: pinned upstream projects in
+  Daodan's engine.
+- Measures: [`benchmarks/tool-coverage`](../../../../benchmarks/tool-coverage/README.md),
+  [`benchmarks/module-runtime`](../../../../benchmarks/module-runtime/README.md).

@@ -76,7 +76,7 @@ the contract. Every step and service page has the same sections: responsibility,
 | [Languages and tools](reference/languages.md) | Languages read, and every tool with its pinned version and where it runs |
 | [Codebase Map plugin](reference/plugins/codebase-map.md) | Runs, entry modes, roles, phases and contracts of the plugin |
 | [senior-review catalog](reference/plugins/senior-review-catalog.md) | The reviewers, what composes them and when the roster picks them |
-| [Build tools](build-tools/README.md) (Italian) | One page per build tool: what Daodan reads and runs |
+| [Build tools](reference/build-tools/README.md) | One page per build tool: what Daodan reads and runs |
 | [Upstream gaps](upstream-gaps.md) | Official tools with a measured defect, and what Daodan does |
 | [Real cases](real-cases/README.md) | The reference corpus, one row per case |
 | Module pages | [`formats`](../daodan/formats/README.md), [`secrets`](../daodan/secrets/README.md), [`ui`](../daodan/ui/README.md), [`delegated_tasks`](../daodan/core/delegated_tasks/README.md), [registry notices](../daodan/data/REGISTRY-NOTICES.md) |

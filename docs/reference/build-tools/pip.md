@@ -1,0 +1,94 @@
+# pip (`requirements.txt`)
+
+pip is the standard installer of Python packages; here the card covers its requirements files and a `pyproject.toml`
+without a lockfile. Family: [Python](families/python.md). Daodan never runs pip's command line: it reads the files
+with pip's own parser and lets uv resolve and install them.
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | Static read, model in the container, restore, index (step 6), tests and starts (step 7); no command nodes |
+| Official site | [pip.pypa.io](https://pip.pypa.io/) |
+| Pinned version | `pip-requirements-parser==32.0.1` (`dependencies` in `pyproject.toml`); resolution and install by uv `0.11.28` (`UV` in `daodan/core/preparation/base.py`) |
+| Trigger files | A `.txt` or `.in` file whose name holds `requirements`, or one in a `requirements/` folder; for the restore, a folder with `requirements.txt` or `pyproject.toml` and no lockfile |
+| `build-tools.json` gate | `"pip": ["requirements", "uv-pip"]`, and both among the sources of `"python"` |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `requirements` and `uv-pip` sources are enabled |
+| 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`) |
+| 4 `find_modules` | Container | `uv-pip` resolves each root `.txt` file as pip would install it, for every platform, writing nothing in the project | One `package_graphs` entry (`pypi`) per file |
+| 6 `link_calls` | Container | The requirements `.txt` files give lines to the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
+| 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<folder>` |
+
+How a file belongs to a unit: a folder whose only Python manifest is a requirements file is a unit of its own; a file
+beside a `pyproject.toml` or below a Python unit adds to that unit. A `-r` include belongs to the unit of the file
+that includes it, a `-c` constraint to none. A file `pip-compile` wrote goes with the `.in` its header names.
+
+A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
+
+## Commands Daodan runs
+
+Step 4, in the unit's folder, one command per root file, with `UV_NO_PROGRESS=1` and `UV_PYTHON_DOWNLOADS=never`:
+
+```sh
+uv pip compile --universal --no-header --quiet <file>.txt
+```
+
+Step 6: the commands of the [uv card](uv.md#commands-daodan-runs), without the export.
+
+Step 7, in the container's preparation (`RESTORES["pip"]`, after `export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1`),
+in each folder `$f`:
+
+```sh
+r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"
+for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done
+uv venv -q --python python3 "/daodan/state/venvs/$f" \
+  && { uv pip install -q --python "/daodan/state/venvs/$f" $a \
+       || { [ "$a" != "-r $r" ] && uv pip install -q --python "/daodan/state/venvs/$f" -r "$r"; }; }
+# second attempt, when the project declares VCS requirements and the first fails:
+uv pip install -q --python "/daodan/state/venvs/$f" $a --overrides /daodan/state/without-vcs.txt
+```
+
+For a module the step 7 runner prepares (a start, a build or a verified test), the first command is
+`UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed "/daodan/state/venvs/$f"` (`project_line`). `releases.astral.sh`
+is opened beside the registries only when one of the module's tests is verified.
+
+## Code
+
+- [`daodan/core/premap/requirements.py`](../../../daodan/core/premap/requirements.py): the source `requirements`,
+  and the VCS and local requirements the preparation asks for.
+- [`daodan/core/premap/uv_pip.py`](../../../daodan/core/premap/uv_pip.py): the source `uv-pip`.
+- [`daodan/core/preparation/python.py`](../../../daodan/core/preparation/python.py): `RESTORES["pip"]`, `PIP_FILES`,
+  `python_vcs`, `local_dependencies`.
+- [`daodan/core/indexers/python_prep.py`](../../../daodan/core/indexers/python_prep.py) and `python_manifests` in
+  [`daodan/core/engine_tools.py`](../../../daodan/core/engine_tools.py): which files the step 6 environment reads.
+- [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["uv-pip"]`.
+
+## Limits and known gaps
+
+- The restore installs the root file (`requirements.txt`, else `pyproject.toml`) together with every other
+  `*requirements*.txt` and `requirements/*.txt` of the folder. When that one resolution fails it installs the root
+  file alone, and the other files get no gap.
+- A graph exists only for a `.txt` root file: a `.in` without its compiled `.txt` has none. A resolution that fails is
+  a `model_failed` gap with uv's words.
+- A package `--universal` prints twice, under different markers, is one node per line.
+- The `# via` lines of uv's output are comments with no grammar: `uv_pip._graph` reads them word by word.
+- Step 6 reads requirements `.txt` files only: a `.in` file the unit states is a `manifest_unread` gap. Editable
+  installs, local paths, URLs and option lines of a file stay out of the environment.
+- A `-e` or bare local path that is absolute or leaves the copy: `local_dependency_refused`. A local path with no
+  build unit at it: `dependency_unresolved`.
+
+## Tests
+
+- [`tests/test_codebase_map_premap_uv_pip.py`](../../../tests/test_codebase_map_premap_uv_pip.py)
+- [`tests/test_codebase_map_premap_packages.py`](../../../tests/test_codebase_map_premap_packages.py)
+- [`tests/test_codebase_map_preparation.py`](../../../tests/test_codebase_map_preparation.py)
+- [`tests/test_codebase_map_local_deps.py`](../../../tests/test_codebase_map_local_deps.py)
+- [`tests/test_real_package_build_tools.py`](../../../tests/test_real_package_build_tools.py)
+- Real-project measure: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md), with the graph in
+  [`results/pip-graph.json`](../../../benchmarks/tool-coverage/results/pip-graph.json).

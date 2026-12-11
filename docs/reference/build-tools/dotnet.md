@@ -1,0 +1,143 @@
+# .NET (MSBuild and NuGet)
+
+The .NET SDK brings the `dotnet` command, the MSBuild build engine and the NuGet package manager for C#, F# and Visual
+Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this card is complete by itself
+([index of the cards](README.md)).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 for C# ([scale](README.md#support-scale)) |
+| Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts` and `tests`). Restore: yes. Index: yes (C#). Run and test: yes (C#) |
+| Official site | [dotnet.microsoft.com](https://dotnet.microsoft.com/) |
+| Pinned version | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
+| Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries), `global.json` (the SDK and the test runner) |
+| Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project file exists |
+
+## In the pipeline
+
+Every `dotnet` command runs in Daodan's container: evaluating a project runs its MSBuild logic
+([Run project code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._sln`, `_slnx`, `_msbuild_project`; `premap/project_files.py` for the declared versions), then container (`dotnet msbuild`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the NuGet sources of the `nuget.config` files from the root down | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
+| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
+
+The restore is `dotnet restore`, in the preparation
+([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+The SDK is the one `global.json` states, installed by mise, else the pin
+([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+The reasons for the fork and for the recorder are in
+[Build scip-dotnet from the owner's fork at a pinned commit](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
+and
+[Record .NET calls with Daodan's own IL rewriter and startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md).
+
+## Commands Daodan runs
+
+Step 4, in the execution, in the folder of each project file, with `DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_CLI_HOME=/tmp/daodan-dotnet
+MSBUILDDISABLENODEREUSE=1`:
+
+```sh
+dotnet msbuild <project file> -nologo \
+  -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
+  -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally \
+  -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion
+```
+
+Restore, in the preparation, in each folder that holds a solution or a project file: the first solution of the
+folder, and where that fails each project the solution lists:
+
+```sh
+dotnet restore <solution>
+dotnet sln <solution> list      # then `dotnet restore <project>` for each
+```
+
+Step 6, with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false
+EnableWindowsTargeting=true`:
+
+```sh
+dotnet publish ScipDotnet/ScipDotnet.csproj -c Release -f <runtime> -o <tools> -p:UseAppHost=false -nologo  # preparation
+dotnet "$DLL" index <solution or project> --working-directory "$WORK" --output "$OUT/index-<n>.scip" --skip-dotnet-restore
+```
+
+Where the fork has no build for the SDK's runtime, the newest (`net10.0`) runs with `DOTNET_ROLL_FORWARD=Major`.
+
+Step 7, with the environment of step 6; each project's tests stop after 1800 seconds:
+
+```sh
+dotnet build record -c Release -o out/record -nologo                    # preparation: the recorder
+dotnet build rewrite -c Release -o out/rewrite -nologo -p:DaodanRuntime=<SDK major.minor>
+dotnet build <test project> -nologo                                     # preparation: each test project
+dotnet Daodan.Rewrite.dll "$WORK" /daodan/out/table.tsv "$WORK"         # execution
+DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test [--project] <test project> --no-build
+dotnet run --project <project file>                                     # the start
+```
+
+`--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. A `tests` entry of the
+pre-map that declares its own `dotnet test` command runs in place of the convention: the preparation builds it with
+`--list-tests` and the execution runs it with `--no-build`.
+
+## CPU and memory in the container
+
+- **What .NET counts.** Daodan passes MSBuild no `-maxcpucount` and `dotnet test` no worker count. The step-4 run,
+  the analyzer and the observer start their container with a memory limit and no CPU limit, so MSBuild and the test
+  host size themselves by the CPUs the container shows; the analyzer raises the process limit to 4096 (`PIDS`)
+  because MSBuild starts a node per CPU for the restore. The starts of `dynamic/runner.py` run on the CPUs of the
+  run's shape: the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
+- **Which parameter receives `container.shape`.** None of .NET's own. `container.shape` gives a memory to each run
+  over the least its module states: 2 GB at step 4, 4 GB for the analyzer and for the observer (`MIN_FREE` in
+  `indexers/csharp.py`)
+  ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+  .NET has no entry in `VERSION_RULES`
+  ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+- **How a process killed for memory reaches the person.**
+  - Step 4: the killed evaluation is a `model_failed` gap on its project file, with the end of its output.
+  - Step 6: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. Each
+    phase's script prints the container's peak memory when it ends (`DAODAN_PEAK`), and a run with no index is a
+    failed run with its step's exit code. An analyzer that runs out of memory stops the heavier ones after it
+    ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
+  - Step 7, tests: an exit code 137 is the `tests_killed` gap, which states the container's memory limit in GB and
+    the time limit.
+  - Step 7, starts: the gap is `memory_limit_reached`, with the limit and the remedy.
+
+## Code
+
+- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_sln`, `_slnx`, `_msbuild_project`) and
+  [`daodan/core/premap/project_files.py`](../../../daodan/core/premap/project_files.py): the static readers.
+- [`daodan/core/premap/dotnet.py`](../../../daodan/core/premap/dotnet.py): the model source.
+- [`daodan/core/preparation/dotnet.py`](../../../daodan/core/preparation/dotnet.py): the pin with its SHA-256 and the
+  restore line; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["dotnet"]`).
+- [`daodan/core/indexers/csharp.py`](../../../daodan/core/indexers/csharp.py): the analyzer.
+- [`daodan/core/dynamic/dotnet.py`](../../../daodan/core/dynamic/dotnet.py) and
+  [`dotnet_record/`](../../../daodan/core/dynamic/dotnet_record/): the observer and its recorder;
+  [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): starts (family `dotnet`).
+
+## Limits and known gaps
+
+- C# only in steps 6 and 7: the analyzer and the observer list C# as their one language, and the observer reads
+  `.csproj` test projects. An F# project is modelled at step 4 only.
+- An evaluation that fails is a `model_failed` gap. A project in the format of Visual Studio .NET 2002 or 2003 is not
+  indexed (`unavailable`); a project the workspace cannot load is a `workspace_failure` gap.
+- A test project that is an Aspire app host, or tests one with `Aspire.Hosting.Testing`, does not run:
+  `tests_need_container_engine`. The execution gives the tests no container engine.
+- A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.
+- Observer gaps: `no_tests`, `tests_not_started`, `tests_failed`, `tests_timeout`, `tests_killed`, `recorder_failed`,
+  `not_observed` (tests ran and no process recorded a call), `assemblies_unrecorded`, `sites_ambiguous`.
+- scip-dotnet's released version writes no occurrence for a name with type arguments or a method group; the fork
+  does. The register is in [upstream gaps](../../upstream-gaps.md#scip-dotnet-names-with-type-arguments-and-method-groups).
+- NuGet packages are read from `api.nuget.org`; another feed opens only after the person approves it
+  ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
+- A failed restore is `restore_failed`; an SDK that mise cannot install is `toolchain_unavailable`.
+
+## Tests
+
+- [`tests/test_codebase_map_premap_dotnet.py`](../../../tests/test_codebase_map_premap_dotnet.py)
+- [`tests/test_codebase_map_indexers_csharp.py`](../../../tests/test_codebase_map_indexers_csharp.py)
+- [`tests/test_codebase_map_dynamic_dotnet.py`](../../../tests/test_codebase_map_dynamic_dotnet.py)
+- [`tests/test_real_jvm_build_tools.py`](../../../tests/test_real_jvm_build_tools.py), with the real tools.
+
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).

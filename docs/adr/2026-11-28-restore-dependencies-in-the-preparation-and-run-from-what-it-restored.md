@@ -50,8 +50,8 @@ it was decided that the two phases stay: restore first, commands after. Only the
 
 ## Evidence
 
-- [Bazel](../build-tools/bazel.md), [sbt](../build-tools/sbt.md), [tox](../build-tools/tox.md),
-  [Gradle](../build-tools/gradle.md), [Maven](../build-tools/maven.md)
+- [Bazel](../reference/build-tools/bazel.md), [sbt](../reference/build-tools/sbt.md), [tox](../reference/build-tools/tox.md),
+  [Gradle](../reference/build-tools/gradle.md), [Maven](../reference/build-tools/maven.md)
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), sections 2–4
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py),
   [`tests/test_codebase_map_dynamic_jvm.py`](../../tests/test_codebase_map_dynamic_jvm.py),

@@ -5,7 +5,7 @@
 
 ## Context
 
-The build-tool cards (`docs/build-tools/`) describe 37 build tools, task runners and package managers that Daodan
+The build-tool cards (`docs/reference/build-tools/`) describe 37 build tools, task runners and package managers that Daodan
 integrates. A reader needs one measure of how far each tool goes through the pipeline. The pipeline facts a language
 build tool gives are its model (step 4), the call index (step 6), and the restore with observed tests and a started
 app (step 7). Some tools have no such role. A task runner has no index of its own, a C/C++ package manager starts
@@ -46,7 +46,7 @@ None recorded.
 
 ## Evidence
 
-- [Build tools supported by Daodan](../build-tools/README.md), "Scala del livello di supporto (1–5)"
+- [Build tools supported by Daodan](../reference/build-tools/README.md), "Support scale"
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md)
 
 ## Related

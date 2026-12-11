@@ -1,0 +1,80 @@
+# sbt
+
+sbt is the build tool of Scala and other JVM projects, whose build definition (`build.sbt`, `project/*.scala`) is
+Scala code. Family: [JVM build tools](families/jvm.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 4/5 ([scale](README.md#support-scale)): no step 6 index |
+| Capabilities | static read, container model, command nodes, restore, step 7 observed tests, builds and starts |
+| Official site | [scala-sbt.org](https://www.scala-sbt.org/) |
+| Pinned version | launcher `1.13.1`: `VERSION` and `ARCHIVE` in `daodan/core/preparation/sbt.py`, `VERSION` and `DOWNLOAD` in `daodan/core/premap/sbt.py`. The launcher loads the `sbt.version` the build states |
+| Trigger files | `build.sbt`, `project/build.properties` |
+| `build-tools.json` gate | none: the `sbt` source runs on every project that holds a trigger file |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | nothing gates the source |
+| 4 `find_modules` | host (`build_units`, `renovate`), container (`sbt`, phase `prepare`) | `sbt projects`, then `show <id>/thisProject` for each project the loaded build has, whatever defines it | `units` of kind `sbt-project` with their dependencies, an `sbt` `workspace`, one `builds` and one `tests` entry per build (runner `sbt`), `command_files` with `compile`, `test` and `run` nodes per project |
+| 6 `link_calls` | none | scip-java builds only Gradle and Maven: Java and Kotlin under an `sbt-project` are `unavailable`; no analyzer indexes Scala | a stated cause, no index |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the declared `tests` entry under the agent; builds and starts through the runner | observed call sites, test counts, running apps |
+
+## Commands Daodan runs
+
+Every command starts with the same words, below `$SBT`:
+
+```sh
+SBT="sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false"
+```
+
+Step 4 (`SBT_OPTS=-Xmx1g`, `JAVA_OPTS=-Xmx1g`):
+
+```sh
+$SBT projects > /tmp/sbt-projects.txt
+$SBT "show <id>/thisProject" ...
+```
+
+Step 7, observed tests (preparation, then execution under the agent; the `tests` entry's `argv` is
+`sbt -batch -no-colors test`):
+
+```sh
+$SBT update Test/compile
+timeout -k 30 3600 sbt -Dsbt.server.forcestart=false -Dsbt.supershell=false -batch -no-colors test
+```
+
+Step 7, builds and starts (restore in the preparation, then the entry's own command with `ENV`):
+
+```sh
+$SBT update compile
+```
+
+## Code
+
+- `daodan/core/premap/sbt.py`, `daodan/core/build_units.py` (`_sbt`), `daodan/core/premap/renovate.py` (the Scala
+  and sbt versions as toolchains)
+- `daodan/core/preparation/sbt.py`, `daodan/core/container_runner.py` (`TOOLS["sbt"]`)
+- `daodan/core/indexers/jvm.py` (`OTHER_BUILDS`)
+- `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/runner.py`, `daodan/core/test_runners.py` (`SBT_RUNNER`)
+
+## Limits and known gaps
+
+- A build that does not load, or lists no project, is `model_failed`.
+- No step 6 index: Java and Kotlin under an `sbt-project` are `unavailable`, with the cause the
+  [family](families/jvm.md#step-6-analyzers) quotes.
+- sbt reaches `repo.scala-sbt.org` and `scala.jfrog.io` beside the registries. In step 4 they pass `egress.preflight`:
+  a host nobody decided stops the model until the person answers.
+- An `sbt-project` with no declared `tests` entry is `no_tests`.
+- Test counts come from sbt's own summary line (`Passed: Total …`, `Failed: Total …`) when the run wrote no JUnit XML
+  report.
+- A failed restore is reported with the end of its log and the preparation goes on (`guarded`).
+
+## Tests
+
+- `tests/test_codebase_map_premap_sbt.py`
+- `tests/test_codebase_map_dynamic_jvm.py`
+- `tests/test_real_jvm_build_tools.py`
+- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)

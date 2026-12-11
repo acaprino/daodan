@@ -1,7 +1,7 @@
 # Step 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
 ## Responsibility
 
@@ -66,7 +66,7 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
-   Each tool's card is in [Build tool cards](../../build-tools/README.md).
+   Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
    `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_steps`, `docker_builds`, `profiles`, `packages`,

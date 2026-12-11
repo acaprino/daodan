@@ -33,7 +33,7 @@ None recorded.
 
 ## Evidence
 
-- [Yarn](../build-tools/yarn.md)
+- [Yarn](../reference/build-tools/yarn.md)
 - [Spec: Module preparation and start](../specs/module-preparation-and-start.md#tools-with-a-preparation-in-the-runner),
   "Tools with a preparation in the runner"
 - [`tests/test_codebase_map_indexers_ts_py.py`](../../tests/test_codebase_map_indexers_ts_py.py),

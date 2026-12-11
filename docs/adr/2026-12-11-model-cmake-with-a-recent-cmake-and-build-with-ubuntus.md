@@ -32,7 +32,7 @@ None recorded.
 
 ## Evidence
 
-- [CMake](../build-tools/cmake.md)
+- [CMake](../reference/build-tools/cmake.md)
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 2
 - [`tests/test_codebase_map_premap_cmake.py`](../../tests/test_codebase_map_premap_cmake.py),
   [`tests/test_codebase_map_dynamic_clang.py`](../../tests/test_codebase_map_dynamic_clang.py)

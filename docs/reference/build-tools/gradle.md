@@ -1,0 +1,107 @@
+# Gradle
+
+Gradle is the programmable JVM and Android build tool whose builds are Groovy or Kotlin scripts (`build.gradle`,
+`build.gradle.kts`). Family: [JVM build tools](families/jvm.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | static read, container model, start commands, restore, step 6 index (Java, Kotlin, Android), step 7 observed tests and starts |
+| Official site | [gradle.org](https://gradle.org/) |
+| Pinned version | Gradle `9.9.1`: `GRADLE` in `daodan/core/preparation/jvm.py` (steps 6 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/gradle.py` (step 4) |
+| Android SDK | command-line tools `15859902`: `CMDLINE_TOOLS_NEED` in `preparation/jvm.py` |
+| Trigger files | `settings.gradle`, `settings.gradle.kts`, `build.gradle`, `build.gradle.kts`; `gradle/wrapper/gradle-wrapper.properties` for the version of steps 6 and 7; `gradle/gradle-daemon-jvm.properties` and `gradle/libs.versions.toml`, read by `jvm-files` |
+| `build-tools.json` gate | `"gradle": ["gradle"]` |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
+| 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each top folder with a settings or build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`) | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
+| 6 `link_calls` | container | as the [family](families/jvm.md#step-6-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
+
+The init script reports only the Java and Kotlin targets the build sets, never a default: the toolchain's
+`languageVersion`, `sourceCompatibility`, `targetCompatibility`, `options.release`, Kotlin's `jvmTarget`; with the
+Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when it applies
+`org.springframework.boot` (`bootRun`) or `application` (`run`); the first wins, and the entry has no port.
+
+## Commands Daodan runs
+
+Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):
+
+```sh
+i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --init-script "$i" help
+```
+
+Restore, and the Android packages the pre-map states:
+
+```sh
+gradle --no-daemon --console=plain -q dependencies
+yes | sdkmanager --licenses
+sdkmanager 'platforms;android-<level>'
+sdkmanager 'build-tools;<version>'
+```
+
+Step 6:
+
+```sh
+"$SCIP_JAVA" index --output "$OUT/index.scip" --build-tool=gradle -- \
+  clean scipPrintDependencies scipCompileAll [daodanAndroidCompile] --init-script "$init"
+"$SCIP_JAVA" aggregate --no-emit-inverse-relationships --output "$OUT/index-forward.scip" build/scip-targetroot
+```
+
+Step 7, observed tests (preparation, then execution under the agent):
+
+```sh
+env DAODAN_TESTS="$OUT/test-tasks.txt" gradle --no-daemon --console=plain --init-script /daodan/state/in/dynamic-jvm/tests.gradle daodanTests
+timeout -k 30 3600 gradle --no-daemon --offline --continue --console=plain <test task paths>
+```
+
+Step 7, starts (`GRADLE_OPTS` gets `-Dorg.gradle.daemon=false`):
+
+```sh
+gradle --no-daemon --console=plain classes
+gradle <path>:bootRun
+gradle <path>:run
+```
+
+## Code
+
+- `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `jvm_files.py`; `daodan/core/build_units.py`
+- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`), `daodan/core/container_runner.py`
+  (`TOOLS["gradle"]`)
+- `daodan/core/indexers/jvm.py` (`SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`), `java.py`, `kotlin.py`
+- `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/jvm_record/tests.gradle`, `daodan/core/dynamic/runner.py`
+
+## Limits and known gaps
+
+- A build whose settings did not evaluate is `model_failed`. One that failed while configuring keeps its projects
+  and is `model_partial`: its edges, targets and starts are unknown.
+- Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 6, as the
+  [family](families/jvm.md#official-distributions-and-wrappers) says.
+- A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
+  `jdk_from_build_error`.
+- The hosts of the repositories a build's settings declare are never opened by the runner itself: they become
+  `approval_required` or `host_denied`.
+- An Android value the plugin's model does not give is `toolchain_undeclared`; an SDK package whose version is not a
+  plain name, or that `sdkmanager` does not install, is `toolchain_unavailable`.
+- A Gradle build's Java version lives in scripts only Gradle runs: `jvm-files` states it only from
+  `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared`.
+- Step 6: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
+  states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
+  where the plugin does not load is `jdk_unsupported`.
+- Gradle scripts (`.kts`) and `buildSrc` have no document in the Kotlin index: no Kotlin compile task scip-java reads
+  compiles them. A project whose Kotlin is only those is `unavailable`.
+- A build that clears its test JVMs' environment (Gradle's `environment`) is `not_observed`.
+
+## Tests
+
+- `tests/test_codebase_map_premap_versions.py`
+- `tests/test_codebase_map_indexers_jvm.py`
+- `tests/test_codebase_map_dynamic_jvm.py`
+- `tests/test_real_jvm_build_tools.py`
+- Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md)

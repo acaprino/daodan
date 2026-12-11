@@ -291,7 +291,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 | **4.1 · Module skeleton** | Host | Finds the module roots and boundaries from the manifests in the inventory. |
 | **4.2 · Choose the sources** | Host | Keeps the sources the router selects (`premap._chosen`). |
 | **4.3 · Read the manifests** | Host | Runs the readers: lockfiles, test and start configuration, toolchains. |
-| **4.4 · Ask the build tools** | Container | Runs each selected build tool's own command in a disposable container (Cargo, Go, uv, Poetry, npm, tsc, Gradle, Maven, CMake, .NET, Compose, …; see the [build tool cards](../build-tools/README.md)). |
+| **4.4 · Ask the build tools** | Container | Runs each selected build tool's own command in a disposable container (Cargo, Go, uv, Poetry, npm, tsc, Gradle, Maven, CMake, .NET, Compose, …; see the [build tool cards](../reference/build-tools/README.md)). |
 | **4.5 · Merge the facts** | Host | Joins the sources by rank (`model` > `reader` > `scanner`: a build tool's own command over a file reader over a scanner), keeps each disagreement in `conflicts`, and writes `premap.json`. |
 | **4.6 · Modules, technologies, interfaces** | Host | Updates `modules.json`, attaches step 3's technologies to each module (`technologies.json`) and caches the detected interfaces (`ui.json`). |
 
@@ -507,5 +507,5 @@ with the gap `model_not_run`, until the engine pass runs them.
 1. Each step's contract and each shared service: [`docs/architecture/README.md`](../architecture/README.md), with
    the named [graph algorithms](../architecture/README.md#graph-algorithms) and
    [syntax tree walks](../architecture/README.md#syntax-tree-walks).
-2. Each build tool's support: [`docs/build-tools/README.md`](../build-tools/README.md).
+2. Each build tool's support: [`docs/reference/build-tools/README.md`](../reference/build-tools/README.md).
 3. Every language reader, build adapter, indexer version and observer: [`docs/pipeline/`](../pipeline/index.html).

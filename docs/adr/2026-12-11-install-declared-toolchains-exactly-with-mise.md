@@ -44,7 +44,7 @@ no longer maintained, and asdf, SDKMAN and Devbox do not run on Windows.
 ## Evidence
 
 - [Pre-map tools survey](../research/stack-project-model-tools.md), §1.2 and §2.4
-- [Mise](../build-tools/mise.md)
+- [Mise](../reference/build-tools/mise.md)
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py)
 
 ## Related

@@ -31,7 +31,7 @@ cache or a tmpfs, and a last `RUN` that is not the indexer's build (the full lis
 
 ## Evidence
 
-- [BuildKit (Dockerfile)](../build-tools/buildkit.md), «Limiti, sicurezza e gap noti», item 3
+- [BuildKit (Dockerfile)](../reference/build-tools/buildkit.md), «Limits and known gaps» (`not_reproduced`)
 - [`tests/test_codebase_map_docker_build.py`](../../tests/test_codebase_map_docker_build.py)
 
 ## Related

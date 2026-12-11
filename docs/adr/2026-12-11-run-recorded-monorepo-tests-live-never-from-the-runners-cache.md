@@ -30,7 +30,7 @@ None recorded.
 
 ## Evidence
 
-- [Turborepo](../build-tools/turborepo.md), [Nx](../build-tools/nx.md)
+- [Turborepo](../reference/build-tools/turborepo.md), [Nx](../reference/build-tools/nx.md)
 - [Tool coverage report](../../benchmarks/tool-coverage/REPORT.md), section 4
 - [`tests/test_codebase_map_dynamic_javascript.py`](../../tests/test_codebase_map_dynamic_javascript.py)
 

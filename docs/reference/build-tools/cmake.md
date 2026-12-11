@@ -1,0 +1,121 @@
+# CMake
+
+CMake is the meta-build system of C and C++ projects (`CMakeLists.txt`, `CMakePresets.json`): it configures a build
+that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.md).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | static read, container model, command nodes, restore through [Conan](conan.md) or [vcpkg](vcpkg.md), step 6 index, step 7 tests and starts |
+| Official site | [cmake.org](https://cmake.org/) |
+| Pinned version | step 4: `4.4.5` (`VERSION` and `DOWNLOAD` in `daodan/core/premap/cmake.py`), with Ninja `1.13.2`; steps 6 and 7: `3.28.3` (`CMAKE` in `daodan/core/preparation/cmake.py`) |
+| Trigger files | `CMakeLists.txt`; beside it `CMakePresets.json`, `vcpkg.json`, `conanfile.txt`, `conanfile.py` |
+| `build-tools.json` gate | none: the source runs on every project |
+
+Why two versions:
+[Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](../../adr/2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md).
+A `cmake_minimum_required` above `3.28.3` is installed at that version with mise in steps 6 and 7
+([Install the declared toolchains exactly, with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md));
+where mise cannot install it, that is a gap and the configure runs with the pin.
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 4 `find_modules` | host (`build_units.py`) | reads `project()` and `add_subdirectory()` | a `cmake-project` unit |
+| 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset that is not hidden and each Conan profile; reads the file API and CTest's listing | `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
+| 6 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-6); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
+| 7 `run_and_observe` | container (`dynamic/clang.py`) | a Debug build with `BUILD_TESTING=ON`, then CTest under Callgrind; a root where CTest registers no test is skipped | call sites of observer `dynamic-callgrind-clang` |
+| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution | the outcome of the start |
+
+What the model of step 4 states to run:
+
+- each `EXECUTABLE` target is a command node `cmake --build build --target <name>` at the line of its
+  `add_executable`, and a start (its artifact under `/daodan/state/build/cmake-<key>`), unless CTest names it as a
+  test's program;
+- each test CTest registers is a command node `ctest --test-dir build -R ^<name>$` at the line of its `add_test`.
+
+`UTILITY` and imported targets make no unit; interface libraries do.
+
+## Commands Daodan runs
+
+Step 4, per top folder, preset or profile (`SCRIPT`; `$i` is the restore's `init.cmake`, read when it exists):
+
+```sh
+cmake [-C "$i"] -S . -B "$b" [--preset "$p"]     # with the queries codemodel-v2 and cache-v2 in "$b/.cmake/api/v1/query"
+ctest --test-dir "$b" --show-only=json-v1
+```
+
+Step 6 (`clang_run.py`, `configure_command`):
+
+```sh
+cmake [-C <init>] -S /work/<root> -B <build> -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+  -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=/tmp/daodan-clang/provider.cmake -DDAODAN_FETCH_LOG=<log>
+```
+
+A root whose FetchContent hosts are all allowed is configured again in the preparation, with
+`-DFETCHCONTENT_BASE_DIR=<deps>` in place of `-DFETCHCONTENT_FULLY_DISCONNECTED=ON`; the commands of the downloaded
+dependencies' files are dropped from the database.
+
+Step 7, tests (`dynamic/clang.py`; `<valgrind>` is the family's Callgrind command, the whole line under
+`timeout -k 30 3600`):
+
+```sh
+cmake [-C "$i"] -S . -B /daodan/state/build/<key> -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
+  && cmake --build /daodan/state/build/<key> -j "$(nproc)" && cd /daodan/state/build/<key> \
+  && <valgrind> "$CTEST" --output-on-failure --timeout 1800
+```
+
+Step 7, start of an executable:
+
+```sh
+cmake [-C <init>] -S . -B /daodan/state/build/cmake-<key> -DCMAKE_BUILD_TYPE=Debug   # preparation
+cmake --build /daodan/state/build/cmake-<key>                                       # execution
+/daodan/state/build/cmake-<key>/<artifact>
+```
+
+## Code
+
+- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_cmake`): the static read.
+- [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): the file API model, presets, the choice of
+  Conan or vcpkg, the package graphs.
+- [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["cmake"]`): what the step 4
+  run carries.
+- [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py): the pin (`CMAKE`, `NEED`),
+  `managed_restores`, the configure of a start (`plan`).
+- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py),
+  [`clang_run.py`](../../../daodan/core/indexers/clang_run.py): configure roots, the FetchContent provider
+  (`PROVIDER`), the approval round (`approved`), the Dockerfile stage (`_docker`).
+- [`daodan/core/dynamic/clang.py`](../../../daodan/core/dynamic/clang.py): CTest under Callgrind.
+
+## Limits and known gaps
+
+1. A configure that fails is `model_failed` (with its `preset` or `profile`); a `CMakeLists.txt` no configure
+   reached is `model_partial`.
+2. In step 6 FetchContent downloads nothing. A root that needs a download is `unavailable`
+   (`download-outside-registries`) with the hosts CMake recorded; hosts nobody decided give `approval_required`,
+   refused ones `host_denied`. The proxy opens only `https` URLs at port 443: git's scp form (`git@host:path`) is
+   never opened. `file(DOWNLOAD)` and `ExternalProject` are not recorded.
+3. A configure that reads a git submodule not checked out makes its unit `unavailable` (`submodule-absent`).
+4. After a configure alone CTest lists the tests without their program, so every `EXECUTABLE` target is then a
+   possible start, tests' programs included.
+5. The test count of step 4 comes from the project's own configure, without `-DBUILD_TESTING=ON`. Where it is zero,
+   step 7 runs no CTest and the `no_tests` gap names the project's `BOOL` options left off (`cache-v2`).
+6. Not observed in step 7: a test CTest runs through a shell or an interpreter, and a test CTest stops at its own
+   `TIMEOUT`.
+7. A started program that ends at once is `app_not_started`, with its exit code.
+8. With vcpkg and Conan both declared and no preset naming either toolchain file, vcpkg prepares the configure and a
+   `choice` gap says so.
+
+## Tests
+
+- [`tests/test_codebase_map_premap_cmake.py`](../../../tests/test_codebase_map_premap_cmake.py)
+- [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
+- [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
+- [`tests/test_codebase_map_dynamic_app.py`](../../../tests/test_codebase_map_dynamic_app.py)
+- [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
+- Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/README.md)
+  ([`cmake-executables.json`](../../../benchmarks/tool-coverage/results/cmake-executables.json)).

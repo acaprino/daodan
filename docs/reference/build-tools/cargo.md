@@ -1,0 +1,136 @@
+# Cargo (Rust)
+
+Cargo is Rust's official build tool and package manager (`Cargo.toml`, `Cargo.lock`). It belongs to no family page:
+this card is complete by itself ([index of the cards](README.md)).
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
+| Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
+| Pinned version | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain) |
+| Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
+
+## In the pipeline
+
+Every command of Cargo runs in Daodan's container
+([Run project code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._cargo` reads `Cargo.toml` with `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target and one `builds` entry for each member that has one; one `tests` entry per workspace |
+| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
+| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name>` for a start | Observed call sites; the start of a binary |
+
+The restore is `cargo fetch`, in the preparation of each run
+([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+The execution runs with `CARGO_NET_OFFLINE=true`. For a Tauri desktop app the restored crate is its `src-tauri` folder
+(`crates_root`).
+
+The toolchain is the pin. A `rust-toolchain` or `rust-toolchain.toml` that names an exact version is installed by mise
+(the nearest file covering the root, `toolchain_at`)
+([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+A `rust-version` in `Cargo.toml` is a minimum and is never installed.
+
+## Commands Daodan runs
+
+Step 4, in each folder that holds a `Cargo.toml`, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1
+RUSTUP_AUTO_INSTALL=0`:
+
+```sh
+cargo metadata --format-version 1 --locked     # preparation: reaches the registries, never rewrites Cargo.lock
+cargo metadata --format-version 1 --no-deps    # execution: no resolution
+```
+
+The `--locked` answer is kept; where it fails the `--no-deps` one is.
+
+Restore, in the preparation:
+
+```sh
+if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi
+```
+
+Step 6, in the execution, with `CARGO_NET_OFFLINE=true CARGO_TERM_COLOR=never
+CARGO_TARGET_DIR=/tmp/daodan-rust-target`; each command stops after 3600 seconds (`timeout -k 30`):
+
+```sh
+env RUSTC_WRAPPER=/daodan/state/in/rust-analyzer RA_RUSTC_WRAPPER=1 \
+  cargo check --quiet --workspace --message-format=json --all-features --keep-going --all-targets
+/daodan/state/in/rust-analyzer scip . --output $OUT/index-<n>.scip --config-path $OUT/config.json
+```
+
+`config.json` is `{"cargo": {"features": "all"}}`. A toolchain that rejects `--keep-going` runs the check again
+without it.
+
+Step 7, in the execution, with `CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=line-tables-only
+CARGO_PROFILE_TEST_DEBUG=line-tables-only` and
+`CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="valgrind -q --tool=callgrind ..."`; each root stops after 3600 seconds:
+
+```sh
+cargo test --workspace --no-fail-fast    # or the command a `tests` entry of the pre-map declares
+cargo build                              # the build of a start
+cargo run --bin <name>                   # the start
+```
+
+## CPU and memory in the container
+
+- **What Cargo counts.** Daodan passes Cargo no job count and no memory setting. The step-4 run, the analyzer and the
+  observer start their container with a memory limit and no CPU limit, so Cargo and rustc size their parallelism by
+  the CPUs the container shows. Only the builds and starts of `dynamic/runner.py` run on the CPUs of the run's shape:
+  the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
+- **Which parameter receives `container.shape`.** None of Cargo's own. `container.shape` gives a memory to each run
+  over the least its module states: 2 GB at step 4 (`container_runner.py`), 8 GB for the analyzer (`MEMORY` in
+  `indexers/rust.py`), 6 GB for the observer (`MEMORY` in `dynamic/rust.py`). The runner takes the whole shape, CPUs
+  and memory ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+  Cargo has no entry in `VERSION_RULES`
+  ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+- **How a process killed for memory reaches the person.**
+  - Step 4: the killed command is a `model_failed` gap with the end of its error output.
+  - Step 6: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
+    that ends with an exit code and no message is a `build_scripts_not_run` gap with that code; a root with no index
+    is a failed run with its exit code. An analyzer that runs out of memory stops the heavier ones after it
+    ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
+  - Step 7, tests: an exit code 137 before the time limit is the `tests_killed` gap, which states the container's
+    memory limit in GB and that a killed process writes no trace.
+  - Step 7, builds and starts: the kernel's kill count of the container rises during the step, and the gap is
+    `memory_limit_reached`, with the limit and the remedy (give the project's containers more memory, or free some).
+
+## Code
+
+- [`daodan/core/build_units.py`](../../../daodan/core/build_units.py) (`_cargo`): the static reader of `Cargo.toml`.
+- [`daodan/core/premap/cargo.py`](../../../daodan/core/premap/cargo.py): the model source.
+- [`daodan/core/preparation/rust.py`](../../../daodan/core/preparation/rust.py): the pins with their SHA-256, the
+  restore line, the toolchain lookup; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py)
+  (`TOOLS["cargo"]`).
+- [`daodan/core/indexers/rust.py`](../../../daodan/core/indexers/rust.py): the analyzer.
+- [`daodan/core/dynamic/rust.py`](../../../daodan/core/dynamic/rust.py) and
+  [`callgrind.py`](../../../daodan/core/dynamic/callgrind.py): the observer;
+  [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): builds and starts (family `cargo`).
+
+## Limits and known gaps
+
+- A missing or stale lockfile: `cargo metadata --locked` fails, the `--no-deps` answer is kept and the gap is
+  `model_partial` (no package graph, registries unknown). Both failing is `model_failed`.
+- A crate with a build script gets a `not_executed` gap at step 4: `cargo metadata` does not run it.
+- Step 6: a build script that fails is `build_script_failed`, a procedural macro that does not build is
+  `proc_macro_not_built`, a sysroot without the proc-macro server is `proc_macros_not_expanded`. rust-analyzer then
+  reads the crate as with build scripts or procedural macros off.
+- Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function
+  pointer. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
+  `tests_timeout` and `tests_killed`.
+- A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is
+  `restore_failed`.
+- A registry or git host outside the package registries opens only after the person approves it
+  ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
+
+## Tests
+
+- [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
+- [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
+- [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
+- [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
+
+Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/).

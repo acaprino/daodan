@@ -47,8 +47,8 @@ merging and templating.
 - [`benchmarks/project-model/README.md`](../../benchmarks/project-model/README.md), profile mechanisms on the corpus,
   official profile tools in the container, Kubernetes profiles 5/5
 - [`daodan/core/premap/profiles.py`](../../daodan/core/premap/profiles.py) module docstring
-- [`docs/build-tools/helm.md`](../build-tools/helm.md), [`docs/build-tools/skaffold.md`](../build-tools/skaffold.md),
-  [`docs/build-tools/docker-compose.md`](../build-tools/docker-compose.md)
+- [`docs/reference/build-tools/helm.md`](../reference/build-tools/helm.md), [`docs/reference/build-tools/skaffold.md`](../reference/build-tools/skaffold.md),
+  [`docs/reference/build-tools/docker-compose.md`](../reference/build-tools/docker-compose.md)
 - [`tests/test_real_k8s_profiles.py`](../../tests/test_real_k8s_profiles.py)
 
 ## Related

@@ -123,7 +123,7 @@ Secretlint masks secrets in a text that leaves the machine or goes to a model
 | Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
 
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
-tools) are in [step 04](../architecture/steps/04-find-modules.md) and in [Build tools](../build-tools/README.md).
+tools) are in [step 04](../architecture/steps/04-find-modules.md) and in [Build tools](build-tools/README.md).
 
 ### Finding entry points (step 5)
 
@@ -192,7 +192,7 @@ own recorders:
 A toolchain is carried into the container only where a command needs it (`NEEDS` in
 `daodan/core/preparation/__init__.py`). The engine is described in
 [Container isolation and egress](../architecture/services/container-and-egress.md#the-engine); the build tools in
-[Build tools](../build-tools/README.md).
+[Build tools](build-tools/README.md).
 
 ## Cross-language bridges
 

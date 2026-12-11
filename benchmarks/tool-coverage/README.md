@@ -2,7 +2,7 @@
 
 Il catalogo collega il registro delle tecnologie ai punti della pipeline in cui Daodan ha un adattatore esplicito. L'unità del catalogo dello stack è l'ID del registro. L'unità delle fonti è l'ingresso registrato in una fase di Daodan, che può applicarsi a più tecnologie.
 
-I risultati delle build, degli avvii e dei test su repository pubblici sono nel [report delle prove su Modal](REPORT.md). Le schede operative per singolo strumento sono in [`docs/build-tools/README.md`](../../docs/build-tools/README.md).
+I risultati delle build, degli avvii e dei test su repository pubblici sono nel [report delle prove su Modal](REPORT.md). Le schede operative per singolo strumento sono in [`docs/reference/build-tools/README.md`](../../docs/reference/build-tools/README.md).
 
 ## Riproduzione
 

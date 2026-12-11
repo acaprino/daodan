@@ -1,0 +1,123 @@
+# Docker Compose
+
+Docker Compose describes a set of containers that run together (`compose.yaml`, `docker-compose.yml`). Family:
+[Kubernetes profiles](families/kubernetes-profiles.md#docker-compose-and-buildkit), from which it differs: its
+services start in Daodan's pod.
+
+## At a glance
+
+| Field | Value |
+| --- | --- |
+| Support level | 5/5 ([scale](README.md#support-scale)) |
+| Capabilities | static reading; container model in step 4; box commands; step 7 start of services and built images; profiles in step 8. No restore and no step 6 index |
+| Official site | [docs.docker.com/compose](https://docs.docker.com/compose/) · [`compose config`](https://docs.docker.com/reference/cli/docker/compose/config/) |
+| Pinned version | `5.6.1`, static binary `docker-compose-linux-x86_64` with its SHA-256: `VERSION` and `DOWNLOAD` in `daodan/core/premap/compose.py` |
+| Trigger files | `compose.{yaml,yml}`, `docker-compose.{yaml,yml}` (`COMPOSE_FILES`, one primary per folder in Compose's order); the override beside it (`OVERRIDE_FILES`); any other file `is_compose_file` accepts (`compose.`, `compose-`, `compose_` and the same with `docker-compose`); a `docker compose up` in a GitHub workflow step or an npm test script |
+| `build-tools.json` gate | none: the source runs on every project |
+
+## In the pipeline
+
+| Step | Where it runs | What Daodan uses it for | What it produces |
+| --- | --- | --- | --- |
+| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
+| 5 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
+| 7 `run_and_observe` | container | starts the services from the resolved model in Daodan's pod, beside the tests and the app; Compose is not run ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)) | service rows in the run's record; started apps |
+| 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
+
+How step 7 starts them (`container.start_pod`, `container.start_services`):
+
+- A pod container (`daodan-pod-<token>`) holds the network namespace on the run's internal network, with a host
+  entry at 127.0.0.1 for each service name and alias.
+- Each service is a container `daodan-svc-<token>-<n>` that joins the pod. Services start in dependency order
+  with the conditions of `depends_on` (`service_started`, `service_healthy`, `service_completed_successfully`); a
+  service whose dependency failed does not start.
+- A service is ready once running, once healthy where it has a health check, or once its ports accept a
+  connection (`wait: "ports"`); it fails after `SERVICE_WAIT` (600 seconds).
+- Bind mounts inside the project are copied into the service from the copy of the project.
+- A service with `build:` that is a start (`mode: "image"`) is built by [BuildKit](buildkit.md) and started as
+  `daodan-app-<n>` after its siblings
+  (`runner.image_service`), waited for on its port for `READY` (90 seconds).
+- A value a tracked environment file gives is put in place only in the run (`container.filled`); the record keeps
+  the name ([ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+
+## Commands Daodan runs
+
+All in step 4, in the folder of the Compose file (or of the CI step); the copy of an example runs from the root of
+the copy.
+
+- Where a service requires an `env_file` the project does not hold and exactly one published example lies beside
+  it, in the copy only:
+
+  ```sh
+  cp <example> <env_file>
+  ```
+
+- Each primary file with its override, each declared profile, each `up` of a CI step or npm test script, and each
+  secondary file alone and after its primary:
+
+  ```sh
+  docker-compose -f <primary> [-f <override>] config --format json
+  docker-compose -f <file> [-f <override>] --profile <profile> config --format json
+  docker-compose <the step's options> config --format json [<services>]
+  docker-compose -f <secondary> config --format json
+  docker-compose -f <primary> -f <secondary> config --format json
+  ```
+
+- The service names of each primary file, with nothing resolved. Its answer gives partial command nodes where the
+  full `config` failed:
+
+  ```sh
+  docker-compose -f <primary> [-f <override>] config --services --no-interpolate --no-normalize \
+    --no-consistency --no-env-resolution
+  ```
+
+## Code
+
+- [`daodan/core/premap/compose.py`](../../../daodan/core/premap/compose.py): the `compose` source.
+- [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `compose` facet, each
+  `docker compose up` of a workflow step.
+- [`daodan/core/premap/command_nodes.py`](../../../daodan/core/premap/command_nodes.py),
+  [`module_graph.py`](../../../daodan/core/premap/module_graph.py): the static reading and `configured_services`.
+- [`daodan/core/premap/dockerfile.py`](../../../daodan/core/premap/dockerfile.py): each service's build, with a
+  `build:<service>` node.
+- [`daodan/core/dynamic/__init__.py`](../../../daodan/core/dynamic/__init__.py) (`services`),
+  [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py),
+  [`container.py`](../../../daodan/core/container.py) (`beside`, `start_pod`, `start_services`, `filled`).
+- [`daodan/core/profile_flows.py`](../../../daodan/core/profile_flows.py): step 8.
+
+## Limits and known gaps
+
+- **`model_failed`.** Compose does not read the files (a missing `env_file`, a required variable that is empty).
+  The service names still give partial command nodes.
+- **`model_partial`.** An example environment file stood in for a missing one; or Compose interpolated a variable
+  it did not find as blank.
+- **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
+  that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose.
+- **`command_origin_missing`.** A service Compose resolves has no declaration in the selected files.
+- **`service_unavailable`, `service_incomplete`.** A service that cannot start as declared, or starts without
+  part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies). Among the
+  services a CI step's `up` starts beside the tests, one with `build:` or with an image the CI computes is
+  `service_unavailable`.
+- **Values of environment files.** In the step 4 copy each value is a placeholder, except a boolean word, a
+  number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and
+  `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name.
+
+### CPU and memory
+
+- **Step 4.** As the [family](families/kubernetes-profiles.md#cpu-and-memory-in-the-container): 2 GB least for
+  `TOOLS["compose"]`, raised to what the host gives; no CPU limit.
+- **Step 7.** The pod container has 64 MB and 16 processes. Each service container gets the memory and process
+  limit of the run it starts beside, and no CPU limit. No parameter of a service receives `container.shape`: the
+  images are the project's and Daodan does not change their commands.
+- **A service killed for memory.** It stops, so it fails with the cause the engine gives
+  (`start_services`); no gap kind of its own names the memory limit.
+
+## Tests
+
+- [`tests/test_codebase_map_dynamic_services.py`](../../../tests/test_codebase_map_dynamic_services.py),
+  [`tests/test_codebase_map_stack_compose.py`](../../../tests/test_codebase_map_stack_compose.py),
+  [`tests/test_codebase_map_premap_profiles.py`](../../../tests/test_codebase_map_premap_profiles.py),
+  [`tests/test_native_command_nodes.py`](../../../tests/test_native_command_nodes.py),
+  [`tests/test_real_native_task_tools.py`](../../../tests/test_real_native_task_tools.py).
+- Real-project measure: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/README.md), result
+  [`compose-runtime.json`](../../../benchmarks/tool-coverage/results/compose-runtime.json).
