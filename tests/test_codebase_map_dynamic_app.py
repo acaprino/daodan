@@ -840,7 +840,7 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
      "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
 ])
 def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path, monkeypatch, script, title):
-    from daodan.core import premap, snapshot, stack_analyser, stack_recognition
+    from daodan.core import premap, script_discovery, snapshot, stack_analyser, stack_recognition
 
     project = write(tmp_path / "project", {"main.py": script})
     manifest = tmp_path / "scan" / "manifest.sqlite"
@@ -849,6 +849,7 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     snapshot.read_project(project, manifest)
     stack_recognition.ensure(manifest)
     record = premap.write(manifest, sources=(premap.python_build,))
+    record = script_discovery.proposed(manifest, record)
     [choice] = dynamic.offered(None, record)
     assert choice["grade"] == "proposto" and not dynamic.preselected([choice])
     planned = app.plan(record, picked=[choice], explore=True)

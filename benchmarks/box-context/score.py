@@ -4,7 +4,7 @@
     python benchmarks/box-context/score.py --self-check
 
 Run A, the reference: the starts and tests of the pre-map record, which the dynamic step reads when no model has
-answered (`dynamic._proposed`). Nothing of a project runs and no model is asked: the records are those `cases.py` left
+answered (`script_discovery.proposed`). Nothing of a project runs and no model is asked: the records are those `cases.py` left
 in `<work>/<case>/out`, and the files of `<work>/<case>/project` are read to find the line of a manifest's member.
 `--check` reads no command: it tells every entry of `needed/<case>.json` that names a unit the graph does not have, a
 `root` that is no folder, or a place that is no line of the project. `--self-check` asserts the rules on made-up

@@ -49,6 +49,13 @@ moduli (il grafo statico) e trova da solo ciò che può: la pre-mappa legge la c
 suo lettore ufficiale e dà avvii e test. Il modello conferma quei comandi per ogni modulo, li corregge, o costruisce
 dai file del modulo quelli che mancano.
 
+Per le GUI Python, il passo di identificazione degli script (`daodan.core.script_discovery`) combina
+gli import rilevati da Stack Analyser con le chiamate nel codice. Se all’avvio di uno script si raggiunge una chiamata al toolkit desktop,
+propone il comando per quel file, per esempio `python main.py`, anche con il modello spento. Un avvio esplicito
+in `[project.gui-scripts]` arriva dalla pre-mappa. Quando è configurato, `commands` riceve sia
+i comandi già individuati sia i file Python che importano il toolkit. Può così trovare un altro
+launcher e citarne la fonte. La persona sceglie quali proposte passare al runner.
+
 - **Ingresso** (`daodan/box/commands-input/v3`), nulla del progetto eseguito: `modules`, i moduli del grafo a cui un
   file può appartenere, ognuno un'unità (`unit_key`: il nome e, se un altro modulo ha lo stesso nome o la stessa
   cartella in un altro ecosistema, `@root` o `@root@tool`, come `cedinia@cedinia/android`) con cartella, manifest e strumenti; `entries`, i processi che avviano ogni modulo (binari,

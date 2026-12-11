@@ -409,7 +409,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core import stack_recognition
     from daodan.core import ui_context
     from daodan.core import dynamic
-    from daodan.core.delegated_tasks import commands as command_task
+    from daodan.core import script_discovery
     from daodan.core.dynamic import APP, app
     found = {}
     try:
@@ -431,8 +431,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
             if kind == "model":
                 ui_record = ui_context.recorded(manifest)
                 record = commands.merged(record, project) if project else record
-                record = ui_context.merge_proposed_starts(record, ui_record)
-                record = command_task.merged(record, command_task.recorded(manifest))
+                record = script_discovery.proposed(manifest, record, ui_record=ui_record)
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say

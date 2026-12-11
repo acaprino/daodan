@@ -46,6 +46,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from daodan.core import delegated_tasks
+from daodan.core.script_discovery import python_gui
 
 NAME, VERSION = "commands", 5
 INPUT = "daodan/box/commands-input/v3"
@@ -258,7 +259,7 @@ def _tracked(inventory) -> tuple[dict, str | None]:
     return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
 
 
-def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, dict, str | None]:
+def _evidence(inventory, graph: dict, *, include_source=False, source_paths=()) -> tuple[dict, dict, str | None]:
     """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
     in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
@@ -268,7 +269,7 @@ def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, di
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if include_source or header.get("language") is None}
+             if include_source or rel in source_paths or header.get("language") is None}
     marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
@@ -280,7 +281,7 @@ def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, di
 
 
 @contextlib.contextmanager
-def _read(manifest: Path, graph: dict, *, include_source=False, bind=False):
+def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, source_paths=()):
     """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
     stands, a link never followed), with `_evidence`."""
     from daodan.core import confinement, source_files
@@ -288,7 +289,7 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False):
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
-        found, marks, why = _evidence(inventory, graph, include_source=include_source)
+        found, marks, why = _evidence(inventory, graph, include_source=include_source, source_paths=source_paths)
         outside = marks.keys() - inventory.headers.keys()
 
         def text(rel: str) -> str | None:
@@ -341,12 +342,17 @@ def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, call
     manifest = Path(manifest)
     graph = _graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else _premap(manifest)
+    record, gui_files = python_gui.inputs(manifest, record)
     if evidence is None or calls is None and record.get("command_files"):
-        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files"))) as (project, found, _marks, why):
+        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (project, found, _marks, why):
             if evidence is None:
                 evidence = found, why
             if calls is None:
                 calls = _calls(record, project, evidence[0])
+    return _input(manifest, graph, record, evidence, calls)
+
+
+def _input(manifest, graph, record, evidence, calls):
     return {"schema": INPUT, "modules": _modules(graph), "entries": entries(manifest, graph),
             "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1],
             **({"calls": calls} if calls else {})}
@@ -629,7 +635,8 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     try:
-        with _read(manifest, graph, bind=bool(record.get("command_files"))) as (project, found, marks, _why):
+        record, gui_files = python_gui.inputs(manifest, record)
+        with _read(manifest, graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (project, found, marks, _why):
             sources = _sources(manifest, graph, record, marks, _calls(record, project, found))
     except (OSError, ValueError):
         return "stale"
@@ -642,11 +649,12 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.env
     manifest = Path(manifest).resolve()
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
-    with _read(manifest, graph, bind=bool(record.get("command_files"))) as (checked, found, marks, why):
+    record, gui_files = python_gui.inputs(manifest, record)
+    with _read(manifest, graph, bind=bool(record.get("command_files")), source_paths=gui_files) as (checked, found, marks, why):
         calls = _calls(record, checked, found)
         sources = _sources(manifest, graph, record, marks, calls)
         return delegated_tasks.ensure(TASK, path(manifest), sources,
-                            lambda: given(manifest, graph=graph, premap_record=record, evidence=(found, why), calls=calls),
+                            lambda: _input(manifest, graph, record, (found, why), calls),
                             checked, environment=environment, engine=engine)
 
 

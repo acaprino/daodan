@@ -635,42 +635,6 @@ def test_the_scripts_of_a_pyproject_are_starts_of_its_folder_and_a_gui_script_is
     assert "starts" not in none
 
 
-def test_python_gui_scripts_from_static_stack_evidence_are_offered_without_a_model(tmp_path):
-    from daodan.core import dynamic, stack_recognition
-
-    marker = tmp_path / "ran"
-    files = {
-        "main.py": (f"from pathlib import Path\nPath({str(marker)!r}).touch()\nimport tkinter as tk\n"
-                    "def show():\n    tk.Tk().mainloop()\nif __name__ == '__main__':\n    show()\n"),
-        "qt/main.py": "from PyQt6.QtWidgets import QApplication as App\napp = App([])\napp.exec()\n",
-        "subclass/main.py": "from tkinter import Tk\nclass Window(Tk):\n    pass\nWindow().mainloop()\n",
-        "cli/main.py": "import tkinter as tk\ndef unused():\n    tk.Tk()\nprint('CLI')\n",
-        "web/main.py": "from streamlit import title\ntitle('Shop')\n",
-        "declared/main.py": "import tkinter as tk\ntk.Tk().mainloop()\n",
-        "declared/pyproject.toml": '[project.gui-scripts]\nwindow = "viewer:run"\n',
-    }
-    sources = (premap.python_build,)
-    _, manifest, before = build(tmp_path, "python_nested", sources=sources, extra=files)
-    entries = [("tkinter", "tkinter", ["main.py", "cli/main.py", "declared/main.py", "subclass/main.py"]),
-               ("pyqt", "PyQt6", ["qt/main.py"]), ("streamlit", "streamlit", ["web/main.py"])]
-    found = [{"id": ident, "signs": [{"sign": "source", "source": "stack-analyser", "path": path, "value": name}
-                                      for path in paths]} for ident, name, paths in entries]
-    stack_recognition.path(manifest).write_text(json.dumps({
-        "schema": stack_recognition.SCHEMA, "inventory_digest": before["binding"]["inventory_digest"], "found": found,
-    }), encoding="utf-8")
-    assert premap.state(manifest, sources=sources)["state"] == "stale"
-    record = premap.write(manifest, sources=sources)
-    offered = dynamic.offered(None, record)
-    assert [(s["root"], s["argv"], s["surface"], s["declared_in"]) for s in offered if s.get("grade") == "proposto"] == [
-        (".", ["python", "main.py"], "desktop", "main.py#L5"),
-        ("qt", ["python", "main.py"], "desktop", "qt/main.py#L2"),
-        ("subclass", ["python", "main.py"], "desktop", "subclass/main.py#L4"),
-    ]
-    assert [s["argv"] for s in dynamic.preselected(offered)] == [["window"]]
-    assert premap.state(manifest, sources=sources)["state"] == "fresh"
-    assert not marker.exists()
-
-
 def test_uv_reader_gives_members_and_their_edges(tmp_path):
     _, _, record = build(tmp_path, "uv_workspace", runner=replay("uv_workspace"))
     units = by_root(record, "python-project")

@@ -416,7 +416,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     filter on every file), each of which, run, leaves a mark: listing what Git tracks and telling binary files apart
     run nothing of the project (AGENTS.md)."""
     import subprocess
-    from daodan.core import dynamic, pipeline
+    from daodan.core import pipeline, script_discovery
     project, marks = tmp_path / "shop", tmp_path / "marks"
     marker = tmp_path / "ran.txt"
     marks.mkdir()
@@ -481,7 +481,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     (project / ".devcontainer/devcontainer.json").write_text('{"postCreateCommand": "npm ci && npm test"}\n', encoding="utf-8")
     assert box.state(manifest, environment=setting) == "stale"  # a file of the evidence outside the snapshot changed
     assert not marker.exists() and list(marks.iterdir()) == []
-    offered = dynamic._proposed(manifest, {})
+    offered = script_discovery.proposed(manifest, {})
     assert offered["starts"] == box.merged({}, record)["starts"] and len(offered["starts"]) == 2
     assert offered["starts"][0]["grade"] == "proposto"
 

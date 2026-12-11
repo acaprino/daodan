@@ -39,7 +39,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
-                    npm_tests, profiles, project_files, python_build, python_gui, python_tests, renovate, requirements, sbt,
+                    npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
 SCHEMA = "daodan/premap/v1"
@@ -109,7 +109,6 @@ class Context:
         self.inventory = modules._Inventory(store)
         self._graph = None
         self.stated: dict = {}
-        self.desktop_imports: dict[str, list[str]] = {}
 
     @property
     def graph(self) -> dict:
@@ -442,10 +441,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
             and (store.get("excluded") or []) == binding.get("excluded")
 
 
-def _inputs(digest, root, sources, desktop_imports=None) -> str:
+def _inputs(digest, root, sources) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1"]
-    if desktop_imports:
-        value.append(desktop_imports)
     if cargo in sources:
         value.append("cargo-package-graph-v1")
         value.append("cargo-starts-v1")
@@ -571,8 +568,6 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     sources = _chosen(sources, tools)
     context = Context(manifest, store)
     digest = inventory_digest(store)
-    if python_build in sources:
-        context.desktop_imports = python_gui.imports(manifest, digest)
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
     for i in readers + [i for i in range(len(sources)) if i not in readers]:
@@ -599,7 +594,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     record = {"schema": SCHEMA,
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
                           "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
-              "inputs_digest": _inputs(digest, store["root"], sources, context.desktop_imports), "sources": statuses, **join(parts)}
+              "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
@@ -653,8 +648,7 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     binding = record.get("binding") or {}
     sources = _chosen(sources, _tools(manifest, binding.get("inventory_digest")))
     digest = binding.get("inventory_digest")
-    desktop_imports = python_gui.imports(manifest, digest) if python_build in sources else {}
-    inputs = _inputs(digest, binding.get("root"), sources, desktop_imports)
+    inputs = _inputs(digest, binding.get("root"), sources)
     if record.get("inputs_digest") != inputs or not binding_matches(manifest, binding):
         return {**report, "state": "stale", "reason": "snapshot or sources changed since the pre-map"}
     return {**report, **freshness(record, runner)}

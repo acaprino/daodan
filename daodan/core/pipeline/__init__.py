@@ -284,14 +284,10 @@ class RunAndObserve:
 
     @staticmethod
     def discover_commands(context: Context) -> None:
-        """The delegated task `commands` (`commands-box.json`) on the static graph, before anything of the project runs: the
-        modules with their edges (`modules.ensure_graph`, as `assemble_graph` reads them) and their entry points. A stub
-        until an engine is set for it, and silent as one; a task that fails stops nothing."""
-        from daodan.core import modules
-        from daodan.core.delegated_tasks import commands as command_task
+        """Ask the configured tool for additional commands before dynamic observation."""
+        from daodan.core import script_discovery
         try:
-            modules.ensure_graph(context.manifest)  # `imports`, `calls` and `uses` among the modules: `find_modules` writes none
-            result = command_task.ensure(context.manifest)
+            result = script_discovery.assist(context.manifest)
             for gap in result["gaps"] if result["state"] != "stub" else ():
                 context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
         except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed

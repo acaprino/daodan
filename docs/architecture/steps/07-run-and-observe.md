@@ -36,7 +36,7 @@ Plan every runnable test command and application start declared by the project. 
 
 1. Every run plans alternatives and executes only on opt-in. Each observer plans before its own picked commands run, and the planning itself executes nothing.
    - It calls `plan()` of each observer that has a language with a fresh static graph. When the step runs, a language with a fresh graph and no observer is the gap `no-observer`, and an observer's language with no fresh graph is the gap `no-static-graph`. A run that only plans says neither.
-   - It lists the app starts as they are.
+   - `script_discovery` combines declared starts, source-backed proposals and the configured `commands` task. For Python, an import identified by Stack Analyser and a toolkit call reachable from a directly executable script produce a selectable desktop start. The task can also inspect GUI sources and project documentation for other launchers.
    - After the observers it writes every slot's runnable alternatives into `dynamic-runs/offered.json`, before the Dockerfile stage tests and the app start.
    - Command order (`dynamic.SOURCES`): user, assistant, CI workflow step, project file script, build-tool convention (`dynamic.PRECEDENCE` is its first three: who states a command). A proposal (the assistant's or another author's, grade `proposto`) is offered and never preselected until the person confirms it in the App (`commands.confirm`), which makes it the user's (`confermato`). So the preselected command is the first of user, CI, project, convention. Commands are never guessed.
    - Generic project scripts (`./scripts/check.sh`) run verbatim with recorder hooks injected via environment in supported languages (Python, JS/TS, Go, Rust, C/C++, Java/Kotlin).
@@ -47,11 +47,12 @@ Plan every runnable test command and application start declared by the project. 
 3. Observers use exact recorders rather than sampling: every observer returns exact `{file, line, column, name, role, callees}` sites, never stack samples, which lack call-site coordinates. `dynamic.join` places each observed call onto the snapshot's reference by exact position and saves it via `code_graph.write_observed` with resolver `NAME@VERSION`.
 4. `dynamic/app.py` explores live UIs:
    - Takes each app's `surface` from the start, else from the technologies of its module, else `web`; a module `ui.json` marks as having no interface is not explored.
-   - Active surfaces are `web` (headless Chromium via Playwright, with V8 precise coverage taken by `explore.cjs`) and `webview` (Electron via Playwright's `_electron` pilot on Xvfb; Tauri via `tauri dev --no-watch` + WebKitGTK Web Inspector `webkit.cjs` on Xvfb).
-   - Reads interactive controls from the accessibility tree and presses each once within its limits (`LIMITS` in `explore.cjs`: 25 pages, 300 presses, 900 s, depth 3). Value fields such as text boxes and sliders are not pressed.
+   - The browser-based surfaces are `web` (headless Chromium via Playwright, with V8 precise coverage taken by `explore.cjs`) and `webview` (Electron via Playwright's `_electron` pilot on Xvfb; Tauri via `tauri dev --no-watch` + WebKitGTK Web Inspector `webkit.cjs` on Xvfb).
+   - On the `desktop` surface the Python runner starts the selected command on a private X11 display and checks for a visible window.
+   - For web content, reads interactive controls from the accessibility tree and presses each once within its limits (`LIMITS` in `explore.cjs`: 25 pages, 300 presses, 900 s, depth 3). Value fields such as text boxes and sliders are not pressed.
    - Detects authentication barriers (`login_wall.cjs` → `login_not_passed`).
    - Records which project functions executed (`observed-controls.json`).
-   - Deferred surfaces (`desktop`, `tui`, `android`, `ios`, `windows`, or declared Tauri mobile targets) emit `ui_execution_deferred:<surface>`.
+   - Deferred surfaces (`tui`, `android`, `ios`, `windows`, or declared Tauri mobile targets) emit `ui_execution_deferred:<surface>`.
 5. `execution_cache.py` governs reuse and retry:
    - A run whose tests ran to their end (`ran`, whatever their exit code: a failing test is the code's outcome) is reused on the same key even if it placed zero rows (`execution_cache.finished`).
    - Every other outcome (`timeout`, `killed`, `not_started`, `no_tests`) and a run with a gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`, `approval_required`) is run again on the next analysis where its slot is picked.
