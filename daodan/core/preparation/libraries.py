@@ -1,0 +1,165 @@
+"""The Ubuntu package of each shared library the loader finds by its name (`TABLE`), and the preparation lines that
+install those a module's environment needs and the image lacks.
+
+The table comes from official sources, read again at every build. The first is the Contents index of the Ubuntu
+archive (which package ships which file) for the release and architecture of `preparation.IMAGE`, with its three
+pockets, each checked against the digest its `Release` file gives. The second is the system search path of that image's
+loader (`ld.so --help`). The table keeps the libraries in that path. For each one it keeps the packages of the first
+component, in Ubuntu's order, that ships it; more than one is a choice Daodan does not make. A library package is named
+after its soname (Debian Policy 8.1), so the table holds on arm64 as well. `.github/workflows/libraries.yml` builds it
+every week and brings it to `develop`:
+
+    python -m daodan.core.preparation.libraries --out daodan/data/system-libraries.tsv
+
+In the container, after the restores, `ldd` lists what the shared objects of the project and of its environments need
+and the loader does not find. It is glibc's command, the one Qt's Linux deployment page names. The table names the
+packages of those libraries, and `apt-get` installs them. A library that is in no package, or in more than one, is a
+line of the log; the start then says whether the app needed it. ldd and apt-get take no shape, because they start no
+workers. The runner reports a preparation killed for memory through module_runtime, as for the other steps.
+
+Evaluated and not used:
+- `apt-file`: it reads the same index, but it would download it into every container (about 240 MB a run).
+- `dpkg-shlibdeps`: it knows only the packages already installed.
+- `auditwheel show`: it names what a wheel needs, not the package that ships it.
+- PEP 725 `[external]`: a draft that PySide6 and wxPython do not declare.
+No ready reader of Contents exists in the standard library or in Daodan's dependencies (python-debian has none). Its
+format is two fields per line (Debian's wiki, RepositoryFormat), split below. The `Release` file is RFC 822 text, which
+`email` reads.
+"""
+from __future__ import annotations
+
+import argparse
+import email
+import gzip
+import hashlib
+import io
+import posixpath
+import shlex
+import subprocess
+import sys
+import urllib.request
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+
+TABLE = Path(__file__).resolve().parents[2] / "data" / "system-libraries.tsv"
+POCKETS = ("", "-updates", "-security")
+COMPONENTS = ("main", "restricted", "universe", "multiverse")  # Ubuntu's components, from the one Canonical supports
+NEEDED, PACKAGES = '"${TMPDIR:-/tmp}/daodan-libraries"', '"${TMPDIR:-/tmp}/daodan-packages"'
+# What the image says of itself: its architecture, its release and its loader's search path.
+FACTS = 'dpkg --print-architecture; . /etc/os-release; echo "$VERSION_CODENAME"; ld.so --help'
+
+
+def library(name: str) -> bool:
+    """Whether a file's name is a shared library's: `libfoo.so`, or `libfoo.so.N` with numbers after it."""
+    stem, so, version = name.partition(".so")
+    return bool(stem and so) and (not version or version[0] == "." and all(
+        part.isdigit() for part in version[1:].split(".")))
+
+
+def table(contents: Iterable[str], folders: Iterable[str]) -> list[str]:
+    """The table's rows, from the lines of Contents indexes: each library file in `folders` (the loader's search path,
+    without the leading slash), with the packages of the first component that ships it."""
+    folders = set(folders)
+    owners: dict[str, set[tuple[int, str]]] = {}
+    for line in contents:
+        path, _, located = line.rstrip("\n").rpartition(" ")  # FILE, white space, LOCATION: no space in LOCATION
+        folder, name = posixpath.split(path.rstrip())
+        if folder not in folders or not library(name):
+            continue
+        for qualified in located.split(","):  # [[AREA/]SECTION/]NAME; Ubuntu writes no area for main
+            *area, package = qualified.split("/")
+            component = area[0] if len(area) == 2 else "main"
+            rank = COMPONENTS.index(component) if component in COMPONENTS else len(COMPONENTS)
+            owners.setdefault(name, set()).add((rank, package))
+    rows = []
+    for name in sorted(owners):
+        first = min(rank for rank, _ in owners[name])
+        rows.append(f"{name}\t{' '.join(sorted(package for rank, package in owners[name] if rank == first))}")
+    return rows
+
+
+def search_path(said: str) -> list[str]:
+    """The folders `ld.so --help` lists as the system search path, without the leading slash."""
+    return [line.split()[0].lstrip("/") for line in said.splitlines() if line.strip().endswith("(system search path)")]
+
+
+def digest(release: str, name: str) -> str:
+    """The SHA-256 the `Release` file gives for `name`."""
+    rows = [row.split() for row in (email.message_from_string(release)["SHA256"] or "").splitlines()]
+    found = [row[0] for row in rows if len(row) == 3 and row[2] == name]
+    if len(found) != 1:
+        raise ValueError(f"the Release file gives no SHA-256 for {name}")
+    return found[0]
+
+
+def fetched(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=600) as response:
+        return response.read()
+
+
+def contents(archive: str, suite: str, arch: str) -> Iterable[str]:
+    """The lines of `suite`'s Contents index for `arch`, checked against its `Release` file."""
+    name = f"Contents-{arch}.gz"
+    data = fetched(f"{archive}/dists/{suite}/{name}")
+    if hashlib.sha256(data).hexdigest() != digest(fetched(f"{archive}/dists/{suite}/Release").decode(), name):
+        raise ValueError(f"{suite}/{name} does not match its Release file")
+    with gzip.open(io.BytesIO(data), "rt", encoding="utf-8", errors="replace") as lines:
+        yield from lines
+
+
+def build(image: str, said: str | None = None) -> list[str]:
+    """The table's file for `image`: a header that says its sources, then its rows. `said` is what `FACTS` writes in
+    the image, read with Docker when not given."""
+    if said is None:
+        said = subprocess.run(["docker", "run", "--rm", image, "sh", "-c", FACTS],
+                              capture_output=True, text=True, check=True, timeout=600).stdout
+    arch, release, loader = said.split("\n", 2)
+    folders = search_path(loader)
+    if not folders:
+        raise ValueError(f"the loader of {image} lists no system search path")
+    archive = "https://archive.ubuntu.com/ubuntu" if arch in ("amd64", "i386") else "https://ports.ubuntu.com/ubuntu-ports"
+    suites = [f"{release}{pocket}" for pocket in POCKETS]
+    rows = table((line for suite in suites for line in contents(archive, suite, arch)), folders)
+    return [
+        "# Each shared library the loader finds by its name, a tab, the Ubuntu packages that ship it: those of the first",
+        f"# component of {', '.join(COMPONENTS)} that has it (more than one is a choice Daodan does not make).",
+        f"# Sources: Contents-{arch}.gz of {', '.join(suites)} ({archive});",
+        f"# the system search path of the loader of {image.split('@')[0]}: {' '.join('/' + folder for folder in folders)}.",
+        "# Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.",
+        *rows,
+    ]
+
+
+def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
+    """Preparation lines that install the libraries the shared objects under `folders` need and the loader does not
+    find: `ldd` names them, the table at `at` gives their packages, `install` (an `apt-get install` command) installs
+    them. A library in no package or in more than one is a `DAODAN-LIBRARIES` line of the log."""
+    where = " ".join(shlex.quote(folder) for folder in folders)
+    return [
+        # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields)
+        f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\) -exec ldd {{}} + 2>/dev/null"
+        f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
+        "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
+        " if (split($2, p, \" \") == 1) print $2;"
+        " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
+        " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package\" > \"/dev/stderr\" }'"
+        f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
+        f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
+        f" && {install} $(cat {PACKAGES}) ; }} >&2"
+        " || echo 'DAODAN-MISSING libraries@ubuntu the system libraries the environment needs did not install"
+        " (prepare.log)' >&2",
+    ]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--out", type=Path, default=TABLE)
+    args = parser.parse_args(argv)
+    from daodan.core.preparation import IMAGE  # here: the package imports this module
+
+    args.out.write_text("\n".join(build(IMAGE)) + "\n", encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

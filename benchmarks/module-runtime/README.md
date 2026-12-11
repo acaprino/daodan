@@ -64,10 +64,26 @@ Risultato (corse `48807078262` a `834a60a8` e `48810429330` a `90861107`, con la
 | Progetto | Esito | Causa |
 |---|---|---|
 | `ctk-theme-builder` | pronta, finestra «CTk Theme Builder»; `pytest` passa | Il modello conferma lo script dichiarato su `desktop`. Sulla superficie `web` (corsa `48808952550`) `python3-tk` non c'è e i test finiscono con `No module named 'tkinter'`: l'ambiente di Poetry usa l'interprete di sistema. |
-| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello non dà l'avvio, o lo dà con una citazione che il controllo scarta: nessun avvio. |
+| `fluent-m3u8` | libreria di sistema mancante | `ImportError: libdbus-1.so.3` all'import di `PySide6.QtGui` (corsa `48807078262`). Nelle altre due corse il modello dà l'avvio e il controllo delle citazioni lo scarta: in `has` c'è un'etichetta (`starts[0] (desktop)`, `line`), non il testo della riga (`delegated_tasks/commands.py`, «does not hold»). |
 | `pyfa` | altra causa, del progetto | `uv` sceglie Python 3.14, per cui wxPython 4.3.1 non ha un pacchetto pronto: la sua build dal sorgente fallisce (`restore_failed`). |
 
 Per la regola: `libdbus-1` manca a un solo progetto e resta una lacuna con la causa (la dice `app_not_started`), finché un secondo progetto Qt non la mostra. Una sola app è pronta, con la sua finestra: la conferma della finestra non entra. La lista resta: `python3-tk` è confermato da `ctk-theme-builder`; le librerie di Qt non sono state raggiunte, perché `fluent-m3u8` si ferma prima.
+
+## Le librerie di sistema
+
+Parametro: le librerie di sistema di un avvio desktop. Prima: una lista per famiglia scritta a mano (`DESKTOP["python"]`, con le librerie del plugin `xcb` di Qt), senza alcun controllo dopo i restore. A `fluent-m3u8` mancava `libdbus-1.so.3`, che `libQt6DBus` chiede e la lista non aveva (corsa `48807078262`). Da provare: la scansione di `daodan/core/preparation/libraries.py`. Dopo i restore, `ldd` dice che cosa chiedono gli oggetti condivisi del progetto e degli ambienti Python e il loader non trova. La tabella `daodan/data/system-libraries.tsv` ne dà i pacchetti, e `apt-get` li installa. La tabella viene dagli indici `Contents` dell'archivio Ubuntu (`noble`, `-updates`, `-security`) e dal loader dell'immagine di Daodan; `.github/workflows/libraries.yml` la ricostruisce ogni settimana. `DESKTOP["python"]` tiene solo Tk e il nome `python`, che nessun oggetto dell'ambiente chiede.
+
+Letto prima della misura, senza container: per le librerie esterne che PySide6 6.6.2 completo (Essentials e Addons) dichiara, la tabella dà un solo pacchetto per ciascuna, 68 in tutto, fra cui `libdbus-1-3`. `libmimerapi.so` non è in nessun pacchetto; le ICU 56 sono nella wheel e il loader le trova lì.
+
+Regola, scritta prima della misura, sui quattro progetti desktop Python del catalogo (`fluent-m3u8`, `normcap`, `pyfa`, `ctk-theme-builder`), con la scoperta:
+
+- La scansione resta se si verificano tre condizioni: nessun progetto si ferma più su una libreria che la tabella conosce; `ctk-theme-builder` resta pronta con la sua finestra; la preparazione di nessun progetto dura più di tre minuti oltre quella delle corse `48807078262` e `48810429330`.
+- Una libreria che manca e che la tabella non conosce, o per cui ne conosce più di un pacchetto, resta una lacuna con la causa (la riga `DAODAN-LIBRARIES` del log), finché due progetti non la mostrano.
+- Se la scansione non resta, si toglie e torna la lista, con la regola della sezione precedente.
+
+La scoperta scarta l'avvio di `fluent-m3u8` in due corse su tre (sezione precedente): conta la corsa in cui l'avvio parte.
+
+Risultato: da misurare.
 
 ## Esecuzione
 

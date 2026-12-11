@@ -838,7 +838,8 @@ def explore(
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, javascript.RECORDER, python_tests.RECORDER):
+                 *DRIVERS, runner.WINDOW_PROBE, javascript.RECORDER, python_tests.RECORDER,
+                 runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
     if planned["beside"].get("user_vars"):

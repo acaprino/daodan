@@ -1,0 +1,133 @@
+"""The system libraries of a desktop start: the table of Ubuntu's packages built from the official indexes, and the
+preparation lines that install what the environment's shared objects need and the loader does not find."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import subprocess
+
+from daodan.core import preparation
+from daodan.core.dynamic import runner
+from daodan.core.preparation import display, libraries
+
+CONTENTS = """\
+usr/lib/x86_64-linux-gnu/libdbus-1.so.3                     libs/libdbus-1-3
+usr/lib/x86_64-linux-gnu/libasound.so.2                     libs/libasound2t64,universe/libs/liboss4-salsa-asound2
+usr/lib/x86_64-linux-gnu/libtwice.so.1                      universe/libs/libtwice1,universe/libs/libtwice1-alt
+lib/x86_64-linux-gnu/libz.so.1                              libs/zlib1g
+usr/lib/x86_64-linux-gnu/libz.so                            libdevel/zlib1g-dev
+usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-16.1.so  libs/libpulse0
+usr/lib/x86_64-linux-gnu/.libkcapi.so.1.hmac                libs/libkcapi1
+usr/share/doc/libdbus-1-3/copyright                         doc/libdbus-1-3
+usr/lib/x86_64-linux-gnu/libdbus-1.so.3                     libs/libdbus-1-3
+"""
+LOADER = """\
+Shared library search path:
+  (libraries located via /etc/ld.so.cache)
+  /lib/x86_64-linux-gnu (system search path)
+  /usr/lib/x86_64-linux-gnu (system search path)
+  /lib (system search path)
+  /usr/lib (system search path)
+
+Subdirectories of glibc-hwcaps directories, in priority order:
+  x86-64-v3 (supported, searched)
+"""
+TABLE = """\
+# a header line
+libasound.so.2\tlibasound2t64
+libdbus-1.so.3\tlibdbus-1-3
+libtwice.so.1\tlibtwice1 libtwice1-alt
+"""
+# What glibc's ldd writes for an object with libraries the loader does not find.
+LDD = """\
+#!/bin/sh
+for f in "$@"; do
+  printf '%s:\\n\\tlibdbus-1.so.3 => not found\\n\\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x7f)\\n' "$f"
+  printf '\\tlibtwice.so.1 => not found\\n\\tlibmimerapi.so => not found\\n'
+done
+"""
+DESKTOP = {"root": ".", "surface": "desktop", "family": "python", "runner": "python", "argv": ["python", "main.py"]}
+
+
+def test_the_table_keeps_the_loader_s_folders_and_the_packages_of_the_first_component():
+    folders = libraries.search_path(LOADER)
+    assert folders == ["lib/x86_64-linux-gnu", "usr/lib/x86_64-linux-gnu", "lib", "usr/lib"]
+    assert libraries.table(CONTENTS.splitlines(keepends=True), folders) == [
+        "libasound.so.2\tlibasound2t64",  # main before universe
+        "libdbus-1.so.3\tlibdbus-1-3",  # once, though two pockets ship it
+        "libtwice.so.1\tlibtwice1 libtwice1-alt",  # two in the same component: no choice made
+        "libz.so\tzlib1g-dev",
+        "libz.so.1\tzlib1g",
+    ]
+
+
+def test_the_release_file_gives_the_digest_of_each_index():
+    release = ("Origin: Ubuntu\nSuite: noble\nSHA256:\n"
+               " 0a1b 51301092 Contents-amd64.gz\n 2c3d 40000000 Contents-arm64.gz\n")
+    assert libraries.digest(release, "Contents-amd64.gz") == "0a1b"
+    try:
+        libraries.digest(release, "Contents-i386.gz")
+    except ValueError as said:
+        assert "Contents-i386.gz" in str(said)
+    else:
+        raise AssertionError("a file the Release does not list has no digest")
+
+
+def scan(tmp_path: Path, install: str) -> subprocess.CompletedProcess:
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "ldd").write_text(LDD, encoding="utf-8")
+    (tmp_path / "bin" / "ldd").chmod(0o755)
+    (tmp_path / "env" / "pkg").mkdir(parents=True)
+    (tmp_path / "env" / "pkg" / "core.abi3.so").write_bytes(b"\x7fELF")
+    (tmp_path / "table.tsv").write_text(TABLE, encoding="utf-8")
+    script = "\n".join(libraries.lines([str(tmp_path / "env")], install, str(tmp_path / "table.tsv")))
+    environment = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "TMPDIR": str(tmp_path)}
+    return subprocess.run(["sh", "-c", script], capture_output=True, text=True, env=environment, timeout=60)
+
+
+def test_a_library_the_loader_does_not_find_is_installed_by_its_package(tmp_path):
+    said = scan(tmp_path, "echo INSTALLED").stderr
+    assert "DAODAN-LIBRARIES install libdbus-1-3" in said and "INSTALLED libdbus-1-3\n" in said
+    assert "DAODAN-LIBRARIES libtwice.so.1 is in more than one package: libtwice1 libtwice1-alt" in said
+    assert "DAODAN-LIBRARIES libmimerapi.so is in no package" in said
+    assert "DAODAN-MISSING" not in said and preparation.missing(said) == []
+
+
+def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
+    [gap] = preparation.missing(scan(tmp_path, "false").stderr)
+    assert (gap["kind"], gap["tool"], gap["version"]) == ("toolchain_unavailable", "libraries", "ubuntu")
+    assert "did not install" in gap["detail"]
+
+
+def test_a_desktop_start_scans_its_environment_after_the_restores_and_gets_the_table():
+    planned = display.plan(Path("."), {"apps": [DESKTOP]})
+    assert planned["inputs"] == {libraries.TABLE.name: libraries.TABLE}
+    lines = display.after_prepare([DESKTOP])
+    assert "python3-tk" in lines[0] and "libxcb" not in lines[0]  # Qt's libraries come from the scan, not a list
+    scan, lookup, install = lines[1:]
+    assert scan.startswith(f"find /work {preparation.VENVS} {preparation.HOME} ") and "-exec ldd {} +" in scan
+    assert f" {preparation.IN}/{libraries.TABLE.name} " in lookup
+    assert "-q install -y --no-install-recommends $(cat" in install
+
+
+def test_a_pilot_has_no_scan_and_no_table():
+    electron = {"root": ".", "pilot": "electron"}
+    assert "inputs" not in display.plan(Path("."), {"apps": [electron]})
+    assert not any("ldd" in line for line in display.after_prepare([electron]))
+
+
+def test_the_runner_gives_a_specialist_s_inputs_to_the_container(tmp_path):
+    assert runner.restored(tmp_path, {"apps": [DESKTOP], "toolchains": []})["inputs"] == {
+        libraries.TABLE.name: libraries.TABLE}
+
+
+def test_the_committed_table_says_its_sources_and_names_qt_s_libraries():
+    text = libraries.TABLE.read_text(encoding="utf-8")
+    header = [line for line in text.splitlines() if line.startswith("#")]
+    rows = [line.split("\t") for line in text.splitlines() if not line.startswith("#")]
+    assert any("Contents-amd64.gz" in line for line in header) and any(preparation.IMAGE.split("@")[0] in line
+                                                                       for line in header)
+    assert all(len(row) == 2 and row[1] for row in rows)
+    assert [row[0] for row in rows] == sorted({row[0] for row in rows})
+    packages = dict(rows)
+    assert packages["libdbus-1.so.3"] == "libdbus-1-3" and packages["libxcb-cursor.so.0"] == "libxcb-cursor0"
