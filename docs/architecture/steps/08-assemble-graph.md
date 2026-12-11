@@ -1,7 +1,7 @@
 # Step 08 · `assemble_graph` — Graph assembly
 
 > **Pipeline position:** Step 8 (`assemble_graph`, final step inside `pipeline.STEPS`; followed by post-pipeline `.daodan` persistence and views)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 

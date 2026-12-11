@@ -1,7 +1,7 @@
 # Step 05 · `find_entry_points` — Entry points
 
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 

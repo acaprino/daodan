@@ -1,6 +1,6 @@
 # Daodan analysis architecture: technical index
 
-> Step-by-step walkthrough: [How Daodan Works](../how-daodan-works.md).  
+> Step-by-step walkthrough: [How Daodan Works](../overview/how-daodan-works.md).  
 > Reference guide (Italian — modules, their properties and classification, entry points, flows): [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md).  
 > The `.daodan` project file format (Italian — metadata and contents, with examples): [`docs/formato-daodan.md`](../formato-daodan.md).  
 > Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  

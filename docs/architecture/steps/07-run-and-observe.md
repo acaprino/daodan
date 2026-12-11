@@ -1,7 +1,7 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-8--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
 
 ## Responsibility
 

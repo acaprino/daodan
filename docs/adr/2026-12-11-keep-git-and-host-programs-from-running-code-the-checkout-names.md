@@ -42,7 +42,7 @@ forbids. On 2026-12-09 the same rule was extended to the model engines' CLIs ([A
 ## Evidence
 
 - [Step 01 · `list_files`](../architecture/steps/01-list-files.md), «Mechanics»
-- [`docs/known-limits.md`](../known-limits.md), «Chiusi perché toccavano il confine host»
+- [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits)
 - [`tests/test_codebase_map_file_formats.py`](../../tests/test_codebase_map_file_formats.py) (a `.git/config` with
   `core.fsmonitor`, a filter and `core.hooksPath` that would leave a mark),
   [`tests/test_codebase_map_host_programs.py`](../../tests/test_codebase_map_host_programs.py) (planted binaries)

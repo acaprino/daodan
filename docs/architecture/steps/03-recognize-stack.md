@@ -1,7 +1,7 @@
 # Step 03 · `recognize_stack` — Stack recognition
 
 > **Pipeline position:** Step 3 (`recognize_stack`, first step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-3-of-8--recognize_stack-detect-build-tools-frameworks-and-services) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -26,19 +26,20 @@ Identify every framework, library, build tool, toolchain, and external service e
 | [`daodan/core/stack_analyser.py`](../../../daodan/core/stack_analyser.py) | Manages the pinned `acaprino/stack-analyzer-daodan` release (`VERSION`, `URL`, `SHA256`), first-use download/verification into Daodan's shared folder, isolated invocation on Daodan's Node (`cli`, `node`, `run`, `catalogue`) | In `daodan/core/` |
 | [`daodan/core/registry_hosts.py`](../../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON/YAML values (PyYAML composition; the `LOCKFILES` names are skipped) against the registry's `hosts` (`check_hosts`); `stack_recognition.run` records them as `mentioned` signs | In `daodan/core/` |
 | [`daodan/core/service_registry.py`](../../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
-| [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue, the CNCF Landscape (entries and sites), Simple Icons (marks), Rune Brands (sites and marks) and `registry-additions.json`, computes `support` (`full` / `partial` / `none`) and holds `READERS` | In `daodan/core/` |
+| [`daodan/core/registry_build.py`](../../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue, the CNCF Landscape (entries and sites), Simple Icons (marks), Rune Brands (sites and marks) and `registry-additions.json`, computes `support` (`full` / `partial` / `none`) and holds `READERS`; `check` refuses signs in an entry or an addition, since the rules are the fork's | In `daodan/core/` |
 | [`daodan/core/technologies.py`](../../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run in Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
 | `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface` (including `tui`, only on the entries that decide it), computed `support`, the origin `from` and, where a rule has them, the `hosts` that `registry_hosts` matches | Data catalog |
 
 ## Mechanics
 
-### The expanded `stack-analyser` fork
+### The `stack-analyser` fork
 
-Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries. All technology recognition is delegated to [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's `stack-analyser` expanded with Daodan's additional rules, build-tool coverage, and perimeter controls:
+Only [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) recognizes frameworks, libraries, build tools and services, in the fast scan (`fast_scan`: no container commands) and the full scan alike; `registry_hosts` adds only `mentioned` signs ([Recognize technologies only with the pinned stack-analyser fork](../../adr/2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md), [Recognize the stack first, from the inventory alone](../../adr/2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)). It is a fork of Specfy's open-source `stack-analyser` with Daodan's additional rules; what it adds to the upstream tool is registered in [`docs/upstream-gaps.md`](../../upstream-gaps.md).
 
-- Daodan pins the fork release `stack_analyser.VERSION` and verifies its SHA-256 (`stack_analyser.SHA256`) on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
+- Daodan pins the fork release `stack_analyser.VERSION` and verifies its SHA-256 (`stack_analyser.SHA256`) on first download into `engines/stack-analyser/<VERSION>/` of Daodan's shared folder (`engine_tools.shared_engine_dir`: `DAODAN_SHARED_DIR`, or `Daodan` in the per-user cache folder, `daodan` outside Windows).
 - `package/dist/cli.mjs` runs on Daodan's pinned Node (`runtime.NODE_VERSION = "v22.23.4"`, verified against the SHA-256 digests pinned in `runtime.NODE_SHA256` and requiring ≥ 1 GiB free disk) inside a temporary working directory outside every project, with the caller's `NODE_*` environment variables stripped so `NODE_OPTIONS` or `NODE_PATH` cannot inject code (Daodan sets only its own cache variables).
-- The fork reads a private temporary copy of inventoried files whose bytes match the recorded hashes. The copy has a 512 MiB input budget. Missing hashes and changed or oversized inputs surface as gaps.
+- What the fork skips reaches it as `perimeter.json`, passed with `--perimeter` (`stack_recognition.perimeter`). `skipDirs` names the folders that hold no inventoried file, which the fork skips by name at every depth; such a folder that shares its name with a folder holding inventoried files goes by path to `ignore` instead, as do every link and every path the inventory header's `excluded` names. An `ignore` entry the fork would refuse (a drive letter or a `..` segment) is left out and recorded as `perimeter_entry_left_out`: the fork enters that path, and the evidence outside the inventory is dropped afterwards.
+- The fork reads a private temporary copy of the inventoried files, each checked against its inventory hash. A file that cannot be staged (no hash, bytes changed since the inventory, unreadable, over `source_files.MAX_FILE_BYTES`, or past the copy's 512 MiB budget, `MAX_STACK_COPY_BYTES`) stops the whole fork run: the record gets `checker_failed` and `tools: null`, and the host-mention check still runs.
 
 ### Evidence model (signs)
 
@@ -52,6 +53,8 @@ Every recognized item carries structured provenance:
 | `strength` | `declared` (real evidence) or `mentioned` (`env`/`host` hints, kept in `mentioned` and never promoted to module `technologies` or graph nodes) |
 | `source` | `stack-analyser` or `registry_hosts` |
 | `scan` | Only in `technologies.json`, added by `technologies.merge`: the pre-map `inputs_digest` of the scan that produced the sign; a sign kept from an earlier scan, because its source did not run, keeps its own, and `signs_kept` lists those `scans` |
+
+For example, a Maven module whose `pom.xml` declares `org.springframework.boot:spring-boot-starter-web` gives the entry `spring-boot` a `declared` sign at that file and line, and Step 4 attributes Spring Boot to that module only; the same artifact under another group gives no `spring-boot` sign.
 
 ## Explicit gaps and edge cases
 

@@ -1,7 +1,7 @@
 # Step 06 · `link_calls` — Call resolution
 
 > **Pipeline position:** Step 6 (`link_calls`, fourth step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-8--link_calls-resolve-call-targets-with-compilers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 

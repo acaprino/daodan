@@ -1,7 +1,7 @@
 # Step 04 · `find_modules` — Module discovery
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-8--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
 
 ## Responsibility
 

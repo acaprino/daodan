@@ -47,8 +47,6 @@ and [Known secret holes](../architecture/services/secrets-and-masking.md#known-s
 
 ## Evidence
 
-- [`docs/known-limits.md`](../known-limits.md): «Regola di confine», «Casi conosciuti accettati», «Chiusi perché
-  toccavano il confine host»
 - [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits)
 - [`tests/test_codebase_map_host_programs.py`](../../tests/test_codebase_map_host_programs.py)
 

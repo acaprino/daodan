@@ -1,0 +1,199 @@
+# Getting started
+
+This page installs Daodan and makes a first map. It covers the requirements, the platforms, the install for each
+surface, where the results are stored and how to turn on a model. What Daodan is: [What is Daodan](what-is-daodan.md).
+
+## Requirements
+
+| For | You need |
+|---|---|
+| The Windows window | Windows x64, WSL 2 (see [Platforms](#platforms)) and Git on the `PATH`. The zip carries its own Python. |
+| The Python package, on any system | Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and Git on the `PATH` |
+| Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, the stack-analyser fork, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
+| Call resolution (step 6) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
+
+The App clones with Git. For a local folder, Daodan asks Git what the project ignores, with the repository's hooks
+turned off.
+
+## Platforms
+
+Steps 1–3 and 8 read files on the host and run everywhere. The container side of steps 4–7 (build tools, route
+scanners, indexers, tests and the app) needs Daodan's own container engine, Kiri
+([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)). Daodan never uses your Docker or
+Podman.
+
+| Platform | Container |
+|---|---|
+| Windows x64 | Yes, in a WSL 2 distribution of Daodan's own, `daodan-kiri`, which Daodan installs on first use. Enable WSL 2 once, as administrator: `wsl --install --no-distribution`, then restart Windows. The engine needs at least 1 GiB free on the drive of the shared folder. |
+| Linux, with Daodan running as root | Yes, in namespaces of Daodan's own, if the kernel and system meet [these conditions](../architecture/services/container-and-egress.md#platforms-without-a-container). Run Daodan from a root shell, not with `sudo -E`: a user's `XDG_CACHE_HOME` kept by `sudo -E` makes the engine's folder fail the ownership check. |
+| Linux, not as root | No |
+| macOS | No |
+
+Where there is no container, each container step ends in a gap that states the cause and the remedy, and the rest of
+the analysis still runs. On Linux, "running as root" applies to the process that starts the analysis: the App, the MCP
+server or `daodan snapshot write`.
+
+## Install
+
+### Windows window
+
+1. Download `Daodan-<version>-windows-x64.zip` from the repository's
+   [GitHub Releases](https://github.com/acaprino/daodan/releases).
+2. Unzip it anywhere. The folder `Daodan/` holds `Daodan.exe`, `runtime/` (a private Python 3.13 with Daodan
+   installed) and `tools/` (the Mukade and Vago command-line tools, which reach models).
+3. Run `Daodan.exe`. It starts the App's server from `runtime/`, hidden, and shows the App in its window, which uses the
+   system's WebView2. Only one copy runs at a time.
+
+Closing the window stops the server. An analysis already started goes on to its end. The server's log is
+`%APPDATA%\dev.daodan.desktop\server.log`.
+
+### Python package
+
+```text
+uv tool install git+https://github.com/acaprino/daodan
+```
+
+This installs the `daodan` command (`pyproject.toml`, `[project.scripts]`). The wheel of a release,
+`daodan-<version>-py3-none-any.whl`, installs the same way: `uv tool install <file>`. If the shell does not find
+`daodan`, `uv tool update-shell` adds uv's tool folder to the `PATH`.
+
+| Command | What it starts |
+|---|---|
+| `daodan app [--work DIR] [--port N]` | The App, a local server on `127.0.0.1` |
+| `daodan mcp --project DIR` | The MCP server over stdio, bound to one folder |
+| `daodan mcp --hook` | The refresh after an edit, as the Codebase Map plugin's hook runs it |
+| `daodan snapshot …` | The analysis from the command line |
+| `daodan formats`, `secrets`, `ui`, `delegate` | One standalone module |
+
+[Surfaces](surfaces.md) describes each one. The package carries no Mukade or Vago: install them only to use a model
+([Turn on a model](#turn-on-a-model)).
+
+### Claude Code plugins
+
+Install the Python package first, then:
+
+```text
+claude plugin marketplace add acaprino/daodan
+claude plugin install codebase-map@daodan
+claude plugin install senior-review@daodan
+```
+
+The plugins hold no Daodan code. They call the installed `daodan` command, which must be on the `PATH` that Claude
+Code sees:
+
+- `codebase-map` declares the MCP server `codebase-map`, started as `daodan mcp --project ${CLAUDE_PROJECT_DIR}`, and
+  a PostToolUse hook, `daodan mcp --hook`, that refreshes the map after Edit, Write, NotebookEdit and Bash.
+- `senior-review` needs `codebase-map`. Its PreToolUse hook, `daodan review_guard --hook`, acts only during a review:
+  it blocks reading files in which Secretlint finds secrets, and writing outside the review's folders.
+
+From a clone, pass its folder to `uv tool install` and to `claude plugin marketplace add`. Another MCP client starts
+the same server as a stdio command: `daodan mcp --project <folder>`.
+
+## Your first map
+
+### In the App
+
+1. Run `Daodan.exe`. Or run `daodan app` and open the address it prints, `http://127.0.0.1:<port>/app/?token=…`, in a
+   browser. The interface is in Italian.
+2. Enter the address of a public GitHub repository, `https://github.com/<owner>/<name>`, and choose a branch. The App
+   offers `main` first, then `master`, then the repository's default. It takes no login.
+3. The App clones that branch (one commit, no submodules) and runs the eight steps. One repository and branch is
+   active at a time.
+4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
+   the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
+   ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
+   starts it could run. To run them in the container, pick them and start the analysis again: it reuses the fresh
+   steps and runs what you picked
+   ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+
+The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
+commands in that file apply only after you confirm them.
+
+### With Claude Code
+
+1. Open Claude Code in the project's folder.
+2. Ask the map skill to analyze the project, for example `/codebase-map:map analyze this project`. Its agents create a
+   run through the MCP server (`codebase_map_create_run`), write the analysis and publish the run.
+3. From then on, the agent queries the map with the `codebase_map_*` tools. The hook refreshes it after each edit.
+4. To review a change, a pull request or a document on that map, ask Claude Code for a review: the `senior-review`
+   plugin runs it.
+
+Under MCP and the command line, no one answers network requests. A host outside the open list is refused, and the step
+records the gap `approval_required` with the host. Tests and apps run only when the agent asks for them
+(`run_commands="preselected"`), and the tool tells the agent to ask you first.
+
+### From the command line
+
+```text
+daodan snapshot scope PROJECT
+daodan snapshot write PROJECT --out OUT/manifest.sqlite
+daodan snapshot plan OUT/manifest.sqlite
+```
+
+- `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
+- `write` runs steps 1–5 and returns. Steps 6–8 go on in a background process. `--no-engine` skips them.
+  `--run-commands preselected` also runs, in the container, the test and start command preselected for each folder.
+- `plan` prints the plan as JSON: the eight steps with their state, the actions and the gaps.
+
+Choose an `OUT` folder outside the project. Where each record of `OUT` comes from is in
+[How Daodan works](how-daodan-works.md#how-an-analysis-is-started-and-where-its-results-live).
+
+## Where results live
+
+| Surface | Where |
+|---|---|
+| The App and the window | The work folder, by default `.daodan/app` in your home folder (`daodan app --work DIR` names another). Under it, `repositories/<owner>/<name>/` holds one folder per commit, with the checkout in `source/` and the analysis beside it in `.daodan/map/runs/app-<commit>/`. The same folder holds `project.daodan`, the project file that keeps the graph, your edits, network answers and commands for every commit ([ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)). The engine setting is `settings.sqlite` in the work folder. |
+| The MCP server and the hook | `.daodan/map/runs/<run-id>/` in the project folder (`--store` names another folder that starts with a dot). Daodan writes a `.gitignore` there so that Git does not track it, and refuses a store the project's repository tracks. |
+| The command line | Beside the `--out` file. |
+| Shared by every project | The shared folder: `%LOCALAPPDATA%\Daodan` on Windows, `$XDG_CACHE_HOME/daodan` (by default `~/.cache/daodan`) elsewhere. `DAODAN_SHARED_DIR` names another, as an absolute path. It holds the pinned tools, the container engine and, on Windows, its WSL distribution. |
+
+Each record of a run sits beside its snapshot, `snapshot/manifest.sqlite`, with the event journal
+`pipeline-events.jsonl`. The data model is in the [glossary](../concepts/glossary.md).
+
+## Turn on a model
+
+Models are off by default. With no engine configured, Daodan sends no text to any model. UI detection in step 4 writes a
+stub `ui.json` with the gap `ui_model_unavailable`, and the `commands` task in step 7 writes a stub
+`commands-box.json`. The rest of the analysis is the same
+([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+
+Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
+machine ([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). The Windows zip
+carries both in `tools/`. With the Python package, install them from their releases (`acaprino/mukade`,
+`acaprino/vago`) on an absolute `PATH` entry, or name each one with an absolute path in `DAODAN_MUKADE` and
+`DAODAN_VAGO`.
+
+An engine is one of these:
+
+- `remote`: an HTTP API, with the protocol `openai-chat`, `openai-responses` or `anthropic`. This includes local
+  servers such as Ollama, vLLM and `llama-server`.
+- a local harness: `claude_code`, `codex`, `opencode`, `pi`, `hermes`, `deepseek_harness` or `antigravity`.
+
+Three settings turn models on, each for its own work:
+
+| Work | Setting | Kept |
+|---|---|---|
+| The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
+| The `commands` task of step 7, which checks and proposes test and start commands | `DAODAN_TASK_COMMANDS`, or `DAODAN_TASK` for every delegated task | The environment of the process that starts the analysis |
+| UI detection in step 4 (`ui.json`) | `DAODAN_UI_ENGINE` | The same |
+
+The two variables hold a JSON object. The key is never in it: `api_key_env` names the variable that holds the key.
+
+```text
+DAODAN_TASK_COMMANDS='{"engine": "remote", "base_url": "https://api.openai.com/v1", "model": "<model>", "api_key_env": "OPENAI_API_KEY"}'
+DAODAN_UI_ENGINE='{"engine": "claude_code"}'
+```
+
+A command a model proposes is stored as `proposto` (proposed). It runs only after you confirm it in the App. Turning a
+model on sends project text to it, with secrets masked by Secretlint
+([Safety model](safety-model.md)). Every place a model enters, and the other settings of UI detection, are in
+[AI touchpoints](../architecture/services/ai-touchpoints.md). The delegated tasks are described in
+[`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md), in Italian.
+
+## Where to go next
+
+1. [Surfaces](surfaces.md): the window, the App, the MCP server and plugins, and the command line.
+2. [How Daodan works](how-daodan-works.md): one analysis, step by step.
+3. [Safety model](safety-model.md): what runs where, the network and the secrets.
+4. The [glossary](../concepts/glossary.md), then the [architecture index](../architecture/README.md).

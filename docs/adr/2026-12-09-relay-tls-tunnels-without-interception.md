@@ -33,7 +33,6 @@ instead: no host file enters the container, tracked `.env` values become placeho
 
 ## Evidence
 
-- [`docs/known-limits.md`](../known-limits.md), «Casi conosciuti accettati»
 - [Isolation gaps and limits](../architecture/services/container-and-egress.md#isolation-gaps-and-limits)
 
 ## Related

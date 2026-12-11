@@ -1,7 +1,7 @@
 # Cross-cutting · Pipeline orchestration, planner and router
 
 > **Role:** Composes the downstream adapter subgraph from Steps 1–3 discoveries and orchestrates `pipeline.STEPS` with one shared plan across App, MCP, and CLI.  
-> **Contract:** [`architettura.md`](../../specs/architettura.md#il-piano-completo-nei-vincoli-incrementale-nelle-azioni) · **Guide:** [How Daodan Works](../../how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Contract:** [`architettura.md`](../../specs/architettura.md#il-piano-completo-nei-vincoli-incrementale-nelle-azioni) · **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
