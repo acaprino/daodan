@@ -26,6 +26,21 @@ Risultato (corsa `48664368662`, `b1a7cc44`, senza `memory_gb`: nella VM da 16 GB
 
 La causa della build, letta dal suo log della stessa corsa: «Generating static pages using 19 workers», con il pin a quattro CPU attivo. I moduli girano uno alla volta e il driver chiude ogni app prima della successiva (`app.cjs`, `stopApp`): non sono processi rimasti accesi. Next.js 16.4.6, quello del progetto, conta le CPU con `os.cpus()`, che legge quelle della macchina e non l'affinità (`dist/server/config-shared.js` del pacchetto pubblicato); dalla 16.5.0 usa `os.availableParallelism()`, che la rispetta. Un container non nasconde a `os.cpus()` le CPU della macchina, e Node non ha un parametro che lo faccia. Lo script scrive le CPU date al passo e quelle della macchina (`DAODAN-CPUS`, da `nproc` e `nproc --all`) e `memory_limit_reached` le dice entrambe quando la macchina ne mostra di più. La causa dei due avvii non è nota: i loro log finiscono a «Watching source files...».
 
+## Che cosa vede ogni strumento
+
+Misurato nel Kiri reale (corsa `48741325750`, `6f5b48bb`), in un passo con il pin a quattro CPU su una macchina che ne mostra venti:
+
+| Chi conta | Vede |
+| --- | --- |
+| `nproc` | 4 |
+| Python, `os.sched_getaffinity` | 4 |
+| Node, `os.availableParallelism()` | 4 |
+| `nproc --all` | 20 |
+| Python, `os.cpu_count()` | 20 |
+| Node, `os.cpus().length` | 20 |
+
+Non misurati nel container: JVM, .NET, Go e Rust, che per la loro documentazione contano l'affinità. Chi tocca il loro esperto li misura qui (AGENTS.md «Regole per versione degli esperti»).
+
 ## La regola per versione di Next.js
 
 Parametro: i processi della build di Next.js prima della 16.5.0, che li conta con `os.cpus()`. Prima: quelli della macchina meno uno (19 nella VM della misura). Da provare: la regola per versione dell'esperto Node (`VERSION_RULES` in `daodan/core/preparation/node.py`, AGENTS.md «Regole per versione degli esperti»), che per un modulo con `next` in quell'intervallo imposta `CIRCLE_NODE_TOTAL` alle CPU date al passo più una: la variabile che `dist/server/config-shared.js` legge prima di `os.cpus()`, togliendone una.

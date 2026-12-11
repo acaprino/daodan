@@ -6,6 +6,9 @@ A technology module registered in `TECHNOLOGIES` owns how that technology is con
 - `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
 - `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
   per-module verification predicates, and offline runtime flags.
+- `VERSION_RULES` and what `module_lines(one)` sets from them: how the tool is sized in the container where a range of
+  its versions counts the machine's CPUs or memory and not those the step is given (AGENTS.md «Regole per versione
+  degli esperti»; the register is `docs/upstream-gaps.md`).
 """
 from __future__ import annotations
 

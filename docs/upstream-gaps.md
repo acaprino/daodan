@@ -22,6 +22,8 @@ Una riga per ogni differenza fra lo strumento ufficiale e quello che Daodan usa.
 
 ## Regole per versione: come si mantengono
 
+Quando nasce un esperto o un launcher, o cambia lo strumento che lancia, prima di tutto si misura nel Kiri reale che cosa lo strumento vede: le CPU date al passo o quelle della macchina, la memoria del container o quella della macchina. La prova per Python e Node è `test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set` (`tests/test_codebase_map_dynamic_app.py`), e i numeri stanno in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md) («Che cosa vede ogni strumento»). Il risultato si scrive nel file dell'esperto; uno strumento che conta la macchina riceve il suo parametro con una regola per versione, o una riga del registro come buco.
+
 Una regola per versione di un esperto (`VERSION_RULES` nello specialista, AGENTS.md «Regole per versione degli esperti») ha una riga nel registro sopra. Quando esce un rilascio dello strumento, e comunque una volta al mese:
 
 1. Si leggono le note del rilascio e, nel pacchetto pubblicato, il file che la riga nomina: il comportamento è quello della riga o è cambiato?

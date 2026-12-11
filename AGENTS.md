@@ -22,6 +22,7 @@ Lo strumento ufficiale resta la fonte, a versione e hash fissati. Dove ha un dif
 
 - Una riga entra solo con tutte e quattro: la versione letta dallo strumento ufficiale (la risoluzione dei moduli di Node, il semver di npm), mai dedotta a mano; un parametro che lo strumento stesso legge, documentato o letto nel suo sorgente pubblicato, con il file scritto accanto; il comportamento misurato su un progetto reale, con il log nel benchmark; un test.
 - Ogni riga ha la sua riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md), che porta anche il protocollo («Regole per versione: come si mantengono»): chi aggiorna uno strumento, e comunque una volta al mese, lo segue e aggiorna la data.
+- «La necessità di gestire dimensionamento e visibilità della memoria è fondamentale nella creazione, aggiornamento e manutenzione di un expert/launcher.» Chi crea, aggiorna o mantiene un esperto o un launcher (uno specialista di `daodan/core/preparation/`, un osservatore di `daodan/core/dynamic/`, un analizzatore di `daodan/core/indexers/`) scrive nel suo file tre cose: con che cosa il suo strumento conta CPU e memoria nel container (quelle date al passo o quelle della macchina), quale parametro dello strumento riceve la forma del container (`container.shape`) o perché non serve, e come un processo chiuso per memoria arriva alla persona come causa. Uno strumento che conta quelle della macchina e non ha un parametro è una riga del registro.
 
 ## Principi di lavoro
 
