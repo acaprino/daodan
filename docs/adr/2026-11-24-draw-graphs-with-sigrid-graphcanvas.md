@@ -7,7 +7,7 @@
 ## Context
 
 The explorer drew with React Flow directly and composed Radix Primitives, Lucide, react-resizable-panels and its own
-CSS ([E1]). On 2026-11-23 the owner ruled that every app of the suite has one look: only the components of Sigrid, the
+CSS ([Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md)). On 2026-11-23 the owner ruled that every app of the suite has one look: only the components of Sigrid, the
 suite's design system, inside the Imago shell, with no component, class or stylesheet of the app's own; what is missing
 is added to Sigrid or Imago (`AGENTS.md`, «Un solo aspetto per tutta la suite»). Sigrid offers `GraphCanvas`
 (`@acaprino/sigrid/graph`), built on React Flow.
@@ -47,4 +47,5 @@ is added to Sigrid or Imago (`AGENTS.md`, «Un solo aspetto per tutta la suite»
 
 ## Related
 
-[E1], [A45]
+- [Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md) (partially superseded by this decision)
+- [Keep node positions across open, close and filter with ELK's interactive layout](2026-12-01-keep-node-positions-with-elks-interactive-layout.md) (partially supersedes this decision)

@@ -7,7 +7,7 @@
 
 Many projects declare their services and apps in Compose files, and their tests or their app need those services
 running. Running `docker compose up` would need a container engine inside the run, which would let the project
-start any container on any network, beyond the isolation Daodan gives project code ([A01]); Daodan nests no
+start any container on any network, beyond the isolation Daodan gives project code ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)); Daodan nests no
 containers. Until 2026-11-28 Daodan only took ports and commands
 from a Dockerfile or Compose and did not build the project's images; the owner decided that Daodan builds and starts
 the project's image.
@@ -21,7 +21,7 @@ the project's image.
   internal network (whose only way out is the run's proxy), and `container.start_services` creates and starts them in
   `depends_on` order with their conditions (`service_started`, `service_healthy`, completed with exit code 0), waiting
   for health checks and exposed ports as a CI runner does.
-- A service with `build:` is built by the rootless BuildKit sidecar ([A06]) and started in the pod with its siblings.
+- A service with `build:` is built by the rootless BuildKit sidecar ([Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)) and started in the pod with its siblings.
 - `.env` values are placeholders in the model; images, variables and bind-mount sources written in `.env` are resolved
   only within the run (`container.filled`), and the record keeps the name and the digest alone.
 - A service that fails, or a dependency that fails, is a gap with its cause (`service_unavailable`); it does not stop
@@ -50,4 +50,6 @@ the project's image.
 
 ## Related
 
-[A01], [A06], [A22]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

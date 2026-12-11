@@ -16,7 +16,7 @@ fields. Daodan already has a validation loop for flows (`llm_orchestrator.py` wi
 Proposed, not implemented:
 
 - **Pass 1, programmatic, zero tokens:** `explore.cjs` and `webkit.cjs` explore within their limits and record exact
-  evidence; their edges are `observed` ([A46]).
+  evidence; their edges are `observed` ([Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)).
 - **Pass 2, optional:** only when an engine is configured for the spider channel and pass 1 leaves a passable gap (a
   form rejected by domain validation, a multi-step flow, an unmarked two-step login). Never on CAPTCHA, SMS, hardware
   WebAuthn or a denied host.
@@ -53,4 +53,7 @@ Proposed, not implemented:
 
 ## Related
 
-[A46], [A37], [A38], [A08]
+- [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)
+- [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)

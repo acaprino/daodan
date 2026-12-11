@@ -40,7 +40,7 @@ vcpkg installs `.pc` files that Meson could find through `PKG_CONFIG_PATH`.
 - The dynamic step builds a Debug project on Release libraries. CMakeDeps writes the dependencies' files for the
   consumer's type.
 - The index and the dynamic step do not use the project's Conan profiles.
-- vcpkg's setup and its ports reach GitHub hosts, which ask for approval ([A04]).
+- vcpkg's setup and its ports reach GitHub hosts, which ask for approval ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
 
 ## Evidence
 
@@ -53,4 +53,6 @@ vcpkg installs `.pc` files that Meson could find through `PKG_CONFIG_PATH`.
 
 ## Related
 
-[A04], [A18], [A22]
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

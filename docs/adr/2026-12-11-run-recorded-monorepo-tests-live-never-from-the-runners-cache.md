@@ -36,4 +36,4 @@ None recorded.
 
 ## Related
 
-[A22]
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

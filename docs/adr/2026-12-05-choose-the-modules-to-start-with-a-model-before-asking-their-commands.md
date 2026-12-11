@@ -28,7 +28,7 @@ Gates, written before measuring: the selection keeps at least 90% of the labelle
 
 - Commands for every module: more calls and lower cleanliness.
 - A third task for commands no file declares: only if a measure shows that search needs a flow of its own.
-- Alizer to choose the modules: rejected ([A36]).
+- Alizer to choose the modules: rejected ([Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md)).
 
 ## Consequences
 
@@ -47,4 +47,8 @@ Gates, written before measuring: the selection keeps at least 90% of the labelle
 
 ## Related
 
-[A36], [A38], [A39], [A44]
+- [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
+- [Ask the commands task only for the starts and tests the dynamic step runs](2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)
+- [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)

@@ -44,7 +44,7 @@ and did not name build tools the sources found: CMake 10, .NET 9, Mix 4, autotoo
 - The fork reads a temporary copy of the inventoried files, each checked against its inventory hash
   (`stack_recognition._scanner_input`), so it sees exactly the inventory.
 - Signs found only by a file extension were still dropped, which kept inventoried manifests from their readers; fixed
-  on 2026-12-06 ([E2]).
+  on 2026-12-06 ([Bind extension evidence to inventoried files and read every inventoried manifest](2026-12-06-stack-and-manifests.md)).
 
 ## Evidence
 
@@ -53,4 +53,7 @@ and did not name build tools the sources found: CMake 10, .NET 9, Mix 4, autotoo
 
 ## Related
 
-[E2], [A11], [A18]
+- [Bind extension evidence to inventoried files and read every inventoried manifest](2026-12-06-stack-and-manifests.md)
+- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md) (partially superseded by this decision)

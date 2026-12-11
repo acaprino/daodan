@@ -69,4 +69,6 @@ The owner's rule: what is in the project is in the project.
 
 ## Related
 
-[A01], [A07], [A40]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
+- [Name environment files with one rule, by name alone, and open a true one only in the container](2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md) (partially superseded by this decision)

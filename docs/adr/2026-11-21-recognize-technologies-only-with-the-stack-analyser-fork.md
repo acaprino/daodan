@@ -55,7 +55,7 @@ The owner's decisions of 2026-11-21:
 - An install that fails (no network, no disk) is remembered for the life of the process (`stack_analyser._remembered`):
   later scans return the same gap, whose remedy says to restart Daodan. A failed run (error exit, invalid JSON,
   `stack_analyser.TIMEOUT`) is a `checker_failed` gap, and the next scan tries again.
-- The registry is built from the fork's catalogue plus public catalogs ([A13]).
+- The registry is built from the fork's catalogue plus public catalogs ([Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md)).
 
 ## Evidence
 
@@ -66,4 +66,7 @@ The owner's decisions of 2026-11-21:
 
 ## Related
 
-[E2], [A13], [A01]
+- [Bind extension evidence to inventoried files and read every inventoried manifest](2026-12-06-stack-and-manifests.md)
+- [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md)
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md) (partially supersedes this decision)

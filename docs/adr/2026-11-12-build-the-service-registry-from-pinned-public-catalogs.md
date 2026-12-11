@@ -17,7 +17,7 @@ seconds without a model, and missed others its manifests declared: useful, not e
 - `daodan/data/service-registry.json` is built by `daodan/core/registry_build.py`, a development tool, from sources
   at fixed versions recorded in its `versions` field (`registry_build.SOURCES`):
   - stack-analyser's rules, the base, which already have the type and the signs; today the catalogue of the fork
-    release Daodan runs (`stack_analyser.catalogue`, [A12]);
+    release Daodan runs (`stack_analyser.catalogue`, [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md));
   - Simple Icons (`SIMPLE_ICONS`), joined by name, for marks;
   - the CNCF Landscape at a pinned commit (`CNCF_COMMIT`), to widen the infrastructure entries with name, category
     and site;
@@ -40,7 +40,7 @@ seconds without a model, and missed others its manifests declared: useful, not e
 
 ## Consequences
 
-- Since recognition moved to the stack-analyser fork ([A12]), the registry keeps the names, types and hosts of its
+- Since recognition moved to the stack-analyser fork ([Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)), the registry keeps the names, types and hosts of its
   rules but no signs: `registry_build.check` refuses `signs` in entries and additions, and a missing technology
   becomes a rule of the fork.
 - Raising a source version means rebuilding the registry and its marks (`registry_build.py build`, `check`).
@@ -54,4 +54,6 @@ seconds without a model, and missed others its manifests declared: useful, not e
 
 ## Related
 
-[A12], [A13]
+- [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)
+- [Draw cloud-service pictograms instead of using the providers' icon packages](2026-11-18-draw-cloud-service-pictograms-instead-of-shipping-provider-icons.md)
+- [Use Rune Icons Brands marks as published until Daodan redraws them](2026-11-29-use-rune-brand-marks-as-published-until-redrawn.md)

@@ -51,4 +51,5 @@ None recorded.
 
 ## Related
 
-[A18], [A28]
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Read deployment profiles offline with their official tools](2026-11-28-read-deployment-profiles-offline-with-their-official-tools.md)

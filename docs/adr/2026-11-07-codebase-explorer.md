@@ -1,6 +1,6 @@
 # Build the codebase explorer as an original read-only viewer on React Flow and ELK
 
-- **Status:** Accepted, partially superseded by [A49] and by [Compute every map view on the service, in one
+- **Status:** Accepted, partially superseded by [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) and by [Compute every map view on the service, in one
   place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)
 - **Date:** 2026-11-07 (approved 2026-11-08; renderer confirmed by measurement 2026-11-12)
 
@@ -62,7 +62,7 @@ sources, relations or cards from the viewer.
   notices of the pinned libraries (`LICENSES.txt`); ELK is taken under its EPL-2.0 option and no React Flow Pro code is
   used.
 - The renderer and the control libraries were replaced by Sigrid's `GraphCanvas` under the suite's one-look rule
-  ([A49]). The projection moved from the page to the service, and the page receives only what is open ([Compute every
+  ([Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md)). The projection moved from the page to the service, and the page receives only what is open ([Compute every
   map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)).
 - The occurrence rule is not in force in the service's view: `app_view._top` puts a file under the smallest module
   that holds it, so a shared file is drawn once. The envelope still keeps every membership.
@@ -77,4 +77,5 @@ sources, relations or cards from the viewer.
 
 ## Related
 
-[A49], [A45]
+- [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) (partially supersedes this decision)
+- [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md) (partially supersedes this decision)

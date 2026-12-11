@@ -41,4 +41,4 @@ subfolder. `find_modules` must know which files declare tasks and in which folde
 
 ## Related
 
-[A18]
+- [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)

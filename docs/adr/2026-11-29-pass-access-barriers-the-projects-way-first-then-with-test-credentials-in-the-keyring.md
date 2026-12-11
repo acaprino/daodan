@@ -44,7 +44,7 @@ Proposed, not implemented:
 - Open questions for the owner: the policy on remote services with a person's credential (one tab with a warning, or
   read-only navigation); formally changing the credentials rule of the architecture; how long the keyring keeps values;
   whether `login_not_tested` is a review finding or only a gap.
-- The new `.daodan` table changes the DDL, so existing files are refused until regenerated ([A48]).
+- The new `.daodan` table changes the DDL, so existing files are refused until regenerated ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)).
 - Whatever the person enters reaches the project's code in the container: the window states «test accounts and keys
   only».
 
@@ -56,4 +56,9 @@ Proposed, not implemented:
 
 ## Related
 
-[A41], [A08], [A48], [A04]
+- [Detect login walls in the exploration from standard signals, without a model or word lists](2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)
+- [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)
+- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)

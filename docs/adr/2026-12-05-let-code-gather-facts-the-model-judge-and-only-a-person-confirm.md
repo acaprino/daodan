@@ -54,4 +54,8 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
 
 ## Related
 
-[A37], [A39], [A44], [A59]
+- [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
+- [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md)
+- [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
+- [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)
+- [Keep each stated command with its source and author, and trust only the person's own](2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)

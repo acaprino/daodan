@@ -27,7 +27,7 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 ## Alternatives considered
 
 - Folders as groups: they need no dependency, but cut more imports.
-- `networkx.condensation` for the cycles: the same cycles from a second implementation of the algorithm ([A16]).
+- `networkx.condensation` for the cycles: the same cycles from a second implementation of the algorithm ([Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)).
 - The global rank for neighbours: covers fewer cut imports.
 
 ## Consequences
@@ -37,7 +37,7 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
   passes. The split is meant for the context of flows on the call graph, to be measured on Modal with the analyzers
   in the container first.
 - Cases with no imports in the snapshot (Clojure, Go, Zig) split by path only.
-- Communities here only cut context into call-sized groups; modules remain what the build declares ([A27]).
+- Communities here only cut context into call-sized groups; modules remain what the build declares ([Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)).
 
 ## Evidence
 
@@ -46,4 +46,6 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 
 ## Related
 
-[A16], [A27], [A39]
+- [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)
+- [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)
+- [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md)

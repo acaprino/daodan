@@ -40,4 +40,4 @@ question was who owns a manual edit when the App changes a value that one of tho
 
 ## Related
 
-[A01]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)

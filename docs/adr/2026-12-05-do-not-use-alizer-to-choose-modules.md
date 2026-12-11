@@ -19,7 +19,7 @@ gate a–e fails, Alizer is not fit, and the measure stops there. The gates:
 ## Decision
 
 Module selection does not use Alizer. It starts from Daodan's own static graph, the units the build declares
-([A39], [A44]).
+([Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md), [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)).
 
 ## Alternatives considered
 
@@ -42,4 +42,5 @@ Module selection does not use Alizer. It starts from Daodan's own static graph, 
 
 ## Related
 
-[A39], [A44]
+- [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md)
+- [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)

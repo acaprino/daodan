@@ -6,7 +6,7 @@
 ## Context
 
 A `meson.build` is code. `meson setup` runs it and probes the compilers, so it runs only in Daodan's container
-([A01]). A project's subprojects can come from `.wrap` files, which Meson downloads at setup from the hosts each wrap
+([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)). A project's subprojects can come from `.wrap` files, which Meson downloads at setup from the hosts each wrap
 names. `meson introspect meson.build` reads the build files without configuring.
 
 ## Decision
@@ -39,4 +39,5 @@ None recorded.
 
 ## Related
 
-[A01], [A18]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

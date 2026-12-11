@@ -42,7 +42,7 @@ such a script does.
   `not_observed` gap).
 - A script keeps its own runner and slot, so a folder's convention may run beside it; the person picks «None» on the
   one they do not want.
-- .NET is not covered for arbitrary scripts: the script rebuilds and undoes the rewritten assemblies ([A24]).
+- .NET is not covered for arbitrary scripts: the script rebuilds and undoes the rewritten assemblies ([Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md)).
 - The grade `sampled` is gone from writers, readers and the viewer: a store written with it is not read, and the
   analysis is run again.
 
@@ -55,4 +55,6 @@ such a script does.
 
 ## Related
 
-[A01], [A23], [A24]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Reject OpenTelemetry auto-instrumentation for runtime frontiers](2026-12-01-reject-opentelemetry-for-runtime-frontiers.md)
+- [Record .NET calls with Daodan's own IL rewriter and a startup hook](2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md)

@@ -43,4 +43,4 @@ and a Git-history pass. The run took 40 minutes and cost 30.90 USD.
 
 ## Related
 
-[A54]
+- [Route reviewer models deterministically over qualified configurations](2026-11-07-route-reviewer-models-deterministically-over-qualified-configurations.md)

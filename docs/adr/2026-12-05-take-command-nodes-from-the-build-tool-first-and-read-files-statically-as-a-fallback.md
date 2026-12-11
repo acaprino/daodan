@@ -45,7 +45,7 @@ the sum at most 500,000. Measured without model or container: 522 static nodes, 
 ## Consequences
 
 - Static nodes resolve nothing; `just --dump` flattens imports, so a recipe's origin line can be missing.
-- Tool listings run only in the container ([A01]); listed nodes reach the pipeline's `commands` task as `CALL` lines,
+- Tool listings run only in the container ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)); listed nodes reach the pipeline's `commands` task as `CALL` lines,
   and static nodes fill absent or partial listings for `module_commands` and `runnable` (`module_commands._nodes`).
 - Zig (`zig build --list-steps`) and Clojure (tools.deps aliases) later got tool listings, measured in
   `benchmarks/tool-coverage`; neither has a static reader.
@@ -59,4 +59,7 @@ the sum at most 500,000. Measured without model or container: 522 static nodes, 
 
 ## Related
 
-[A01], [A18], [A39]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md)
+- [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)

@@ -41,7 +41,7 @@ given.
 - Declared limits: a sign-in and a sign-up shown together outside any `form` read as one form that sets a password; a
   provider reached through a popup with no standard parameter (Firebase's handler) is not seen.
 - Passing the wall (sessions from the project's tests, credentials from the person) and recognising other barriers are
-  separate proposals ([A47]).
+  separate proposals ([Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md), [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md), [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
 
 ## Evidence
 
@@ -54,4 +54,6 @@ given.
 
 ## Related
 
-[A47]
+- [Pass access barriers the project's way first, then with test credentials kept in the system keyring](2026-11-29-pass-access-barriers-the-projects-way-first-then-with-test-credentials-in-the-keyring.md)
+- [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md)
+- [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)

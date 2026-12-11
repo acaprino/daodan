@@ -17,7 +17,7 @@ these are project code.
 - When a folder has a `Makefile.in` and a `configure` script not made by Autotools, the project's `configure` runs
   first, in the container.
 - On the host, Make never runs. `command_nodes._make` reads targets, prerequisites, recipes and lines with
-  tree-sitter's `make` grammar ([A15]). The model takes its declaration lines from this reader, and without a
+  tree-sitter's `make` grammar ([Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). The model takes its declaration lines from this reader, and without a
   container the reader is the static fallback.
 - Makefiles GNU Make does not read are `not_executed` gaps (`premap/make.py` `OTHERS`): other dialects such as
   `Makefile.win`, `*.mak`, `*.mms` and `descrip.mms`, and a `Makefile.in` or `Makefile.am` that neither Autotools
@@ -25,7 +25,7 @@ these are project code.
 
 ## Alternatives considered
 
-- Running `make -pn` on the host: excluded, since `$(shell ...)` would run project code on the host ([A01]).
+- Running `make -pn` on the host: excluded, since `$(shell ...)` would run project code on the host ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)).
 
 ## Consequences
 
@@ -41,4 +41,6 @@ these are project code.
 
 ## Related
 
-[A01], [A15], [A18]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

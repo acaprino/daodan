@@ -5,7 +5,7 @@
 
 ## Context
 
-With Kiri as the only engine ([A02], engine choice), Daodan had to start it on Linux with the isolation it has on
+With Kiri as the only engine ([Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)), Daodan had to start it on Linux with the isolation it has on
 Windows and leave nothing behind. The planned sequence was `unshare --root` (a `chroot`) with the daemon at the root of
 its cgroup namespace. A probe in Modal VMs measured it before any code, under a rule written first: each pair of root
 mode (`chroot`, `pivot`) and cgroup layout (`plan`, `leaf`) runs twice in fresh VMs and passes only if the nine
@@ -46,7 +46,7 @@ A host it cannot vouch for is a gap: AppArmor enabled or SELinux enforcing (`che
   other host setups stay gaps until measured. On the current pin only `RealEngineSmokeTest` has run.
 - The daemon keeps every capability and no device cgroup applies: isolation from host files is measured for mounts, not
   for a device created with `mknod`.
-- Rootless Linux remains a gap ([A02], engine choice).
+- Rootless Linux remains a gap ([Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
 
 ## Evidence
 
@@ -58,4 +58,5 @@ A host it cannot vouch for is a gap: AppArmor enabled or SELinux enforcing (`che
 
 ## Related
 
-[A01], [A02] (engine choice)
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)

@@ -29,7 +29,7 @@ to each producer would let every reader and the project file disagree on what a 
   species there); otherwise its species gives its icon.
 - An edge's family (`Struttura`, `Dipendenza`, `Comunicazione`, `Flusso`) is derived from its kind
   (`node_model.EDGE_FAMILY`, `edge_family`) and has no column in `edges`; the mapping came with the UI navigation model
-  ([A46]).
+  ([Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)).
 - An old level name (`funzioni`, `infrastruttura`) is refused with its new name (`system_levels.RENAMED`).
 
 ## Alternatives considered
@@ -38,13 +38,13 @@ to each producer would let every reader and the project file disagree on what a 
 - Storing natures or edge families: rejected; a stored copy can disagree with the species or kind it comes from.
 - Renaming the module graph's `nature` field: rejected; it means concreteness, no reader gains from the rename, and it
   touches caches and tests.
-- A 25th species for UI actions: rejected in [A46].
+- A 25th species for UI actions: rejected in [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md).
 
 ## Consequences
 
 - The project file's tests check that every species of `node_model.SPECIES` enters `nodes` and an invented one is
   refused, so the code's list and the DDL's cannot drift.
-- Adding a species changes the DDL, which refuses files written before ([A48]).
+- Adding a species changes the DDL, which refuses files written before ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)).
 - `container`, `servizio in esecuzione` and `rete` have no nodes yet. The App builds the natures `persone`, `codice` and
   `fisico` (`app_view.SUPPORTED_LEVELS`); `logico` and `dati` wait for the system map.
 
@@ -55,4 +55,5 @@ to each producer would let every reader and the project file disagree on what a 
 
 ## Related
 
-[A46], [A48]
+- [Model UI navigation as `attiva` edges between existing species, inside `run_and_observe`](2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)
+- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)

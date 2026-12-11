@@ -54,4 +54,6 @@ Proposed by the owner, not implemented and not tried in the container:
 
 ## Related
 
-[A01], [A03], [A52]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Import security attack classes as standalone review roles](2026-11-28-import-security-attack-classes-as-standalone-review-roles.md)

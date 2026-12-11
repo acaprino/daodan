@@ -13,9 +13,9 @@ network, behind Daodan's firewall, and that the App behave like a PC's firewall:
 
 ## Decision
 
-- **Boundary:** no direct way out of a container that runs project code. The proxy ([A03], proxy) is the only exit for
+- **Boundary:** no direct way out of a container that runs project code. The proxy ([Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)) is the only exit for
   every phase (preparation, lifecycle scripts, execution, the CI service pod), redirects, DNS and literal IPs included.
-- **Without asking:** the canonical hosts ([A05]), the hosts approved for the project ([A04], answers) and those
+- **Without asking:** the canonical hosts ([Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)), the hosts approved for the project ([Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)) and those
   allowed for this analysis.
 - **Blocked hosts:** refused at once, with a notice and no question (`host_denied`).
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks. In the App
@@ -64,4 +64,8 @@ network, behind Daodan's firewall, and that the App behave like a PC's firewall:
 
 ## Related
 
-[A01], [A03] (proxy), [A04] (answers), [A05], [A11]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Keep network answers in the project's `.daodan`, applied only from their author](2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)
+- [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
+- [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)

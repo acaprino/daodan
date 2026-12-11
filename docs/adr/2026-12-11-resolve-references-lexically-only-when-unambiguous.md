@@ -46,4 +46,4 @@ None recorded.
 
 ## Related
 
-[A20]
+- [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

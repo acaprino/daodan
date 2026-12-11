@@ -19,7 +19,7 @@ executable) configure and build the project. They run on the base image `buildpa
   Kitware's release checked by sha256 (`preparation/cmake.py` `VERSION`, `CMAKE`; `indexers/clang.py` `CMAKE`;
   `dynamic/clang.py`).
 - A project may state a `cmake_minimum_required` above 3.28.3. mise then installs the newest such minimum, which
-  comes first on the path (`indexers/clang.wanted_cmake`, `newest_above`; mise per [A18]).
+  comes first on the path (`indexers/clang.wanted_cmake`, `newest_above`; mise as in [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
 
 ## Alternatives considered
 
@@ -39,4 +39,7 @@ None recorded.
 
 ## Related
 
-[A18], [A20], [A22]
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)
+- [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)
+- [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

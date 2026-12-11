@@ -36,4 +36,5 @@ cache or a tmpfs, and a last `RUN` that is not the indexer's build (the full lis
 
 ## Related
 
-[A01], [A20]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

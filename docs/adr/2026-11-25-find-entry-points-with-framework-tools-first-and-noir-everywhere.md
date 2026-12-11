@@ -10,7 +10,7 @@ each bound to the function that handles it. Two kinds of official tool give rout
 (`next typegen`, `react-router routes`, `nuxt prepare`, `svelte-kit sync`, the Angular and Astro compilers) knows
 pages and template events, but exists only for some frameworks and needs the project loaded. OWASP Noir scans backend
 routes of many frameworks statically, without executing the application, but misses what only the framework knows.
-Both run only in Daodan's container (`EXECUTES = "container"`, [A01]), Noir without executing the application. A guessed handler would put a false
+Both run only in Daodan's container (`EXECUTES = "container"`, [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)), Noir without executing the application. A guessed handler would put a false
 edge in every flow that starts there.
 
 ## Decision
@@ -53,4 +53,6 @@ edge in every flow that starts there.
 
 ## Related
 
-[A01], [A11], [A26]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

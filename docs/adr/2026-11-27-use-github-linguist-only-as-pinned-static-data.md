@@ -20,7 +20,7 @@ binary and ran only in the container; its Python binding has no wheel. `list_fil
   documentation path expressions (`excluded`). Which languages Daodan reads, and how, stays Daodan's register
   (`file-formats.json`), joined to Linguist's names; `daodan formats check` reports where the two disagree.
 - A generated file is known only from `.gitattributes` (`linguist-generated`), because Linguist decides it in code
-  ([A09]).
+  ([Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md)).
 - go-enry is not used: `list_files` counts the files it does not read by Linguist's names, on the host.
 - Updating Linguist means changing `VERSION` and `SHA256` in `catalog.py` and running `daodan formats build`.
 
@@ -33,7 +33,7 @@ binary and ran only in the container; its Python binding has no wheel. `list_fil
 
 ## Consequences
 
-- Generated files without a `.gitattributes` mark enter the map as ordinary files ([A09]).
+- Generated files without a `.gitattributes` mark enter the map as ordinary files ([Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md)).
 - Shared extensions (`.h`, `.ts`, `.sql`) are decided by Daodan's own content rules with samples
   (`daodan/formats/data/language-rules.toml`, `daodan/formats/rules/`), not by Linguist's heuristics.
 
@@ -45,4 +45,6 @@ binary and ran only in the container; its Python binding has no wheel. `list_fil
 
 ## Related
 
-[A14], [A15], [A09]
+- [Keep the file-format register independent of `daodan.core`](2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)
+- [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+- [Detect generated files only from `.gitattributes`](2026-11-27-detect-generated-files-only-from-gitattributes.md)

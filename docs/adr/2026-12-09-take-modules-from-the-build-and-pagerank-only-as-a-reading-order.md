@@ -18,7 +18,7 @@ A repository graph can be grouped and ranked in many ways. The graph-constructio
 
 - The unit of the map is the module the build declares, as `find_modules` reads it from the build model. The map
   derives no groups from the dependency graph, and the product has no clustering or community-detection code;
-  communities serve only to split a graph too large for one model call, measured in a benchmark ([A39]).
+  communities serve only to split a graph too large for one model call, measured in a benchmark ([Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md)).
 - PageRank on import edges is a reading order of files, never a proof of runtime behavior
   (`dependency_graph.pagerank_and_cycles` on `graph_algorithms`; `store_graph_metrics.build_pagerank_and_cycles` on
   SQLite for large graphs, a variant kept beside its data and tested against `graph_algorithms.pagerank`). No rank
@@ -49,4 +49,6 @@ A repository graph can be grouped and ranked in many ways. The graph-constructio
 
 ## Related
 
-[A16], [A39], [A44]
+- [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)
+- [Split a graph too large for one call by communities over Daodan's cycles, with neighbours by personalised PageRank](2026-12-04-split-a-large-graph-by-communities-over-daodans-cycles-with-neighbours-by-personalised-pagerank.md)
+- [Classify build units on four orthogonal axes, with a deterministic unit key](2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md)

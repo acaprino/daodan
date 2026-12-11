@@ -49,4 +49,6 @@ defect from a plausible story.
 
 ## Related
 
-[A51], [A38]
+- [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
+- [Run review jobs in waves on one isolated worker without a shell](2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)

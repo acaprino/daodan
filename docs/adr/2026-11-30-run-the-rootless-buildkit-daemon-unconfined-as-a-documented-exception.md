@@ -30,7 +30,7 @@ The owner accepted that profile for the BuildKit daemon alone. `container.build_
 - never `--privileged`.
 
 The client `buildctl` runs with the full `UNPRIVILEGED` profile. Both sit only on the run's `--internal` network,
-whose one exit is the egress proxy. The copy the build reads carries the `.env` placeholders of [A08]; a build
+whose one exit is the egress proxy. The copy the build reads carries the `.env` placeholders of [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md); a build
 argument that names a tracked `.env` variable receives its value.
 
 ## Alternatives considered
@@ -45,9 +45,9 @@ argument that names a tracked `.env` variable receives its value.
 - The daemon is the one container below Daodan's hardening baseline: the engine applies no seccomp or AppArmor
   profile to it, and without a process sandbox a `RUN` step shares the daemon's process namespace. The isolation that
   bounds it is the perimeter's: no host mount, a disposable copy, the internal network and the proxy.
-- It is listed as a low-severity accepted gap, reopened only on a concrete case ([A07]).
+- It is listed as a low-severity accepted gap, reopened only on a concrete case ([Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)).
 - `apparmor=unconfined` is not measured on a host where AppArmor is active; such Linux hosts are a gap for Kiri until
-  measured ([A02]).
+  measured ([Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
 - The BuildKit image is pulled by the engine outside the proxy, like other images (a listed gap); base-image
   registries asked by a build go through the normal network approval.
 - Any option beyond this set goes to the owner before the code, the rule this exception was decided under.
@@ -62,4 +62,8 @@ argument that names a tracked `.env` variable receives its value.
 
 ## Related
 
-[A01], [A02], [A07], [A08]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
+- [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
+- [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)

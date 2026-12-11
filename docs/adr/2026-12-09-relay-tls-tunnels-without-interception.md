@@ -5,7 +5,7 @@
 
 ## Context
 
-The egress proxy ([A03], proxy) decides on the host name of a `CONNECT` and then relays the TLS tunnel. Canonical
+The egress proxy ([Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)) decides on the host name of a `CONNECT` and then relays the TLS tunnel. Canonical
 registries such as `registry.npmjs.org` and `pypi.org` also accept uploads, so in principle a malicious dependency
 could `PUT` or `POST` data to an allowed registry inside the tunnel. Seeing that traffic would need TLS interception, a
 CA inside the container, or a read-only mirror run by Daodan. TLS interception had already been set aside when the
@@ -17,7 +17,7 @@ registries that also take publishes.
 The proxy does not intercept TLS: a `CONNECT :443` tunnel to an allowed host is relayed blind
 (`egress_proxy.relay`), and the risk of uploads to allowed registries is accepted. Daodan limits what could leave
 instead: no host file enters the container, tracked `.env` values become placeholders before project code starts
-([A08]), and hosts that take uploads beyond a package publish stay out of the canonical list ([A05]).
+([Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)), and hosts that take uploads beyond a package publish stay out of the canonical list ([Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 
 ## Alternatives considered
 
@@ -29,7 +29,7 @@ instead: no host file enters the container, tracked `.env` values become placeho
 ## Consequences
 
 - An allowed host can receive data inside an open tunnel; this is a listed accepted limit.
-- The limit is reopened only on a concrete case ([A07]).
+- The limit is reopened only on a concrete case ([Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)).
 
 ## Evidence
 
@@ -38,4 +38,7 @@ instead: no host file enters the container, tracked `.env` values become placeho
 
 ## Related
 
-[A03] (proxy), [A05], [A07], [A08]
+- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)
+- [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)

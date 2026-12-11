@@ -7,7 +7,7 @@
 
 The analyzers of `link_calls` need very different memory: from about 1.5 GiB for the stylesheet compilers to 8 GiB
 for rust-analyzer's check and index. They run one at a time on the person's machine, inside containers sized from
-the memory the host has free when they start (`container.granted`, [A10]). An out-of-memory in a heavy build must not cost the results of the
+the memory the host has free when they start (`container.granted`, [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). An out-of-memory in a heavy build must not cost the results of the
 cheaper analyzers, and starting a stage that cannot fit only wastes time.
 
 ## Decision
@@ -41,4 +41,5 @@ None recorded.
 
 ## Related
 
-[A10], [A11]
+- [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)
+- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)

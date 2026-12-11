@@ -21,7 +21,7 @@ day.
   `premap/dockerfile_stages.go --cli`). A `docker/build-push-action` step counts as the `docker buildx build` it runs
   (`premap/renovate.py` `BUILD_ACTION`).
 - A stage built with `--target` is a `tests` entry with runner `buildkit`. Step 7 builds it as the CI does
-  (`runner.stage_tests`, `container.build_image`, in the rootless BuildKit daemon of [A06]) and removes the image:
+  (`runner.stage_tests`, `container.build_image`, in the rootless BuildKit daemon of [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)) and removes the image:
   `passed` where the build ends, `failed` with a `tests_failed` gap at the failing `RUN`, `not_started` while an
   approval is pending (`tests_not_started` when it cannot start).
 - Not read: a command with a word the shell or the CI computes (`$VAR`, `${{ }}`), global `docker` options before the
@@ -55,4 +55,5 @@ day.
 
 ## Related
 
-[A06], [A22]
+- [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

@@ -37,4 +37,4 @@ None recorded.
 
 ## Related
 
-[A14]
+- [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)

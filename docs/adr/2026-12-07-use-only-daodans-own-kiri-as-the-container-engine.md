@@ -5,7 +5,7 @@
 
 ## Context
 
-Running project code only in a container ([A01]) needs an engine whose isolation Daodan can state. Until this decision
+Running project code only in a container ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)) needs an engine whose isolation Daodan can state. Until this decision
 Daodan started its own Kiri only on Windows, in a WSL 2 distribution of its own, and elsewhere used the engine the user
 had. The egress proxy relies on an internal network whose bridge gives the container no way to the host's listeners,
 a bridge option (`gateway_mode_ipv4=isolated`) that older Docker, Podman and Kiri before 0.3.0 lack. With the user's
@@ -22,7 +22,7 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
   network namespace of its own joined to the outside by `pasta`, so it changes nothing of the shared WSL namespace and
   starts beside another Kiri.
 - **Linux as root:** Kiri in isolated namespaces of its own (`daodan/core/kiri_linux.py`; how it starts is
-  [A02] (Linux root start)).
+  [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)).
 - **Linux without root and macOS:** no engine is looked for or started. `container.unavailable` returns the gap
   (`NO_KIRI_LINUX_USER`, `NO_KIRI_HERE`), which every step that runs project code reports and the plan shows before a
   run.
@@ -50,4 +50,6 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
 
 ## Related
 
-[A01], [A02] (Linux root start), [A04]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)

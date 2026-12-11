@@ -34,7 +34,7 @@ people, so a saved approval must not open a host on another person's machine wit
 - The author is the local user name plus a machine-local token (`egress.person`), so a file from another machine asks
   even when the user names are equal; a copy received in the App (`project_file.copy` with `received_by`) relabels
   rows that carry the receiver's own label as imported, so every received row waits for confirmation.
-- The table was added in place; the format version did not change ([A48]).
+- The table was added in place; the format version did not change ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)).
 - Open gaps: author labels, token part included, travel in clear in an exported `.daodan`, and `egress.project_file_of`
   accepts any `repositories/<a>/<b>/<c>/source` layout, so a crafted layout with a known label can pre-approve a host;
   session answers are plain files writable by any process of the same user.
@@ -48,4 +48,5 @@ people, so a saved approval must not open a host on another person's machine wit
 
 ## Related
 
-[A04] (approval), [A48]
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)

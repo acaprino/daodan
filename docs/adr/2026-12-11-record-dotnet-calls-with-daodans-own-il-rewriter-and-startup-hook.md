@@ -6,7 +6,7 @@
 ## Context
 
 Every observer of `run_and_observe` is an exact recorder: every call, with its caller, its callee and the call site
-([A22]). For .NET the existing tools were compared from their own documentation and source in November 2026, and none
+([Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)). For .NET the existing tools were compared from their own documentation and source in November 2026, and none
 gives the three together:
 
 - the CLR profiling API's enter and leave hooks give the callee only; a caller needs a shadow stack and a call site a
@@ -51,4 +51,4 @@ The tools listed in Context: each was rejected for the reason given there.
 
 ## Related
 
-[A22]
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

@@ -7,7 +7,7 @@
 
 Step 1 gives each walked file the first exclusion reason that holds (`vendored`, `generated`, `documentation`, else
 `binary`), as metadata for later steps. go-enry gave it, and Daodan replaced go-enry with GitHub Linguist's own data
-([A14]). Linguist's vendored and documentation rules are data (`vendor.yml`, `documentation.yml`); its content-based
+([Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)). Linguist's vendored and documentation rules are data (`vendor.yml`, `documentation.yml`); its content-based
 detection of generated files (`generated.rb`) is Ruby code. No ready tool gives `generated` from content on the host
 without a container: enry's Python binding has no wheel, and the Linguist gem has native extensions. On the fixtures,
 the `generated` entries go-enry gave and Linguist's data does not were 40 lockfiles in 27 projects and 106 files of
@@ -44,4 +44,5 @@ A lockfile is not `generated` unless `.gitattributes` says so.
 
 ## Related
 
-[A14], [A09] (Git and host programs)
+- [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)
+- [Keep Git and host programs from running code the checkout names](2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)

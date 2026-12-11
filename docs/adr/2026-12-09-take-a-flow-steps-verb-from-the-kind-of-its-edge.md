@@ -28,7 +28,7 @@ already live in `step_transitions`.
 
 ## Alternatives considered
 
-- A new column `steps.verb`: rejected; it changes the DDL, so every existing `.daodan` is refused ([A48]), and the verb
+- A new column `steps.verb`: rejected; it changes the DDL, so every existing `.daodan` is refused ([Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)), and the verb
   would be written twice.
 - Control steps without edges (`decide`, `ripete`, `attende`, `termina`): rejected; they break the step identity by
   first edge (`project_rows._step_signatures`) and split the validation rule.
@@ -51,4 +51,6 @@ already live in `step_transitions`.
 
 ## Related
 
-[A48], [A26]
+- [Keep the `.daodan` format at version 1, without migrations, until the first release](2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
+- [Add edges only from analysis or observation, never from a model](2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)

@@ -5,7 +5,7 @@
 
 ## Context
 
-Each SCIP analyzer indexes its own language and each `link_calls` stage loads only its own index ([A20]). Some
+Each SCIP analyzer indexes its own language and each `link_calls` stage loads only its own index ([Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)). Some
 languages call each other inside one project: Java and Kotlin in one build, Go and C through cgo, a Python C or C++
 extension, Java and C or C++ through JNI. A call across such a boundary resolves, in the caller's index, to a symbol
 that index does not declare, so it reads as a call to something outside the project. Joining two indexes would need a
@@ -39,4 +39,6 @@ None recorded.
 
 ## Related
 
-[A20], [A21]
+- [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)
+- [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md)
+- [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)

@@ -65,4 +65,6 @@ A cheaper model per job could save cost. The research weighed the options:
 
 ## Related
 
-[A51], [A37]
+- [Run review jobs in waves on one isolated worker without a shell](2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md)
+- [Run the light review as one job with folded specialists](2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md)
+- [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)

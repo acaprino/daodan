@@ -63,4 +63,4 @@ in the repository.
 
 ## Related
 
-[A53]
+- [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md)

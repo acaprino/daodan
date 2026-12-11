@@ -7,7 +7,7 @@
 
 Tests, builds and starts need the project's dependencies, and a build tool left to itself fetches them while it
 runs the tests. Until 28 November 2026 every container run had two phases: a preparation behind the egress proxy, and an execution
-without network. That day the owner decided that the execution also goes behind the proxy ([A04]). On delegation
+without network. That day the owner decided that the execution also goes behind the proxy ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). On delegation
 it was decided that the two phases stay: restore first, commands after. Only the execution's network changed.
 
 ## Decision
@@ -59,4 +59,6 @@ it was decided that the two phases stay: restore first, commands after. Only the
 
 ## Related
 
-[A01], [A04], [A22]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Observe calls with exact recorders injected through the command's environment](2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)

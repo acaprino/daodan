@@ -47,4 +47,5 @@ rule forbids.
 
 ## Related
 
-[A19], [A26]
+- [Find entry points with each framework's own tool first and Noir on every project](2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

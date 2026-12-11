@@ -44,4 +44,5 @@ the very same bytes (a node and its only child).
 
 ## Related
 
-[A15], [A16]
+- [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+- [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)

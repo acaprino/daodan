@@ -58,4 +58,5 @@ When a run asks for one version only, that version becomes Corepack's default fo
 
 ## Related
 
-[A18], [A22]
+- [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)
+- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)

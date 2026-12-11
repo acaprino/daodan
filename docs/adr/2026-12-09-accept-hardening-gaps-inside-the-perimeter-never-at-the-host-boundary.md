@@ -18,7 +18,7 @@ default, where a binary the project planted could run.
 The owner separates two kinds of case.
 
 1. **The host boundary is never relaxed.** Nothing of the analysed project runs on the host, and the container gets
-   no host mount ([A01]). A case that touches the boundary is fixed, never accepted. The engine case was closed: host
+   no host mount ([Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)). A case that touches the boundary is fixed, never accepted. The engine case was closed: host
    programs resolve only from absolute `PATH` entries (`tree_scope.program`, `engines._program`), engine CLIs start by
    default in an empty temporary folder, and tests plant binaries to prove it
    (`tests/test_codebase_map_host_programs.py`).
@@ -33,12 +33,12 @@ and [Known secret holes](../architecture/services/secrets-and-masking.md#known-s
 
 - Close every listed hardening gap now: disproportionate to the tool's purpose, and some fixes break what works
   (TLS interception breaks certificate pinning).
-- Accept a host-boundary case as a trade-off: excluded by [A01].
+- Accept a host-boundary case as a trade-off: excluded by [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md).
 
 ## Consequences
 
-- Accepted when decided: the blind TLS relay to canonical registries ([A03]), client headers forwarded on the `apt`
-  path, the unconfined BuildKit daemon ([A06]), the image's default user (root on Daodan's images) on unsplit
+- Accepted when decided: the blind TLS relay to canonical registries ([Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)), client headers forwarded on the `apt`
+  path, the unconfined BuildKit daemon ([Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)), the image's default user (root on Daodan's images) on unsplit
   phases, image pulls outside the proxy, restores other than Node's that run build logic, DNS, UDP and gateway
   isolation not measured, uncapped logs and approval pauses, approvals in user-writable files, model endpoints
   outside the egress policy, tools without a SHA-256 pin, and anonymous `VOLUME` volumes surviving removal.
@@ -54,4 +54,8 @@ and [Known secret holes](../architecture/services/secrets-and-masking.md#known-s
 
 ## Related
 
-[A01], [A03], [A06], [A08]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Use Daodan's own zero-dependency egress proxy](2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md)
+- [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)
+- [Run the rootless BuildKit daemon unconfined, as a documented exception](2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md)
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)

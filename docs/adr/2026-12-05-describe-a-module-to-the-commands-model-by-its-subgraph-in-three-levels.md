@@ -58,4 +58,6 @@ The owner's direction: the model reads a subgraph of the module, detailed where 
 
 ## Related
 
-[A39], [A40]
+- [Keep `module_commands` v6 out of the pipeline until it passes its promotion gate](2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md)
+- [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)
+- [Name environment files with one rule, by name alone, and open a true one only in the container](2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)

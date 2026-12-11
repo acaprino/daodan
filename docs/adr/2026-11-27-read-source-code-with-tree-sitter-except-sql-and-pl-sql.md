@@ -46,4 +46,5 @@ dependency, found 1 of the 22 objects and read none of the PL/SQL files.
 
 ## Related
 
-[A15], [A14]
+- [Pick syntax nodes by type with a tree-sitter query](2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md)
+- [Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)

@@ -39,4 +39,4 @@ is 2.02 GB, the build takes about 20 GB of disk and 40 to 70 minutes on 8 cores.
 
 ## Related
 
-[A20]
+- [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

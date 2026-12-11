@@ -36,7 +36,7 @@ verifiers each kept their own lists.
 - Code that needs the vocabulary imports it instead of keeping its own list: `delegated_tasks/runnable.py` (schema and
   check), `delegated_tasks/commands.py` (`unit_key`), `project_rows.py` (`from_legacy_type`) and the corpus verifiers in
   `tests/references/`; the prompts write the same words out. The `runnable` task asks a model for the four axes;
-  `runnable.check` keeps the model's words and marks a contradiction `box_module_inconsistent` ([A38]).
+  `runnable.check` keeps the model's words and marks a contradiction `box_module_inconsistent` ([Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)).
 
 ## Alternatives considered
 
@@ -44,7 +44,7 @@ verifiers each kept their own lists.
 - Keeping `engine`: rejected; it had no meaning that `service` or `worker` does not cover.
 - One surface per app: rejected; a multiplatform app (web, Android, iOS) would hide the surfaces it really targets.
 - Units cut from folder names or responsibilities: rejected; logical modules live in `codebase-modules.json` and in the
-  system map, separate from build units ([A27]).
+  system map, separate from build units ([Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)).
 
 ## Consequences
 
@@ -64,4 +64,7 @@ verifiers each kept their own lists.
 
 ## Related
 
-[A27], [A38], [A39]
+- [Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)
+- [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)
+- [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md)
+- [Choose the modules to start with a model before asking their commands](2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md)

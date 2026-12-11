@@ -49,4 +49,4 @@ summarised in one relation with a count; only flow steps carry a site.
 
 ## Related
 
-[A45]
+- [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)

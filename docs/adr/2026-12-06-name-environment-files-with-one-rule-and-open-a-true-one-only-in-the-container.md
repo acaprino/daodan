@@ -1,6 +1,6 @@
 # Name environment files with one rule, by name alone, and open a true one only in the container
 
-- **Status:** Accepted, partially superseded by [A08]
+- **Status:** Accepted, partially superseded by [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)
 - **Date:** 2026-12-06
 
 ## Context
@@ -45,7 +45,7 @@ environment file and recognises them, so that the model never sees the values.
   word inside a name part (posting's `sample_base.env`, treated as true).
 - The registry (`daodan/secrets/data/secret-files.json`) now also names `.env-*`, `.env_*`, `.flaskenv` and
   `.flaskenv.*`; no measure admitting them is recorded.
-- Superseded by the owner's rule of 2026-12-10 ([A08]): no file is left out of the snapshot, the map, a model's context
+- Superseded by the owner's rule of 2026-12-10 ([Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)): no file is left out of the snapshot, the map, a model's context
   or the container copy for its name. Secretlint masks secrets where text leaves for a model. The name now decides
   what the container does with the values (placeholders in the copy, masks on what the run keeps) and which example
   Compose's preparation copies. The research variant `module_commands` still names a true file `ENV:` unread.
@@ -60,4 +60,5 @@ environment file and recognises them, so that the model never sees the values.
 
 ## Related
 
-[A08], [A39]
+- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md) (partially supersedes this decision)
+- [Describe a module to the commands model by its subgraph, in three levels](2026-12-05-describe-a-module-to-the-commands-model-by-its-subgraph-in-three-levels.md)

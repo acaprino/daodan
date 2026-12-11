@@ -6,7 +6,7 @@
 ## Context
 
 The preparation, then the only container phase with a network, sits on an internal network whose only exit is a proxy
-(later every phase does, [A04]). The proxy must open only `CONNECT` to port 443, allow plain HTTP only to apt archives
+(later every phase does, [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). The proxy must open only `CONNECT` to port 443, allow plain HTTP only to apt archives
 under `/dists/` and `/pool/`, take its allowlist from the caller, never resolve a refused name (DNS from an untrusted
 container is an exfiltration channel), never open an allowed host towards a private, loopback or link-local address,
 and report each refusal as `{host, port}`.
@@ -38,7 +38,7 @@ initialization (`egress.POLICY`).
 - Smokescreen v1.0.1: opens non-443 ports of an allowed host, forwards plain HTTP on any path, cannot express the apt
   path exception and cannot hold a connection awaiting interactive approval.
 - Squid: no path-scoped apt exception without external helpers.
-- mitmproxy: intercepts TLS, which is not needed ([A03], TLS).
+- mitmproxy: intercepts TLS, which is not needed ([Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)).
 - OpenSnitch: needs `CAP_NET_ADMIN`, NFQUEUE and eBPF in the kernel, and filters IP packets after DNS.
 - Two proxies in a row: excluded by the rule.
 
@@ -46,7 +46,7 @@ initialization (`egress.POLICY`).
 
 - Daodan maintains the proxy; its isolation (no imports, no regex, empty default allowlist), IP and apt guards and the
   hold protocol are tested.
-- The connection hold that interactive approval later needed ([A04]) fit the in-house proxy (`DAODAN_ASK`).
+- The connection hold that interactive approval later needed ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)) fit the in-house proxy (`DAODAN_ASK`).
 - The extended proxy passed every probe row at the isolation gate (44 of 44).
 - Literal loopback apt archives stay allowed by default (`allow_loopback_archives=True`), a listed low-severity gap.
 
@@ -59,4 +59,6 @@ initialization (`egress.POLICY`).
 
 ## Related
 
-[A03] (TLS), [A04], [A05]
+- [Relay TLS tunnels without interception](2026-12-09-relay-tls-tunnels-without-interception.md)
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Open only package registries and toolchain hosts without asking](2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)

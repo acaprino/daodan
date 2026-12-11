@@ -48,4 +48,5 @@ sources state no date for that change.
 
 ## Related
 
-[A12], [A13]
+- [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)
+- [Build the service registry from pinned public catalogs and curated additions](2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md)

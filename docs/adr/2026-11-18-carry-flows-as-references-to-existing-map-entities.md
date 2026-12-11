@@ -21,7 +21,7 @@ extension proposed discovering features and variants before export.
   `flow:<entry id>` (`flow_paths.entry_id`), its entry, its `nodes`, and its `steps`, each step a relation of the map
   with its source, target, type, origin and site. An entry whose binding is uncertain gives a flow with only its entry
   and the gap.
-- A flow has variants: one per deployment profile its edges carry ([A28]), each with its own steps, condition and
+- A flow has variants: one per deployment profile its edges carry ([Read deployment profiles offline with their official tools](2026-11-28-read-deployment-profiles-offline-with-their-official-tools.md)), each with its own steps, condition and
   gaps, and the divergences between them (`profile_flows.divergences`); without profiles, one default variant
   (`predefinita` in the project file). Two entry points with the same outcome are two variants of one flow, opened to
   see them.
@@ -53,4 +53,7 @@ None recorded.
 
 ## Related
 
-[A28], [A45], [A48], [A26]
+- [Read deployment profiles offline with their official tools](2026-11-28-read-deployment-profiles-offline-with-their-official-tools.md)
+- [Compute every map view on the service, in one place](2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)
+- [Keep each repository's map and its history in one SQLite `.daodan` file, outside the checkout](2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

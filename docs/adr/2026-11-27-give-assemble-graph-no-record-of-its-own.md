@@ -5,7 +5,7 @@
 
 ## Context
 
-Steps 3 to 5 own records whose freshness lets the pipeline skip them, and steps 6 and 7 skip per analyzer ([A11]).
+Steps 3 to 5 own records whose freshness lets the pipeline skip them, and steps 6 and 7 skip per analyzer ([Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)).
 `assemble_graph` gathers what the other steps left: the module graph, each language's graph, the observed edges and the
 static links between routes and calls. A file of its own would be a second copy of facts whose owners already store
 them, and one more thing to invalidate.
@@ -44,4 +44,5 @@ None recorded.
 
 ## Related
 
-[A11], [A26]
+- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

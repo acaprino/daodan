@@ -44,4 +44,5 @@ uses the served path. Upstream `main` has unreleased fixes near this case (PR #3
 
 ## Related
 
-[A21]
+- [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md)
+- [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)

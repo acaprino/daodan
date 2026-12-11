@@ -47,4 +47,5 @@ schema between 2.10.12 and 2.11.7. It also listed scripts not configured in `tur
 
 ## Related
 
-[A15], [A18]
+- [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

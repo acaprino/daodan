@@ -47,4 +47,4 @@ unnamed loop hides which classic algorithm it is and what it guarantees.
 
 ## Related
 
-[A15]
+- [Pick syntax nodes by type with a tree-sitter query](2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md)

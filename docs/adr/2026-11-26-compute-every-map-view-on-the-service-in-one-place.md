@@ -47,4 +47,5 @@ whole graph does not scale.
 
 ## Related
 
-[A49]
+- [Draw and navigate graphs with Sigrid's GraphCanvas](2026-11-24-draw-graphs-with-sigrid-graphcanvas.md)
+- [Build the codebase explorer as an original read-only viewer on React Flow and ELK](2026-11-07-codebase-explorer.md) (partially superseded by this decision)

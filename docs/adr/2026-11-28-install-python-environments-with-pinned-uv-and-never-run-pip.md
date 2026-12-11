@@ -57,4 +57,5 @@ tools also need a Python environment: Poetry, tox and Conan.
 
 ## Related
 
-[A01], [A18]
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Build the pre-map from the build tools' own models](2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md)

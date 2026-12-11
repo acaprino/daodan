@@ -8,7 +8,7 @@
 `link_calls` must say where each call of the snapshot lands, for nine analyzers and more languages. Each language's
 compiler or type checker knows the answer, and SCIP is the index format their official indexers share. But a SCIP
 reference is not a call: in `f(g)` only `f` is called, while the index records an occurrence for both. The
-syntax-only resolution of `read_code` is cheaper but weaker ([A17]).
+syntax-only resolution of `read_code` is cheaper but weaker ([Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md)).
 
 ## Decision
 
@@ -38,8 +38,8 @@ syntax-only resolution of `read_code` is cheaper but weaker ([A17]).
   `uncertain.reason`.
 - Coverage is `complete` only with no missing or unread file, no hole and no call ending only in a value; otherwise
   `lower-bound`.
-- Each analyzer reads only its own index, so calls between languages indexed apart are not joined ([A25]).
-- Indexer defects stay visible as holes with their upstream cause ([A21]).
+- Each analyzer reads only its own index, so calls between languages indexed apart are not joined ([Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
+- Indexer defects stay visible as holes with their upstream cause ([Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md), [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)).
 
 ## Evidence
 
@@ -51,4 +51,8 @@ syntax-only resolution of `read_code` is cheaper but weaker ([A17]).
 
 ## Related
 
-[A15], [A17], [A21], [A25]
+- [Read source code with tree-sitter; keep SQL and PL/SQL on declared regex readers](2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+- [Resolve references lexically only when unambiguous](2026-12-11-resolve-references-lexically-only-when-unambiguous.md)
+- [Declare scip-clang's `extern "C"` gap instead of building a patched indexer](2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md)
+- [Build scip-dotnet from the owner's fork at a pinned commit](2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
+- [Report calls between separately indexed languages as `not-joined`](2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)

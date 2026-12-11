@@ -44,9 +44,9 @@ Nx) run the build, which is project code.
   fails its source.
 - A declared departure remains: build-tool recognition has two owners. `daodan/data/build-tools.json` gates only the
   sources it names; every other source of `premap.SOURCES` looks for its own files on every project (CMake, Meson,
-  Bazel, Make, autotools, sbt and .NET among them), against the single recognizer of [A12].
+  Bazel, Make, autotools, sbt and .NET among them), against the single recognizer of [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md).
 - Model commands reach the network only through the egress proxy; an unapproved host waits for approval in the App
-  ([A04]).
+  ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
 
 ## Evidence
 
@@ -56,4 +56,9 @@ Nx) run the build, which is project code.
 
 ## Related
 
-[A12], [A18], [A11], [A01], [A04]
+- [Recognize technologies only with the pinned stack-analyser fork](2026-11-21-recognize-technologies-only-with-the-stack-analyser-fork.md)
+- [Recognize the stack first, from the inventory alone](2026-11-27-recognize-the-stack-first-from-the-inventory-alone.md)
+- [Install the declared toolchains exactly, with mise, in the container](2026-12-11-install-declared-toolchains-exactly-with-mise.md)
+- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
+- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
