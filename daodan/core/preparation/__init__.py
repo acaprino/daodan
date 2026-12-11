@@ -52,7 +52,6 @@ from .base import (
     UV,
     WITHOUT,
     perimeter_files,
-    rebuild_line,
     refusal,
     refused,
     restore_line,
@@ -280,6 +279,17 @@ def _release(version: str) -> tuple[int, ...]:
     return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
 
 
+def _fuzzy(held: str, other: str) -> str | None:
+    """mise's fuzzy versions (`node@24` installs the newest 24.x, `mise` «Fuzzy versions»): of two release versions where
+    one is the start of the other, the more precise; None where they ask for different releases, or one is not a plain
+    release (a suffix, a vendor)."""
+    parts = [version.split(".") for version in (held, other)]
+    if not all(part.isdigit() for version in parts for part in version):
+        return None
+    short, long = sorted(parts, key=len)
+    return ".".join(long) if long[:len(short)] == short else None
+
+
 def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
     """`{files, lines, hosts, gaps}` installing exact stated toolchains via `mise`."""
     wanted, least, second, gaps, hosts_of = {}, {}, [], [], []
@@ -308,8 +318,11 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         version = mise_version(item) if vendor else version
         if minimum:
             least[tool] = max(least.get(tool, version), version, key=_release)
-        elif wanted.setdefault(tool, version.lstrip("v")) != version.lstrip("v"):
-            second.append((item, version))
+        elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
+            if (same := _fuzzy(held, version.lstrip("v"))) is not None:
+                wanted[tool] = same  # `.nvmrc` 24 beside `engines` 24.21.0: one request, its precise version
+            else:
+                second.append((item, version))
         elif row:
             hosts_of += row["hosts"]
     for tool, version in least.items():
@@ -368,8 +381,8 @@ def restore(
 
 
 def rebuild(manager: str, folders: list[str], *, scoped: bool = False) -> str:
-    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders`."""
-    return rebuild_line(RESTORES, manager, folders, scoped=scoped, corepack=(COREPACK, COREPACK_INSTALL))
+    """Shell line running `manager`'s package lifecycle scripts (`rebuild`) across `folders` (`node._rebuild`)."""
+    return node._rebuild(manager, folders, scoped=scoped)
 
 
 def local_dependencies(files, read, family: str) -> list[dict]:
