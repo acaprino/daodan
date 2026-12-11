@@ -45,7 +45,8 @@ A cheaper model per job could save cost. The research weighed the options:
 - Learned predictors such as QueRE: at most a later experiment. They need many queries and a trained predictor.
 - Universal tiers (T1–T4) by name or price: rejected. Price and context size do not measure quality for a review
   family.
-- A cascade by default: rejected. It costs a second review, and zero findings is no certificate.
+- A cascade by default: not adopted. It costs a second review whenever the first is not enough, and zero findings is
+  no certificate. A cascade is weighed separately, with a cap on attempts and a total budget.
 
 ## Consequences
 

@@ -7,8 +7,7 @@
 
 Asking commands for every module of the graph spends calls on libraries, plugins and support units, and the starts
 given for them lower cleanliness. Whether a module starts cannot be read from its manifest: a folder with a manifest
-may be a library (Alizer, evaluated the same day, says nothing more). Three steps written that morning were replaced,
-after a colleague's reading, by two.
+may be a library (Alizer, evaluated the same day, says nothing more).
 
 ## Decision
 
@@ -33,11 +32,11 @@ Gates, written before measuring: the selection keeps at least 90% of the labelle
 
 ## Consequences
 
-- The selection is not yet in the pipeline: `run_and_observe` asks `commands` for every unit (`script_discovery.assist`)
-  until the selection passes its gates with both Sonnet and Haiku. With Sonnet it does (34 of 36 relevant kept,
-  irrelevant 50 to 16); with Haiku it does not (30 of 36).
-- `runnable` runs from `daodan delegate runnable`, and its record already classifies modules in the map
-  (`visual.build_envelope`) and selects units for `module_commands.prepared`.
+- The selection is not in the pipeline: `run_and_observe` asks `commands` for every unit (`script_discovery.assist`).
+  Measured on 6 December, it passes its gates with Sonnet (34 of 36 relevant kept, irrelevant 50 to 16) and not with
+  Haiku (30 of 36).
+- `runnable` runs from `daodan delegate runnable`; its record classifies modules in the map (`visual.build_envelope`),
+  and in `benchmarks/box-context` it selects the units for `module_commands.prepared`.
 - A module the model wrongly calls not startable loses its commands; in doubt the instruction keeps it.
 
 ## Evidence

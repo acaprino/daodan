@@ -19,8 +19,8 @@ defect from a plausible story.
 
 - A finding is a falsifiable hypothesis. It must carry `file`, `line`, `evidence`, `severity`, `confidence`, `premise`
   and `premise_provenance` (`daodan/review/contracts/evidenced-finding.toml`).
-- If a finding cannot be reduced to a repository-relative file and an integer line, it is not written to the
-  experience ledger and is counted as skipped (`review_experience.placed`).
+- If a decided finding lacks a repository-relative file, an integer line or a premise, it is not written to the
+  experience ledger and is counted as skipped (`review_experience.placed`, `derive_rows`).
 - A verifier may discard a finding (`FALSE_POSITIVE`, `PREMISE_REFUTED`) only with a `file:line` counterexample.
   Without one, the finding stays `contested` (`review_experience.has_counterexample`, `disposition`).
 - Verification never runs as self-review. It runs on a fresh isolated worker that has not seen the discovery trace or

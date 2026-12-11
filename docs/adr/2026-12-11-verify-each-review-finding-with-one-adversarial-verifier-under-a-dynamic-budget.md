@@ -31,7 +31,8 @@ in the repository.
 - Dynamic cost guard:
   - Budget: 25% of the discovery tokens, with a floor of 10 verifier calls. If the host does not expose token counts,
     the budget is `max(10, discovery jobs)` calls.
-  - Order: `Critical` and `High` come first, without a fixed count, then by confidence.
+  - Order: by severity (`Critical`, `High`, then `Medium`), then by confidence within a severity. `Critical` and
+    `High` have no fixed count.
   - When `Critical` and `High` findings exceed the budget, an interactive run pauses and asks. An unattended run stops
     and labels the rest `unverified (cost-guard)`.
   - `Medium` findings (`deep` only) use only the budget left after `Critical` and `High`.
@@ -47,7 +48,8 @@ in the repository.
 
 ## Consequences
 
-- Verifying `Low` findings costs nothing. Small reviews still verify all their serious findings because of the floor.
+- `Low` findings spend no verification tokens; they stay in the report as unverified. Small reviews still verify all
+  their serious findings because of the floor.
 - One verifier is one opinion. A finding it cannot refute with code evidence stays `contested`; it is never dropped.
 - The floor of 10 calls and the pause are rules in the prompts, not in code.
 - Run records from the earlier panel (Lens 0, 2 and 3) can still be read. A split Lens 1/2 verdict reads as `CONTESTED`.

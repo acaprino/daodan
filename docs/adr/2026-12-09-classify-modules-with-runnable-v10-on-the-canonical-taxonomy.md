@@ -9,8 +9,8 @@
 support units that never start, and the canonical taxonomy (`daodan/core/module_taxonomy.py`: `category`, `kind`,
 `surfaces`, `runnable`) replaced the scalar type. Each new instruction was measured against one gate, written before
 each run: on the same saved static input of the 13 cases, two sequential runs per model, every call answered, with
-both Sonnet and Haiku, at least 90% of the relevant modules kept (65 of 72) and none fewer than versions 5 and 8 (68 of
-72). Agreement with the corpus references was reported, not decided on.
+both Sonnet and Haiku, at least 90% of the relevant modules kept (65 of 72) and none fewer than version 5 (from v9 on,
+also version 8): 68 of 72. Agreement with the corpus references was reported, not decided on.
 
 | Version | Change | Sonnet: relevant, irrelevant passed | Haiku: relevant, irrelevant passed | Gate |
 | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ both Sonnet and Haiku, at least 90% of the relevant modules kept (65 of 72) and 
 | v8 | `workspace` defined | 68/72, 36/98 | 68/72, 45/98 | passes |
 | v9 | orthogonal taxonomy | 65/72, 10/98 | 66/72, 15/98 | fails |
 | v10 | product CLI vs internal scripts; `app` surfaces from manifest and description | 68/72, 5/98 | 67/72, 16/98 | Sonnet passes, Haiku one short |
-| v11 | `cli` unbound from entries; `runnable` true on null | 68/72, 8/98 | 66/72, 15/98 | fails |
+| v11 | `cli` unbound from entries; `runnable` true on null | 68/72, 8/98 | 66/72, 15/98 | Sonnet passes, Haiku two short |
 
 ## Decision
 

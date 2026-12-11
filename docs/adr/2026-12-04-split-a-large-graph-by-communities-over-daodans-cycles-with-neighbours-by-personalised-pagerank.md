@@ -32,9 +32,10 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 
 ## Consequences
 
-- No product code splits a graph yet: the split lives in `benchmarks/box-context/split_graph.py`, `networkx` stays in
-  the benchmark, and no caller in `daodan/` passes `weights` to `graph_algorithms.pagerank`. It is meant for the
-  context of flows on the call graph, to be measured on Modal with the analyzers in the container first.
+- No product code splits a graph yet: the split lives in `benchmarks/box-context/split_graph.py` and `networkx` stays in
+  the benchmark. `dependency_graph.pagerank_and_cycles` accepts a `personalization`, which no caller in `daodan/`
+  passes. The split is meant for the context of flows on the call graph, to be measured on Modal with the analyzers
+  in the container first.
 - Cases with no imports in the snapshot (Clojure, Go, Zig) split by path only.
 - Communities here only cut context into call-sized groups; modules remain what the build declares ([A27]).
 

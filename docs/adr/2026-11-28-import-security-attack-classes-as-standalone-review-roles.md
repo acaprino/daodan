@@ -5,14 +5,14 @@
 
 ## Context
 
-`cloudflare/security-audit-skill` (MIT, commit `c1c8a8c` of 2026-09-14) lists attack classes that no senior-review role
-owned. The skill also brings its own method: phases, a coverage register, an independent verifier,
+`cloudflare/security-audit-skill` (MIT, the revision of 2026-09-14 pinned in the research note) lists attack classes
+that no senior-review role owned. The skill also brings its own method: phases, a coverage register, an independent verifier,
 `needs_validation` and validators. senior-review already has isolated jobs, a verifier, `coverage.json` with the
 critic, and declared gaps.
 
 Every member of the `security-auditor` composition joins the body of every `code-auditor` job, because
-`security-auditor` is itself a member of the `code-auditor` composition. The eight new role files together hold about 4,000 words
-(4,149 when measured).
+`security-auditor` is itself a member of the `code-auditor` composition. The eight new role files together hold
+about 4,000 words (4,149 when measured).
 
 ## Decision
 
@@ -30,7 +30,7 @@ Every member of the `security-auditor` composition joins the body of every `code
 - Existing roles gain three checks:
   - derived readers in `authorization`;
   - work done before authentication in `capacity-quota`;
-  - MCP server identity, dispatchers and delegation in `ai-boundary`.
+  - MCP server identity, dispatchers, delegation and loop bounds in `ai-boundary`.
 - Three problems that had no owner get one:
   - server-side redirect to a destination the caller chooses: `untrusted-resource`;
   - account enumeration from sign-in and recovery responses: `identity-transition`;

@@ -40,6 +40,8 @@ whether a richer default would solve more real tasks.
   result is inconclusive for effects under about 20 points and is not evidence of equality.
 - Every arm solved more than 80% of the tasks, so context was not the bottleneck. A test where it could matter needs a
   smaller model or vaguer requests and at least two replicates.
+- The opt-in embedder is chosen in
+  [Use EmbeddingGemma 2 q4 as the one local embedder](2026-10-26-use-embeddinggemma-2-q4-as-the-local-embedder.md).
 
 ## Evidence
 
@@ -49,7 +51,3 @@ whether a richer default would solve more real tasks.
   [context-graph literature](../research/context-graph-literature.md)
 - [`plugins/codebase-map/skills/map/references/locate.md`](../../plugins/codebase-map/skills/map/references/locate.md)
 - [`daodan/core/retrieval.py`](../../daodan/core/retrieval.py)
-
-## Related
-
-[A43]

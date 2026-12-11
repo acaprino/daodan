@@ -38,8 +38,9 @@ characters.
 
 ## Consequences
 
-- The index costs 5 to 8 times the characters of the single prompt; half of it is the instruction and schema repeated
-  in each call, which an engine that decodes to the schema does not read.
+- The index costs 5 to 8 times the characters of the single prompt; the instruction and schema repeated in each call
+  are half of it at 6,000 characters a call and a third at 24,000, and an engine that decodes to the schema does not
+  read them.
 - A file longer than the budget is not read at all: 7 of 54 uncovered groups of needs were lost that way
   (`justfile` of czkawka, `build.zig` of zls, a `README.md` of healthchecks).
 - One run per setting, one model: the spread between runs is about 5%.

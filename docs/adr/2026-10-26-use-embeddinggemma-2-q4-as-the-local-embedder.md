@@ -20,7 +20,8 @@ CodeRankEmbed (community INT8 ONNX, MIT) and EmbeddingGemma 2 q4.
 - **Isolated.** The worker runs as a separate Python process (`-I -B`, `HF_HUB_OFFLINE=1`) that runs only its own
   encoding entry. A query never installs anything or downloads a model, and a missing runtime or artifact is a
   failure, never an empty result.
-- **Opt-in.** Embeddings are used only when selected; the lexical index works alone ([A43]).
+- **Opt-in.** Embeddings are used only when selected; the lexical index works alone
+  ([lexical default](2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)).
 - CodeRankEmbed was removed.
 
 ## Alternatives considered
@@ -40,7 +41,3 @@ CodeRankEmbed (community INT8 ONNX, MIT) and EmbeddingGemma 2 q4.
   embedder selection» and «2026-10-26: EmbeddingGemma indexing and runtime validation»
 - [`plugins/codebase-map/skills/map/references/embeddings.md`](../../plugins/codebase-map/skills/map/references/embeddings.md)
 - [`daodan/core/embedding_worker.py`](../../daodan/core/embedding_worker.py)
-
-## Related
-
-[A43]

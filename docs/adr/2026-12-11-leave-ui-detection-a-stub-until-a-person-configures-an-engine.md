@@ -32,6 +32,9 @@ None recorded.
 
 - Out of the box no UI target is detected. The dynamic step, the plan and the map read a stub, and the gap says why.
 - When the dedicated model is published, a pinned `GGUF_ASSET` turns detection on with no change to the contract.
+- Known gaps ([AI touchpoints](../architecture/services/ai-touchpoints.md), «UI detection model»): an answer
+  with no valid target and no `ui_model_error` is `ran` with empty targets, and `dynamic.app.plan` drops the starts it
+  reads as `no_ui` with no gap.
 
 ## Evidence
 

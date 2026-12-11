@@ -37,7 +37,7 @@ build and a start. The prototype had to take what they prove and leave out what 
 ## Consequences
 
 - Measured on 2026-12-05 in a container without network: declarations pass the rule (Actual and Tududi). Launchers do
-  not: only Tududi loses a command without them (one project of two).
+  not: only Tududi loses a command without them, one project where the rule asks two.
 - The prototype covers 2 of 33 modules with an expected start and 0 of 33 tests. Starts that need a build stay
   uncovered. Code entry points and framework defaults as sources of their own are not implemented.
 - Nothing in `daodan/` uses the prototype; it lives in `benchmarks/start-discovery/`.

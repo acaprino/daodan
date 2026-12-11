@@ -37,8 +37,8 @@ benchmark, before the single verifier existed. Both setups found the same defect
 
 ## Alternatives considered
 
-- The host's generic helper: rejected. Its initial context is about six times larger, and it cannot be told apart from
-  a shared context.
+- The host's generic helper: rejected. Its initial context is about six times larger, and its shell makes its reads
+  hard to trace.
 - A worker with `Bash`: rejected. Its reads could not be traced, and it could run code or write to `/tmp`.
 - One worker per coordinator turn: rejected. It needs dozens of turns.
 
@@ -46,8 +46,9 @@ benchmark, before the single verifier existed. Both setups found the same defect
 
 - Token estimates start from `composition.WORKER_BASE_TOKENS = 20_000`.
 - On a host without an isolated binding, a review is incomplete by design.
-- The `PreToolUse` guard (`daodan/core/review_guard.py`) applies to every call this worker makes. Without a guard
-  file, its writes are confined to `.team-review/` and `.daodan/`.
+- The `PreToolUse` guard (`daodan/core/review_guard.py`, `evaluate`) applies to every call this worker makes, even
+  outside an active review. Without an active guard that names writable roots, its writes are confined to
+  `.team-review/` and `.daodan/` under the working directory.
 - The measurement predates the single verifier. The benchmark that holds it is no longer in the repository, so the
   figures above are its record.
 

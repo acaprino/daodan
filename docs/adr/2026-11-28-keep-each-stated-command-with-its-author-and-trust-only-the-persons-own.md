@@ -16,7 +16,8 @@ can receive one from someone else, with that person's commands and choices in it
 - **Grades by source.** The person's own command stated in Daodan is `confermato`; the build tool's convention, the
   project's files and the CI are `dichiarato`; the assistant's and the configured task's are `proposto`.
 - **Where stated commands live.** In the project file (`.daodan`, table `commands`), never in the analysed project,
-  each with `by` (`user` or `assistant`), `author` (`egress.person`) and `stated_at` (`daodan/core/commands.py`).
+  each with who stated it (`by`, stored as `stated_by`: `user` or `assistant`), its `author` (`egress.person`) and
+  `stated_at` (`daodan/core/commands.py`).
   Without a project file (MCP or the command line on a folder of their own) they hold for the run (`commands.HELD`)
   and are not saved.
 - **Another author's command is a proposal.** It is listed with its author and graded `proposto` (`commands._graded`):

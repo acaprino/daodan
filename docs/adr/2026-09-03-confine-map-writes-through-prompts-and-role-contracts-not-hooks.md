@@ -32,16 +32,19 @@ The rule could be enforced by a hook, but the hosts offer no hook that works:
 ## Alternatives considered
 
 - A plugin-level hook: rejected. It applies to the whole session.
-- A per-agent hook (`copilot:xray-guard`, Claude agent frontmatter): not wired until a probe on a host shows one
+- A per-agent hook (Claude agent frontmatter, VS Code custom agents): not wired until a probe on a host shows one
   running from an installed plugin.
 
 ## Consequences
 
 - Nothing stops a model-driven write outside the roots mechanically. The docs on secrets and AI touchpoints record
   this as a prompt-only guard.
+- The policy names `copilot:xray-guard` as the mechanical implementation (`mechanical_implementation`); no such
+  implementation is in the repository.
 - The decision is reopened when a probe on a host shows a per-agent hook running from an installed plugin.
-- senior-review ships a session-wide `PreToolUse` hook that acts only while a review guard is active
-  (`daodan/core/review_guard.py`). This policy does not discuss that pattern.
+- senior-review ships a session-wide `PreToolUse` hook that gates itself: it acts only while a review guard is active
+  or when the calling agent is its isolated worker (`daodan/core/review_guard.py`, `evaluate`). The policy does not
+  weigh this pattern for map writers.
 
 ## Evidence
 

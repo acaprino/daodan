@@ -21,12 +21,14 @@ local harness or an HTTP API, with tool isolation and a JSON Schema.
   `mukade.ask/1`).
 - **One contract**, `daodan/core/engines.py`: `MukadeRemote` for HTTP APIs (OpenAI Chat and Responses, Anthropic,
   Ollama, vLLM, `llama-server`), `MukadeHarness` for the local harnesses of `MUKADE_HARNESSES`, plus
-  `discover_harnesses`, `list_models`, `configured` and `probe`. Daodan holds no vendor-specific code, no HTTP chat
+  `discover_harnesses`, `list_models`, `configured` and `probe`. Daodan holds no adapter per vendor, no HTTP chat
   client and no LLM SDK (`pyproject.toml`).
-- **Each call**: the prompt, already masked by Secretlint, on stdin; an empty temporary `--cwd` outside the project;
-  `--ephemeral`, `--timeout`, `--json`. Delegated tasks add `--no-tools` and `--schema`; the App adds `--mcp` with
-  server-side `--allow-tools` limited to the task's tools (`_allowed`). An API key reaches only the child's
-  environment, named by `--key-env`.
+- **Each call**: the prompt, already masked by Secretlint, on stdin, with `--json`, `--timeout` and, where the harness
+  supports it, `--ephemeral`. A local harness runs with `--cwd` in a folder of Daodan's own outside the project (a
+  temporary one for a delegated task). A call without tools adds `--no-tools`; a delegated task's JSON Schema goes as
+  `--schema` to an HTTP API and in the instruction for a local harness (`DECODES`). The App gives the engine Daodan's
+  MCP server, allowed only the task's tools (`_allowed`, enforced server-side with `--allow-tools`); for an HTTP API
+  through `--mcp`. An API key reaches only the child's environment, named by `--key-env`.
 - **Binaries** resolve only from an absolute override (`DAODAN_VAGO`, `DAODAN_MUKADE`), the bundled tools folder
   (`DAODAN_TOOLS_DIR`, or `<runtime>/../tools` in an isolated bundle) or absolute `PATH` entries
   (`engines.tool_executable`), never from the working folder. A missing binary is an explicit error, with no fallback.
@@ -52,6 +54,11 @@ local harness or an HTTP API, with tool isolation and a JSON Schema.
   outside Daodan's control.
 - The local EmbeddingGemma encoder (not a text model) and the calls an assistant makes into Daodan's MCP server stay
   outside Vago and Mukade.
+- Until Mukade verifies `--mcp` for local harnesses, `MukadeHarness` passes Claude Code's and Codex's own MCP and
+  sandbox flags after `--`; the other harnesses refuse a task with Daodan's MCP tools.
+- The standalone `daodan.ui` imports nothing from `daodan.core`, so `daodan/ui/llama.py` keeps its own copy of the
+  binary resolution (`_mukade_executable`) and checks a `llama-server`'s `/health` over HTTP; its inference goes
+  through Mukade.
 
 ## Evidence
 

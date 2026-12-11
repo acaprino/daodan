@@ -48,7 +48,7 @@ given.
 - [`daodan/core/dynamic/login_wall.cjs`](../../daodan/core/dynamic/login_wall.cjs) header
 - [`tests/login_wall.test.cjs`](../../tests/login_wall.test.cjs),
   [`tests/test_codebase_map_dynamic_explore.py`](../../tests/test_codebase_map_dynamic_explore.py)
-- [Refactoring plan](../plans/refactoring.md), step `T3.B.38`, «Esito (30 novembre 2026)»
+- [Refactoring plan](../plans/refactoring.md), the login-wall step, «Esito (30 novembre 2026)»
 - [Access and credentials](../specs/2026-11-29-accessi-e-credenziali.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «Where no model enters»
 
