@@ -1,10 +1,41 @@
 """Declared and delegated Python desktop starts through the command planner."""
 import json
 
-from daodan.core import delegated_tasks, dynamic, premap, script_discovery, stack_recognition
+from daodan.core import delegated_tasks, dynamic, premap, script_discovery, snapshot, stack_recognition
 from daodan.core.delegated_tasks import commands
 from test_boxes import Said, answer, command
 from test_codebase_map_premap import build
+
+
+def test_commands_reviews_native_gui_starts_before_offering_corrections_and_additions(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "pyproject.toml").write_text(
+        '[project.gui-scripts]\nviewer = "gui:view"\neditor = "gui:edit"\n', encoding="utf-8")
+    (project / "README.md").write_text("For editing, run editor --edit\nFor inspection, run viewer --inspect\n",
+                                      encoding="utf-8")
+    manifest = tmp_path / "scan" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    native = premap.write(manifest, sources=(premap.python_build,))
+    confirmed = command(status="confirmed", argv=["viewer"], surface="desktop", port=None,
+                        declared_in="pyproject.toml:2", has='viewer = "gui:view"')
+    corrected = command(status="corrected", argv=["editor", "--edit"], surface="desktop", port=None,
+                        declared_in="README.md:1", has="editor --edit")
+    added = command(status="added", argv=["viewer", "--inspect"], surface="desktop", port=None,
+                    declared_in="README.md:2", has="viewer --inspect")
+    engine = Said(json.dumps(answer(confirmed, corrected, added)))
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    reviewed = commands.ensure(manifest, engine=engine, environment={})
+
+    found = [json.loads(line.removeprefix("FOUND starts: ")) for task in engine.tasks
+             for line in task["prompt"].splitlines() if line.startswith("FOUND starts: ")]
+    assert {tuple(row["argv"]) for row in found} == {("editor",), ("viewer",)}
+    assert [(row["status"], row["argv"]) for row in reviewed["output"]["commands"]] == [
+        ("confirmed", ["viewer"]), ("corrected", ["editor", "--edit"]), ("added", ["viewer", "--inspect"])]
+    starts = script_discovery.proposed(manifest, native)["starts"]
+    assert starts[:2] == native["starts"]
+    assert [row["argv"] for row in starts[2:]] == [["editor", "--edit"], ["viewer", "--inspect"]]
+    assert all(row["proposed_by"] == commands.PROPOSED_BY and row["grade"] == "proposto" for row in starts[2:])
 
 
 def test_gui_imports_are_only_evidence_and_declared_gui_scripts_work_without_a_delegate(tmp_path):

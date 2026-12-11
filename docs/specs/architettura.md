@@ -88,6 +88,13 @@ Regole valide per tutte le superfici:
 
 ### Come si sa che cosa lanciare (test, avvio, build)
 
+La scoperta programmatica viene sempre per prima, anche per le GUI Python. I lettori raccolgono
+i comandi dalle dichiarazioni del progetto, dagli strumenti di build e dalla CI. Per avvii e test,
+il delegate `commands`, quando è configurato, riceve i risultati di questa fase insieme alle
+evidenze del progetto. Può confermare un comando (`confirmed`), correggerlo (`corrected`) o
+aggiungerne uno (`added`). Con il delegate disattivato restano disponibili i risultati programmatici.
+La conferma del modello riguarda la scoperta. La scelta di eseguire un comando segue le regole del piano.
+
 Un comando non si indovina mai: viene da una fonte, e porta scritto da quale. Senza fonti il passo è una lacuna.
 
 | Fonte | Che cosa dice | Grado | Stato |
