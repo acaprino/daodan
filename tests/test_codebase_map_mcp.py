@@ -1213,7 +1213,7 @@ class SystemMapServiceTests(unittest.TestCase):
 
 
 def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tmp_path, monkeypatch):
-    """Only the app approves a host (`docs/specs/architettura.md`, «Uscita di rete con approvazione»): a client of MCP
+    """Only the app approves a host (`container-and-egress.md`, «Network egress with approval»): a client of MCP
     may be an agent that reads the analysed project. The status lists the requests; no tool takes an answer."""
     import asyncio
     import importlib.util

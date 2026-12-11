@@ -48,8 +48,9 @@ Proposed, not implemented:
 
 ## Evidence
 
-- [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../specs/2026-11-29-accessi-e-credenziali.md), section 2.5,
-  section 2.6 part 2, «Alternativa D», «Alternativa F», «Sicurezza e gestione segreti»
+- [`docs/specs/proposed/access-and-credentials.md`](../specs/proposed/access-and-credentials.md), «Exploration passes»,
+  «Alternatives considered», «Security requirements»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#the-ten-step-verbs), «The ten step verbs»
 
 ## Related
 

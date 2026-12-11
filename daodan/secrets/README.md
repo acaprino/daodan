@@ -1,20 +1,54 @@
 # `daodan.secrets`
 
-Modulo autonomo e **unico punto in Daodan** che dice se un nome è un file d'ambiente (`.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`, `*.env`) e se è un esempio pubblicato. Non importa nulla da `daodan.core`, non apre file e non cammina l'albero del progetto.
+The one place in Daodan that says, from a file's name alone, whether it is an environment file and whether it is a
+published example of one. The container uses the answer to put placeholders in place of the values of the copy's
+environment files before any project code runs
+([ADR](../../docs/adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
 
-Nessun file è escluso o trattato a parte per il suo nome (regola del proprietario, 10 dicembre 2026: ciò che è nel progetto è nel progetto): un segreto in un testo lo oscura Secretlint (`daodan.core.secret_mask`) dove il testo parte per un modello. Il nome di un file d'ambiente serve solo al container: i valori dei `.env` della copia diventano segnaposto prima che parta il codice del progetto (`container.dotenv_values`, `named`).
+## Contract
 
-## Struttura
+- **Input**: a file name or a path that the caller already found (POSIX, Windows or drive-relative). Only the bare
+  name is compared, in lower case.
+- **Output**: `classify(name) -> Classification(kind, pattern, env, example)`. `kind` is `env_secret` (an environment
+  file), `env_example` (a published example) or `none`; `pattern` is the glob that matched, or `None`.
+- **Patterns** (`ENV_PATTERNS`): `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`, `.flaskenv.*`, `*.env`. They are
+  `env_patterns` of the data file, plus the names and extensions Linguist's `Dotenv` language lists in
+  [`daodan.formats`](../formats/README.md).
+- **Examples**: the words `example`, `sample`, `template` and `dist`. For `.env.*`, `.env-*`, `.env_*` and
+  `.flaskenv.*` only the last segment counts (`.env.example` is an example, `.env.example.local` is not); for `*.env`
+  any segment before the suffix counts (`template.env`).
+- **Helpers**: `is_env_file(name)`, `is_env_example(name)`, `bare_name(path)`,
+  `filter_env_paths(paths) -> [(path, is_example), ...]` in sorted order, and `find_env_shell(root)`, the POSIX `find`
+  command a container's shell runs to list environment files.
 
-- `data/secret-files.json`: l'anagrafica (`schema: "daodan/secret-files/v1"`) dei pattern di file d'ambiente e delle parole degli esempi pubblicati (`example`, `sample`, `template`, `dist`).
-- `__init__.py`:
-  - riusa il catalogo Linguist `Dotenv` da `daodan.formats` per costruire `ENV_PATTERNS`;
-  - espone `classify(name) -> Classification` (`env_secret`, `env_example`, `none`), `is_env_file`, `is_env_example`;
-  - espone `filter_env_paths` e `find_env_shell` (comando POSIX `find` per il container).
+## Commands
 
-## Comandi
-
-```bash
+```sh
 daodan secrets check
-daodan secrets classify .env .env.example service.env server.pem
+daodan secrets classify <path> [<path> ...]
+python -m daodan.secrets check | classify <path> ...
 ```
+
+`check` validates the data file and a fixed set of sample names; it prints `daodan.secrets: ok (7 env patterns)` and
+exits 0, or prints the problems on standard error and exits 1. `classify` prints one JSON object keyed by each path as
+given, with `kind`, `pattern`, `env` and `example`, and exits 0. Without a subcommand the help is printed and the exit
+code is 2.
+
+## What it never does
+
+It reads names only: it opens no file and walks no tree. It imports nothing from `daodan.core`. It leaves no file out
+and marks none as forbidden: `secrets.rs`, `server.pem`, `.npmrc` and `credentials.json` are `none`. Secrets inside a
+text are masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), see the
+[ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md) and
+[Secrets and masking](../../docs/architecture/services/secrets-and-masking.md).
+
+## Data file
+
+`data/secret-files.json`, schema `daodan/secret-files/v1`: `env_linguist` (the Linguist language, `Dotenv`),
+`env_patterns` and `env_examples`. A file with another schema is refused at import.
+
+## Tests
+
+`tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
+process, the three kinds on real names, `filter_env_paths` and `find_env_shell`.
+`tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.

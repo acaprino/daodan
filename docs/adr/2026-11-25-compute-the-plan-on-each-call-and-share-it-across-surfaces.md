@@ -43,7 +43,7 @@ exposed its own per-step keys, so each surface showed its own version of the sta
 ## Evidence
 
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md), «One live plan across every surface»
-- [`architettura.md`](../specs/architettura.md), «Il piano: completo nei vincoli, incrementale nelle azioni»
+- [`pipeline-contract.md`](../specs/pipeline-contract.md#the-plan), «The plan»
 - [`tests/test_codebase_map_plan.py`](../../tests/test_codebase_map_plan.py)
 
 ## Related

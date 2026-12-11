@@ -42,7 +42,7 @@ sources state no date for that change.
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Le tecnologie come nodi»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#technologies-as-nodes), «Technologies as nodes»
 - [`daodan/core/visual.py`](../../daodan/core/visual.py) (`TECHNOLOGY_CATEGORIES`, `build_envelope`),
   [`daodan/core/app_view.py`](../../daodan/core/app_view.py) (`TILES`)
 

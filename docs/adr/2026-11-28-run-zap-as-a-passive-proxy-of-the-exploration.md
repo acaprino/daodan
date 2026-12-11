@@ -49,8 +49,8 @@ Proposed by the owner, not implemented and not tried in the container:
 
 ## Evidence
 
-- [`docs/specs/2026-11-28-zap-scansione-passiva.md`](../specs/2026-11-28-zap-scansione-passiva.md), «Motivi delle
-  scelte», «Prova», «Da decidere»
+- [`docs/specs/proposed/zap-passive-scan.md`](../specs/proposed/zap-passive-scan.md), «Reasons», «Proof required»,
+  «Open questions»
 
 ## Related
 

@@ -6,7 +6,7 @@ stop, else the words that say how it goes on), `EXECUTES` (where what it runs ru
 "container" in Daodan's container) and `run(context)`; it says what it does on the context's event bus
 (`pipeline.events`). The snapshot is the pipeline's input; the flows read the complete graph after it.
 
-The eight ids of the design (`IDS`, docs/specs/architettura.md, «La pipeline a otto step»): `list_files`
+The eight ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The eight steps»): `list_files`
 (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline, the snapshot they write is
 its input; the six others are its steps (`STEPS`):
 
@@ -50,7 +50,7 @@ says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/architettura.md, «La pipeline a otto step».
+See docs/specs/pipeline-contract.md, «The eight steps».
 """
 from __future__ import annotations
 

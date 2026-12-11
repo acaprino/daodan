@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""The model of a node of the map (`docs/specs/architettura.md`, «La mappa», «Proprietà»): its species, its natures
+"""The model of a node of the map (`docs/concepts/map-model.md`, «Properties of a node»): its species, its natures
 and whether it is concrete; and the family of an edge. The nature is never written: it is derived from species and
 position.
 
@@ -33,7 +33,7 @@ ENVELOPE_SPECIES = {"module": "modulo", "component": "modulo", "build": "modulo"
                     "more": "gruppo"}
 ABSTRACT = ("attore", "entità", "funzionalità", "gruppo")
 # The family of an edge is never written: it is derived from the edge's kind
-# (`docs/specs/2026-11-29-accessi-e-credenziali.md`, 2.6). `stessa informazione` is not an action but two copies of one
+# (`map-model.md`, «Edges: families and kinds»). `stessa informazione` is not an action but two copies of one
 # datum, so it is a dependency, not a flow.
 EDGE_FAMILIES = ("Struttura", "Dipendenza", "Comunicazione", "Flusso")
 EDGE_FAMILY = {

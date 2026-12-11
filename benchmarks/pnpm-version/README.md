@@ -46,7 +46,7 @@ Scrive [`results.json`](results.json).
 | `engines` | 1: `umami` (`12.3.4`) |
 
 - **A non entra per questa misura:** un solo progetto. È entrata lo stesso il 10 dicembre 2026, con la specifica
-  [`ambiente-kiri-modulo`](../../docs/specs/2026-12-10-ambiente-kiri-modulo.md): una versione esatta in `engines.pnpm`
+  [`module-preparation-and-start`](../../docs/specs/module-preparation-and-start.md#2-preparation): una versione esatta in `engines.pnpm`
   viene prima del formato del lockfile. Non misurato: che `umami` superi `ERR_PNPM_UNSUPPORTED_ENGINE`.
 - **B entra:** tre progetti. Dove i lockfile delle cartelle pnpm senza `packageManager` sono tutti di formato 6, il
   restore rende pnpm 8 il default di corepack (`corepack install -g pnpm@8`; `PNPM_LOCKS` in

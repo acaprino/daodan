@@ -56,8 +56,9 @@ its own. «Niente overfitting» asks for a measurement on several projects, with
 
 - [`benchmarks/ui-flows-auth/README.md`](../../benchmarks/ui-flows-auth/README.md), «Regola di decisione», «Quinta
   misura»
-- [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../specs/2026-11-29-accessi-e-credenziali.md), «Decisioni
-  architetturali chiuse dall'autore», «Alternative A, B, C»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#the-attiva-edge), «The `attiva` edge»
+- [`docs/specs/proposed/access-and-credentials.md`](../specs/proposed/access-and-credentials.md#alternatives-considered),
+  «Alternatives considered»
 
 ## Related
 

@@ -43,7 +43,7 @@ None recorded.
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Seguire un flusso attraverso i gruppi» and the project
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#following-a-flow-across-groups), «Following a flow across groups» and the project
   file tables `flows`, `variants`, `steps`
 - [`daodan/core/visual.py`](../../daodan/core/visual.py) (`_flows`);
   [`daodan/core/project_rows.py`](../../daodan/core/project_rows.py) (flow and variant rows)

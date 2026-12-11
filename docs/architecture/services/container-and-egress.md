@@ -1,138 +1,296 @@
 # Cross-cutting · Container isolation and egress firewall
 
-> **Role:** Enforces Daodan's inviolable safety rule on the container path (`container.run_in_container`): analyzed project code runs only inside an isolated Kiri container behind a default-deny egress proxy and never falls back to the host.  
-> **Contract:** [`architettura.md`](../../specs/architettura.md#servizi-comuni) · **Guide:** [How Daodan Works](../../how-daodan-works.md#container-isolation-firewall-and-post-pipeline-use) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Secrets & Masking](secrets-and-masking.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Summary:**
+> [Safety model](../../overview/safety-model.md) · **Index:** [Architecture](../README.md) · **Related:**
+> [Secrets and masking](secrets-and-masking.md)
 
 ## Responsibility
 
-Provide one shared, auditable execution boundary (`container.run_in_container`) for every pipeline step that runs project code (Steps 4, 5, 6, and 7): a disposable copy without host mounts, pinned toolchain and dependency preparation, a default-deny outbound proxy with GUI-only user approval, and shared CI pod services. Environment-file rewriting, output masking, and Secretlint boundaries live in [Secrets & Masking](secrets-and-masking.md).
+Give every step that runs project code one execution boundary: a container of Daodan's own engine over a disposable
+copy of the project, with no host mount, whose only way to the network is a default-deny proxy. This page is the
+detail behind the [safety model](../../overview/safety-model.md); environment-file rewriting and output masking are in
+[Secrets and masking](secrets-and-masking.md).
 
-## Source modules and catalogs
+| Module | Role |
+|---|---|
+| [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
+| [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
+| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 5 (`runner`, `TOOLS`, `IMAGE`) |
+| [`daodan/core/sandbox_factory.py`](../../../daodan/core/sandbox_factory.py) | `SandboxSession`: preflight, then one engine lease shared by several runs |
+| [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
+| [`daodan/core/egress.py`](../../../daodan/core/egress.py) | The host policy: canonical list, kept and session answers, pending requests, `preflight` |
+| [`daodan/core/egress_proxy.py`](../../../daodan/core/egress_proxy.py) | The proxy itself, [standalone](#standalone-egress-proxy-egress_proxypy) |
+| [`daodan/core/network_guard.py`](../../../daodan/core/network_guard.py) | Public-address and URL checks for requests Daodan makes from the host |
+| [`daodan/core/confinement.py`](../../../daodan/core/confinement.py) | Refusal of symbolic links and junctions on the paths the copy and the project file read |
+| [`daodan/data/package-managers.json`](../../../daodan/data/package-managers.json) | The canonical hosts |
 
-| File | Role | Status |
+## Contract
+
+**Reads:** the project folder, the files Git tracks in it, the command and its options, the project's kept network
+answers in its `.daodan` file ([project file](../../specs/project-file.md)) and the answers of the current analysis.
+
+**Writes:** in the caller's output folder, `container-runs.jsonl` (one row per phase), the phase logs and the declared
+outputs; in Daodan's per-user shared folder, the run registry (`container-volumes/`), `egress-pending.json` and
+`egress-session.json`. Nothing is written in the project, except in Daodan's own store `.daodan/map`.
+
+**Guarantees:**
+
+1. Project code runs only in the container. Without an engine the result is a gap with cause and remedy
+   (`container.Gap`, `state: "gap"`), never a host run ([Run the analysed project's code only in Daodan's
+   container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+2. The engine is Daodan's pinned Kiri (`KIRI_VERSION`), never the user's Docker, Podman or Kiri
+   ([ADR](../../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
+3. The project is copied in with `cp -`, never mounted. `-v` names only volumes the run creates. An output folder
+   inside the project and outside `.daodan/map` is refused with `ValueError`.
+4. Every phase that runs project code is on an internal network whose only exit is the proxy. The proxy opens the
+   canonical hosts and the hosts the person allowed; any other host waits for an answer in the App and is refused
+   elsewhere.
+5. Each phase has limits on memory (swap equal to memory), processes and time, `no-new-privileges`, and only the
+   environment the caller gives plus the proxy variables.
+6. Every container, network, volume and kept image is on record by name before it exists and is removed by name.
+
+### Contract departures
+
+The contract and the safety rule say project code is confined behind the proxy. Two things that are not project code
+leave outside it: the engine's image pulls, and the manifest `HEAD` of `docker_build.pinned`. Most phases also run as
+the image's default user. Each is a row of [Hardening gaps](#hardening-gaps).
+
+## Mechanics
+
+### The engine
+
+`find_engine` returns Daodan's Kiri or raises `Gap`; `unavailable` says why none can be asked for before anything is
+downloaded. The engine is reached only through its Docker-compatible command line (`cli`).
+
+- **Windows** (`own_engine`). Kiri's release package and an Alpine base, both checked by SHA-256, are imported as the
+  WSL 2 distribution `daodan-kiri`, with automount and Windows interop off (`WSL_CONF`). The daemon runs in a network
+  namespace of its own that `pasta` joins to the outside (`DAEMON`), so it changes nothing of the namespace all WSL
+  distributions share. `engine.lock` allows one operation at a time; stopping the engine terminates the distribution.
+- **Linux as root** (`kiri_linux.start`). The daemon runs in private mount, PID, cgroup, UTS, IPC and network
+  namespaces, after `pivot_root` into an engine root made of the Alpine base, Kiri's binaries and `pasta`, with a
+  `daemon` cgroup leaf and a copy of `/etc/resolv.conf`. Each entry through `nsenter` first verifies the launcher's PID
+  start time, command line and child (`verify_daemon`)
+  ([ADR](../../adr/2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)).
+- **Elsewhere** there is no engine: see [Platforms without a container](#platforms-without-a-container).
+
+`lease` and `SandboxSession` stop an engine they acquired when they exit. `node_preparation.analysis` keeps one engine
+and the two Node seed volumes for a whole analysis.
+
+### One run (`run_once`)
+
+Symbols are in `container.py` unless another module is named.
+
+1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 5,
+   by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
+   nobody decided gives `approval_required`; in the App the call waits for the answer instead.
+2. **Size and engine.** `_sized` sets the memory limit from the host's free memory (`granted`, `shape`: up to 4 CPUs
+   and 16 GiB, never under the tool's least;
+   [ADR](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Less free memory than
+   the limit, or no engine, is a gap row written by `declared`.
+3. **Registry and sweep.** `running` and `hold` put every name on the run's registry entry before creation. `sweep`
+   removes what the entries of ended processes name on this engine; a removal that fails stays on record.
+4. **Copy** (`copy_perimeter`, `carried`). A tar of the files the snapshot perimeter walks and the files Git tracks,
+   with Git's executable bit. No file is left out for its name or content
+   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). What Git
+   ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
+   `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
+   answer is a `Gap`.
+5. **Environment files** (`dotenv_values`, `_named_copy`). A reader container with no network reads the tracked `.env`
+   files; the copy then carries placeholders in the non-example ones. Details and failure modes are in
+   [Secrets and masking](secrets-and-masking.md).
+6. **Service images** (`filled`, `pin`). Each service image is pulled by the engine and run by the digest its registry
+   gave. A failed pull is a failed service row; the run goes on without it.
+7. **Volumes.** With a preparation, the run creates `daodan-work-<token>` (`/work`) and `daodan-state-<token>`
+   (`/daodan/state`), the only things the preparation hands to execution. `node_preparation.clone` copies the
+   analysis's Node restore into them with no network. With `tools`, `own` gives `/work` to uid `65532` with the
+   capability `CHOWN` only and no network; its failure ends the run.
+8. **Firewall** (`firewall`, `internal_network`, `start_proxy`). `internal_network` requires Kiri 0.3.0 or later
+   (`KIRI_ISOLATED`), else the gap `gateway_open`; it creates `daodan-net-<token>` with `--internal`, no IPv6 and no
+   host address on the bridge. The proxy container runs `PROXY_IMAGE` by digest as `65532` with no capability and
+   128 MiB, under the alias `proxy`; if it is not ready within 10 s the run fails.
+9. **Tools** (`tool_phase`). The recipes of `preparation.NEEDS` install into the state volume only, without `/work`,
+   with `CHOWN` and the capabilities their recipes name, behind the proxy. A failure ends the run.
+10. **Pod and services** (`start_pod`, `start_services`). A pod container holds one network namespace on the internal
+    network; each service and the execution join it with `--network container:<pod>`, so tests reach a service at
+    `localhost` or at its name. Services run with `SERVICE` (five capabilities) and are awaited up to `SERVICE_WAIT`
+    (600 s) ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)).
+11. **Preparation** (`phase` `prepare`, then `generate` and `steps`). It runs as `65532` with no capability (`RESTORE`)
+    when `tools` is given and there are no CI steps and no `keep_root`; otherwise as the image's default user with
+    `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in
+    `generate` ([ADR](../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)); toolchains
+    come from `mise` ([ADR](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)). A CI job's steps
+    run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
+    as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
+    ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+12. **Execution** (`phase` `execute`). `--cap-drop ALL`, plus `DAC_OVERRIDE` where the copy belongs to `65532`; the
+    image's default user. `attached` counts the phase's seconds without the time a held connection waits for the
+    person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
+13. **Outputs** (`fetch`, `unpack`). Each declared output comes back with `cp <container>:<path> -`: regular files
+    and folders only, names valid on every system, at most `OUTPUT_CAP` (1 GiB) per run and 300 s per output, never
+    over an existing file.
+14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
+    `prepare`, `generate`, `steps`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine, limits,
+    duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. Environment values are not recorded; known
+    secret values are masked (`mask_row`, `scrubbed`).
+15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
+    engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
+    App, `Asked.settle` waits for answers the tool did not wait for; if one was allowed, `run_in_container` runs once
+    more.
+
+`run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
+verified by SHA-256 before it runs
+([ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). `build_image` builds a project
+image with a rootless BuildKit daemon and `buildctl`, both on the internal network behind the proxy
+([ADR](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
+
+### Network egress with approval
+
+`egress.decide` answers `allow`, `deny` or `ask` for a host; `start_proxy` passes the proxy only hosts it allows.
+
+- **Canonical hosts** (`egress.REGISTRIES`). Every host of `package-managers.json`: `managers`, the registries of the
+  package managers of a pinned revision of Wikipedia's list (`source`) plus Go modules, and `toolchains`, the download
+  hosts of language toolchains. An `http://<host>` entry is an `apt` archive. Hosts that take uploads beyond a package
+  publish are not in it
+  ([ADR](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
+- **Four answers** (`egress.REPLIES`). `always` and `block` hold for the project, in the table `network_answers` of
+  its `.daodan` file, never in the analysed project. `once` and `no` hold for the analysis (`egress-session.json`):
+  `egress.analysis` empties the pending requests when it starts and the session answers when it ends.
+- **Only the App answers** (`egress.reply`). MCP and the command line list the pending requests (`egress.groups`) and
+  take no answer. `egress.answerable` is true only in processes the App starts (`DAODAN_ANSWERS=app`)
+  ([ADR](../../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+- **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
+  reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
+  container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
+- **Answers of another author.** Only rows whose author is `egress.person()` (user name and a machine-local token)
+  apply. The App shows the rows of a received `.daodan` and asks to confirm them (`/api/app/project/network`)
+  ([ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+- **No project file.** A folder that is not a checkout of the App has no lists: `egress.keep` refuses `always` and
+  `block` for it.
+- **No host lookup by default.** `egress.collect` resolves the name of an undecided host on the host machine only when
+  asked (`resolve_dns`), at most `LOOKUPS` (16) names per analysis.
+- **Local dependencies** (`preparation.base.refusal`). A dependency at an absolute path, or at a path that leaves the
+  copy, is not restored: `local_dependency_refused`. One at a Git or URL address is not refused; its host asks.
+
+### Standalone egress proxy (`egress_proxy.py`)
+
+`egress_proxy.py` holds no policy of Daodan's and no default allowlist: `EgressPolicy`, `decide_host`,
+`select_allowed_hosts`, `EgressProxy` and `main()` default to empty lists. It uses the standard library only, imports
+nothing from `daodan`, and uses no regular expression, so its source can be compressed into a `python -c` argument for
+a bare container (`script_source`, `container_exec_command`). Connections are bounded by a semaphore
+(`MAX_CONNECTIONS = 256`) and relayed with `selectors`. The ready-made proxies evaluated are in
+[Use Daodan's own zero-dependency egress proxy](../../adr/2026-11-27-use-daodans-own-zero-dependency-egress-proxy.md).
+
+#### Forwarding rules
+
+1. **`CONNECT <host>:443`.** Only to an allowed host, or one answered `allow`: with `DAODAN_ASK` set to a folder,
+   the connection to any other host stays open until its answer file appears or the client leaves; without it the
+   proxy refuses at once. `connect_public` resolves the host and connects only to public addresses: `is_public_ip`
+   rejects private, loopback, link-local, multicast, reserved and unspecified addresses, after unwrapping IPv4-mapped
+   IPv6 and NAT64 `64:ff9b::/96`. The tunnel is relayed without interception
+   ([ADR](../../adr/2026-12-09-relay-tls-tunnels-without-interception.md)).
+2. **`GET` or `HEAD http://<host>/<path>`.** Only for an `http://<host>` entry, on port 80, and for a path with a
+   `dists` or `pool` folder in it (`is_apt_archive_path` rejects non-ASCII and control characters, spaces, `?`, `#`,
+   `;`, `\`, dot segments and the encodings `%2e`, `%2f`, `%5c`, `%00`, `%3b`). Header names must be tokens; hop-by-hop
+   headers are dropped; one request per connection (`Connection: close`). A literal non-public address is refused,
+   except loopback while `allow_loopback_archives` is true, its default.
+3. **Anything else** gets `403 Forbidden`, and the refused name is never resolved. A request head over 8192 bytes
+   gets `431`; an upstream that cannot be reached gets `502`.
+
+#### Wire protocol
+
+| Channel | Format | Helper |
 |---|---|---|
-| [`daodan/core/egress_proxy.py`](../../../daodan/core/egress_proxy.py) | Zero-dependency, zero-regex HTTP/HTTPS outbound firewall proxy (`EgressPolicy`, `EgressProxy`, `is_public_ip`, `is_apt_archive_path`, `DAODAN_ASK` hold protocol; [details below](#standalone-egress-proxy-egress_proxypy)) | Standalone (zero imports from `daodan.core`, zero default whitelist) |
-| [`daodan/core/container.py`](../../../daodan/core/container.py) | Container lifecycle (`run_in_container`, `copy_perimeter`, `start_proxy`, `start_pod`, `start_services`, `dotenv_values`, `masker`), Daodan's Kiri (`KIRI_VERSION = "0.3.2"`) in its own WSL 2 distro on Windows, and dispatch to `kiri_linux` | In `daodan/core/` |
-| [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Phase B1 Linux root Kiri lifecycle (`start`, `ensure_root`, `check_lsm`, `check_tools`, `check_kernel`, `check_ownership`, `verify_daemon`, `handoff_engine`): Alpine + Kiri + `pasta` rootfs, `pivot_root`, `daemon` cgroup leaf, `/etc/resolv.conf` sync, pre-entry PID checks | In `daodan/core/` |
-| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | Shared command launcher for Step 4 (`find_modules`) and Step 5 (`find_entry_points`) model sources | In `daodan/core/` |
-| [`daodan/core/preparation/`](../../../daodan/core/preparation/) (one file per technology where it has one: `TECHNOLOGIES`, `base.py`), `node_preparation.py`, `docker_build.py` | Toolchain setup (`mise`, `preparation.toolchains`), package restores (Node with `--ignore-scripts`, then `preparation.rebuild` behind the proxy), analysis-scoped Node restore volumes (`node_preparation`), and Dockerfile build stages reproduced via BuildKit (`docker_build.run`, `keep_root`) | In `daodan/core/` |
-| [`daodan/core/egress.py`](../../../daodan/core/egress.py), `network_guard.py` | Loads canonical registries (`package-managers.json`) into `egress_proxy.EgressPolicy`, persists per-project `network_answers` in `.daodan`, manages session answers (`egress-session.json`), preflight checks (`egress.preflight`), GUI-only approval flow, and local-network checks (`is_non_public_ip`) | In `daodan/core/` |
-| [`daodan/data/package-managers.json`](../../../daodan/data/package-managers.json) | Canonical package-registry allowlist and language toolchain download hosts | Data catalog |
+| Startup, on stdout | `ready <port>` | |
+| Refusal | `@@daodan-refused {"host": "...", "port": "..."}` | `parse_events(log, MARK_REFUSED)` |
+| Held for an answer | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
+| Client left while held | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
+| Connection limit reached | `@@daodan-full` | `count_full(log)` |
+| Answer | The file `<DAODAN_ASK>/<sha256(host)>` holding `allow` or `deny` | `answer_filename`, `write_answer_tar` |
 
-## Core guarantees
+#### Standalone usage
 
-1. **Kiri-only, never a host fallback (`container.run_in_container`):**
-   - Project containers are built with `create`, filled with `cp`, and run with `start` — never host bind mounts (`-v` names only run volumes) and never `exec` on project code. Other engine verbs (`version`, `info`, `pull`, `load`, `inspect`, `image inspect`/`rm`, `logs`, `kill`, `commit`, `rm`, `network`, `volume`, and `run` only for Daodan's port probe `reached`) manage Daodan's own resources.
-   - The engine is always and only Daodan's pinned Kiri (`0.3.2`), never the user's Docker, Podman, or Kiri (owner decision, 7 December 2026):
-     - **Windows:** isolated WSL 2 distribution (automount and interop off), daemon in a dedicated network namespace via `pasta`.
-     - **Linux (root, Phase B1 `kiri_linux`):** private mount/PID/cgroup/UTS/IPC/network namespaces with `pivot_root`, minimal tmpfs `/dev`, `daemon` cgroup leaf, root-only ownership checks (`uid 0`, `0o022` clear), and pre-entry PID verification before every `nsenter`. AppArmor enabled or SELinux enforcing return a gap until measured.
-     - **Linux (non-root `NO_KIRI_LINUX_USER`) and macOS (`NO_KIRI_HERE`):** no engine is looked for or started; every step executing project code ends in `container.Gap` (`unavailable`).
-   - Internal networks require Kiri ≥ 0.3.0 (`KIRI_ISOLATED`); any other engine yields `gateway_open` before project code starts. `DAODAN_CONTAINER=off` returns `container.Gap` immediately.
-2. **Disposable perimeter copy, zero host mounts (`copy_perimeter`):**
-   - Copies only perimeter files plus Git-tracked working-tree files (`tar` over `cp -`, Git hooks/fsmonitor disabled). Out-of-tree symlinks are dropped (`link_outside`); forbidden files and `.env` placeholder rewriting follow [Secrets & Masking](secrets-and-masking.md#container-environment-protection-and-output-masking).
-   - Output folders inside the project are rejected unless inside the untracked store (`.daodan/map`). Preparation shares `/work` and `/daodan/state` volumes with execution; `keep_root` runs (Dockerfile stages, live apps, browser JS tests) commit `daodan-prepared-<12 hex>` and track it in the run registry for cleanup.
-   - Each phase sets an explicit capability profile, memory/swap (`swap = memory`), PID, and time limits, `no-new-privileges` (BuildKit worker excepted), and passes no host environment variables itself.
-3. **Default-deny egress firewall (`egress.py` + [`egress_proxy.py`](#standalone-egress-proxy-egress_proxypy)):**
-   - Every phase that runs project code (prepare, lifecycle scripts, execution, and CI service pod) sits on an `--internal` network whose sole exit is `egress_proxy`.
-   - **Allowed without asking:** canonical registries in `package-managers.json` and `always` rows in `.daodan` (`network_answers`) whose author matches `egress.person()`.
-   - **Blacklisted (`block`):** refused with `403 Forbidden` and no DNS resolution (`host_denied` gap).
-   - **Any other host:** in the App (`DAODAN_ANSWERS=app`), the proxy holds `CONNECT :443` before TLS (`DAODAN_ASK`) while the Requests drawer asks (`always`, `once`, `no`, `block`) without counting wait time against the command timeout; under MCP/CLI, the proxy refuses immediately (`approval_required`). Full wire and `apt` rules are in [Standalone egress proxy (`egress_proxy.py`)](#standalone-egress-proxy-egress_proxypy).
-4. **Shared CI service pod (`start_pod`, `start_services`):** CI service containers (e.g. Postgres, Redis) and the test/app container join `--network container:<pod>` on the internal network, so tests reach services on `localhost` or service name while outbound traffic stays behind the proxy.
-5. **Audit trail and network gaps:** `container.phase` appends one row per phase (`prepare`, `execute`, `service`, `ci_step`, `image_build`) to `container-runs.jsonl` (including `copy` metadata and SHA-256). Network gaps emitted: `approval_required`, `host_denied`, `proxy_connections_full` (`MAX_CONNECTIONS = 256`).
+In process, `EgressProxy(allowed=..., bind="127.0.0.1")` is a context manager whose `port` is the listening port;
+`proxy_environment(address, local)` gives the proxy variables of a client. From the command line:
+`python daodan/core/egress_proxy.py 3128 registry.npmjs.org http://deb.debian.org`. Tests:
+`tests/test_egress_proxy.py`, `tests/test_codebase_map_egress.py`, `tests/test_codebase_map_container.py`.
 
-## Isolated lifecycle (steps 1–15)
+## Gaps
 
-Every symbol below is in `daodan/core/container.py` unless another module is named.
+<a id="isolation-gaps-and-limits"></a>
 
-1. **Preflight** (`egress.preflight`, called by `container_runner` and `dynamic`): checks declared hosts before acquiring an engine. Undecided hosts return `approval_required` (`Gap`) under MCP/CLI, or wait without time limit in the App.
-2. **Engine** (`run_once`, `unavailable`, `find_engine`, `own_engine`, `kiri_linux.start`): validates output folder location (`ValueError` if inside project outside `.daodan/map`), checks free memory, and starts Daodan's Kiri; otherwise `declared` writes a gap row with cause and remedy.
-3. **Registry and sweep** (`hold`, `sweep`): registers the run and every container, network, volume, and kept image by Daodan-shaped name (`RUN_NAME`, `IMAGE_NAME`) before creation; sweeps leftovers of killed prior runs on the same engine (failed removals remain on record for retry).
-4. **Copy** (`copy_perimeter`, `carried`): packs perimeter + Git-tracked working-tree files into host temp (`daodan-copy-*`) with `tree_scope.GIT_OPTIONS`. Unanswering Git in a `.git` repo gives `Gap`; no file is omitted for its name or content (owner's rule, 10 December 2026); a tracked link that leads outside the project gives `link_outside`.
-5. **Environment reader and placeholder rewrite** (`dotenv_values`, `_named_copy`): parses tracked `.env` files in a `--network none` reader container (`PROXY_IMAGE`, uid `65532`, 64 MiB, 16 PIDs) and rewrites tracked non-example files to placeholders in `copy-named.tar` (details in [Secrets & Masking](secrets-and-masking.md#container-environment-protection-and-output-masking)). Non-zero exit or malformed JSON raises `RuntimeError` fail-closed before any project phase starts.
-6. **Service images** (`filled`, `pin`): expands tracked `.env` references in CI/Compose service images, pulls via the engine outside the proxy, and pins by digest. A failed pull records that service as failed and the run continues without it.
-7. **Volumes and ownership** (`run_once`, `own`, `node_preparation.clone`): creates `/work` and `/daodan/state` volumes, clones Node seed volumes with `--network none`, and runs `own` (root, `CAP_CHOWN` only, `--network none`) on split preparations to hand `/work` to uid `65532`. Failure stops the run before any network exists.
-8. **Firewall** (`firewall`, `internal_network`, `start_proxy`): enforces Kiri ≥ 0.3.0 (`gateway_open` otherwise), creates `daodan-net-<token>` (`--internal --ipv6=false`, `gateway_mode_ipv4=isolated`), and attaches `proxy` (`PROXY_IMAGE` by digest, uid `65532`, no caps, `no-new-privileges`, 128 MiB). Proxy not ready within 10 s raises `RuntimeError`.
-9. **Proxy rules** (`egress_proxy.EgressProxy`): allows only `CONNECT :443` to allowed hosts resolving to public IPs (`is_public_ip`) and plain port 80 `GET`/`HEAD` to approved `http://` apt `/dists/` or `/pool/` paths; everything else gets `403` without DNS resolution.
-10. **Tools and services** (`tool_phase`, `start_pod`, `start_services`): installs Daodan tools (`tool_script`) as root with recipe-minimal capabilities into `/daodan/state` only (never seeing `/work`), behind the proxy; starts pod (`65532`) and service containers (`--cap-drop ALL` + 5 caps, `no-new-privileges`) when CI steps need them. Tool failure stops the run; service failure is recorded and the run continues.
-11. **Preparation, generate, and CI steps** (`run_once`, `preparation.RESTORES`): each phase runs in its own container on the internal network (`RESTORE` runs as `65532` with no caps only on split preparations with no steps and no `keep_root`; otherwise `ROOT_PREPARE` runs as root with 7 caps). Only Node restores pass `--ignore-scripts` (lifecycle scripts run later in `generate`); Gradle, Maven, uv, Poetry, pip, and dotnet restores run build logic. Non-zero exit or timeout stops before execution while still reading proxy refusals.
-12. **Execution** (`phase`, `fetch`): ensures `firewall` is active, runs with `--cap-drop ALL` (+ `DAC_OVERRIDE` where the copy is 65532's: after `own` or the Node clone), default image user (root on Daodan images), memory = swap, PID limit, `no-new-privileges`, and only explicit env + `dotenv_env`/`secret_env` + 10 proxy vars. `fetch` copies only regular files/folders with safe names within `OUTPUT_CAP` (1 GiB) and 300 s without overwriting.
-13. **Time limit** (`attached`): counts elapsed phase seconds excluding unbounded App approval pauses; on expiry kills and `rm -f`s the container in `finally` (Dockerfile builds stop CLI processes and rely on cleanup). Logs cap at `LOG_CAP` (64 MiB/phase).
-14. **Recording** (`scrubbed`, `mask_row`, `append_record`): applies known secret masks and appends the phase row (without environment) to `container-runs.jsonl`. Runs failing with `OSError`/`RuntimeError` write no row.
-15. **Cleanup** (`run_once` `finally`, `clean_run`, `Asked.settle`, `egress.collect`): reads final proxy refusals, removes containers/networks/volumes/kept images by name, stops the engine, settles late App answers (re-running once on approval), and turns refusals into `egress-pending.json` requests and gaps.
+The host boundary is never an accepted gap: a case that reaches the host is fixed, not listed. Host programs resolve
+only from absolute paths (`tree_scope.program`, `engines.tool_executable`)
+([ADR](../../adr/2026-12-11-keep-git-and-host-programs-from-running-code-the-checkout-names.md)). A hardening missing
+inside the perimeter is listed under [Hardening gaps](#hardening-gaps) ([ADR][perimeter]). Secret-specific holes are in
+[Secrets and masking](secrets-and-masking.md).
 
-## Standalone egress proxy (`egress_proxy.py`)
+### Gap kinds emitted
 
-[`daodan/core/egress_proxy.py`](../../../daodan/core/egress_proxy.py) is a self-contained outbound firewall proxy decoupled from Daodan's persistence and project policy (`egress.py`).
-
-### Module constraints and evaluated tools
-
-- **Zero external dependencies and zero Daodan imports:** Python ≥ 3.12 standard library only, usable standalone outside the repository.
-- **Zero regex and self-contained source:** no `re.*` calls and no `from __future__`, so the full file compresses with `zlib` for `python -c` inside minimal containers (`script_source()`, `container_exec_command()`), well under Windows' 32,767-character `CreateProcessW` limit.
-- **Empty default allowlist:** `EgressPolicy`, `decide_host`, `select_allowed_hosts`, `EgressProxy`, and CLI `main()` default to `allowed=()` and `canonical=()`. Callers supply their own allowlist explicitly.
-- **Concurrency without `FD_SETSIZE` limits:** `EgressProxy` serializes log output (`_emit_lock`), bounds concurrent connections with `BoundedSemaphore(max_connections)` even in standalone/in-process mode, and uses `selectors.DefaultSelector` in `relay()` and `hold()` (avoiding the 1,024-descriptor POSIX limit).
-- **Ready-made tools evaluated (`T3.A`):** Smokescreen v1.0.1 (opens non-443 ports on allowed hosts, forwards plain HTTP on arbitrary paths, and cannot hold connections awaiting interactive approval), Squid (no path-based `apt` exception without external helpers), mitmproxy (unnecessary TLS interception), OpenSnitch (requires `CAP_NET_ADMIN`, NFQUEUE, and eBPF in the kernel and filters IP packets after DNS).
-
-### Forwarding rules
-
-1. **TLS tunnel (`CONNECT <host>:443`):** permitted only to hosts in `allowed` (or approved via `DAODAN_ASK`) on port `443`. Resolves `host`, discards any non-public IP (`is_public_ip` blocks loopback, RFC 1918, link-local, CGNAT, multicast, reserved, IPv4-mapped IPv6, and NAT64 `64:ff9b::/96`), and tries public IPs sequentially (`connect_public`, IPv6 → IPv4 fallback) to prevent DNS rebinding to local networks.
-2. **Plain `apt` archives (`GET`/`HEAD http://<host>/<path>`):** permitted on port `80` only for hosts prefixed `http://<host>` (always rejecting private, link-local, or CGNAT literal IPs; literal loopback `127.0.0.1`/`::1` is allowed by default, `allow_loopback_archives=True`, which CLI `main()` and so the container proxy keep) and safe `/.../dists/...` or `/.../pool/...` paths (`is_apt_archive_path` rejects control/NUL chars, whitespace, query, fragment, `;`, `\`, `.`/`..` segments, and `%2e`, `%2f`, `%5c`, `%00`, `%3b`). Validates header names as RFC 9110 tokens (blocking `obs-fold` and control chars) and forwards one request per connection (`Connection: close`, hop-by-hop headers stripped).
-3. **Refusals without DNS resolution:** any other method, port, path, or host returns `HTTP/1.1 403 Forbidden` without resolving the refused hostname, preventing DNS exfiltration from the container.
-
-### Caller–container wire protocol
-
-| Channel | Format | Helper in `egress_proxy.py` |
+| Gap | Emitted by | Cause |
 |---|---|---|
-| Startup (`stdout`) | `ready <port>` | Emitted when the listening socket opens |
-| Refusal (`stdout`) | `@@daodan-refused {"host": "...", "port": "..."}` | `parse_events(log, MARK_REFUSED)` |
-| Awaiting approval (`stdout`) | `@@daodan-asked {"host": "...", "port": "443"}` | `parse_events(log, MARK_ASKED)` |
-| Client disconnected while waiting (`stdout`) | `@@daodan-gone {"host": "...", "port": "443"}` | `parse_events(log, MARK_GONE)` |
-| Thread limit reached (`stdout`) | `@@daodan-full` | `count_full(log)` (`MAX_CONNECTIONS = 256`) |
-| Interactive answer (`DAODAN_ASK`) | File `<DAODAN_ASK>/<sha256(host)>` containing `allow` or `deny` | `answer_filename(host)`, `write_answer_tar(...)` |
+| A run with `state: "gap"` | `container.Gap`, `declared` | No engine here, too little free memory or disk, the engine busy or not starting, Git not answering, a preparation the engine did not commit |
+| `gateway_open` | `internal_network` | The engine is not Kiri 0.3.0 or later, so the host stays reachable on the bridge |
+| `link_outside` | `carried` | A tracked link, or a folder on a file's path, leads outside the project: left out of the copy |
+| `approval_required` | `egress.approval_gap` | Hosts nobody decided: before a step starts, after a run that failed, or named by a result that stands |
+| `host_denied` | `egress.requests` | A host the person blocked or refused, or an allowed host asked at a port other than 443 |
+| `proxy_connections_full` | `egress.full` | The proxy closed connections beyond 256 at once |
+| `local_dependency_refused` | `preparation.base.refusal` | A dependency at an absolute path or outside the copy |
 
-When `DAODAN_ASK` points to a directory inside the proxy container, a `CONNECT :443` to a host not in `allowed` stays open until the corresponding answer file appears (delivered via `docker cp - <container>:/` from `write_answer_tar`) or the client closes the socket (`@@daodan-gone`).
+The gap record is defined in [Gaps](../../concepts/gaps.md).
 
-### Standalone usage and verification
+### Platforms without a container
 
-```python
-from daodan.core import egress_proxy
-from daodan.core.egress_proxy import EgressPolicy, EgressProxy
+Each case ends every container run in `container.Gap` with its cause and remedy, never on another engine.
 
-# Container command & env with explicit allowlist:
-cmd = egress_proxy.container_exec_command(
-    port=egress_proxy.DEFAULT_PORT,
-    allowed=("registry.npmjs.org", "pypi.org", "http://deb.debian.org"),
-)
-env = egress_proxy.proxy_environment(f"http://proxy:{egress_proxy.DEFAULT_PORT}", local=("localhost",))
+- macOS, and any system other than Windows and Linux (`NO_KIRI_HERE`).
+- Linux without root (`NO_KIRI_LINUX_USER`).
+- Linux as root with AppArmor enabled or SELinux enforcing (`kiri_linux.check_lsm`).
+- Linux as root without cgroup v2 with the `cpu`, `memory` and `pids` controllers, overlayfs, `/dev/net/tun` or
+  `/etc/resolv.conf` (`check_kernel`), or without util-linux `unshare` and `nsenter` on an absolute `PATH` entry that
+  accept `--root`, and `--kill-child` for `unshare` (`check_tools`).
+- Linux as root where the engine's folder, or a folder above it, is not owned by root or is writable by group or
+  others (`check_ownership`), for example a user's `XDG_CACHE_HOME` kept by `sudo -E`.
+- Windows without WSL (`wsl_program`; remedy: `wsl --install --no-distribution` as administrator, then restart).
+- Less than 1 GiB free on the drive of the engine's folder (`ENGINE_DISK_MIN`).
+- `DAODAN_CONTAINER=off`, which the test suites set.
 
-# In-process Python server (empty allowlist by default):
-policy = EgressPolicy(canonical=("pypi.org",))
-allowed = policy.select_allowed(("pypi.org", "example.com"), always=("git.example.com",))
-with EgressProxy(allowed=allowed, bind="127.0.0.1") as proxy:
-    print(proxy.port)
-```
+### Hardening gaps
 
-Direct CLI invocation (empty allowlist when only the port is given): `python daodan/core/egress_proxy.py 3128 registry.npmjs.org http://deb.debian.org`.
+| Gap | Severity | Where | Smallest fix | Accepted |
+|---|---|---|---|---|
+| TLS tunnels are relayed blind, and canonical hosts such as `registry.npmjs.org` also accept uploads | high | `egress_proxy.relay`; `package-managers.json` | TLS interception with a CA in the container, or a read-only registry mirror | Yes ([ADR][tls]) |
+| Image pulls leave outside the proxy with no approval: service images, the base image at `create`, the BuildKit image, and the host's manifest `HEAD` in `docker_build.pinned`, which refuses only non-`https` and non-public addresses | medium | `container.pin`, `phase`; `docker_build.pinned`; `network_guard` | Check each image's registry host with `egress.decide` | Yes ([ADR][perimeter]) |
+| No `--dns` is set, and DNS, UDP, ICMP and gateway isolation from inside a run have no test | medium | `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE` | A Modal probe from a prepare phase | Yes ([ADR][perimeter]) |
+| Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
+| Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
+| The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
+| Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
+| `project_file_of` accepts any `repositories/<a>/<b>/<c>/source` layout, and the author label is not a signature | medium | `egress.person`, `project_file_of` | Accept project files only under the App's work folder | No |
+| Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
+| The BuildKit daemon runs with seccomp and AppArmor unconfined, `SETUID` and `SETGID`, without `no-new-privileges` | low | `BUILDKIT_FLAGS`, `BUILDKIT_ARGS` | None | Yes ([ADR][buildkit]) |
+| The pod, `own`, `clone-node` and services not marked `proxied` are created without the explicit proxy variables | low | `start_pod`, `start_services`, `own` | Pass empty proxy variables to every `create` | No |
+| Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
+| Time a connection waits for the person has no upper bound; the proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the paused time; cap the log | Yes ([ADR][perimeter]) |
+| A killed Daodan leaves its containers and proxy until the next run's `sweep`; a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
+| An allowed host refused on 443 for a non-public address gives no gap; an unresolved host gives `502` with no log line; literal loopback archives are allowed | low | `egress.requests`; `egress_proxy` | Emit `host_denied` for those refusals | No |
+| Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch_archive` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |
+| An approved host is opened on 443 only: `decide` answers `allow` for `http://<host>`, the proxy serves port 80 only for `http://` entries, and the request ends `host_denied` | low | `egress_proxy._decide_compiled`, `EgressProxy.__init__` | Pass approved port-80 hosts as `http://` entries, or ask for them | No |
+| A run that fails with `OSError` or `RuntimeError` appends no row for the failure; `declared` writes its cause unmasked | low | `run_once`, `declared` | Append a row and mask the cause | No |
+| Anonymous volumes of an image's `VOLUME` survive removal (`rm -f` without `-v`) | low | `_removed` | Pass `-v` | Yes ([ADR][perimeter]) |
 
-Verification suites: [`tests/test_egress_proxy.py`](../../../tests/test_egress_proxy.py) (module isolation, zero imports/regex, empty default allowlist, `DAODAN_ASK` tar round-trip, IP and `apt` guards), [`tests/test_codebase_map_egress.py`](../../../tests/test_codebase_map_egress.py), and [`tests/test_codebase_map_container.py`](../../../tests/test_codebase_map_container.py).
+## Handoffs
 
-## Isolation gaps and limits
+- **Steps 4 and 5** call `container_runner.runner`: [04](../steps/04-find-modules.md),
+  [05](../steps/05-find-entry-points.md).
+- **Step 6** analyzers call `run_in_container` or `SandboxSession`: [06](../steps/06-link-calls.md).
+- **Step 7** observers, services and the app run through `beside` and `run_in_container`:
+  [07](../steps/07-run-and-observe.md).
+- **The plan** reads `container.unavailable`, `egress.load` and `egress.pending` for its policy and for
+  `awaiting_approval` ([Pipeline orchestration](pipeline-orchestration.md#the-shared-plan-plancurrent)).
+- **The App** answers requests (`egress.reply`); MCP lists them in `codebase_map_status`
+  ([Surfaces](../../overview/surfaces.md)).
+- **Secrets.** The `.env` reader, placeholders and masks: [Secrets and masking](secrets-and-masking.md).
 
-Secret-specific holes (`dotenv_env`/`secret_env` `-e`, uncatalogued configs, service-image `.env` pulls, output masks, `daodan-dockerfile` `/daodan/state/dotenv-values.json`, host argv exposure) are tracked in [Secrets & Masking](secrets-and-masking.md#known-secret-holes). Owner-accepted trade-offs (known limits intentionally left open) are tracked in [Known Limits](../../known-limits.md).
-
-| Hole | Severity | Where in code | Smallest fix |
-|---|---|---|---|
-| Proxy relays open TLS tunnels blindly; canonical hosts such as `registry.npmjs.org` accept uploads; `apt` path forwards client headers in clear | high | `egress_proxy.py`, `package-managers.json` | Accepted limit ([known-limits.md](../../known-limits.md)); if needed, strip non-essential client headers on the `apt` path |
-| Image pulls leave outside the proxy with no approval: service images, base image at `create`, BuildKit image, and host `HEAD` in `docker_build.pinned` (checks only literal non-public IPs) | medium | `container.py` `pin`, `phase`; `docker_build.py` `pinned`; `network_guard.py` | Check each pulled image's registry host with `egress.decide` |
-| DNS, UDP, ICMP, and gateway isolation from inside a run are not measured; no `--dns` is set | medium | `container.py` `INTERNAL_NETWORK`, `NO_HOST_ON_BRIDGE`, `internal_network` | Add a Modal probe test for DNS and gateway reachability from a prepare phase on Kiri |
-| Execution, unsplit preparations, `generate`, `steps`, `own`, tools, `clone-node`, and services run as default image user (root on Daodan images) | medium | `container.py` `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user NOBODY` on execute where the image allows |
-| Approvals are plain files writable by any same-user process; `once`/`no` outlive killed runs; `project_file_of` accepts any `.../repositories/a/b/c/source` layout and exported `.daodan` carries author labels in clear, so a crafted repo can pre-approve a host from CLI/MCP | medium | `egress.py` `begin`, `person`, `project_file_of`; `project_file.py` | Accept project files only under the App's work folder; strip author labels on export; clear session rows in `begin()` |
-| Model engine endpoints are outside egress policy: any `http`/`https` host (private IPs included) is accepted, and plain `http` sends prompts in clear (Mukade refuses a key over `http` off loopback) | medium | `engines.py` `setting`, `MukadeRemote`, `list_models`; `network_guard.validate_url(allow_http=True, allow_local=True)` | Refuse or warn on plain `http` off loopback in `MukadeRemote` before Mukade is asked |
-| BuildKit daemon runs with seccomp/AppArmor unconfined, `SETUID`/`SETGID`, no `no-new-privileges`, `--oci-worker-no-process-sandbox` | low | `container.py` `BUILDKIT_FLAGS`, `BUILDKIT_ARGS` | Documented exception (owner decision, `T3.B.24`) |
-| Engine CLI's `proxies` setting or `WSLENV` may inject host proxy variables into containers where Daodan sets none (unverified) | low | `container.py` `cli`, `start_services`, `start_pod` | Pass `proxy_environment(...)` with empty values to every `create` |
-| Gradle, Maven, uv, Poetry, pip, and dotnet restores execute build logic; only Node restores disable lifecycle scripts | low | `preparation/` `RESTORES` | Scope "lifecycle scripts off" in docs strictly to Node managers |
-| MCP tools (`codebase_map_create_run`, `codebase_map_index`) and the plugin's async PostToolUse hook start container runs without asking; `--project ""` binds start folder | low | `mcp_service.py`, `snapshot.py`, `mcp_server.py` | Reject empty `--project` |
-| Approval pause time has no upper bound; killed processes leave containers/proxy alive until next sweep; services have no time limit; proxy/engine logs are uncapped | low | `container.py` `attached`, `sweep`, `start_proxy`; `egress_proxy.py` | Cap paused time; set `--log-opt max-size`; run `sweep` at App start |
-| Allowed host refused on 443 (private IP) emits no gap; unresolved host gives `502` with no log; approving host X also opens `http://X` apt paths; literal loopback archives are allowed by default (`allow_loopback_archives=True`, kept by the container proxy) | low | `egress.py` `collect`; `egress_proxy.py` `allow_loopback_archives` | Emit `host_denied` for allowed-but-refused 443 rows |
-| Runs failing with `OSError`/`RuntimeError` write no `container-runs.jsonl` row; `declared` writes `cause` unmasked | low | `container.py` `declared`, `run_once` | Append a row and mask `cause` in that branch |
-| Not every installed tool is SHA-256-pinned: `scip-typescript`, `conan`, `poetry`, `tox`, `vcpkg`, `passt`, `ui detect` binaries | low | `indexers/typescript.py`, `indexers/runtime.py`, `preparation/`, `ui/__init__.py` | Pin `vcpkg` to a commit; pass `--require-hashes` |
-| Anonymous volumes from an image's `VOLUME` survive `rm -f` | low | `container.py` `_removed` | Pass `rm -f -v` |
+[perimeter]: ../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md
+[tls]: ../../adr/2026-12-09-relay-tls-tunnels-without-interception.md
+[buildkit]: ../../adr/2026-11-30-run-the-rootless-buildkit-daemon-unconfined-as-a-documented-exception.md

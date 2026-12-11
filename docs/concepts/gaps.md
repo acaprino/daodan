@@ -1,0 +1,178 @@
+# Gaps
+
+A gap is a record of something Daodan could not do or could not establish, with its cause and, where there is one, a
+remedy. This page explains why gaps exist, what a gap record holds, where it is kept, the classes of gap, and how a
+gap reaches the person. Other terms are in the [glossary](glossary.md).
+
+## Why gaps exist
+
+An analysis is never complete: a tool is missing, a host is not approved, a value is computed at run time, a test
+does not end. Daodan has two honest choices at such a point, to guess or to say what is missing. It always says. A map
+that silently drops what it could not read looks complete and is wrong; a map with gaps says exactly how far it can be
+trusted and what would extend it.
+
+Three decisions make a gap the required outcome rather than a fallback:
+
+- Project code runs only in Daodan's container. Without a container, the step is a gap with its cause, never a run on
+  the host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
+- A link joins two ends only on a shared literal key. A computed key is a gap, never a guess
+  ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)).
+- An official tool with a measured defect is not rebuilt by hand: the missing fact is declared
+  ([ADR](../adr/2026-11-16-declare-the-scip-clang-extern-c-gap-instead-of-building-a-patched-indexer.md)).
+
+The other decisions are in the [ADR index](../adr/README.md).
+
+## The record of a gap
+
+A gap is a small dict. Its shape depends on where it is in the pipeline.
+
+**In a step's record.** Each step writes the gaps it met into its own record, as a list `gaps`. A gap there has:
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | the identifier of the gap, from the code, such as `host_denied` or `tests_timeout` |
+| `detail` | one sentence to read: what happened and, often, what to do |
+| `remedy` | what makes the step possible, where the code knows one |
+| subject fields | what the gap is about: `path`, `language`, `files`, `host`, `hosts`, `source`, `checker`, `manager` |
+
+Only `kind` is always there. For example, a host the person refused:
+
+```json
+{"kind": "host_denied", "host": "example.org", "port": "443", "declared_in": ["package.json"],
+ "detail": "example.org:443 was refused: the user blocked it or said no to it"}
+```
+
+A gap of the flow links has no `kind`: it is `{site, symbol, reason}`, the file and line, the function, and the cause
+in words (`rotta: route not a literal`). A route call that several routes answer adds `key`, `candidates` and
+`offered`. See [Flows and links](flows-and-links.md).
+
+**When no container can run.** The cause and the remedy travel together as the exception `container.Gap(cause,
+remedy)`: for example "WSL is not installed" with the command that enables it. The plan shows the same pair under
+`policy.container`.
+
+**In the map.** The `daodan/visual@1` envelope carries a top-level list `gaps`; each item is `{refs, reason}`: the map
+entities the gap is about (possibly none) and the cause. Each flow carries its own `gaps`, as `{site, reason}`. See
+the [envelope specification](../specs/visual-envelope.md).
+
+**In the project file.** The `gaps` table of the `.daodan` file has `subject_id` (the node or flow the gap is about,
+or null), `description`, `cause` and `remedy`. A gap of the envelope is stored with its reason as both `description`
+and `cause`, one row per entity it names, and no remedy. See the [project file specification](../specs/project-file.md).
+
+### Where gaps are stored
+
+| Place | What it holds |
+| --- | --- |
+| The manifest's metadata | files the inventory left out (`file_too_large`, `file_unreadable`) |
+| `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 5 |
+| the results of the analyzers (step 6) and of the observers (step 7) | each one's `gaps` list |
+| `pipeline-events.jsonl` | each gap a step emits, as an event of kind `gap` with its step |
+| `flow-links.json` | the gaps of the links, and `source_gaps` of the entry sources |
+| the envelope and the `.daodan` file | the gaps of the map |
+
+The run folder and its files are described in the [data model](data-model.md).
+
+## Classes of gap
+
+The identifiers below are the code's. They are representative, not the full list.
+
+### No container
+
+The container engine cannot run here, so every step that would execute project code ends without running it.
+`container.unavailable` says why before anything starts: the engine is switched off, the system is one where Daodan's
+engine does not run, or Linux without root. Other causes come up while starting: the engine cannot be downloaded,
+the disk or the memory is too small, the engine is busy. Tests that start their own services as containers do not
+run, because a run is given no container engine: `tests_need_container_engine`.
+
+### Network refusals
+
+The container reaches the network only through the egress proxy.
+
+- `approval_required`: a host nobody has decided about, where no person can answer (MCP, the command line). The step
+  does not start and the request stays pending. In the App the run waits for the answer instead.
+- `host_denied`: a host the person refused, or an allowed host asked at a port the proxy does not open.
+- `host_unreachable`: a host the preparation was allowed to open and could not reach.
+- `proxy_connections_full`: the proxy closed connections beyond its limit, so a download may be incomplete.
+- `download_size_unknown`: stated by every plan; no source gives a run's download size in advance.
+
+See [Container and egress](../architecture/services/container-and-egress.md).
+
+### A tool missing or failed
+
+- No tool for the language: `no-analyzer` (no call-resolution engine lists it), `no-observer` (no observer runs its
+  tests).
+- A tool that did not answer: `checker_failed` (stack recognition), `noir_unavailable`, `source_failed`,
+  `model_failed` and `model_partial` (a build tool's or framework's model command failed, wholly or in part).
+- The environment could not be prepared: `toolchain_unavailable`, `toolchain_undeclared`, `restore_failed`.
+- The run started and the recorder did not hold: `recorder_failed`, `app_not_started`, `explore_failed`.
+
+### Unresolved references
+
+The tools ran and one fact could not be tied to another.
+
+- A link with no single other end: the link gaps of `flow-links.json`, summed by step 8 as `routes-not-joined`.
+- Two languages indexed apart whose calls are not joined: `not-joined`.
+- A dependency or reference that names nothing known: `dependency_unresolved`, `reference_not_found`.
+- A call site no engine answers: a *hole*, below.
+
+### Not run because not asked or not declared
+
+- `model_not_run`: a source's command waits for a runner and has not run.
+- `no_test_command`, `no_start_command`: the project declares no command to run.
+- `lifecycle_scripts_not_run`: the packages' install scripts did not run (Bun has no rebuild command).
+- `ui_model_unavailable`: UI detection is a stub until a person configures an engine
+  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+
+### Limits and timeouts
+
+- `tests_timeout`, `tests_killed`, `memory_limit_reached`: a run stopped at its time or memory limit; what ran until
+  then is kept.
+- `file_too_large`: a file over the inventory's size limit has no row.
+- `limit`: an answer was cut at its limit and says how much was omitted.
+
+### Perimeter and safety
+
+- `link_outside`: a symbolic link that points outside the project, or a path that passes through a link, is left
+  out of the copy the container gets.
+- `output_withheld`: an output file holds the value of a variable Daodan keeps nowhere, so the file is not kept.
+
+### Coverage of the observation
+
+Step 8 states, per language, what the run did not show: `no-graph`, `files-missing`, `tests-not-run`,
+`files-not-executed`, `not-observed`, and `observed-conflict` where an observed edge contradicts a proven one. The
+last four are the runtime coverage (`RUNTIME_GAPS`).
+
+## Gap and hole
+
+A hole is the narrower record of step 6. It is one reference of the code, a call or a read, that the index of a
+call-resolution engine does not answer. Holes are rows of the `holes` table of `engine-edges.sqlite`, each with its
+file, position, `class` and `reason`. The classes are listed in `code_graph.HOLES`, such as `no-occurrence`,
+`computed-callee` or `dynamic-import`; an engine's adapter may name its own cause for a position it does not answer.
+
+| | Gap | Hole |
+| --- | --- | --- |
+| About | a step, a tool, a host, a file, a link | one reference at one position |
+| Written by | every step | step 6 only |
+| Kept in | the steps' records, the journal, the envelope, the `.daodan` file | `engine-edges.sqlite` |
+| Closed by | the remedy, then a new analysis | an edge observed in a run at that site |
+
+Holes are counted, not listed one by one as gaps: each language satisfies `sites = answered + holes`, and its coverage
+is `complete` only with no hole left, otherwise `lower-bound`. A hole is no answer; it never means "this call goes
+nowhere". See [06 · Call resolution](../architecture/steps/06-link-calls.md).
+
+## How a gap reaches the person
+
+- **The App.** The overview counts the gaps of the map as missing information. The calls screen
+  lists the link gaps with site, function and reason. The plan shows each action that cannot run as `not_possible` or
+  `awaiting_approval`, with the gap, its cause and its remedy; hosts are answered only here.
+- **MCP.** The tools return gaps beside their answers: the plan and the engine pass's per-language coverage in the
+  run's status, `gaps`, `gap_count` and `source_gaps` in `codebase_map_flows`, the module graph's gaps and each
+  module's gap count in `codebase_map_modules`. A search on an index that is not fresh answers with a gap that names
+  the tool to run.
+- **The command line.** `daodan snapshot plan MANIFEST` prints the plan with its gaps; `daodan snapshot runtime
+  RUN_DIR` prints what the dynamic step observed and its gaps.
+- **The system brief.** The brief a model reads includes what a run observed, from the same runtime report
+  (`pipeline.runtime`), and the `source_gaps` of the links.
+- **Requests from the explorer.** The results of the requests a person sends from the explorer come back as findings
+  and gaps (`ui_findings`); a result that cannot be read is a gap.
+
+See [Surfaces](../overview/surfaces.md).

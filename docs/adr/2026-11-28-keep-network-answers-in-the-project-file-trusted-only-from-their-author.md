@@ -41,7 +41,7 @@ people, so a saved approval must not open a host on another person's machine wit
 
 ## Evidence
 
-- [`docs/formato-daodan.md`](../formato-daodan.md), §8 «Fuori dalle revisioni»
+- [`docs/specs/project-file.md`](../specs/project-file.md#outside-the-revisions), «Outside the revisions»
 - [Container isolation and egress firewall](../architecture/services/container-and-egress.md)
 - [`tests/test_codebase_map_egress.py`](../../tests/test_codebase_map_egress.py),
   [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py)

@@ -1,4 +1,4 @@
-"""The project file of a case holds nodes, edges, flows, steps and gaps aligned with `architettura.md`."""
+"""The project file of a case holds nodes, edges, flows, steps and gaps aligned with `project-file.md`."""
 from __future__ import annotations
 
 import sys

@@ -1,67 +1,149 @@
 # Step 05 · `find_entry_points` — Entry points
 
 > **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-8--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
-Discover every external entry into the codebase (HTTP routes, server pages, and UI template events) using each framework's official introspector, OWASP Noir, and host tree-sitter queries. Bind each discovered entry deterministically to its exact handler function in the Step 2 snapshot.
+Find where a flow of the project starts (HTTP routes, server pages, template events) and bind each route to the
+function of the Step 2 snapshot that handles it. An entry point and its kinds are defined in
+[Flows and links](../../concepts/flows-and-links.md#entry-points).
 
-Today the step runs the framework introspectors and Noir, and binds the routes of Noir and of `FRAMEWORK_SOURCES`. The host tree-sitter entry readers (`entries.py`) run when the links are made (see [Contract departures](#contract-departures)).
+The step runs each framework's own tool and OWASP Noir in Daodan's container and binds their routes. The host
+tree-sitter entry readers run when the links are made (see [Contract departures](#contract-departures)).
 
 ## Contract
 
 | Aspect | Value |
 |---|---|
 | **Step ID** | `find_entry_points` (`FindEntryPoints` in `daodan/core/pipeline/__init__.py`) |
-| **Inputs** | Step 1 `inventory`, Step 2 `snapshot` (for binding), Step 3 `stack` (`found_ids` for framework gating), Step 4 `premap` (toolchains and restored packages) |
-| **Outputs** | `entry-points.json` (`daodan/entry-points/v1`): `binding`, `inputs_digest`, `sources`, `noir_entries` (when Noir ran, even with no row) and `framework_entries` (only when a framework source stated rows), each row with its `sources`; `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
-| **Executes project code** | Yes, only inside Daodan's container (`EXECUTES = "container"` for framework tools and OWASP Noir); the host tree-sitter entry readers (`entries.py`), which run when the links are made, execute nothing |
-| **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on without routes; analyze again"`): Step 6 (`link_calls`) does not depend on entry points. The one exception is a snapshot that cannot be read: `_inventory_only` raises `StepFailed` and the run stops at this step. A source that raises never fails the step: it becomes a `source_failed` or `source_unavailable` gap (state `failed` or `unavailable`). A framework tool that exits non-zero, is ended by `timeout` or prints an unknown layout is a `model_failed` gap of a source that still ends `ran`, so that gap does not make the record stale. Noir exiting non-zero raises and is `source_failed`. No runner or no engine gives the state `not_run` with the gap `model_not_run` |
-| **Freshness** | `FindEntryPoints.fresh` checks `entry_points.state` against `inventory_digest`, root, a digest of the pre-map it read (`_premap_inputs`: its `inputs_digest`, `packages`, `toolchains` and the restores it refuses), and `NAME@VERSION` of the chosen sources; with a runner (`premap.freshness`), the record is stale while a source is `failed`, `unavailable` or `not_run` (a `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept) or after an egress answer changed; `bound` has its own stamp (`reading`) |
+| **Reads** | `inventory`, `stack` (the registry ids Step 3 found), `premap` (toolchains, restored packages, refused restores), `snapshot` (for the binding) |
+| **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
+| **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): Noir and the frameworks' tools. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
+| **Failure** | Non-fatal (`WITHOUT = "the analysis goes on without routes; analyze again"`): `link_calls` does not read the record. One exception: a snapshot store that cannot be read raises `StepFailed` (`pipeline._inventory_only`) and the run stops here. A source that raises never fails the step: it becomes a gap of that source |
+| **Freshness** | `FindEntryPoints.fresh` asks `entry_points.state`: the record is fresh for the same inventory digest, root, pre-map inputs (`_premap_inputs`: its `inputs_digest`, `packages`, `toolchains`, refused restores) and `NAME@VERSION` of the chosen sources. With a runner (`premap.freshness`) it is stale while a source is `failed`, `unavailable` or `not_run`, or after the answer about a host it asked for changed. A `not_run` whose recorded cause is `DAODAN_CONTAINER=off`, still set, is kept. `bound` has its own stamp (`entry_points.reading`) |
 
-## Source modules and catalogs
+The step guarantees that every source has a status in `sources` (`ran`, `not_needed`, `not_run`, `failed`,
+`unavailable`), that each source's rows stay apart (`IDENTITY` joins nothing: no two rows are one fact), and that a
+bound row carries either its `symbol` or a `gap` saying why no single function was found.
 
-| File | Role | Status |
-|---|---|---|
-| [`daodan/core/entry_points/__init__.py`](../../../daodan/core/entry_points/__init__.py) | Orchestrates `SOURCES`, gates framework adapters via `CatalogRouter` (`_chosen` against `registry_build.READERS`), runs via `premap` runner machinery, and writes `entry-points.json` | Package in `daodan/core/` |
-| `daodan/core/entry_points/nextjs.py`, `react_router.py`, `nuxt.py`, `sveltekit.py` | Route/page introspectors (`FRAMEWORK_SOURCES`): `next typegen`, `react-router routes --json` / `remix routes --json`, `nuxt prepare` + `@nuxt/kit`, `svelte-kit sync` | Package in `daodan/core/` |
-| `daodan/core/entry_points/angular.py`, `astro.py` | Template compiler introspectors (`TEMPLATE_SOURCES`): Angular `parseTemplate` + template type checker, Astro `@astrojs/compiler` | Package in `daodan/core/` |
-| `daodan/core/entry_points/noir.py` | Universal backend route scanner (OWASP Noir `1.5.0` in the container, `noir scan /work -f json --no-log`; reads backend routes without executing the app) | Package in `daodan/core/` |
-| [`daodan/core/binder.py`](../../../daodan/core/binder.py) | Deterministic binder (`bind`) linking discovered entries to exact Step 2 snapshot functions | In `daodan/core/` |
-| [`daodan/core/entries.py`](../../../daodan/core/entries.py) + `daodan/data/entry-queries.json` | Host-side tree-sitter entry readers (`ARGUMENT`, `ATTRIBUTE`, `DECORATOR`, plus the `RESIDUAL` net on links) driven by grammar queries in `entry-queries.json`; the `MANIFEST` rows come from the pre-map (`entry_points/flow_entries.py`: Cargo bins, `project.*` entry points, workflow triggers, Compose services). The step's sources use this module only as a library (queries and parsing helpers); its readers run when the links are made | In `daodan/core/` + data |
+### Contract departures
+
+[`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps) makes this step the owner of «where a user
+or a request enters» and gives every fact one owner. The step's inputs, output, `EXECUTES`, `WITHOUT` and skipping
+match the contract; part of the entries is established outside the step:
+
+- **The host tree-sitter readers run with the links.** `FindEntryPoints.run` finds entries only through
+  `entry_points.ensure`. The readers of `entries.py` run through `entries._cached_rows`, called by
+  `flows.link_facts` (Step 8, `AssembleGraph.routes` → `flows.cached_links`), and through `entries.cached_syntax`,
+  called outside the pipeline (`flow_questions`, `system_brief`, `mcp_service`, the command line of `flows`). Their
+  rows are kept in `entry-candidates.json`, never in `entry-points.json`, and are read again only when that file's
+  key is stale (`entries._stored_rows`).
+- **The union of the sources is made with the links** (`entry_points.one_entry`, called by `flows.link_facts`), not
+  in the record.
+- **Template events are bound with the links.** `angular.bind` runs in `entries.compiled`, not in the step.
+- **The static entries of a project are in three files:** `entry-points.json` (the step), `entry-candidates.json`
+  (the tree readers' cache) and `premap.json` for the starts the manifests declare (`flow_entries.evidence`).
+- **The step can derive the pre-map.** When no pre-map of the snapshot can be read, `entry_points.write` calls
+  `premap.ensure`, which derives and writes `premap.json`, the record of Step 4. In a pipeline run Step 4 has
+  written it before.
 
 ## Mechanics
 
-1. `entry_points._chosen` gates frameworks via `CatalogRouter("entry_points.readers", catalog, _reader)` (`catalog` is built from `registry_build.READERS`), activating a framework source only when Step 3 found its registry ID (`nextjs`, `reactrouterdom`/`remixrun`, `nuxtjs`, `sveltekit`, `angular`, `astro`). `noir` is unmapped in `READERS` and runs universally. If Step 3 did not run (`found is None`), all `SOURCES` run. A second gate follows: a framework source runs only in the folders whose `package.json` declares its package (`frameworks.folders`), else it ends `not_needed`.
-2. The sources run in `SOURCES` order (Noir first, then each gated framework source), and the record keeps every source's rows apart (`IDENTITY` joins nothing: no two rows are one fact):
-   - The union with Noir is made later, when the links are made: `entry_points.one_entry` (called by `flows.link_facts`) drops Noir's route where a bound, gap-free framework row has the same path schema in the same file or on the same function with a compatible method, and keeps it otherwise.
-   - No diagnostic records the dropped row or a conflict between the two sources: a Noir route with a method no framework row of that file and path carries stays a row of its own. The key has no mount or router. The contract asks for a key that includes context, mount or router where needed, and for conflicts kept in diagnostics (`docs/specs/architettura.md`, «Convivenza tra sorgente dedicata e Noir in `find_entry_points`»).
-   - A successful introspection returning `0` entries is no failure: the source ends `ran`, never `failed`. Next.js, React Router and Nuxt then state a `model_partial` gap (no block, no route of the known layout).
-   - Without a container, neither framework introspectors nor Noir run and a gap is recorded; the host tree-sitter readers still give UI event and decorator candidates when the links are made.
-3. Once the snapshot is read, `entry_points.bound` binds the routes of Noir and of `FRAMEWORK_SOURCES` with `binder.py`, without guessing, via two exact forms:
-   - Exports (`exports` / `methods`): resolves exported route handlers (e.g. `GET`, `POST`, `loader`, `action`) through the snapshot's export table (`resolver.exported_target`).
-   - Handler name and site (`handler` + `file:line`): the one function of that name whose lines hold the line. For Noir only, failing that, the one function that starts at the line when Noir's name agrees with it (`_agrees`: same name or qualified name, same last segment, the owning class, a factory; a function written with no name takes any).
-   - Anything without a unique snapshot target carries an explicit `gap` string rather than an ambiguous link. The exception is an export the module does not make: it is no gap when another export of the row is bound or the row's exports are optional (`exports_optional`, a layout's data functions). A row whose exports are not optional and none of which is found is a gap.
-   - The template events of Angular are bound when the links are made, by `angular.bind` in `entries.compiled`. Astro's rows always carry a gap and are bound to no function.
+The package is `daodan/core/entry_points/`. `__init__.py` orchestrates the sources with the pre-map's machinery
+(`premap.Context`, `premap._run`, `premap.join`) and writes the record; `daodan/core/binder.py` binds the rows.
 
-## Explicit gaps and edge cases
+1. **Choose the sources** (`entry_points._chosen`). `CatalogRouter("entry_points.readers", …)` keeps a framework
+   source only when Step 3 found a registry id that `registry_build.READERS` maps to its module (`nextjs`,
+   `reactrouterdom` and `remixrun`, `nuxtjs`, `sveltekit`, `angular`, `astro`). Noir is not in `READERS` and runs on
+   every project. With no stack record (`found is None`) every source of `SOURCES` runs.
+2. **Run them in `SOURCES` order** (`noir`, `nextjs`, `react_router`, `nuxt`, `sveltekit`, `angular`, `astro`). Each
+   source gives `commands(context)` and `read(context, commands, results)`; the runner executes the commands in the
+   container. A framework source gives commands only for the folders whose `package.json` declares its package
+   (`frameworks.folders`); with none it ends `not_needed`.
+3. **Bind the routes** (`entry_points.bound`, only once the snapshot is read). `binder.bind` takes the rows of Noir
+   and of `FRAMEWORK_SOURCES` and uses two exact forms:
+   - **Exports** (`exports`, or `methods` when each export is an HTTP method of the route): the snapshot's export
+     table names the function (`resolver.exported_target`).
+   - **A name at a position** (`handler` with a `site` `file:line`): the one function of that name whose lines hold
+     the line. For Noir's rows only, failing that, the one function that starts at the line when Noir's name agrees
+     with it (`binder._agrees`: the same name or qualified name, the same last segment, the owning class, a factory;
+     a function written with no name takes any).
+   - A row with no unique function carries a `gap` string. An export the module does not make is no gap when
+     another export of the row is bound or the row's exports are optional (`exports_optional`, a layout's data
+     functions).
+4. **Publish** (`entry_points.write`): the record is written whole to a temporary file and renamed. A snapshot that
+   changed while the sources ran is refused with an error.
 
-- Under `fast_scan=True` or without a container engine, container sources record `not_run` / container gap; the host readers still run when the links are made.
-- Anonymous default exports (`ANONYMOUS_DEFAULT`) or ambiguous multi-function spans are reported as binding gaps instead of silently picking one handler.
-- UI buttons wired dynamically (e.g. via complex client state) are complemented by Step 7's browser exploration (`observed-controls.json`).
+The record is not the last word on the entries. When the links are made (`flows.link_facts`):
 
-## Contract departures
+- `entry_points.one_entry` drops Noir's route where a bound, gap-free row of a framework source has the same path
+  schema in the same file or on the same function, with a compatible method. Another path, or a method no framework
+  row of that file and path carries, stays a route of its own. The key holds no mount prefix or router, and no
+  diagnostic records the dropped row.
+- `entries.compiled` puts the rows of Angular's compiler in place of the tree reader's at the same events and binds
+  them (`angular.bind`). Astro's rows are added as they are: each carries a gap and is bound to no function.
+- `flow_entries.evidence` adds the starts the manifests declare, read from the pre-map: Cargo binaries,
+  `[project.scripts]` entries, workflow triggers and Compose services.
+- `observed_entries.rows` adds the controls Step 7 pressed in the browser that no static candidate stands for.
 
-The contract gives `find_entry_points` «routes, pages and events, each bound to its function». Today part of that is done outside the step:
+### Route sources
 
-- **The host tree-sitter readers run with the links.** `FindEntryPoints.run` finds entries only through `entry_points.ensure`. The readers of `entries.py` run through `entries._cached_rows`, which `flows.link_facts` calls, and `entries.cached_syntax` for the candidates given outside the pipeline (`flow_questions`, `system_brief`, `mcp_service`, the command line of `flows`). Their rows are kept in `entry-candidates.json`, never in `entry-points.json`. They first run inside the pipeline in Step 8 (`AssembleGraph.routes` → `flows.cached_links` → `link_facts`), then whenever one of those callers finds the key of `entry-candidates.json` stale (`entries._stored_rows`).
-- **The union of the sources is made with the links** (`entry_points.one_entry`, called by `flows.link_facts`), not in the record.
-- **The static entries of a project are not in one file:** `entry-points.json` (the step), `entry-candidates.json` (the tree readers' cache) and, for the manifests' starts, the pre-map (`premap.json`, read by `flow_entries.evidence`).
+Which tool gives the entries of a framework:
+
+| Framework | Source | Tool |
+|---|---|---|
+| Next.js | `nextjs.py` (`FRAMEWORK_SOURCES`) | `next typegen`, in the container |
+| React Router, Remix | `react_router.py` (`FRAMEWORK_SOURCES`) | `react-router routes --json` or `remix routes --json` |
+| Nuxt | `nuxt.py` (`FRAMEWORK_SOURCES`) | `nuxt prepare`, then Daodan's script `nuxt_pages.mjs` for the pages |
+| SvelteKit | `sveltekit.py` (`FRAMEWORK_SOURCES`) | `svelte-kit sync` |
+| Angular | `angular.py` (`TEMPLATE_SOURCES`) | Angular's `parseTemplate` and template type checker (`angular_templates.mjs`) |
+| Astro | `astro.py` (`TEMPLATE_SOURCES`) | `parse` of the project's own Astro compiler (`astro_templates.mjs`) |
+| Every other backend framework (Express, Hono, Django, FastAPI, Flask among them) | `noir.py` only | OWASP Noir `1.5.0`: `noir scan /work -f json --no-log`, which reads routes without starting the app |
+| A framework with no tool of its own for its events (React's `onClick`, for example) | `entries.py` with `daodan/data/entry-queries.json` | Host tree-sitter readers (`argomento`, `attributo`, `decoratore`, and the `residuo` net over the links), which execute nothing |
+
+A dedicated source exists only where the framework ships a tool that states its routes or template events:
+[Find entry points with each framework's own tool first and Noir on every project](../../adr/2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md),
+[Take Express, Hono, Django, FastAPI and Flask routes from Noir only](../../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md),
+[Leave Noir's lost Express mount prefixes to an upstream release](../../adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md).
+The host readers follow
+[Read source code with tree-sitter](../../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)
+and [Pick syntax nodes by type with a tree-sitter query](../../adr/2026-12-04-pick-syntax-nodes-by-type-with-a-tree-sitter-query.md).
+
+## Gaps
+
+What a gap is: [Gaps](../../concepts/gaps.md). The step keeps its gaps in `gaps` of `entry-points.json`, each with
+the `source` that said it, and emits each one as a `gap` event.
+
+| Kind | Cause | State of the source |
+|---|---|---|
+| `model_not_run` | No runner (`fast_scan=True`) or no container engine: the commands did not run. The gap carries the engine's `cause` and `remedy` when one was asked | `not_run` |
+| `source_failed` | The source raised: Noir exited non-zero, its report has no `endpoints` array, or the runner answered fewer commands than asked | `failed` |
+| `source_unavailable` | The source raised an error that names what to install | `unavailable` |
+| `model_failed` | A framework tool exited non-zero, was ended by `timeout`, or printed no output of the known layout. The source's other folders still count | `ran` |
+| `model_partial` | The tool answered in part: no route or no block of the known layout (Next.js, React Router, Nuxt), scan errors or an absent line (Noir), a template or component the compiler could not read (Angular, Astro) | `ran` |
+| `outside_snapshot` | The tool cites a file that is not in the snapshot | `ran` |
+
+A successful run that returns no entry is not a failure: the source ends `ran`. Because a `model_failed` gap leaves
+its source `ran`, it does not make the record stale. Gaps of the container's preparation (a restore, a toolchain)
+pass through with the source's name.
+
+A row that cannot be bound has no gap kind: it keeps a `gap` string in `bound.rows`, for example an anonymous
+default export (`ANONYMOUS_DEFAULT`) or several functions starting at the line Noir cites.
+
+When the links read the records, `flow_entries.evidence` adds `noir_unavailable` (no readable record, or no Noir
+run in it) and `declared_entries_unavailable` (no pre-map of this snapshot); they reach the journal as gaps of
+Step 8.
 
 ## Handoffs
 
-- **Upstream:** [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md), [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md), [Pipeline orchestration](../services/pipeline-orchestration.md).
-- **Downstream:**
-  - [07 · `run_and_observe`](07-run-and-observe.md) knows which pages/routes exist to explore.
-  - [08 · `assemble_graph`](08-assemble-graph.md) joins Step 6's HTTP client calls against Step 5's bound routes (`flows.cached_links`).
+- [07 · `run_and_observe`](07-run-and-observe.md) seeds the browser exploration with the static page routes of the
+  record (`dynamic.app._pages`), gives the `commands` task the entries of each module (`flow_entries.evidence`), and
+  returns the controls it pressed as entries (`observed-controls.json`).
+- [08 · `assemble_graph`](08-assemble-graph.md) joins the HTTP calls Step 6 resolved to the bound routes
+  (`flows.cached_links`) and runs the host readers.
+- The envelope (`visual.py`) reads `framework_entries` for the pages of the explored interface; its format is in
+  [`visual-envelope.md`](../../specs/visual-envelope.md).
+- Upstream: [01 · `list_files`](01-list-files.md), [02 · `read_code`](02-read-code.md),
+  [03 · `recognize_stack`](03-recognize-stack.md), [04 · `find_modules`](04-find-modules.md); the router is
+  described in [Pipeline orchestration](../services/pipeline-orchestration.md).

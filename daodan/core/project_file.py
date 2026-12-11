@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/architettura.md`, «File di progetto»): a SQLite database of format version 1, its
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite database of format version 1, its
 DDL in `project_schema.sql`, the one place it lives. This module creates, opens and recognises the file, writes its
 revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`) and its commands with
 the choice of what runs (`commands_kept`, `choice_kept`, for `commands`); it has no interface.

@@ -39,7 +39,7 @@ Before starting, invoke these skills to inform the review process:
 
 ## Pre-flight Checks
 
-Verify the [Codebase Map prerequisite](../../../README.md#prerequisito) before
+Verify the [Codebase Map prerequisite](../../../README.md#prerequisite) before
 Phase 0. Scope resolution and Phase 1 use the existing run's indexes and tools;
 no phase of this pipeline analyzes the project to establish the prerequisite.
 

@@ -39,7 +39,7 @@ only if ELK could not do it.
 
 - [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Pagina con 80.000 nodi in
   archivio» (2026-12-02)
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Aprire, chiudere e filtrare senza disorientare»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#depth-opening-and-closing), «Depth: opening and closing»
 
 ## Related
 

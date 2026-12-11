@@ -44,7 +44,7 @@ None recorded.
 ## Evidence
 
 - [Step 07 · `run_and_observe`](../architecture/steps/07-run-and-observe.md)
-- [`.daodan` format](../formato-daodan.md), tables `commands` and `command_choice`
+- [`.daodan` format](../specs/project-file.md#outside-the-revisions), «Outside the revisions», tables `commands` and `command_choice`
 - [`tests/test_codebase_map_commands.py`](../../tests/test_codebase_map_commands.py)
 
 ## Related

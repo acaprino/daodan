@@ -58,7 +58,8 @@ verifiers each kept their own lists.
 ## Evidence
 
 - [04 · `find_modules`, «Canonical module taxonomy»](../architecture/steps/04-find-modules.md#canonical-module-taxonomy-module_taxonomypy)
-- [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md), sections 2-4
+- [`docs/concepts/modules.md`](../concepts/modules.md), «The build unit», «Identity: `id` and `unit_key`»,
+  «Classification: `category`, `kind`, `surfaces`, `runnable`»
 - [`benchmarks/box-context/README.md`](../../benchmarks/box-context/README.md), «`runnable` v9», «v10», «v11»
   (2026-12-09)
 

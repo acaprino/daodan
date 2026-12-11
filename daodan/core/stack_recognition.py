@@ -1,6 +1,6 @@
 """The `stack` step by stack-analyser on the files `list_files` keeps: the tool's evidence comes out as the registry entries
 (each with its signs), with the host mentions it adds; it runs before `find_modules` and takes no fact of the pre-map
-(spec `architettura.md`, «I file: da `list_files`»).
+(spec `pipeline-contract.md`, «The eight steps»).
 
 `perimeter` names the folders and files the tool must not enter (only folders are listed on the disk, never entered when
 the snapshot holds nothing in them), `found` reads its evidence, `run` runs it and adds the host mentions, `ensure` keeps

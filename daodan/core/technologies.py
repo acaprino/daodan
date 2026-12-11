@@ -18,7 +18,7 @@ signs. Every sign carries its `source` and the `scan` (the pre-map's `inputs_dig
 signs of the sources it ran and keeps those of the stack step's other sources while their file exists and the pre-map does
 not leave it out (`merge`), and says what it kept (`signs_kept`). The record follows the stack step's: one derived again
 there is derived again here. `checkers` gives each checker's status (`stack-analyser`, `host`)
-and `gaps` what they could not establish. The process: docs/plugins/codebase-map.md, «Lo step `stack`».
+and `gaps` what they could not establish. The process: docs/architecture/steps/03-recognize-stack.md.
 """
 from __future__ import annotations
 

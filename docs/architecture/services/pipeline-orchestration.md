@@ -1,69 +1,163 @@
-# Cross-cutting · Pipeline orchestration, planner and router
+# Cross-cutting · Pipeline orchestration, plan and routers
 
-> **Role:** Composes the downstream adapter subgraph from Steps 1–3 discoveries and orchestrates `pipeline.STEPS` with one shared plan across App, MCP, and CLI.  
-> **Contract:** [`architettura.md`](../../specs/architettura.md#il-piano-completo-nei-vincoli-incrementale-nelle-azioni) · **Guide:** [How Daodan Works](../../how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) · **Guide:**
+> [How Daodan works](../../overview/how-daodan-works.md#between-step-3-and-step-4-dynamic-subgraph-composition) ·
+> **Index:** [Architecture](../README.md)
 
 ## Responsibility
 
-Turn the languages, build tools, and frameworks discovered in Steps 1–3 into the exact subgraph of adapters, dependency edges, freshness skips, live statuses, and explicit gaps for Steps 4–8, rather than running a fixed analysis workflow.
+Run the six pipeline steps in order on one snapshot, record what each does in the event journal, and decide which
+adapters run: the sources of steps 4 and 5 from the technologies step 3 recognized, the analyzers of step 6 and the
+observers of step 7 from the snapshot's languages. The same modules compute the plan that the App, MCP and the
+command line show.
 
-## Source modules and catalogs
+| Module | Role |
+|---|---|
+| [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | The runner: `STEPS`, `IDS`, `Context`, `StepFailed`, `run`, `_fresh`, `follow`, `runtime` |
+| [`daodan/core/pipeline/plan.py`](../../../daodan/core/pipeline/plan.py) | The adapter graph (`plan`, `parse_nodes`, `need`, `blocked`) and the shared plan (`current`) |
+| [`daodan/core/pipeline/events.py`](../../../daodan/core/pipeline/events.py) | The event bus and its journal (`Bus`, `read`, `close_open`, `JOURNAL`) |
+| [`daodan/core/router.py`](../../../daodan/core/router.py) | `Router`, a keyed registry, and `CatalogRouter`, which gates sources against a catalog |
+| [`daodan/core/pipeline_tree.py`](../../../daodan/core/pipeline_tree.py) | A development tool: `build` writes the data of the [pipeline page](../../pipeline/index.html) (`viewer/pipeline/data.ts`) from the code's declarations, `check` lists where the two disagree |
 
-| File | Role | Status |
+## Contract
+
+The step contract, the order, the failure table, the freshness rules, the event fields and the keys of the plan are
+normative in the [pipeline contract](../../specs/pipeline-contract.md)
+([ADR](../../adr/2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)); this page describes how
+the code meets it.
+
+- **Reads:** the snapshot `manifest.sqlite` that `list_files` and `read_code` wrote before the pipeline
+  ([data model](../../concepts/data-model.md)), the records of the steps, the journal, and for the plan the egress
+  state ([Container and egress](container-and-egress.md#network-egress-with-approval)).
+- **Writes:** the journal `pipeline-events.jsonl` beside the snapshot, one line per event. When the run holds the
+  pass report of `link_calls` and an `assemble_graph` result without `failed`, `run` adds `failed_steps`,
+  `module_graph`, `assembly`, `complete` and `pipeline_complete` to that report and writes it again. The plan has no
+  file ([Compute the plan on each call and share it across surfaces](../../adr/2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)).
+- **Guarantees:**
+  - a `start` or `stop` that names no step of `STEPS` is refused with `ValueError` before any event;
+  - `Bus.emit` refuses an unknown event kind or level, and a `warning` or `error` without both `cause` and `remedy`;
+  - a listener that fails, or a journal that cannot be written, becomes an `error` event and stops nothing;
+  - each event is one line written in one unbuffered append; `read` skips a broken line and leaves a last line
+    without its newline for the next read;
+  - a step cut by an interruption (`BaseException`) says `step.failed` before the interruption propagates.
+
+### Contract departures
+
+- **`fast_scan`.** `Context.fast_scan` is not in the contract. With it the run has no container runner
+  (`Context.runner` is `None`): a source of step 4 or 5 that has commands ends `not_run` with the gap `model_not_run`.
+  The MCP run creation (`mcp_service`) and the snapshot refresh (`snapshot.py`) use it for the slice that stops at
+  `find_entry_points`; the engine pass then runs the whole pipeline with a runner.
+- **Other step names.** `events.read` also accepts the six names of `events.LEGACY` (`stack`, `scan`, `parse`,
+  `analyze`, `dynamic`, `union`) in a journal and returns the step id for each.
+- **Closing open steps.** `events.close_open` closes every step and analyzer the journal shows started and not ended,
+  also those of an analysis running beside the caller; its callers are the ones that know the pass is over.
+- **Gating by catalog is partial in step 4.** See [04 · `find_modules`](../steps/04-find-modules.md#contract-departures).
+
+## Mechanics
+
+### Running the steps
+
+`pipeline.run(manifest, listeners, start, stop, report_path, fast_scan, run_commands)`:
+
+1. Opens two scopes for the whole analysis: `node_preparation.analysis()`, which keeps the shared Node restore volumes,
+   and `egress.analysis(project)`, so the answers `once` and `no` last for this analysis and end with it. The project
+   name is `egress.project_of(manifest)`; a store that cannot be read skips the egress scope and the first step says
+   why.
+2. Builds the `Context`: the journal's `Bus`, the listeners, and the container runner `_runner(manifest)` for steps 4
+   and 5. The runner asks `container.find_engine` once per analysis; when there is none, every model source gets the
+   same `container.Gap`.
+3. For each step of the chosen slice, asks `_fresh(step, context)`. Only `RecognizeStack`, `FindModules` and
+   `FindEntryPoints` define `fresh`; a record that cannot be read (`OSError`, `ValueError`, `KeyError`) is not fresh.
+4. Otherwise emits `step.started`, calls `step.run(context)` and stores the result in `context.results` under the
+   step's name. A result that says `skipped` ends with `step.skipped`, with that cause and its remedy.
+5. Applies the failure policy. `StepFailed` ends the run with the result `{failed, remedy}`. Any other exception is
+   re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
+   `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
+
+Callers: `daodan snapshot write`, the snapshot refresh and `mcp_service` run the slice up to `find_entry_points`;
+`resolve_edges --pass`, the detached pass that `engine_pass.ensure_edges` starts, runs every step.
+`engine_pass.pass_state` reads `pipeline_complete` so a pass that reached the end is not started again, and
+`engine_pass._close_steps` calls `events.close_open` when a pass is stopped, when a new snapshot replaces the one being
+analyzed, and before a new pass starts.
+`follow` reads the journal from a cursor for a listener in another process. `runtime` reads what the last
+`assemble_graph` said of the observation: the gaps of `RUNTIME_GAPS` and the per-language coverage.
+
+### Gating the sources of steps 4 and 5 (`CatalogRouter`)
+
+`CatalogRouter(name, catalog, key_of).select(sources, detected)` keeps the order of `sources` and applies three rules:
+
+1. A source the catalog names runs only when one of the ids that own it is in `detected`.
+2. A source no catalog entry names always runs.
+3. With `detected` `None` (no stack record for this inventory, or the recognizer did not run), every source runs.
+
+| Step | Caller | Catalog | Key of a source |
+|---|---|---|---|
+| 4 | `premap._chosen` | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) (`premap.BUILD_TOOLS`): registry id of a build tool to the names of the sources it gates | `source.NAME` |
+| 5 | `entry_points._chosen` | `registry_build.READERS`: registry id of a framework to the module of its reader | the source's module path under `daodan/core/` |
+
+`READERS` also names three stylesheet readers under `indexers/`; they are not step 5 sources, so they gate nothing
+there. `Router` is the plain keyed registry; `link_strategies.LinkRouter` uses it for the boundary link strategies.
+`analyzer_strategy.build_analyzer_router` builds a `Router` from language to analyzer adapter, but only a test calls
+it: the analyzers of a pass are chosen by `plan.plan`, below.
+
+### The adapter graph of steps 2, 6 and 7 (`plan.plan`)
+
+`plan(rows)` takes `(path, {language, status, files})` rows. `plan.stored(store)` gives them: the parse status per
+language (`sem_coverage`) once the snapshot is read, else the inventory. The result is `{nodes, gaps}`.
+
+- **Node.** `{id, step, adapter, [version], on, container, needs}`; `id` is `<step>:<adapter>`. `on` holds
+  `languages` and a count of `files`, never paths, and for an analyzer also `unit_kinds`. Files with no language form
+  the node `read_code:file-level`. Rows with status `excluded` enter no node.
+- **Who resolves a language.** The first analyzer that lists it, in the order of `engine_pass.ENGINES`:
+  `indexers.analyzers()` sorted by `(MIN_FREE, NAME)`
+  ([Run analyzers lightest first and stop the heavier ones after an out-of-memory](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
+- **Analyzers that read other languages' files.** An analyzer with `SNAPSHOT_LANGUAGES` (the stylesheet analyzer:
+  `css`, `markup`, `vue`, `svelte`, `astro`) is planned when the snapshot holds a file of one of them, and needs no
+  reading node.
+- **Observers.** One node per observer of `dynamic.observers()` with at least one resolved language; always in the
+  container; it needs the analyzer of each of its languages.
+- **Blocking.** `need(node, language)` names the node a language waits for; `blocked(node, failed)` returns the
+  languages whose need failed, with the cause. `engine_pass.pass_plan` drops those languages from a stage
+  (`engine_pass.unparsed` lists the languages with no parsed file), and `dynamic.run` does the same for observers.
+
+The executors run these nodes and nothing else: `snapshot.write_reading` (`parse_nodes`), `engine_pass.pass_plan` and
+`dynamic.run`.
+
+### The shared plan (`plan.current`)
+
+`current(manifest)` returns `{steps, policy, actions, gaps}` as the [contract](../../specs/pipeline-contract.md#the-plan)
+defines them. It is read by `mcp_service` for `codebase_map_status` (which the App's state carries as `run.plan`) and
+by `daodan snapshot plan`.
+
+- **Steps** (`_steps`). `list_files` and `read_code` come from the store's header (`reading`); the others take the
+  state of their last `step.*` event. An event older than the last event of an earlier step belongs to a previous
+  analysis, and the step is `pending`.
+- **Actions.** One per node of `plan(stored(store))`. Steps 3 to 5 give one per tool or source of their fresh records
+  (`_found`), else one for the step; step 8 gives one; each app of a fresh record gives an `explore` action. The state
+  comes from the `analyzer.*` events after the step began, and from `egress` (`_asked`): `awaiting_approval` with the
+  waiting hosts, or `not_possible` with `host_denied`.
+- **Policy** (`_policy`). `egress.load`, `container.unavailable`, `commands.memory_gb` and `dynamic.runner.automatic`.
+- **Alternatives.** Read from what the last run of step 7 wrote (`dynamic.offered_of`); the plan computes none.
+- An unreadable store gives a plan with no node and `list_files` `failed` with the cause.
+
+## Gaps
+
+| Gap | Emitted by | Cause |
 |---|---|---|
-| [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | Orchestrator (`run`, `_run`, `STEPS`, `IDS`, `Context`, `StepFailed`, `_fresh`, `follow`, `runtime`) | Package in `daodan/core/` |
-| [`daodan/core/pipeline/plan.py`](../../../daodan/core/pipeline/plan.py) | Dynamic DAG composer (`plan()`, `parse_nodes()`, `need()`, `blocked()`) and live unified plan (`current(manifest)`) | Package in `daodan/core/` |
-| [`daodan/core/pipeline/events.py`](../../../daodan/core/pipeline/events.py) | Append-only event journal (`Bus`, `read`, `JOURNAL`) with backward compatibility for legacy step names (`LEGACY`) | Package in `daodan/core/` |
-| [`daodan/core/router.py`](../../../daodan/core/router.py) | Generic data-driven `Router` and `CatalogRouter` (zero regexes) gating Step 4 and Step 5 sources against their catalogs | In `daodan/core/` |
-| [`daodan/core/pipeline_tree.py`](../../../daodan/core/pipeline_tree.py) | Introspects all adapter declarations, versions, and rules (`declared()`, `tree()`) to generate and verify [`docs/pipeline/`](../../pipeline/index.html) (`viewer/pipeline/data.ts`) | In `daodan/core/` |
+| `no-analyzer` | `plan.plan` | A language of the snapshot that no analyzer lists. Not stated for a language a `SNAPSHOT_LANGUAGES` analyzer serves when the snapshot read no code of it |
+| `no-observer` | `plan.plan` | A resolved language that no observer lists: its graph holds no observed edge |
+| `download_size_unknown` | `plan.current` | Stated by every plan: no source gives the size of a download before it runs |
 
-## Dynamic subgraph composition
+The runner states no gap of its own: it forwards each step's gaps as `gap` events. The gaps of `assemble_graph` are
+in [08 · `assemble_graph`](../steps/08-assemble-graph.md); the gap record is defined in [Gaps](../../concepts/gaps.md).
 
-Two mechanisms decide which adapters enter the execution graph, and one query function exposes the live plan across surfaces:
+## Handoffs
 
-### 1. Tool and framework gating (`CatalogRouter`)
-
-`CatalogRouter(name, catalog, key_of).select(sources, detected)` filters an ordered tuple of candidate adapters using a catalog mapping:
-
-- **Step 4 (`find_modules`):** [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) (`premap.BUILD_TOOLS`) maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `bunsh`/`nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to the names (`NAME`) of the pre-map sources they gate ([04 · `find_modules`](../steps/04-find-modules.md)).
-- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other IDs (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5 ([05 · `find_entry_points`](../steps/05-find-entry-points.md)).
-
-Routing rules:
-1. Any source claimed by the catalog runs only if at least one of its owning IDs is in `detected`.
-2. Any unmapped universal source (e.g. `noir`, `compose`, `buildkit`, `renovate`, `gitmodules`, plus currently ungated Step 4 build sources) always passes through in its original order.
-3. If the upstream recognizer did not run (`detected is None`), every candidate passes through as a safe fallback.
-
-### 2. Language-to-adapter dependency DAG (`pipeline.plan`)
-
-`pipeline.plan.plan(rows)` reads `(path, {language, status, files})` from the snapshot (`plan.stored(store)` reads `sem_coverage` once parsed, else the Step 1 inventory) and builds `{"nodes": [...], "gaps": [...]}`:
-
-```mermaid
-flowchart LR
-  RC["read_code:&lt;lang&gt;<br>(host, no needs)"] --> LC["link_calls:&lt;analyzer&gt;<br>(needs: parser nodes,<br>sorted by MIN_FREE)"]
-  LC --> RO["run_and_observe:&lt;observer&gt;<br>(container, needs: resolver nodes)"]
-```
-
-- **Node schema:** `{id, step, adapter, [version], on: {languages, files, [unit_kinds]}, container, needs}`.
-- **Resolver ownership:** the first analyzer in `indexers.analyzers()` (sorted by `(MIN_FREE, NAME)`) that lists a language owns it; analyzers declaring `SNAPSHOT_LANGUAGES` (such as `stylesheet` reading `.vue`/`.svelte`/`.astro`/`.html`) activate whenever the snapshot holds a file of one of those languages (`css`, `markup`, `vue`, `svelte`, `astro`).
-- **Dependency blocking (`plan.blocked`):** if a parser failed (`engine_pass.unparsed`) or a resolver failed, a downstream node does not start for the languages waiting on it (while still running for its others) and reports the exact blocking node and cause.
-- **Explicit gaps:** any snapshot language with no owning resolver produces `no-analyzer` (unless a `SNAPSHOT_LANGUAGES` analyzer serves it and the snapshot read no code of it with a status in `semantic_store.READ`); any resolved language with no runtime observer produces `no-observer`.
-
-### 3. One live plan across every surface (`pipeline.plan.current`)
-
-The plan is a function, never a pipeline step or a mutable file. Every call to `plan.current(manifest)` computes `{steps, policy, actions, gaps}` directly from the snapshot, event journal, and egress state:
-
-- **Consumed identically by:** the App (`run.plan` via `viewer/app/plan.ts`), MCP (`codebase_map_status`), and CLI (`daodan snapshot plan`).
-- **Action kinds (`ACTIONS`):** `read`, `recognize`, `model`, `entries`, `resolve`, `observe`, `explore`, `assemble`.
-- **Action states (`ACTION_STATES`):** `pending`, `running`, `done`, `failed`, `skipped`, `not_possible`, `awaiting_approval` (carries waiting `hosts` from `egress`). Download size is unknown ahead of time, so every plan carries the gap `download_size_unknown`.
-- **Incremental detail:** steps and policy are complete before execution starts; concrete actions expand as Steps 3–5 write their records. `observe` `alternatives` come from `dynamic-runs/offered.json` (`dynamic.offered_of`); `explore` takes the starts among them, else the starts of `premap.json`.
-
-## Orchestration and freshness rules
-
-`pipeline.run` enforces the step order and error policy:
-
-1. Opens shared analysis scopes: `node_preparation.analysis()` and `egress.analysis(project)` (so `"once"` / `"no"` network decisions last for the analysis and end cleanly afterward).
-2. Runs `STEPS` in strict order (`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`), or a requested `[start..stop]` slice.
-3. Checks `_fresh(step, context)` before executing Steps 3–5: when records are fresh, emits `step.skipped` (`reason: "inputs unchanged"`) and reuses their summary. Steps 6–7 skip per analyzer/slot; Step 8 always runs.
-4. Enforces each step's `WITHOUT` policy: a `StepFailed` always ends the run (`step.failed`, `{failed, remedy}`); any other exception reaches the caller when `WITHOUT` is `None`, else is logged with `WITHOUT` as remedy (`step.finished` carries `failed`) and the run continues.
-5. When the run holds the pass report of `link_calls` (its `pass` marker) and an `assemble_graph` result without `failed`, that report is marked `pipeline_complete` and written again.
-6. Every `warning` or `error` event must carry both `cause` and `remedy` (`Bus.emit` refuses one lacking either). An interruption (`BaseException`) records `step.failed` before propagating; steps left open by a killed process are closed by `events.close_open` (`engine_pass._close_steps`) on stop, snapshot replacement, or next pass start.
+- **Steps** read `context.results` of the steps before them: [03](../steps/03-recognize-stack.md),
+  [04](../steps/04-find-modules.md), [05](../steps/05-find-entry-points.md), [06](../steps/06-link-calls.md),
+  [07](../steps/07-run-and-observe.md), [08](../steps/08-assemble-graph.md).
+- **Surfaces** read the plan and follow the journal ([Surfaces](../../overview/surfaces.md)).
+- **Container and network.** `_runner` and the plan's policy rest on
+  [Container isolation and egress firewall](container-and-egress.md).
+- **Reports.** `system_brief` and `daodan snapshot runtime` read `pipeline.runtime` for the runtime coverage of a
+  report.

@@ -1,4 +1,4 @@
-"""Phase A of `docs/specs/2026-11-29-accessi-e-credenziali.md`: the measure before the code of the `attiva` edges and of
+"""The gate of `docs/specs/proposed/access-and-credentials.md`: the measure before the code of the `attiva` edges and of
 the access detectors (`README.md`: the projects, the parameters and the decision rule).
 
 Each project of `CASES` runs in a Modal VM Sandbox of its own, as root, through Daodan's own path: its pinned commit

@@ -4,7 +4,7 @@
 
 > Research notes behind the context-building work. Embeddings stay opt-in because the end-to-end gate of 2026-10-27 showed no gain in solved tasks over lexical search. Titles, authors and venues were checked against arXiv and the ACL Anthology on 2026-12-09; the numbers quoted from the papers were re-read only for rows 9 and 12.
 
-[Used by Codebase Map](../plugins/codebase-map.md) · [Test diary](context-retrieval-experiments.md) · [Graphs for context](context-graph-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
+[Used by Codebase Map](../reference/plugins/codebase-map.md) · [Test diary](context-retrieval-experiments.md) · [Graphs for context](context-graph-literature.md) · [Cost of agent context](context-cost-literature.md) · [Index](README.md)
 
 ## TL;DR
 

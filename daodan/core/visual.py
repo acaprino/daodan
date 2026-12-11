@@ -576,8 +576,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
                 })
         if variants:
-            # Keep only steps reachable along profile-compatible paths (`architettura.md`, «Seguire un flusso
-            # attraverso i gruppi»): never cross from one profile's branch onto another profile's outgoing edge.
+            # Keep only steps reachable along profile-compatible paths (`map-model.md`, «Following a flow across
+            # groups»): never cross from one profile's branch onto another profile's outgoing edge.
             steps = []
             seen_keys: set[tuple] = set()
             nodes_set: set[str] = {ref(entry["symbol"])}
@@ -742,7 +742,7 @@ def _ui_nodes(
     observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Without a `ui.json` that ran,
     each folder the browser explored on that snapshot is an application all the same, with no device (the exploration
     does not record its surface). A press that navigated is an `attiva` relation, `observed`, from its screen to the
-    page's, one per control name and event (`docs/specs/2026-11-29-accessi-e-credenziali.md`, 2.6)."""
+    page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»)."""
     from daodan.core import entry_points, observed_entries, ui_context
     ui_record = ui_context.recorded(manifest)
     observed_apps = observed_entries.apps(manifest, digest)

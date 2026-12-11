@@ -39,7 +39,7 @@ uses the served path. Upstream `main` has unreleased fixes near this case (PR #3
 
 ## Evidence
 
-- [`docs/upstream-gaps.md`](../upstream-gaps.md#noir), «Noir: il prefisso di montaggio di Express»: Noir 1.5.0 in
+- [`docs/upstream-gaps.md`](../upstream-gaps.md#noir), «Noir: the Express mount prefix»: Noir 1.5.0 in
   Daodan's container on Modal, `anything-llm` at commit `593c0943`.
 
 ## Related

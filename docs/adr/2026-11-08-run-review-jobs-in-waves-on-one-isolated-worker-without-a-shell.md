@@ -54,8 +54,8 @@ benchmark, before the single verifier existed. Both setups found the same defect
 
 ## Evidence
 
-- [`plugins/senior-review/README.md`](../../plugins/senior-review/README.md), «Esecuzione: aiutante leggero, ondate e
-  blocchi meccanici»
+- [`plugins/senior-review/README.md`](../../plugins/senior-review/README.md), «Execution: one isolated worker, waves and
+  mechanical blocks»
 - [`tests/test_senior_review_worker.py`](../../tests/test_senior_review_worker.py)
 
 ## Related

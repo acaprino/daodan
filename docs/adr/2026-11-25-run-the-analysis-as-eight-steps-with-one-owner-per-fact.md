@@ -52,7 +52,7 @@ other's facts, and grew case-specific code. The specs and plans that described t
 ## Evidence
 
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md)
-- [`architettura.md`](../specs/architettura.md), «Principi» and «La pipeline a otto step»
+- [`pipeline-contract.md`](../specs/pipeline-contract.md), «Principles» and «The eight steps»
 - [`tests/test_codebase_map_pipeline.py`](../../tests/test_codebase_map_pipeline.py),
   [`tests/test_codebase_map_pipeline_modes.py`](../../tests/test_codebase_map_pipeline_modes.py)
 

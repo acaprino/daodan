@@ -1,0 +1,184 @@
+# Senior Review: reviewer catalog
+
+Level 4 reference for the reviewers of the `senior-review` plugin: every identity of `daodan/review/catalog.toml`,
+what it owns and when a review includes it. To run a review read the
+[plugin README](../../../plugins/senior-review/README.md); for how rosters, jobs and verification work read
+[Review (`senior-review`)](../../architecture/services/review.md).
+
+## Terms
+
+- **Identity**: a name a review can choose, written `senior-review:<name>`. The catalog lists them in
+  `[components].roles`. A test fixes their number at 78 (`tests/test_senior_review_composition.py`).
+- **Atomic role**: an identity backed by one prompt file, `daodan/review/roles/<name>.md`. Its header states the
+  defect class it owns, when to trigger it and when not to. The role file is the normative text; this page only
+  indexes it.
+- **Composition**: an identity with no file of its own. `[reviewers.compositions.<name>]` lists its members, which
+  are atomic roles or other compositions. `daodan/core/composition.py` expands it to its leaf roles, each once, so
+  a composition is one job made of several role files.
+- **Roster**: the identities `daodan/core/review_roster.py` computes for a review from its shape (`light` before a
+  commit, `branch` before a merge), its kind (`changeset`, `plan`, `spec`, `doc`), its rigor (`quick`, `standard`,
+  `deep`) and the signals it measures on the diff, the paths and the map.
+
+In a branch review the coordinator's choice of reviewers replaces the computed roster, and it may name any identity
+of the catalog. The catalog also exports the contracts of `daodan/review/contracts/`, described in
+[Review](../../architecture/services/review.md#catalog-roles-and-contracts-daodanreview).
+
+## How the roster picks an identity
+
+| Trigger | Source in `review_roster.py` | Meaning |
+|---|---|---|
+| Light roster | `LIGHT_ROSTER` | The one reviewer of a light review: `code-auditor` for a changeset, `premise-auditor` for a plan, a specification or a document |
+| Standard roster | `STANDARD_ROSTER` | A branch review of a changeset at `quick` or `standard` rigor |
+| Deep roster | `DEEP_ROSTER` | A branch review of a changeset at `deep` rigor: requested, or forced by a changed public interface, a sensitive path, a changed manifest or contract file, or a changed symbol with at least `DEEP_CALLERS` callers |
+| Kind roster | `KIND_ROSTER` | The fixed set of a plan, a specification or a document under a branch review |
+| Signal | `SIGNAL_ROLE` | Added to a branch roster at any rigor when the named signal is present. A content signal is a pattern matched on the changed lines or a changed path (`SIGNAL_PATTERNS`, `SIGNAL_PATHS`) |
+| Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language's suffix |
+| Technology | `TECHNOLOGY_ROLE` | Added for a changeset when the map recognizes that technology in the build unit of a changed file |
+| Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
+| Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker`, which is not an identity of the catalog |
+
+In a light review of a changeset the signal, language and technology identities do not become reviewers: they are
+recorded as required specialists of the single job when preparation supplies its context, and a sensitive path adds `security-auditor` the same way. The
+`trust` signal counts only for a plan, a specification or a document; code reaches `security-auditor` through
+sensitive paths, which force the deep rigor.
+
+## Compositions
+
+| Composition | Members | When the roster picks it |
+|---|---|---|
+| `code-auditor` | `local-correctness-auditor`, `local-concurrency-auditor`, `input-validation-auditor`, `resource-lifecycle-auditor`, `algorithmic-cost-auditor`, `security-auditor`, `data-integrity-auditor`, `chicken-egg-detector`, `temporal-resilience-auditor`, `distributed-flow-auditor`, `api-contract-auditor`, `logic-integrity-auditor` | Light roster of a changeset; standard and deep roster |
+| `security-auditor` | `authorization-auditor`, `session-delegation-auditor`, `secret-exposure-auditor`, `input-validation-auditor`, `untrusted-resource-auditor`, `browser-security-auditor`, `callback-authenticity-auditor`, `ai-boundary-auditor`, `audit-trail-auditor`, `capacity-quota-auditor` | Deep roster; signal `trust`; code floor; member of `code-auditor` |
+| `data-integrity-auditor` | `transaction-integrity-auditor`, `schema-coherence-auditor`, `cache-consistency-auditor`, `data-representation-auditor`, `data-retention-auditor` | Deep roster; signal `persistence`; code floor; member of `code-auditor` |
+| `distributed-flow-auditor` | `message-delivery-auditor`, `remote-effect-auditor`, `service-resilience-auditor`, `session-delegation-auditor`, `environment-binding-auditor` | Signal `distributed`; code floor; member of `code-auditor` |
+| `performance-auditor` | `sql-efficiency-auditor`, `algorithmic-cost-auditor`, `asset-delivery-auditor`, `capacity-quota-auditor`, `runtime-cost-auditor`, `resource-lifecycle-auditor`, `responsiveness-auditor` | Signal `performance` |
+| `operability-auditor` | `observability-auditor`, `service-health-auditor`, `release-compatibility-auditor`, `environment-binding-auditor`, `feature-flag-auditor`, `recovery-auditor`, `build-pruning-auditor` | Signal `operability` |
+| `accessibility-auditor` | `accessible-navigation-auditor`, `accessible-perception-auditor` | Signal `accessibility` |
+| `cleanup-auditor` | `application-reachability-auditor`, `dependency-usage-auditor`, `artifact-lifecycle-auditor`, `asset-delivery-auditor`, `secret-exposure-auditor`, `workspace-hygiene-auditor` | Deep roster |
+| `dependency-auditor` | `dependency-usage-auditor`, `dependency-provenance-auditor` | Signal `manifest`: a changed manifest or lockfile |
+| `tauri-auditor` | `tauri-ipc-auditor`, `tauri-hardening-auditor`, `tauri-sync-auditor`, `tauri-reliability-auditor`, `build-pruning-auditor` | Technology `tauri`; signal `tauri` |
+
+## Atomic roles
+
+Each row gives the defect class from the role's own header, the compositions that include the role, and the trigger
+that selects the role by itself. "Standalone" means no composition includes it. A role with no trigger of its own
+enters a review through its compositions or through the coordinator's choice.
+
+### Correctness, logic and architecture
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `local-correctness-auditor` | Local values, control flow, state ownership and returned outcomes | `code-auditor` | none |
+| `local-concurrency-auditor` | Interleavings and publication of local shared state | `code-auditor` | none |
+| `logic-integrity-auditor` | Domain invariants, ordering, idempotency and terminal states across components | `code-auditor` | Deep roster; kind roster of a `spec`; code floor |
+| `api-contract-auditor` | Drift and compatibility across declared APIs, runtime validators, clients, message schemas and structured AI outputs | `code-auditor` | Signal `contract` (a changed contract file); code floor; required when the bound map shows a changed interface or changed effects of a symbol |
+| `chicken-egg-detector` | Startup cycles, unavailable bootstrap prerequisites and initialization ordering defects | `code-auditor` | Signal `startup`; kind roster of a `plan`; code floor |
+| `temporal-resilience-auditor` | Failure over time: stalled jobs, retry amplification, uncleared guards, silent subsystem death and clock hazards | `code-auditor` | Signal `timers`; code floor |
+| `irreversible-action-auditor` | Deletions and overwrites that proceed on missing, stale or ambiguous proof | standalone | Signal `irreversible` |
+| `boundary-auditor` | Code that crosses an architectural boundary the project has declared | standalone | Deep roster |
+| `prior-art-auditor` | New code that re-implements what the codebase already has, knowledge encoded twice, competing owners of one concept, a check repeated along one path, handling for cases no producer writes and stored state that is derivable | standalone | Deep roster |
+| `premise-auditor` | Independent derivation of code claims, a standalone premise challenge, and the check of what a plan, record or document claims about the code | standalone | Light roster and kind roster of a `plan`, `spec` or `doc`; deep roster; support |
+
+### Security
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `authorization-auditor` | Object, tenant, operation and privilege authorization bypasses | `security-auditor` | none |
+| `session-delegation-auditor` | Failures in credential identity, session lifetime and delegated authority | `security-auditor`, `distributed-flow-auditor` | none |
+| `secret-exposure-auditor` | Disclosure of usable secrets or internal state; failures of cryptographic confidentiality or key lifetime | `security-auditor`, `cleanup-auditor` | none |
+| `input-validation-auditor` | Untrusted values interpreted as executable syntax, or work beyond effective input limits | `security-auditor`, `code-auditor` | Code floor |
+| `untrusted-resource-auditor` | File, upload and outbound-request confinement bypasses | `security-auditor` | none |
+| `browser-security-auditor` | Browser trust-boundary failures in markup, authenticated mutations and cross-origin access | `security-auditor` | none |
+| `callback-authenticity-auditor` | Forged or stale callbacks accepted as authentic events | `security-auditor` | none |
+| `ai-boundary-auditor` | Untrusted AI context or model output acquiring unauthorized authority | `security-auditor` | none |
+| `audit-trail-auditor` | Missing attribution or tampering in required audit records | `security-auditor` | none |
+| `capacity-quota-auditor` | Admission, aggregate limits and backpressure under legitimate or adversarial workloads | `security-auditor`, `performance-auditor` | none |
+
+The roles below stand outside `security-auditor`, outside every roster and behind no signal: the coordinator
+of a branch review picks them from their mandates
+([ADR](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md)).
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `http-framing-auditor` | One HTTP request, response or cache key read differently by two components, so that it reaches the wrong principal | standalone | Coordinator's choice |
+| `identity-transition-auditor` | Account transitions that bind proof of identity to the wrong account, session or assurance level | standalone | Coordinator's choice |
+| `client-context-auditor` | Browser-side trust decisions that take input from another window, tab, origin or account as their own | standalone | Coordinator's choice |
+| `build-release-auditor` | A lower-trust contributor, job or input reaching trusted build output, release authority or the update channel | standalone | Coordinator's choice |
+| `deployment-boundary-auditor` | Deployment configuration that gives a workload, network peer or tenant authority the application assumes it lacks | standalone | Coordinator's choice |
+| `message-authority-auditor` | Messages and RPC calls acted on with an authority their authenticated sender does not hold | standalone | Coordinator's choice |
+| `local-ipc-auditor` | Another app, page, local user or process invoking a native app, helper or daemon with the app's own authority | standalone | Coordinator's choice |
+| `memory-safety-auditor` | Untrusted input that breaks a bound, lifetime, type or ABI contract in native code | standalone | Coordinator's choice |
+
+### Data integrity and persistence
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `transaction-integrity-auditor` | Persistent invariants broken by transaction boundaries, concurrent writes or replay | `data-integrity-auditor` | none |
+| `schema-coherence-auditor` | Disagreement between the representations of one persistent object: applied DDL, ORM declarations, handwritten SQL, procedures, triggers and views | `data-integrity-auditor` | none |
+| `cache-consistency-auditor` | Stale or incorrectly scoped derived reads beyond the consistency contract | `data-integrity-auditor` | none |
+| `data-representation-auditor` | Meaning lost in persisted values, pagination and data conversions | `data-integrity-auditor` | none |
+| `data-retention-auditor` | Deletion and expiry paths that violate approved retention obligations | `data-integrity-auditor` | none |
+| `storage-durability-auditor` | File writes that lose or corrupt data on crash, full disk, write error or concurrent access | standalone | Signal `storage` |
+
+### Distributed systems
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `message-delivery-auditor` | Broker work lost, duplicated or misordered against its delivery contract | `distributed-flow-auditor` | none |
+| `remote-effect-auditor` | Remote effects repeated, falsely acknowledged or left unreconciled after failures | `distributed-flow-auditor` | none |
+| `service-resilience-auditor` | Cross-service failures that violate deadlines, retry budgets or recovery isolation | `distributed-flow-auditor` | none |
+
+### Performance, resources and cost
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `sql-efficiency-auditor` | Database work amplification and effective access paths against the workload | `performance-auditor` | none |
+| `algorithmic-cost-auditor` | Input-dependent computation, peak allocation and blocking work | `performance-auditor`, `code-auditor` | Code floor |
+| `asset-delivery-auditor` | Redundant asset and bundle delivery on required request paths | `performance-auditor`, `cleanup-auditor` | none |
+| `runtime-cost-auditor` | Billable work attribution and enforcement of declared spending limits | `performance-auditor` | none |
+| `resource-lifecycle-auditor` | Acquisition, ownership and release across success, error and cancellation, including pools and task lifetimes | `performance-auditor`, `code-auditor` | Signal `resources`; code floor |
+| `responsiveness-auditor` | User-facing work that blocks the main or UI thread beyond its declared budget without progress or cancellation | `performance-auditor` | none |
+
+### Operability and release
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `observability-auditor` | Whether operational failures produce usable signals and reach the intended receiver | `operability-auditor` | none |
+| `service-health-auditor` | Steady-state readiness and liveness against useful serving capability | `operability-auditor` | none |
+| `release-compatibility-auditor` | Coexistence, continuity and rollback across supported releases | `operability-auditor` | none |
+| `environment-binding-auditor` | Resolved environment configuration and routing to the intended resources | `operability-auditor`, `distributed-flow-auditor` | none |
+| `feature-flag-auditor` | Flag state transitions, fallback and coexistence across supported configurations | `operability-auditor` | none |
+| `recovery-auditor` | Recoverable assets and restoration into usable service after the declared disaster | `operability-auditor` | none |
+| `build-pruning-auditor` | Whether what the code reaches only by name survives the optimizer of the shipped build | `operability-auditor`, `tauri-auditor` | none |
+
+### Frontend, UI and accessibility
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `ui-coherence-auditor` | Labels, status and actions that do not match what the system knows and does, traced from backend producers through state models to UI projections and commands | standalone | Signal `ui_coherence`: the `ui` or `tauri` signal, a changed view file (`.html`, `.htm`, `.xhtml`, `.jsx`, `.tsx`, `.vue`, `.svelte`), or a build unit with `react` or `tauri` |
+| `ui-race-auditor` | Observable timing failures between asynchronous data, rendering, layout and user interaction | standalone | Signal `ui` |
+| `accessible-navigation-auditor` | Semantic and keyboard access to required interactive journeys | `accessibility-auditor` | none |
+| `accessible-perception-auditor` | Perceptible information, feedback and effective layout on required UI journeys | `accessibility-auditor` | none |
+| `react-auditor` | React render, effect and state defects that produce wrong UI, repeated work or leaks | standalone | Language `react` (`.tsx`, `.jsx`); technology `react` |
+
+### Languages, stacks and platforms
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `typescript-auditor` | Places where the TypeScript types stop describing the runtime value | standalone | Language `typescript` (`.ts`, `.tsx`) |
+| `python-auditor` | Python evaluation and control-flow semantics that give a wrong result: defaults, binding, short-circuit, return and exception paths | standalone | Language `python` (`.py`, `.pyi`) |
+| `stripe-auditor` | Stripe integration code that loses, duplicates or trusts a payment event | standalone | Signal `stripe`; technology `stripe`, dropped when the map proves that no changed file and no one-hop neighbour imports it |
+| `tauri-ipc-auditor` | Tauri IPC paths on which a compromised webview reaches the host | `tauri-auditor` | none |
+| `tauri-hardening-auditor` | Tauri configuration that widens the boundary beyond what the page needs | `tauri-auditor` | none |
+| `tauri-sync-auditor` | Tauri state that diverges between backend, windows and frontend copies | `tauri-auditor` | none |
+| `tauri-reliability-auditor` | Tauri paths that freeze, crash, leak or fail on one platform | `tauri-auditor` | none |
+
+### Tests, cleanup, dependencies and hygiene
+
+| Role | Owns | Included in | Own trigger |
+|---|---|---|---|
+| `testing-auditor` | Behavior the change leaves unprotected, and tests that cannot fail, are weakened or are flaky | standalone | Deep roster; signal `testing` (a changed test file) |
+| `application-reachability-auditor` | Whether application symbols and assets retain a legitimate consumer | `cleanup-auditor` | none |
+| `artifact-lifecycle-auditor` | Documentary and migration artifacts against current intent and lifecycle | `cleanup-auditor` | none |
+| `dependency-usage-auditor` | Actual dependency consumers and declaration ownership per package | `dependency-auditor`, `cleanup-auditor` | none |
+| `dependency-provenance-auditor` | Installed or declared packages whose origin or version carries a known, reachable risk | `dependency-auditor` | none |
+| `workspace-hygiene-auditor` | Tracked files that the build regenerates, ignore rules that hide needed sources, scratch and merge residue, and unintended git state | `cleanup-auditor` | Signal `workspace` |

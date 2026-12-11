@@ -35,7 +35,7 @@ question was who owns a manual edit when the App changes a value that one of tho
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Identità e storia»
+- [`docs/specs/project-file.md`](../specs/project-file.md#identity-and-versions), «Identity and versions»
 - [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py)
 
 ## Related
