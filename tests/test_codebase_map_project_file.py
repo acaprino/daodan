@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/architettura.md`, «File di progetto»): a SQLite file of format version 1 that
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 1 that
 Daodan recognises by its identity, its version and its schema, and refuses with the cause otherwise.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_file.py -q"

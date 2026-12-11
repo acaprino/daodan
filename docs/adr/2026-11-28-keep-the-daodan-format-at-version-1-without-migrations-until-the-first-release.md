@@ -31,5 +31,5 @@ preserve.
 
 ## Evidence
 
-- [`docs/formato-daodan.md`](../formato-daodan.md), §2
+- [`docs/specs/project-file.md`](../specs/project-file.md#recognising-and-opening-the-file), «Recognising and opening the file»
 - [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py)

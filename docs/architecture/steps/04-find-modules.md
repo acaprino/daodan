@@ -126,7 +126,7 @@ Guidelines for black boxes and prompts:
 
 ## Contract departures
 
-- **Recognition of build tools has two owners.** `build-tools.json` gates only the source names it lists; every other source of `premap.SOURCES` finds its own manifests whatever Step 3 recognized (CMake, Meson, Bazel, Make, autotools, sbt, .NET among them). The contract («Chi riconosce è uno solo», `docs/specs/architettura.md`) asks for one.
+- **Recognition of build tools has two owners.** `build-tools.json` gates only the source names it lists; every other source of `premap.SOURCES` finds its own manifests whatever Step 3 recognized (CMake, Meson, Bazel, Make, autotools, sbt, .NET among them). The contract ([`pipeline-contract.md`](../../specs/pipeline-contract.md#principles), «Principles»: one owner per fact) asks for one.
 
 ## Handoffs
 

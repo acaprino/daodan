@@ -1,7 +1,7 @@
 # Cross-cutting · Secrets and masking
 
 > **Role:** Single reference for secret and environment file classification, container placeholder rewriting, output masking, and the Secretlint boundary across models, MCP, CLI, and plugins.  
-> **Contract:** [`architettura.md`](../../specs/architettura.md#servizi-comuni) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container & Egress](container-and-egress.md) · [AI touchpoints](ai-touchpoints.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.secrets`](../../../daodan/secrets/README.md) · [Container & Egress](container-and-egress.md) · [AI touchpoints](ai-touchpoints.md)
 
 ## Responsibility
 

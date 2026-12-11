@@ -16,9 +16,9 @@ Daodan's documentation is ordered by depth. Each level assumes the one before it
 - **Use Daodan.** [What is Daodan](overview/what-is-daodan.md), [Getting started](overview/getting-started.md),
   [Surfaces](overview/surfaces.md), [How Daodan works](overview/how-daodan-works.md),
   [Safety model](overview/safety-model.md).
-- **Work on the analysis.** The [glossary](concepts/glossary.md), [How Daodan works](overview/how-daodan-works.md),
-  the [architecture index](architecture/README.md), then the page of the step or service you touch and the
-  specifications it names.
+- **Work on the analysis.** The [glossary](concepts/glossary.md) and the [data model](concepts/data-model.md),
+  [How Daodan works](overview/how-daodan-works.md), the [pipeline contract](specs/pipeline-contract.md), the
+  [architecture index](architecture/README.md), then the page of the step or service you touch.
 - **Review a decision.** The [ADR index](adr/README.md), then the architecture page the ADR names under Evidence.
 
 ## L1 · Overview
@@ -36,7 +36,11 @@ Daodan's documentation is ordered by depth. Each level assumes the one before it
 | Page | Content |
 |---|---|
 | [Glossary](concepts/glossary.md) | Every term, and the Italian values the map stores |
-| [Concepts and definitions](concetti-e-definizioni.md) (Italian) | Modules, `unit_key`, kinds, surfaces, nodes, edges, flows |
+| [Data model](concepts/data-model.md) | The folder of a run and its artifacts: who writes each one and who reads it |
+| [Modules](concepts/modules.md) | Build unit, `id` and `unit_key`, category, kind, surfaces, provenance, edges between modules |
+| [Map model](concepts/map-model.md) | Species and natures of nodes, edge families, step verbs, flow types, depth and views |
+| [Flows and links](concepts/flows-and-links.md) | Entry points, connection points, link rules, candidate and proven links, tracing a flow |
+| [Gaps](concepts/gaps.md) | The record of a gap, its cause and remedy, the classes of gap |
 
 ## L3 · Architecture
 
@@ -57,11 +61,12 @@ The [architecture index](architecture/README.md) lists the pipeline, the algorit
 
 | Page | Content |
 |---|---|
-| [Architecture contract](specs/architettura.md) (Italian) | Which step owns each fact, the plan, the node model |
-| [`.daodan` format](formato-daodan.md) (Italian) | The project file |
-| [Module preparation and start](specs/2026-12-10-ambiente-kiri-modulo.md) (Italian) | Preparing and starting a module in the container |
-| [Engines through Vago and Mukade](specs/2026-12-09-motori-vago-mukade.md) (Italian) | How Daodan reaches a model |
-| [Access and credentials](specs/2026-11-29-accessi-e-credenziali.md), [ZAP passive scan](specs/2026-11-28-zap-scansione-passiva.md) (Italian) | Proposals |
+| [Specifications](specs/README.md) | The index of the normative specifications and of the proposals |
+| [Pipeline contract](specs/pipeline-contract.md) | The eight steps and the facts each one owns, the plan |
+| [Project file](specs/project-file.md) | The SQLite format of `.daodan` |
+| [Visual envelope](specs/visual-envelope.md) | The fields of `daodan/visual@1` |
+| [Module preparation and start](specs/module-preparation-and-start.md) | Preparing and starting a module in the container |
+| [Access and credentials](specs/proposed/access-and-credentials.md), [ZAP passive scan](specs/proposed/zap-passive-scan.md) | Proposals, not implemented |
 | [Codebase Map plugin](plugins/codebase-map.md), [languages](plugins/codebase-map-linguaggi.md) (Italian) | The plugin's contracts; analyzers per language |
 | [senior-review catalog](plugins/senior-review-catalogo.md) (Italian) | The reviewers and what composes them |
 | [Build tools](build-tools/README.md) (Italian) | One page per build tool: what Daodan reads and runs |

@@ -53,7 +53,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 
 ## Reference corpus `.daodan` generation and L1–L4 verification
 
-The 238 reference cases under `examples/<case>/` (`{source,system,graph,commands,expected}.json` + `<case>.daodan`) enforce the module taxonomy from [04 · `find_modules`](04-find-modules.md#canonical-module-taxonomy-module_taxonomypy) and the `.daodan` SQLite format from [`architettura.md`](../../specs/architettura.md#file-di-progetto).
+The 238 reference cases under `examples/<case>/` (`{source,system,graph,commands,expected}.json` + `<case>.daodan`) enforce the module taxonomy from [04 · `find_modules`](04-find-modules.md#canonical-module-taxonomy-module_taxonomypy) and the `.daodan` SQLite format from [`project-file.md`](../../specs/project-file.md).
 
 ### Technologies vs external services and species coherence
 
@@ -81,12 +81,12 @@ The 238 reference cases under `examples/<case>/` (`{source,system,graph,commands
 ## Explicit gaps and edge cases
 
 - **Implemented today:** inter-module `imports`/`calls`/`uses` derivation, static HTTP route joining (`http-clients.json` + `http_wrappers.py`), full runtime/coverage/seam gap reporting, node model (`node_model.py`), technology nodes (`visual.py`), and `.daodan` versioned storage (`project_file.py`).
-- **Still evolving (tracked in [`docs/specs/architettura.md`](../../specs/architettura.md) and [`docs/plans/refactoring.md`](../../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
+- **Still evolving (tracked in [`docs/plans/refactoring.md`](../../plans/refactoring.md)):** full multi-protocol graph joining beyond HTTP (events, queues, database tables behind generic link adapters without framework-specific code) and unified drill-down + nature filtering across the entire graph at once.
 
 ## Contract departures
 
 - **The step has no file of its own.** The join the contract gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json` as a cache any reader can write first (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it, and its verdict goes into `engine-report.json`, the report of `link_calls`. The cache key (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which `link_facts` calls, so a change there does not invalidate the cache.
-- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../../specs/architettura.md), «Chiamate HTTP e punti di connessione»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
+- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`flows-and-links.md`](../../concepts/flows-and-links.md#connection-points), «Connection points»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
 - **Model-written rules participate in the route union.** `AssembleGraph.routes` loads `flow-rules.json` when present (see [AI touchpoints](../services/ai-touchpoints.md#recorded-link-rules-in-the-route-union)), whereas `pipeline/__init__.py`'s docstring states it counts routes «with no rule of the model».
 
 ## Handoffs

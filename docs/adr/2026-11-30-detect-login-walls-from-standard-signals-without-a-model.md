@@ -49,7 +49,7 @@ given.
 - [`tests/login_wall.test.cjs`](../../tests/login_wall.test.cjs),
   [`tests/test_codebase_map_dynamic_explore.py`](../../tests/test_codebase_map_dynamic_explore.py)
 - [Refactoring plan](../plans/refactoring.md), the login-wall step, «Esito (30 novembre 2026)»
-- [Access and credentials](../specs/2026-11-29-accessi-e-credenziali.md)
+- [Access and credentials](../specs/proposed/access-and-credentials.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «Where no model enters»
 
 ## Related

@@ -1,7 +1,7 @@
 # Cross-cutting · Container isolation and egress firewall
 
 > **Role:** Enforces Daodan's inviolable safety rule on the container path (`container.run_in_container`): analyzed project code runs only inside an isolated Kiri container behind a default-deny egress proxy and never falls back to the host.  
-> **Contract:** [`architettura.md`](../../specs/architettura.md#servizi-comuni) · **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#the-container-and-the-network) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Secrets & Masking](secrets-and-masking.md)
+> **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#the-container-and-the-network) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Secrets & Masking](secrets-and-masking.md)
 
 ## Responsibility
 
@@ -41,6 +41,30 @@ Provide one shared, auditable execution boundary (`container.run_in_container`) 
    - **Any other host:** in the App (`DAODAN_ANSWERS=app`), the proxy holds `CONNECT :443` before TLS (`DAODAN_ASK`) while the Requests drawer asks (`always`, `once`, `no`, `block`) without counting wait time against the command timeout; under MCP/CLI, the proxy refuses immediately (`approval_required`). Full wire and `apt` rules are in [Standalone egress proxy (`egress_proxy.py`)](#standalone-egress-proxy-egress_proxypy).
 4. **Shared CI service pod (`start_pod`, `start_services`):** CI service containers (e.g. Postgres, Redis) and the test/app container join `--network container:<pod>` on the internal network, so tests reach services on `localhost` or service name while outbound traffic stays behind the proxy.
 5. **Audit trail and network gaps:** `container.phase` appends one row per phase (`prepare`, `execute`, `service`, `ci_step`, `image_build`) to `container-runs.jsonl` (including `copy` metadata and SHA-256). Network gaps emitted: `approval_required`, `host_denied`, `proxy_connections_full` (`MAX_CONNECTIONS = 256`).
+
+## Network egress with approval
+
+The rules of who may open a host, beyond the proxy mechanics above
+([Approve other hosts only in the App, holding the connection](../../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md),
+[Keep network answers in the project file, trusted only from their author](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)):
+
+- **Four answers (`egress.REPLIES`):** `always` and `block` hold for the project and are kept in its `.daodan` file
+  (table `network_answers`: host, answer, author, instant), never in the analysed project. `once` and `no` hold for
+  the analysis (`egress-session.json` in Daodan's per-user shared folder) and end with it.
+- **Only the App answers (`egress.reply`).** MCP and the command line list the pending requests and take no answer:
+  an MCP client can be an agent that reads the analysed project. Where nobody answers (`egress.answerable` is false)
+  the proxy refuses at once and the request stays pending.
+- **Answers of another author.** Only the rows written by the person running Daodan (`egress.person`) apply. The App
+  shows the rows of a received `.daodan` and asks to confirm them (`/api/app/project/network`); MCP and the command
+  line apply none of them.
+- **No project file.** A folder that is not a checkout of the App has no lists: `always` and `block` are refused for
+  it (`egress.keep`), and a run asks again.
+- **Asked before the step starts (`egress.preflight`).** The hosts a tool declares are decided before an engine is
+  acquired, by the launcher of Steps 4 and 5 (`container_runner`), by each analyzer stage of Step 6
+  (`engine_pass`) and by Step 7 (`dynamic`).
+- **Local dependencies.** A dependency at an absolute path, or at a path that leads outside the project copy, is not restored: the gap is
+  `local_dependency_refused` (`preparation.base`). A dependency at a Git or URL address is not refused; its host asks
+  like any other.
 
 ## Isolated lifecycle (steps 1–15)
 

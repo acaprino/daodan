@@ -42,8 +42,7 @@ whole graph does not scale.
 
 - [`benchmarks/codebase-explorer/README.md`](../../benchmarks/codebase-explorer/README.md), «Vista dal servizio»
   (2026-11-28)
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Aprire, chiudere e filtrare senza disorientare», «Nessun
-  limite»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md), «Depth: opening and closing», «No limit»
 
 ## Related
 

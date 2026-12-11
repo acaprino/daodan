@@ -1,0 +1,167 @@
+# Data model: a run and its artifacts
+
+An analysis of a project is a **run**. A run is a folder: one snapshot of the project's files and, beside it, one
+record for each thing the pipeline derives from that snapshot. This page follows those records in the order they are
+written and says, for each, who writes it and who reads it. The steps themselves are described in
+[How Daodan works](../overview/how-daodan-works.md) and, one page each, under
+[`docs/architecture/steps/`](../architecture/README.md); who owns each fact is fixed by the
+[pipeline contract](../specs/pipeline-contract.md). Terms are in the [glossary](glossary.md).
+
+## The chain
+
+```text
+project files
+   │  1 list_files ─ 2 read_code
+   ▼
+snapshot/manifest.sqlite ── file inventory, then every file as read (symbols, references, imports)
+   │
+   ├─ 3 recognize_stack ──► stack.json
+   ├─ 4 find_modules ─────► premap.json, modules.json (+ modules.md) ─► technologies.json ─► ui.json
+   ├─ 5 find_entry_points ► entry-points.json
+   ├─ 6 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
+   ├─ 7 run_and_observe ──► commands-box.json, observed edges in engine-edges.sqlite, observed-controls.json
+   └─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
+                                   │
+                                   ▼
+                    the graph (no file of its own: the records above, read together)
+                                   │  visual.build_envelope
+                                   ▼
+                    daodan/visual@1 envelope (built on request; exported as visual.json)
+                                   │  project_rows.from_envelope
+                                   ▼
+                    project.daodan (the App's project file, one revision per analysis)
+```
+
+Every file in the middle block lies in the same folder as `manifest.sqlite`. Each step names what it reads and
+writes (`INPUTS`, `OUTPUTS` in `daodan/core/pipeline/__init__.py`), and a step reads only the records of the
+steps before it.
+
+Three links of the chain are not files of their own:
+
+- The **inventory** is a set of tables of `manifest.sqlite`, not a separate file.
+- The **graph** has no file: it is the module graph, the edge store and the links read together.
+- The **envelope** is built from the run each time it is asked (`visual.build_envelope`); only an export writes it,
+  as `visual.json`.
+
+The commands of step 7 are in `commands-box.json`; no file is named `commands.json`.
+
+## The layout on disk
+
+A **store** is the folder that holds runs. Inside it:
+
+```text
+<store>/
+  runs.json                 the registry: active runs and the latest published one
+  cards.sqlite              the semantic cards of the project, shared by its runs
+  live-pulse.jsonl          one line per refresh or service event, for listeners
+  views/<run>/<digest>/visual.json   exported envelopes
+  runs/<run-id>/
+    state.json              the run's identity: target, flags, status, the snapshot it binds
+    mcp-events.json         the events of the run as the service records them
+    snapshot/
+      manifest.sqlite       the snapshot
+      ...                   every derived record listed below
+```
+
+## The artifacts
+
+All paths are relative to `runs/<run-id>/snapshot/` unless they start with another folder.
+
+| Artifact | Format | Written by | Read by | What it holds |
+|---|---|---|---|---|
+| File inventory | Tables of `manifest.sqlite` | Step 1 `list_files` (`file_inventory.write`) | Step 2; steps 3 and 4, which need nothing else of the snapshot; step 5 | One row per file of the perimeter: size, time, hash of the bytes, language. The header names the files left out and why. It is staged in a temporary file and removed once step 2 has published the snapshot |
+| `manifest.sqlite` | SQLite (`manifest.json` when the run asks for the JSON format) | Step 2 `read_code` (`snapshot.write_reading`) | Every later step and every query | The snapshot: the inventory plus, per file, its outline, declarations, references and imports as the parser read them |
+| `retrieval.sqlite` | SQLite | `retrieval.ensure_index`, after the snapshot is written | Code search | The lexical index of the snapshot |
+| `stack.json` | JSON `daodan/stack/v2` | Step 3 `recognize_stack` (`stack_recognition.ensure`) | Steps 4 and 5, `technologies` | The frameworks, libraries, tools and services the pinned stack-analyser found, each with its signs, and the build tools that choose the pre-map's sources |
+| `premap.json` | JSON `daodan/premap/v1` | Step 4 `find_modules` (`premap.ensure`) | Steps 4 to 7, the static links | The pre-map: build units, toolchains, packages, declared services and commands, and the gaps, each fact with the sources that state it |
+| `modules.json`, `modules.md` | JSON `daodan/module-graph/v1`, and its Markdown view | Step 4 writes the modules before the pre-map (`modules.ensure_structure`) and aligns them with it afterwards (`modules.sync_with_premap`); step 8 adds the `imports` and `calls` edges (`modules.ensure_graph`) | Steps 7 and 8, the links, the envelope, the MCP module queries | The module graph: modules with provenance and status, their files, and the edges between them. See [Modules](modules.md) |
+| `proposals.json` | JSON `daodan/module-proposals/v1` | The module tool, from a model's answer | `modules` | The ledger of proposed modules, verified against the snapshot when the graph is derived |
+| `technologies.json` | JSON `daodan/technologies/v1` | Step 4 (`technologies.ensure`) | Step 7, the links, the envelope | The technologies of the project and, per module, the frameworks, libraries, services and tools its files declare |
+| `ui.json` | JSON | Step 4 (`ui_context.ensure`) | The plan, step 7, the envelope | The interfaces of the project: per target its folder, surface, kind and technology. A stub with the gap `ui_model_unavailable` when no model is configured |
+| `entry-points.json` | JSON `daodan/entry-points/v1` | Step 5 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
+| `engine-edges.sqlite` | SQLite, schema 5 | Step 6 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
+| `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 6; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `commands-box.json` | JSON box | Step 7, before it runs anything (the delegated task `commands`) | Step 7, the plan | The start and test commands the task checked or proposed; a stub when no engine is set |
+| `runnable-box.json` | JSON box | The delegated task `runnable` (`daodan delegate runnable`) | The envelope | Per module, its category, kind, surfaces and whether it runs |
+| `observed-controls.json` | JSON | Step 7, when it explores an app in a browser (`observed_entries.write`) | The links, the envelope | Per explored app, the pages opened and the controls pressed |
+| `pipeline-events.jsonl` | JSON lines | The event bus of the pipeline (`pipeline.events`) | The App's and the explorer's live view, `pipeline.runtime` | The journal: one line per event (`step.started`, `step.finished`, `step.skipped`, `gap`, `graph.ready`, ...) |
+| `flow-rules.json` | JSON `daodan/flow-rules/v1` | The flows tool, with rules a model wrote | `flows`, step 8, the envelope | The project's link rules. See [Flows and links](flows-and-links.md) |
+| `flow-links.json` | JSON; the links are `daodan/flow-links/v4` | `flows.cached_links`, first called by step 8 | Step 8, the envelope, the flow queries | A cache of the links: entries, edges between symbols, stores, routes and gaps, with the key of the inputs they were computed from |
+| `entry-candidates.json` | JSON | `entries.cached_syntax` | The flows tool | A cache of the places where a flow may start, as read from the syntax trees |
+| `system-map.json` | JSON `daodan/system-map/v1` | The system map tool, from a model's answer | The MCP flow queries | The system map a model proposed and Daodan verified |
+| `visual.json` | JSON `daodan/visual@1` | `visual.export`, in `<store>/views/<run>/<digest>/` | `visual.py serve` | One exported envelope. See [the envelope's fields](../specs/visual-envelope.md) |
+| `project.daodan` | SQLite, format version 1 | The App, after the pass ends (`project_file.analyse`) | The App | The project file: the map as versioned objects, manual edits, network answers and commands. See [the project file format](../specs/project-file.md) |
+
+A **box** is the record of a task delegated to a model; a **gap** is a recorded absence with its cause. Both words
+are in the [glossary](glossary.md), and gaps have their own page: [Gaps](gaps.md).
+
+## Where a run folder lives
+
+The same layout is used by every surface; only the place of the store changes.
+
+- **App.** The App clones a repository under its work folder (by default `~/.daodan/app`, or `--work DIR`) at
+  `repositories/<owner>/<name>/<commit>/source`. The store is beside the checkout, in
+  `repositories/<owner>/<name>/<commit>/.daodan/map`, so nothing is written inside the project. The run is named
+  `app-<first 12 characters of the commit>`. The project file is one level up,
+  `repositories/<owner>/<name>/project.daodan`, one for all commits.
+- **MCP.** The server is bound to one project folder. Its store is `<project>/.daodan/map`, or a custom store: a
+  project-relative path that starts with a dot folder and carries the marker `.daodan-map-store.json`. Daodan writes
+  a `.gitignore` in the store, and refuses a store that the project's repository tracks.
+- **Command line.** `daodan snapshot write PROJECT --out FILE` writes the snapshot at `FILE`, the path of the
+  manifest itself and not of a folder, and every derived record beside it. There is no `state.json` and no registry;
+  a card store, if any, is `cards.sqlite` in the same folder.
+
+The surfaces are described in [Surfaces](../overview/surfaces.md).
+
+## Working run and published run
+
+A store keeps one **published run**: the latest run whose delivery passed its checks. `runs.json` names it in
+`latest_completed`, and its `state.json` has the status `complete`.
+
+The **working run** is the run named `working`. It follows the published run as the source changes: a refresh
+compares the files with the snapshot, reads again only what changed (everything, when more than 40% of the files
+changed), rebuilds the index, runs steps 3 to 5 and starts the engine pass. It writes how it went in
+`runs/working/refresh.json`.
+
+Queries on these two runs are gated. A query answers from the published or the working run only when the files on
+disk still match the snapshot, and from the working run only when its last refresh ended `fresh`. Otherwise the
+answer is `needs_refresh`, with the command to run. Any other run is a fixed picture and is never gated.
+
+## Freshness and reuse
+
+A derived record is never trusted for being there. Each one stores a digest of what it was derived from, and its
+owner compares that digest with the current inputs before the record is used:
+
+- `stack.json`, `premap.json`, `entry-points.json` and the structure of `modules.json` bind to the **inventory
+  digest**: the paths, the hashes and the languages of the files. They stay fresh when a file is parsed differently
+  but its bytes are the same.
+- The `imports` and `calls` edges of `modules.json` and `engine-edges.sqlite` bind to the **logical digest**, which
+  covers everything the snapshot holds of each file.
+- `flow-links.json` binds to a key of its inputs: the link rules, the versions of the analyzers, and a stamp of the
+  files it reads (the snapshot, the edge store, the module graph and its ledger, the pre-map, the entry points, the
+  technologies, the observed controls).
+
+When the pipeline runs, steps 3 to 5 ask their records whether they are fresh; a fresh step is not run and the
+journal says `step.skipped`. Steps 6 and 7 skip one analyzer at a time. Step 8 always runs. The live views keep a
+stamp of the files an envelope was built from and build it again only when one of them changes.
+
+Reuse also works inside the snapshot: a new snapshot may be written from a previous one, and a file whose bytes are
+unchanged keeps its reading.
+
+## The snapshot is the identity
+
+Everything binds to the snapshot, not to the project folder as it is at the moment of a query.
+
+- A run names its snapshot in `state.json` (`snapshot.path`, `snapshot.format`); a run with no snapshot, or with two,
+  is refused.
+- Every derived record lies beside the snapshot and stores the digest of the snapshot it was derived from. Writing a
+  new snapshot at the same path makes all of them stale at once, and stops an engine pass still running on the old one.
+- The envelope's `meta` carries the snapshot's logical digest (`snapshot_digest`), the module graph's
+  (`modules_digest`) and the card store's (`cards_digest`). The App records the same three in the analysis of each
+  revision of the project file, so a revision says exactly which snapshot it describes.
+- Observed controls are kept with the digest of the snapshot they were observed on, and count only for that snapshot.
+
+The reason for one published snapshot per reading is in the ADR
+[Publish the snapshot once, after two staged writes](../adr/2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md);
+the reason for the project file is in
+[Keep each repository's map and history in one SQLite `.daodan` file](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).

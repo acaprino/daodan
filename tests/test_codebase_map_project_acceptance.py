@@ -1,4 +1,4 @@
-"""The acceptance tests of the project file's format (`docs/specs/architettura.md`, «Prove di accettazione del formato»),
+"""The acceptance tests of the project file's format (`docs/specs/project-file.md`, «Acceptance tests of the format»),
 on files on disk and through the app: a small project analysed by Daodan as the app does, its graph recorded in the
 repository's `.daodan` at each analysis, and what a person chooses sent to the app's routes.
 

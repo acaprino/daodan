@@ -2,7 +2,7 @@
 
 Decouples link resolution by boundary kind (HTTP routes, data stores, UI events, IPC commands) so framework-specific
 adapters (e.g. Tauri IPC) live behind a uniform `BoundaryLinkStrategy` Protocol instead of hardcoded branches inside
-generic link assembly (`docs/specs/architettura.md`, «Chiamate HTTP e punti di connessione»). Zero regular expressions
+generic link assembly (`docs/concepts/flows-and-links.md`, «Connection points»). Zero regular expressions
 (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations

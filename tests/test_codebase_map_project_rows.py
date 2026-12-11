@@ -1,5 +1,5 @@
 """The rows of a project file revision from the map's envelope and from the snapshot's inventory
-(`docs/specs/architettura.md`, «File di progetto»), and how a node is recognised at the next analysis.
+(`docs/specs/project-file.md`, «Project file»), and how a node is recognised at the next analysis.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_rows.py tests/test_codebase_map_project_file.py -q"
 """

@@ -43,8 +43,7 @@ summarised in one relation with a count; only flow steps carry a site.
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «Tabelle», «Identità e storia»
-- [`docs/formato-daodan.md`](../formato-daodan.md)
+- [`docs/specs/project-file.md`](../specs/project-file.md), «The tables in one page», «Identity and versions»
 - [`tests/test_codebase_map_project_rows.py`](../../tests/test_codebase_map_project_rows.py)
 
 ## Related

@@ -35,7 +35,7 @@ When a run asks for one version only, that version becomes Corepack's default fo
 ## Alternatives considered
 
 - Leave the `engines` case a gap: rule A said so, with one project. Step 2 entered anyway on 2026-12-10, with the
-  specification `ambiente-kiri-modulo`.
+  specification `module-preparation-and-start`.
 - Read pnpm's constraint from Renovate's extraction: not possible. Renovate 44.239.1 derives it only when it
   rewrites a lockfile (`getConstraintFromLockFile`). `PNPM_LOCKS` is therefore a one-row table written by hand.
 
@@ -53,7 +53,7 @@ When a run asks for one version only, that version becomes Corepack's default fo
 
 - [benchmarks/pnpm-version](../../benchmarks/pnpm-version/README.md)
 - [docs/upstream-gaps.md](../upstream-gaps.md), row "Renovate 44.239.1"
-- [Spec: Kiri environment for a module](../specs/2026-12-10-ambiente-kiri-modulo.md), item 2
+- [Spec: Module preparation and start](../specs/module-preparation-and-start.md#2-preparation), item 2 "Preparation"
 - [`tests/test_codebase_map_preparation.py`](../../tests/test_codebase_map_preparation.py)
 
 ## Related

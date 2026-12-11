@@ -1829,8 +1829,8 @@ try {
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
   mode.mapRenamed = null;
-  // Profile selector, order invariance (architettura.md, «Aprire, chiudere e filtrare senza disorientare»), and flow
-  // divergences (architettura.md, «Seguire un flusso attraverso i gruppi») on the map (T2.F.5).
+  // Profile selector, order invariance (map-model.md, «Depth: opening and closing»), and flow
+  // divergences (map-model.md, «Following a flow across groups») on the map (T2.F.5).
   mode.profiles = true;
   await page.reload();
   await thing('server').waitFor();

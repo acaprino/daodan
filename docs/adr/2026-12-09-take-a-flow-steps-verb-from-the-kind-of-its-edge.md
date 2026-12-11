@@ -44,8 +44,9 @@ already live in `step_transitions`.
 
 ## Evidence
 
-- [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../specs/2026-11-29-accessi-e-credenziali.md), «Decisioni
-  architetturali chiuse dall'autore» (2), section 2.6 part 2, «Alternativa E»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md#the-ten-step-verbs), «The ten step verbs»
+- [`docs/specs/proposed/access-and-credentials.md`](../specs/proposed/access-and-credentials.md#alternatives-considered),
+  «Alternatives considered»
 - [`daodan/core/system_map.py`](../../daodan/core/system_map.py) (`ARROW_KINDS`),
   [`daodan/core/project_schema.sql`](../../daodan/core/project_schema.sql) (`steps`, `step_edges`, `step_transitions`)
 

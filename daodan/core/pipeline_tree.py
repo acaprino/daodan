@@ -13,7 +13,7 @@ pins of the tools. What each one is for is a line of Italian written here, by it
 not there, and a page's data that is not what `build` writes. The page is `viewer/pipeline/` (Sigrid's `Steps` and `ItemList`),
 built by the Viewer workflow into `docs/pipeline/`.
 
-Today's order is the code's; the plan's is `docs/specs/architettura.md` («La pipeline a otto step»). The tie
+Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The eight steps»). The tie
 between a language and its build tools, and between a framework and its languages, is this file's own (`CHOICES`).
 
     python pipeline_tree.py build

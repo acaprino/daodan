@@ -1,0 +1,139 @@
+# Module preparation and start
+
+This page specifies how Daodan prepares, verifies and starts a module that a person selected to run. It is part of step 7,
+[`run_and_observe`](../architecture/steps/07-run-and-observe.md). Every command and every file of the analysed project
+runs in Kiri, Daodan's container engine
+([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)), on a copy of the project, never on the
+host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)). Terms are in the
+[glossary](../concepts/glossary.md); the record of a gap is in [Gaps](../concepts/gaps.md).
+
+The code is `daodan/core/dynamic/runner.py` (the scripts and the outcomes), `daodan/core/dynamic/module_runtime.py` (the
+tests and the status lines), `daodan/core/dynamic/app.cjs` (start, readiness, stop) and `daodan/core/preparation/` (one
+module per technology, registered in `TECHNOLOGIES`).
+
+## Contract
+
+A run has two scripts in one container: `prepare`, which has the network behind the egress proxy, and `execute`.
+
+### 1. Plan
+
+- One plan entry per selected start command, at the folder (`root`) of that command.
+- An entry carries its runtime `family`, its `surface`, its `build` when the start needs one, the services of its
+  build unit, and, for a module to verify, its tests (`verify`) and the `technologies` of the build units at that folder.
+- The tests are the test commands the pre-map declares at the same folder, with their original working directory and
+  arguments. A test proposed by the commands model counts only when the person chose it. Where the runner supplies the
+  invocation (Cargo, Go, .NET, Python, tox, Gradle, Maven, Ant, sbt), the dynamic observer of that family plans it.
+- The toolchains are those the registered technologies state for the entry, each with the file that declares it.
+- A start whose family is not one of `runner.FAMILIES`, or whose technology gives a reason, is not prepared: it is the
+  gap `start_runner_not_supported`, which names the runner.
+
+### 2. Preparation
+
+- The script installs the tools, then the declared toolchains
+  ([ADR](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)), then restores the dependencies
+  ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints
+  `DAODAN-PREPARE toolchains`, `DAODAN-PREPARE dependencies` and `DAODAN-PREPARE jvm` as each phase opens. The
+  preparation has 3600 s.
+- Node: each folder has its own scope (Node or Bun, package manager). A folder takes the nearest runtime declaration at
+  or above it. The pnpm version comes from Corepack's `packageManager` declaration, else from an exact `engines.pnpm`,
+  else from the `pnpm-lock.yaml` format
+  ([ADR](../adr/2026-12-10-choose-the-pnpm-version-from-corepack-then-engines-then-the-lockfile.md)).
+- JVM: each build has one JDK, chosen from what the build states. The same JDK runs its build, its tests and its start.
+- Before a verified module's commands, the script checks in the module's folder that the restore succeeded and that the
+  declared Node or Bun range accepts the runtime in use. A failed check prints `DAODAN-ENVIRONMENT <n> failed`.
+
+### 3. Build and tests before the start
+
+For each module, in this order; each later step runs only while the module's status `c` is 0.
+
+| Step | Command | Limit | Log | On failure |
+| --- | --- | --- | --- | --- |
+| Environment check | the technologies' checks | | `execute.log` | gap `module_environment_failed`; nothing else runs |
+| Build | the declared build, in the module's folder | 900 s | `build-<n>.log` | gap `build_failed` |
+| Tests | each test of `verify`, in its own folder | 900 s each | `verify-<n>-<i>.log` | see below |
+| Start | the declared start, through `app.cjs` | 90 s to be ready (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
+
+- Every test of the module runs, also after another one failed, and each prints its own exit code
+  (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed` or
+  `not_run`.
+- A failed test stops the start of its module only: gap `app_not_started`, plus one gap per failed test,
+  `module_test_failed` (exit code, or the time limit), `module_test_unresolved` (no command could be resolved) or
+  `memory_limit_reached` when the kernel killed a process at the container's memory limit. A build or a start killed
+  there carries `memory_limit_reached` in place of its own gap.
+- A module that became ready without every required test `passed` has state `not_verified` and the gap
+  `module_verification_incomplete`.
+- A module started from an image with required tests is not started: gap `module_tests_need_image_runner`.
+- Builds, tests and starts run on the CPUs and the memory of the run's shape
+  ([ADR](../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
+
+### 4. Start and readiness
+
+`app.cjs` starts the command in its own process group and waits up to the limit of section 3.
+
+| Case | Rule | Driver state | Gap |
+| --- | --- | --- | --- |
+| Verified web module | The address answers HTTP twice, at least 1 s apart, each with a status below 500, and the process is still alive | `ready` | |
+| Other start with a port | A TCP connection to the port on loopback succeeds | `ready` | |
+| Desktop start | A window opens | `ready` | |
+| Desktop start, no window within the limit | | `not_launched` | `app_not_started` |
+| Desktop start, the display cannot be probed | | `display_failed` | `display_failed` |
+| Declared port already answers before the start (verified web module) | The command is not started | `port_in_use` | `app_port_in_use` |
+| The process ends first | | `exited` | `app_not_started` |
+| An address is known and never becomes ready | | `not_ready` | `not_ready` |
+| No address is known | | `no_address` | `port_not_declared` |
+
+- The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
+  one TCP port in the listen state on loopback or on every interface that belongs to the started process group
+  (`port_source: process`). Two such ports select none.
+- The exploration, when the module has one, uses the started process. The driver then stops the process group
+  (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+
+### 5. What the run reports
+
+- Events. From the runner, per module: `plan` (technologies, toolchains, services, dependency manager, tests) and
+  `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
+  From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),
+  and per module `version` (tool and version in use), `environment_failed`, `build`, `test` (path and outcome:
+  `running`, `passed`, `failed`), `start` and `memory`. Each module event carries the module's folder.
+- Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
+- Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
+  `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record).
+
+## Control during the preparation
+
+- The interface shows the phase in progress from the events above.
+- A download that needs a host outside the allowed ones opens a network request: the action's state is
+  `awaiting_approval` with the hosts, and the run goes on with the person's answer. See
+  [Container and egress](../architecture/services/container-and-egress.md).
+
+## Tools with a preparation in the runner
+
+Derived from `runner.FAMILIES`, `preparation.TECHNOLOGIES` and `preparation.RESTORES`.
+
+| Ecosystem | Start and build families | Dependency restore |
+| --- | --- | --- |
+| JavaScript and TypeScript | `node` (Node.js or Bun) | npm, pnpm, Yarn, Bun, Lerna |
+| JVM | `gradle`, `maven`, `ant`, `sbt`, `clojure` | Gradle, Maven, Clojure CLI |
+| Python | `python`, `tox` | uv, pip (through uv), Poetry |
+| Go, Rust, .NET | `go`, `cargo`, `dotnet` | Go modules, Cargo, .NET SDK |
+| Native builds | `cmake`, `meson`, `autotools`, `bazel`, `zig` | Conan and vcpkg, for CMake only |
+| Task runners | `make`, `mise`, `just`, `task` | |
+| Images and services | `image` (Dockerfile, built with BuildKit) | Compose and CI services run beside the module in the same pod |
+
+A desktop start also gets a virtual display (`preparation/display.py`). The reasons for each tool's source and limits are
+in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
+
+## Verification
+
+| What | Where |
+| --- | --- |
+| Two modules with distinct Node and pnpm versions, tests before the start | `tests/test_codebase_map_dynamic_app.py` (`test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start`) |
+| A failed test prevents the start and is described | same file (`test_failed_module_check_prevents_a_reported_start_and_describes_the_test`) |
+| Status lines are believed only within their bounds | same file (`test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line`) |
+| The start uses the JDK of the preparation | same file (`test_java_start_uses_the_same_exact_jdk_as_preparation`) |
+| Own listener, two listeners, a server that answers 503 | same file (`test_verified_web_module_uses_its_own_listener_when_no_url_is_declared`, `test_verified_web_module_with_two_listeners_needs_an_explicit_address`) |
+| Real Kiri, each module with its own tools and passed tests (Modal only) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
+| Toolchains and restores | `tests/test_codebase_map_preparation.py` |
+| Start of every project of `examples/`, with versions, tests, outcome and gaps | [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) |
+| The pnpm version rule | [`benchmarks/pnpm-version`](../../benchmarks/pnpm-version/README.md) |
+| Kiri started on Linux as root | [`benchmarks/kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |

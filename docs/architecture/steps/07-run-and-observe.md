@@ -59,6 +59,31 @@ Plan every runnable test command and application start declared by the project. 
    - Every other outcome (`timeout`, `killed`, `not_started`, `no_tests`) and a run with a gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`, `approval_required`) is run again on the next analysis where its slot is picked.
    - Every run whose observed rows a static analyzer's rebuild of the graph replaced (`execution_cache.read`) is run again on the next analysis where its slot is picked.
 
+## Active surfaces
+
+A surface is what an app's interface runs on. The closed list is `registry_build.SURFACES`; `dynamic/app.py` runs the
+ones in `ACTIVE` and records a gap for the others.
+
+| Surface | State | How it runs |
+|---|---|---|
+| `web` | Active | Headless Chromium with Playwright |
+| `webview` | Active | Electron through Playwright's `_electron` pilot, Tauri through WebKitGTK's Web Inspector, both on Xvfb |
+| `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`) | The start runs on a private X11 display until a window is visible; the window is not explored (`window_not_explored`) |
+| `tui`, `android`, `ios`, `windows` | Deferred | Not run: the gap `ui_execution_deferred:<surface>` names the folder, the module, the technology and the file that declares it |
+
+- **Which surface a start runs on (`app.surface`):** the surface the start states, else the first surface of the
+  technologies of the module that holds its folder (active ones first), else `web`. The registry gives a technology
+  its `surface` only where the framework or toolkit decides it.
+- **Login walls:** `login_wall.cjs` reads what a page shows of a login from standard signals only (a `401` document,
+  credential fields by `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration
+  gives no credential: the pages that show a login are counted in the gap `login_not_passed`
+  ([Detect login walls from standard signals without a model](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)).
+- **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
+  `applicazione` (application) and `schermata` (screen) nodes; a press that navigated is an `attiva` (activates)
+  relation graded `observed` between two screens (`visual._ui_nodes`,
+  [Model UI navigation as `attiva` edges between existing species](../../adr/2026-12-09-model-ui-navigation-as-attiva-edges-between-existing-species.md)).
+  The node species are defined in [Map model](../../concepts/map-model.md).
+
 ## Explicit gaps and edge cases
 
 - An observed edge proves a call *can* reach a callee, never that it *only* reaches it; unexecuted code keeps its static status.

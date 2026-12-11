@@ -1,5 +1,5 @@
 """The rows of a project file revision from the map's envelope (`daodan/visual@1`) and from the snapshot's
-inventory (`docs/specs/architettura.md`, «File di progetto»). No access to the project file: `project_file` writes
+inventory (`docs/specs/project-file.md`, «Project file»). No access to the project file: `project_file` writes
 what this module gives.
 
 A row here is a `project_file` row that names itself and the objects it points at by their identity key (`key`, the

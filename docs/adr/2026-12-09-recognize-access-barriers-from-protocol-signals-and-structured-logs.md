@@ -48,8 +48,8 @@ Proposed, not implemented:
 
 ## Evidence
 
-- [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../specs/2026-11-29-accessi-e-credenziali.md), section 2.3,
-  «Alternativa G», «Strumenti e approcci valutati e scartati»
+- [`docs/specs/proposed/access-and-credentials.md`](../specs/proposed/access-and-credentials.md), «Proposed contract»,
+  «Alternatives considered»
 - [`benchmarks/ui-flows-auth/README.md`](../../benchmarks/ui-flows-auth/README.md), rule 5
 
 ## Related

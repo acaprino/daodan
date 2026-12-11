@@ -50,8 +50,8 @@ Proposed, not implemented:
 
 ## Evidence
 
-- [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../specs/2026-11-29-accessi-e-credenziali.md), section 2.4,
-  «Open Questions», «Strumenti e approcci valutati e scartati»
+- [`docs/specs/proposed/access-and-credentials.md`](../specs/proposed/access-and-credentials.md), «Credentials flow»,
+  «Open questions», «Alternatives considered»
 - [`benchmarks/ui-flows-auth/README.md`](../../benchmarks/ui-flows-auth/README.md), rules 4-6
 
 ## Related

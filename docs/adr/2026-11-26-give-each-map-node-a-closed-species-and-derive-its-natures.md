@@ -50,7 +50,7 @@ to each producer would let every reader and the project file disagree on what a 
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «La mappa: nodi, nature e profondità»
+- [`docs/concepts/map-model.md`](../concepts/map-model.md), «Species», «Natures»
 - [`daodan/core/node_model.py`](../../daodan/core/node_model.py)
 
 ## Related

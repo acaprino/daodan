@@ -1,7 +1,7 @@
 # Grafo UI e accessi: la misura prima del codice (Fase A)
 
-Cancello della Fase A di [`docs/specs/2026-11-29-accessi-e-credenziali.md`](../../docs/specs/2026-11-29-accessi-e-credenziali.md)
-(«Rollout, impatto DDL e cancello anti-overfitting»). Per «Niente overfitting» di `AGENTS.md` gli archi `attiva`
+Cancello della Fase A di [`docs/specs/proposed/access-and-credentials.md`](../../docs/specs/proposed/access-and-credentials.md)
+(«Already in the product»). Per «Niente overfitting» di `AGENTS.md` gli archi `attiva`
 (Fase D) e i rilevatori degli accessi (Fasi B e C) entrano solo per un'esigenza misurata su più progetti reali, con la
 regola scritta prima della misura.
 

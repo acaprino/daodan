@@ -7,8 +7,8 @@
 
 Yarn 2 and later use Plug'n'Play unless `.yarnrc.yml` sets `nodeLinker`. Packages are then resolved through
 `.pnp.cjs`, and no `node_modules` folder exists. Two readers find packages only in `node_modules`: the TypeScript
-resolver that scip-typescript uses, and Daodan's Tailwind script. The specification of 2026-12-10,
-`ambiente-kiri-modulo`, requires that a module's runner respect the linker the project chose, Plug'n'Play included.
+resolver that scip-typescript uses, and Daodan's Tailwind script. The specification
+`module-preparation-and-start` requires that a module's runner respect the linker the project chose, Plug'n'Play included.
 
 ## Decision
 
@@ -34,8 +34,8 @@ None recorded.
 ## Evidence
 
 - [Yarn](../build-tools/yarn.md)
-- [Spec: Kiri environment for a module](../specs/2026-12-10-ambiente-kiri-modulo.md), "Strumenti con una
-  preparazione nel runner"
+- [Spec: Module preparation and start](../specs/module-preparation-and-start.md#tools-with-a-preparation-in-the-runner),
+  "Tools with a preparation in the runner"
 - [`tests/test_codebase_map_indexers_ts_py.py`](../../tests/test_codebase_map_indexers_ts_py.py),
   [`tests/test_codebase_map_css_graph.py`](../../tests/test_codebase_map_css_graph.py)
 

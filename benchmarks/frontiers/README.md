@@ -65,4 +65,4 @@ OpenTelemetry auto-instrumentation (`@opentelemetry/sdk-node@0.301.2` + `@opente
    - In Node il monkey-patching di `@opentelemetry/instrumentation-http` e `@opentelemetry/context-async-hooks` **inquina i callee registrati da `javascript_record.js`** (`http.get` diventa `@opentelemetry/instrumentation-http::outgoingGetRequest`).
 4. **Costo:** 70,9 MiB (189 pacchetti npm) per Node; 5,5 MiB (22–23 pacchetti PyPI pre-release `0.66b2`) per Python.
 
-Conseguenza per `T3.B.19`: chiusura negativa documentata nel docstring di `daodan/core/dynamic/__init__.py` e in `docs/specs/architettura.md`, con lacuna esplicita `frontiers_not_observed` dove una frontiera resta non osservata.
+Conseguenza: chiusura negativa documentata nel docstring di `daodan/core/dynamic/__init__.py` e in `docs/architecture/steps/07-run-and-observe.md` («Explicit gaps and edge cases»), con lacuna esplicita `frontiers_not_observed` dove una frontiera resta non osservata.

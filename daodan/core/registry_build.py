@@ -58,7 +58,7 @@ DATA = SCRIPT_DIR.parent / "data"
 SOURCES = ("stack-analyser", "simple-icons", "cncf-landscape", "rune-brands", "additions")
 KINDS = ("service", "project")
 CATEGORIES = ("framework", "library", "tool", "service")
-# What `run_and_observe` runs an app on (`docs/specs/architettura.md`, «Superfici attive»): an entry's `surface`, from
+# What `run_and_observe` runs an app on (`07-run-and-observe.md`, «Active surfaces»): an entry's `surface`, from
 # the additions, only on the frameworks and toolkits that decide it, a list on one that targets several by nature (a
 # Capacitor app is a page wrapped for Android); an app none of them decides, started at an HTTP address, is `web`.
 # `ios` stays deferred-only (macOS/iOS are outside Linux containers) so a declared iOS target emits a gap instead of silence.

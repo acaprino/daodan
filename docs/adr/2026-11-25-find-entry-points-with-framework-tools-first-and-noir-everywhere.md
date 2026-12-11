@@ -43,7 +43,7 @@ edge in every flow that starts there.
 - Anonymous default exports and ambiguous multi-function spans stay binding gaps; Step 7's exploration can prove the
   handler of a control that the static pass leaves open.
 - The union key has no mount or router context, and no diagnostic records a dropped Noir row or a conflict between the
-  two sources; the contract (`docs/specs/architettura.md`, «Convivenza») asks for both, so this is an open departure.
+  two sources; the contract (`docs/architecture/steps/05-find-entry-points.md`, «Route sources») asks for both, so this is an open departure.
 
 ## Evidence
 

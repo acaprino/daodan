@@ -1,9 +1,9 @@
 # Daodan analysis architecture: technical index
 
 > Step-by-step walkthrough: [How Daodan Works](../overview/how-daodan-works.md).  
-> Reference guide (Italian — modules, their properties and classification, entry points, flows): [`docs/concetti-e-definizioni.md`](../concetti-e-definizioni.md).  
-> The `.daodan` project file format (Italian — metadata and contents, with examples): [`docs/formato-daodan.md`](../formato-daodan.md).  
-> Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  
+> Concepts (modules, their properties and classification; entry points and flows): [`docs/concepts/modules.md`](../concepts/modules.md), [`docs/concepts/flows-and-links.md`](../concepts/flows-and-links.md).  
+> The `.daodan` project file format: [`docs/specs/project-file.md`](../specs/project-file.md).  
+> Normative pipeline contract: [`docs/specs/pipeline-contract.md`](../specs/pipeline-contract.md).  
 > The process as the code runs it today (Italian): [`docs/plugins/codebase-map.md`](../plugins/codebase-map.md#pipeline).  
 > Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).
 
@@ -38,7 +38,7 @@ Daodan splits codebase analysis across eight sequential pipeline steps (`steps/`
 
 ## Where the code departs from the contract
 
-Where today's code contradicts [`architettura.md`](../specs/architettura.md). Verified against `develop` on 9 December 2026:
+Where the code contradicts [`pipeline-contract.md`](../specs/pipeline-contract.md):
 
 | Area | Departure | Spec |
 |---|---|---|

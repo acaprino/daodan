@@ -36,7 +36,7 @@ Today the step runs the framework introspectors and Noir, and binds the routes o
 1. `entry_points._chosen` gates frameworks via `CatalogRouter("entry_points.readers", catalog, _reader)` (`catalog` is built from `registry_build.READERS`), activating a framework source only when Step 3 found its registry ID (`nextjs`, `reactrouterdom`/`remixrun`, `nuxtjs`, `sveltekit`, `angular`, `astro`). `noir` is unmapped in `READERS` and runs universally. If Step 3 did not run (`found is None`), all `SOURCES` run. A second gate follows: a framework source runs only in the folders whose `package.json` declares its package (`frameworks.folders`), else it ends `not_needed`.
 2. The sources run in `SOURCES` order (Noir first, then each gated framework source), and the record keeps every source's rows apart (`IDENTITY` joins nothing: no two rows are one fact):
    - The union with Noir is made later, when the links are made: `entry_points.one_entry` (called by `flows.link_facts`) drops Noir's route where a bound, gap-free framework row has the same path schema in the same file or on the same function with a compatible method, and keeps it otherwise.
-   - No diagnostic records the dropped row or a conflict between the two sources: a Noir route with a method no framework row of that file and path carries stays a row of its own. The key has no mount or router. The contract asks for a key that includes context, mount or router where needed, and for conflicts kept in diagnostics (`docs/specs/architettura.md`, «Convivenza tra sorgente dedicata e Noir in `find_entry_points`»).
+   - No diagnostic records the dropped row or a conflict between the two sources: a Noir route with a method no framework row of that file and path carries stays a row of its own. The key has no mount or router.
    - A successful introspection returning `0` entries is no failure: the source ends `ran`, never `failed`. Next.js, React Router and Nuxt then state a `model_partial` gap (no block, no route of the known layout).
    - Without a container, neither framework introspectors nor Noir run and a gap is recorded; the host tree-sitter readers still give UI event and decorator candidates when the links are made.
 3. Once the snapshot is read, `entry_points.bound` binds the routes of Noir and of `FRAMEWORK_SOURCES` with `binder.py`, without guessing, via two exact forms:
@@ -44,6 +44,23 @@ Today the step runs the framework introspectors and Noir, and binds the routes o
    - Handler name and site (`handler` + `file:line`): the one function of that name whose lines hold the line. For Noir only, failing that, the one function that starts at the line when Noir's name agrees with it (`_agrees`: same name or qualified name, same last segment, the owning class, a factory; a function written with no name takes any).
    - Anything without a unique snapshot target carries an explicit `gap` string rather than an ambiguous link. The exception is an export the module does not make: it is no gap when another export of the row is bound or the row's exports are optional (`exports_optional`, a layout's data functions). A row whose exports are not optional and none of which is found is a gap.
    - The template events of Angular are bound when the links are made, by `angular.bind` in `entries.compiled`. Astro's rows always carry a gap and are bound to no function.
+
+## Route sources
+
+Which tool gives the entries of a framework:
+
+| Framework | Source | Tool |
+|---|---|---|
+| Next.js, React Router and Remix, Nuxt, SvelteKit | Dedicated (`FRAMEWORK_SOURCES`) | The framework's own command, in the container |
+| Angular, Astro | Dedicated (`TEMPLATE_SOURCES`) | The framework's own template compiler, in the container |
+| Every other backend framework (Express, Hono, Django, FastAPI, Flask among them) | Noir only | OWASP Noir, in the container |
+| A framework with no tool of its own for its events (React's `onClick`, for example) | Tree-sitter queries of `daodan/data/entry-queries.json` | Host readers of `entries.py`, which execute nothing |
+
+A dedicated source exists only where the framework ships a tool that states its routes or template events. The
+reasons are in
+[Find entry points with framework tools first and Noir everywhere](../../adr/2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)
+and
+[Take Express, Hono, Django, FastAPI and Flask routes from Noir only](../../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md).
 
 ## Explicit gaps and edge cases
 

@@ -48,8 +48,7 @@ people, so a copy must be consistent and a received one must not act on the rece
 
 ## Evidence
 
-- [`docs/specs/architettura.md`](../specs/architettura.md), «File di progetto»
-- [`docs/formato-daodan.md`](../formato-daodan.md)
+- [`docs/specs/project-file.md`](../specs/project-file.md)
 - [`tests/test_codebase_map_project_file.py`](../../tests/test_codebase_map_project_file.py),
   [`tests/test_codebase_map_project_acceptance.py`](../../tests/test_codebase_map_project_acceptance.py)
 

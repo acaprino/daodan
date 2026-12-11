@@ -111,7 +111,7 @@ Daodan legge un progetto e ne scrive un grafo: file, simboli, chiamate, moduli e
 
 **L'albero di ciò che ogni step usa** (quando parte, con quale strumento e a che versione, dove gira, che cosa dà, per linguaggio, strumento di build e framework) è una pagina: `docs/pipeline/`, da aprire con un server di file (`python -m http.server -d docs/pipeline`). I suoi dati li scrive `daodan/core/pipeline_tree.py build` dalle dichiarazioni del codice, e `check` dice dove albero e codice non concordano (`tests/test_codebase_map_pipeline_tree.py`); la pagina è `viewer/pipeline/`, che `npm run build` in `viewer/` costruisce in `docs/pipeline/` (`vite build --mode pipeline`).
 
-Gli otto ID dell'[architettura](../specs/architettura.md) sono quelli di [`pipeline.IDS`](../../daodan/core/pipeline/__init__.py). La tabella [Dal codice al disegno](#dal-codice-al-disegno) collega ogni ID al suo punto d'ingresso.
+Gli otto ID del [contratto della pipeline](../specs/pipeline-contract.md#the-eight-steps) sono quelli di [`pipeline.IDS`](../../daodan/core/pipeline/__init__.py). La tabella [Dal codice al disegno](#dal-codice-al-disegno) collega ogni ID al suo punto d'ingresso.
 
 ### Oggi nel codice
 
@@ -225,7 +225,7 @@ flowchart LR
 
 `list_files` e `read_code` producono lo snapshot. Su Linux e macOS scip-python può leggere il progetto sull'host senza eseguirlo. I comandi che richiedono il container producono una lacuna se il motore manca.
 
-Spec: `docs/specs/architettura.md` e `docs/plans/refactoring.md`; la sezione 8 della spec della pipeline del 15 novembre è nella storia di git.
+Spec: `docs/specs/pipeline-contract.md` e `docs/plans/refactoring.md`; la sezione 8 della spec della pipeline del 15 novembre è nella storia di git.
 
 **Container.** `container.py` esegue il codice del progetto su una copia dei file del perimetro e di quelli che Git traccia, senza mai montare o scrivere il progetto. Un link che Git traccia è quel link nella copia se porta dentro il progetto, altrimenti resta fuori, con una lacuna `link_outside` che la corsa riporta.
 
@@ -235,7 +235,7 @@ Daodan maschera quei valori (`[<file>:<nome>]`) ovunque stiano, anche dentro una
 
 I valori di un file d'esempio (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, anche con un nome in mezzo come `.env.local.example`, e un `*.env` con una di quelle parole prima del suffisso, come `template.env`) sono pubblici: non si mascherano e non fanno scartare niente, salvo un valore che sta anche in un `.env` vero. Nella pre-mappa ogni valore è il suo nome, così nessun fatto ne contiene uno. Ogni altro file che Daodan non legge resta fuori con una lacuna `file_withheld` che lo nomina con la regola.
 
-Il motore è sempre e solo il Kiri di Daodan, su ogni sistema (decisione del proprietario del 7 dicembre 2026, `architettura.md`, «Servizi comuni»). Su Windows è Kiri in una sua distribuzione WSL 2; su Linux come root è Kiri in namespace propri con `pivot_root` e foglia cgroup (`kiri_linux.py`, fase B1); su Linux senza root (`NO_KIRI_LINUX_USER`) e su macOS (`NO_KIRI_HERE`) ogni passo che esegue il codice del progetto finisce in una lacuna finché Kiri non gira lì (`container.find_engine`), e il Docker o il Podman dell'utente non si usano mai. La rete interna ammette solo Kiri 0.3.0 o successivo. Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
+Il motore è sempre e solo il Kiri di Daodan, su ogni sistema (`docs/specs/pipeline-contract.md`, «Common services»). Su Windows è Kiri in una sua distribuzione WSL 2; su Linux come root è Kiri in namespace propri con `pivot_root` e foglia cgroup (`kiri_linux.py`, fase B1); su Linux senza root (`NO_KIRI_LINUX_USER`) e su macOS (`NO_KIRI_HERE`) ogni passo che esegue il codice del progetto finisce in una lacuna finché Kiri non gira lì (`container.find_engine`), e il Docker o il Podman dell'utente non si usano mai. La rete interna ammette solo Kiri 0.3.0 o successivo. Senza un motore di container la tecnologia è una lacuna con causa e rimedio, mai un'esecuzione sull'host.
 
 Un analyzer che deve costruire il progetto lo fa con il build tool del progetto, come la sua CI, in due fasi. La preparazione (`preparation/`) installa con mise le toolchain dichiarate, alla versione dichiarata, e ripristina le dipendenze con il gestore del progetto.
 
